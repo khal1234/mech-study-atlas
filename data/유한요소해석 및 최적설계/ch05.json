@@ -1,0 +1,1680 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 2학기",
+  "subject": "유한요소해석 및 최적설계",
+  "chapterNumber": 5,
+  "chapterTitle": "평면 프레임과 격자(Grid) 구조물 해석 (Plane Frame & Grid)",
+  "summary": "봉 요소의 축 강성과 보 요소의 휨 강성을 결합한 6×6 평면 프레임 요소의 직교 좌표변환(\\(\\phi' = \\phi\\) 불변), 경사 부재 분포하중의 전역 변환 및 국소 내력 복원(\\(\\{f'\\}=[k'][T]\\{d\\}-\\{f'_0\\}\\)), 축·굽힘 합성응력 검토를 정립합니다. 나아가 \\(x\\)–\\(z\\) 평면 면외 하중을 굽힘과 비틀림 상수 \\(J\\)로 지탱하는 격자(grid) 요소와 대형 구조물의 부분구조 정적 응축 초요소 원리를 체계화합니다.",
+  "keywords": [
+    "평면 프레임",
+    "좌표변환 행렬",
+    "등가절점하중",
+    "합성응력",
+    "경사 지점",
+    "격자 요소",
+    "비틀림 상수",
+    "부분구조",
+    "정적 응축",
+    "강체 접합"
+  ],
+  "chapterIntro": {
+    "summary": "5장에서는 3장의 1D 봉 요소와 4장의 보 요소를 하나로 합쳐 축력, 전단력, 굽힘모멘트를 동시에 전달하는 6×6 평면 프레임(plane frame) 요소로 확장하고, 부재 위 분포하중과 경사 지점을 다룹니다. 이어서 면외 수직 하중을 굽힘과 비틀림으로 지탱하는 x–z 평면 격자(grid) 요소와 대형 구조물 해석용 부분구조(substructure) 정적 응축까지 학습합니다.",
+    "question": "평면 프레임과 격자 구조물은 같은 2차원 뼈대라도 하중 방향과 회전 자유도 변환이 어떻게 다른가요?",
+    "prerequisite": "2차원 봉 좌표변환([[ch03:sec-2d-transform|3장]]), 보 요소 굽힘 강성([[ch04:sec-beam-stiffness|4장]]), 비틀림 역학([[고체역학@ch09:sec-torsion-formula|고체역학 9장]])을 바탕으로 합니다.",
+    "nextLink": "[[ch06:sec-plane-constitutive|6장]]에서는 1차원 선 요소 뼈대에서 벗어나 면을 삼각형으로 채워 평면응력·평면변형률 연속체를 푸는 CST 요소로 나아갑니다.",
+    "misconception": "「격자(grid)도 프레임처럼 x–y 평면 회전 변환한다」고 오해하기 쉽습니다. 프레임은 \\(\\phi_z\\)가 불변이지만, 격자는 \\(x\\)–\\(z\\) 평면 위 면외 하중(\\(v_y, \\theta_x, \\theta_z\\))을 받아 비틀림축과 굽힘축 회전이 서로 섞입니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "1D 봉과 보 강성을 결합한 6×6 국소 프레임 강성행렬 \\([k']\\)과 직교 변환 행렬 \\([T]\\)를 이용해 임의 각도의 평면 프레임 변위와 반력을 구할 수 있습니다.",
+      "text": "1D 봉과 보 강성을 결합한 6×6 국소 프레임 강성행렬 \\([k']\\)과 직교 변환 행렬 \\([T]\\)를 이용해 임의 각도의 평면 프레임 변위와 반력을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-plane-frame"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-global"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "경사진 프레임 부재의 분포하중을 전역 등가하중 \\([T]^T\\{f'_0\\}\\)으로 변환해 풀고, \\(\\{f'\\}=[k'][T]\\{d\\}-\\{f'_0\\}\\) 복원과 축·굽힘 합성응력 및 경사 지점을 처리할 수 있습니다.",
+      "text": "경사진 프레임 부재의 분포하중을 전역 등가하중 \\([T]^T\\{f'_0\\}\\)으로 변환해 풀고, \\(\\{f'\\}=[k'][T]\\{d\\}-\\{f'_0\\}\\) 복원과 축·굽힘 합성응력 및 경사 지점을 처리할 수 있습니다.",
+      "relatedSections": [
+        "sec-frame-loads-skew"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-load-recover"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "비틀림 상수 \\(J\\)와 비틀림 강성 \\(\\frac{GJ}{L}\\)을 결합한 6×6 격자(grid) 요소 강성행렬 \\([k'_G]\\)과 \\(x\\)–\\(z\\) 평면 좌표변환 \\([T_G]\\)를 적용해 격자 구조물을 해석할 수 있습니다.",
+      "text": "비틀림 상수 \\(J\\)와 비틀림 강성 \\(\\frac{GJ}{L}\\)을 결합한 6×6 격자(grid) 요소 강성행렬 \\([k'_G]\\)과 \\(x\\)–\\(z\\) 평면 좌표변환 \\([T_G]\\)를 적용해 격자 구조물을 해석할 수 있습니다.",
+      "relatedSections": [
+        "sec-grid"
+      ],
+      "relatedFormulas": [
+        "f-05-grid-global"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "대형 구조물을 경계(interface)와 내부(interior) 자유도로 분할해 정적 응축으로 부분구조(substructure) 초요소를 만들고 다시 내부 변위를 복원할 수 있습니다.",
+      "text": "대형 구조물을 경계(interface)와 내부(interior) 자유도로 분할해 정적 응축으로 부분구조(substructure) 초요소를 만들고 다시 내부 변위를 복원할 수 있습니다.",
+      "relatedSections": [
+        "sec-substructure"
+      ],
+      "relatedFormulas": [
+        "f-05-substructure"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "5장 평면 프레임, 경사 분포하중, 격자 구조물 및 부분구조 응축 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "rows": [
+      [
+        "6×6 평면 프레임",
+        "\\([k] = [T]^T[k'][T],\\ C_1=\\frac{EA}{L},\\ C_2=\\frac{EI}{L^3},\\ \\phi' = \\phi\\)",
+        "절점당 3자유도 \\((u, v, \\phi)\\); 축강성이 휨강성보다 수백~수천 배 큼",
+        "축 변형과 횡 처짐 스케일 차이가 커 계산 중 5~6자리 이상 유효숫자 유지"
+      ],
+      [
+        "경사 분포하중 및 합성응력",
+        "\\(\\{f_0\\}=[T]^T\\{f'_0\\},\\ \\{f'\\}=[k'][T]\\{d\\}-\\{f'_0\\},\\ \\sigma_{\\max}=\\frac{|N|}{A}+\\frac{|M|_{\\max}c}{I}\\)",
+        "수평 투영 연직하중 \\(w\\): \\(w'=w\\cos\\theta,\\ w'_x=-w'\\sin\\theta,\\ w'_y=-w'\\cos\\theta\\)",
+        "전역 변위 \\(\\{d\\}\\)를 \\([T]\\)로 돌리지 않고 \\([k']\\{d\\}\\)를 계산하면 부재 내력 오류"
+      ],
+      [
+        "x–z 평면 격자(Grid)",
+        "\\([k_G]=[T_G]^T[k'_G][T_G],\\ C=\\frac{x_2-x_1}{L},\\ S=\\frac{z_2-z_1}{L}\\)",
+        "절점당 \\((v_y, \\theta_x, \\theta_z)\\); 개단면 \\(J=\\sum\\frac{b_i t_i^3}{3}\\) 대 정사각 폐단면 \\(J=a^3 t\\)",
+        "비원형 단면에서 \\(J \\ne I_p\\): 극관성모멘트 대입 시 비틀림 강성 수십 배 과대평가"
+      ],
+      [
+        "부분구조 정적 응축",
+        "\\([K_c]=[K_{ii}]-[K_{ie}][K_{ee}]^{-1}[K_{ei}],\\ \\{F_c\\}=\\{F_i\\}-[K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)",
+        "반복 모듈 초요소 1회 응축 후 복사 조립; 내부 변위 \\(\\{d_e\\}\\) 사후 복원",
+        "내부 절점 외력 \\(\\{F_e\\}\\)가 있으면 \\(\\{F_c\\}\\) 변환 전달 누락 금지"
+      ]
+    ],
+    "footnote": "5장 부재별 평형 검산: 무외력 프레임 부재는 복원 후 f'₁x + f'₂x = 0, f'₁y + f'₂y = 0, m'₁ + m'₂ + f'₂y L = 0 세 식이 동시에 0이어야 합니다."
+  },
+  "stageAssets": {
+    "causal-ch05-frame-grid": {
+      "id": "causal-ch05-frame-grid",
+      "targetSection": "sec-plane-frame",
+      "driver": "causal-board",
+      "tabLabel": "5장 평면 프레임, 분포하중 복원, 격자, 부분구조 응축 보드",
+      "title": "6×6 평면 프레임 결합에서 경사 분포하중 복원, x-z 격자 굽힘과 비틀림 연성, 부분구조 초요소까지의 전개",
+      "states": [
+        {
+          "btn": "1. 평면 프레임 6×6 변환",
+          "chain": "축 강성(\\(\\frac{EA}{L}\\)) + 휨 강성(\\(\\frac{EI}{L^3}\\)) 국소 중첩 → 직선 변위 \\((u, v)\\)는 \\(\\theta\\) 회전, 면외 회전각 \\(\\phi'=\\phi\\) 불변(대각 1) → 전역 \\([k]=[T]^T[k'][T]\\)",
+          "chunks": [
+            "[k] = [T]^T[k'][T],\\qquad C_1 = \\frac{EA}{L},\\quad C_2 = \\frac{EI}{L^3}"
+          ],
+          "note": "국소 좌표에서는 축과 휨이 직교해 분리되지만, 회전 변환을 거치면 전역 좌표에서 축과 휨 자유도가 서로 연성됩니다."
+        },
+        {
+          "btn": "2. 경사 하중과 합성응력",
+          "chain": "수직 투영 하중 \\(w\\) → 부재 기준 \\(w'_x, w'_y\\) 분해 및 국소 \\(\\{f'_0\\}\\) 적분 → 전역 변환 \\(\\{f_0\\}=[T]^T\\{f'_0\\}\\) 풀이 → \\(\\{f'\\}=[k'][T]\\{d\\}-\\{f'_0\\}\\) 복원 및 합성응력 검토",
+          "chunks": [
+            "\\{f_0\\} = [T]^T\\{f'_0\\},\\qquad \\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\},\\qquad \\sigma_{\\max} = \\frac{|N|}{A} + \\frac{|M|_{\\max} c}{I}"
+          ],
+          "note": "국소 힘 벡터 \\(\\{f'\\}\\)로 되돌리면 1, 4행이 축력, 2, 5행이 전단력, 3, 6행이 굽힘모멘트로 바로 분리됩니다."
+        },
+        {
+          "btn": "3. 격자 굽힘-비틀림 연성",
+          "chain": "\\(x\\)–\\(z\\) 수평 평면 + 면외 수직 하중 → 절점 자유도 \\((v_y, \\theta_x, \\theta_z)\\) → 직교 접합부에서 굽힘 회전축과 비틀림 회전축 교환 → 비원형 단면은 비틀림 상수 \\(J\\) 구분 적용",
+          "chunks": [
+            "[k_G] = [T_G]^T[k'_G][T_G],\\qquad J_{\\mathrm{open}} = \\sum\\frac{b_i t_i^3}{3},\\quad J_{\\mathrm{closed}} = a^3 t"
+          ],
+          "note": "동일 단면적에서도 폐단면 사각관이 개단면 평판보다 비틀림 강성이 수십 배 크며, \\(J = I_p\\)는 원형 단면에서만 성립합니다."
+        },
+        {
+          "btn": "4. 부분구조 정적 응축",
+          "chain": "대형 구조물을 경계(\\(i\\))와 내부(\\(e\\)) 자유도로 분할 → 슈어 보완 \\([K_c]\\)와 등가 경계하중 \\(\\{F_c\\}\\) 산출 → 초요소 조립으로 \\(\\{d_i\\}\\) 풀이 → 내부 변위 \\(\\{d_e\\}\\) 역산",
+          "chunks": [
+            "[K_c] = [K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}],\\qquad \\{F_c\\} = \\{F_i\\} - [K_{ie}][K_{ee}]^{-1}\\{F_e\\}"
+          ],
+          "note": "반복 모듈 구조물에서는 \\([K_c]\\)를 단 1회만 응축해 복사 조립하므로 자유도 수와 연산 시간을 획기적으로 줄입니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-plane-frame",
+        "num": "5.1절",
+        "heading": "2D 평면 프레임 요소 강성행렬과 좌표변환",
+        "topicTag": "평면 프레임, 6×6 강성행렬, 회전각 불변 변환, 선 요소 4종 비교, 축-휨 강성 스케일",
+        "defaultAsset": "fig-05-frame-transform",
+        "assets": [
+          "fig-05-frame-transform",
+          "fig-05-frame-6dof-node",
+          "causal-ch05-frame-grid"
+        ],
+        "beats": [
+          {
+            "id": "sec-plane-frame-b1",
+            "anchor": "평면 프레임 요소는 [[ch03:sec-bar-shape|3장]] 봉 강성(\\(\\frac{EA}{L}\\))과 [[ch04:sec-beam-stiffness|4장]] 보 강성(\\(\\frac{EI}{L^3}\\))을 합친 6×6 국소 행렬을 \\(\\phi' = \\phi\\) 불변 직교 행렬 \\([T]\\)로 전역 변환합니다.",
+            "prose": "강절점으로 이어진 프레임 부재는 하중 후에도 절점 각도를 유지하며 축력, 전단력, 굽힘모멘트를 동시에 전달합니다. 절점당 3자유도(\\(u'_i, v'_i, \\phi'_i\\))에 대해 [[ch03:sec-bar-shape|3장]] 봉 강성과 [[ch04:sec-beam-stiffness|4장]] 보 강성을 중첩하면 6×6 국소 강성행렬 \\([k']\\)가 됩니다.\n\n\\([k'] = \\begin{bmatrix} C_1 & 0 & 0 & -C_1 & 0 & 0 \\\\ 0 & 12C_2 & 6C_2 L & 0 & -12C_2 & 6C_2 L \\\\ 0 & 6C_2 L & 4C_2 L^2 & 0 & -6C_2 L & 2C_2 L^2 \\\\ -C_1 & 0 & 0 & C_1 & 0 & 0 \\\\ 0 & -12C_2 & -6C_2 L & 0 & 12C_2 & -6C_2 L \\\\ 0 & 6C_2 L & 2C_2 L^2 & 0 & -6C_2 L & 4C_2 L^2 \\end{bmatrix}, \\quad C_1 = \\frac{EA}{L},\\ C_2 = \\frac{EI}{L^3}\\)\n\n직선 변위 \\((u, v)\\)는 절점 1→2 경사각 \\(\\theta\\)(\\(C=\\cos\\theta,\\ S=\\sin\\theta\\))만큼 회전하지만, 면외 \\(z\\)축 둘레 회전각은 \\(\\phi' = \\phi\\)로 불변이므로 변환 행렬 \\([T]\\)의 회전 대각 원소가 1이 됩니다.\n\n\\([T] = \\begin{bmatrix} C & S & 0 & 0 & 0 & 0 \\\\ -S & C & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 1 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & C & S & 0 \\\\ 0 & 0 & 0 & -S & C & 0 \\\\ 0 & 0 & 0 & 0 & 0 & 1 \\end{bmatrix}, \\qquad [k] = [T]^T[k'][T]\\)\n\n강절점과 고정단의 물리적 차이를 분명히 가르는 것이 프레임 해석의 출발점입니다. 강절점에서는 접합된 두 부재가 함께 회전하더라도 부재 사이의 초기 접합각(예: \\(90^\\circ\\))이 변형 후에도 유지되므로 축력, 전단력뿐 아니라 굽힘모멘트까지 전달합니다. 반면 고정단은 절점 자체의 두 병진 변위와 회전각(\\(u = v = \\phi = 0\\))을 지반에 완전히 묶어 버립니다. 국소 강성행렬 \\([k']\\)는 절점당 자유도 순서 \\((u'_1, v'_1, \\phi'_1, u'_2, v'_2, \\phi'_2)\\)로 읽으며, 3장의 봉 강성 \\(C_1 = \\frac{EA}{L}\\)은 1번과 4번 자유도에, 4장의 보 강성 \\(C_2 = \\frac{EI}{L^3}\\)은 나머지 2, 3, 5, 6번 자유도에 서로 직교 분리되어 배치됩니다.",
+            "stageState": {
+              "assetId": "fig-05-frame-transform",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "강절점 물리 모델과 6×6 프레임 국소-전역 변환 구조",
+              "chunks": [
+                "\\(u' = Cu + Sv,\\quad v' = -Su + Cv,\\quad \\phi' = \\phi,\\qquad [k] = [T]^T[k'][T]\\)"
+              ],
+              "items": [
+                "강절점 대 핀 절점: 핀 트러스 절점은 부재끼리 자유롭게 꺾여 모멘트를 전달하지 못하지만, 강절점 프레임은 공유 절점의 단일 회전 자유도 \\(\\phi_i\\)로 모든 연결 부재가 함께 회전해 모멘트를 전달합니다.",
+                "국소 축-휨 직교 분리: 미소 변형 선형 이론에서는 축 방향 변형과 횡방향 굽힘이 국소 좌표계에서 서로 연성되지 않으므로 \\([k']\\)의 축 행(1, 4)과 휨 행(2, 3, 5, 6) 교차 성분은 모두 0입니다.",
+                "전역 변환에 따른 축-휨 연성: 경사진 부재에 \\([k] = [T]^T[k'][T]\\)을 적용하면 전역 \\(x, y\\) 방향 변위가 국소 축 성분과 횡 성분을 동시에 자극하므로 전역 행렬에서는 모든 자유도가 연성됩니다.",
+                "회전 자유도 불변 근거: 평면 프레임의 모든 회전 벡터는 \\(x\\)–\\(y\\) 평면에 수직인 \\(+z\\)축 방향을 향하므로 평면 내 회전 변환을 거쳐도 \\(\\phi' = \\phi\\)로 대각 성분이 1입니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-plane-frame-b2",
+            "anchor": "1차원 선 요소 4종은 모두 직접강성법을 공유하며, 강재 프레임에서는 축강성이 휨강성보다 수백~수천 배 커 수평 횡처짐이 지배합니다.",
+            "prose": "**문형 강절 프레임 및 L자 외팔 프레임 거동:** 고정 기둥 1(0,0)–2(0,6), 4(6,0)–3(6,6)과 수평보 2–3으로 된 문형 프레임(\\(E=210\\,\\mathrm{GPa},\\ A=6.25\\times 10^{-3}\\,\\mathrm{m^2},\\ I=7.80\\times 10^{-5}\\,\\mathrm{m^4}\\))에 절점 2 수평 하중 \\(H=20.0\\,\\mathrm{kN}\\)을 가하면 \\(u_2 = 15.75\\,\\mathrm{mm}\\) 대 \\(v_2 = 0.0391\\,\\mathrm{mm}\\)로 횡처짐이 축 변형의 약 400배에 달합니다. 반력은 \\(R_{1x}=-10.01,\\ R_{4x}=-9.99\\,\\mathrm{kN}\\)(합 \\(-20.00\\,\\mathrm{kN}\\)), \\(R_{1y}=-8.56,\\ R_{4y}=+8.56\\,\\mathrm{kN}\\), \\(M_1=34.358,\\ M_4=34.275\\,\\mathrm{kN\\cdot m}\\)으로 절점 1 기준 모멘트 평형 \\(M_1 + M_4 + 6R_{4y} - 6H \\approx 0\\)을 만족합니다. L자 외팔 프레임(절점 1\\((0,6.0)\\), 2\\((3.0,6.0)\\), 3\\((3.0,0)\\,\\mathrm{m}\\) 고정, \\(E=210\\,\\mathrm{GPa},\\ A=8.00\\times 10^{-2}\\,\\mathrm{m^2},\\ I=1.20\\times 10^{-4}\\,\\mathrm{m^4}\\), 자유단 하향 10 kN) 역시 고정단 반력 \\(R_{3x}=0,\\ R_{3y}=+10.00\\,\\mathrm{kN},\\ M_3=-30.00\\,\\mathrm{kN\\cdot m}\\)으로 정역학 평형과 일치하며, 축·휨 스케일 차가 크므로 풀이 중 5~6자리 이상 유효숫자를 유지해야 합니다.\n\n문형 프레임 예시와 L자형 외팔 프레임 예시의 반력 검산과 강성 스케일 차이를 구체적으로 비교해 봅니다.\n\n- 문형 프레임 반력 6개 검산: 전체 수평력 합 \\(-10.01 - 9.99 + 20.00 = 0\\,\\mathrm{kN}\\), 수직력 합 \\(-8.56 + 8.56 = 0\\,\\mathrm{kN}\\)이며, 절점 1 기준 반시계 모멘트 합 \\(M_1 + M_4 + 6R_{4y} - 6H = 34.358 + 34.275 + 6(8.56) - 6(20.0) = -0.007\\,\\mathrm{kN\\cdot m}\\)으로 표시 반올림 차이를 제외하면 정확히 평형입니다.\n- L자형 외팔 프레임(절점 1\\((0,6.0)\\), 2\\((3.0,6.0)\\), 3\\((3.0,0)\\,\\mathrm{m}\\) 고정, \\(E=210\\,\\mathrm{GPa},\\ A=8.00\\times 10^{-2}\\,\\mathrm{m^2},\\ I=1.20\\times 10^{-4}\\,\\mathrm{m^4}\\), 자유단 하향 \\(10.0\\,\\mathrm{kN}\\)): 자유단 변위는 \\(u_1 = -21.43\\,\\mathrm{mm},\\ v_1 = -25.00\\,\\mathrm{mm},\\ \\phi_1 = +8.929\\,\\mathrm{mrad}\\), 모서리 2 변위는 \\(u_2 = -21.43\\,\\mathrm{mm},\\ v_2 = -0.0036\\,\\mathrm{mm},\\ \\phi_2 = +7.143\\,\\mathrm{mrad}\\)입니다. 고정단 3에서 절점 1은 왼쪽 3 m 떨어져 있으므로 외력 모멘트가 \\((-3)(-10) = +30\\,\\mathrm{kN\\cdot m}\\)이고, 이를 균형 맞추는 고정단 반력은 \\(R_{3x} = 0,\\ R_{3y} = +10.00\\,\\mathrm{kN},\\ M_3 = -30.00\\,\\mathrm{kN\\cdot m}\\)입니다.\n- 축-휨 강성 스케일 차이: 두 병진 강성의 비는 \\(\\frac{C_1}{12C_2} = \\frac{AL^2}{12I}\\)로 문형 기둥에서는 약 240이지만, 실제 변위비는 하중 경로와 구속 조건까지 더해져 \\(\\frac{15.75}{0.0391} \\approx 403\\)에 달합니다. 따라서 작은 축변형과 정확한 반력을 잃지 않도록 계산 중 최소 5~6자리 이상 유효숫자를 유지해야 합니다.",
+            "stageState": {
+              "assetId": "fig-05-frame-6dof-node",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "강절 프레임의 축-휨 강성비 스케일과 반력 평형 검산",
+              "chunks": [
+                "\\(\\frac{k'_{\\mathrm{axial}}}{k'_{\\mathrm{bend}}} = \\frac{AL^2}{12I}\\)"
+              ],
+              "items": [
+                "정정 대 부정정 프레임: 문형 프레임은 고정단 두 곳(6개 반력)을 가져 3차 부정정이므로 6×6 축소계를 풀어야 반력을 알 수 있지만, L자 외팔 프레임은 고정단이 한 곳(3개 반력)인 정정 구조이므로 전체 평형만으로 반력을 먼저 검산할 수 있습니다.",
+                "강성비와 변위비의 구분: 부재 자체의 축-휨 강성비 \\(\\frac{AL^2}{12I} \\approx 240\\)과 구조물 실제 변위비(\\(\\approx 403\\))는 하중 방향과 지지 구속의 영향 때문에 같지 않으므로 두 값을 혼동하지 않습니다.",
+                "수치 반올림 함정: 수평 횡처짐이 수직 축변형보다 수백 배 크므로, 반력 복원이나 모멘트 평형 검산은 중간 반올림 값이 아니라 풀 정밀도(배정밀도 또는 유효숫자 6자리 이상) 변위로 수행해야 합니다.",
+                "기둥 축변형 확인: L자 프레임 모서리 2의 수평 이동 \\(u_2 = -21.43\\,\\mathrm{mm}\\)이 자유단 \\(u_1 = -21.43\\,\\mathrm{mm}\\)과 같은 이유는 수평 보 2–1에 작용하는 수평 축력이 0이기 때문입니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-plane-frame-b3",
+            "anchor": "1차원 선 요소 4종은 자유도 배치와 전달 내력만 다를 뿐 모두 직접강성법으로 전역 조립됩니다.",
+            "prose": "국소 좌표계에서는 축 성분과 휨 성분이 직교해 분리되지만 전역 회전 변환을 거치면 모든 자유도가 연성됩니다. 1차원 선 요소 4종의 자유도와 내력 구조는 다음과 같습니다.\n\n| 요소군 | 절점당 자유도 | 요소 행렬 크기 | 전달하는 주 내력 | 대표 응용 구조물 |\n|---|---|---|---|---|\n| 평면 트러스 | \\((u, v)\\) 2개 | \\(4 \\times 4\\) | 축력만 | 교량 트러스, 지붕 트러스 |\n| 보(Beam) | \\((v, \\phi)\\) 2개 | \\(4 \\times 4\\) | 전단력, 굽힘모멘트 | 연속보, 외팔보, 차축 |\n| 평면 프레임 | \\((u, v, \\phi)\\) 3개 | \\(6 \\times 6\\) | 축력, 전단, 굽힘 | 문형 강절 프레임, 포털 크레인 |\n| 격자(Grid) | \\((v, \\phi_x, \\phi_z)\\) 3개 | \\(6 \\times 6\\) | 전단, 굽힘, 비틀림 | 바닥 슬래브 격자보, 곡선 교량 |\n\n1차원 선 요소 4종은 모두 동일한 직접강성법 파이프라인으로 전역 조립되지만, 물리적으로 어떤 내력 전달을 허용하느냐에 따라 절점당 자유도 구성이 달라집니다. 특히 평면 프레임과 격자(Grid)는 둘 다 절점당 3자유도, 요소 강성행렬 6×6이라는 외형이 같지만, 프레임은 면내 평면(\\(x\\)–\\(y\\))에서 축력, 전단, 굽힘을 받고 격자는 수평면(\\(x\\)–\\(z\\))에서 면외 전단, 굽힘, 비틀림을 받으므로 자유도 물리 의미와 변환 행렬이 완전히 다릅니다.",
+            "stageState": {
+              "assetId": "causal-ch05-frame-grid",
+              "step": 0
+            },
+            "rigor": {
+              "title": "1차원 선 요소 4종의 자유도·전달 내력 구분 및 선택 기준",
+              "chunks": [
+                "\\(\\text{트러스 }(u,v) \\quad \\text{보 }(v,\\phi) \\quad \\text{프레임 }(u,v,\\phi) \\quad \\text{격자 }(v,\\phi_x,\\phi_z)\\)"
+              ],
+              "items": [
+                "프레임 대 격자 혼동 차단: 두 요소 모두 6×6 행렬이지만 프레임의 3자유도는 면내 병진 둘과 면외 회전 하나(\\(u, v, \\phi\\))이고, 격자의 3자유도는 면외 병진 하나와 면내 두 축 회전(\\(v, \\phi_x, \\phi_z\\))입니다.",
+                "보에서 프레임으로의 확장: 수평 보에 축 방향 하중이 없거나 양단 축 구속이 자유로우면 보 요소로 충분하지만, 아치, 문형, 경사 부재처럼 축력과 굽힘이 동시에 걸리면 반드시 프레임 요소를 씁니다.",
+                "이종 선 요소 결합 주의: 트러스 부재(핀)를 프레임 강절점에 연결할 때는 회전 자유도 \\(\\phi\\)를 공유하지 않도록 힌지 처리하거나 핀 연결 조건을 명시해야 의도치 않은 모멘트 전달을 막습니다.",
+                "공통 조립 구조: 4종 요소 모두 국소 강성행렬 유도 → 직교 좌표변환 \\([T]^T[k'][T]\\) → 전역 Scatter-Add 조립 → 경계조건 소거 → 국소 내력 복원의 동일 절차를 따릅니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-frame-transform",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2.4 612 256.4' role='img' aria-label='임의 각도로 기울어진 평면 프레임 요소의 국소 3자유도와 전역 3자유도 좌표변환'><text x='306' y='16.6' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>2D 평면 프레임 요소의 국소/전역 6자유도 좌표변환</text><line x1='88.00' y1='206.00' x2='464.50' y2='206.00' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M480.00 206.00 L464.50 212.59 L464.50 199.41 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='502' y='211' font-size='15.06' text-anchor='middle' fill='#3a4252' font-weight='400'>x</text><line x1='88.00' y1='206.00' x2='88.00' y2='67.50' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M88.00 52.00 L94.59 67.50 L81.41 67.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='66' y='60' font-size='15.06' text-anchor='middle' fill='#3a4252' font-weight='400'>y</text><line class='hidden-edge' x1='152.0' y1='182.0' x2='292.0' y2='182.0' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='16.8 4.2'/><line x1='152.0' y1='182.0' x2='311.5' y2='117.6' stroke='#2f6690' stroke-width='5.0'/><g data-group=\"dim\" class='dim'><path d='M244.00 182.00 A92.00 92.00 0 0 0 241.33 159.98' fill='none' stroke='#3a4252' stroke-width='1.40' stroke-linecap='butt'/><path d='M238.17 147.18 L244.78 159.12 L237.87 160.83 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='264.0' y='170.0' font-size='15.06' text-anchor='middle' fill='#3a4252' font-weight='400'>θ</text><line x1='311.48' y1='117.57' x2='347.17' y2='103.15' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M361.54 97.34 L349.64 109.25 L344.70 97.04 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='380.1' y='94.8' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='400'>u′</text><line x1='311.48' y1='117.57' x2='299.30' y2='87.43' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M293.49 73.06 L305.41 84.97 L293.19 89.90 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='286.8' y='60.4' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='400'>v′</text><g class='dim'><path d='M331.27 137.37 A28.00 28.00 0 0 0 337.83 108.08' fill='none' stroke='#2f6690' stroke-width='1.40' stroke-linecap='butt'/><path d='M333.36 95.69 L341.17 106.88 L334.48 109.29 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/></g><text x='370.5' y='129.6' font-size='15.06' text-anchor='middle' fill='#2f6690' font-weight='400'>φ′=φ</text><circle data-group=\"body\" cx='152.0' cy='182.0' r='6' fill='#1f2933'/><circle data-group=\"body\" cx='311.5' cy='117.6' r='6' fill='#1f2933'/><text x='130.0' y='172.0' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>1</text><text x='306.0' y='142.0' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>2</text><rect data-group=\"body\" x='424' y='64' width='176' height='114' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='512' y='96' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='700'>절점당 3자유도</text><text x='512' y='130' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>축 u′, 횡 v′</text><text x='512' y='154' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>회전 φ′=φ (불변)</text><text x='306' y='246' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>평면 내 변위 (u, v)만 각도 θ로 회전하고 면외 회전각 φ는 z축과 나란해 그대로 둡니다</text></svg>",
+            "title": "2D 평면 프레임 요소의 국소/전역 6자유도 좌표변환",
+            "tabLabel": "2D 프레임 6자유도 변환"
+          },
+          {
+            "id": "fig-05-frame-6dof-node",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1.6 612 256' role='img' aria-label='문형 강절 프레임의 횡하중 S자 변형과 90도 강절점 유지'><text x='306' y='21.6' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>문형 프레임 횡하중 변형과 절점당 3자유도 모델</text><line class='hidden-edge' x1='144' y1='198' x2='144' y2='86' stroke='#5a6472' stroke-width='1.5' stroke-dasharray='18.0 4.5'/><line class='hidden-edge' x1='144' y1='86' x2='336' y2='86' stroke='#5a6472' stroke-width='1.5' stroke-dasharray='18.0 4.5'/><line class='hidden-edge' x1='336' y1='86' x2='336' y2='198' stroke='#5a6472' stroke-width='1.5' stroke-dasharray='18.0 4.5'/><path d='M144 198 C144 146 166 132 174 86' fill='none' stroke='#2f6690' stroke-width='2.6'/><path d='M174 86 C228 96 312 76 366 86' fill='none' stroke='#2f6690' stroke-width='2.6'/><path d='M336 198 C336 146 358 132 366 86' fill='none' stroke='#2f6690' stroke-width='2.6'/><polyline points='172.3,95.8 182.1,97.6 183.8,87.7' fill='none' stroke='#2a7f62' stroke-width='1.5'/><polyline points='364.3,95.8 354.4,94.1 356.2,84.3' fill='none' stroke='#2a7f62' stroke-width='1.5'/><line x1='144.00' y1='62.00' x2='165.50' y2='62.00' stroke='#2a7f62' stroke-width='1.6' stroke-linecap='butt'/><path d='M174.00 62.00 L165.50 65.60 L165.50 58.40 Z' fill='#2a7f62' stroke='#2a7f62' stroke-width='0.75' stroke-linejoin='round'/><text x='159' y='45' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='500'>Δ</text><line x1='120' y1='198' x2='168' y2='198' stroke='#3a4252' stroke-width='2.8'/><line x1='126' y1='198' x2='120' y2='206' stroke='#5a6472' stroke-width='1.4'/><line x1='136' y1='198' x2='130' y2='206' stroke='#5a6472' stroke-width='1.4'/><line x1='146' y1='198' x2='140' y2='206' stroke='#5a6472' stroke-width='1.4'/><line x1='156' y1='198' x2='150' y2='206' stroke='#5a6472' stroke-width='1.4'/><line x1='166' y1='198' x2='160' y2='206' stroke='#5a6472' stroke-width='1.4'/><line x1='312' y1='198' x2='360' y2='198' stroke='#3a4252' stroke-width='2.8'/><line x1='318' y1='198' x2='312' y2='206' stroke='#5a6472' stroke-width='1.4'/><line x1='328' y1='198' x2='322' y2='206' stroke='#5a6472' stroke-width='1.4'/><line x1='338' y1='198' x2='332' y2='206' stroke='#5a6472' stroke-width='1.4'/><line x1='348' y1='198' x2='342' y2='206' stroke='#5a6472' stroke-width='1.4'/><line x1='358' y1='198' x2='352' y2='206' stroke='#5a6472' stroke-width='1.4'/><circle cx='144' cy='198' r='4.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='116' y='186' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>1</text><circle cx='174' cy='86' r='4.5' fill='#2f6690' stroke='#ffffff' stroke-width='1.2'/><text x='214' y='72' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>2 (90°)</text><circle cx='366' cy='86' r='4.5' fill='#2f6690' stroke='#ffffff' stroke-width='1.2'/><text x='366' y='66' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>3 (90°)</text><circle cx='336' cy='198' r='4.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='308' y='186' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>4</text><line x1='72.00' y1='86.00' x2='124.50' y2='86.00' stroke='#b5651d' stroke-width='2.4' stroke-linecap='butt'/><path d='M136.00 86.00 L124.50 91.00 L124.50 81.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='98' y='114' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>H = 20 kN</text><rect data-group='body' x='438' y='82' width='156' height='104' rx='6' fill='#f4f6f8' stroke='#2f6690' stroke-width='1.4'/><text x='516' y='112' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>절점당 자유도</text><text x='516' y='138' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>(u, v, φ)</text><text x='516' y='168' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='500'>총 12 DOF → 6</text><text x='306' y='244' font-size='15.1' text-anchor='middle' fill='#1f2933'>고정단은 수직 접선(φ=0)으로 출발하고 강절점은 90°를 유지하며 S자로 변형합니다</text></svg>",
+            "title": "문형 프레임 횡하중 변형과 절점당 3자유도 모델",
+            "tabLabel": "문형 프레임 횡하중 변형"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-axial-vs-bending-order",
+            "note": "「기둥이나 보 부재도 트러스처럼 축 방향 변위만 크고 횡변위는 작을 것이다」라고 엇갈리게 가정하기 쉽습니다. 실제로는 축 강성 \\(\\frac{EA}{L}\\)이 굽힘 강성 \\(\\frac{12EI}{L^3}\\)보다 수십 배에서 수백 배 크기 때문에, 하중을 축 방향으로 받는 부재의 변위는 아주 작고 횡방향으로 휘는 부재의 변위가 훨씬 크게 나옵니다.",
+            "belief": "「프레임 절점의 수평 변위와 수직 변위는 대체로 비슷한 크기다」",
+            "refute": "세장한 부재에서는 \\(\\frac{EA}{L} \\gg \\frac{12EI}{L^3}\\) 이므로 축 방향 지지가 훨씬 단단합니다.",
+            "why": "L형 프레임 모서리에 수평 하중을 걸면 수평 보의 축 강성이 모서리 수평 변위를 억제합니다.",
+            "model": "프레임 행렬에서는 축 강성 \\(C_1\\)과 굽힘 강성 \\(C_2\\)의 자리수 차이가 크므로 반올림 오차 없이 유효숫자를 넉넉히 유지해 풉니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-frame-01",
+            "title": "평면 프레임 변환 행렬 [T]에서 회전각 대각 원소가 1인 이유",
+            "prompt": "평면 프레임 요소에서 직선 변위 \\((u, v)\\)는 \\(\\theta\\)만큼 회전 변환하지만, 절점 회전각 \\(\\phi\\)에 대응하는 변환 대각 원소는 왜 항상 1인가요?",
+            "answer": "오른손 법칙에 따라 \\(x\\)–\\(y\\) 평면 내 모든 부재의 굽힘 회전 벡터는 국소 \\(z'\\)축과 전역 \\(z\\)축이 모두 평면 밖으로 일치하므로, 평면 내 좌표축을 회전해도 회전각 크기와 부호가 변하지 않기 때문입니다."
+          },
+          {
+            "id": "wu-ch05-frame-02",
+            "title": "강절 프레임에서 축 변형과 횡처짐의 크기 차이",
+            "prompt": "문형 강절 프레임 상단에 수평 횡하중을 가했을 때, 기둥의 수직 축 변형과 수평 횡처짐 중 어느 쪽이 훨씬 크며 그 원인은 무엇인가요?",
+            "answer": "수평 횡처짐이 수백 배 이상 훨씬 큽니다. 강재 프레임 부재는 축강성 \\(\\frac{EA}{L}\\)이 휨 병진 강성 \\(\\frac{12EI}{L^3}\\)보다 수백~수천 배 크기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "평면 프레임 자유도 배치와 축·휨 스케일 수치 주의 판별",
+          "prompt": "평면 프레임 요소의 국소 강성 구성과 다부재 조립 후 수치 정밀도 관리 원칙을 고르시오.",
+          "slot1Label": "① 2D 평면 프레임 1요소 국소 좌표계에서 축 자유도(u'₁, u'₂)와 휨 자유도(v'₁, φ'₁, v'₂, φ'₂)의 연성 여부",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "국소 좌표에서는 축 성분과 휨 성분이 직교해 연성 항이 0이며, 전역 회전 \\([T]^T[k'][T]\\) 후에야 상호 연성됨"
+            },
+            {
+              "id": "b",
+              "label": "국소 좌표계에서도 미소 축 변위가 굽힘모멘트와 전단력을 직접 유발하므로 국소 강성행렬의 비대각 축·휨 항이 0이 아닌 값으로 채워짐"
+            },
+            {
+              "id": "c",
+              "label": "전역 좌표계로 직교 회전 변환을 적용하더라도 수평 변위와 수직 변위, 회전각 자유도는 서로 연성되지 않고 분리된 채 남음"
+            }
+          ],
+          "slot2Label": "② 문형 프레임 손계산·코드 풀이에서 축 변형과 횡처짐을 동시에 정확히 복원하기 위한 수치 규율",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "축강성과 휨강성의 크기 차가 수백~수천 배이므로 중간 계산에서 5~6자리 이상 유효숫자를 유지"
+            },
+            {
+              "id": "y",
+              "label": "유효숫자 2자리로 중간 반올림해도 축력과 휨모멘트 평형에는 오차가 생기지 않음"
+            },
+            {
+              "id": "z",
+              "label": "축 변형이 작으므로 전역 강성행렬에서 축강성 C₁ 항을 0으로 두고 풀이"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "축과 휨은 국소 좌표에서는 분리되지만 전역 변환 후 연성되며, 강성 스케일 차가 크므로 충분한 중간 유효숫자 유지가 필수입니다.",
+          "errMsg": "축강성을 0으로 두면 축 방향 특이행렬이 되며, 축과 휨은 국소 좌표에서만 분리되고 전역 좌표로 회전하면 결합됩니다."
+        },
+        "workedExample": {
+          "id": "we-ch05-frame-k-loc",
+          "title": "평면 프레임 요소의 국소 축강성·휨강성 산출 및 강성 스케일 비 비교",
+          "given": "길이 \\(L = 4.00\\,\\mathrm{m}\\), 탄성계수 \\(E = 200\\,\\mathrm{GPa}\\), 단면적 \\(A = 5.00\\times 10^{-3}\\,\\mathrm{m^2}\\), 단면이차모멘트 \\(I = 4.00\\times 10^{-5}\\,\\mathrm{m^4}\\)인 강재 평면 프레임 요소의 국소 강성 성분 \\(k'_{11}, k'_{22}, k'_{33}\\)과 축·휨 병진 강성비 \\(\\frac{k'_{11}}{k'_{22}}\\)을 구합니다.",
+          "objectives": [
+            "lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 국소 축강성은 \\(k'_{11} = \\frac{EA}{L} = \\frac{(200\\times 10^9)(5.00\\times 10^{-3})}{4.00} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "250 MN/m",
+              "explain": "\\(\\frac{1.00\\times 10^9}{4.00} = 2.50\\times 10^8\\,\\mathrm{N/m} = 250\\,\\mathrm{MN/m}\\)입니다."
+            },
+            {
+              "text": "2단계: 국소 횡 병진 강성은 \\(k'_{22} = \\frac{12EI}{L^3} = \\frac{12(200\\times 10^9)(4.00\\times 10^{-5})}{4.00^3} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "1.50 MN/m",
+              "explain": "\\(\\frac{96.0\\times 10^6}{64.0} = 1.50\\times 10^6\\,\\mathrm{N/m} = 1.50\\,\\mathrm{MN/m}\\)입니다."
+            },
+            {
+              "text": "3단계: 국소 굽힘 회전 강성은 \\(k'_{33} = \\frac{4EI}{L} = \\frac{4(200\\times 10^9)(4.00\\times 10^{-5})}{4.00} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "8.00 MN·m",
+              "explain": "\\(8.00\\times 10^6\\,\\mathrm{N\\cdot m} = 8.00\\,\\mathrm{MN\\cdot m}\\)입니다."
+            },
+            {
+              "text": "4단계: 축강성 대 횡 병진 강성 비는 \\(\\frac{k'_{11}}{k'_{22}} = \\frac{250}{1.50} \\approx\\) ___BLANK_4___ 배로 축 방향이 압도적으로 단단합니다.",
+              "blankId": "B4",
+              "ans": "167",
+              "explain": "\\(\\frac{250}{1.50} = 166.7 \\approx 167\\)배이므로 문형 프레임에서 횡처짐이 축 변형보다 훨씬 크게 나타납니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-frame-loads-skew",
+        "num": "5.2절",
+        "heading": "프레임 부재 분포하중, 경사 지점, 합성응력",
+        "topicTag": "경사 부재 분포하중, 전역 등가하중 변환, 국소 내력 복원, 경사 롤러 3×3 변환, 합성응력",
+        "defaultAsset": "fig-05-frame-dist-skew",
+        "assets": [
+          "fig-05-frame-dist-skew",
+          "causal-ch05-frame-grid"
+        ],
+        "beats": [
+          {
+            "id": "sec-frame-loads-skew-b1",
+            "anchor": "경사 프레임 부재의 분포하중은 국소 좌표로 분해해 \\(\\{f'_0\\}\\)을 세운 뒤 \\(\\{f_0\\} = [T]^T\\{f'_0\\}\\)로 조립하고, 풀이 후 반드시 \\(\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)으로 국소 내력을 복원합니다.",
+            "prose": "경사각 \\(\\theta\\)인 지붕보에 단위 수평 투영 길이당 연직 하중 \\(w\\)가 걸리면, 부재 단위 길이당 하중 \\(w' = w\\cos\\theta\\)로 먼저 환산한 뒤 국소 축방향 \\(w'_x = -w'\\sin\\theta\\)와 횡방향 \\(w'_y = -w'\\cos\\theta\\) 성분으로 나누어 국소 일 등가절점하중 \\(\\{f'_0\\}\\)을 계산합니다.\n\n\\(\\{f_0\\} = [T]^T\\{f'_0\\}, \\qquad \\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)\n\n전역 변위 \\(\\{d\\}\\)를 푼 뒤에는 반드시 \\([T]\\{d\\}\\)로 국소 변위를 변환해 \\([k'][T]\\{d\\} - \\{f'_0\\}\\)으로 복원해야 1, 4행(축력), 2, 5행(전단력), 3, 6행(굽힘모멘트)이 즉시 분리되며, 무외력 부재에서는 \\(f'_{1x}+f'_{2x}=0,\\ f'_{1y}+f'_{2y}=0,\\ m'_1+m'_2+f'_{2y}L=0\\) 세 평형식이 동시에 0인지 검산합니다.\n\n경사각 \\(\\theta\\)인 지붕보나 경사 프레임 부재에 단위 수평 투영 길이당 연직 등분포 하중 \\(w\\)가 놓여 있을 때는 아래 세 걸음으로 국소 분포 성분을 먼저 분해합니다.\n\n1. 부재 단위 길이당 연직 하중 환산: 경사 길이 \\(ds = \\frac{dx}{\\cos\\theta}\\)이므로 부재 단위 길이당 하중은 \\(w' = w\\cos\\theta\\)로 줄어듭니다.\n2. 국소 축방향 성분 분해: 부재 축(\\(+x'\\))을 따라 미끄러지는 성분은 \\(w'_x = -w'\\sin\\theta\\)입니다.\n3. 국소 횡방향 성분 분해: 부재 축에 수직(\\(+y'\\))인 굽힘 성분은 \\(w'_y = -w'\\cos\\theta\\)입니다.\n\n이 두 성분으로 국소 일 등가절점하중 \\(\\{f'_0\\}\\)을 세운 뒤 전치 변환 \\(\\{f_0\\} = [T]^T\\{f'_0\\}\\)으로 전역 하중 벡터에 조립하고, 변위 풀이 후에는 반드시 국소 좌표에서 \\(\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)으로 등가하중을 차감해야 부재 축력, 전단력, 굽힘모멘트가 정확히 복원됩니다.",
+            "stageState": {
+              "assetId": "fig-05-frame-dist-skew",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "경사 프레임 분포하중 3단계 투영과 국소 내력 평형 검산",
+              "chunks": [
+                "\\(w' = w\\cos\\theta, \\quad w'_x = -w'\\sin\\theta, \\quad w'_y = -w'\\cos\\theta, \\quad \\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)"
+              ],
+              "items": [
+                "투영 길이 대 부재 길이 구분: 눈 하중처럼 수평 투영 단위 길이당 주어지는 하중은 \\(w' = w\\cos\\theta\\) 환산이 필요하지만, 자중처럼 이미 부재 단위 길이당 주어진 하중은 \\(w' = w\\) 그대로 사영합니다.",
+                "전역-국소 변환 일관성: \\(\\{f_0\\} = [T]^T\\{f'_0\\}\\)에서 모멘트 성분 \\(m'_{01}, m'_{02}\\)은 회전 불변이므로 전역 모멘트 성분과 크기 및 부호가 그대로 같습니다.",
+                "초학자 오해 반박: 전역 좌표에서 바로 \\([k]\\{d\\} - \\{f_0\\}\\)을 구하면 전역 \\(x, y\\) 힘 성분이 나오므로, 부재 단면 설계용 축력 \\(N\\)과 전단력 \\(V\\)을 얻으려면 반드시 국소 좌표 \\(\\{f'\\}\\)로 변환해 읽어야 합니다.",
+                "무외력 부재 3대 평형 검산: 경간 내 외력이 없는 프레임 부재는 복원 후 \\(f'_{1x} + f'_{2x} = 0\\), \\(f'_{1y} + f'_{2y} = 0\\), \\(m'_1 + m'_2 + f'_{2y}L = 0\\) 세 식이 동시에 0이어야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-frame-loads-skew-b2",
+            "anchor": "프레임의 경사 롤러는 해당 절점 3×3 블록에만 회전 변환 \\([t_i]\\)을 적용해 법선 변위 \\(v'_i = 0\\)만 구속하며, 단면 강도는 축·굽힘 합성응력 \\(\\sigma_{\\max} = \\frac{|N|}{A} + \\frac{|M|_{\\max} c}{I}\\)으로 판정합니다.",
+            "prose": "경사각 \\(\\alpha\\)인 경사 롤러 지점(절점 \\(i\\))에서는 해당 절점 3×3 블록에만 \\([t_i] = \\begin{bmatrix} \\cos\\alpha & \\sin\\alpha & 0 \\\\ -\\sin\\alpha & \\cos\\alpha & 0 \\\\ 0 & 0 & 1 \\end{bmatrix}\\)을 배치해 법선 변위 \\(v'_i = 0\\)만 구속하고 접선 변위 \\(u'_i\\)와 회전각 \\(\\phi_i\\)는 자유롭게 남깁니다.\n\n부재 단면 설계에서는 복원된 국소 축력 \\(N = f'_{2x}\\)과 최대 굽힘모멘트 \\(M_{\\max}\\)을 합산한 **합성 최대 수직응력**으로 항복 안전 여부를 판정합니다.\n\n\\(\\sigma_{\\max} = \\frac{|N|}{A} + \\frac{|M|_{\\max} c}{I}\\)\n\n프레임의 경사 롤러 지점 처리는 3장 트러스의 2×2 부분 회전 행렬에 회전 불변 대각 성분 1을 덧붙인 3×3 블록 \\([t_i]\\)을 해당 절점 대각 자리에만 끼워 넣는 방식으로 완전히 일반화됩니다. 전역 방정식을 \\([T_1][K][T_1]^T\\{d^*\\} = [T_1]\\{F\\}\\)로 변환해 경사면 수직 변위 \\(v'_i = 0\\)만 소거해 풀고, \\(\\{d\\} = [T_1]^T\\{d^*\\}\\)로 되돌린 뒤 국소 내력을 복원해 축력과 최대 굽힘모멘트를 합성한 \\(\\sigma_{\\max} = \\frac{|N|}{A} + \\frac{|M|_{\\max} c}{I}\\)로 단면 항복 안전 여부를 최종 판정합니다.",
+            "stageState": {
+              "assetId": "causal-ch05-frame-grid",
+              "step": 1
+            },
+            "rigor": {
+              "title": "프레임 경사 롤러 3×3 부분 회전과 축-굽힘 합성응력 판정",
+              "chunks": [
+                "\\([t_i] = \\begin{bmatrix}\\cos\\alpha & \\sin\\alpha & 0 \\\\ -\\sin\\alpha & \\cos\\alpha & 0 \\\\ 0 & 0 & 1\\end{bmatrix}, \\qquad \\sigma_{\\max} = \\frac{|N|}{A} + \\frac{|M|_{\\max} c}{I}\\)"
+              ],
+              "items": [
+                "자유도 구속 분리: 경사 롤러 절점 \\(i\\)에서는 경사면 수직 변위 \\(v'_i = 0\\) 하나만 구속되고, 경사면 접선 미끄럼 \\(u'_i\\)과 면외 회전각 \\(\\phi_i\\)는 모두 자유도로 남습니다.",
+                "합성응력의 물리 근거: 프레임 부재 단면의 가장자리 섬유에는 균일 축응력 \\(\\frac{N}{A}\\)과 굽힘응력 \\(\\pm\\frac{M c}{I}\\)이 동시에 겹치므로, 같은 부호로 중첩되는 쪽 가장자리에서 최대 절대 응력이 발생합니다.",
+                "최대 모멘트 위치 확인: 경간 내부에 분포하중이나 집중하중이 있으면 최대 굽힘모멘트 \\(|M|_{\\max}\\)이 양 끝 절점이 아니라 전단력이 0이 되는 경간 내부에 생길 수 있으므로 BMD 전체를 확인해야 합니다.",
+                "압축 부재 추가 검토: 축력 \\(N\\)이 큰 압축 기둥에서는 합성 항복 응력뿐 아니라 오일러 좌굴 한계(\\(P_{\\mathrm{cr}} = \\frac{\\pi^2 EI}{(KL)^2}\\))도 함께 점검하는 것이 구조 설계의 기본입니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-frame-dist-skew",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -7.1 612 280' role='img' aria-label='기울어진 프레임 부재 분포하중의 국소 분해와 경사 롤러 지점 3곱하기3 부분 회전'><text x='306' y='11.9' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>경사 부재 분포하중 분해와 경사 롤러 지점 처리</text><rect data-group='body' x='10' y='40' width='290' height='200' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='155' y='64' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>경사 부재 분포하중 투영</text><line class='hidden-edge' x1='36.0' y1='188.0' x2='142.0' y2='188.0' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='15.6 3.9'/><g data-group='dim' class='dim'><g class='dim'><path d='M112.00 188.00 A76.00 76.00 0 0 0 108.21 164.31' fill='none' stroke='#3a4252' stroke-width='1.40' stroke-linecap='butt'/><path d='M104.10 151.79 L111.59 163.20 L104.83 165.42 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='128.0' y='177.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='500'>θ</text></g><line x1='36.0' y1='188.0' x2='191.4' y2='105.4' stroke='#2f6690' stroke-width='4.5'/><circle cx='36.0' cy='188.0' r='4.5' fill='#1f2933'/><circle cx='191.4' cy='105.4' r='4.5' fill='#1f2933'/><line x1='73.30' y1='140.17' x2='73.30' y2='154.67' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M73.30 163.17 L69.70 154.67 L76.90 154.67 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='110.59' y1='120.34' x2='110.59' y2='134.84' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M110.59 143.34 L106.99 134.84 L114.19 134.84 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='147.89' y1='100.51' x2='147.89' y2='115.01' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M147.89 123.51 L144.29 115.01 L151.49 115.01 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='182.07' y1='82.33' x2='182.07' y2='96.83' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M182.07 105.33 L178.47 96.83 L185.67 96.83 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='74' y='100' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>수평투영 w</text><line x1='198.00' y1='138.00' x2='169.30' y2='153.26' stroke='#2f6690' stroke-width='1.8' stroke-linecap='butt'/><path d='M160.92 157.72 L167.43 149.73 L171.18 156.79 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='198.00' y1='138.00' x2='213.26' y2='166.70' stroke='#2a7f62' stroke-width='1.8' stroke-linecap='butt'/><path d='M217.72 175.08 L209.73 168.57 L216.79 164.82 Z' fill='#2a7f62' stroke='#2a7f62' stroke-width='0.75' stroke-linejoin='round'/><text x='192' y='204' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>w cosθ sinθ</text><text x='258' y='172' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='500'>w cos²θ</text><text x='155' y='226' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>{f'} = [k'][T]{d} − {f'₀}</text><rect data-group='body' x='312' y='40' width='290' height='200' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='457' y='64' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>경사 지점 3×3 부분 회전</text><line x1='352.0' y1='194.0' x2='352.0' y2='144.0' stroke='#2f6690' stroke-width='4.2'/><line x1='352.0' y1='144.0' x2='464.0' y2='144.0' stroke='#2f6690' stroke-width='4.2'/><circle cx='352.0' cy='194.0' r='4.8' fill='#1f2933'/><circle cx='352.0' cy='144.0' r='4.8' fill='#1f2933'/><text x='336' y='199' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='400'>1</text><text x='336' y='148' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='400'>2</text><line class='hidden-edge' x1='470.0' y1='144.0' x2='574' y2='144.0' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='15.6 3.9'/><g data-group='dim' class='dim'><g class='dim'><path d='M538.00 144.00 A74.00 74.00 0 0 0 533.58 118.81' fill='none' stroke='#3a4252' stroke-width='1.40' stroke-linecap='butt'/><path d='M529.09 106.42 L536.92 117.59 L530.23 120.02 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='552.0' y='133.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='500'>α</text></g><line x1='440.8' y1='175.9' x2='510.1' y2='135.9' stroke='#3a4252' stroke-width='2.2'/><line x1='447.8' y1='171.9' x2='449.3' y2='180.4' stroke='#5a6472' stroke-width='1.1'/><line x1='458.1' y1='165.9' x2='459.6' y2='174.4' stroke='#5a6472' stroke-width='1.1'/><line x1='468.5' y1='159.9' x2='470.0' y2='168.4' stroke='#5a6472' stroke-width='1.1'/><line x1='478.9' y1='153.9' x2='480.4' y2='162.4' stroke='#5a6472' stroke-width='1.1'/><line x1='489.3' y1='147.9' x2='490.8' y2='156.4' stroke='#5a6472' stroke-width='1.1'/><line x1='499.7' y1='141.9' x2='501.2' y2='150.4' stroke='#5a6472' stroke-width='1.1'/><circle cx='459.7' cy='158.6' r='4.2' fill='#ffffff' stroke='#3a4252' stroke-width='1.5'/><circle cx='478.8' cy='147.6' r='4.2' fill='#ffffff' stroke='#3a4252' stroke-width='1.5'/><line x1='464.00' y1='144.00' x2='532.85' y2='104.25' stroke='#2f6690' stroke-width='1.9' stroke-linecap='butt'/><path d='M541.94 99.00 L535.05 108.06 L530.65 100.44 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='464.00' y1='144.00' x2='441.25' y2='104.60' stroke='#b5651d' stroke-width='1.9' stroke-linecap='butt'/><path d='M436.00 95.50 L445.06 102.40 L437.44 106.80 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><path d='M493.11 119.57 A38.00 38.00 0 0 0 466.78 106.10' fill='none' stroke='#2a7f62' stroke-width='1.70' stroke-linecap='butt'/>\n<path d='M451.32 104.97 L467.34 98.37 L466.21 113.83 Z' fill='#2a7f62' stroke='#2a7f62' stroke-width='0.75' stroke-linejoin='round'/><circle cx='464.0' cy='144.0' r='5.2' fill='#b5651d'/><text x='440.0' y='132.0' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='400'>3</text><text x='556.0' y='100.0' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>u'₃</text><text x='424.0' y='98.0' font-size='15.1' text-anchor='end' fill='#b5651d' font-weight='500'>v'₃=0</text><text x='488.0' y='92.0' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='500'>φ'₃</text><text x='457' y='226' font-size='15.1' text-anchor='middle' fill='#1f2933'>절점 3만 [t₃] 회전 (u'₃, φ'₃ 자유)</text><text x='306' y='264' font-size='15.1' text-anchor='middle' fill='#1f2933'>국소 좌표로 돌려 등가하중 {f'₀}를 빼야 부재력이 맞습니다</text></svg>",
+            "title": "경사 부재 분포하중 분해와 경사 롤러 지점 처리",
+            "tabLabel": "경사 분포하중과 경사 지점"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-global-load-direction",
+            "note": "「기울어진 지붕 보 위에 수직(전역 \\(-y\\)) 방향 눈 하중이 쌓였을 때 국소 공식 \\(-\\frac{wL}{2},\\ -\\frac{wL^2}{12}\\)에 전체 하중 \\(w\\)를 그대로 넣으면 된다」고 착각하기 쉽습니다. 그렇지 않습니다 — 전역 수직 분포하중을 먼저 부재 방향 성분(\\(w_\\parallel\\))과 부재 수직 성분(\\(w_\\perp\\))으로 분해하거나, 투영 길이 기준 국소 등가하중으로 바꿔야 축력 성분까지 정확히 들어갑니다.",
+            "belief": "「보가 기울어져 있어도 분포하중 크기 w를 그대로 \\(\\frac{wL}{2},\\ \\frac{wL^2}{12}\\) 공식에 넣으면 된다」",
+            "refute": "경사 부재에는 전역 수직 하중의 일부가 부재 축을 따라 미끄러지므로 축 방향 등가하중도 함께 생깁니다.",
+            "why": "수직 성분과 축 성분을 나누지 않으면 부재 축력이 누락되고 전역 힘 평형도 어긋납니다.",
+            "model": "경사 부재의 분포하중은 반드시 국소 \\(x', y'\\) 성분으로 투영해 \\(\\{f'_0\\}\\)를 만든 뒤 \\([T]^T\\{f'_0\\}\\)로 변환합니다."
+          },
+          {
+            "id": "pit-05-global-local-mix",
+            "note": "「전역 변위 벡터 \\(\\{d\\}\\)에 바로 국소 강성행렬 \\([k']\\)를 곱하면 부재 축력과 휨모멘트가 나온다」고 실수하기 쉽습니다. 경사나 수직 부재에서는 전역 변위가 축과 횡방향이 섞여 있으므로 반드시 \\(\\{d'\\} = [T]\\{d\\}\\)로 회전한 뒤 \\([k']\\{d'\\} - \\{f'_0\\}\\)을 계산해야 합니다.",
+            "belief": "「전역 [K]로 변위를 구했으니 국소 내력은 [k']{d}만으로 바로 구할 수 있다」",
+            "refute": "변환 행렬 [T]를 빠뜨리면 수직 기둥의 수평 처짐이 축변형으로 잘못 계산되어 수만 kN의 가짜 축력이 나옵니다.",
+            "why": "전역 x, y 방향 변위 성분과 부재 국소 축 x′, y′ 방향 성분이 각도 θ만큼 어긋나 있기 때문입니다.",
+            "model": "부재력 복원은 항상 ① {d′} = [T]{d} 변환 → ② {f′} = [k′]{d′} − {f′₀} 계산 → ③ 평형 검산 순서를 따릅니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-load-01",
+            "title": "경사 프레임 내력을 국소 좌표 {f'}로 복원할 때의 실무 이점",
+            "prompt": "분포하중이 실린 경사 프레임 부재에서 전역 반력 대신 국소 좌표 벡터 \\(\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)로 내력을 복원하면 무엇이 편리한가요?",
+            "answer": "국소 힘 벡터 \\(\\{f'\\}\\)의 1, 4행이 부재 축력, 2, 5행이 수직 전단력, 3, 6행이 굽힘모멘트로 바로 분리되므로 좌표 재변환 없이 즉시 전단력·모멘트 선도와 합성응력을 검토할 수 있습니다."
+          },
+          {
+            "id": "wu-ch05-load-02",
+            "title": "수평 투영 연직 하중 w를 경사 부재에 적용할 때의 환산 단계",
+            "prompt": "경사각 \\(\\theta\\)인 지붕보에 수평 투영 길이당 연직 하중 \\(w\\)가 작용할 때, 횡방향 분포하중 공식에 \\(w\\)를 그대로 넣지 않고 \\(w'_y = -w\\cos^2\\theta\\)로 바꾸는 이유는 무엇인가요?",
+            "answer": "수평 투영 길이를 실제 부재 길이로 환산할 때 \\(\\cos\\theta\\)가 한 번 곱해지고(\\(w' = w\\cos\\theta\\)), 이를 다시 부재 수직 방향으로 사영할 때 \\(\\cos\\theta\\)가 한 번 더 곱해지기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "경사 프레임 분포하중 복원과 경사 롤러 자유도 구속 판별",
+          "prompt": "경사 부재 분포하중의 국소 내력 복원 식과 프레임 경사 롤러 지점 구속 규칙을 고르시오.",
+          "slot1Label": "① 전역 변위 {d}를 푼 뒤 분포하중이 걸린 경사 프레임 부재의 국소 내력 {f'} 복원 식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "전역 변위를 [T]로 국소 변환한 뒤 등가하중을 뺀 \\(\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)으로 계산"
+            },
+            {
+              "id": "b",
+              "label": "전역 변위 벡터를 변환하지 않고 국소 강성행렬에 직접 곱한 \\(\\{f'\\} = [k']\\{d\\}\\)만으로 요소 끝단 내력을 산출"
+            },
+            {
+              "id": "c",
+              "label": "전역 변위를 국소 좌표로 변환한 뒤 국소 일 등가절점하중을 반대로 더한 \\(\\{f'\\} = [k'][T]\\{d\\} + \\{f'_0\\}\\)으로 산출"
+            }
+          ],
+          "slot2Label": "② 프레임 경사 롤러 절점 i에 3×3 부분 회전 [t_i]를 적용한 뒤 구속·유지할 자유도",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "경사면 법선 변위 \\(v'_i = 0\\)만 구속하고, 접선 변위 \\(u'_i\\)와 회전각 φ_i는 모두 자유로 유지"
+            },
+            {
+              "id": "y",
+              "label": "경사면 법선 변위 \\(v'_i = 0\\)과 면내 절점 회전각 \\(\\phi_i = 0\\)을 동시에 구속하고 접선 변위만 허용"
+            },
+            {
+              "id": "z",
+              "label": "경사면에서의 절점 회전각 \\(\\phi_i = 0\\)만 소거하고 법선과 접선 병진 변위 \\(u'_i, v'_i\\)는 모두 자유로 유지"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "전역 변위는 반드시 [T]{d}로 국소 변환한 뒤 \\(\\{f'_0\\}\\)를 차감해야 하며, 경사 롤러는 법선 변위 \\(v'_i = 0\\)만 구속하고 접선 이동과 회전은 허용합니다.",
+          "errMsg": "전역 변위 {d}에 국소 [k']을 직접 곱하면 좌표계가 어긋나며, 롤러 지점은 회전을 막지 않으므로 φ_i를 자유로 두어야 합니다."
+        }
+      },
+      {
+        "id": "sec-grid",
+        "num": "5.3절",
+        "heading": "면외 하중을 받는 격자(Grid) 구조물 해석",
+        "topicTag": "격자(Grid) 요소, 면외 하중, 비틀림 상수 J, 개단면 대 폐단면, 굽힘-비틀림 연성",
+        "defaultAsset": "fig-05-grid-dof",
+        "assets": [
+          "fig-05-grid-dof",
+          "fig-05-grid-torsion-section",
+          "causal-ch05-frame-grid"
+        ],
+        "beats": [
+          {
+            "id": "sec-grid-b1",
+            "anchor": "\\(x\\)–\\(z\\) 수평 평면 격자 요소는 면외 처짐 \\(v_y\\)와 두 회전 \\((\\theta'_x, \\theta'_z)\\) 3자유도로 굽힘과 비틀림 강성 \\(\\frac{GJ}{L}\\)을 결합하고 \\(x\\)–\\(z\\) 평면에서 변환합니다.",
+            "prose": "교량 바닥판이나 건물 바닥 보처럼 \\(x\\)–\\(z\\) 수평 평면에 놓인 부재가 수직 면외(\\(+y\\)) 하중만 받을 때는 축 변위를 생략하고 절점당 3자유도(면외 처짐 \\(v_y\\), 부재축 비틀림 회전 \\(\\theta'_x\\), 굽힘 회전 \\(\\theta'_z\\))로 **6×6 격자(grid) 요소**를 구성합니다.\n\n\\([k'_G] = \\begin{bmatrix} \\frac{12EI}{L^3} & 0 & \\frac{6EI}{L^2} & -\\frac{12EI}{L^3} & 0 & \\frac{6EI}{L^2} \\\\ 0 & \\frac{GJ}{L} & 0 & 0 & -\\frac{GJ}{L} & 0 \\\\ \\frac{6EI}{L^2} & 0 & \\frac{4EI}{L} & -\\frac{6EI}{L^2} & 0 & \\frac{2EI}{L} \\\\ -\\frac{12EI}{L^3} & 0 & -\\frac{6EI}{L^2} & \\frac{12EI}{L^3} & 0 & -\\frac{6EI}{L^2} \\\\ 0 & -\\frac{GJ}{L} & 0 & 0 & \\frac{GJ}{L} & 0 \\\\ \\frac{6EI}{L^2} & 0 & \\frac{2EI}{L} & -\\frac{6EI}{L^2} & 0 & \\frac{4EI}{L} \\end{bmatrix}\\)\n\n수직 처짐 \\(v_y\\)는 변환 불변(대각 1)이고 두 회전 \\((\\theta_x, \\theta_z)\\)가 방향코사인 \\(C = \\frac{x_2 - x_1}{L},\\ S = \\frac{z_2 - z_1}{L}\\)로 서로 섞이는 변환 행렬 \\([T_G]\\)을 통해 \\([k_G] = [T_G]^T[k'_G][T_G]\\)를 얻습니다. 직교 L자 격자(1(0,0,0)–2(3,0,0)–3(3,0,-3), 절점 1, 3 고정, 절점 2 하향 20 kN)에서는 부재 1의 굽힘 회전 \\(\\phi_z\\)가 직교 접합 부재 2의 비틀림 회전으로 직접 연성되어 \\(v_2 = -4.922\\,\\mathrm{mm},\\ \\phi_{x2} = +2.344\\,\\mathrm{mrad},\\ \\phi_{z2} = -2.344\\,\\mathrm{mrad}\\)이 산출됩니다.\n\n격자(Grid) 구조물에서는 수직 면외(\\(+y\\)) 처짐 \\(v_y\\)가 \\(x\\)–\\(z\\) 수평 평면 회전에 불변이므로 변환 행렬 \\([T_G]\\)의 1번·4번 대각 항이 1이고, 나머지 두 회전 \\((\\theta_x, \\theta_z)\\)가 방향코사인 \\(C = \\frac{x_2 - x_1}{L}\\), \\(S = \\frac{z_2 - z_1}{L}\\)로 서로 섞입니다.\n\n\\([T_G] = \\begin{bmatrix} 1 & 0 & 0 & 0 & 0 & 0 \\\\ 0 & C & S & 0 & 0 & 0 \\\\ 0 & -S & C & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 1 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & C & S \\\\ 0 & 0 & 0 & 0 & -S & C \\end{bmatrix}, \\qquad [k_G] = [T_G]^T[k'_G][T_G]\\)\n\n직교 L자 격자 예시(절점 1(0,0,0)–2(3,0,0)–3(3,0,-3), 절점 1과 3 고정, 절점 2 수직 하향 하중 \\(F_{2y} = -20.0\\,\\mathrm{kN}\\), \\(E = 200\\,\\mathrm{GPa},\\ G = 80\\,\\mathrm{GPa},\\ I = 8.0\\times 10^{-5}\\,\\mathrm{m^4},\\ J = 4.0\\times 10^{-5}\\,\\mathrm{m^4}\\))에서는 부재 1(1→2)의 굽힘 회전 \\(\\phi_z\\)가 직각으로 만나는 부재 2(2→3)의 비틀림 회전과 직접 연성되어 자유도 3개 풀이로 \\(v_2 = -4.922\\,\\mathrm{mm},\\ \\phi_{x2} = +2.344\\,\\mathrm{mrad},\\ \\phi_{z2} = -2.344\\,\\mathrm{mrad}\\)이 얻어집니다. 두 부재가 \\(x\\)축과 \\(z\\)축을 따라 만나는 직교 접합부에서는 굽힘 회전 벡터와 비틀림 회전 벡터가 서로 교환되므로, 오른손 좌표계(\\(x\\) 오른쪽, \\(y\\) 위쪽, \\(z\\) 화면 앞쪽)를 끝까지 일관되게 유지해야 회전 벡터의 부호 오류를 막을 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-05-grid-dof",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "x–z 격자 요소의 굽힘-비틀림 연성과 오른손 법칙 부호 규약",
+              "chunks": [
+                "\\(C = \\frac{x_2 - x_1}{L}, \\qquad S = \\frac{z_2 - z_1}{L}, \\qquad [k_G] = [T_G]^T[k'_G][T_G]\\)"
+              ],
+              "items": [
+                "축 변위 생략 조건: 모든 외력이 수평 \\(x\\)–\\(z\\) 격자 평면에 수직(\\(\\pm y\\))으로만 작용하고 면내 수평 하중이 없을 때 축 자유도 \\(u' = 0\\)을 생략해 절점당 3자유도로 축약합니다.",
+                "직교 접합부의 굽힘-비틀림 교환: \\(x\\)방향 부재가 아래로 휘며 생기는 \\(z\\)축 회전은 \\(z\\)방향 부재 입장에서는 정확히 부재축 둘레의 비틀림 회전이므로, 격자 구조에서는 굽힘 강성과 비틀림 강성이 강하게 맞물립니다.",
+                "오른손 법칙 부호 확인: 엄지손가락을 양의 축(\\(+x\\) 또는 \\(+z\\)) 방향으로 향했을 때 나머지 네 손가락이 감기는 방향을 양의 회전각과 양의 모멘트·토크로 통일해야 부호 착오가 사라집니다.",
+                "국소 내력 복원: 변위 해로부터 \\(\\{f'_G\\} = [k'_G][T_G]\\{d\\}\\)을 계산하면 1, 4행은 수직 전단력, 2, 5행은 비틀림 토크, 3, 6행은 굽힘모멘트로 깔끔하게 분리됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-grid-b2",
+            "anchor": "비틀림 강성 \\(\\frac{GJ}{L}\\)에는 극관성모멘트 \\(I_p\\)가 아닌 비틀림 상수 \\(J\\)를 써야 하며, 동일 단면적에서도 박벽 폐단면이 개단면보다 비틀림에 수십 배 강합니다.",
+            "prose": "격자 구조물의 비틀림 강성 \\(\\frac{GJ}{L}\\)을 계산할 때 비틀림 상수 \\(J\\)가 단면의 극관성모멘트 \\(I_p\\)와 정확히 같은 경우는 원형 단면뿐이며, 비원형 단면은 반드시 고체역학 비틀림 이론([[고체역학@ch09:sec-torsion-formula|고체역학 9장]])에 따라 단면 형상에 맞는 \\(J\\) 공식을 구분해 대입해야 합니다.\n\n| 단면 형상 | 비틀림 상수 \\(J\\) 근사식 | 비고 및 주의점 |\n|---|---|---|\n| 원형 중실축(반지름 \\(r\\)) | \\(\\frac{\\pi r^4}{2}\\) | 유일하게 \\(J = I_p\\) 정확 성립 |\n| 원형 중공축(외경 \\(r_o\\), 내경 \\(r_i\\)) | \\(\\frac{\\pi (r_o^4 - r_i^4)}{2}\\) | \\(J = I_p\\) 정확 성립 |\n| 직사각 개단면(폭 \\(b \\gg t\\)) | \\(\\frac{b t^3}{3}\\) | 극관성모멘트 대비 매우 작음 |\n| I형강 및 ㄷ형강 개단면 | \\(\\sum \\frac{b_i t_i^3}{3}\\) | 플랜지와 웨브 조각 합산 근사 |\n| 정사각 박벽 폐단면(변 \\(a\\), 두께 \\(t\\)) | \\(a^3 t\\) | 동일 단면적 개단면보다 수십 배 강함 |\n\n특히 박벽 개단면은 두께의 세제곱 \\(t^3\\)에 비례해 비틀림 상수가 극도로 작아지는 반면, 박벽 폐단면은 브레트(Bredt) 공식 \\(J_{\\mathrm{closed}} = \\frac{4 A_m^2 t}{s_p}\\)을 따라 단면 내부 폐회로 넓이 \\(A_m\\)의 제곱에 비례하므로 비틀림 강성이 압도적으로 커집니다.",
+            "stageState": {
+              "assetId": "fig-05-grid-torsion-section",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "비원형 단면의 비틀림 상수 J 대 극관성모멘트 Ip 구분",
+              "chunks": [
+                "\\(J_{\\mathrm{open}} = \\sum \\frac{b_i t_i^3}{3}, \\qquad J_{\\mathrm{closed}} = \\frac{4 A_m^2 t}{s_p}\\)"
+              ],
+              "items": [
+                "초학자 오해 반박: I형강이나 직사각 평판의 비틀림 상수 자리에 극관성모멘트 \\(I_p = I_y + I_z\\)을 잘못 넣으면 실제보다 수십~수백 배 과도한 비틀림 강성이 입력되어 격자 처짐과 회전각이 크게 왜곡됩니다.",
+                "뒤틀림(warping) 물리 원인: 비원형 단면은 비틀릴 때 평면 단면이 축 방향으로 울퉁불퉁하게 뒤틀리므로 원형 축의 \\(J = I_p\\) 가정이 성립하지 않습니다.",
+                "브레트 공식 변수 뜻: \\(A_m\\)은 박벽 폐단면 벽 두께 중심선이 둘러싸는 내부 면적이고, \\(s_p\\)는 그 중심선 둘레 길이입니다(정사각관이면 \\(A_m = a^2,\\ s_p = 4a \\Rightarrow J = a^3 t\\)).",
+                "I형강 근사 계산 예시: 상·하 플랜지 \\(b=150,\\ t_f=10\\,\\mathrm{mm}\\)와 웨브 \\(h=200,\\ t_w=8\\,\\mathrm{mm}\\)이면 각 판 조각의 \\(\\frac{1}{3}b_i t_i^3\\)을 합산해 \\(J \\approx 1.341\\times 10^5\\,\\mathrm{mm^4}\\)을 얻습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-grid-b3",
+            "anchor": "같은 단면적이라도 박벽 폐단면은 개단면보다 비틀림 상수 \\(J\\)가 수십 배 이상 커져 면외 회전 강성이 압도적으로 높아집니다.",
+            "prose": "예를 들어 단면적이 \\(500\\,\\mathrm{mm^2}\\)로 같은 개단면 평판(\\(b=100,\\ t=5.0\\,\\mathrm{mm}\\))은 \\(J_{\\mathrm{open}} = 4167\\,\\mathrm{mm^4}\\)인 반면, 폐단면 사각관(벽 두께 중심선 한 변 \\(a = 50.0\\,\\mathrm{mm},\\ t = 2.50\\,\\mathrm{mm}\\))은 브레트 공식으로 \\(J_{\\mathrm{closed}} = 312500\\,\\mathrm{mm^4}\\)에 달해 동일 중량에서 비틀림 강성이 **75.0배** 더 큽니다.\n\n철판 단면적이 \\(500\\,\\mathrm{mm^2}\\)로 완전히 동일한 개단면 평판(\\(b = 100\\,\\mathrm{mm},\\ t = 5.0\\,\\mathrm{mm}\\))과 폐단면 사각관(벽 두께 중심선 한 변 \\(a = 50.0\\,\\mathrm{mm},\\ t = 2.50\\,\\mathrm{mm}\\))의 비틀림 상수 계산을 직접 대조하면 그 차이가 수치로 확연히 드러납니다.\n\n- 개단면 평판: \\(J_{\\mathrm{open}} = \\frac{100 \\times 5.0^3}{3} = 4167\\,\\mathrm{mm^4}\\)입니다.\n- 폐단면 사각관: \\(J_{\\mathrm{closed}} = 50^3 \\times 2.5 = 312500\\,\\mathrm{mm^4}\\)입니다.\n- 비틀림 강성비: \\(\\frac{J_{\\mathrm{closed}}}{J_{\\mathrm{open}}} = 75.0\\)배로, 똑같은 무게의 강재를 쓰더라도 닫힌 박스 단면은 전단류가 벽면을 따라 연속 순환하므로 비틀림에 75배 더 단단합니다.",
+            "stageState": {
+              "assetId": "causal-ch05-frame-grid",
+              "step": 2
+            },
+            "rigor": {
+              "title": "전단류 폐회로 유무에 따른 박벽 단면 비틀림 강성 75배 격차",
+              "chunks": [
+                "\\(\\frac{J_{\\mathrm{closed}}}{J_{\\mathrm{open}}} = \\frac{312500}{4167} = 75.0\\)"
+              ],
+              "items": [
+                "물리적 메커니즘: 폐단면은 벽 전체에 일정한 전단류 \\(q = \\tau t\\)가 닫힌 고리를 이루며 큰 모멘트 팔을 형성하지만, 개단면은 얇은 벽 두께 양면에서 전단응력이 서로 반대 방향으로 돌며 작은 팔만 형성합니다.",
+                "길이 방향 슬릿의 치명적 영향: 사각관 한쪽 벽에 길이 방향으로 가느다란 틈 하나만 내도 전단류 폐회로가 끊겨 단숨에 개단면으로 전락하며 비틀림 강성이 수십 분의 일로 추락합니다.",
+                "교량·차체 설계 연결: 곡선 교량 거더나 자동차 섀시 격자 프레임처럼 비틀림 하중이 큰 구조물에 I형강 대신 닫힌 박스 거더와 중공 튜브를 채택하는 직접적 공학 근거입니다.",
+                "격자 해석 입력 검산: 격자 모델에서 개단면과 폐단면의 \\(J\\) 자릿수 차이가 매우 크므로, 입력 전 단면 치수 단위(\\(\\mathrm{m^4}\\) 대 \\(\\mathrm{mm^4}\\))와 공식을 이중 확인합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-grid-dof",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1 612 262' role='img' aria-label='국소 x프라임-z프라임 평면 격자 요소 양 절점의 3자유도(면외 처짐, 비틀림, 굽힘)와 전역 좌표 연성 변환'><text x='306' y='21' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>격자(Grid) 요소 국소축 3자유도(v, θx', θz')와 전역 연성</text><path d='M84.0 156.0 L314.0 156.0 L276.0 188.0 L46.0 188.0 Z' fill='#f1f5f9' stroke='#cbd5e1' stroke-width='1.3' stroke-linejoin='round'/><line x1='84.00' y1='172.00' x2='325.50' y2='172.00' stroke='#3a4252' stroke-width='1.7' stroke-linecap='butt'/><path d='M336.00 172.00 L325.50 176.40 L325.50 167.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='84.00' y1='172.00' x2='84.00' y2='62.50' stroke='#2f6690' stroke-width='1.7' stroke-linecap='butt'/><path d='M84.00 52.00 L88.40 62.50 L79.60 62.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='84.00' y1='172.00' x2='48.58' y2='196.95' stroke='#3a4252' stroke-width='1.7' stroke-linecap='butt'/><path d='M40.00 203.00 L46.05 193.36 L51.12 200.55 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='346' y='177' font-size='15.1' text-anchor='start' fill='#3a4252' font-weight='500'>x'</text><text x='72' y='64' font-size='15.1' text-anchor='end' fill='#2f6690' font-weight='500'>y (면외)</text><text x='22' y='224' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='500'>z'</text><line x1='140.0' y1='172.0' x2='264.0' y2='172.0' stroke='#b5651d' stroke-width='5.0'/><line x1='140.00' y1='164.00' x2='140.00' y2='116.50' stroke='#2f6690' stroke-width='2.0' stroke-linecap='butt'/><path d='M140.00 106.00 L144.40 116.50 L135.60 116.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='264.00' y1='164.00' x2='264.00' y2='116.50' stroke='#2f6690' stroke-width='2.0' stroke-linecap='butt'/><path d='M264.00 106.00 L268.40 116.50 L259.60 116.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M128.00 151.22 A24.00 24.00 0 0 0 118.64 182.95' fill='none' stroke='#2a7f62' stroke-width='1.70' stroke-linecap='butt'/>\n<path d='M125.71 196.74 L111.75 186.49 L125.54 179.41 Z' fill='#2a7f62' stroke='#2a7f62' stroke-width='0.75' stroke-linejoin='round'/><path d='M177.49 153.46 A20.00 20.00 0 0 1 187.28 182.07' fill='none' stroke='#b5651d' stroke-width='1.70' stroke-linecap='butt'/>\n<path d='M179.48 195.46 L180.58 178.17 L193.98 185.97 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><path d='M239.49 153.46 A20.00 20.00 0 0 1 249.28 182.07' fill='none' stroke='#b5651d' stroke-width='1.70' stroke-linecap='butt'/>\n<path d='M241.48 195.46 L242.58 178.17 L255.98 185.97 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><path d='M276.00 192.78 A24.00 24.00 0 0 0 285.36 161.05' fill='none' stroke='#2a7f62' stroke-width='1.70' stroke-linecap='butt'/>\n<path d='M278.29 147.26 L292.25 157.51 L278.46 164.59 Z' fill='#2a7f62' stroke='#2a7f62' stroke-width='0.75' stroke-linejoin='round'/><circle cx='140.0' cy='172.0' r='5.5' fill='#1f2933'/><circle cx='264.0' cy='172.0' r='5.5' fill='#1f2933'/><text x='110' y='219' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>절점 1</text><text x='298' y='219' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>절점 2</text><text x='154' y='118' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>v₁</text><text x='112' y='136' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='500'>θz'₁</text><text x='176' y='219' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>θx'₁</text><text x='278' y='118' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>v₂</text><text x='304' y='138' font-size='15.1' text-anchor='start' fill='#2a7f62' font-weight='500'>θz'₂</text><text x='234' y='219' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>θx'₂</text><rect data-group='body' x='370' y='44' width='230' height='180' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='485' y='70' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>국소축 vs 전역 변환</text><text x='485' y='102' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>국소축 (절점당 3DOF)</text><text x='485' y='125' font-size='15.1' text-anchor='middle' fill='#1f2933'>v, θx'(비틀림), θz'(굽힘)</text><text x='485' y='162' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>전역 변환 [T<tspan dy='2.5' font-size='85%'>G</tspan><tspan dy='-2.5'>] (x–z)</tspan></text><text x='485' y='185' font-size='15.1' text-anchor='middle' fill='#1f2933'>v 불변, (θx', θz')↔(θx, θz)</text><text x='485' y='210' font-size='15.1' text-anchor='middle' fill='#5a6472'>경사, 직교 시 굽힘-비틀림 연성</text><text x='306' y='254' font-size='15.1' text-anchor='middle' fill='#1f2933'>국소축 비틀림(θx')과 굽힘(θz')이 [T<tspan dy='2.5' font-size='85%'>G</tspan><tspan dy='-2.5'>]로 전역 축(θx, θz)에 연성됩니다</tspan></text></svg>",
+            "title": "x–z 평면 격자(Grid) 요소의 면외 변위와 비틀림·굽힘 자유도",
+            "tabLabel": "x-z 격자 요소 자유도"
+          },
+          {
+            "id": "fig-05-grid-torsion-section",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 4.0 612 266' role='img' aria-label='동일 단면적 500 mm² 박벽 개단면과 폐단면의 비틀림 상수 J 비교'><text x='306' y='21.9' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>박벽 개단면 대 폐단면의 비틀림 상수 J 비교 (A = 500 mm²)</text><rect data-group='body' x='24' y='48' width='272' height='186' rx='8' fill='#f8fafc' stroke='#dce3ea' stroke-width='1.4'/><text x='160' y='72' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='700'>개단면 평판 (b=100, t=5.0 mm)</text><rect data-group='body' x='64' y='112' width='168' height='20' rx='2' fill='#fdecec' stroke='#c0392b' stroke-width='2.2'/><text x='148' y='100' font-size='15.1' text-anchor='middle' fill='#5a6472' font-weight='500'>b = 100</text><text x='246' y='127' font-size='15.1' text-anchor='start' fill='#5a6472' font-weight='500'>t=5</text><text x='158.5' y='180' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='500'>J =</text><g class='frac'><text x='180' y='168.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>bt<tspan dy='-6.04' font-size='83%'>3</tspan></text><line x1='164.55' y1='174' x2='195.45' y2='174' stroke='#1f2933' stroke-width='1' stroke-linecap='butt'/><text x='180' y='190.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>3</text></g><text x='160' y='218' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='700'>4,167 mm⁴ (약함)</text><rect data-group='body' x='316' y='48' width='272' height='186' rx='8' fill='#f8fafc' stroke='#dce3ea' stroke-width='1.4'/><text x='452' y='72' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>폐단면 사각관 (a=50, t=2.5 mm)</text><rect data-group='body' x='416' y='90' width='64' height='64' rx='2' fill='#e8f5f0' stroke='#2a7f62' stroke-width='2.4'/><rect data-group='body' x='426' y='100' width='44' height='44' rx='1' fill='#ffffff' stroke='#2a7f62' stroke-width='1.4'/><line x1='428.00' y1='95.00' x2='458.50' y2='95.00' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M469.00 95.00 L458.50 99.50 L458.50 90.50 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='468.00' y1='149.00' x2='437.50' y2='149.00' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M427.00 149.00 L437.50 144.50 L437.50 153.50 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='404' y='126' font-size='15.1' text-anchor='end' fill='#5a6472' font-weight='500'>a=50</text><text x='492' y='126' font-size='15.1' text-anchor='start' fill='#b5651d' font-weight='500'>전단류</text><text x='452' y='182' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>J = a³t (전단류 폐회로)</text><text x='452' y='218' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>312,500 mm⁴ (75배)</text><text x='306' y='262' font-size='15.1' text-anchor='middle' fill='#1f2933'>단면적이 500 mm²로 같아도 폐단면은 전단류가 닫혀 비틀림 강성이 75배 큽니다</text></svg>",
+            "title": "박벽 개단면 대 폐단면의 비틀림 상수 J 비교 (A = 500 mm²)",
+            "tabLabel": "개단면·폐단면 비틀림 J 비교",
+            "numericLabels": "intentional"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-grid-polar-j",
+            "note": "「I형이나 채널 같은 비원형 개단면 격자에도 극관성모멘트 \\(I_x + I_y\\)를 비틀림 상수 \\(J\\)로 넣으면 된다」고 잘못 대입하기 쉽습니다. 그렇지 않습니다 — 비원형 단면은 비틀림 시 단면 뒤틀림(warping)이 크게 일어나므로, \\(I_x+I_y\\)를 쓰면 실제 비틀림 강성이 수백 배 과대평가됩니다.",
+            "belief": "「비틀림 상수 J는 모든 단면에서 극관성모멘트 \\(I_x + I_y\\)로 구할 수 있다」",
+            "refute": "단면 뒤틀림이 없는 원형·환형 단면에서만 극관성모멘트가 비틀림 상수와 같습니다.",
+            "why": "얇은 개단면은 두께의 세제곱 t³ 에 비례하지만 극관성모멘트는 거리의 제곱에 비례하기 때문입니다.",
+            "model": "원형만 \\(J = I_x + I_y\\)를 쓰고, 개단면은 \\(J = \\sum \\frac{1}{3} b_i t_i^3\\), 폐단면은 브레트 공식을 씁니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-grid-01",
+            "title": "직교 격자의 접합부에서 전달되는 회전",
+            "prompt": "격자 구조에서 한 부재의 굽힘 회전은 직교하는 이웃 부재의 어느 회전과 연결되며, 언제 그 부재에 토크가 생기나요?",
+            "answer": "강접합부에서 한 부재의 굽힘 회전축이 이웃 부재의 길이 방향과 평행합니다. 그 부재 양 끝의 상대 비틀림각이 \\(\\Delta\\phi\\)이면 균일한 부재의 토크 크기는 \\(\\frac{GJ}{L}|\\Delta\\phi|\\)입니다. \\(\\frac{GJ}{L}\\)은 비틀림 강성이고 양 끝이 똑같이 회전하면 토크는 0입니다."
+          },
+          {
+            "id": "wu-ch05-grid-02",
+            "title": "I형강 단면에 극관성모멘트 I_p를 비틀림 상수로 쓰면 안 되는 이유",
+            "prompt": "박벽 I형강 격자 부재의 비틀림 강성 \\(\\frac{GJ}{L}\\)을 계산할 때 \\(J\\) 대신 극관성모멘트 \\(I_p = I_x + I_y\\)를 넣으면 비틀림 강성이 실제보다 크게 계산되나요, 작게 계산되나요?",
+            "answer": "훨씬 크게 과대평가됩니다. 비원형 개단면은 비틀림 시 단면 뒤틀림(warping)이 크게 일어나 \\(J \\approx \\sum\\frac{b_i t_i^3}{3}\\)가 \\(I_p\\)보다 수십~수백 배 작기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "평면 프레임 대 격자 변환 차이와 비틀림 상수 J 선택 판별",
+          "prompt": "평면 프레임과 x-z 격자 요소의 회전 변환 구조 차이 및 비틀림 상수 선정 원칙을 고르시오.",
+          "slot1Label": "① 평면 프레임([T])과 x–z 격자([T_G])에서 좌표 회전 시 불변(대각 1)으로 남는 자유도 비교",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "평면 프레임은 면외 회전각 φ_z가 불변이고, 격자는 면외 수직 처짐 v_y가 불변이며 두 회전 (θ_x, θ_z)가 회전 변환됨"
+            },
+            {
+              "id": "b",
+              "label": "평면 프레임과 격자 요소 모두 회전 자유도는 좌표축과 무관하게 불변이고 두 직선 병진 변위 성분만 방향코사인으로 회전 변환됨"
+            },
+            {
+              "id": "c",
+              "label": "격자 요소는 세 자유도 모두가 면외 수직 성분과 면내 비틀림으로만 이루어져 방향코사인 변환과 무관하므로 변환 행렬이 단위 행렬로 유지됨"
+            }
+          ],
+          "slot2Label": "② 같은 단면적의 강재로 면외 비틀림 하중을 많이 받는 격자 보를 설계할 때 단면 선택",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "폐회로 전단류가 형성되어 J가 수십 배 큰 박벽 폐단면(사각관·원형관)을 채택"
+            },
+            {
+              "id": "y",
+              "label": "극관성모멘트 I_p가 같으면 개단면 I형강과 폐단면 박스관의 비틀림 강성이 동일"
+            },
+            {
+              "id": "z",
+              "label": "개단면 평판이 두께 세제곱에 비례하므로 폐단면보다 항상 비틀림에 강함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "프레임은 φ가 불변이지만 격자는 면외 처짐 v_y가 불변이고 회전축이 서로 섞이며, 비틀림에는 폐단면이 압도적으로 유리합니다.",
+          "errMsg": "격자는 x-z 평면 회전으로 굽힘축과 비틀림축이 섞이며, 개단면의 \\(J = \\frac{bt^3}{3}\\)는 폐단면 a³t보다 수십 배 작습니다."
+        }
+      },
+      {
+        "id": "sec-substructure",
+        "num": "5.4절",
+        "heading": "부분구조(Substructure) 정적 응축과 범위 안내",
+        "topicTag": "부분구조, 정적 응축, 슈어 보완, 초요소, 등가 경계하중 전달, 내부 변위 복원",
+        "defaultAsset": "fig-05-substructure",
+        "assets": [
+          "fig-05-substructure",
+          "causal-ch05-frame-grid"
+        ],
+        "beats": [
+          {
+            "id": "sec-substructure-b1",
+            "anchor": "부분구조 정적 응축은 내부 자유도 \\(d_e\\)를 소거해 경계 초요소 강성 \\([K_c]\\)과 등가 경계하중 \\(\\{F_c\\}\\)를 한 쌍으로 만들어 조립한 뒤 내부 변위를 역산합니다.",
+            "prose": "요소 수가 많은 대형 프레임이나 반복 모듈 구조물에서는 전체 자유도를 경계 자유도(interface, \\(i\\))와 내부 자유도(interior, \\(e\\))로 나누어 블록 행렬을 세웁니다.\n\n\\(\\begin{bmatrix} K_{ii} & K_{ie} \\\\ K_{ei} & K_{ee} \\end{bmatrix}\\begin{bmatrix} d_i \\\\ d_e \\end{bmatrix} = \\begin{bmatrix} F_i \\\\ F_e \\end{bmatrix}\\)\n\n아래 행에서 내부 변위 \\(\\{d_e\\} = [K_{ee}]^{-1}(\\{F_e\\} - [K_{ei}]\\{d_i\\})\\)를 위 행에 대입하면 **초요소(superelement)** 경계 강성행렬과 등가 경계하중이 도출됩니다.\n\n\\([K_c] = [K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}], \\qquad \\{F_c\\} = \\{F_i\\} - [K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)\n\n모든 부분구조의 \\([K_c], \\{F_c\\}\\)만 경계 절점에 조립해 \\(\\{d_i\\}\\)를 푼 뒤 각 부분구조 내부 변위 \\(\\{d_e\\}\\)를 역산합니다.\n\n부분구조 정적 응축은 아래 네 걸음의 체계적 행렬 축약으로 수행됩니다.\n\n1. 내부 변위 표현: 블록 방정식 아래 행에서 내부 변위를 \\(\\{d_e\\} = [K_{ee}]^{-1}(\\{F_e\\} - [K_{ei}]\\{d_i\\})\\)로 정리합니다.\n2. 초요소 행렬 유도: 위 행에 대입해 내부 자유도가 사라진 응축 경계 강성행렬 \\([K_c] = [K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}]\\)과 등가 경계하중 \\(\\{F_c\\} = \\{F_i\\} - [K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)을 얻습니다.\n3. 경계 계 조립 및 풀이: 모든 부분구조의 \\([K_c]\\)와 \\(\\{F_c\\}\\)만 공유 경계 절점에 조립해 축소된 경계 자유도 \\(\\{d_i\\}\\)를 풉니다.\n4. 내부 변위 역복원: 구한 \\(\\{d_i\\}\\)를 1단계 식에 되돌려 넣어 각 부분구조 내부 절점 변위 \\(\\{d_e\\}\\)와 요소 응력을 복원합니다.",
+            "stageState": {
+              "assetId": "fig-05-substructure",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "부분구조 정적 응축(슈어 여수)의 정확성과 직렬 등가 검증",
+              "chunks": [
+                "\\([K_c] = [K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}], \\qquad \\{F_c\\} = \\{F_i\\} - [K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)"
+              ],
+              "items": [
+                "근사가 아닌 엄밀 소거: 정적 해석에서 부분구조 정적 응축(슈어 여수, Schur complement)은 가우스 블록 소거와 수학적으로 완전히 같으므로 근사 오차가 0인 엄밀 축약입니다.",
+                "직렬 두 봉 즉시 검증: 직렬 두 봉(\\(k_1, k_2\\))의 가운데 내부 절점 2를 소거하면 \\(K_{c,11} = k_1 - \\frac{(-k_1)^2}{k_1 + k_2} = \\frac{k_1 k_2}{k_1 + k_2}\\)이 되어 직렬 등가 강성 공식과 정확히 일치합니다.",
+                "대칭성 및 양의 정부호 보존: 원래 강성행렬이 대칭(\\([K_{ei}] = [K_{ie}]^T\\))이고 \\([K_{ee}]\\)가 양의 정부호이므로 응축된 초요소 강성행렬 \\([K_c]\\)도 항상 대칭이며 양의 준정부호성을 유지합니다.",
+                "동적 해석과의 차이: 정적 문제에서는 엄밀하지만, 관성 항이 있는 고유진동수·동적 해석에서는 내부 질량 효과를 근사하는 가이안(Guyan) 축소나 크레이그-뱀튼 기법으로 확장해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-substructure-b2",
+            "anchor": "반복 모듈 구조물에서는 초요소 \\([K_c]\\)를 단 한 번만 응축해 복사 조립하므로 연산량이 급감하며, 내부 외력 \\(\\{F_e\\}\\)의 경계 전달 항을 반드시 동반해야 합니다.",
+            "prose": "다경간 교량의 한 경간이나 고층 건물의 반복 층처럼 동일한 기하·재료 모듈이 여러 개 이어진 구조물에서는 \\([K_c]\\)를 1회만 응축해 여러 위치에 복사 조립할 수 있고, 한 모듈만 설계를 바꿔도 나머지 모듈의 \\([K_c]\\)는 재계산하지 않아도 됩니다.\n\n단, 내부 절점에 작용하는 외력 \\(\\{F_e\\}\\)이 0이 아닐 때 강성행렬 \\([K_c]\\)만 응축하고 \\(-[K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\) 항을 빼먹으면 내부 하중이 통째로 사라지는 치명적 오류가 생기므로 강성 축약과 등가 경계하중 전달은 언제나 한 쌍으로 처리합니다.\n\n한편 12자유도 3차원 공간 프레임과 대규모 전산 설계 과제는 본 강의의 2차원 평면 프레임 및 격자 수계산 핵심 범위 밖이지만, 공간 프레임 역시 3차원 봉, 두 직교 평면의 보 굽힘, 비틀림 강성을 한 12×12 국소 행렬에 합치고 3차원 방향코사인 행렬로 변환한다는 점에서 5장 원리의 자연스러운 확장입니다.\n\n**5장 전체 핵심 정리:** 5장에서 확립한 2D 평면 프레임 6×6 변환(\\(\\phi' = \\phi,\\ [k] = [T]^T[k'][T]\\)), 경사 부재 분포하중 3단계 투영과 국소 내력 복원(\\(\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)), 축-굽힘 합성 최대응력(\\(\\sigma_{\\max} = \\frac{|N|}{A} + \\frac{|M|_{\\max} c}{I}\\)), \\(x\\)–\\(z\\) 격자 구조물의 비틀림 상수 \\(J\\) 구분(개단면 대 폐단면)과 오른손 법칙 연성, 부분구조 정적 응축(\\([K_c],\\ \\{F_c\\}\\) 한 쌍 조립)으로 1차원 선 요소 뼈대 전체를 완결했으며, 다음 6장에서는 2차원 면 연속체를 다루는 CST 삼각형 요소로 나아갑니다.",
+            "stageState": {
+              "assetId": "causal-ch05-frame-grid",
+              "step": 3
+            },
+            "rigor": {
+              "title": "반복 모듈 초요소 계산 이득과 5장 1차원 선 요소 총정리",
+              "chunks": [
+                "\\(\\{d_e\\} = [K_{ee}]^{-1}(\\{F_e\\} - [K_{ei}]\\{d_i\\})\\)"
+              ],
+              "items": [
+                "반복 모듈 연산 절감: 다경간 교량의 동일 경간이나 고층 건물의 동일 층처럼 수십 개 반복 모듈을 가진 구조물에서는 초요소 \\([K_c]\\)를 1회만 응축해 복사 조립하므로 메모리와 풀이 시간이 극적으로 줄어듭니다.",
+                "국부 설계 변경 재활용: 한 부분구조의 단면만 수정할 때 나머지 부분구조의 응축 행렬은 그대로 재사용하고 변경된 모듈 하나만 다시 응축해 전체 경계 방정식을 풀 수 있습니다.",
+                "초학자 오해 반박: 내부 절점에 외력 \\(\\{F_e\\}\\)가 걸려 있을 때 강성행렬 \\([K_c]\\)만 응축하고 등가 경계하중 \\(-[K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)를 빠뜨리면 내부 하중이 통째로 증발합니다.",
+                "5장 핵심 검산 4축: ① 프레임 축-휨 강성비 유효숫자 유지 ② 국소 변환 후 \\(-\\{f'_0\\}\\) 차감과 부재 3평형 ③ 격자 비원형 단면의 \\(J\\) 대 \\(I_p\\) 구분 ④ 부분구조 \\([K_c], \\{F_c\\}\\) 쌍 조립입니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-substructure",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2.0 612 268' role='img' aria-label='대형 구조물을 부분구조 A, B로 나누고 내부 자유도를 정적 응축해 경계 자유도만 조립하는 모식도'><text x='306' y='20' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>부분구조(Substructure) 정적 응축과 경계 조립</text><rect data-group='body' x='24' y='46' width='242' height='126' rx='6' fill='#dce8f5' stroke='#2f6690' stroke-width='2.0'/><rect x='56' y='92' width='178' height='34' fill='#eef5fc' stroke='#2f6690' stroke-width='1.2'/><line x1='115' y1='92' x2='115' y2='126' stroke='#2f6690' stroke-width='1.2'/><line x1='175' y1='92' x2='175' y2='126' stroke='#2f6690' stroke-width='1.2'/><line x1='56' y1='109' x2='234' y2='109' stroke='#2f6690' stroke-width='1.2'/><circle cx='115' cy='109' r='4.2' fill='#ffffff' stroke='#2f6690' stroke-width='1.8'/><circle cx='175' cy='109' r='4.2' fill='#ffffff' stroke='#2f6690' stroke-width='1.8'/><text x='145' y='74' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>부분구조 A ([K<tspan dy='3' font-size='12.6'>cA</tspan><tspan dy='-3'>])</tspan></text><text x='145' y='154' font-size='15.1' text-anchor='middle' fill='#1f2933'>내부 절점 {d<tspan dy='3' font-size='12.6'>e</tspan><tspan dy='-3'>} 소거</tspan></text><rect data-group='body' x='346' y='46' width='242' height='126' rx='6' fill='#fdebd0' stroke='#b5651d' stroke-width='2.0'/><rect x='378' y='92' width='178' height='34' fill='#fef6ea' stroke='#b5651d' stroke-width='1.2'/><line x1='437' y1='92' x2='437' y2='126' stroke='#b5651d' stroke-width='1.2'/><line x1='497' y1='92' x2='497' y2='126' stroke='#b5651d' stroke-width='1.2'/><line x1='378' y1='109' x2='556' y2='109' stroke='#b5651d' stroke-width='1.2'/><circle cx='437' cy='109' r='4.2' fill='#ffffff' stroke='#b5651d' stroke-width='1.8'/><circle cx='497' cy='109' r='4.2' fill='#ffffff' stroke='#b5651d' stroke-width='1.8'/><text x='467' y='74' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>부분구조 B ([K<tspan dy='3' font-size='12.6'>cB</tspan><tspan dy='-3'>])</tspan></text><text x='467' y='154' font-size='15.1' text-anchor='middle' fill='#1f2933'>내부 절점 {d<tspan dy='3' font-size='12.6'>e</tspan><tspan dy='-3'>} 소거</tspan></text><line class='axis' x1='306' y1='40' x2='306' y2='176' stroke='#3a4252' stroke-width='1.4' stroke-dasharray='33.6 4.2 1.4 4.2'/><circle data-group='body' cx='306' cy='76' r='6.0' fill='#1f2933'/><circle data-group='body' cx='306' cy='109' r='6.0' fill='#1f2933'/><circle data-group='body' cx='306' cy='142' r='6.0' fill='#1f2933'/><text x='306' y='200' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>검은 점: 경계 절점 {d<tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'>} 유지 / 흰 점: 내부 절점 {d</tspan><tspan dy='3' font-size='12.6'>e</tspan><tspan dy='-3'>} 소거</tspan></text><text x='306' y='228' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>([K<tspan dy='3' font-size='12.6'>cA</tspan><tspan dy='-3'>] + [K</tspan><tspan dy='3' font-size='12.6'>cB</tspan><tspan dy='-3'>]){d</tspan><tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'>} = {F</tspan><tspan dy='3' font-size='12.6'>cA</tspan><tspan dy='-3'>} + {F</tspan><tspan dy='3' font-size='12.6'>cB</tspan><tspan dy='-3'>}</tspan></text><text x='306' y='262' font-size='15.1' text-anchor='middle' fill='#1f2933'>내부 자유도를 먼저 응축해 경계 자유도만 푼 뒤 각 부분구조 내부 변위를 역복원합니다</text></svg>",
+            "title": "부분구조(Substructure) 정적 응축과 경계 조립",
+            "tabLabel": "내부 DOF 응축·조립 도식"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-substructure-fc",
+            "note": "「부분구조 내부 자유도 \\(d_e\\)를 응축할 때 강성행렬 \\([K_c]\\)만 줄이면 되고 내부 하중 \\(\\{F_e\\}\\)는 경계에 옮기지 않아도 된다」고 실수하기 쉽습니다. 그렇지 않습니다 — 내부 절점에 외력 \\(\\{F_e\\}\\)가 걸려 있다면 반드시 \\(-[K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\) 항을 등가 경계하중 \\(\\{F_c\\}\\)에 더해야 경계 변위 \\(\\{d_i\\}\\)가 전체 해석과 일치합니다.",
+            "belief": "「내부 절점을 제거할 때는 강성행렬만 슈어 보완하면 되고 하중은 경계 절점 하중만 남긴다」",
+            "refute": "내부 절점에 작용한 외력은 경계를 통해 지지점으로 전달되므로 경계 자유도에 등가 반력을 남겨야 합니다.",
+            "why": "\\(\\{F_c\\}\\) 보정 항을 빠뜨리면 내부에 걸린 하중이 아예 없는 것처럼 풀리기 때문입니다.",
+            "model": "정적 응축에서는 항상 \\([K_c]\\)와 함께 \\(\\{F_c\\} = \\{F_i\\} - [K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)를 짝지어 계산합니다."
+          },
+          {
+            "id": "pit-05-substruct-load-forget",
+            "note": "「부분구조 응축 강성행렬 \\([K_c]\\)만 전역 모델에 조립하고 내부 절점에 걸린 하중은 생략해도 된다」고 잘못 처리하기 쉽습니다. 내부 외력 \\(\\{F_e\\}\\)를 등가 경계하중으로 이항하지 않으면 전체 구조물 하중 총합이 틀어져 반력과 응력이 왜곡됩니다.",
+            "belief": "「내부 자유도를 지웠으므로 내부에 걸리던 하중도 전역 하중 벡터에서 함께 지우면 된다」",
+            "refute": "내부 외력은 축약 식의 두 번째 항으로 경계 자유도에 반드시 등가 전달되어야 합니다.",
+            "why": "가우스 블록 소거를 하중 벡터에도 똑같이 수행해야 방정식 동치성이 유지되기 때문입니다.",
+            "model": "응축 강성행렬과 함께 등가 경계하중 \\(\\{F_c\\}\\)를 한 쌍으로 조립하고 풀이 후 내부 변위를 복원합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-sub-01",
+            "title": "반복 모듈 구조물에서 부분구조 정적 응축의 계산 이득",
+            "prompt": "같은 모양의 반복 골조 모듈이 10개 붙어 있는 구조물에서 부분구조 정적 응축이 계산 비용을 획기적으로 줄이는 이유는 무엇인가요?",
+            "answer": "동일 모듈의 초요소 강성 \\([K_c]\\)를 단 1회만 응축해 10개 위치에 복사 조립하면 되고, 한 모듈만 설계를 수정해도 나머지 모듈의 \\([K_c]\\)는 다시 계산할 필요가 없기 때문입니다."
+          },
+          {
+            "id": "wu-ch05-sub-02",
+            "title": "내부 절점에 외력이 있을 때 하중 벡터 처리 주의점",
+            "prompt": "부분구조 내부 절점 2에 집중 하중 \\(F_e\\)가 작용할 때 내부 자유도를 소거하면, 경계 하중 벡터 \\(\\{F_c\\}\\)에는 원래 경계 외력 \\(\\{F_i\\}\\)만 넣으면 되나요?",
+            "answer": "안 됩니다. 내부 외력이 경계로 전달되는 항 \\(-[K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)을 반드시 \\(\\{F_i\\}\\)에 더해 \\(\\{F_c\\}\\)를 구성해야 정적 등가가 유지됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "부분구조 슈어 보완 응축과 내부 변위 복원 절차 판별",
+          "prompt": "대형 구조물의 부분구조 정적 응축에서 강성·하중 축약과 사후 복원 절차를 고르시오.",
+          "slot1Label": "① 내부 자유도(e)를 소거해 경계(i) 초요소 방정식 [K_c]{d_i} = {F_c}를 만들 때의 필수 쌍",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "강성 슈어 보완 \\([K_c] = [K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}]\\)와 등가 경계하중 \\(\\{F_c\\} = \\{F_i\\} - [K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)를 함께 계산"
+            },
+            {
+              "id": "b",
+              "label": "강성행렬만 슈어 보완 \\([K_c] = [K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}]\\)로 축약하고 내부 절점에 걸린 외력 \\(\\{F_e\\}\\)는 경계 절점에 직접 작용하지 않으므로 \\(\\{F_c\\} = \\{F_i\\}\\)로 두고 풀이"
+            },
+            {
+              "id": "c",
+              "label": "정적 응축 과정에서 내부 자유도에 해당하는 행과 열을 단순히 소거해 경계 강성 블록 \\([K_c] = [K_{ii}]\\)와 경계 하중 \\(\\{F_i\\}\\)만 남기고 바로 풀이"
+            }
+          ],
+          "slot2Label": "② 경계 변위 {d_i}를 구한 뒤 각 부분구조 내부 응력을 얻기 위해 필요한 후속 단계",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "내부 변위 \\(\\{d_e\\} = [K_{ee}]^{-1}(\\{F_e\\} - [K_{ei}]\\{d_i\\})\\)를 부분구조별로 역산한 뒤 요소 응력을 복원"
+            },
+            {
+              "id": "y",
+              "label": "부분구조 내부 절점의 변위는 경계 자유도 응축 과정에서 0으로 소거되었으므로 내부 요소 응력은 경계 절점 변위만으로 근사 계산"
+            },
+            {
+              "id": "z",
+              "label": "부분구조 정적 응축은 근사 축약 방법이므로 내부 변위와 응력을 정확히 구하려면 부분구조 경계 분할을 해제하고 전체 대형 전역 강성행렬을 처음부터 다시 조립해 직접 풀이"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정적 응축은 강성 슈어 보완과 내부 외력의 경계 전달을 한 쌍으로 처리하며, 경계 변위 풀이 후 내부 변위를 정확히 역산할 수 있습니다.",
+          "errMsg": "단순 행·열 삭제는 내부 자유도를 고정(d_e = 0)한 셈이 되어 과대 강성 오류가 나며, 내부 외력 전달 항을 빠뜨리면 평형이 깨집니다."
+        },
+        "workedExample": {
+          "id": "we-ch05-substruct-condense",
+          "title": "2요소 직렬 부분구조의 슈어 보완 경계 강성과 내부 외력 등가 전달",
+          "given": "절점 1–2(\\(k_1 = 90.0\\,\\mathrm{MN/m}\\))와 절점 2–3(\\(k_2 = 45.0\\,\\mathrm{MN/m}\\))이 직렬 연결된 부분구조에서 경계 절점 1, 3을 \\(i\\), 내부 절점 2를 \\(e\\)로 두고 내부 절점 2에 외력 \\(F_2 = 15.0\\,\\mathrm{kN}\\)이 작용합니다. 응축 경계 강성 성분 \\(K_{c,11}\\)과 내부 외력 \\(F_2\\)가 경계 절점 1, 3으로 전달되는 등가 경계하중 기여 \\(\\Delta F_{c,1}, \\Delta F_{c,3}\\)을 구합니다.",
+          "objectives": [
+            "lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 내부 블록 강성은 \\(K_{ee} = k_1 + k_2 = 90.0 + 45.0 =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "135 MN/m",
+              "explain": "절점 2에는 두 요소가 연결되어 \\(K_{ee} = 135\\,\\mathrm{MN/m}\\), 결합 벡터는 \\([K_{ie}] = [-90.0,\\ -45.0]^T\\,\\mathrm{MN/m}\\)입니다."
+            },
+            {
+              "text": "2단계: 슈어 보완 공식 \\(K_{c,11} = K_{11} - K_{12}K_{ee}^{-1}K_{21} = 90.0 - \\frac{(-90.0)^2}{135} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "30.0 MN/m",
+              "explain": "\\(90.0 - 60.0 = 30.0\\,\\mathrm{MN/m}\\)으로 직렬 등가 강성 \\(\\frac{90.0\\times 45.0}{90.0+45.0} = 30.0\\,\\mathrm{MN/m}\\)과 일치합니다."
+            },
+            {
+              "text": "3단계: 내부 외력 \\(F_2 = 15.0\\,\\mathrm{kN}\\)이 절점 1로 전달되는 등가 경계하중은 \\(\\Delta F_{c,1} = -(-90.0)(135)^{-1}(15.0) =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "10.0 kN",
+              "explain": "절점 1로 \\(\\frac{90}{135}(15.0) = 10.0\\,\\mathrm{kN}\\), 절점 3으로 \\(\\frac{45}{135}(15.0) = 5.00\\,\\mathrm{kN}\\)이 강성비(2:1)대로 분배되어 합이 \\(15.0\\,\\mathrm{kN}\\)과 일치합니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-05-frame-global",
+        "kind": "derivation",
+        "sectionRef": "sec-plane-frame",
+        "topic": "평면 프레임 강성행렬과 좌표변환",
+        "name": "1D 봉과 보 강성을 결합하고 6×6 직교 변환으로 전역 평면 프레임 강성행렬을 유도한다",
+        "latex": "[k] = [T]^T [k'] [T]",
+        "appliesTo": "면내 축력, 전단력, 굽힘모멘트를 동시에 전달하는 강체 접합 평면 프레임 부재에 적용합니다.",
+        "assumptions": [
+          "강체 접합부에서 연결된 모든 부재의 절점 회전각 φ가 동일하게 연속입니다.",
+          "축 변형률과 굽힘 곡률이 서로 미소 변형 선형 범위에서 독립 중첩됩니다."
+        ],
+        "variables": {
+          "C_1, C_2": "축 강성 \\(\\frac{EA}{L}\\)과 굽힘 강성 계수 \\(\\frac{EI}{L^3}\\)",
+          "[T]": "6×6 프레임 좌표변환 행렬",
+          "\\phi": "z축 방향 면외 절점 회전각"
+        },
+        "derivationSteps": [
+          {
+            "text": "국소 자유도 \\([u'_1, v'_1, \\phi'_1, u'_2, v'_2, \\phi'_2]^T\\) 순으로 1D 봉 강성과 4×4 보 강성을 합쳐 6×6 \\([k']\\)를 구성합니다.",
+            "equations": [
+              "f'_{1x} = \\frac{EA}{L}(u'_1 - u'_2), \\quad \\begin{bmatrix} f'_{1y} \\\\ m'_1 \\\\ f'_{2y} \\\\ m'_2 \\end{bmatrix} = [k_{\\mathrm{beam}}]\\begin{bmatrix} v'_1 \\\\ \\phi'_1 \\\\ v'_2 \\\\ \\phi'_2 \\end{bmatrix}"
+            ]
+          },
+          {
+            "text": "전역 x-y 평면 각도 \\(\\theta\\)에 대해 면내 변위 \\((u, v)\\)는 2D 회전하고 \\(\\phi' = \\phi\\)는 그대로 두는 6×6 행렬 \\([T]\\)를 세웁니다.",
+            "equations": [
+              "\\{d'\\} = [T]\\{d\\}, \\quad [t_3] = \\begin{bmatrix} C & S & 0 \\\\ -S & C & 0 \\\\ 0 & 0 & 1 \\end{bmatrix}"
+            ]
+          },
+          {
+            "text": "가상일 및 에너지 불변성 \\(\\{d'\\}^T[k']\\{d'\\} = \\{d\\}^T[k]\\{d\\}\\)로부터 전역 6×6 강성행렬 \\([k]\\)를 얻습니다.",
+            "equations": [
+              "[k] = [T]^T [k'] [T]"
+            ]
+          }
+        ],
+        "notes": "C=0, S=1 인 수직 기둥은 전역 x 변위가 국소 -y' 횡방향 처짐에, 전역 y 변위가 국소 +x' 축 변위에 대응합니다."
+      },
+      {
+        "id": "f-05-frame-load-recover",
+        "kind": "derivation",
+        "sectionRef": "sec-frame-loads-skew",
+        "topic": "프레임 등가하중 변환과 부재력 복원",
+        "name": "국소 분포하중의 전역 변환과 국소 내력 복원 식을 유도한다",
+        "latex": "\\{f_0\\} = [T]^T\\{f'_0\\}",
+        "appliesTo": "경사진 프레임 부재 내부에 분포하중 또는 경간 내 집중하중이 작용할 때 씁니다.",
+        "assumptions": [
+          "외력을 부재 국소 축 성분으로 투영해 국소 등가하중 벡터를 먼저 만듭니다.",
+          "변환 행렬 [T]는 직교 행렬이므로 역변환이 전치 행렬과 같습니다."
+        ],
+        "variables": {
+          "\\{f'_0\\}": "국소 좌표계 일 등가절점하중 벡터",
+          "\\{f'\\}": "복원된 국소 축력, 전단력, 모멘트"
+        },
+        "derivationSteps": [
+          {
+            "text": "국소 좌표에서 일 등가절점하중 \\(\\{f'_0\\}\\)를 계산한 뒤 가상일 불변 \\(\\{d'\\}^T\\{f'_0\\} = \\{d\\}^T\\{f_0\\}\\)에 \\(\\{d'\\}=[T]\\{d\\}\\)를 대입합니다.",
+            "equations": [
+              "\\{d\\}^T[T]^T\\{f'_0\\} = \\{d\\}^T\\{f_0\\} \\Rightarrow \\{f_0\\} = [T]^T\\{f'_0\\}"
+            ]
+          },
+          {
+            "text": "전역 방정식 \\([K]\\{d\\} = \\{F\\} + \\sum \\{f_0\\}\\)을 풀어 전역 변위 \\(\\{d\\}\\)를 얻은 뒤 국소 변위 \\(\\{d'\\} = [T]\\{d\\}\\)로 돌립니다.",
+            "equations": [
+              "\\{f'\\} = [k']\\{d'\\} - \\{f'_0\\} = [k'][T]\\{d\\} - \\{f'_0\\}"
+            ]
+          }
+        ],
+        "notes": "부재력 복원 후 축력 N과 최대 모멘트를 합쳐 최대 합성응력을 검토합니다."
+      },
+      {
+        "id": "f-05-skew-udl",
+        "kind": "derivation",
+        "sectionRef": "sec-frame-loads-skew",
+        "topic": "경사 부재 분포 하중 분해",
+        "name": "수평 투영 등분포 하중을 경사 부재 국소 축방향 및 횡방향 등가 하중으로 변환한다",
+        "latex": "w'_y = -w \\cos^2 \\theta",
+        "appliesTo": "경사 지붕보나 계단보 위에 수평 투영 기준의 연직 등분포 하중(적설 하중 등)이 작용할 때 사용합니다.",
+        "assumptions": [
+          "외력이 수평 투영 길이당 일정한 연직 하중 w로 주어집니다.",
+          "부재가 수평선과 각도 θ를 이룹니다."
+        ],
+        "variables": {
+          "w": "수평 투영 단위 길이당 연직 하중",
+          "w'": "경사 부재 단위 길이당 연직 하중",
+          "w'_x, w'_y": "국소 축 및 횡방향 분포 하중 성분"
+        },
+        "derivationSteps": [
+          {
+            "text": "수평 투영 길이 \\(dx\\)와 경사 부재 길이 \\(ds = \\frac{dx}{\\cos\\theta}\\)의 총 하중이 같으므로 부재 단위 길이당 연직 하중을 구합니다.",
+            "equations": [
+              "w' = w \\cos\\theta"
+            ]
+          },
+          {
+            "text": "이 연직 하중을 부재 축(\\(x'\\))과 수직 방향(\\(y'\\))으로 성분 분해합니다.",
+            "equations": [
+              "w'_x = -w' \\sin\\theta = -w \\cos\\theta \\sin\\theta, \\qquad w'_y = -w' \\cos\\theta = -w \\cos^2\\theta"
+            ]
+          },
+          {
+            "text": "국소 등가절점하중 \\(\\{f'_0\\}\\)을 계산한 뒤 \\([T]^T\\{f'_0\\}\\)로 전역 하중 벡터에 조립합니다.",
+            "equations": [
+              "\\{f_0\\} = [T]^T \\{f'_0\\}"
+            ]
+          }
+        ],
+        "notes": "하중이 처음부터 경사 부재 실제 길이당으로 주어졌다면 cos θ를 한 번만 곱합니다."
+      },
+      {
+        "id": "f-05-grid-global",
+        "kind": "derivation",
+        "sectionRef": "sec-grid",
+        "topic": "격자(Grid) 요소 강성과 변환",
+        "name": "비틀림 강성과 굽힘 강성을 결합한 6×6 격자 요소 강성행렬과 x–z 평면 변환을 유도한다",
+        "latex": "[k_G] = [T_G]^T [k'_G] [T_G]",
+        "appliesTo": "x–z 평면에 놓여 면외(+y) 하중을 굽힘과 비틀림으로 지탱하는 격자 구조물에 적용합니다.",
+        "assumptions": [
+          "면내 축 변형은 무시하고 절점당 수직 처짐과 두 면내 회전각 3자유도를 둡니다.",
+          "비틀림 모멘트는 부재 길이 방향 축을 따라 선형 회전각으로 저항합니다."
+        ],
+        "variables": {
+          "G": "전단탄성계수",
+          "J": "단면 비틀림 상수",
+          "[T_G]": "x–z 평면 6×6 격자 변환 행렬"
+        },
+        "derivationSteps": [
+          {
+            "text": "선형 비틀림 각 \\(\\theta'_x(x')\\)로부터 유도한 2×2 비틀림 강성 \\(\\frac{GJ}{L}\\begin{bmatrix}1&-1\\\\-1&1\\end{bmatrix}\\)을 4×4 보 강성과 조합해 6×6 \\([k'_G]\\)를 만듭니다.",
+            "equations": [
+              "\\begin{bmatrix} m'_{1x} \\\\ m'_{2x} \\end{bmatrix} = \\frac{GJ}{L}\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\begin{bmatrix} \\theta'_{1x} \\\\ \\theta'_{2x} \\end{bmatrix}"
+            ]
+          },
+          {
+            "text": "수직 처짐 \\(v_y\\)는 불변으로 두고, x–z 평면 내 두 회전각 벡터 \\((\\theta_x, \\theta_z)\\)만 방향코사인 \\(C, S\\)로 회전시키는 \\([T_G]\\)를 적용합니다.",
+            "equations": [
+              "[t_G] = \\begin{bmatrix} 1 & 0 & 0 \\\\ 0 & C & S \\\\ 0 & -S & C \\end{bmatrix}, \\quad [k_G] = [T_G]^T [k'_G] [T_G]"
+            ]
+          }
+        ],
+        "notes": "방향코사인은 x–z 평면에서 \\(C = \\frac{x_2 - x_1}{L},\\ S = \\frac{z_2 - z_1}{L}\\)로 계산합니다."
+      },
+      {
+        "id": "f-05-torsion-j",
+        "kind": "derivation",
+        "sectionRef": "sec-grid",
+        "topic": "박벽 단면 비틀림 상수 J",
+        "name": "개단면 평판과 폐단면 박벽관의 비틀림 상수 J 공식을 비교 유도한다",
+        "latex": "J_{\\mathrm{closed}} = \\frac{4 A_m^2 t}{s_p}",
+        "appliesTo": "격자 구조물의 비틀림 강성 \\(\\frac{GJ}{L}\\) 산정 시 비원형 박벽 단면의 J 값을 고를 때 사용합니다.",
+        "assumptions": [
+          "생브낭 순수 비틀림 가정(뒤틀림 구속 무시)이 성립합니다.",
+          "벽 두께 t가 단면 대표 치수보다 훨씬 얇습니다."
+        ],
+        "variables": {
+          "A_m": "폐단면 벽 중심선이 둘러싼 면적",
+          "t": "벽 두께",
+          "J_{\\mathrm{open}}": "개단면 평판의 비틀림 상수"
+        },
+        "derivationSteps": [
+          {
+            "text": "닫힌 박벽 단면의 전단류 \\(q\\)는 일정하며 비틀림 모멘트 \\(T = 2 A_m q\\) 관계를 만족합니다.",
+            "equations": [
+              "q = \\frac{T}{2 A_m}"
+            ]
+          },
+          {
+            "text": "단위 길이당 비틀림각 \\(\\theta' = \\frac{q s_p}{2 A_m G t}\\)를 \\(T = G J \\theta'\\)에 대입하면 균일 두께 브레트 공식이 유도됩니다.",
+            "equations": [
+              "J_{\\mathrm{closed}} = \\frac{4 A_m^2 t}{s_p}"
+            ]
+          },
+          {
+            "text": "한 변 \\(a\\)인 균일 두께 사각관은 \\(A_m = a^2\\), 둘레 \\(4a\\)이므로 \\(J_{\\mathrm{closed}} = a^3 t\\)가 됩니다.",
+            "equations": [
+              "J_{\\mathrm{open}} = \\frac{b t^3}{3} \\ll a^3 t = J_{\\mathrm{closed}}"
+            ]
+          }
+        ],
+        "notes": "I형강이나 ㄷ형강 같은 개단면은 각 직사각형 조각의 \\(\\frac{b t^3}{3}\\)을 합산해 근사합니다."
+      },
+      {
+        "id": "f-05-substructure",
+        "kind": "derivation",
+        "sectionRef": "sec-substructure",
+        "topic": "부분구조 정적 응축",
+        "name": "경계 자유도와 내부 자유도 블록 분할로 부분구조 초요소 강성행렬을 유도한다",
+        "latex": "[K_c] = [K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}]",
+        "appliesTo": "반복 모듈이나 대규모 자유도를 가진 구조물을 부분구조 단위로 나누어 풀 때 적용합니다.",
+        "assumptions": [
+          "내부 자유도 블록 Kee는 경계 구속 상태에서도 정칙(가역)입니다.",
+          "내부 절점에 작용하는 외력도 경계 등가하중으로 함께 응축합니다."
+        ],
+        "variables": {
+          "i, e": "경계(interface)와 내부(interior) 자유도 첨자",
+          "[K_c]": "응축된 경계 초요소 강성행렬",
+          "\\{F_c\\}": "전달된 등가 경계하중 벡터"
+        },
+        "derivationSteps": [
+          {
+            "text": "부분구조의 평형 방정식을 경계 자유도 \\(d_i\\)와 내부 자유도 \\(d_e\\) 블록으로 나누어 씁니다.",
+            "equations": [
+              "[K_{ii}]\\{d_i\\} + [K_{ie}]\\{d_e\\} = \\{F_i\\}, \\quad [K_{ei}]\\{d_i\\} + [K_{ee}]\\{d_e\\} = \\{F_e\\}"
+            ]
+          },
+          {
+            "text": "두 번째 식에서 내부 자유도 \\(\\{d_e\\}\\)를 경계 자유도 \\(\\{d_i\\}\\)의 함수로 풀어 첫 번째 식에 대입합니다.",
+            "equations": [
+              "\\{d_e\\} = [K_{ee}]^{-1}(\\{F_e\\} - [K_{ei}]\\{d_i\\})",
+              "\\left([K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}]\\right)\\{d_i\\} = \\{F_i\\} - [K_{ie}][K_{ee}]^{-1}\\{F_e\\}"
+            ]
+          }
+        ],
+        "notes": "경계 변위 \\(\\{d_i\\}\\)를 푼 뒤에는 \\(\\{d_e\\} = [K_{ee}]^{-1}(\\{F_e\\} - [K_{ei}]\\{d_i\\})\\)로 내부 변위를 복원합니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch05-p01",
+      "section": "sec-plane-frame",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-global"
+      ],
+      "noDiagramReason": "본문 `fig-05-frame-transform`의 6×6 평면 프레임 국소 강성행렬 대각 성분 계산 연습입니다.",
+      "prompt": "길이 \\(L = 2.00\\,\\mathrm{m}\\), \\(E = 200.0\\,\\mathrm{GPa}\\), \\(A = 4.00\\times 10^{-3}\\,\\mathrm{m^2}\\), \\(I = 2.00\\times 10^{-5}\\,\\mathrm{m^4}\\)인 평면 프레임 요소의 국소 강성행렬 대각 성분 \\(k'_{11},\\ k'_{22},\\ k'_{33}\\)을 구하세요.",
+      "solutionTemplate": "축 방향 대각 강성은 \\(k'_{11} = \\frac{EA}{L} =\\) ___BLANK_1___ \\(\\mathrm{MN/m}\\), 국소 수직(\\(y'\\)) 처짐 강성은 \\(k'_{22} = \\frac{12EI}{L^3} =\\) ___BLANK_2___ \\(\\mathrm{MN/m}\\), 굽힘 회전 강성은 \\(k'_{33} = \\frac{4EI}{L} =\\) ___BLANK_3___ \\(\\mathrm{MN\\cdot m}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "400",
+          "hint": "\\(\\frac{200.0\\times 10^9\\times 4.00\\times 10^{-3}}{2.00}\\) 을 \\(\\mathrm{MN/m}\\) 단위로 구합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "6.00",
+          "hint": "\\(\\frac{12\\times 4.00\\times 10^6}{8.00}\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "8.00",
+          "hint": "\\(\\frac{4\\times 4.00\\times 10^6}{2.00}\\) 을 계산합니다."
+        }
+      ],
+      "expectedOutput": "평면 프레임 국소 축, 횡, 굽힘 대각 강성 계산"
+    },
+    {
+      "id": "ch05-p02",
+      "section": "sec-frame-loads-skew",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-load-recover"
+      ],
+      "noDiagramReason": "본문 `fig-05-frame-dist-skew` 왼쪽 절차대로 국소 등가하중을 전역 좌표로 회전 변환하는 기초 연습입니다.",
+      "prompt": "길이 \\(L = 5.00\\,\\mathrm{m}\\), 경사각 \\(\\theta\\) (\\(C = 0.800,\\ S = 0.600\\))인 프레임 부재에 국소 \\(-y'\\) 방향으로 균일 분포하중 \\(w = 10.00\\,\\mathrm{kN/m}\\)이 작용합니다. 절점 1의 전역 등가하중 \\((f_{0x1},\\ f_{0y1},\\ m_{01})\\)을 구하세요.",
+      "solutionTemplate": "국소 등가하중 \\(f'_{0x1} = 0,\\ f'_{0y1} = -\\frac{wL}{2} =\\) ___BLANK_1___ \\(\\mathrm{kN},\\ m'_{01} = -\\frac{wL^2}{12} =\\) ___BLANK_2___ \\(\\mathrm{kN\\cdot m}\\)입니다.\n전역 변환 \\(\\{f_0\\} = [T]^T\\{f'_0\\}\\)를 계산하면 \\(f_{0x1} = -S f'_{0y1} =\\) ___BLANK_3___ \\(\\mathrm{kN}\\), \\(f_{0y1} = C f'_{0y1} =\\) ___BLANK_4___ \\(\\mathrm{kN}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "-25.0",
+          "hint": "\\(-\\frac{10.00\\times 5.00}{2}\\) 를 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-20.8",
+          "hint": "\\(-\\frac{10.00\\times 25.0}{12}\\) 를 유효숫자 3자리로 구합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "15.00",
+          "hint": "\\(-(0.600)(-25.0)\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_4",
+          "expected": "-20.0",
+          "hint": "\\((0.800)(-25.0)\\) 을 계산합니다."
+        }
+      ],
+      "expectedOutput": "경사 프레임 부재 분포하중의 국소→전역 등가하중 변환"
+    },
+    {
+      "id": "ch05-p03",
+      "section": "sec-grid",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-05-grid-global"
+      ],
+      "noDiagramReason": "얇은 개단면 I형강의 비틀림 상수 J와 격자 비틀림 강성을 계산하는 기초 연습입니다.",
+      "prompt": "상·하 플랜지(\\({b = 150.0\\,\\mathrm{mm},\\ t_f = 10.00\\,\\mathrm{mm}}\\)) 2개와 웨브(\\({h = 200\\,\\mathrm{mm},\\ t_w = 8.00\\,\\mathrm{mm}}\\)) 1개로 구성된 I형 단면 격자 보(\\(G = 80.0\\,\\mathrm{GPa},\\ L = 4.00\\,\\mathrm{m}\\))의 비틀림 상수 \\(J\\) (\\(\\times 10^5\\,\\mathrm{mm^4}\\))와 비틀림 강성 \\(\\frac{GJ}{L}\\)을 구하세요.",
+      "solutionTemplate": "개단면 공식 \\(J = \\frac{1}{3}(2 b t_f^3 + h t_w^3) =\\) ___BLANK_1___ \\(\\times 10^5\\,\\mathrm{mm^4}\\)입니다.\n따라서 격자 요소의 비틀림 강성은 \\(\\frac{GJ}{L} =\\) ___BLANK_2___ \\(\\mathrm{kN\\cdot m/rad}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "1.341",
+          "hint": "\\(\\frac{1}{3}(2\\times 150\\times 1000 + 200\\times 512)\\) 을 \\(10^5\\) 으로 나눕니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "2.68",
+          "hint": "\\(\\frac{80.0\\times 10^9 \\times 1.341\\times 10^{-7}}{4.00}\\) 을 \\(\\mathrm{kN\\cdot m/rad}\\) 단위로 구합니다."
+        }
+      ],
+      "expectedOutput": "개단면 I형강 비틀림 상수 J와 격자 비틀림 강성 산정"
+    },
+    {
+      "id": "ch05-p04",
+      "section": "sec-substructure",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-05-substructure"
+      ],
+      "noDiagramReason": "본문 `fig-05-substructure`의 슈어 보완 공식을 2요소 직렬 계에 적용해 보는 기초 연습입니다.",
+      "prompt": "절점 1–2(\\(k_1 = 60.0\\,\\mathrm{MN/m}\\))와 절점 2–3(\\(k_2 = 30.0\\,\\mathrm{MN/m}\\))이 직렬 연결된 부분구조에서 절점 1, 3을 경계(\\(i\\)), 가운데 절점 2를 내부(\\(e\\)) 자유도로 두고 정적 응축 행렬 \\([K_c]\\)의 \\(K_{c,11}\\) 성분을 구하세요.",
+      "solutionTemplate": "블록 분할에서 \\(K_{ii,11} = 60.0,\\ K_{ie} = [-60.0,\\ -30.0]^T,\\ K_{ee} =\\) ___BLANK_1___ \\(\\mathrm{MN/m}\\)입니다.\n슈어 보완 \\(K_{c,11} = K_{ii,11} - K_{ie,1} K_{ee}^{-1} K_{ei,1} =\\) ___BLANK_2___ \\(\\mathrm{MN/m}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "90.0",
+          "hint": "내부 절점 2에 모이는 \\(k_1 + k_2\\) 를 더합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "20.0",
+          "hint": "\\(60.0 - \\frac{3600}{90.0}\\) 을 계산합니다."
+        }
+      ],
+      "expectedOutput": "부분구조 슈어 보완 정적 응축 원리 확인"
+    },
+    {
+      "id": "ch05-p05",
+      "section": "sec-frame-loads-skew",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-05-skew-udl"
+      ],
+      "noDiagramReason": "경사 부재 수평 투영 하중 분해 대입 빈칸입니다.",
+      "prompt": "경사각 \\(\\theta = 36.87^\\circ\\) (\\(\\cos\\theta = 0.800,\\ \\sin\\theta = 0.600\\))인 지붕보에 수평 투영 기준 연직 하중 \\(w = 10.0\\,\\mathrm{kN/m}\\)가 작용할 때 국소 축방향 및 횡방향 분포 하중 성분을 구하세요.",
+      "solutionTemplate": "부재 단위 길이당 연직 하중 \\(w' = w \\cos\\theta =\\) ___BLANK_1___ \\(\\mathrm{kN/m}\\).\n국소 축방향 성분 \\(w'_x = -w'\\sin\\theta =\\) ___BLANK_2___ \\(\\mathrm{kN/m}\\).\n국소 횡방향 성분 \\(w'_y = -w'\\cos\\theta =\\) ___BLANK_3___ \\(\\mathrm{kN/m}\\).",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "8.00",
+          "hint": "수평 투영 길이→경사 길이 환산 w cosθ를 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-4.80",
+          "hint": "축방향 투영 성분 −w' sinθ를 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "-6.40",
+          "hint": "횡방향 투영 성분 −w' cosθ = −w cos²θ를 계산합니다."
+        }
+      ],
+      "explanation": "수평 투영 하중은 경사 부재 길이당으로 환산한 뒤 각도 분해하므로 w′ᵧ에는 cos² θ가 곱해집니다.",
+      "expectedOutput": "경사 부재 수평 투영 연직하중의 국소 축·횡 성분 분해"
+    },
+    {
+      "id": "ch05-p06",
+      "section": "sec-grid",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-05-torsion-j"
+      ],
+      "noDiagramReason": "박벽 개단면과 폐단면의 비틀림 상수 J 계산 빈칸입니다.",
+      "prompt": "같은 재료와 길이의 두 얇은 단면을 비교합니다. 단면적이 \\(500\\,\\mathrm{mm^2}\\)로 같은 개단면 평판(\\(b = 100\\,\\mathrm{mm},\\ t = 5.0\\,\\mathrm{mm}\\))과 폐단면 사각관(벽 두께 중심선 한 변 \\(a = 50.0\\,\\mathrm{mm},\\ t = 2.50\\,\\mathrm{mm}\\))의 비틀림 상수 \\(J\\)와 강성비를 구하세요.",
+      "solutionTemplate": "개단면 평판 \\(J_{\\mathrm{open}} = \\frac{100 \\times 5.0^3}{3} =\\) ___BLANK_1___ \\(\\mathrm{mm^4}\\).\n폐단면 사각관 \\(J_{\\mathrm{closed}} = 50^3 \\times 2.5 =\\) ___BLANK_2___ \\(\\mathrm{mm^4}\\), 강성비 = ___BLANK_3___ 배.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "4167",
+          "hint": "개단면 공식 \\(\\frac{bt^3}{3}\\)을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "312500",
+          "hint": "브레트 폐단면 공식 a³t를 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "75.0",
+          "hint": "\\(\\frac{J_{\\mathrm{closed}}}{J_{\\mathrm{open}}}\\) 비율을 구합니다."
+        }
+      ],
+      "explanation": "폐단면에는 둘레를 따라 닫힌 전단류가 생깁니다. 이 치수에서 박벽 근사로 구한 사각관의 비틀림 강성은 평판의 75배입니다.",
+      "expectedOutput": "박벽 개단면과 폐단면의 비틀림 상수 J 및 강성비 비교"
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch05-q01",
+      "section": "sec-plane-frame",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-global"
+      ],
+      "noDiagramReason": "한 끝이 고정된 단일 60° 경사 프레임 부재의 자유단 하중 문제이므로 각도와 길이만으로 완전히 규정됩니다.",
+      "prompt": "절점 1이 고정된 60° 경사 프레임 부재(\\(L = 4.00\\,\\mathrm{m},\\ E = 200.0\\,\\mathrm{GPa},\\ A = 4.00\\times 10^{-3}\\,\\mathrm{m^2},\\ I = 2.00\\times 10^{-5}\\,\\mathrm{m^4}\\)) 끝단 절점 2에 전역 수평력 \\(F_{2x} = 20.0\\,\\mathrm{kN}\\)과 모멘트 \\(M_2 = 12.00\\,\\mathrm{kN\\cdot m}\\)이 작용합니다. (a) \\(u_2, v_2, \\phi_2\\)와 (b) 국소 부재력 \\(f'_{2x}, f'_{2y}, m'_2\\)를 구하시오.",
+      "answer": "(a) \\(u_2 = 59.2\\,\\mathrm{mm},\\ v_2 = -34.1\\,\\mathrm{mm},\\ \\phi_2 = -22.6\\,\\mathrm{mrad}\\), (b) \\(f'_{2x} = 10.00\\,\\mathrm{kN},\\ f'_{2y} = -17.32\\,\\mathrm{kN},\\ m'_2 = 12.00\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 절점 2의 하중을 국소 축으로 사영하면 \\(f'_{2x} = F_{2x}\\cos 60^\\circ = 10.00\\,\\mathrm{kN}\\), \\(f'_{2y} = -F_{2x}\\sin 60^\\circ = -17.32\\,\\mathrm{kN}\\), \\(m'_2 = 12.00\\,\\mathrm{kN\\cdot m}\\)입니다.",
+        "(a) 국소 강성 \\(\\frac{EA}{L} = 200.0\\,\\mathrm{MN/m}\\), \\(EI = 4.00\\,\\mathrm{MN\\cdot m^2}\\)로 국소 변위를 풀면 \\(u'_2 = 0.0500\\,\\mathrm{mm}\\), \\(v'_2 = -68.4\\,\\mathrm{mm}\\), \\(\\phi_2 = -22.6\\,\\mathrm{mrad}\\)이고 역회전하면 \\(u_2 = 59.2\\,\\mathrm{mm},\\ v_2 = -34.1\\,\\mathrm{mm}\\)입니다.",
+        "(b) 절점 2는 외력이 직접 걸린 자유단이므로 국소 부재력은 \\(f'_{2x} = 10.00\\,\\mathrm{kN},\\ f'_{2y} = -17.32\\,\\mathrm{kN},\\ m'_2 = 12.00\\,\\mathrm{kN\\cdot m}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch05-q02",
+      "section": "sec-plane-frame",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-global"
+      ],
+      "noDiagramReason": "수직 기둥(1–2)과 수평 보(2–3)로 이루어진 직교 L형 강체 프레임의 좌표와 지점 조건이 명시되었습니다.",
+      "prompt": "절점 1\\((0,0)\\)과 3\\((4.00, 3.00)\\,\\mathrm{m}\\)이 고정된 L형 프레임(기둥 1–2: \\(3.00\\,\\mathrm{m}\\), 보 2–3: \\(4.00\\,\\mathrm{m}\\), \\(E = 200.0\\,\\mathrm{GPa},\\ A = 5.00\\times 10^{-3}\\,\\mathrm{m^2},\\ I = 4.00\\times 10^{-5}\\,\\mathrm{m^4}\\))의 모서리 절점 2에 수평력 \\(F_{2x} = 40.0\\,\\mathrm{kN}\\)이 작용합니다. (a) \\(u_2, \\phi_2\\)와 (b) 기둥 바닥 반력 \\(R_{1x}, R_{1y}, M_1\\)을 구하시오.",
+      "answer": "(a) \\(u_2 = 0.1587\\,\\mathrm{mm},\\ \\phi_2 = -0.0454\\,\\mathrm{mrad}\\), (b) \\(R_{1x} = -0.322\\,\\mathrm{kN},\\ R_{1y} = -0.1356\\,\\mathrm{kN},\\ M_1 = 0.604\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 수직 기둥(\\(\\theta_1=90^\\circ\\))과 수평 보(\\(\\theta_2=0^\\circ\\))의 전역 6×6 행렬을 절점 2\\((u_2, v_2, \\phi_2)\\)에서 조립하면 \\(K_{xx} = 253.56\\,\\mathrm{MN/m}\\) (수평 보 축 강성 250 MN/m 지배)가 되어 3×3 연립방정식을 풀면 \\(u_2 = 0.1587\\,\\mathrm{mm},\\ v_2 = 4.07\\times 10^{-4}\\,\\mathrm{mm},\\ \\phi_2 = -0.0454\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 기둥 1–2의 전역 하중 식 1~3행 \\([K^{(1)}]\\{d^{(1)}\\}\\)에 변위를 대입하면 바닥 반력은 \\(R_{1x} = -0.322\\,\\mathrm{kN},\\ R_{1y} = -0.1356\\,\\mathrm{kN},\\ M_1 = 0.604\\,\\mathrm{kN\\cdot m}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch05-q03",
+      "section": "sec-frame-loads-skew",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-global",
+        "f-05-frame-load-recover"
+      ],
+      "noDiagramReason": "직교 L형 프레임의 수평 보 경간(2–3)에만 균일 분포하중이 작용하는 전형적인 분포하중 프레임 문제입니다.",
+      "prompt": "절점 1\\((0,0)\\)과 절점 3\\((4.00, 3.00)\\,\\mathrm{m}\\)이 고정되고 모서리 절점 2\\((0, 3.00)\\,\\mathrm{m}\\)에서 직각으로 만나는 L형 프레임(기둥 1–2 \\(L_1=3.00\\,\\mathrm{m}\\), 보 2–3 \\(L_2=4.00\\,\\mathrm{m}\\), 공통 \\(E=200.0\\,\\mathrm{GPa},\\ A=5.00\\times 10^{-3}\\,\\mathrm{m^2},\\ I=4.00\\times 10^{-5}\\,\\mathrm{m^4}\\))에서 수평 보 2–3 위에만 하향 균일 분포하중 \\(w = 18.00\\,\\mathrm{kN/m}\\)이 작용합니다. (a) 절점 2 변위 \\(u_2, v_2, \\phi_2\\)와 (b) 보 2–3 양 끝의 보정 국소 부재력(\\(f'^{(23)}_{1x},\\ f'^{(23)}_{2x},\\ f'^{(23)}_{1y},\\ f'^{(23)}_{2y},\\ m'^{(23)}_1,\\ m'^{(23)}_2\\))을 구하시오.",
+      "answer": "(a) \\(u_2 = 0.0269\\,\\mathrm{mm},\\ v_2 = -0.0961\\,\\mathrm{mm},\\ \\phi_2 = -1.278\\,\\mathrm{mrad}\\), (b) \\(f'^{(23)}_{1x} = +6.72\\,\\mathrm{kN},\\ f'^{(23)}_{2x} = -6.72\\,\\mathrm{kN}\\) (축력 \\(N = -6.72\\,\\mathrm{kN}\\), 압축), \\(f'^{(23)}_{1y} = 32.0\\,\\mathrm{kN},\\ f'^{(23)}_{2y} = 40.0\\,\\mathrm{kN},\\ m'^{(23)}_1 = 13.49\\,\\mathrm{kN\\cdot m},\\ m'^{(23)}_2 = -29.4\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 보 2–3(\\(\\theta_2=0^\\circ\\))의 등가하중 \\(\\{f'_0\\} = [0, -36.0, -24.0, 0, -36.0, +24.0]^T\\) (\\(\\mathrm{kN, kN\\cdot m}\\))을 절점 2 우변에 넣어 3×3 식을 풀면 \\(u_2 = 0.0269\\,\\mathrm{mm},\\ v_2 = -0.0961\\,\\mathrm{mm},\\ \\phi_2 = -1.278\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 보 2–3(국소 1번 절점=전역 2, 국소 2번 절점=전역 3)에서 \\(\\{f'\\} = [k']\\{d'\\} - \\{f'_0\\}\\)를 계산하면 \\(f'^{(23)}_{1x} = +6.72\\,\\mathrm{kN},\\ f'^{(23)}_{2x} = -6.72\\,\\mathrm{kN}\\)(축력 \\(N = f'^{(23)}_{2x} = -6.72\\,\\mathrm{kN}\\), 압축), \\(f'^{(23)}_{1y} = 32.0\\,\\mathrm{kN},\\ f'^{(23)}_{2y} = 40.0\\,\\mathrm{kN},\\ m'^{(23)}_1 = 13.49\\,\\mathrm{kN\\cdot m},\\ m'^{(23)}_2 = -29.4\\,\\mathrm{kN\\cdot m}\\)으로 전단 합 \\(32.0 + 40.0 = 72.0\\,\\mathrm{kN}\\)과 평형입니다."
+      ]
+    },
+    {
+      "id": "ch05-q04",
+      "section": "sec-frame-loads-skew",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-global",
+        "f-05-frame-load-recover"
+      ],
+      "noDiagramReason": "좌우 기둥(높이 3 m)과 수평 보(길이 4 m)로 이루어진 대칭 포털 프레임의 수평 횡하중 해석 문제입니다.",
+      "prompt": "양쪽 기둥 밑단 절점 1\\((0,0)\\)과 절점 4\\((4.00, 0)\\)가 고정된 3부재 포털 프레임(기둥 높이 \\(h = 3.00\\,\\mathrm{m}\\), 보 경간 \\(L_b = 4.00\\,\\mathrm{m}\\), 공통 \\(E=200.0\\,\\mathrm{GPa},\\ A=4.00\\times 10^{-3}\\,\\mathrm{m^2},\\ I=3.00\\times 10^{-5}\\,\\mathrm{m^4}\\), 단면 반높이 \\(c=0.1000\\,\\mathrm{m}\\))의 왼쪽 상단 절점 2\\((0,3.00)\\)에 수평력 \\(P = 30.0\\,\\mathrm{kN}\\)이 작용합니다. (a) 상단 변위 \\(u_2, \\phi_2, \\phi_3\\)과 (b) 기둥 1–2의 최대 축·굽힘 합성응력을 구하시오.",
+      "answer": "(a) \\(u_2 = 8.75\\,\\mathrm{mm},\\ \\phi_2 = -2.07\\,\\mathrm{mrad},\\ \\phi_3 = -2.05\\,\\mathrm{mrad}\\), (b) \\(\\sigma_{\\max} = 91.3\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        "(a) 2·3번 절점의 6자유도 전역 강성행렬을 조립해 풀면 수평 횡변위는 \\(u_2 = 8.75\\,\\mathrm{mm},\\ u_3 = 8.68\\,\\mathrm{mm}\\)(정밀값 \\(8.677\\,\\mathrm{mm}\\), 보 축 수축량 \\(0.0748\\,\\mathrm{mm}\\)), 상단 모서리 회전각은 \\(\\phi_2 = -2.07\\,\\mathrm{mrad},\\ \\phi_3 = -2.05\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 기둥 1–2(\\(\\theta=90^\\circ\\)) 국소 부재력을 구하면 축력 \\(N = 9.19\\,\\mathrm{kN}\\) (인장)과 바닥 모멘트 \\(|M_1| = 26.7\\,\\mathrm{kN\\cdot m}\\)이므로 최대 합성응력은 \\(\\sigma_{\\max} = \\frac{9.19\\times 10^3}{4.00\\times 10^{-3}} + \\frac{26.7\\times 10^3\\times 0.1000}{3.00\\times 10^{-5}} = 2.30 + 89.0 = 91.3\\,\\mathrm{MPa}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch05-q05",
+      "section": "sec-frame-loads-skew",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-global"
+      ],
+      "noDiagramReason": "절점 1 고정, 절점 2가 45° 경사 롤러 위에 놓인 수평 프레임 요소의 부분 회전 변환 문제입니다.",
+      "prompt": "절점 1이 고정(\\(u_1=v_1=\\phi_1=0\\))된 길이 \\(L = 3.00\\,\\mathrm{m}\\)인 수평 프레임 요소(\\(E=200.0\\,\\mathrm{GPa},\\ A=4.00\\times 10^{-3}\\,\\mathrm{m^2},\\ I=3.00\\times 10^{-5}\\,\\mathrm{m^4}\\))의 절점 2가 \\(+x\\)축에서 반시계 \\(\\alpha = 45^\\circ\\) 기울어진 경사 롤러 위(\\(v'_2 = 0\\))에 지지되어 있습니다. 절점 2에 전역 하향력 \\(F_{2y} = -20.0\\,\\mathrm{kN}\\)이 작용할 때 (a) 경사면 방향 변위 \\(u'_2\\)와 회전각 \\(\\phi_2\\), (b) 경사 롤러 수직 반력 \\(R_{2y'}\\)를 구하시오.",
+      "answer": "(a) \\(u'_2 = -0.1058\\,\\mathrm{mm},\\ \\phi_2 = -0.0374\\,\\mathrm{mrad}\\), (b) \\(R_{2y'} = 28.2\\,\\mathrm{kN}\\)",
+      "solutionOutline": [
+        "(a) 절점 2에 \\(45^\\circ\\) 부분 회전 행렬 \\([T_2]\\)를 곱한 \\([T_2][K][T_2]^T\\)에서 \\(v'_2 = 0\\)을 소거하고 회전 하중 \\(F'_{2x} = -20.0\\sin 45^\\circ = -14.14\\,\\mathrm{kN},\\ F'_{2y} = -14.14\\,\\mathrm{kN}\\)을 넣어 2×2 식을 풀면 \\(u'_2 = -0.1058\\,\\mathrm{mm},\\ \\phi_2 = -0.0374\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 소거했던 \\(v'_2\\) 행에 해를 대입해 반력을 구하면 \\(R_{2y'} = (\\text{행 내력}) - (-14.14) = 28.2\\,\\mathrm{kN}\\)으로, 높은 축강성 때문에 법선 반력의 연직 성분이 외력 \\(20.0\\,\\mathrm{kN}\\)과 평형을 이루는 값 \\(\\frac{20.0}{\\cos 45^\\circ} = 28.28\\,\\mathrm{kN}\\)과 거의 일치합니다."
+      ]
+    },
+    {
+      "id": "ch05-q06",
+      "section": "sec-grid",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-05-grid-global"
+      ],
+      "noDiagramReason": "x–z 평면 위 직교 L형 격자(부재 1: +x 방향 3 m, 부재 2: -z 방향 2 m)의 좌표와 하중이 모두 제시되었습니다.",
+      "prompt": "\\(x\\)–\\(z\\) 평면에 놓인 직교 L형 격자의 절점 2\\((0,0,0)\\)와 절점 3\\((3.00, 0, 2.00)\\)이 모두 고정되고, 자유 코너 절점 1\\((3.00, 0, 0)\\,\\mathrm{m}\\)에 면외 하향 집중하중 \\(F_{1y} = -24.0\\,\\mathrm{kN}\\)이 작용합니다(공통 \\(E=200.0\\,\\mathrm{GPa},\\ G=80.0\\,\\mathrm{GPa},\\ I=4.00\\times 10^{-5}\\,\\mathrm{m^4},\\ J=1.500\\times 10^{-5}\\,\\mathrm{m^4}\\)). (a) 절점 1의 \\(v_{1y},\\ \\theta_{1x},\\ \\theta_{1z}\\)와 (b) 부재 1(2→1) 절점 1 끝단의 국소 전단력, 비틀림 모멘트, 굽힘모멘트를 구하시오.",
+      "answer": "(a) \\(v_{1y} = -5.65\\,\\mathrm{mm},\\ \\theta_{1x} = -4.13\\,\\mathrm{mrad},\\ \\theta_{1z} = -2.67\\,\\mathrm{mrad}\\), (b) \\(f'_{1y} = -5.82\\,\\mathrm{kN},\\ m'_{1x} = -1.653\\,\\mathrm{kN\\cdot m},\\ m'_{1z} = 1.604\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 부재 1(2→1, \\(L_1=3.00,\\ C=1,\\ S=0\\))과 부재 2(3→1, \\(L_2=2.00,\\ C=0,\\ S=-1\\))의 3×3 전역 격자 행렬을 절점 1에 조립하면 \\(K_{yy} = 3.556 + 12.00 = 15.56\\,\\mathrm{MN/m}\\) 등이 되며, \\(\\{F_1\\} = [-24.0\\,\\mathrm{kN},\\ 0,\\ 0]^T\\)를 풀면 \\(v_{1y} = -5.65\\,\\mathrm{mm},\\ \\theta_{1x} = -4.13\\,\\mathrm{mrad},\\ \\theta_{1z} = -2.67\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 부재 1은 \\([T_G] = [I]\\)이므로 \\([k'_G]\\)에 절점 1 변위를 대입하면 \\(f'_{1y} = -5.82\\,\\mathrm{kN}\\), 비틀림 토크 \\(m'_{1x} = \\frac{GJ}{L_1}\\theta_{1x} = -1.653\\,\\mathrm{kN\\cdot m}\\), 굽힘모멘트 \\(m'_{1z} = 1.604\\,\\mathrm{kN\\cdot m}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch05-q07",
+      "section": "sec-grid",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-05-grid-global"
+      ],
+      "noDiagramReason": "x–z 평면 내 좌우 대칭 경사 V형 격자 2부재의 고정점 좌표와 자유 절점 하중이 모두 주어졌습니다.",
+      "prompt": "\\(x\\)–\\(z\\) 평면에서 절점 2\\((-3.00,0,4.00)\\)와 3\\((3.00,0,4.00)\\,\\mathrm{m}\\)이 고정되고 절점 1\\((0,0,0)\\)에 \\(F_{1y} = -30.0\\,\\mathrm{kN},\\ M_{1x} = 12.00\\,\\mathrm{kN\\cdot m}\\)이 작용합니다(\\(E=200.0\\,\\mathrm{GPa},\\ G=80.0\\,\\mathrm{GPa},\\ I=5.00\\times 10^{-5}\\,\\mathrm{m^4},\\ J=2.00\\times 10^{-5}\\,\\mathrm{m^4}\\)). (a) \\(v_{1y},\\ \\theta_{1x},\\ \\theta_{1z}\\)와 (b) 부재 1(2→1) 끝단의 국소 힘, 비틀림, 굽힘모멘트를 구하시오.",
+      "answer": "(a) \\(v_{1y} = -50.0\\,\\mathrm{mm},\\ \\theta_{1x} = -17.20\\,\\mathrm{mrad},\\ \\theta_{1z} = 0\\), (b) \\(f'_{1y} = -15.00\\,\\mathrm{kN},\\ m'_{1x} = -3.30\\,\\mathrm{kN\\cdot m},\\ m'_{1z} = 9.98\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 부재 1(2→1): \\(L=5.00,\\ C_1=0.600,\\ S_1=-0.800\\), 부재 2(3→1): \\(C_2=-0.600,\\ S_2=-0.800\\)이므로 \\(x\\)–\\(z\\) 변환 \\([T_G]^T[k'_G][T_G]\\)를 조립하면 대칭성으로 \\(\\theta_{1z}=0\\)이 되며, 남은 2×2를 풀면 \\(v_{1y} = -50.0\\,\\mathrm{mm},\\ \\theta_{1x} = -17.20\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 부재 1의 국소 변위 \\([T_G]\\{d\\}\\)에 \\([k'_G]\\)를 곱하면 전단 \\(f'_{1y} = -15.00\\,\\mathrm{kN}\\), 비틀림 모멘트 \\(m'_{1x} = -3.30\\,\\mathrm{kN\\cdot m}\\), 굽힘모멘트 \\(m'_{1z} = 9.98\\,\\mathrm{kN\\cdot m}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch05-q08",
+      "section": "sec-substructure",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-05-substructure"
+      ],
+      "noDiagramReason": "본문 `fig-05-substructure`와 같은 양단 고정 4요소 2부분구조(절점 1–2–3과 3–4–5, 각 길이 2 m) 정적 응축 종합 문제입니다.",
+      "prompt": "양 끝 절점 1, 5가 고정된 4요소 보(각 길이 \\(L=2.00\\,\\mathrm{m}\\), 공통 \\(EI = 2.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\))를 중앙 경계 절점 3을 기준으로 부분구조 A(1–2–3)와 B(3–4–5)로 나누고, 부분구조 A의 내부 절점 2에만 하향 집중력 \\(P_2 = 24.0\\,\\mathrm{kN}\\)이 작용합니다. 내부 자유도를 정적 응축해 (a) 경계 절점 3의 \\((v_3, \\phi_3)\\)와 (b) 역복원한 내부 절점 2의 \\((v_2, \\phi_2)\\)를 구하시오.",
+      "answer": "(a) \\(v_3 = -16.00\\,\\mathrm{mm},\\ \\phi_3 = 3.00\\,\\mathrm{mrad}\\), (b) \\(v_2 = -13.50\\,\\mathrm{mm},\\ \\phi_2 = -6.75\\,\\mathrm{mrad}\\)",
+      "solutionOutline": [
+        "(a) 부분구조 A에서 내부 자유도 \\((v_2, \\phi_2)\\)를 슈어 보완으로 소거하면 경계 절점 3의 응축 강성과 등가 경계하중은 \\([K_{cA}] = \\begin{bmatrix} 0.375 & -0.750 \\\\ -0.750 & 2.00 \\end{bmatrix}\\,(\\mathrm{MN, m, rad}\\text{ 단위})\\), \\(\\{F_{cA}\\} = [-12.00\\,\\mathrm{kN},\\ +12.00\\,\\mathrm{kN\\cdot m}]^T\\)입니다.",
+        "(a) 대칭인 부분구조 B의 \\([K_{cB}] = \\begin{bmatrix} 0.375 & 0.750 \\\\ 0.750 & 2.00 \\end{bmatrix}\\)을 경계 절점 3에 조립하면 비결합 행렬 \\(\\mathrm{diag}(0.750,\\ 4.00)\\,(\\mathrm{MN, m, rad}\\text{ 단위})\\)이 되어 \\(v_3 = -16.00\\,\\mathrm{mm},\\ \\phi_3 = +3.00\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 역산 식 \\(\\{d_2\\} = [K_{ee}]^{-1}(\\{F_e\\} - [K_{ei}]\\{d_3\\})\\)에 대입하면 \\(v_2 = -13.50\\,\\mathrm{mm},\\ \\phi_2 = -6.75\\,\\mathrm{mrad}\\)으로 4요소 전체 해와 정확히 일치합니다."
+      ]
+    },
+    {
+      "id": "ch05-q09",
+      "section": "sec-grid",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-05-torsion-j"
+      ],
+      "noDiagramReason": "박벽 개단면과 폐단면 비틀림 강성 및 회전각 비교 계산입니다.",
+      "prompt": "길이 \\(L = 2.0\\,\\mathrm{m}\\), \\(G = 80.0\\,\\mathrm{GPa}\\)인 격자 부재에서 단면적 \\(500\\,\\mathrm{mm^2}\\)로 같은 (a) 개단면 평판(\\(100 \\times 5.0\\,\\mathrm{mm}\\))과 (b) 폐단면 사각관(벽 두께 중심선 한 변 \\(a = 50.0\\,\\mathrm{mm}\\), 두께 \\(t = 2.50\\,\\mathrm{mm}\\))의 요소 비틀림 강성 \\(\\frac{GJ}{L}\\)을 비교하시오.",
+      "answer": "(a) \\(k_{t,\\mathrm{open}} = 0.1667\\,\\mathrm{kN\\cdot m/rad}\\), (b) \\(k_{t,\\mathrm{closed}} = 12.50\\,\\mathrm{kN\\cdot m/rad}\\)",
+      "solutionOutline": [
+        "(a) \\(J_{\\mathrm{open}} = \\frac{100(5.0)^3}{3} = 4167\\,\\mathrm{mm^4} = 4.167 \\times 10^{-9}\\,\\mathrm{m^4}\\)이므로 \\(k_{t,\\mathrm{open}} = \\frac{80.0 \\times 10^6 \\times 4.167 \\times 10^{-9}}{2.0} = 0.1667\\,\\mathrm{kN\\cdot m/rad}\\)입니다.",
+        "(b) \\(J_{\\mathrm{closed}} = 50^3(2.5) = 3.125 \\times 10^{-7}\\,\\mathrm{m^4}\\)이므로 \\(k_{t,\\mathrm{closed}} = \\frac{80.0 \\times 10^6 \\times 3.125 \\times 10^{-7}}{2.0} = 12.50\\,\\mathrm{kN\\cdot m/rad}\\) (75배)입니다."
+      ]
+    },
+    {
+      "id": "ch05-q10",
+      "section": "sec-plane-frame",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-global"
+      ],
+      "noDiagramReason": "L자형 외팔 강절 프레임의 변위와 고정단 반력 계산 문제입니다.",
+      "prompt": "오른쪽(\\(+x\\))과 위쪽(\\(+y\\))을 양의 축, 반시계를 양의 회전으로 둡니다(좌표 단위 \\(\\mathrm{m}\\)). 절점 1\\((0, 5.0)\\), 절점 2\\((4.0, 5.0)\\), 절점 3\\((4.0, 0)\\)로 구성된 L자형 프레임(절점 3 고정, 기둥 3–2 길이 \\(5.0\\,\\mathrm{m}\\), 보 2–1 길이 \\(4.0\\,\\mathrm{m}\\), \\(E = 200\\,\\mathrm{GPa}\\), \\(A = 6.00 \\times 10^{-2}\\,\\mathrm{m^2}\\), \\(I = 1.00 \\times 10^{-4}\\,\\mathrm{m^4}\\))의 절점 1에 하향 \\(12.0\\,\\mathrm{kN}\\)이 작용할 때 (a) 자유단 1 변위와 회전각, (b) 고정단 3 반력을 구하시오.",
+      "answer": "(a) \\(u_1 = -30.0\\,\\mathrm{mm}\\), \\(v_1 = -60.8\\,\\mathrm{mm}\\), \\(\\phi_1 = 16.80\\,\\mathrm{mrad}\\), (b) \\(R_{3x} = 0.00\\,\\mathrm{kN}\\), \\(R_{3y} = 12.00\\,\\mathrm{kN}\\), \\(M_3 = -48.0\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 절점 1→2 수평 보(\\(0^\\circ,\\ L=4.0\\,\\mathrm{m}\\))와 절점 2→3 수직 기둥(\\(-90^\\circ,\\ L=5.0\\,\\mathrm{m}\\))의 전역 강성행렬을 조립하고 고정단 3을 소거한 6자유도 축소계를 풀면 \\(u_1 = -30.0\\,\\mathrm{mm}\\), \\(v_1 = -60.8\\,\\mathrm{mm}\\), \\(\\phi_1 = +16.8\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 하향력 \\(12.0\\,\\mathrm{kN}\\)이 고정단 3 왼쪽 \\(4.0\\,\\mathrm{m}\\)에 작용해 반시계 모멘트 \\(+48.0\\,\\mathrm{kN\\cdot m}\\)을 만들므로, 평형 반력은 \\(R_{3x} = 0.00\\,\\mathrm{kN}\\), \\(R_{3y} = +12.00\\,\\mathrm{kN}\\), \\(M_3 = -48.0\\,\\mathrm{kN\\cdot m}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch05-q11",
+      "section": "sec-frame-loads-skew",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-05-frame-global",
+        "f-05-skew-udl"
+      ],
+      "noDiagramReason": "문형 강절 프레임의 횡하중 처짐과 기둥 반력 분배 문제입니다.",
+      "prompt": "좌표 단위는 \\(\\mathrm{m}\\)이고 절점 1·4는 고정단, 2·3은 강절점입니다. 두 기둥 1\\((0,0)\\)–2\\((0,4.0)\\), 4\\((5.0,0)\\)–3\\((5.0,4.0)\\)과 수평보 2–3으로 구성된 문형 프레임(\\(E = 200\\,\\mathrm{GPa}\\), \\(A = 5.00 \\times 10^{-3}\\,\\mathrm{m^2}\\), \\(I = 6.00 \\times 10^{-5}\\,\\mathrm{m^4}\\))의 절점 2에 수평 하중 \\(25.0\\,\\mathrm{kN}\\)이 오른쪽으로 작용할 때 (a) 절점 2의 \\(u_2, v_2, \\phi_2\\)와 (b) 각 고정단의 반력과 반력 모멘트 \\((R_{ix}, R_{iy}, M_i)\\)를 구하고 전체 평형을 확인하시오. 오른쪽, 위쪽, 반시계방향을 양으로 두시오.",
+      "answer": "(a) \\(u_2 = 8.48\\,\\mathrm{mm}\\), \\(v_2 = 0.0331\\,\\mathrm{mm}\\), \\(\\phi_2 = -1.456\\,\\mathrm{mrad}\\)입니다.\n\n(b) 힘은 \\(\\mathrm{kN}\\), 모멘트는 \\(\\mathrm{kN\\cdot m}\\) 단위입니다.\n\n\\((R_{1x}, R_{1y}, M_1) = (-12.53, -8.26, +29.4)\\)\n\n\\((R_{4x}, R_{4y}, M_4) = (-12.47, +8.26, +29.3)\\)",
+      "solutionOutline": [
+        "(a) \\(\\mathrm{kN, m, rad}\\) 단위에서 기둥(\\(L=4.0\\,\\mathrm{m}\\)) 계수는 \\(\\frac{EA}{L}=250000,\\ \\frac{12EI}{L^3}=2250,\\ \\frac{6EI}{L^2}=4500,\\ \\frac{4EI}{L}=12000,\\ \\frac{2EI}{L}=6000\\)이고, 보(\\(L=5.0\\,\\mathrm{m}\\)) 계수는 \\(\\frac{EA}{L}=200000,\\ \\frac{12EI}{L^3}=1152,\\ \\frac{6EI}{L^2}=2880,\\ \\frac{4EI}{L}=9600,\\ \\frac{2EI}{L}=4800\\)입니다.",
+        "기둥(1→2, 4→3)과 보(2→3)를 조립하고 고정단 1·4를 소거한 6자유도 축소계를 절점 2 수평 하중 \\(25.0\\,\\mathrm{kN}\\)으로 풀면 \\((u_2, v_2, \\phi_2) = (8.482\\,\\mathrm{mm},\\ 0.0331\\,\\mathrm{mm},\\ -1.456\\,\\mathrm{mrad})\\), \\((u_3, v_3, \\phi_3) = (8.420\\,\\mathrm{mm},\\ -0.0331\\,\\mathrm{mm},\\ -1.439\\,\\mathrm{mrad})\\)입니다.",
+        "(b) 기둥 고정단 행에 비반올림 변위를 대입하면 \\((R_{1x}, R_{1y}, M_1) = (-12.53, -8.26, +29.43)\\), \\((R_{4x}, R_{4y}, M_4) = (-12.47, +8.26, +29.25)\\)이며, 수평력 합(\\(\\!-12.53-12.47+25.0=0\\)), 수직력 합(\\(\\!-8.26+8.26=0\\)), 절점 1 모멘트 합(\\(29.43+29.25+5.0(8.263)-4.0(25.0)=0\\))이 모두 성립합니다."
+      ]
+    },
+    {
+      "id": "ch05-q12",
+      "section": "sec-grid",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-05-grid-global"
+      ],
+      "noDiagramReason": "L자형 3차원 직교 격자 구조물의 휨-비틀림 연성 해석 문제입니다.",
+      "prompt": "절점 1(0, 0, 0)–2(4, 0, 0)–3(4, 0, -4) 직교 L자 격자가 절점 1, 3에서 고정되고 절점 2에 하향 \\(30.0\\,\\mathrm{kN}\\)이 작용합니다(\\(E = 210\\,\\mathrm{GPa}\\), \\(G = 84.0\\,\\mathrm{GPa}\\), \\(I = 1.00 \\times 10^{-4}\\,\\mathrm{m^4}\\), \\(J = 5.00 \\times 10^{-5}\\,\\mathrm{m^4}\\)). (a) 절점 2의 수직 처짐 \\(v_2\\)와 (b) 두 회전각 \\(\\phi_{x2}, \\phi_{z2}\\)를 구하시오.",
+      "answer": "(a) \\(v_2 = -13.33\\,\\mathrm{mm}\\), (b) \\(\\phi_{x2} = 4.76\\,\\mathrm{mrad}\\), \\(\\phi_{z2} = -4.76\\,\\mathrm{mrad}\\)",
+      "solutionOutline": [
+        "(a) 부재 1(0°, \\(L=4.0\\,\\mathrm{m}\\))과 부재 2(-90°, \\(L=4.0\\,\\mathrm{m}\\))의 6×6 격자 행렬을 절점 2 자유도 \\((v_2, \\phi_{x2}, \\phi_{z2})\\)에 중첩해 3×3 연립방정식을 세웁니다.",
+        "(b) 대칭 조건 \\(\\phi_{x2} = -\\phi_{z2}\\)을 적용해 풀면 \\(v_2 = -13.33\\,\\mathrm{mm}\\), \\(\\phi_{x2} = +4.762\\,\\mathrm{mrad}\\), \\(\\phi_{z2} = -4.762\\,\\mathrm{mrad}\\)가 얻어집니다."
+      ]
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch05-ox-01",
+        "type": "ox",
+        "claim": "2차원 평면 프레임 요소의 직교 좌표변환 행렬 \\([T]\\)에서는 직선 변위 \\((u, v)\\)만 경사각 \\(\\theta\\)로 회전하고, 면외 \\(z\\)축 둘레 회전각 \\(\\phi\\)는 불변이므로 대응 대각 원소가 항상 1입니다.",
+        "prompt": "2차원 평면 프레임 요소의 직교 좌표변환 행렬 \\([T]\\)에서는 직선 변위 \\((u, v)\\)만 경사각 \\(\\theta\\)로 회전하고, 면외 \\(z\\)축 둘레 회전각 \\(\\phi\\)는 불변이므로 대응 대각 원소가 항상 1입니다.",
+        "answer": "O",
+        "targetAxis": "평면 프레임 변환 행렬의 회전각 불변성",
+        "explanation": "평면 내 좌표축을 회전시켜도 평면에 수직한 \\(z\\)축 방향은 동일하므로 \\(\\phi' = \\phi\\)가 유지됩니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "평면 프레임을 좌표 회전 변환할 때 직선 변위뿐 아니라 면외 회전각 \\(\\phi\\)까지 방향코사인으로 섞여 바뀐다고 혼동하기 쉽습니다.",
+        "refutation": "2차원 평면 내 좌표 회전에서는 면에 수직한 \\(z\\)축 방향이 변하지 않으므로 회전각 \\(\\phi'=\\phi\\)가 유지되어 대응 대각 성분은 1입니다."
+      },
+      {
+        "id": "ch05-ox-02",
+        "type": "ox",
+        "claim": "경사진 평면 프레임 부재에 전역 변위 \\(\\{d\\}\\)를 구한 뒤 국소 내력을 계산할 때는, 전역 변위를 변환하지 않고 국소 강성행렬을 직접 곱해 \\(\\{f'\\} = [k']\\{d\\} - \\{f'_0\\}\\)으로 구할 수 있습니다.",
+        "prompt": "경사진 평면 프레임 부재에 전역 변위 \\(\\{d\\}\\)를 구한 뒤 국소 내력을 계산할 때는, 전역 변위를 변환하지 않고 국소 강성행렬을 직접 곱해 \\(\\{f'\\} = [k']\\{d\\} - \\{f'_0\\}\\)으로 구할 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "국소 내력 복원 시 [T]{d} 변환 필수성",
+        "explanation": "전역 변위 \\(\\{d\\}\\)는 반드시 변환 행렬 \\([T]\\)를 곱해 국소 변위 \\(\\{d'\\}=[T]\\{d\\}\\)로 바꾼 뒤 \\(\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)으로 복원해야 합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "전역 변위 \\(\\{d\\}\\)를 구한 뒤 등가하중 차감만 챙기면 국소 강성행렬 \\([k']\\)에 전역 변위를 바로 곱해도 내력이 나온다고 착각하기 쉽습니다.",
+        "refutation": "국소 강성행렬 \\([k']\\)은 국소 좌표계 변위에 대해서만 정의되므로 반드시 \\(\\{d'\\}=[T]\\{d\\}\\) 변환을 거친 뒤 \\(\\{f'\\}=[k'][T]\\{d\\}-\\{f'_0\\}\\)으로 복원해야 합니다."
+      },
+      {
+        "id": "ch05-ox-04",
+        "type": "ox",
+        "claim": "격자 부재의 비틀림 강성 \\(\\frac{GJ}{L}\\)을 계산할 때 I형강이나 ㄷ형강 같은 비원형 개단면에서도 극관성모멘트 \\(I_p = I_x + I_y\\)를 그대로 \\(J\\)로 대입하면 정확한 비틀림각을 얻습니다.",
+        "prompt": "격자 부재의 비틀림 강성 \\(\\frac{GJ}{L}\\)을 계산할 때 I형강이나 ㄷ형강 같은 비원형 개단면에서도 극관성모멘트 \\(I_p = I_x + I_y\\)를 그대로 \\(J\\)로 대입하면 정확한 비틀림각을 얻습니다.",
+        "answer": "X",
+        "targetAxis": "비원형 개단면의 J ≠ I_p 구분",
+        "explanation": "\\(J = I_p\\)는 원형 단면에서만 성립하며, 개단면 I형강은 \\(J \\approx \\sum \\frac{b_i t_i^3}{3}\\)을 써야 비틀림 강성 과대평가를 막을 수 있습니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "비원형 개단면의 비틀림 상수 \\(J\\)도 재료역학 원형 단면 공식처럼 극관성모멘트 \\(I_x+I_y\\)와 같다고 오용하기 쉽습니다.",
+        "refutation": "\\(J=I_p\\)는 원형 단면에서만 성립하며 개단면 I형강이나 ㄷ형강에서는 뒤틀림 때문에 \\(J \\approx \\sum \\frac{b_i t_i^3}{3}\\)을 써야 비틀림 강성을 과대평가하지 않습니다."
+      },
+      {
+        "id": "ch05-ox-03",
+        "type": "ox",
+        "claim": "\\(x\\)–\\(z\\) 평면에 놓인 직교 격자(grid) 구조물에서는 한 부재의 굽힘모멘트가 직교 접합된 이웃 부재의 비틀림 모멘트로 전달되지 않고, 굽힘 자유도와 비틀림 자유도가 전역 좌표에서도 서로 독립으로 분리됩니다.",
+        "prompt": "\\(x\\)–\\(z\\) 평면에 놓인 직교 격자(grid) 구조물에서는 한 부재의 굽힘모멘트가 직교 접합된 이웃 부재의 비틀림 모멘트로 전달되지 않고, 굽힘 자유도와 비틀림 자유도가 전역 좌표에서도 서로 독립으로 분리됩니다.",
+        "answer": "X",
+        "targetAxis": "직교 격자 접합부의 굽힘-비틀림 연성",
+        "explanation": "\\(x\\)–\\(z\\) 평면 격자에서 한 부재의 면내 굽힘 회전축은 직교 접합된 이웃 부재의 길이 방향 비틀림 축과 일치하므로, 강성 회전 변환 \\([T_G]^T[k'_G][T_G]\\)을 거치면 굽힘모멘트와 비틀림 모멘트가 서로 직접 연성됩니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "국소 좌표에서 굽힘과 비틀림이 독립이라는 성질을 전역 직교 접합부까지 그대로 확장해 두 성분이 분리되어 있다고 오해하기 쉽습니다.",
+        "refutation": "직교 모서리 접합에서는 부재 1의 굽힘 회전 \\(\\theta_z\\)가 부재 2의 비틀림 회전과 같은 전역 자유도를 공유하므로 굽힘과 비틀림이 상호 변환되어 연성됩니다."
+      },
+      {
+        "id": "ch05-ox-05",
+        "type": "ox",
+        "claim": "부분구조 정적 응축에서 내부 절점에 작용하는 외력 \\(\\{F_e\\}\\)이 존재하면, 경계 초요소 방정식을 풀 때 \\(-[K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\) 항을 경계 하중 \\(\\{F_i\\}\\)에 반드시 더해 주어야 합니다.",
+        "prompt": "부분구조 정적 응축에서 내부 절점에 작용하는 외력 \\(\\{F_e\\}\\)이 존재하면, 경계 초요소 방정식을 풀 때 \\(-[K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\) 항을 경계 하중 \\(\\{F_i\\}\\)에 반드시 더해 주어야 합니다.",
+        "answer": "O",
+        "targetAxis": "부분구조 응축의 등가 경계하중 전달",
+        "explanation": "내부 자유도를 소거할 때는 강성 슈어 보완 \\([K_c]\\)뿐 아니라 내부 외력의 경계 전달 항을 포함한 \\(\\{F_c\\}\\)를 한 쌍으로 조립해야 정적 등가가 보존됩니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "정적 응축으로 내부 절점을 소거하면 내부 절점에 걸린 외력도 경계에 직접 가해진 것이 아니므로 무시해도 된다고 오해하기 쉽습니다.",
+        "refutation": "내부 자유도 소거 시 강성 슈어 보완 \\([K_c]\\)와 함께 내부 외력의 경계 전달 항 \\(-[K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)을 더해야 정적 등가가 보존됩니다."
+      },
+      {
+        "id": "ch05-ox-06",
+        "type": "ox",
+        "claim": "경사각 \\(\\theta\\)로 기울어진 지붕보에 수평 투영 단위 길이당 연직 하중 \\(w\\)가 작용할 때는, 수평 보와 똑같이 \\(w\\) 크기를 그대로 횡방향 등가하중 \\(\\frac{wL}{2},\\ \\frac{wL^2}{12}\\) 공식에 대입하면 됩니다.",
+        "prompt": "경사각 \\(\\theta\\)로 기울어진 지붕보에 수평 투영 단위 길이당 연직 하중 \\(w\\)가 작용할 때는, 수평 보와 똑같이 \\(w\\) 크기를 그대로 횡방향 등가하중 \\(\\frac{wL}{2},\\ \\frac{wL^2}{12}\\) 공식에 대입하면 됩니다.",
+        "answer": "X",
+        "targetAxis": "경사 부재 수평 투영 연직하중의 국소 성분 분해",
+        "explanation": "부재 단위 길이당 하중 \\(w'=w\\cos\\theta\\)로 환산한 뒤 축방향 \\(-w'\\sin\\theta\\)와 횡방향 \\(-w'\\cos\\theta\\)으로 분해해 국소 등가하중을 세워야 합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "수평 투영 단위 길이당 연직 하중 \\(w\\)를 경사 지붕보의 부재 길이당 횡방향 등가하중 공식에 그대로 대입하기 쉽습니다.",
+        "refutation": "투영 하중은 먼저 부재 실제 길이당 크기 \\(w'=w\\cos\\theta\\)로 환산한 뒤 축 방향과 부재 법선 방향으로 성분 분해해야 합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch05-bogi-01",
+        "type": "bogi",
+        "stem": "평면 프레임, \\(x\\)–\\(z\\) 평면 격자(grid) 구조물, 부분구조 정적 응축에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "평면 프레임에서는 국소 좌표계의 축강성 \\(\\frac{EA}{L}\\)과 휨강성 \\(\\frac{12EI}{L^3}\\)이 서로 직교해 분리되어 있으며, 전역 회전 변환 \\([T]^T[k'][T]\\)을 거쳐 연성됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "격자 요소의 변환 행렬 \\([T_G]\\)에서는 면외 수직 처짐 \\(v_y\\)가 불변(대각 1)이고 두 회전 자유도 \\((\\theta_x, \\theta_z)\\)가 방향코사인 \\(C, S\\)로 회전 변환됩니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "단면적이 같은 박벽 개단면 평판과 박벽 폐단면 사각관은 둘 다 두께가 얇으므로 비틀림 상수 \\(J\\)의 크기가 거의 비슷합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "부분구조 정적 응축으로 경계 변위 \\(\\{d_i\\}\\)를 구한 뒤에는 내부 변위 \\(\\{d_e\\} = [K_{ee}]^{-1}(\\{F_e\\} - [K_{ei}]\\{d_i\\})\\)로 각 부분구조 내부 변위를 정확히 복원할 수 있습니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄹ",
+          "ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄱ은 참입니다: 국소 좌표에서 축·휨은 직교 분리되며 전역 변환 시 연성됩니다. ㄴ은 참입니다: 격자는 수직 처짐이 불변이고 두 회전축이 \\(x\\)–\\(z\\) 평면에서 섞입니다. ㄷ은 거짓입니다: 동일 단면적에서도 폐단면 사각관의 \\(J = a^3 t\\)가 개단면 \\(\\frac{bt^3}{3}\\)보다 수십 배 큽니다. ㄹ은 참입니다: 정적 응축은 근사가 아니라 정확한 블록 가우스 소거이므로 내부 변위가 정확히 복원됩니다.",
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "단면적이 같으면 개단면과 폐단면의 비틀림 상수 \\(J\\)도 비슷하거나 정적 응축이 근사 계산이라고 잘못 생각하기 쉽습니다.",
+        "refutation": "폐단면은 폐회로 전단류가 형성되어 동일 면적 개단면보다 \\(J\\)가 수십 배 크며, 정적 응축은 정확한 블록 가우스 소거이므로 내부 변위를 엄밀히 복원합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch05-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "경사 지붕 프레임과 직교 바닥 격자, 반복 모듈 부분구조를 해석하는 프로젝트에서 세 가지 오류가 발견되었습니다: ① 경사각 \\(\\theta\\)인 지붕 프레임 부재의 전역 변위 \\(\\{d\\}\\)를 구한 뒤 국소 내력을 \\(\\{f'\\} = [k']\\{d\\}\\)로 계산했습니다, ② I형강 박벽 개단면으로 만든 \\(x\\)–\\(z\\) 격자 보의 비틀림 강성에 극관성모멘트 \\(I_p = I_x + I_y\\)를 그대로 \\(J\\) 자리에 입력했습니다, ③ 반복 모듈 부분구조에서 내부 절점에 외력 \\(\\{F_e\\} \\ne \\{0\\}\\)이 있는데도 강성행렬 \\([K_c]\\)만 응축하고 경계 하중에는 \\(\\{F_i\\}\\)만 넣었습니다. ① 경사 프레임 국소 내력 복원의 두 가지 누락과 올바른 식, ② 비원형 개단면에서 \\(I_p\\) 대입이 낳는 물리 오류와 올바른 \\(J\\) 근사식, ③ 부분구조 내부 외력의 경계 전달 식과 누락 시 오류를 각각 서술하시오.",
+        "modelAnswer": "첫째, 경사 프레임 부재의 국소 내력을 구할 때는 전역 변위 \\(\\{d\\}\\)를 그대로 쓰면 좌표축이 어긋나므로 반드시 \\([T]\\{d\\}\\)로 국소 좌표 변환을 해야 하며, 부재 내부 분포하중이 있으면 국소 등가절점하중 \\(\\{f'_0\\}\\)을 빼야 합니다. 따라서 올바른 복원 식은 \\(\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)입니다. 둘째, \\(J = I_p\\)는 원형 단면에서만 성립하므로 박벽 I형강 개단면에 극관성모멘트 \\(I_p\\)를 넣으면 비틀림 강성이 실제보다 수십~수백 배 과대평가되어 처짐과 비틀림각을 위험하게 과소 예측합니다. I형강 개단면은 플랜지와 웨브 직사각 조각을 합산한 \\(J \\approx \\sum \\frac{b_i t_i^3}{3}\\)을 사용해야 합니다. 셋째, 부분구조 정적 응축에서 내부 절점 외력 \\(\\{F_e\\}\\)이 있을 때 강성행렬 \\([K_c]\\)만 축약하고 \\(\\{F_i\\}\\)만 쓰면 내부 하중이 경계로 전달되지 않아 전체 평형이 깨집니다. 반드시 등가 경계하중 \\(\\{F_c\\} = \\{F_i\\} - [K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\)을 함께 조립해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [경사 프레임 내력 복원 2요소 교정] 전역 변위의 국소 변환 \\([T]\\{d\\}\\)과 분포하중 등가절점하중 \\(\\{f'_0\\}\\) 차감이 누락됨 → 올바른 국소 복원 식 \\(\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)을 제시합니다.",
+          "[1점] [비원형 개단면 비틀림 상수 교정] \\(J = I_p\\)는 원형 단면 한정이라 I형강에 \\(I_p\\)를 쓰면 비틀림 강성이 크게 과대평가됨 → 개단면 근사식 \\(J \\approx \\sum\\frac{b_i t_i^3}{3}\\) 적용을 제시합니다.",
+          "[1점] [부분구조 내부 외력 전달 교정] \\([K_c]\\)만 응축하고 \\(\\{F_e\\}\\)를 버리면 내부 하중 누락으로 평형이 깨짐 → 등가 경계하중 \\(\\{F_c\\} = \\{F_i\\} - [K_{ie}][K_{ee}]^{-1}\\{F_e\\}\\) 동반 전달을 밝힙니다."
+        ],
+        "acceptedEquivalents": [
+          "국소 \\(y\\)축이 위쪽이고 양의 모멘트가 반시계일 때 하향 등분포하중 \\(w\\)가 있으면 \\(f'_{1y}+f'_{2y}=wL\\), \\(m'_1+m'_2+Lf'_{2y}=\\frac{wL^2}{2}\\)로 검산하는 답을 인정합니다. 우변은 부재하중이 없을 때 0입니다.",
+          "폐단면 대비 개단면의 단면 뒤틀림(warping)과 두께 세제곱(\\(t^3\\)) 비례 설명 인정",
+          "경계 변위 풀이 후 내부 변위 역산 식 \\(\\{d_e\\} = [K_{ee}]^{-1}(\\{F_e\\} - [K_{ei}]\\{d_i\\})\\) 병기 인정"
+        ],
+        "negativeConstraints": [
+          "전역 변위 {d}에 [k']을 직접 곱해도 되거나 \\(\\{f'_0\\}\\)를 더해야 한다고 쓰면 1번 항목 0점 처리",
+          "I형강 개단면에서도 J = I_p가 정확히 성립하거나 I_p를 쓰면 비틀림 강성이 과소평가된다고 쓰면 2번 항목 0점 처리",
+          "내부 절점은 소거되었으므로 내부 외력 {F_e}도 경계 하중에서 제거해야 한다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "국소 좌표변환",
+          "등가하중 차감",
+          "비틀림 상수 J",
+          "개단면",
+          "슈어 보완",
+          "등가 경계하중"
+        ],
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

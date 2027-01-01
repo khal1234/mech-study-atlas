@@ -1,0 +1,1322 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A5-numerical-algorithm",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "subject": "수치해석",
+  "chapterNumber": 11,
+  "chapterTitle": "역행렬과 조건수 (Matrix Inverse and Condition)",
+  "summary": "10장의 LU 분해 결과를 단위벡터 우변 \\(\\mathbf{e}_1, \\ldots, \\mathbf{e}_n\\)에 열 단위로 재사용해 역행렬 \\([A]^{-1}\\)을 효율적으로 산출하고, 각 원소 \\(a_{ij}^{-1}\\)을 자극-반응 비례상수 및 중첩·비례 원리로 해석합니다. 이어서 벡터와 행렬의 대표 노름(1-노름, 2-노름, 행합 \\(\\infty\\)-노름, 프로베니우스 노름)으로 조건수 \\(\\mathrm{Cond}[A] = \\|A\\|\\|A^{-1}\\|\\)를 정의해 해의 반올림오차 증폭과 정밀도 손실 자릿수를 진단하고, `np.linalg.norm`과 `np.linalg.cond`의 기본 노름 차이를 명확히 구별합니다.",
+  "keywords": [
+    "역행렬 계산",
+    "자극-반응 해석",
+    "중첩과 비례",
+    "벡터·행렬 노름",
+    "행합, 열합, 프로베니우스 노름",
+    "조건수",
+    "np.linalg.norm과 np.linalg.cond"
+  ],
+  "chapterIntro": {
+    "summary": "[[ch09:sec-naive-gauss|9장]]과 [[ch10:sec-lu-basics|10장]]은 선형계 \\([A]\\mathbf{x} = \\mathbf{b}\\)의 해를 효율적으로 구하는 법을 다뤘습니다. 이 장은 10장의 LU 분해를 그대로 재사용해 역행렬 \\([A]^{-1}\\) 자체를 구하고, 그 원소로 공학 시스템의 자극-반응 관계를 해석하는 법과 노름·조건수로 계산된 해의 신뢰도를 수치로 진단하는 법을 다룹니다.",
+    "question": "저수지 하나에 유입량을 늘리면 다른 저수지 수위가 얼마나 변하는지 방정식을 매번 다시 풀지 않고 알 수 있을까요? 그리고 구한 해를 몇 자리까지 믿어도 될까요?",
+    "prerequisite": "[[ch10:sec-gauss-as-lu|10장]]의 LU 분해(전방대입·후진대입)를 알고 있어야 합니다. [[ch08:sec-matrix-operations|8장]]의 역행렬 정의(\\([A][A]^{-1} = [I]\\))와 [[ch09:sec-small-systems|9장]]의 특이·병적조건 개념도 이 장에서 다시 연결됩니다.",
+    "nextLink": "다음 [[ch12:sec-intro|12장]]은 대형 희소 선형계와 비선형 연립방정식을 초기 추정값에서 반복 개선해 푸는 반복법을 다룹니다.",
+    "misconception": "「행렬식이 작으면 불량 조건이고 잔차가 작으면 해가 정확하다」고 여기기 쉽지만, 행렬식은 스케일 종속이며 조건수가 크면 잔차가 작아도 해 오차가 큽니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "LU 분해와 단위벡터를 이용해 역행렬을 열 단위로 구할 수 있습니다.",
+      "text": "LU 분해와 단위벡터를 이용해 역행렬을 열 단위로 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-inverse-calc"
+      ],
+      "relatedFormulas": [
+        "f-numeth11-inverse-column"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "역행렬의 원소를 자극-반응 관계로 해석하고, 중첩과 비례로 새 자극의 반응을 계산할 수 있습니다.",
+      "text": "역행렬의 원소를 자극-반응 관계로 해석하고, 중첩과 비례로 새 자극의 반응을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-stimulus-response"
+      ],
+      "relatedFormulas": [
+        "f-numeth11-superposition"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "벡터·행렬의 노름(행합, 열합, 프로베니우스)을 계산할 수 있습니다.",
+      "text": "벡터·행렬의 노름(행합, 열합, 프로베니우스)을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-norms-condition"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "노름으로 조건수를 계산하고, 그 크기로 해의 신뢰도를 가늠할 수 있습니다.",
+      "text": "노름으로 조건수를 계산하고, 그 크기로 해의 신뢰도를 가늠할 수 있습니다.",
+      "relatedSections": [
+        "sec-norms-condition"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo5",
+      "statement": "np.linalg.norm과 np.linalg.cond의 쓰임을 설명할 수 있습니다.",
+      "text": "np.linalg.norm과 np.linalg.cond의 쓰임을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-python-summary"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "11장 역행렬, 자극-반응 해석, 노름 및 조건수 핵심 참조표",
+    "headers": [
+      "개념·도구",
+      "핵심 식·정의",
+      "해석·판정 기준",
+      "경계·주의점"
+    ],
+    "headersPlain": [
+      "개념·도구",
+      "핵심 식·정의",
+      "해석·판정 기준",
+      "경계·주의점"
+    ],
+    "rows": [
+      [
+        "열 단위 역행렬 계산",
+        "\\([A]\\mathbf{y}_k = \\mathbf{e}_k\\quad (k=1,\\ldots,n)\\)",
+        "LU 분해 1회 후 단위벡터 \\(\\mathbf{e}_k\\)마다 전·후진 대입",
+        "단일 우변 해만 필요하면 역행렬 계산 대신 `solve`가 효율적"
+      ],
+      [
+        "자극-반응과 중첩",
+        "\\(h_i = \\sum_j a_{ij}^{-1} q_j,\\quad [A]^{-1}(\\mathbf{b}_1+\\mathbf{b}_2)=\\mathbf{x}_1+\\mathbf{x}_2\\)",
+        "\\(a_{ij}^{-1}\\): \\(j\\)번 자극 +1당 \\(i\\)번 반응 변화량",
+        "계수행렬 \\([A]\\) 자체가 바뀌면 역행렬을 새로 구해야 함"
+      ],
+      [
+        "행렬 노름 3종",
+        "\\(\\|A\\|_\\infty = \\max_i \\sum_j |a_{ij}|\\), \\(\\|A\\|_1 = \\max_j \\sum_i |a_{ij}|\\), \\(\\|A\\|_F = \\sqrt{\\sum a_{ij}^2}\\)",
+        "행합(\\(\\infty\\)), 열합(1), 프로베니우스(\\(F\\)) 노름",
+        "행렬 크기를 단일 양수로 요약; 대칭행렬은 행합과 열합이 일치"
+      ],
+      [
+        "조건수와 정밀도 손실",
+        "\\(\\mathrm{Cond}[A] = \\|A\\|\\|A^{-1}\\| \\ge 1\\)",
+        "\\(\\mathrm{Cond}[A] = 10^c\\)이면 \\(t\\)자리 입력에서 약 \\(t - c\\)자리 신뢰",
+        "상한 경향(과대예측 가능); 스케일 불변(\\((cA)\\)의 조건수 동일)"
+      ],
+      [
+        "NumPy 기본값 차이",
+        "`np.linalg.norm(A, ord)` vs `np.linalg.cond(A, p)`",
+        "`np.inf` 행합, `1` 열합, `2` 스펙트럴 노름",
+        "인자 생략 시 `norm`은 프로베니우스, `cond`는 2-노름으로 서로 다름"
+      ]
+    ],
+    "footnote": "불량 조건 진단 순서: 1) 행렬식 크기 대신 조건수 \\(\\mathrm{Cond}[A]\\)로 스케일 불변 민감도 확인 → 2) \\(\\log_{10}(\\mathrm{Cond})\\)로 손실 자릿수 추정 → 3) 잔차가 작아도 조건수가 크면 척도 조정이나 모델 재점검 수행."
+  },
+  "stageAssets": {
+    "eq-ch11-inv-cond": {
+      "id": "eq-ch11-inv-cond",
+      "targetSection": "sec-inverse-calc",
+      "driver": "eq-stepper",
+      "tabLabel": "① 역행렬·조건수 진단 연산자",
+      "title": "열 단위 역행렬 조립에서 자극-반응 내적과 조건수 정밀도 진단까지 3단계",
+      "steps": [
+        {
+          "btn": "1. 열 단위 LU 역행렬",
+          "chunks": [
+            "[A][A]^{-1} = [I] \\;\\Longrightarrow\\; [A]\\mathbf{y}_k = \\mathbf{e}_k\\quad (k=1,\\ldots,n)"
+          ],
+          "note": "이미 구한 LU 분해에 단위벡터 e_1, …, e_n을 차례로 우변에 넣어 전방·후진 대입만 수행하면 각 해 벡터 y_k가 역행렬의 k번째 열이 됩니다."
+        },
+        {
+          "btn": "2. 자극-반응과 중첩",
+          "chunks": [
+            "h_i = \\sum_{j=1}^{n} a_{ij}^{-1} q_j,\\qquad [A]^{-1}(c_1\\mathbf{q}_1 + c_2\\mathbf{q}_2) = c_1\\mathbf{h}_1 + c_2\\mathbf{h}_2"
+          ],
+          "note": "역행렬의 (i, j) 원소는 j번 자극을 1 늘릴 때 i번 반응이 변하는 민감도입니다. 다중 자극은 역행렬의 해당 행과 자극 벡터의 내적으로 즉시 계산합니다."
+        },
+        {
+          "btn": "3. 조건수와 정밀도 한계",
+          "chunks": [
+            "\\mathrm{Cond}[A] = \\|A\\|\\|A^{-1}\\| \\ge 1,\\qquad \\text{신뢰 자릿수} \\approx t - \\log_{10}(\\mathrm{Cond}[A])"
+          ],
+          "note": "조건수는 계수의 상대오차가 해의 상대오차로 증폭되는 최악 상한을 재며, 행렬 전체에 같은 상수를 곱해도 역행렬에서 상쇄되어 변하지 않습니다."
+        }
+      ],
+      "gatesTitle": "역행렬 활용·조건수 해석 경계 판정기",
+      "gates": [
+        {
+          "id": "g1",
+          "label": "단일 우변 해 산출",
+          "eq": "`np.linalg.solve(A, b)`",
+          "verdict": "역행렬을 굳이 구하지 않고 LU 분해 후 대입 1회로 푸는 것이 연산량과 정확도 모두 유리합니다."
+        },
+        {
+          "id": "g2",
+          "label": "기여도·민감도 반복 분석",
+          "eq": "\\(a_{ij}^{-1}\\) 읽기 및 행 내적",
+          "verdict": "각 입력원이 특정 출력에 주는 개별 기여도와 중첩 효과를 방정식 재풀이 없이 즉시 읽을 수 있습니다."
+        },
+        {
+          "id": "g3",
+          "label": "작은 행렬식 vs 큰 조건수",
+          "eq": "\\(\\det(cA)=c^n\\det(A)\\), \\(\\mathrm{Cond}(cA)=\\mathrm{Cond}(A)\\)",
+          "verdict": "행렬식은 스케일에 의존하므로 불량 조건 판정에는 반드시 스케일 불변인 조건수를 사용합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-intro",
+        "num": "11.1절",
+        "heading": "방정식을 다시 풀지 않고 답할 수 있는 질문들",
+        "topicTag": "역행렬 필요성, 자극-반응 민감도, 조건수 신뢰도 진단",
+        "defaultAsset": "fig-11-intro",
+        "assets": [
+          "fig-11-intro",
+          "eq-ch11-inv-cond"
+        ],
+        "beats": [
+          {
+            "id": "sec-intro-b1",
+            "anchor": "특정 입력을 바꿀 때 각 출력이 얼마나 변하는지 반복해 묻는 공학 분석에서는 매번 우변을 바꿔 풀기보다 역행렬을 한 번 구해 두는 편이 유리합니다.",
+            "prose": "[[ch09:sec-naive-gauss|9장]]과 [[ch10:sec-gauss-as-lu|10장]]에서는 저수지 계수행렬 \\([A]\\)를 LU 분해해 특정 수요 벡터 \\(\\mathbf{b}\\)에 대한 수위 해를 구했습니다. 그런데 \"저수지 3의 유입량을 늘리면 저수지 1의 수위는 얼마나 오르는가\" 같은 입력 민감도 질문을 여러 번 받는다면 매번 새 우변으로 다시 푸는 대신 **역행렬 \\([A]^{-1}\\) 자체**를 구해 두는 편이 훨씬 직관적이고 빠릅니다.\n\n역행렬의 \\((i, j)\\) 원소가 바로 \\(j\\)번 입력을 1 늘릴 때 \\(i\\)번 출력이 변하는 비례상수를 직접 담고 있기 때문입니다. 예를 들어 \\(A^{-1} = \\begin{bmatrix}0.2 & 0.1\\\\0.1 & 0.3\\end{bmatrix}\\)이면 2번 자극을 4 늘릴 때 1번 반응은 \\(0.1 \\times 4 = 0.4\\)만큼 늘어납니다.",
+            "stageState": {
+              "assetId": "fig-11-intro",
+              "dimOthers": false,
+              "step": 0,
+              "gate": 1
+            }
+          },
+          {
+            "id": "sec-intro-b2",
+            "anchor": "이 장은 LU 분해 기반의 역행렬 계산과 자극-반응 해석, 그리고 노름과 조건수를 통한 해의 오차 민감도 진단을 함께 다룹니다.",
+            "prose": "이 장은 선형대수 해법의 활용과 신뢰성 검증이라는 두 기둥으로 구성됩니다.\n\n1. **역행렬 계산과 자극-반응 해석:** 10장의 LU 분해를 재사용해 역행렬을 열 단위로 구하고, 중첩과 비례 원리로 복합 자극의 영향을 즉시 산출합니다.\n2. **노름과 조건수 진단:** 계산된 해가 계수나 우변의 반올림오차에 얼마나 민감한지 노름과 조건수라는 단일 수치로 정량화합니다.",
+            "stageState": {
+              "assetId": "eq-ch11-inv-cond",
+              "step": 0,
+              "dimOthers": false,
+              "gate": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-intro",
+            "kind": "illustrative",
+            "title": "반복 재풀이 대신 역행렬 한 번으로 자극과 반응 읽기",
+            "svg": "<svg data-gen='수치해석/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 29 640 251.5' role='img' aria-label='위 줄은 질문이 올 때마다 우변을 바꿔 세 번 다시 푸는 길(주황). 아래 줄은 역행렬을 한 번 구해 두고 원소 하나를 읽어 답하는 길(파랑). 원소 (i, j) 는 j 번 입력을 1 늘릴 때 i 번 수위가 바뀌는 양이다'><text x='40.0' y='46.0' font-size='15.75' fill='#D55E00' text-anchor='start'>질문마다 다시 풀기</text><text x='40.0' y='166.0' font-size='15.75' fill='#0072B2' text-anchor='start'>역행렬을 한 번 구해 두기</text><rect data-group=\"body\" x='45.0' y='68.0' width='130.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='110.0' y='96.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>b 바꿔 풀기</text><line x1='178.0' y1='90.0' x2='201.0' y2='90.0' stroke='#3a4252' stroke-width='1.6'/><path d='M210.00 90.00 L201.00 94.50 L201.00 85.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='215.0' y='68.0' width='130.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='280.0' y='96.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>b 바꿔 풀기</text><line x1='348.0' y1='90.0' x2='371.0' y2='90.0' stroke='#3a4252' stroke-width='1.6'/><path d='M380.00 90.00 L371.00 94.50 L371.00 85.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='385.0' y='68.0' width='130.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='450.0' y='96.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>b 바꿔 풀기</text><rect data-group=\"body\" x='55.0' y='188.0' width='150.0' height='44.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='130.0' y='216.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>[A]⁻¹ 한 번</text><line x1='208.0' y1='210.0' x2='259.0' y2='210.0' stroke='#3a4252' stroke-width='1.8'/><path d='M269.00 210.00 L259.00 215.00 L259.00 205.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='270.0' y='188.0' width='260.0' height='44.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='400.0' y='216.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>원소 하나 읽기 = 답</text><text x='320.0' y='272.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>원소 (i, j) — j 번 입력을 1 늘릴 때 i 번 수위가 바뀌는 양</text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch11-intro-01",
+            "title": "역행렬을 직접 구해 두는 편이 유리한 상황",
+            "prompt": "단순히 한 번의 해를 구할 때와 달리, 어떤 공학 질의 상황에서 역행렬 \\([A]^{-1}\\) 자체를 구해 두는 것이 유리한가요?",
+            "answer": "특정 입력의 변화가 각 출력에 미치는 영향(민감도)이나 개별 입력원의 기여 비율을 반복해 분석해야 할 때 역행렬 원소 하나로 즉시 답할 수 있어 유리합니다."
+          },
+          {
+            "id": "wu-ch11-intro-02",
+            "title": "강성 행렬과 역행렬(유연도 행렬)의 물리적 방향",
+            "prompt": "선형 탄성 구조물 평형식 \\([K]\\mathbf{u} = \\mathbf{f}\\)에서 강성 행렬 \\([K]\\)와 그 역행렬 \\([K]^{-1}\\)은 힘과 변위 중 무엇을 입력받아 무엇을 출력하나요?",
+            "answer": "강성 행렬 \\([K]\\)는 주어진 변위에서 필요한 외력을 산출하고, 그 역행렬 \\([K]^{-1}\\)은 주어진 외력이 일으키는 변위 응답을 산출합니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-inverse-calc",
+        "num": "11.2절",
+        "heading": "역행렬 계산 — LU 분해를 열 단위로 재사용한다",
+        "topicTag": "역행렬 정의, 단위벡터 우변, 열 단위 풀이, LU 분해 재사용",
+        "defaultAsset": "fig-11-inverse-cols",
+        "assets": [
+          "fig-11-inverse-cols",
+          "eq-ch11-inv-cond"
+        ],
+        "beats": [
+          {
+            "id": "sec-inverse-calc-b1",
+            "anchor": "항등식 [A][A]⁻¹=[I]를 열마다 분리하면 역행렬의 k번째 열은 우변을 k번째 단위벡터 e_k로 둔 선형계 [A]y_k=e_k의 해와 같습니다.",
+            "prose": "역행렬의 정의 \\([A][A]^{-1} = [I]\\)에서 \\([A]^{-1}\\)의 \\(k\\)번째 열을 \\(\\mathbf{y}_k\\)라 하고 양변의 \\(k\\)번째 열만 떼어 쓰면 다음 선형 방정식을 얻습니다.\n\n\\([A]\\mathbf{y}_k = \\mathbf{e}_k \\qquad (k = 1, \\ldots, n)\\)\n\n여기서 \\(\\mathbf{e}_k\\)는 \\(k\\)번째 자리만 1이고 나머지는 모두 0인 단위벡터입니다. 즉 **역행렬을 구하는 일은 같은 계수행렬 \\([A]\\)에 우변만 \\(\\mathbf{e}_1, \\ldots, \\mathbf{e}_n\\)으로 바꾸어 \\(n\\)번 푸는 문제**와 정확히 같습니다.",
+            "stageState": {
+              "assetId": "fig-11-inverse-cols",
+              "focusLayers": [
+                "ic-0"
+              ],
+              "dimOthers": false,
+              "step": 0,
+              "gate": 0
+            }
+          },
+          {
+            "id": "sec-inverse-calc-b2",
+            "anchor": "10장의 LU 분해를 한 번만 수행해 두고 단위벡터 e₁, e₂, e₃에 전방대입과 후진대입만 반복하면 전진소거 재실행 없이 역행렬 세 열을 완성합니다.",
+            "prose": "[[ch10:sec-gauss-as-lu|10장]]에서 저수지 계수행렬의 \\([L], [U]\\)를 이미 구해 두었으므로 전진소거를 다시 하지 않고 단위벡터 세 개를 차례로 대입하면 됩니다.\n\n- **첫 열(\\(\\mathbf{e}_1 = (1, 0, 0)\\)):** 전방·후진 대입 결과 \\((0.01786, 0.01429, 0.01429)^T\\)\n- **둘째 열(\\(\\mathbf{e}_2 = (0, 1, 0)\\)):** \\((0.01429, 0.02143, 0.02143)^T\\)\n- **셋째 열(\\(\\mathbf{e}_3 = (0, 0, 1)\\)):** \\((0.01429, 0.02143, 0.04143)^T\\)\n\n원래 계수행렬이 대칭이므로 역행렬 역시 대칭행렬이 되며, 세 열을 모아 \\([A][A]^{-1} = [I]\\)가 성립함을 직접 곱셈으로 검산할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-11-inverse-cols",
+              "focusLayers": [
+                "ic-1",
+                "ic-2"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-inverse-calc-b3",
+            "anchor": "구한 역행렬에 우변을 곱하면 원래 수위 해가 복원되지만, 단일 우변 풀이가 목적이라면 역행렬 계산보다 np.linalg.solve가 더 효율적입니다.",
+            "prose": "위 저수지 역행렬에 원래 낮 수요 우변 \\(\\mathbf{b}_1 = (300, 200, 100)^T\\)을 곱하면(\\(\\mathbf{x} = [A]^{-1}\\mathbf{b}_1\\)) 9, 10장과 동일한 수위 \\(h_1 = 9.643, h_2 = 10.71, h_3 = 12.71\\)이 복원됩니다.\n\n그러나 단일 우변의 해 하나만 얻으려 할 때는 \\(n\\)개의 단위벡터를 모두 풀어 역행렬을 만든 뒤 곱하는 편이 대입 횟수가 \\(n\\)배 더 많아 비효율적입니다. 따라서 단순 풀이는 `np.linalg.solve`를 쓰고, 역행렬은 다음 절의 자극-반응 민감도 해석이나 조건수 계산처럼 역행렬 원소 자체가 필요할 때 구합니다.",
+            "stageState": {
+              "assetId": "eq-ch11-inv-cond",
+              "step": 0,
+              "dimOthers": false,
+              "gate": 0
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-inverse-cols",
+            "kind": "illustrative",
+            "title": "단위벡터 우변으로 역행렬을 열마다 구하는 구조",
+            "svg": "<svg data-gen='수치해석/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 33 640 209.5' role='img' aria-label='[A] 곱하기 [A]⁻¹ 이 단위행렬 [I] 와 같다는 식을 열로 가른 그림. [A]⁻¹ 의 첫 열 (0.01786, 0.01429, 0.01429)(파랑)은 [I] 의 첫 열 e₁ = (1, 0, 0)(주황)을 우변으로 푼 해이고, 둘째 열과 셋째 열도 e₂, e₃ 를 우변으로 같은 LU 분해에 대입만 해서 얻는다'><g id='ic-0' data-layer='ic-0'><rect data-group=\"body\" x='70.0' y='80.0' width='78.0' height='114.0' rx='0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><rect data-group=\"body\" x='394.0' y='80.0' width='44.0' height='114.0' rx='0' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='109.0' y='234.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>y₁</text><text x='416.0' y='234.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>e₁</text></g><g id='ic-1' data-layer='ic-1'><rect data-group=\"body\" x='148.0' y='80.0' width='78.0' height='114.0' rx='0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><rect data-group=\"body\" x='438.0' y='80.0' width='44.0' height='114.0' rx='0' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='187.0' y='234.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>y₂</text><text x='460.0' y='234.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>e₂</text></g><g id='ic-2' data-layer='ic-2'><rect data-group=\"body\" x='226.0' y='80.0' width='78.0' height='114.0' rx='0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><rect data-group=\"body\" x='482.0' y='80.0' width='44.0' height='114.0' rx='0' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='265.0' y='234.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>y₃</text><text x='504.0' y='234.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>e₃</text></g><g id='ic-frame' data-layer='frame'><rect data-group=\"body\" x='70.0' y='80.0' width='78.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='109.0' y='105.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.01786</text><rect data-group=\"body\" x='394.0' y='80.0' width='44.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='416.0' y='105.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><rect data-group=\"body\" x='148.0' y='80.0' width='78.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='187.0' y='105.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.01429</text><rect data-group=\"body\" x='438.0' y='80.0' width='44.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='460.0' y='105.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><rect data-group=\"body\" x='226.0' y='80.0' width='78.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='265.0' y='105.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.01429</text><rect data-group=\"body\" x='482.0' y='80.0' width='44.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='504.0' y='105.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><rect data-group=\"body\" x='70.0' y='118.0' width='78.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='109.0' y='143.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.01429</text><rect data-group=\"body\" x='394.0' y='118.0' width='44.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='416.0' y='143.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><rect data-group=\"body\" x='148.0' y='118.0' width='78.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='187.0' y='143.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.02143</text><rect data-group=\"body\" x='438.0' y='118.0' width='44.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='460.0' y='143.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><rect data-group=\"body\" x='226.0' y='118.0' width='78.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='265.0' y='143.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.02143</text><rect data-group=\"body\" x='482.0' y='118.0' width='44.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='504.0' y='143.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><rect data-group=\"body\" x='70.0' y='156.0' width='78.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='109.0' y='181.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.01429</text><rect data-group=\"body\" x='394.0' y='156.0' width='44.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='416.0' y='181.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><rect data-group=\"body\" x='148.0' y='156.0' width='78.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='187.0' y='181.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.02143</text><rect data-group=\"body\" x='438.0' y='156.0' width='44.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='460.0' y='181.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><rect data-group=\"body\" x='226.0' y='156.0' width='78.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='265.0' y='181.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.04143</text><rect data-group=\"body\" x='482.0' y='156.0' width='44.0' height='38.0' rx='0' fill='none' stroke='#cfd4da' stroke-width='1'/><text x='504.0' y='181.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><path d='M72.0 76.0 L64.0 76.0 L64.0 198.0 L72.0 198.0' fill='none' stroke='#3a4252' stroke-width='1.8'/><path d='M302.0 76.0 L310.0 76.0 L310.0 198.0 L302.0 198.0' fill='none' stroke='#3a4252' stroke-width='1.8'/><path d='M396.0 76.0 L388.0 76.0 L388.0 198.0 L396.0 198.0' fill='none' stroke='#3a4252' stroke-width='1.8'/><path d='M524.0 76.0 L532.0 76.0 L532.0 198.0 L524.0 198.0' fill='none' stroke='#3a4252' stroke-width='1.8'/><text x='54.0' y='143.0' font-size='15.75' fill='#1f2933' text-anchor='end'>[A]</text><text x='349.0' y='143.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>=</text><text x='187.0' y='50.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>[A]⁻¹ 의 열</text><text x='460.0' y='50.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>[I] 의 열</text></g></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch11-inv-01",
+            "title": "역행렬 k번째 열을 결정하는 우변 벡터",
+            "prompt": "역행렬 \\([A]^{-1}\\)의 \\(k\\)번째 열 \\(\\mathbf{y}_k\\)를 구하기 위해 선형계 \\([A]\\mathbf{y}_k = \\mathbf{b}\\)의 우변 \\(\\mathbf{b}\\)에는 어떤 벡터를 넣어야 하나요?",
+            "answer": "\\(k\\)번째 성분만 1이고 나머지 성분은 모두 0인 \\(k\\)번째 단위벡터 \\(\\mathbf{e}_k\\)를 우변에 넣습니다."
+          },
+          {
+            "id": "wu-ch11-inv-02",
+            "title": "LU 분해가 역행렬 계산에 이상적인 이유",
+            "prompt": "역행렬을 열 단위로 구할 때 10장의 LU 분해를 결합하면 매 열마다 가우스 소거를 돌리는 방식보다 왜 훨씬 효율적인가요?",
+            "answer": "계수행렬 \\([A]\\)는 고정된 채 우변만 단위벡터 \\(\\mathbf{e}_1, \\ldots, \\mathbf{e}_n\\)으로 \\(n\\)번 바뀌므로, 비용이 큰 LU 분해를 한 번만 끝내고 매 열마다 \\(O(n^2)\\) 전방·후진 대입만 반복하면 되기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "LU 분해 기반 열 단위 역행렬 조립 절차",
+          "prompt": "3자유도 가역 강성 행렬 \\([A]\\)의 역행렬을 효율적으로 조립할 때 선행 분해 전략과 각 열을 구하는 대입 방식을 고르시오.",
+          "slot1Label": "① 반복되는 열 계산을 위한 선행 처리",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "행렬 A를 한 번만 LU 분해해 두고 단위행렬의 각 열 e_1, e_2, e_3을 우변으로 준비"
+            },
+            {
+              "id": "b",
+              "label": "행렬 A의 대각 성분들만 역수로 바꾸어 만든 대각행렬로 역행렬을 근사"
+            },
+            {
+              "id": "c",
+              "label": "역행렬의 각 열마다 계수행렬 A를 새로 전진소거해 3번 전체 소거 수행"
+            }
+          ],
+          "slot2Label": "② 각 단위벡터 우변으로 역행렬을 완성하는 방식",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "e_k마다 전방대입·후진대입으로 구한 해 벡터 y_k를 차례로 열에 나란히 배치"
+            },
+            {
+              "id": "y",
+              "label": "세 단위벡터를 모두 합친 벡터 (1, 1, 1)을 우변으로 한 번만 대입해 해를 계산"
+            },
+            {
+              "id": "z",
+              "label": "각 열에서 구한 해 벡터들을 모두 더해 단일 열벡터 하나로 축약해 역행렬 완성"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "맞습니다. LU 분해를 1회 수행한 뒤 각 단위벡터 e_k마다 삼각 대입을 풀어 얻은 y_k를 열별로 결합하면 역행렬이 완성됩니다.",
+          "errMsg": "역행렬의 각 열은 단위벡터 e_k를 우변으로 둔 해 벡터이므로, 1회 LU 분해 후 각 단위벡터마다 삼각 대입을 수행해 열로 모아야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch11-inv-col",
+          "title": "2×2 행렬의 단위벡터 우변 열 단위 역행렬 계산",
+          "given": "계수행렬 \\([A] = \\begin{bmatrix}5 & 2\\\\2 & 1\\end{bmatrix}\\)에 대해 \\([A]\\mathbf{y}_1 = (1, 0)^T\\)와 \\([A]\\mathbf{y}_2 = (0, 1)^T\\)을 각각 풀어 역행렬 \\([A]^{-1}\\)을 열 단위로 구합니다.",
+          "objectives": [
+            "lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계(1열 \\(\\mathbf{y}_1\\)): \\(5y_{11} + 2y_{21} = 1\\), \\(2y_{11} + y_{21} = 0\\)에서 \\(y_{21} = -2y_{11}\\)을 첫 식에 대입하면 \\(y_{11} = 1\\), \\(y_{21} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(-2\\)",
+              "explain": "\\(5y_{11} + 2(-2y_{11}) = y_{11} = 1\\)이므로 \\(y_{21} = -2\\)이며 첫 열은 \\((1, -2)^T\\)입니다."
+            },
+            {
+              "text": "2단계(2열 \\(\\mathbf{y}_2\\)): \\(5y_{12} + 2y_{22} = 0\\), \\(2y_{12} + y_{22} = 1\\)에서 \\(y_{22} = 1 - 2y_{12}\\)를 대입하면 \\(y_{12} = -2\\), \\(y_{22} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(5\\)",
+              "explain": "\\(5y_{12} + 2(1 - 2y_{12}) = y_{12} + 2 = 0\\)에서 \\(y_{12} = -2\\), \\(y_{22} = 1 - 2(-2) = 5\\)입니다."
+            },
+            {
+              "text": "3단계(조립 및 검산): 두 열을 나란히 놓은 \\([A]^{-1} = \\begin{bmatrix}1 & -2\\\\-2 & 5\\end{bmatrix}\\)의 (1,1) 검산 곱 \\((5)(1) + (2)(-2)\\)은 ___BLANK_3___ 로 단위행렬을 복원합니다.",
+              "blankId": "B3",
+              "ans": "\\(1\\)",
+              "explain": "\\([A][A]^{-1} = \\begin{bmatrix}1 & 0\\\\0 & 1\\end{bmatrix}\\)로 정확히 항등행렬이 검증됩니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-stimulus-response",
+        "num": "11.3절",
+        "heading": "자극-반응 해석 — 중첩과 비례",
+        "topicTag": "자극-반응 모델, 역행렬 원소 민감도, 간접 전달 경로, 중첩 원리, 비례 원리",
+        "defaultAsset": "fig-11-stimulus-path",
+        "assets": [
+          "fig-11-stimulus-path",
+          "eq-ch11-inv-cond"
+        ],
+        "beats": [
+          {
+            "id": "sec-stimulus-response-b1",
+            "anchor": "형식적 해 h=[A]⁻¹q의 원소 a_ij⁻¹은 j번 자극을 1 늘릴 때 i번 반응이 변하는 비례상수이며, 직접 연결이 없는 노드 사이의 간접 전달까지 드러냅니다.",
+            "prose": "저수지 유량 평형 \\([A]\\mathbf{h} = \\mathbf{q}\\)에서 수위 \\(\\mathbf{h}\\)는 **반응**, 외부 유입량 \\(\\mathbf{q}\\)는 **자극**, \\([A]\\)는 파이프 상호작용 행렬입니다. 형식적 해 \\(\\mathbf{h} = [A]^{-1}\\mathbf{q}\\)를 원소별로 전개하면 다음과 같습니다.\n\n\\(h_i = \\sum_j a_{ij}^{-1} q_j\\)\n\n따라서 역행렬 원소 \\(a_{ij}^{-1}\\)은 저수지 \\(j\\)에 유입량 \\(+1\\)을 더할 때 저수지 \\(i\\)의 수위가 얼마나 오르는지 알려 주는 민감도 계수입니다. 저수지 3과 1은 직접 잇는 관이 없어 계수행렬의 \\((1, 3)\\) 원소는 0이지만, 역행렬의 \\((1, 3)\\) 원소는 \\(0.01429\\)로 0이 아닙니다 — 3번에 더한 유입이 2번을 거쳐 사슬처럼 1번 수위까지 끌어올리기 때문입니다.",
+            "stageState": {
+              "assetId": "fig-11-stimulus-path",
+              "dimOthers": false,
+              "step": 1,
+              "gate": 1
+            }
+          },
+          {
+            "id": "sec-stimulus-response-b2",
+            "anchor": "계수행렬이 고정된 선형계에서는 중첩과 비례 원리가 성립하므로, 복합 자극의 총 반응은 방정식을 다시 풀지 않고 역행렬 행과의 내적만으로 구합니다.",
+            "prose": "형식적 해 \\(\\mathbf{x} = [A]^{-1}\\mathbf{b}\\)는 자극 \\(\\mathbf{b}\\)에 대해 선형이므로 두 가지 핵심 원리가 성립합니다.\n\n\\([A]^{-1}(\\mathbf{b}_1 + \\mathbf{b}_2) = [A]^{-1}\\mathbf{b}_1 + [A]^{-1}\\mathbf{b}_2,\\qquad [A]^{-1}(c\\,\\mathbf{b}) = c\\,[A]^{-1}\\mathbf{b}\\)\n\n- **중첩(superposition):** 여러 자극을 동시에 가한 반응은 각 자극을 따로 가한 반응의 합과 같습니다.\n- **비례(proportionality):** 자극을 상수배하면 반응도 같은 배수로 변합니다.\n\n예를 들어 저수지 1, 2, 3에 유입량 \\((+10, +30, +20)\\)을 동시에 더하면 방정식을 다시 풀지 않고 역행렬 1행과의 내적만으로 \\(\\Delta h_1 = 0.01786(10) + 0.01429(30) + 0.01429(20) = 0.8929\\,\\mathrm{m}\\)를 즉시 얻습니다(같은 방식으로 \\(\\Delta h_2 = 1.214\\,\\mathrm{m}\\), \\(\\Delta h_3 = 1.614\\,\\mathrm{m}\\)).",
+            "stageState": {
+              "assetId": "eq-ch11-inv-cond",
+              "step": 1,
+              "dimOthers": false,
+              "gate": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-stimulus-path",
+            "kind": "illustrative",
+            "title": "저수지 3의 유입 증가가 배관 사슬을 타고 저수지 1로 전해지는 경로",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 93.5 640 368.5' role='img' aria-label='수조 세 개가 1, 2, 3 으로 나란하고 1 과 2, 2 와 3 사이만 관으로 이어져 있다. 3번 위로 유입 +1 이 들어오고, 주황 화살표가 3번에서 2번, 2번에서 1번으로 이어진다. 아래 글은 계수행렬 (1,3) 원소가 0 이고 역행렬 (1,3) 원소는 0.01429 라고 적는다'><rect data-group=\"body\" x='78.00' y='206.57' width='104.00' height='83.43' fill='#cfe0f1' stroke='#cfe0f1' stroke-width='0.0'/><path d='M78.00 150.00 L78.00 290.00 L182.00 290.00 L182.00 150.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><text x='130.00' y='254.29' font-size='15.75' fill='#1f2933' text-anchor='middle'>h<tspan dy='4' font-size='11.02'>1</tspan></text><rect data-group=\"body\" x='268.00' y='197.30' width='104.00' height='92.70' fill='#cfe0f1' stroke='#cfe0f1' stroke-width='0.0'/><path d='M268.00 150.00 L268.00 290.00 L372.00 290.00 L372.00 150.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><text x='320.00' y='249.65' font-size='15.75' fill='#1f2933' text-anchor='middle'>h<tspan dy='4' font-size='11.02'>2</tspan></text><rect data-group=\"body\" x='458.00' y='180.00' width='104.00' height='110.00' fill='#cfe0f1' stroke='#cfe0f1' stroke-width='0.0'/><path d='M458.00 150.00 L458.00 290.00 L562.00 290.00 L562.00 150.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><text x='510.00' y='241.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>h<tspan dy='4' font-size='11.02'>3</tspan></text><g><path d='M510.00 98.00 L510.00 131.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><path d='M510.00 142.00 L505.05 131.00 L514.95 131.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='524.00' y='114.00' font-size='15.75' fill='#1f2933' text-anchor='start'>+1</text><path d='M182.00 268.00 L268.00 268.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><path d='M182.00 280.00 L268.00 280.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><text x='225.00' y='254.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>관</text><path d='M372.00 268.00 L458.00 268.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><path d='M372.00 280.00 L458.00 280.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><text x='415.00' y='254.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>관</text><g><path d='M450.00 228.00 L391.00 228.00' fill='none' stroke='#b5651d' stroke-width='2.4' stroke-linecap='butt'/><path d='M380.00 228.00 L391.00 223.05 L391.00 232.95 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/></g><g><path d='M260.00 228.00 L201.00 228.00' fill='none' stroke='#b5651d' stroke-width='2.4' stroke-linecap='butt'/><path d='M190.00 228.00 L201.00 223.05 L201.00 232.95 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/></g><text x='320.00' y='360.00' font-size='15.75' fill='#3a4252' text-anchor='middle'>계수행렬 (1, 3) 원소 = 0</text><text x='320.00' y='388.00' font-size='15.75' fill='#b5651d' text-anchor='middle'>역행렬 (1, 3) 원소 = 0.01429</text><text x='320.00' y='432.00' font-size='13.89' fill='#6b7280' text-anchor='middle'>3번에 더한 유입이 2번을 거쳐 1번 수위까지 올립니다</text><text x='320.00' y='454.00' font-size='13.89' fill='#6b7280' text-anchor='middle'>관으로 이웃끼리 이어진 길을 따라 영향이 건너갑니다</text></svg>",
+            "groundClass": "device",
+            "verticalPadding": "compact"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch11-stim-01",
+            "title": "직접 연결이 없는데도 역행렬 원소가 0이 아닌 까닭",
+            "prompt": "저수지 1과 3 사이에 직접 파이프가 없어 계수행렬의 (1, 3) 원소는 0인데, 왜 역행렬의 (1, 3) 원소는 0이 아닌 양수 \\(0.01429\\)가 되나요?",
+            "answer": "저수지 3에 유입이 늘면 연결된 저수지 2의 수위가 오르고, 높아진 2번 저수지가 다시 관을 통해 1번 저수지 수위까지 연쇄적으로 올리기 때문입니다."
+          },
+          {
+            "id": "wu-ch11-stim-02",
+            "title": "음수 역행렬 원소의 물리적 부호 해석",
+            "prompt": "어떤 선형계의 역행렬에서 \\((2, 1)\\) 원소가 \\(-1\\)이라면, 1번 자극을 \\(+1\\) 늘릴 때 2번 반응은 어느 방향으로 얼마나 변하나요?",
+            "answer": "1번 자극을 1 늘릴 때 2번 반응이 1만큼 감소(음의 방향 변화)한다는 뜻입니다."
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch11-superposition",
+          "title": "역행렬 행 내적을 이용한 동시 다중 자극 중첩 및 비례 계산",
+          "given": "두 탱크 연결 계의 역행렬이 \\([A]^{-1} = \\begin{bmatrix}0.05 & 0.02\\\\0.02 & 0.06\\end{bmatrix}\\)일 때, 동시 유입 변화 \\(\\Delta\\mathbf{q} = (30, -10)^T\\)에 대한 수위 변화 \\(\\Delta h_1, \\Delta h_2\\)와 자극 2배 시의 \\(\\Delta h_1\\)을 구합니다.",
+          "objectives": [
+            "lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계(1번 탱크 중첩): 역행렬 1행과 자극 벡터를 내적하면 \\(\\Delta h_1 = 0.05(30) + 0.02(-10) =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(1.30\\)",
+              "explain": "\\(1.50 - 0.20 = 1.30\\)으로, 1번 유입 증가 효과가 2번 유출 감소 효과보다 커 수위가 오릅니다."
+            },
+            {
+              "text": "2단계(2번 탱크 중첩): 역행렬 2행과 내적하면 \\(\\Delta h_2 = 0.02(30) + 0.06(-10) =\\) ___BLANK_2___ 로 두 자극의 영향이 정확히 상쇄됩니다.",
+              "blankId": "B2",
+              "ans": "\\(0.00\\)",
+              "explain": "\\(0.60 - 0.60 = 0.00\\)으로, 서로 반대 부호 자극이 중첩되어 2번 탱크 수위는 변하지 않습니다."
+            },
+            {
+              "text": "3단계(비례 원리): 자극을 2배인 \\((60, -20)^T\\)로 키우면 1번 탱크 수위 변화도 2배인 \\(\\Delta h_1 =\\) ___BLANK_3___ 가 됩니다.",
+              "blankId": "B3",
+              "ans": "\\(2.60\\)",
+              "explain": "선형계 비례 원리에 따라 \\(2 \\times 1.30 = 2.60\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-norms-condition",
+        "num": "11.4절",
+        "heading": "노름과 조건수 — 해를 얼마나 믿을 수 있나",
+        "topicTag": "벡터·행렬 노름, 행합, 열합, 프로베니우스 노름, 조건수, 정밀도 손실 자릿수, 불량 조건 진단",
+        "defaultAsset": "fig-11-norms-cond",
+        "assets": [
+          "fig-11-norms-cond",
+          "fig-11-cond-ellipse",
+          "eq-ch11-inv-cond"
+        ],
+        "beats": [
+          {
+            "id": "sec-norms-condition-b1",
+            "anchor": "노름은 벡터와 행렬의 크기를 단일 실수로 요약하는 척도이며, 행렬에서는 행합(∞), 열합(1), 프로베니우스(F) 노름을 대표적으로 씁니다.",
+            "prose": "**노름(norm)**은 여러 성분으로 이뤄진 벡터나 행렬의 전체 크기를 하나의 음 아닌 실수로 나타내는 함수입니다.\n\n- **벡터 노름:** 1-노름(\\(\\|\\mathbf{x}\\|_1 = \\sum |x_i|\\)), 2-노름/유클리드 노름(\\(\\|\\mathbf{x}\\|_2 = \\sqrt{\\sum x_i^2}\\)), \\(\\infty\\)-노름(\\(\\|\\mathbf{x}\\|_\\infty = \\max |x_i|\\)).\n- **행렬 노름:** 각 행의 절댓값 합 중 최댓값인 **행합 노름**(\\(\\|A\\|_\\infty\\)), 각 열의 절댓값 합 중 최댓값인 **열합 노름**(\\(\\|A\\|_1\\)), 그리고 모든 원소 제곱합의 제곱근인 **프로베니우스 노름**(\\(\\|A\\|_F = \\sqrt{\\sum a_{ij}^2}\\)).\n\n예를 들어 벡터 \\((3, -4, 1)\\)의 1-노름은 8, 2-노름은 \\(\\sqrt{26} \\approx 5.099\\), \\(\\infty\\)-노름은 4로, 노름에 따라 단위 크기 공의 모양(마름모, 원, 정사각형)이 달라집니다.",
+            "stageState": {
+              "assetId": "fig-11-norms-cond",
+              "dimOthers": false,
+              "step": 2,
+              "gate": 2
+            }
+          },
+          {
+            "id": "sec-norms-condition-b2",
+            "anchor": "조건수 Cond[A]=||A||·||A⁻¹||는 입력의 상대오차가 해의 상대오차로 증폭되는 최악 상한을 재며, log₁₀(Cond[A])만큼 유효숫자 손실 가능성을 경고합니다.",
+            "prose": "노름을 이용해 계수행렬의 오차 민감도를 하나의 숫자로 압축한 지표가 **조건수(condition number)**입니다.\n\n\\(\\mathrm{Cond}[A] = \\|A\\|\\|A^{-1}\\| \\ge 1\\)\n\n해의 상대오차는 계수 상대오차에 조건수를 곱한 값 이하로 제한됩니다. 계수가 \\(t\\)자리 정밀도로 알려져 있고 \\(\\mathrm{Cond}[A] = 10^c\\)라면, 해는 대략 \\(t - c\\)자리 정도만 신뢰할 수 있습니다. 기하학적으로 양호 조건(\\(\\kappa \\approx 1\\))은 입력 오차 원을 거의 변형하지 않지만, 불량 조건(\\(\\kappa \\gg 1\\))은 한 방향으로 길게 잡아늘려 작은 잔차나 섭동에도 해 오차가 크게 빗나가게 만듭니다.",
+            "stageState": {
+              "assetId": "fig-11-cond-ellipse",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-norms-condition-b3",
+            "anchor": "저수지 행렬(Cond=21.6)과 거의 평행한 병적조건 행렬(Cond=40004)을 비교하면, 조건수가 스케일 불변 민감도 진단 도구임을 확인할 수 있습니다.",
+            "prose": "저수지 계수행렬은 행합 노름 \\(\\|A\\|_\\infty = 280\\)(둘째 행 최대), 역행렬 행합 노름 \\(\\|A^{-1}\\|_\\infty = 0.07714\\)(셋째 행 최대)이므로 \\(\\mathrm{Cond}[A] = 280 \\times 0.07714 = 21.6\\)(\\(\\log_{10} 21.6 \\approx 1.33\\))입니다. 최악 증폭 상한이 약 22배 수준으로 비교적 잘 조건화된 계입니다.\n\n반면 두 행이 \\((1.000, 1.000)\\), \\((1.000, 1.0001)\\)로 거의 평행한 행렬 \\(B\\)는 역행렬 원소가 만 단위(\\(10001, -10000\\))로 팽창해 \\(\\mathrm{Cond}[B] = 2.0001 \\times 20001 = 40004\\)(\\(\\log_{10} 40004 \\approx 4.60\\))에 달합니다. 계수가 아무리 정밀해도 마지막 4~5자리를 믿기 어렵습니다. 또한 행렬 전체에 상수 \\(c\\)를 곱해도 \\(\\|cA\\|\\|(cA)^{-1}\\| = \\|A\\|\\|A^{-1}\\|\\)로 배율이 상쇄되므로, 스케일에 흔들리는 행렬식 대신 반드시 조건수로 불량 조건을 판정해야 합니다.",
+            "stageState": {
+              "assetId": "eq-ch11-inv-cond",
+              "step": 2,
+              "dimOthers": false,
+              "gate": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-norms-cond",
+            "kind": "illustrative",
+            "title": "세 노름의 단위 공 모양과 조건수 크기 비교",
+            "svg": "<svg data-gen='수치해석/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 17 640 357.5' role='img' aria-label='왼쪽 판은 크기가 1 인 2차원 벡터의 끝을 노름마다 이은 모양으로, 1-노름은 마름모(주황 파선), 2-노름은 원(검정), ∞-노름은 정사각형(파랑)이다. 오른쪽 판은 조건수의 상용로그 막대로, 저수지 행렬 21.6 은 약 1.3, 병적조건 B 의 40004 는 약 4.6 이라 그만큼의 유효숫자를 잃는다'><line x1='54.0' y1='250.0' x2='291.0' y2='250.0' stroke='#3a4252' stroke-width='1.6'/><path d='M302.00 250.00 L291.00 255.50 L291.00 244.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='170.0' y1='366.0' x2='170.0' y2='129.0' stroke='#3a4252' stroke-width='1.6'/><path d='M170.00 118.00 L175.50 129.00 L164.50 129.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M248.6 250.0 L170.0 171.4 L91.4 250.0 L170.0 328.6 L248.6 250.0' fill='none' stroke='#D55E00' stroke-width='2' stroke-dasharray='7 4' class='guide'/><path d='M248.6 250.0 L248.4 244.5 L247.8 239.1 L246.9 233.7 L245.5 228.3 L243.8 223.1 L241.8 218.0 L239.4 213.1 L236.6 208.4 L233.6 203.8 L230.2 199.5 L226.5 195.4 L222.6 191.6 L218.4 188.1 L213.9 184.9 L209.3 182.0 L204.4 179.4 L199.4 177.1 L194.3 175.3 L189.0 173.8 L183.6 172.6 L178.2 171.9 L172.7 171.5 L167.3 171.5 L161.8 171.9 L156.4 172.6 L151.0 173.8 L145.7 175.3 L140.6 177.1 L135.6 179.4 L130.7 182.0 L126.1 184.9 L121.6 188.1 L117.4 191.6 L113.5 195.4 L109.8 199.5 L106.4 203.8 L103.4 208.4 L100.6 213.1 L98.2 218.0 L96.2 223.1 L94.5 228.3 L93.1 233.7 L92.2 239.1 L91.6 244.5 L91.4 250.0 L91.6 255.5 L92.2 260.9 L93.1 266.3 L94.5 271.7 L96.2 276.9 L98.2 282.0 L100.6 286.9 L103.4 291.6 L106.4 296.2 L109.8 300.5 L113.5 304.6 L117.4 308.4 L121.6 311.9 L126.1 315.1 L130.7 318.0 L135.6 320.6 L140.6 322.9 L145.7 324.7 L151.0 326.2 L156.4 327.4 L161.8 328.1 L167.3 328.5 L172.7 328.5 L178.2 328.1 L183.6 327.4 L189.0 326.2 L194.3 324.7 L199.4 322.9 L204.4 320.6 L209.3 318.0 L213.9 315.1 L218.4 311.9 L222.6 308.4 L226.5 304.6 L230.2 300.5 L233.6 296.2 L236.6 291.6 L239.4 286.9 L241.8 282.0 L243.8 276.9 L245.5 271.7 L246.9 266.3 L247.8 260.9 L248.4 255.5 L248.6 250.0' fill='none' stroke='#3a4252' stroke-width='2'/><path d='M248.6 171.4 L91.4 171.4 L91.4 328.6 L248.6 328.6 L248.6 171.4' fill='none' stroke='#0072B2' stroke-width='2'/><text x='40.0' y='34.0' font-size='15.75' fill='#D55E00' text-anchor='start'>1-노름 = 1 (마름모)</text><text x='40.0' y='60.0' font-size='15.75' fill='#3a4252' text-anchor='start'>2-노름 = 1 (원)</text><text x='40.0' y='86.0' font-size='15.75' fill='#0072B2' text-anchor='start'>∞-노름 = 1 (정사각형)</text><line x1='384.0' y1='360.0' x2='611.0' y2='360.0' stroke='#3a4252' stroke-width='1.6'/><path d='M622.00 360.00 L611.00 365.50 L611.00 354.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='390.0' y1='366.0' x2='390.0' y2='129.0' stroke='#3a4252' stroke-width='1.6'/><path d='M390.00 118.00 L395.50 129.00 L384.50 129.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='384.0' y1='360.0' x2='390.0' y2='360.0' stroke='#3a4252' stroke-width='1.4'/><text x='374.0' y='366.0' font-size='15.75' fill='#1f2933' text-anchor='end'>0</text><line x1='384.0' y1='272.0' x2='390.0' y2='272.0' stroke='#3a4252' stroke-width='1.4'/><text x='374.0' y='278.0' font-size='15.75' fill='#1f2933' text-anchor='end'>2</text><line x1='384.0' y1='184.0' x2='390.0' y2='184.0' stroke='#3a4252' stroke-width='1.4'/><text x='374.0' y='190.0' font-size='15.75' fill='#1f2933' text-anchor='end'>4</text><text x='404.0' y='124.0' font-size='15.75' fill='#1f2933' text-anchor='start'>log₁₀ Cond</text><rect data-group=\"body\" x='431.0' y='301.3' width='44.0' height='58.7' rx='0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.4'/><text x='453.0' y='289.3' font-size='15.75' fill='#0072B2' text-anchor='middle'>저수지 21.6</text><rect data-group=\"body\" x='515.0' y='157.5' width='44.0' height='202.5' rx='0' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.4'/><text x='537.0' y='145.5' font-size='15.75' fill='#D55E00' text-anchor='middle'>병적 B 40004</text><text x='495.0' y='92.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>잃는 유효숫자 ≈ 막대 높이</text></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-11-cond-ellipse",
+            "kind": "illustrative",
+            "title": "조건수에 따른 입력 오차 원의 변형 비교",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 31.5 640 271' role='img' aria-label='좌측 입력 오차 원 δb가 양호 조건 A⁻¹(κ ≈ 1)을 거치면 거의 원형 출력으로 유지되고, 불량 조건 A⁻¹(κ ≫ 1)을 거치면 길게 찌그러진 타원 출력으로 증폭되는 대비'><circle data-group='body' cx='112.0' cy='160.0' r='54.0' fill='#dbeafe' stroke='#2563eb' stroke-width='2.2'/><text x='112.0' y='165.0' font-size='15.75' font-weight='700' fill='#1e3a8a' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>δb</text><text x='112.0' y='240.0' font-size='15.75' font-weight='700' fill='#1f2937' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>입력 오차 원 (δb)</text><line x1='174.0' y1='140.0' x2='381.8' y2='88.5' stroke='#0072B2' stroke-width='2.2'/><path d='M392.00 86.00 L383.06 93.57 L380.56 83.48 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='272.0' y='74.0' font-size='15.75' font-weight='700' fill='#0072B2' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>양호 조건 A⁻¹ (κ ≈ 1)</text><ellipse data-group='body' cx='472.0' cy='82.0' rx='56.0' ry='46.0' fill='#dbeafe' stroke='#0072B2' stroke-width='2.2'/><text x='472.0' y='87.0' font-size='15.75' font-weight='700' fill='#0072B2' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>δx</text><text x='472.0' y='152.0' font-size='15.75' font-weight='700' fill='#0072B2' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>거의 원형 출력 (오차 유지)</text><line x1='174.0' y1='180.0' x2='345.9' y2='229.1' stroke='#D55E00' stroke-width='2.2'/><path d='M356.00 232.00 L344.48 234.12 L347.33 224.12 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='256.0' y='260.0' font-size='15.75' font-weight='700' fill='#D55E00' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>불량 조건 A⁻¹ (κ ≫ 1)</text><ellipse data-group='body' cx='492.0' cy='232.0' rx='108.0' ry='18.0' transform='rotate(-12 492 232)' fill='#ffedd5' stroke='#D55E00' stroke-width='2.2'/><text x='492.0' y='237.0' font-size='15.75' font-weight='700' fill='#9a3412' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>δx</text><text x='492.0' y='294.0' font-size='15.75' font-weight='700' fill='#D55E00' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>길게 찌그러진 타원 출력 (증폭)</text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n11-cond-overpredicts",
+            "note": "「조건수가 알려 준 오차 자리 수가 곧 실제 오차다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 실제보다 더 나쁘게(과대) 예측하는 경우가 많습니다. 이렇게 믿기 쉬운 까닭은 구체적인 자리 수로 나오니 정확한 예측처럼 읽히기 때문입니다. 바르게 보면 조건수 추정은 **실제 오차 쪽으로 넉넉하게 어긋나는 경향이 있는 경고**이고, 그래도 반올림오차가 문제될 가능성을 미리 알려 주므로 유용합니다."
+          },
+          {
+            "id": "pf-n11-small-det-not-always-ill",
+            "belief": "행렬식 `det(A)` 값이 `0.001` 처럼 작기만 하면 무조건 불량 조건 계라고 판단합니다.",
+            "refute": "행렬 전체에 `0.1` 을 곱하면 행렬식은 \\(0.1^n\\) 배로 작아지지만 조건수 \\(\\kappa(A) = \\|A\\|\\|A^{-1}\\|\\) 는 전혀 변하지 않습니다.",
+            "why": "스케일 불변인 조건수 대신 스케일 종속적인 행렬식만 확인하기 때문입니다.",
+            "model": "항상 스케일 정규화 후 조건수 `np.linalg.cond(A)` 로 유효숫자 손실 자리수(\\(\\log_{10}\\kappa\\))를 추정합니다.",
+            "note": "불량 조건 판정은 행렬식 크기가 아니라 조건수 \\(\\kappa(A)\\) 로 해야 합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch11-cond-01",
+            "title": "행렬 전체 상수배가 조건수에 미치는 영향",
+            "prompt": "가역행렬 \\([A]\\)의 모든 원소에 양수 0.01을 곱해 \\(0.01[A]\\)를 만들었을 때, 행렬식은 크게 작아지지만 같은 노름으로 구한 조건수는 어떻게 변하나요?",
+            "answer": "변하지 않고 그대로입니다. \\(\\|0.01A\\| = 0.01\\|A\\|\\)이고 역행렬은 \\(\\|(0.01A)^{-1}\\| = 100\\|A^{-1}\\|\\)가 되어 곱에서 배율이 정확히 상쇄되기 때문입니다."
+          },
+          {
+            "id": "wu-ch11-cond-02",
+            "title": "잔차가 작은데도 해 오차가 큰 불량 조건 현상",
+            "prompt": "구한 근사해 \\(\\mathbf{x}_a\\)를 원래 식에 대입해 얻은 잔차 \\(\\mathbf{b} - [A]\\mathbf{x}_a\\)가 매우 작은데도, 왜 실제 해 \\(\\mathbf{x}\\)와 크게 다를 수 있나요?",
+            "answer": "계수행렬의 조건수가 매우 큰 불량 조건 계에서는 잔차나 계수의 미세한 섭동이 역행렬을 거치며 해의 상대오차로 수천~수만 배 증폭될 수 있기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "불량 조건 진단 지표 선택과 오차 해석 전략",
+          "prompt": "거의 평행한 부재로 구성된 트러스 강성 행렬에서 행렬식이 매우 작고 잔차도 작게 나왔습니다. 신뢰도를 진단하는 기준과 대처 방향을 고르시오.",
+          "slot1Label": "① 불량 조건 여부를 확정하는 올바른 정량 지표",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "스케일 불변인 조건수 Cond[A] = ||A||·||A⁻¹||와 손실 자릿수 log₁₀(Cond) 계산"
+            },
+            {
+              "id": "b",
+              "label": "행렬식 det(A)의 절댓값이 0.01보다 작으면 계의 척도와 무관하게 불량 조건으로 단정"
+            },
+            {
+              "id": "c",
+              "label": "계산된 잔차 벡터의 크기가 작게 나왔으므로 추가 진단 없이 수치해가 정확하다고 확정"
+            }
+          ],
+          "slot2Label": "② 조건수가 \\(10^5\\) 이상으로 매우 크게 나왔을 때의 해석과 조치",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "입력 오차가 크게 증폭되어 뒷자리 신뢰가 어려우므로 행렬 척도 조정, 고정밀도, 모델 재설계 검토"
+            },
+            {
+              "id": "y",
+              "label": "행렬 전체에 1000을 곱해 행렬식 값을 키우면 계의 조건수도 1 부근으로 낮아져 수치 안정성 확보"
+            },
+            {
+              "id": "z",
+              "label": "조건수는 실제 해 오차보다 작게 예측하는 하한 지표이므로 추가 보정 없이 해를 그대로 사용해도 무방"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. 불량 조건 판정은 스케일 불변인 조건수로 수행하며, 큰 조건수가 나오면 정밀도 손실을 경고받고 척도 조정이나 모델 보완을 검토합니다.",
+          "errMsg": "행렬식이나 작은 잔차만으로 정확도를 단정할 수 없고 전체 상수배는 조건수를 바꾸지 못합니다. 조건수로 민감도를 재고 정밀도, 척도, 모델을 점검해야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch11-cond",
+          "title": "2×2 행렬의 행합(∞) 노름 조건수와 손실 자릿수 추정",
+          "given": "계수행렬 \\([A] = \\begin{bmatrix}5 & 2\\\\2 & 1\\end{bmatrix}\\)과 그 역행렬 \\([A]^{-1} = \\begin{bmatrix}1 & -2\\\\-2 & 5\\end{bmatrix}\\)에 대해 행합(\\(\\infty\\)-)노름 기반 조건수 \\(\\mathrm{Cond}_\\infty[A]\\)와 손실 자릿수 상한을 구합니다.",
+          "objectives": [
+            "lo3",
+            "lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계(\\(\\|A\\|_\\infty\\)): 1행 절댓값 합 \\(|5|+|2|=7\\), 2행 절댓값 합 \\(|2|+|1|=3\\) 중 최댓값이므로 \\(\\|A\\|_\\infty =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(7\\)",
+              "explain": "행합 노름은 각 행의 원소 절댓값 합 가운데 최댓값이므로 \\(\\max(7, 3) = 7\\)입니다."
+            },
+            {
+              "text": "2단계(\\(\\|A^{-1}\\|_\\infty\\)): 역행렬 1행 합 \\(|1|+|-2|=3\\), 2행 합 \\(|-2|+|5|=7\\)이므로 \\(\\|A^{-1}\\|_\\infty =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(7\\)",
+              "explain": "절댓값을 취해 더해야 하므로 2행 합 \\(2 + 5 = 7\\)이 최댓값입니다."
+            },
+            {
+              "text": "3단계(조건수와 손실 추정): 두 노름을 곱하면 \\(\\mathrm{Cond}_\\infty[A] = (7)(7) =\\) ___BLANK_3___ 이며, \\(\\log_{10}(49) \\approx 1.69\\)이므로 최대 약 1.7자리의 정밀도 손실 가능성을 시사합니다.",
+              "blankId": "B3",
+              "ans": "\\(49\\)",
+              "explain": "\\(7 \\times 7 = 49\\)이며 \\(\\log_{10}(49) \\approx 1.69\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-python-summary",
+        "num": "11.5절",
+        "heading": "Python으로 노름과 조건수 구하기",
+        "topicTag": "np.linalg.norm, np.linalg.cond, 기본 인자 차이, 다구역 공학 기여도 분석",
+        "defaultAsset": "fig-11-python-norms",
+        "assets": [
+          "fig-11-python-norms",
+          "eq-ch11-inv-cond"
+        ],
+        "beats": [
+          {
+            "id": "sec-python-summary-b1",
+            "anchor": "NumPy의 np.linalg.norm과 np.linalg.cond는 인자를 생략할 때 기본 노름이 프로베니우스 노름과 2-노름으로 서로 다르므로 명시적 지정이 필요합니다.",
+            "prose": "Python NumPy는 `np.linalg.norm(A, ord)`와 `np.linalg.cond(A, p)` 함수로 노름과 조건수를 한 줄에 계산합니다.\n\n| 인자 | 적용 노름 |\n|---|---|\n| `np.inf` | 행합(\\(\\infty\\)-)노름 |\n| `1` | 열합(1-)노름 |\n| `2` | 스펙트럴(2-)노름 |\n| 생략 | `norm`은 프로베니우스 노름, `cond`는 스펙트럴(2-)노름 |\n\n두 함수의 **기본값이 서로 다르므로** 같은 저수지 행렬에서도 `cond(A)`는 2-노름 조건수 \\(14.3\\)을 돌려주고, 손 계산 행합 조건수 \\(21.6\\)을 검산하려면 반드시 `np.linalg.cond(A, np.inf)`처럼 `np.inf`를 명시해야 합니다.",
+            "stageState": {
+              "assetId": "fig-11-python-norms",
+              "dimOthers": false,
+              "step": 2,
+              "gate": 2
+            }
+          },
+          {
+            "id": "sec-python-summary-b2",
+            "anchor": "역행렬과 조건수는 실내 다구역 오염물질 농도 해석처럼 입력원별 기여도 분석과 대책 사전 평가 및 해의 신뢰도 점검에 통합 활용됩니다.",
+            "prose": "노름과 조건수는 단독 계산으로 끝나지 않고 역행렬의 자극-반응 해석과 결합해 공학 시스템 분석 도구가 됩니다.\n\n- **기여도 분해:** 실내 여러 구역의 정상상태 오염물질 농도 모델에서 역행렬 각 원소를 읽으면 특정 오염원이 각 구역 농도에 기여하는 비율을 즉시 파악할 수 있습니다.\n- **저감 대책 평가:** 중첩과 비례 원리를 적용해 특정 오염원 배출을 줄였을 때의 농도 저감 효과를 방정식 재풀이 없이 미리 계산합니다.\n- **재계산 경계:** 환기 배관 경로를 바꾸는 등 계수행렬 \\([A]\\) 자체가 바뀌면 역행렬을 반드시 새로 구하고 조건수로 새 설계의 수치 안정성까지 함께 점검해야 합니다.",
+            "stageState": {
+              "assetId": "eq-ch11-inv-cond",
+              "step": 2,
+              "dimOthers": false,
+              "gate": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-python-norms",
+            "kind": "illustrative",
+            "title": "조건수 함수의 노름 인자별 결과 차이",
+            "svg": "<svg data-gen='수치해석/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 17 640 289.5' role='img' aria-label='같은 저수지 행렬에 조건수 함수의 인자만 바꾼 막대 셋. np.inf(행합)와 1(열합)은 둘 다 21.6 으로 손 계산과 같고(파랑), 인자를 생략하면 2-노름 조건수 14.3 이 나온다(주황)'><text x='40.0' y='34.0' font-size='15.75' fill='#1f2933' text-anchor='start'>같은 저수지 [A], 인자만 바꾼 조건수</text><text x='204.0' y='86.0' font-size='15.75' fill='#3a4252' text-anchor='end'>cond(A, np.inf)</text><rect data-group=\"body\" x='220.0' y='66.0' width='259.2' height='28.0' rx='0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.4'/><text x='489.2' y='86.0' font-size='15.75' fill='#0072B2' text-anchor='start'>21.6</text><text x='224.0' y='126.0' font-size='15.75' fill='#8b929c' text-anchor='start'>행합 — 손 계산과 같은 값</text><text x='204.0' y='172.0' font-size='15.75' fill='#3a4252' text-anchor='end'>cond(A, 1)</text><rect data-group=\"body\" x='220.0' y='152.0' width='259.2' height='28.0' rx='0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.4'/><text x='489.2' y='172.0' font-size='15.75' fill='#0072B2' text-anchor='start'>21.6</text><text x='224.0' y='212.0' font-size='15.75' fill='#8b929c' text-anchor='start'>열합 — 대칭이라 같음</text><text x='204.0' y='258.0' font-size='15.75' fill='#3a4252' text-anchor='end'>cond(A)</text><rect data-group=\"body\" x='220.0' y='238.0' width='171.9' height='28.0' rx='0' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.4'/><text x='401.9' y='258.0' font-size='15.75' fill='#D55E00' text-anchor='start'>14.3</text><text x='224.0' y='298.0' font-size='15.75' fill='#8b929c' text-anchor='start'>인자 생략 = 2-노름</text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch11-py-01",
+            "title": "행합 노름 조건수 호출 시 필수 인자",
+            "prompt": "손으로 계산한 행합(\\(\\infty\\)-)노름 기반 조건수를 `np.linalg.cond`로 검산하려 할 때, 두 번째 인자를 생략하면 왜 값이 달라지며 어떤 인자를 넘겨야 하나요?",
+            "answer": "`np.linalg.cond(A)`의 기본값은 스펙트럴(2-)노름이므로 행합 조건수와 값이 다르게 나옵니다. 행합 노름 조건수를 얻으려면 `np.linalg.cond(A, np.inf)`처럼 `np.inf`를 명시해야 합니다."
+          },
+          {
+            "id": "wu-ch11-py-02",
+            "title": "다구역 오염 모델에서 역행렬 재계산이 필요한 변경 유형",
+            "prompt": "실내 다구역 오염물질 해석에서 ① 특정 구역의 오염원 배출량만 절반으로 줄이는 경우와 ② 구역 간 환기 덕트 연결을 변경하는 경우 중, 기존 역행렬을 재사용할 수 없는 쪽은 어느 것인가요?",
+            "answer": "② 환기 덕트 연결을 변경하는 경우입니다. 배출량 변경은 우변 자극 벡터만 바뀌어 중첩·비례로 즉시 계산할 수 있지만, 환기 경로 변경은 계수행렬 \\([A]\\) 자체를 바꾸므로 역행렬을 새로 구해야 합니다."
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-numeth11-inverse-column",
+        "kind": "derivation",
+        "topic": "역행렬의 열과 단위벡터 우변의 관계",
+        "name": "역행렬의 정의에서 각 열이 단위벡터 우변의 해임을 얻는다",
+        "latex": "[A]\\mathbf{y}_k = \\mathbf{e}_k",
+        "appliesTo": "역행렬의 정의로부터, 역행렬의 k번째 열이 우변을 k번째 단위벡터로 둔 선형계의 해와 같다는 것을 얻는 절차입니다.",
+        "assumptions": [
+          "정사각행렬 A의 역행렬이 존재합니다"
+        ],
+        "variables": {
+          "A": "n×n 계수행렬",
+          "\\mathbf{y}_k": "역행렬 \\(A^{-1}\\)의 k번째 열",
+          "\\mathbf{e}_k": "k번째 자리만 1이고 나머지는 0인 단위벡터"
+        },
+        "derivationSteps": [
+          {
+            "text": "역행렬의 정의에서 출발합니다.",
+            "equations": [
+              "[A][A]^{-1} = [I]"
+            ]
+          },
+          {
+            "text": "열 단위로 나누면 \\([A]^{-1}\\) 의 k번째 열 \\(\\mathbf{y}_k\\) 가 \\([I]\\) 의 k번째 열 \\(\\mathbf{e}_k\\) 에 대응합니다.",
+            "equations": [
+              "[A]\\mathbf{y}_k = \\mathbf{e}_k \\quad (k=1,\\ldots,n)"
+            ]
+          },
+          {
+            "text": "이는 우변이 단위벡터인 보통의 선형계입니다 — 좌변의 y_k가 미지수 벡터입니다.",
+            "equations": []
+          },
+          {
+            "text": "n개 해를 나란히 놓으면 \\([A]^{-1}\\) 이고, 10장 LU 분해가 이 반복 풀이에 맞습니다.",
+            "equations": []
+          }
+        ],
+        "notes": "10.1절 LU 분해 뼈대([L][U]=[A], [L]{d}={b})를 다른 우변에 되풀이할 뿐입니다.",
+        "sectionRef": "sec-inverse-calc"
+      },
+      {
+        "id": "f-numeth11-superposition",
+        "kind": "derivation",
+        "topic": "자극-반응의 중첩과 비례",
+        "name": "형식적 해의 선형성에서 중첩과 비례 원리를 얻는다",
+        "latex": "[A]^{-1}(\\mathbf{b}_1+\\mathbf{b}_2) = [A]^{-1}\\mathbf{b}_1 + [A]^{-1}\\mathbf{b}_2",
+        "appliesTo": "형식적 해 \\(\\mathbf{x}=[A]^{-1}\\mathbf{b}\\)가 \\(\\mathbf{b}\\)에 대해 선형이라는 사실로부터, 여러 자극을 동시에 가했을 때의 반응이 개별 반응의 합과 같다는 중첩 원리, 자극을 상수배하면 반응도 같은 배가 된다는 비례 원리를 얻는 절차입니다.",
+        "assumptions": [
+          "A는 자극(b)에 무관하게 고정되어 있습니다(계수행렬이 바뀌지 않는 선형계입니다)"
+        ],
+        "variables": {
+          "\\mathbf{b}_1, \\mathbf{b}_2": "두 가지 개별 자극 벡터",
+          "c": "자극에 곱하는 상수"
+        },
+        "derivationSteps": [
+          {
+            "text": "두 자극을 동시에 가한 경우의 반응을 형식적 해로 씁니다.",
+            "equations": [
+              "\\mathbf{x}_{1+2} = [A]^{-1}(\\mathbf{b}_1 + \\mathbf{b}_2)"
+            ]
+          },
+          {
+            "text": "행렬-벡터 곱은 벡터 덧셈에 대해 분배법칙이 성립합니다(8장의 행렬 연산 규칙).",
+            "equations": [
+              "[A]^{-1}(\\mathbf{b}_1 + \\mathbf{b}_2) = [A]^{-1}\\mathbf{b}_1 + [A]^{-1}\\mathbf{b}_2 = \\mathbf{x}_1 + \\mathbf{x}_2"
+            ]
+          },
+          {
+            "text": "합이 곧 중첩이고, 자극을 c배 하면 분배법칙으로 반응도 c배(비례)입니다.",
+            "equations": [
+              "[A]^{-1}(c\\,\\mathbf{b}) = c\\,[A]^{-1}\\mathbf{b} = c\\,\\mathbf{x}"
+            ]
+          },
+          {
+            "text": "저수지에 (10,30,20)을 함께 가한 반응도 다시 풀지 않고 역행렬 행과의 내적으로 나옵니다.",
+            "equations": []
+          }
+        ],
+        "notes": "A 가 그대로일 때만 성립하고, 파이프를 바꾸는 등 A 가 바뀌면 역행렬을 다시 구합니다.",
+        "sectionRef": "sec-stimulus-response"
+      },
+      {
+        "id": "f-numeth11-summary",
+        "kind": "summary",
+        "topic": "역행렬과 조건수",
+        "name": "역행렬의 열, 중첩 원리, 조건수",
+        "appliesTo": "역행렬을 열 단위로 구하고, 자극에 대한 반응을 겹쳐 읽고, 시스템이 얼마나 예민한지 조건수로 가늠할 때",
+        "latex": [
+          "[A]\\mathbf{y}_k = \\mathbf{e}_k",
+          "h_i = \\sum_j a_{ij}^{-1} q_j",
+          "[A]^{-1}(\\mathbf{b}_1+\\mathbf{b}_2) = [A]^{-1}\\mathbf{b}_1 + [A]^{-1}\\mathbf{b}_2",
+          "\\text{Cond}[A] = \\|A\\|\\|A^{-1}\\|"
+        ],
+        "variables": {
+          "\\mathbf{y}_k": "역행렬 \\(A^{-1}\\)의 k번째 열",
+          "\\mathbf{e}_k": "k번째 자리만 1이고 나머지는 0인 단위벡터",
+          "a_{ij}^{-1}": "역행렬의 i행 j열 원소",
+          "q_j": "j번째 자극(입력)",
+          "h_i": "i번째 반응(출력)",
+          "\\mathbf{b}_1, \\mathbf{b}_2": "두 가지 개별 자극 벡터",
+          "\\text{Cond}[A]": "조건수",
+          "\\|A\\|": "행렬 A의 노름"
+        },
+        "derivationSteps": [
+          "역행렬의 각 열은 단위벡터를 우변으로 놓은 연립방정식의 해입니다.",
+          "역행렬 원소 \\(a_{ij}^{-1}\\) 는 j번째 자극이 i번째 반응에 주는 몫이라 반응은 자극의 합으로 읽힙니다.",
+          "해가 선형이라 자극을 더한 것의 반응은 반응의 합입니다.",
+          "조건수는 행렬 노름과 역행렬 노름의 곱으로, 클수록 해가 입력 오차에 예민합니다."
+        ],
+        "notes": "조건수가 크면 입력의 작은 변화가 해에서 크게 증폭됩니다.",
+        "assumptions": [
+          "시스템이 선형이라고 전제(중첩 원리)"
+        ]
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch11-p-inv-basic",
+      "section": "sec-inverse-calc",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "행이 (2, 1), (1, 1) 인 행렬 \\(A\\) 에 대해 \\(A\\mathbf{y}_2 = (0, 1)^T\\) 를 풀어 역행렬 \\(A^{-1}\\) 의 (2, 2) 성분을 구하시오.",
+      "solutionTemplate": "구할 것: 역행렬 성분 \\(a_{22}^{-1}\\)\n\\(2y_{12} + y_{22} = 0,\\ y_{12} + y_{22} = 1 \\Rightarrow y_{22} =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "첫 식에서 둘째 식을 빼 \\(y_{12} = -1\\) 을 구한 뒤 대입합니다.",
+          "answer": "2",
+          "explanation": "\\(y_{12} = -1\\) 이므로 \\(y_{22} = 1 - (-1) = 2\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 2원 연립방정식 대입 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo1"
+      ]
+    },
+    {
+      "id": "ch11-p02",
+      "section": "sec-stimulus-response",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 영문 문항이다 — 역행렬 원소(0.01786 등)를 받아 쓰는 내적이라 계산기를 전제로 둔다(난도 눈금만 basic)"
+      },
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "저수지 역행렬의 첫째 행 \\((0.01786, 0.01429, 0.01429)\\) 를 써서, 저수지 1, 2, 3 의 유입량이 동시에 각각 40, 10, 20 만큼 늘어날 때 \\(\\Delta h_1\\) 을 구하시오(중첩).",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: Δh_1 · 조건: 역행렬 1행=(0.01786,0.01429,0.01429), 자극=(40,10,20)\n➜ 내적으로 계산\n Δh_1 = 0.01786(40)+0.01429(10)+0.01429(20) = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "세 곱을 각각 구해 더합니다",
+          "answer": "1.143",
+          "explanation": "\\(0.7144+0.1429+0.2858 = 1.1431 \\approx 1.143\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "기준 ⑷ — 내적을 계산하는 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-numeth11-superposition"
+      ],
+      "ramp": 1,
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch11-p03",
+      "section": "sec-norms-condition",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "행이 \\((4, -3)\\), \\((2, 5)\\) 인 행렬의 행 합(\\(\\infty\\)-) 노름을 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: 행합 노름 · 조건: 행은 (4,-3),(2,5)\n➜ 각 행의 절댓값 합\n 1행: |4|+|-3|=7 · 2행: |2|+|5|=7\n➜ 최댓값\n 행합 노름 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "두 행의 합 중 더 큰 값(같으면 그 값)을 취합니다",
+          "answer": "7.00",
+          "explanation": "두 행의 절댓값 합이 모두 7이므로 행합 노름은 7.00입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "기준 ⑷ — 정의식에 값을 대입하는 계산이라 그림이 값을 만들지 않는다.",
+      "ramp": 1,
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch11-p-py-basic",
+      "section": "sec-python-summary",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "행이 (2, 1), (1, 1) 인 행렬 \\(A\\) 의 프로베니우스 노름 \\(\\|A\\|_F = \\sqrt{\\sum a_{ij}^2}\\) 을 유효숫자 4자리로 구하시오.",
+      "solutionTemplate": "구할 것: 프로베니우스 노름 \\(\\|A\\|_F\\)\n\\(\\|A\\|_F = \\sqrt{2^2 + 1^2 + 1^2 + 1^2} = \\sqrt{7} =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "네 성분을 제곱해 더한 값 7의 제곱근을 구합니다.",
+          "answer": "2.646",
+          "explanation": "\\(\\sqrt{4 + 1 + 1 + 1} = \\sqrt{7} \\approx 2.646\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 행렬 노름 정의식 대입 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo5"
+      ]
+    },
+    {
+      "id": "ch11-p04",
+      "section": "sec-norms-condition",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "행이 \\((x_1^2, x_1, 1)\\), \\((x_2^2, x_2, 1)\\), \\((x_3^2, x_3, 1)\\) 꼴인 \\(3 \\times 3\\) 범데르몬드 행렬에서 \\(x_1 = 4\\), \\(x_2 = 2\\), \\(x_3 = 7\\) 일 때 행합 노름으로 조건수를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: 행합 노름 조건수 · 조건: A 의 행은 (16, 4, 1), (4, 2, 1), (49, 7, 1)\n➜ 행합 노름은 각 행의 절댓값 합 가운데 최댓값입니다\n \\|A\\|_\\infty = \\max(16+4+1,\\ 4+2+1,\\ 49+7+1) = ___BLANK_1___\n➜ 역행렬의 행은 (-0.1667, 0.1, 0.0667), (1.5, -1.1, -0.4), (-2.3333, 2.8, 0.5333) 입니다\n \\|A^{-1}\\|_\\infty = \\max(0.1667+0.1+0.0667,\\ 1.5+1.1+0.4,\\ 2.3333+2.8+0.5333) = ___BLANK_2___\n➜ 두 노름을 곱합니다\n \\text{Cond}[A] = \\|A\\|\\|A^{-1}\\| = (___@BLANK_1___)(___@BLANK_2___) = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "행의 절댓값 합 21, 7, 57 중 가장 큰 값입니다",
+          "answer": "57",
+          "explanation": "행의 절댓값 합이 21, 7, 57 이므로 \\(\\|A\\|_\\infty = 57\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "역행렬 행의 절댓값 합 0.3333, 3.0, 5.6667 중 가장 큰 값입니다",
+          "answer": "5.67",
+          "explanation": "가장 큰 행합은 셋째 행의 \\(2.3333 + 2.8 + 0.5333 = 5.667\\)이고 3 자리로 5.67 입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "57 에 5.667 을 곱합니다",
+          "answer": "323",
+          "explanation": "\\(57 \\times 5.667 = 323\\)입니다(np.linalg.cond 의 무한 노름 값과 같음). 조건수가 커서 계수 정밀도에서 두세 자리가 사라집니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "기준 ⑷ — 행렬 노름 두 개를 곱하는 숫자 계산이라 그림이 값을 만들지 않는다.",
+      "ramp": 2,
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch11-p01",
+      "section": "sec-inverse-calc",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "저수지 계에서 \\(L_{21}=-0.6667\\), \\(L_{32}=-0.5172\\) 이고 \\(U\\) 의 대각 성분은 (120, 96.67, 24.14) 입니다. \\(A\\mathbf{y}_2=\\mathbf{e}_2=(0,1,0)\\) 을 풀어 \\(A^{-1}\\) 의 둘째 열을 구하고, (1,2) 성분과 (2,2) 성분을 쓰시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: A^{-1}의 2열 · 조건: e_2=(0,1,0), L, U는 이미 구해진 값\n표: 행 | 단위벡터 e_2 | U 대각 | 중간해 d | 역행렬 2열 y_2\n1행 | 0 | 120 | 0 | 미지\n2행 | 1 | 96.67 | 1 | 미지\n3행 | 0 | 24.14 | 0.5172 | 미지\n➜ 전방대입으로 d 구하기\n d_1=0, d_2=1-(-0.6667)(0)=1, d_3=0-0-(-0.5172)(1)=0.5172\n➜ 후진대입으로 y_2 구하기\n y_2[3]=\\frac{0.5172}{24.14}=0.0214250207\\ldots\n y_2[2]=\\frac{24.14+50(0.5172)}{24.14(96.67)} = ___BLANK_1___\n y_2[1]=\\frac{0-(-80)(___BLANK_1___)}{120} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "반올림 전 y_2[3]을 50배 하여 1에 더하고 96.67로 나눕니다.",
+          "answer": "0.02143",
+          "explanation": "\\(y_2[2]=\\frac{1+50y_2[3]}{96.67}\\approx0.02143\\)입니다. 반올림 전 y_2[3]을 사용합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "앞 칸의 반올림 전 y_2[2]를 80배 하여 120으로 나눕니다.",
+          "answer": "0.01428",
+          "explanation": "\\(y_2[1]=\\frac{80y_2[2]}{120}\\approx0.01428\\)입니다. 반올림 전 y_2[2]를 사용합니다."
+        }
+      ],
+      "expectedOutput": "주어진 반올림 L,U를 사용한 근삿값입니다.",
+      "noDiagramReason": "기준 ⑷ — 이미 구한 L, U로 전방·후진대입하는 계산이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-numeth11-inverse-column"
+      ],
+      "ramp": 2,
+      "objectives": [
+        "lo1"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch11-q01",
+      "difficulty": "basic",
+      "prompt": "행이 \\((3, 1)\\)과 \\((2, 4)\\)인 행렬 \\(A\\)에 대해 \\(A\\mathbf{y}_1 = (1, 0)\\)과 \\(A\\mathbf{y}_2 = (0, 1)\\)을 각각 풀어 역행렬을 열 단위로 구하시오.",
+      "answer": "역행렬의 행은 (0.4, -0.1)과 (-0.2, 0.3)입니다.",
+      "solutionOutline": [
+        "조건은 A의 행 (3,1),(2,4)이고, 구할 것은 역행렬 두 열입니다.",
+        {
+          "text": "첫 열: Ay_1=(1,0)을 풉니다.",
+          "equations": [
+            "y_1 = (0.4, -0.2)"
+          ]
+        },
+        {
+          "text": "둘째 열: Ay_2=(0,1)을 풉니다.",
+          "equations": [
+            "y_2 = (-0.1, 0.3)"
+          ]
+        },
+        "확인 — A와 두 열을 곱하면 각각 (1,0), (0,1)로 돌아오고, 두 열을 나란히 놓으면 단위행렬을 재구성합니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 두 개의 작은 선형계를 푸는 계산이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-numeth11-inverse-column"
+      ],
+      "diagrams": [],
+      "schematic": {
+        "kind": "network",
+        "in": "행렬 A",
+        "branches": [
+          "Ay₁ = (1,0)",
+          "Ay₂ = (0,1)"
+        ],
+        "out": "A⁻¹ = [y₁, y₂]"
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "1열 (y₁)",
+          "2열 (y₂)"
+        ],
+        "rows": [
+          [
+            "우변 단위벡터 \\(\\mathbf{e}_j\\)",
+            {
+              "v": "\\((1, 0)\\)",
+              "k": "given"
+            },
+            {
+              "v": "\\((0, 1)\\)",
+              "k": "given"
+            }
+          ],
+          [
+            "열 해 \\(\\mathbf{y}_j\\)",
+            {
+              "v": "\\((0.4, -0.2)\\)",
+              "k": "goal"
+            },
+            {
+              "v": "\\((-0.1, 0.3)\\)",
+              "k": "goal"
+            }
+          ],
+          [
+            "검산 \\(A\\mathbf{y}_j\\)",
+            {
+              "v": "\\((1, 0)\\)",
+              "k": "calc"
+            },
+            {
+              "v": "\\((0, 1)\\)",
+              "k": "calc"
+            }
+          ]
+        ]
+      },
+      "ramp": 3,
+      "objectives": [
+        "lo1"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-inverse-calc"
+    },
+    {
+      "id": "ch11-q02",
+      "difficulty": "intermediate",
+      "prompt": "저수지 역행렬의 셋째 행 \\((0.01429, 0.02143, 0.04143)\\)을 이용해 저수지 3의 유입량만 \\(20\\)만큼 늘어날 때 \\(\\Delta h_3\\)를 구한 뒤, 비례 원리를 적용해 같은 유입 증가량이 두 배인 \\(40\\)이 될 때의 수위 변화를 구하시오.",
+      "answer": "유입량 20 증가: 0.829 m\n\n유입량 40 증가: 1.657 m",
+      "solutionOutline": [
+        {
+          "text": "지문이 준 역행렬 원소를 반올림하지 않고 각 유입량 변화에 곱합니다.",
+          "equations": [
+            "\\Delta h_3(20)=0.04143\\times20=0.8286\\approx0.829\\,\\mathrm{m}",
+            "\\Delta h_3(40)=0.04143\\times40=1.6572\\approx1.657\\,\\mathrm{m}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 비례식을 적용하는 계산이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-numeth11-superposition"
+      ],
+      "diagrams": [],
+      "ramp": 3,
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-stimulus-response"
+    },
+    {
+      "id": "ch11-q03",
+      "difficulty": "advanced",
+      "prompt": "행이 \\((1.00, 2.00)\\)과 \\((1.00, 2.01)\\)인 행렬 \\(B\\)의 역행렬 행이 \\((201, -200)\\)과 \\((-100, 100)\\)입니다. 행합(\\(\\infty\\)-)노름 조건수를 구하고, 계수가 5자리 정밀도로 주어졌을 때 해에서 신뢰하기 어려운 자릿수와 믿을 수 있는 자릿수를 추정하시오.",
+      "answer": "행합 노름: \\(\\|B\\|_\\infty=3.01\\), \\(\\|B^{-1}\\|_\\infty=4.01\\times10^2\\)\n\n조건수: \\(\\mathrm{Cond}(B)=1.207\\times10^3\\)\n\n잃을 수 있는 정밀도: 약 3.08자리\n\n5자리 입력에서 믿을 수 있는 정밀도: 약 1.92자리",
+      "solutionOutline": [
+        "조건은 \\(B\\)와 \\(B^{-1}\\)의 원소이고, 구할 것은 조건수와 손실 자리 수 추정입니다.",
+        {
+          "text": "두 행합 노름을 구합니다.",
+          "equations": [
+            "\\|B\\|_\\infty = 1.00+2.01 = 3.01",
+            "\\|B^{-1}\\|_\\infty = 201+200 = 401"
+          ]
+        },
+        {
+          "text": "조건수와 log를 구합니다.",
+          "equations": [
+            "\\mathrm{Cond}(B)=3.01(401)=1207.01",
+            "c=\\log_{10}(1207.01)\\approx3.08"
+          ]
+        },
+        "확인 — 5자리 정밀도에서 믿을 자리는 t-c≈1.92자리뿐이라, 두 행이 거의 평행한 심한 병적조건입니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 노름·조건수를 계산해 판단하는 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-norms-condition"
+    },
+    {
+      "id": "ch11-q04",
+      "difficulty": "advanced",
+      "prompt": "행이 \\((3, 1)\\), \\((1, 2)\\)인 행렬 \\(A\\)는 \\(\\|A\\|_\\infty = 4\\), \\(\\|A^{-1}\\|_\\infty = 0.8\\)로 \\(\\mathrm{Cond}[A] = 3.20\\)입니다. 이를 거의 평행한 시스템 \\(B\\)(행 \\((1.00, 2.00)\\), \\((1.00, 2.01)\\))의 \\(\\mathrm{Cond}[B] = 1207\\)과 비교하고, 9장의 그래프법 관점에서 한쪽은 잘 조건화되고 다른 쪽은 병적조건인 이유를 설명하시오.",
+      "answer": "행렬 A 의 조건수(3.20)는 거의 평행한 시스템 B(1207)보다 약 377배 작아, 같은 상대 입력 오차에 대한 최악의 상대 해 오차 상한이 훨씬 작습니다\n\n기하학적 근거: A 의 두 방정식은 기울기가 뚜렷이 달라 교점이 명확하고, B 의 두 방정식은 거의 평행해 교점을 짚기 어려움",
+      "solutionOutline": [
+        "조건은 두 시스템의 조건수이고, 구할 것은 비교와 그래프법 기반 설명입니다.",
+        {
+          "text": "두 조건수의 비를 구합니다.",
+          "equations": [
+            "\\frac{\\mathrm{Cond}(B)}{\\mathrm{Cond}(A)}=\\frac{3.01(401)}{4(0.8)}\\approx377"
+          ]
+        },
+        "확인 — 9.1.1절의 그래프법 개념을 빌리면, A 의 방정식들은 기울기가 뚜렷이 달라 교점이 명확하고(양호한 조건), B의 두 방정식은 y 계수가 0.01밖에 차이 나지 않아 거의 평행한 직선이라 교점을 정밀하게 짚기 어렵습니다(병적조건) — 조건수가 이 기하학적 직관을 하나의 숫자로 압축한 것입니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 이미 구한 두 조건수를 비교·해석하는 판단형 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-norms-condition"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch11-ox-01",
+        "type": "ox",
+        "claim": "선형계 [A]x=b의 계수행렬 A에서 두 노드 사이에 직접 연결이 없어 A의 (i, j) 원소가 0이더라도, 다른 노드를 경유하는 간접 경로가 이어져 있으면 역행렬 A⁻¹의 (i, j) 원소는 0이 아닐 수 있습니다.",
+        "prompt": "선형계 [A]x=b의 계수행렬 A에서 두 노드 사이에 직접 연결이 없어 A의 (i, j) 원소가 0이더라도, 다른 노드를 경유하는 간접 경로가 이어져 있으면 역행렬 A⁻¹의 (i, j) 원소는 0이 아닐 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "역행렬 원소의 간접 자극-반응 전달 해석",
+        "explanation": "직렬로 연결된 저수지 1과 3처럼 직접 관이 없어 A의 (1,3) 원소가 0이어도 2번을 거쳐 영향이 전달되므로 역행렬의 (1,3) 원소는 0이 아닙니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "원래 계수행렬 \\(A\\)의 \\((i, j)\\) 성분이 0이면 두 절점 사이에 영향이 전혀 없어 역행렬 \\(A^{-1}\\)의 같은 자리도 0일 것이라 착각하기 쉽습니다.",
+        "refutation": "직접 연결이 없더라도 중간 절점들을 거치는 경로가 이어져 있으면 자극이 연쇄 전달되므로 희소행렬 \\(A\\)의 역행렬 \\(A^{-1}\\)은 대개 0이 아닌 값으로 채워집니다."
+      },
+      {
+        "id": "ch11-ox-02",
+        "type": "ox",
+        "claim": "가역행렬 A의 모든 원소에 0.01을 곱해 전체 크기를 축소하면 행렬식과 마찬가지로 조건수 Cond[A] 역시 원래보다 훨씬 작아집니다.",
+        "prompt": "가역행렬 A의 모든 원소에 0.01을 곱해 전체 크기를 축소하면 행렬식과 마찬가지로 조건수 Cond[A] 역시 원래보다 훨씬 작아집니다.",
+        "answer": "X",
+        "targetAxis": "조건수의 상수배 스케일 불변성",
+        "explanation": "행렬 전체에 양수 c를 곱하면 \\(\\|cA\\| = c\\|A\\|\\)이고 \\(\\|(cA)^{-1}\\| = \\frac{1}{c}\\|A^{-1}\\|\\)이므로 두 노름의 곱인 조건수는 정확히 불변입니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "행렬에 작은 상수를 곱하면 행렬식이 크게 줄어들듯이 조건수 \\(\\mathrm{Cond}[A]\\)도 행렬 크기 변화에 따라 작아진다고 혼동하기 쉽습니다.",
+        "refutation": "행렬 전체에 양수 \\(c\\)를 곱하면 \\(\\|cA\\| = c\\|A\\|\\)인 동시에 \\(\\|(cA)^{-1}\\| = \\frac{1}{c}\\|A^{-1}\\|\\)이므로 두 노름의 곱인 조건수는 스케일 변화에 불변입니다."
+      },
+      {
+        "id": "ch11-ox-03",
+        "type": "ox",
+        "claim": "NumPy에서 두 번째 인자를 생략하고 호출한 np.linalg.norm(A)와 np.linalg.cond(A)는 모두 동일한 스펙트럴(2-)노름을 기본값으로 사용합니다.",
+        "prompt": "NumPy에서 두 번째 인자를 생략하고 호출한 np.linalg.norm(A)와 np.linalg.cond(A)는 모두 동일한 스펙트럴(2-)노름을 기본값으로 사용합니다.",
+        "answer": "X",
+        "targetAxis": "np.linalg.norm과 np.linalg.cond의 기본 노름 차이",
+        "explanation": "인자를 생략하면 `np.linalg.norm(A)`는 프로베니우스 노름을, `np.linalg.cond(A)`는 스펙트럴(2-)노름을 사용하므로 기본값이 서로 다릅니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "같은 `np.linalg` 모듈 안의 `norm`과 `cond` 함수이므로 생략 시 기본으로 사용하는 행렬 노름 정의도 동일할 것이라 가정하기 쉽습니다.",
+        "refutation": "NumPy에서 인자를 생략하면 `np.linalg.norm(A)`는 프로베니우스 노름을 계산하는 반면 `np.linalg.cond(A)`는 스펙트럴(2-)노름을 기준으로 조건수를 계산합니다."
+      },
+      {
+        "id": "ch11-ox-04",
+        "type": "ox",
+        "claim": "조건수로부터 추정한 손실 자릿수 log₁₀(Cond[A])는 실제 계산 오차를 정확히 맞추기보다 최악의 상한을 반영해 실제 오차보다 보수적으로 과대예측하는 경향이 있습니다.",
+        "prompt": "조건수로부터 추정한 손실 자릿수 log₁₀(Cond[A])는 실제 계산 오차를 정확히 맞추기보다 최악의 상한을 반영해 실제 오차보다 보수적으로 과대예측하는 경향이 있습니다.",
+        "answer": "O",
+        "targetAxis": "조건수 기반 오차 추정의 보수적 상한 성질",
+        "explanation": "조건수는 최악 방향 섭동에 대한 상대오차 상한이므로 실제 오차보다 넉넉하게 크게 경고하는 편이지만, 반올림오차 위험을 사전에 감지하는 데 유용합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "조건수로 구한 손실 자릿수 \\(\\log_{10}(\\mathrm{Cond}[A])\\)만큼 실제 계산마다 정확히 그 자릿수의 오차가 발생한다고 받아들이기 쉽습니다.",
+        "refutation": "조건수는 가장 불리한 방향의 섭동을 가정한 최악의 오차 증폭 상한이므로, 일반적인 입력에서는 실제 오차보다 보수적으로 크게 경고하는 경향이 있습니다."
+      },
+      {
+        "id": "ch11-ox-05",
+        "type": "ox",
+        "claim": "단 하나의 우변 벡터 b에 대한 해 x만 구하려는 상황에서도, 역행렬 A⁻¹을 먼저 계산해 A⁻¹b로 곱하는 방식이 np.linalg.solve(A, b)보다 연산량이 적습니다.",
+        "prompt": "단 하나의 우변 벡터 b에 대한 해 x만 구하려는 상황에서도, 역행렬 A⁻¹을 먼저 계산해 A⁻¹b로 곱하는 방식이 np.linalg.solve(A, b)보다 연산량이 적습니다.",
+        "answer": "X",
+        "targetAxis": "단일 우변에서 역행렬 계산 대 직접 풀이 효율",
+        "explanation": "역행렬 계산은 LU 분해 뒤 n개의 단위벡터에 대해 n번 대입을 모두 수행해야 하므로, 단일 우변 해만 필요할 때는 `np.linalg.solve`로 1회 대입하는 편이 훨씬 빠르고 정확합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "선형계 풀이 공식 \\(\\mathbf{x} = A^{-1}\\mathbf{b}\\)를 그대로 따라 역행렬 \\(A^{-1}\\)을 먼저 구해 곱하는 쪽이 계산량 면에서도 별 차이가 없을 것이라 생각하기 쉽습니다.",
+        "refutation": "역행렬을 구하려면 LU 분해 뒤 \\(n\\)개의 단위벡터에 대해 \\(n\\)번의 전방·후진 대입을 모두 거쳐야 하므로, 단일 우변에서는 `solve(A, b)`보다 훨씬 비효율적입니다."
+      },
+      {
+        "id": "ch11-ox-06",
+        "type": "ox",
+        "claim": "계수행렬의 조건수가 매우 큰 선형계에서는 근사해를 원식에 대입해 구한 잔차 벡터가 아주 작게 나오더라도 실제 해와의 오차가 클 수 있습니다.",
+        "prompt": "계수행렬의 조건수가 매우 큰 선형계에서는 근사해를 원식에 대입해 구한 잔차 벡터가 아주 작게 나오더라도 실제 해와의 오차가 클 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "불량 조건 계에서 작은 잔차와 큰 해 오차의 양립",
+        "explanation": "불량 조건 계에서는 잔차의 미세한 크기가 역행렬 노름을 통해 크게 증폭될 수 있어 작은 잔차만으로 해의 정확성을 보장할 수 없습니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "근사해를 원래 식에 대입한 잔차 \\(\\|\\mathbf{b} - A\\bar{\\mathbf{x}}\\|\\)가 매우 작으면 실제 해 \\(\\mathbf{x}\\)와의 오차도 당연히 작을 것이라 안심하기 쉽습니다.",
+        "refutation": "조건수가 큰 불량 조건 계에서는 \\(\\|\\mathbf{x} - \\bar{\\mathbf{x}}\\| \\le \\|A^{-1}\\|\\|\\mathbf{r}\\|\\)에 따라 작은 잔차도 큰 \\(\\|A^{-1}\\|\\)에 의해 증폭되어 해 오차가 매우 클 수 있습니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch11-bogi-01",
+        "type": "bogi",
+        "stem": "역행렬 계산, 자극-반응 해석, 그리고 노름과 조건수에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "LU 분해가 완료된 \\(n \\times n\\) 행렬 \\([A]\\)의 역행렬을 구할 때는 \\(k\\)번째 성분만 1인 단위벡터 \\(\\mathbf{e}_k\\)를 우변으로 삼아 전방·후진 대입을 \\(n\\)번 반복하면 각 해 벡터가 역행렬의 \\(k\\)번째 열이 됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "계수행렬 \\([A]\\)가 고정된 선형계에 두 자극 \\(\\mathbf{b}_1\\)과 \\(\\mathbf{b}_2\\)를 동시에 가하면 중첩 원리에 따라 방정식을 다시 풀지 않고 역행렬 각 행과 합 자극 벡터의 내적으로 총 반응을 얻습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "행렬의 행합(\\(\\infty\\)-)노름은 모든 원소의 제곱합에 제곱근을 취한 값이며, 프로베니우스 노름은 각 행의 절댓값 합 가운데 최댓값으로 정의됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "행렬 \\([A]\\)의 계수가 7자리 정밀도로 주어지고 \\(\\mathrm{Cond}_\\infty[A] = 10^3\\)이라면, 조건수 기반 추정은 해에서 최대 약 3자리의 정밀도 손실이 일어나 대략 4자리 정도를 신뢰할 수 있다고 경고합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄷ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄴ, ㄹ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 2,
+        "explanation": "ㄱ은 참입니다: [A]y_k = e_k를 LU 대입으로 n번 풀어 열을 모으면 A⁻¹이 됩니다. ㄴ은 참입니다: [A]가 고정이면 선형 중첩으로 행 내적만으로 복합 자극 반응을 구합니다. ㄷ은 거짓입니다: 행합(∞-)노름이 각 행 절댓값 합의 최댓값이고, 프로베니우스 노름이 모든 원소 제곱합의 제곱근으로 정의가 서로 바뀌었습니다. ㄹ은 참입니다: t=7자리에서 log₁₀(10³)=3자리를 뺀 약 4자리 신뢰 추정입니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "행합(\\(\\infty\\)-)노름과 프로베니우스 노름의 정의를 서로 뒤바꾸어 기억하거나, 중첩 원리를 통한 역행렬 행별 내적 활용을 간과하기 쉽습니다.",
+        "refutation": "행합(\\(\\infty\\)-)노름은 각 행 원소 절댓값 합의 최댓값이고, 프로베니우스 노름은 모든 원소 제곱합의 제곱근이며, 선형 중첩 시 역행렬의 행 내적으로 총 반응을 바로 얻습니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch11-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "실내 3구역 환기 농도 해석 팀이 계수행렬 \\([A]\\)의 역행렬 \\([A]^{-1}\\)을 구해 오염원 기여도를 분석하고 있으며, 동시에 한 담당자가 `det(A) = 0.002`가 작다는 이유만으로 시스템이 심한 불량 조건이라고 보고하고 `np.linalg.cond(A)`로 손 계산 행합 조건수를 검산하려다 숫자가 달라 혼란을 겪고 있습니다. ① LU 분해를 재사용해 역행렬 \\([A]^{-1}\\)을 열 단위로 구하는 원리와 중첩 원리로 다중 오염원 저감 효과를 재풀이 없이 평가하는 방식(및 재계산이 필요한 조건), ② `det(A)` 크기만으로 불량 조건을 단정할 수 없는 수학적 이유와 스케일 불변 지표인 조건수 기반 정밀도 손실 추정식, ③ `np.linalg.cond(A)`와 손 계산 행합 조건수의 결과가 달라진 원인과 올바른 Python 호출 인자를 각각 서술하시오.",
+        "modelAnswer": "첫째, \\([A][A]^{-1} = [I]\\)를 열 단위로 나누면 \\([A]\\mathbf{y}_k = \\mathbf{e}_k\\)이므로, \\([A]\\)의 LU 분해를 1회만 수행한 뒤 단위벡터 \\(\\mathbf{e}_1, \\mathbf{e}_2, \\mathbf{e}_3\\)을 우변으로 바꾸며 전방·후진 대입을 반복해 역행렬의 세 열을 얻습니다. 역행렬 원소 \\(a_{ij}^{-1}\\)이 \\(j\\)번 오염원의 \\(i\\)번 구역 기여 민감도이므로, 여러 오염원을 동시에 저감할 때는 방정식을 다시 풀지 않고 역행렬 행과 자극 변화 벡터의 내적(중첩 원리)으로 농도 변화를 즉시 계산합니다(단, 환기 경로 변경처럼 \\([A]\\) 자체가 바뀌면 역행렬을 새로 구해야 합니다). 둘째, 행렬식은 행렬 전체에 양수 \\(c\\)를 곱할 때 \\(c^n\\)배로 변하는 스케일 종속 값이라 크기가 작다는 이유만으로 불량 조건이라 단정할 수 없습니다. 반면 조건수 \\(\\mathrm{Cond}[A] = \\|A\\|\\|A^{-1}\\|\\)는 상수배가 상쇄되는 스케일 불변 지표이며, 입력 정밀도가 \\(t\\)자리일 때 \\(\\log_{10}(\\mathrm{Cond}[A])\\)만큼의 유효숫자 손실 상한을 추정합니다. 셋째, `np.linalg.cond(A)`는 인자를 생략하면 기본값인 스펙트럴(2-)노름을 쓰므로 행합(\\(\\infty\\)-)노름 손 계산과 값이 달라집니다. 행합 조건수를 검산하려면 `np.linalg.cond(A, np.inf)`로 명시해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [LU 열 단위 역행렬과 중첩·재계산 경계] \\([A]\\mathbf{y}_k=\\mathbf{e}_k\\)에 1회 LU 분해 대입을 반복해 역행렬을 구함 → 중첩 원리(행 내적)로 다중 오염원 변화를 재풀이 없이 계산하되, 환기 경로 등 \\([A]\\) 자체가 바뀌면 역행렬을 재계산해야 함을 밝힙니다.",
+          "[1점] [행렬식 한계와 조건수 스케일 불변성] 행렬식은 전체 상수배에 \\(c^n\\)으로 변해 불량 조건 지표가 못 됨 → 조건수 \\(\\mathrm{Cond}[A]=\\|A\\|\\|A^{-1}\\|\\)는 상수배에 불변이며 \\(\\log_{10}(\\mathrm{Cond}[A])\\)로 유효숫자 손실 자릿수를 추정함을 설명합니다.",
+          "[1점] [NumPy cond 기본값 불일치 교정] 인자 생략 시 `np.linalg.cond(A)`는 2-노름(스펙트럴)을 사용함 → 행합 노름 손 계산과 일치시키려면 `np.linalg.cond(A, np.inf)`로 인자를 명시해야 함을 교정합니다."
+        ],
+        "acceptedEquivalents": [
+          "행렬식 반례로 '단위행렬 I에 0.1을 곱하면 det는 \\(0.1^n\\)이지만 조건수는 여전히 1' 서술 인정",
+          "중첩 원리 식으로 '\\(\\Delta h_i = \\sum_j a_{ij}^{-1}\\Delta q_j\\)' 또는 '\\([A]^{-1}(\\mathbf{b}_1+\\mathbf{b}_2)=[A]^{-1}\\mathbf{b}_1+[A]^{-1}\\mathbf{b}_2\\)' 인정",
+          "노름 비교로 '`np.linalg.norm(A)`의 기본값은 프로베니우스 노름, `cond(A)`의 기본값은 2-노름' 부연 인정"
+        ],
+        "negativeConstraints": [
+          "환기 경로가 바뀌어 계수행렬 A가 달라져도 기존 역행렬에 중첩 원리를 그대로 쓸 수 있다고 쓰면 1번 항목 0점 처리",
+          "행렬식이 0.01 이하이면 항상 조건수가 크다거나 행렬 전체에 상수를 곱하면 조건수가 줄어든다고 쓰면 2번 항목 0점 처리",
+          "np.linalg.cond(A)의 기본값이 행합 노름이나 프로베니우스 노름이라고 서술하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "단위벡터",
+          "중첩 원리",
+          "스케일 불변",
+          "조건수",
+          "2-노름",
+          "np.inf"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo4",
+          "lo5"
+        ]
+      }
+    ]
+  }
+}

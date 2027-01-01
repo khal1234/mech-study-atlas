@@ -1,0 +1,2572 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A2-conservation-balance",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "2학년 1학기",
+  "subject": "열역학",
+  "chapterNumber": 8,
+  "chapterTitle": "엔트로피 응용 해석",
+  "summary": "가역 정상유동 일 \\(w_{\\mathrm{rev}} = \\int v\\,dP\\)(P-v 곡선 왼쪽 면적)를 유도해 펌프·터빈의 비체적 영향과 베르누이 극한을 밝히고, 다단 압축 중간냉각의 최적 중간압력 \\(P_x = \\sqrt{P_1 P_2}\\)로 압축일을 최소화합니다. 이어서 터빈, 압축기, 노즐의 등엔트로피 효율 기준선(P₂, s₁)과 밀폐계·검사체적 엔트로피 수지로 실제 기기의 비가역 손실을 정량화합니다.",
+  "keywords": [
+    "가역 정상유동 일",
+    "압축일 최소화",
+    "다단 압축",
+    "중간냉각",
+    "등엔트로피 효율",
+    "엔트로피 수지",
+    "엔트로피 생성"
+  ],
+  "chapterIntro": {
+    "summary": "7장은 엔트로피라는 자를 만들었습니다. 이 장은 그 자를 **실제 기기와 계에** 댑니다. 정상유동에서 뽑을 수 있는 일의 상한을 상태량으로 적고, 실제 기기가 그 상한에서 얼마나 떨어져 있는지를 비율로 재고, 마지막으로 그 손해의 정체를 kJ/K 단위로 셉니다.",
+    "question": "엔트로피로 실제 기기와 계의 손해를 어떻게 재나요.",
+    "prerequisite": "7장의 [[ch07:sec-tds-relations|'T ds 관계식' 절]]과 [[ch07:sec-ts-isentropic|'T-s 선도와 등엔트로피 과정' 절]]이 이 장의 두 기둥입니다. 5장의 [[ch05:sec-steady-energy|'정상유동 에너지 수지' 절]]도 1절과 5절에서 그대로 씁니다.",
+    "nextLink": "여기까지가 이 과목의 범위입니다. 손해를 «일로 바꿀 수 있었던 몫» 으로 환산하는 엑서지 해석은 다음 단계의 주제입니다.",
+    "misconception": "「단열 기기는 열이 안 오가니 엔트로피도 그대로다」라고 생각하기 쉽습니다. 단열이면 열에 실린 엔트로피 전달만 0 이고, 마찰 같은 비가역이 엔트로피를 만들어 실제 출구의 s 는 입구보다 큽니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "가역 정상유동 일이 왜 v dP 로 적히는지 유도하고, 그것이 밀폐계의 P dv 와 어떻게 다른지 설명할 수 있습니다.",
+      "text": "가역 정상유동 일이 왜 v dP 로 적히는지 유도하고, 그것이 밀폐계의 P dv 와 어떻게 다른지 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-reversible-flow-work"
+      ],
+      "relatedFormulas": [
+        "reversible-steady-flow-work",
+        "bernoulli-from-flow-work"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "압축 과정에서 기체를 식히면 일이 줄어드는 이유를 식과 선도로 설명하고, 다단 압축의 최적 중간압력을 구할 수 있습니다.",
+      "text": "압축 과정에서 기체를 식히면 일이 줄어드는 이유를 식과 선도로 설명하고, 다단 압축의 최적 중간압력을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-minimizing-compressor-work"
+      ],
+      "relatedFormulas": [
+        "three-compression-works",
+        "optimal-interstage-pressure"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "터빈, 압축기, 노즐의 등엔트로피 효율을 정의하고, 비교 기준이 되는 이상 과정이 무엇인지 정확히 말할 수 있습니다.",
+      "text": "터빈, 압축기, 노즐의 등엔트로피 효율을 정의하고, 비교 기준이 되는 이상 과정이 무엇인지 정확히 말할 수 있습니다.",
+      "relatedSections": [
+        "sec-isentropic-efficiency"
+      ],
+      "relatedFormulas": [
+        "isentropic-efficiency-defs"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "엔트로피 수지를 세우고 전달 항과 생성 항을 구별해 밀폐계의 엔트로피 생성을 계산할 수 있습니다.",
+      "text": "엔트로피 수지를 세우고 전달 항과 생성 항을 구별해 밀폐계의 엔트로피 생성을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-entropy-balance"
+      ],
+      "relatedFormulas": [
+        "entropy-balance-closed"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "정상류 검사체적에 엔트로피 수지를 적용해 기기 하나가 만들어 내는 엔트로피 생성률을 구할 수 있습니다.",
+      "text": "정상류 검사체적에 엔트로피 수지를 적용해 기기 하나가 만들어 내는 엔트로피 생성률을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-entropy-balance-cv"
+      ],
+      "relatedFormulas": [
+        "entropy-balance-cv-steady"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "8장 엔트로피 응용 해석 핵심 참조표",
+    "headers": [
+      "구분·영역",
+      "핵심 식·정의",
+      "판정 기준·암기값",
+      "해석 경계·주의점"
+    ],
+    "headersPlain": [
+      "구분·영역",
+      "핵심 식·정의",
+      "판정 기준·암기값",
+      "해석 경계·주의점"
+    ],
+    "rows": [
+      [
+        "가역 정상유동 일",
+        "\\(w_{\\mathrm{rev}} = \\int_1^2 v\\,dP + \\Delta ke + \\Delta pe\\)",
+        "P-v 선도 곡선 왼쪽 면적; 액체 펌프 \\(v\\Delta P\\)",
+        "밀폐계 \\(\\int P\\,dv\\)와 혼동 금지; 터빈 음수는 출력 방향"
+      ],
+      [
+        "압축일 절감·중간냉각",
+        "\\(P_x = \\sqrt{P_1 P_2}\\), 등온 \\(RT\\ln\\frac{P_2}{P_1}\\)",
+        "등온 < 폴리트로픽 < 등엔트로피",
+        "단단 뒤 후냉각은 축일 절감 0; 반드시 단 사이 중간냉각"
+      ],
+      [
+        "등엔트로피 효율",
+        "\\(\\eta_T = \\frac{h_1 - h_{2a}}{h_1 - h_{2s}}\\), \\(\\eta_C = \\frac{h_{2s} - h_1}{h_{2a} - h_1}\\), \\(\\eta_N = \\frac{\\mathcal{V}_{2a}^2}{\\mathcal{V}_{2s}^2}\\)",
+        "항상 \\(0 < \\eta \\le 1\\), \\(s_{2a} > s_1 = s_{2s}\\)",
+        "이상 출구 \\(2s\\)는 \\((P_2, s_1)\\)로 확정(실제 온도 사용 금지)"
+      ],
+      [
+        "밀폐계 엔트로피 수지",
+        "\\(S_{\\mathrm{in}} - S_{\\mathrm{out}} + S_{\\mathrm{gen}} = \\Delta S_{\\mathrm{sys}}\\)",
+        "\\(S_{\\mathrm{heat}} = \\sum \\frac{Q_k}{T_k}\\), \\(S_{\\mathrm{work}} = 0\\)",
+        "\\(T_k\\)는 경계 절대온도; \\(S_{\\mathrm{gen}} = 0\\)은 내적 가역만 보증"
+      ],
+      [
+        "정상류 검사체적 수지",
+        "\\(\\dot{S}_{\\mathrm{gen}} = \\sum_{\\mathrm{out}}\\dot{m}s - \\sum_{\\mathrm{in}}\\dot{m}s - \\sum \\frac{\\dot{Q}_k}{T_k}\\)",
+        "단일 단열 기기: \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) \\ge 0\\)",
+        "\\(\\frac{dS_{\\mathrm{CV}}}{dt} = 0\\)이어도 생성률 \\(\\dot{S}_{\\mathrm{gen}} > 0\\)"
+      ]
+    ],
+    "footnote": "8장 실전 조작 3단 사다리: 1단 (P₂, s_2s = s₁)로 이상 출구 2s 확정 → 2단 기기별 등엔트로피 효율(항상 ≤ 1)로 실제 출구 2a와 축일 산출 → 3단 경계 위치와 경계 온도 T_k를 명시해 엔트로피 수지로 S_gen 정량화."
+  },
+  "stageAssets": {
+    "causal-ch08-entropy-app": {
+      "id": "causal-ch08-entropy-app",
+      "targetSection": "sec-isentropic-efficiency",
+      "driver": "causal-board",
+      "tabLabel": "8장 핵심 사슬",
+      "title": "가역 정상유동 일 v dP로 압축일 절감과 등엔트로피 효율을 세우고 밀폐계·검사체적 엔트로피 수지로 비가역 손실을 정량화하는 구조",
+      "states": [
+        {
+          "btn": "1. 가역 정상유동 일 (v dP)",
+          "chain": "정상유동 수지 + T ds = dh − v dP → \\(w_{\\mathrm{rev}} = \\int v\\,dP\\) (P-v 곡선 왼쪽 면적) → 액체 펌프 ≪ 기체 터빈",
+          "chunks": [
+            "w_{\\mathrm{rev}} = \\int_1^2 v\\,dP + \\Delta ke + \\Delta pe,\\qquad v\\Delta P + \\Delta ke + \\Delta pe = 0"
+          ],
+          "note": "유입 양(+) 규약이므로 압력이 내려가는 터빈에서는 음수가 나오며 그 크기가 출력입니다."
+        },
+        {
+          "btn": "2. 압축일 절감과 중간냉각",
+          "chain": "압축 중 냉각으로 비체적 v 축소 → 등온 < 폴리트로픽 < 등엔트로피 → 2단 최적 중간압 \\(P_x = \\sqrt{P_1 P_2}\\)",
+          "chunks": [
+            "P_x = \\sqrt{P_1 P_2},\\qquad \\frac{P_x}{P_1} = \\frac{P_2}{P_x}"
+          ],
+          "note": "단단 압축 뒤의 후냉각은 축일을 줄이지 못하며, 반드시 단 사이 중간냉각으로 다음 단 입구 v를 줄여야 합니다."
+        },
+        {
+          "btn": "3. 등엔트로피 효율 \\(\\eta_T, \\eta_C, \\eta_N\\)",
+          "chain": "같은 입구 상태와 같은 출구 압력의 등엔트로피 과정을 기준선으로 비교 → 항상 0 < η ≤ 1",
+          "chunks": [
+            "\\eta_T = \\frac{h_1 - h_{2a}}{h_1 - h_{2s}},\\quad \\eta_C = \\frac{h_{2s} - h_1}{h_{2a} - h_1},\\quad \\eta_N = \\frac{\\mathcal{V}_{2a}^2}{\\mathcal{V}_{2s}^2}"
+          ],
+          "note": "이상 출구 \\(h_{2s}\\)는 실제 출구 온도가 아니라 \\((P_2,\\ s_{2s} = s_1)\\) 두 값으로 찾습니다."
+        },
+        {
+          "btn": "4. 밀폐계·검사체적 엔트로피 수지",
+          "chain": "열(\\(\\frac{Q}{T_b}\\))과 질량(m s)만 엔트로피를 나르고 일은 0 → 정상류 단열 기기는 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) \\ge 0\\)",
+          "chunks": [
+            "S_{\\mathrm{in}} - S_{\\mathrm{out}} + S_{\\mathrm{gen}} = \\Delta S_{\\mathrm{sys}},\\qquad \\dot{S}_{\\mathrm{gen}} = \\sum_{\\mathrm{out}}\\dot{m}s - \\sum_{\\mathrm{in}}\\dot{m}s - \\sum \\frac{\\dot{Q}_k}{T_k}"
+          ],
+          "note": "\\(S_{\\mathrm{gen}}\\)은 내가 그린 경계 내부의 생성만 세므로, 경계를 주위 공기까지 넓히면 외부 열전달 비가역이 추가됩니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-reversible-flow-work",
+        "num": "8.1절",
+        "heading": "정상유동에서 일을 재는 자",
+        "topicTag": "가역 정상유동 일, 곡선 왼쪽 면적, 비체적 영향, 베르누이 식",
+        "defaultAsset": "fig-vdp-vs-pdv",
+        "assets": [
+          "fig-vdp-vs-pdv",
+          "causal-ch08-entropy-app"
+        ],
+        "beats": [
+          {
+            "id": "sec-reversible-flow-work-b1",
+            "anchor": "내적 가역 정상유동 에너지 수지에 제2 T ds 식을 대입하면 가역 축일은 \\(w_{\\mathrm{rev}} = \\int v\\,dP + \\Delta ke + \\Delta pe\\)가 되며, P-v 선도에서 곡선 왼쪽 면적으로 읽힙니다.",
+            "prose": "[[ch04:sec-boundary-work|4장]]에서 밀폐계의 준평형 경계일을 \\(\\int P\\,dv\\)로 적었지만, [[ch05:sec-steady-energy|5장 정상유동 에너지 수지 절]]의 터빈과 펌프는 질량이 계속 통과하는 개방계입니다. 정상유동 기기의 가역 일 역시 상태량 적분으로 적을 수 있습니다.\n\n일이 계로 **들어오는 쪽을 양(+)**으로 잡은 정상유동 에너지 수지의 미분형 \\(\\delta q + \\delta w = dh + dke + dpe\\)에 내적 가역 조건 \\(\\delta q_{\\mathrm{rev}} = T\\,ds\\)와 [[ch07:sec-tds-relations|7장 T ds 관계식 절]]의 두 번째 관계식 \\(T\\,ds = dh - v\\,dP\\)를 대입하면 \\(dh\\)가 소거됩니다.\n\n\\(w_{\\mathrm{rev}} = \\int_{1}^{2} v\\,dP + \\Delta ke + \\Delta pe, \\qquad w_{\\mathrm{rev,out}} = -\\int_{1}^{2} v\\,dP - \\Delta ke - \\Delta pe\\)\n\n이 식은 **내적 가역 정상유동**에 한해 성립하며, 적분을 수행하려면 경로 \\(v(P)\\)를 알아야 합니다. 유입 양(+) 규약으로 유도했으므로 압력이 떨어지는(\\(dP < 0\\)) 터빈에서는 \\(\\int_1^2 v\\,dP < 0\\)이 나오며 그 크기가 터빈 출력 \\(w_{\\mathrm{rev,out}}\\)입니다. 모양이 닮은 밀폐계 경계일(\\(\\int P\\,dv\\))은 \\(P\\)-\\(v\\) 곡선 **아래쪽** 면적이지만, 정상유동 가역 일(\\(\\int v\\,dP\\))은 왼쪽 도판처럼 곡선 **왼쪽** 면적이므로 식을 고르기 전에 계 종류부터 먼저 가려야 합니다.\n\n| 구분 기준 | 밀폐계 준평형 경계일 | 정상유동 내적 가역 축일 (\\(w_{\\mathrm{rev,in}},\\ \\Delta ke = \\Delta pe = 0\\)) |\n|---|---|---|\n| 적분 변수와 의미 | 비체적 변화 \\(dv\\)에 압력 \\(P\\)를 곱해 적분(\\(\\int_1^2 P\\,dv\\)) | 압력 변화 \\(dP\\)에 비체적 \\(v\\)를 곱해 적분(\\(\\int_1^2 v\\,dP\\); 출력은 \\(-\\int_1^2 v\\,dP\\)) |\n| \\(P\\)-\\(v\\) 선도 면적 | 과정 곡선 **아래쪽** (가로 \\(v\\)축 투영) | 과정 곡선 **왼쪽** (세로 \\(P\\)축 투영) |\n| 정적·정압 극한 | 정적(\\(dv = 0\\))이면 0 | 정압(\\(dP = 0\\))이면 0, 비압축성 액체 펌프는 \\(v(P_2 - P_1)\\) |",
+            "stageState": {
+              "assetId": "fig-vdp-vs-pdv",
+              "focusLayers": [
+                "pdv-area",
+                "vdp-area"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-reversible-flow-work-b2",
+            "anchor": "가역 유동일은 비체적 v에 비례하므로 증기동력 플랜트에서 액체 펌프 일은 증기 터빈 일보다 수백 배 작으며, 비압축성 무일 극한에서는 베르누이 식이 도출됩니다.",
+            "prose": "\\(w_{\\mathrm{rev}} = \\int_1^2 v\\,dP\\)의 모양에서 곧바로 읽히는 공학적 결론이 있습니다. **비체적 \\(v\\)가 클수록 같은 압력차에서도 일이 커집니다.** 따라서 증기동력 발전소는 액체 물(\\(v \\approx 0.001\\,\\mathrm{m^3/kg}\\))을 펌프로 아주 적은 일로 가압한 뒤, 보일러에서 비체적이 수백 배 큰 증기로 팽창시켜 터빈에서 막대한 순출력을 얻습니다. 반대로 기체 동력 플랜트는 압축기도 기체를 다루므로 터빈 출력과 압축기 입력의 격차가 훨씬 작습니다.\n\n유체가 비압축성(\\(v\\) 일정)이고 관이나 노즐처럼 축일이 없는(\\(w_{\\mathrm{rev}} = 0\\)) 극한에 적용하면 유체역학의 **베르누이 방정식**이 곧장 도출됩니다.\n\n\\(v(P_2 - P_1) + \\frac{\\mathcal{V}_2^2 - \\mathcal{V}_1^2}{2} + g(z_2 - z_1) = 0\\)\n\n이 유도 과정은 베르누이 식의 적용 경계도 함께 보여 줍니다. 내적 가역 정상유동을 전제로 얻었으므로 마찰이나 충격파가 큰 구간에는 그대로 쓸 수 없고 손실 항을 따로 보정해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch08-entropy-app",
+              "step": 0
+            },
+            "rigor": {
+              "title": "가역 정상유동 일과 밀폐계 경계일의 적분 면적 대비",
+              "chunks": [
+                "w_{\\mathrm{rev,out}} = -\\int_1^2 v\\,dP - \\Delta ke - \\Delta pe, \\qquad w_{\\mathrm{pump,in}} = v(P_2 - P_1)"
+              ],
+              "items": [
+                "밀폐계 가역 경계일은 P-v 선도 아래 면적(\\(\\int P\\,dv\\))이지만, 개방계 가역 정상유동 축일은 P-v 선도 왼쪽 면적(\\(\\int v\\,dP\\))입니다.",
+                "같은 압력차를 올릴 때 비체적 \\(v\\)가 수백~수천 배 작은 액체 펌프가 기체 압축기보다 압도적으로 적은 축일을 소비하는 이유가 \\(\\int v\\,dP\\)에서 바로 드러납니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-vdp-vs-pdv",
+            "kind": "comparative",
+            "title": "닮았지만 다른 면적입니다 — 아래쪽과 왼쪽",
+            "svg": "<svg viewBox='0 13.2 700 391.6' xmlns='http://www.w3.org/2000/svg'><rect y='13.2' width='700' height='391.6' rx='12.5' fill='#f2f5ee'/><text class='fig-note' x='350' y='34' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c3a44'>닮았지만 다른 면적입니다 — 왼쪽(정상유동) vs 아래쪽(밀폐계)</text><path d='M 112.5 87.5 V 327.5 H 587.5' fill='none' stroke='#2c3a44' stroke-width='2'/><path d='M 112.5 70 L 103.75 87.5 L 121.25 87.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M 605 327.5 L 587.5 318.75 L 587.5 336.25 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='112.5' y='58' text-anchor='middle' font-size='17.22' fill='#2c3a44' class='axis-name'>P</text><text x='614.75' y='331' text-anchor='start' font-size='17.22' fill='#2c3a44' class='axis-name'>v</text><g data-layer='pdv-area'><path d='M 187.50 137.50 L 196.53 152.29 L 205.56 165.16 L 214.58 176.44 L 223.61 186.41 L 232.64 195.27 L 241.67 203.19 L 250.69 210.31 L 259.72 216.74 L 268.75 222.57 L 277.78 227.87 L 286.81 232.73 L 295.83 237.17 L 304.86 241.26 L 313.89 245.04 L 322.92 248.53 L 331.94 251.77 L 340.97 254.78 L 350.00 257.59 L 359.03 260.20 L 368.06 262.66 L 377.08 264.95 L 386.11 267.11 L 395.14 269.14 L 404.17 271.05 L 413.19 272.85 L 422.22 274.56 L 431.25 276.17 L 440.28 277.69 L 449.31 279.14 L 458.33 280.52 L 467.36 281.83 L 476.39 283.07 L 485.42 284.26 L 494.44 285.39 L 503.47 286.47 L 512.50 287.50 L 512.5 327.5 L 187.5 327.5 Z' fill='#f2cfa6' fill-opacity='0.55' stroke='none'/><text x='350' y='314' text-anchor='middle' font-size='17.22' font-weight='700' fill='#9a470e'>∫ P dv (밀폐계 경계일 · 아래쪽)</text></g><g data-layer='vdp-area'><path d='M 187.50 137.50 L 196.53 152.29 L 205.56 165.16 L 214.58 176.44 L 223.61 186.41 L 232.64 195.27 L 241.67 203.19 L 250.69 210.31 L 259.72 216.74 L 268.75 222.57 L 277.78 227.87 L 286.81 232.73 L 295.83 237.17 L 304.86 241.26 L 313.89 245.04 L 322.92 248.53 L 331.94 251.77 L 340.97 254.78 L 350.00 257.59 L 359.03 260.20 L 368.06 262.66 L 377.08 264.95 L 386.11 267.11 L 395.14 269.14 L 404.17 271.05 L 413.19 272.85 L 422.22 274.56 L 431.25 276.17 L 440.28 277.69 L 449.31 279.14 L 458.33 280.52 L 467.36 281.83 L 476.39 283.07 L 485.42 284.26 L 494.44 285.39 L 503.47 286.47 L 512.50 287.50 L 112.5 287.5 L 112.5 137.5 Z' fill='#d9e8e4' fill-opacity='0.88' stroke='none'/><text x='197' y='233' text-anchor='start' font-size='17.22' font-weight='700' fill='#255a52'>∫ v dP</text><text x='197' y='253.5' text-anchor='start' font-size='17.22' fill='#5b5f57'>(왼쪽 면적)</text><text x='197' y='274' text-anchor='start' font-size='17.22' fill='#2c3a44'>정상유동 가역 일</text></g><path d='M 187.50 137.50 L 196.53 152.29 L 205.56 165.16 L 214.58 176.44 L 223.61 186.41 L 232.64 195.27 L 241.67 203.19 L 250.69 210.31 L 259.72 216.74 L 268.75 222.57 L 277.78 227.87 L 286.81 232.73 L 295.83 237.17 L 304.86 241.26 L 313.89 245.04 L 322.92 248.53 L 331.94 251.77 L 340.97 254.78 L 350.00 257.59 L 359.03 260.20 L 368.06 262.66 L 377.08 264.95 L 386.11 267.11 L 395.14 269.14 L 404.17 271.05 L 413.19 272.85 L 422.22 274.56 L 431.25 276.17 L 440.28 277.69 L 449.31 279.14 L 458.33 280.52 L 467.36 281.83 L 476.39 283.07 L 485.42 284.26 L 494.44 285.39 L 503.47 286.47 L 512.50 287.50' fill='none' stroke='#2c3a44' stroke-width='2.6' data-shape='falling' data-flat-on='none'/><circle cx='187.5' cy='137.5' r='5' fill='#f2f5ee' stroke='#2c3a44' stroke-width='2'/><circle cx='512.5' cy='287.5' r='5' fill='#f2f5ee' stroke='#2c3a44' stroke-width='2'/><text x='172.5' y='124' text-anchor='end' font-size='17.22' fill='#2c3a44'>1</text><text x='532.5' y='295' text-anchor='start' font-size='17.22' fill='#2c3a44'>2</text><path d='M 105 137.5 H 112.5 M 105 287.5 H 112.5' stroke='#2c3a44' stroke-width='1.5' fill='none' data-shape='free'/><text class='tick' x='97.5' y='143.75' font-size='17.22' text-anchor='end' fill='#2c3a44'>P₁</text><text class='tick' x='97.5' y='293.75' font-size='17.22' text-anchor='end' fill='#2c3a44'>P₂</text><text x='350' y='392' text-anchor='middle' font-size='16.0' fill='#5b5f57' class='fig-note'>팽창 곡선(Pv<tspan dy='-4' font-size='90%'>1.3</tspan><tspan dy='4'> = C)은 볼록합니다 — 왼쪽·아래쪽 면적 구분</tspan></text></svg>",
+            "rationale": "두 적분을 나란히 칠하는 안을 먼저 그렸다가 **버렸다** — 실제로 두 면적은 겹치므로(둘 다 곡선에서 축까지 재는데 기준 축만 다르다) 겹쳐 칠하면 «어느 쪽이 무엇인지» 가 오히려 흐려진다. 그래서 이 장에서 **새로 배우는 쪽 하나만** 칠하고, 밀폐계 쪽은 캡션이 «곡선 아래쪽» 이라는 말로 가리키게 했다. 색은 뜻을 주지 않는 자리라 온도 팔레트를 피했고, 눈금을 두지 않은 것은 이 그림이 값이 아니라 «어느 축까지 재는가» 를 말하기 때문이다.",
+            "afterParagraph": 7,
+            "groundClass": "other",
+            "tabLabel": "가역 유동일 vs 경계일"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-vdp-is-not-pdv",
+            "note": "「\\(\\int v\\,dP\\) 와 \\(\\int P\\,dv\\) 는 같은 값이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 같은 P-v 선도에서 하나는 곡선 아래 면적, 다른 하나는 곡선 왼쪽 면적이라 값 자체가 다릅니다. 이렇게 믿기 쉬운 까닭은 기호가 자리만 바꾼 꼴이라 닮아 보이기 때문입니다. 바르게 보면 둘은 쓰는 자리가 달라, 식을 고르기 전에 계가 밀폐계인지 정상유동 기기인지부터 정합니다.",
+            "belief": "「\\(\\int v\\,dP\\) 와 \\(\\int P\\,dv\\) 는 같은 값이다」",
+            "refute": "같은 P-v 선도에서 하나는 곡선 아래 면적, 다른 하나는 곡선 왼쪽 면적이라 값 자체가 다릅니다.",
+            "why": "기호가 자리만 바꾼 꼴이라 닮아 보이기 때문입니다.",
+            "model": "둘은 쓰는 자리가 달라, 식을 고르기 전에 계가 밀폐계인지 정상유동 기기인지부터 정합니다."
+          },
+          {
+            "id": "pit-flow-work-sign-flip",
+            "note": "또 하나, 「터빈에 \\(\\int v\\,dP\\) 를 써서 음수가 나오면 계산이 틀린 것이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 이 식은 일이 계로 들어오는 쪽을 양으로 잡고 유도했으므로, 압력이 떨어지는 터빈에서는 음수가 정상입니다. 이렇게 믿기 쉬운 까닭은 펌프에서 양수가 나와 그대로 입력 일로 썼던 경험 때문입니다. 바르게 보면 음수의 크기가 터빈 출력이니, 부호를 지우지 말고 출력이라고 뒤집어 말합니다.",
+            "belief": "「터빈에 \\(\\int v\\,dP\\) 를 써서 음수가 나오면 계산이 틀린 것이다」",
+            "refute": "이 식은 일이 계로 들어오는 쪽을 양으로 잡고 유도했으므로, 압력이 떨어지는 터빈에서는 음수가 정상입니다.",
+            "why": "펌프에서 양수가 나와 그대로 입력 일로 썼던 경험 때문입니다.",
+            "model": "음수의 크기가 터빈 출력이니, 부호를 지우지 말고 출력이라고 뒤집어 말합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-01",
+            "title": "증기 발전소 펌프 일과 터빈 일의 수백 배 격차 이유",
+            "prompt": "같은 압력차(예: 100 kPa ↔ 4 MPa) 사이에서 작동하는데도 증기동력 플랜트의 펌프 소요 일이 터빈 출력 일의 1 %도 안 되는 이유를 \\(w_{\\mathrm{rev}} = \\int v\\,dP\\)로 설명하세요.",
+            "answer": "가역 정상유동 일은 비체적 v에 비례하는데, 펌프가 다루는 액체 물의 비체적은 터빈을 지나는 수증기의 비체적보다 수백 배 작기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "밀폐계 P dv와 정상유동 v dP 구분 및 부호 해석",
+          "prompt": "정상유동 펌프와 터빈의 가역 일 계산에서 첫 적분식과 부호 해석을 고르시오.",
+          "slot1Label": "① 비압축성 액체를 가압하는 가역 정상유동 펌프의 단위질량당 최소 입력 일",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "정상유동 가역 일 \\(w_{\\mathrm{rev,in}} = \\int v\\,dP = v(P_2 - P_1)\\) (P-v 곡선 왼쪽 면적)"
+            },
+            {
+              "id": "b",
+              "label": "비압축성이라 \\(dv = 0\\)이므로 \\(\\int P\\,dv = 0\\)"
+            },
+            {
+              "id": "c",
+              "label": "정압 과정이 아니므로 항상 계산 불가"
+            }
+          ],
+          "slot2Label": "② 터빈에 \\(w_{\\mathrm{rev}} = \\int_1^2 v\\,dP\\)를 적용해 음수(−650 kJ/kg)가 나왔을 때의 해석",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "유입 양(+) 규약에서 압력이 떨어져 음수가 나오는 것이 정상이며, 출력 일 650 kJ/kg을 뜻함"
+            },
+            {
+              "id": "y",
+              "label": "압력이 낮아져 계산 부호가 반대로 나왔으므로 압력 적분 구간의 \\(P_1\\)과 \\(P_2\\)를 서로 바꾸어 다시 계산해야 함"
+            },
+            {
+              "id": "z",
+              "label": "터빈이 외부에서 일을 흡수해야 한다는 뜻"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정상유동은 곡선 왼쪽 면적 \\(\\int v\\,dP\\)를 쓰며, 팽창(dP < 0)의 음수 부호가 출력 방향을 말해 줍니다.",
+          "errMsg": "액체 펌프에 밀폐계 경계일 \\(\\int P\\,dv\\)를 적용하면 0이 나오는 치명적 오류에 빠집니다."
+        },
+        "reviewPrerequisites": [
+          {
+            "chapterNumber": 7,
+            "sectionId": "sec-tds-relations",
+            "label": "T ds 관계식",
+            "english": "T ds relations",
+            "linked": false,
+            "diagramIds": [],
+            "afterParagraph": 2
+          }
+        ]
+      },
+      {
+        "id": "sec-minimizing-compressor-work",
+        "num": "8.2절",
+        "heading": "압축일을 줄이는 법 – 식히면서 누르고, 나눠서 누른다",
+        "topicTag": "압축일 최소화, 등온 압축, 폴리트로픽 압축, 다단 압축, 중간냉각, 최적 중간압력",
+        "defaultAsset": "fig-three-compression-paths",
+        "assets": [
+          "fig-three-compression-paths",
+          "fig-intercooling-work-saved",
+          "wid-08-two-stage-work"
+        ],
+        "widgets": [
+          {
+            "id": "wid-08-two-stage-work",
+            "title": "중간 압력을 옮기면 총 압축일이 U 자로 변한다 — 최솟값은 두 압력의 기하평균",
+            "anchorText": "최적 조건: 두 단 압력비 동일 시",
+            "rationale": "최적 중간 압력이 식 하나(P_x² = P₁P₂)로만 나와, 중간 압력을 한쪽으로 치우쳤을 때 총 일이 얼마나 느는지와 두 단의 일이 어떻게 갈리는지가 안 보인다. P_x 를 끌면 총 일 곡선 위의 점과 단별 일 막대가 같이 움직이고 최솟값 자리를 점선으로 보인다.",
+            "widget": {
+              "kind": "two-stage-work",
+              "params": {
+                "Px": 300
+              },
+              "caption": "중간 압력 \\(P_x\\) 를 바꿔 보세요. 값은 본문 예제(100 kPa 에서 900 kPa 로 압축하는 공기, \\(k = 1.4\\), \\(T_1 = 300\\) K)와 같고, 처음 값 \\(P_x = 300\\) kPa 이 \\(\\sqrt{P_1P_2}\\) 입니다. 이때 두 단의 압력비는 3 으로 같고 두 단이 먹는 일도 같습니다. \\(P_x\\) 가 어느 쪽으로 가든 총 일이 늘고, 세로축이 210 ~ 270 kJ/kg 으로 잘려 있어 곡선이 가파르게 보이지만 실제 증가는 몇 퍼센트입니다."
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-minimizing-compressor-work-b1",
+            "anchor": "압축 중 기체를 식혀 비체적 v를 작게 유지할수록 P-v 곡선 왼쪽 면적이 줄어들어, 소요 압축일은 등온 < 폴리트로픽 < 등엔트로피 순으로 작아집니다.",
+            "prose": "가역 압축 일 \\(w_{\\mathrm{comp,in}} = \\int v\\,dP\\)를 줄이려면 압축하는 **도중에** 기체를 식혀 비체적 \\(v\\)를 작게 유지해야 합니다. 이상기체의 세 내적 가역 압축 경로를 같은 두 압력 사이에서 비교하면 다음과 같습니다.\n\n\\(w_{\\mathrm{isen}} = \\frac{kR(T_2 - T_1)}{k - 1}, \\qquad w_{\\mathrm{poly}} = \\frac{nR(T_2 - T_1)}{n - 1}, \\qquad w_{\\mathrm{isoth}} = RT\\ln\\frac{P_2}{P_1}\\)\n\n냉각이 전혀 없는 **등엔트로피(\\(n = k\\))** 압축이 왼쪽 면적이 가장 커서 일이 최대이고, 부분 냉각 **폴리트로픽(\\(1 < n < k\\))**이 중간, 최대 냉각 **등온(\\(n = 1\\))** 압축이 이론 최소 일입니다. 자전거 펌프를 눌러 몸통이 뜨거워지면 공기의 비체적이 커져 더 무겁게 눌리듯, 압축 중 열을 빼내야 압축일이 줄어듭니다.",
+            "stageState": {
+              "assetId": "fig-three-compression-paths",
+              "focusLayers": [
+                "path-isen",
+                "path-poly",
+                "path-isoth"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-minimizing-compressor-work-b2",
+            "anchor": "압축기 몸통 냉각의 한계를 넘는 실전 해법이 다단 압축과 중간냉각이며, 2단 압축에서 총 압축일을 최소화하는 최적 중간압력은 기하평균 \\(P_x = \\sqrt{P_1 P_2}\\)입니다.",
+            "prose": "고속 압축기 몸통에서 열을 충분히 빼내기 어려울 때는 압축을 여러 단으로 나누고 단 사이에 열교환기를 두어 기체를 입구 온도 \\(T_1\\)까지 식힌 뒤 다음 단으로 보내는 **중간냉각(intercooling)**을 씁니다. 단단 압축이 끝난 뒤에 식히는 **후냉각(aftercooling)**은 이미 들어간 축일을 전혀 줄이지 못하므로 반드시 단 사이에서 식혀야 합니다.\n\n2단 등엔트로피 압축(중간냉각으로 \\(T_1\\) 복귀)의 총 압축일을 중간압력 \\(P_x\\)로 미분해 0으로 두면 두 단의 압력비와 일이 같아지는 **최적 중간압력**이 나옵니다.\n\n\\(P_x = \\sqrt{P_1 P_2} \\qquad \\left(\\frac{P_x}{P_1} = \\frac{P_2}{P_x}\\right)\\)",
+            "stageState": {
+              "assetId": "wid-08-two-stage-work"
+            },
+            "rigor": {
+              "title": "압축기 소요 일 최소화 원리와 다단 중간냉각 최적 압력",
+              "chunks": [
+                "w_{\\mathrm{comp,T}} < w_{\\mathrm{comp,poly}} < w_{\\mathrm{comp,s}}, \\qquad P_x = \\sqrt{P_1 P_2}"
+              ],
+              "items": [
+                "압축 중 비체적 \\(v\\)를 작게 유지할수록 \\(\\int v\\,dP\\) 면적이 줄어들므로, 냉각 없이 압축하는 등엔트로피(\\(n=k\\))보다 폴리트로픽(\\(1<n<k\\)), 이상적 등온(\\(n=1\\)) 순으로 일이 적게 듭니다.",
+                "2단 압축 중간냉각에서 각 단의 입구 온도를 같게 식히면 기하평균 중간압 \\(P_x = \\sqrt{P_1 P_2}\\)에서 두 단의 압력비와 일이 같아지며 총 압축일이 최소가 됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-minimizing-compressor-work-b3",
+            "prose": "P-v 선도에서 중간압 \\(P_x\\)까지 압축한 뒤 입구 온도 \\(T_1\\)까지 식히면 2단 경로가 왼쪽으로 당겨져 음영 표시된 면적만큼 압축일이 절감됩니다. 단수를 늘리면 더 아낄 수 있지만 열교환기 비용과의 균형으로 단수를 정합니다.",
+            "stageState": {
+              "assetId": "fig-intercooling-work-saved",
+              "focusLayers": [
+                "saved-area"
+              ],
+              "dimOthers": false
+            },
+            "anchor": "2단 압축에서 중간압력까지 압축한 뒤 입구 온도로 식히면 P-v 선도의 압축 경로가 왼쪽으로 당겨져 압축일이 절감됩니다."
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-three-compression-paths",
+            "kind": "comparative",
+            "title": "많이 식힐수록 왼쪽 면적이 줄어듭니다",
+            "svg": "<svg viewBox='0 33.75 700 375.62' xmlns='http://www.w3.org/2000/svg'><rect y='33.75' width='700' height='375.62' rx='12.5' fill='#f2f5ee'/><path d='M 112.5 82.5 V 332.5 H 575' fill='none' stroke='#2c3a44' stroke-width='2'/><path d='M 112.5 65 L 103.75 82.5 L 121.25 82.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M 592.5 332.5 L 575 323.75 L 575 341.25 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='112.5' y='52.62' text-anchor='middle' font-size='17.22' fill='#2c3a44' class='axis-name'>P</text><text x='602.25' y='335.75' text-anchor='start' font-size='17.22' fill='#2c3a44' class='axis-name'>v</text><text x='95' y='295' text-anchor='end' font-size='17.22' fill='#2c3a44' class='tick'>P₁</text><text x='95' y='132.5' text-anchor='end' font-size='17.22' fill='#2c3a44' class='tick'>P₂</text><line x1='112.5' y1='125' x2='340' y2='125' class='dim' data-shape='free' data-flat-on='none' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='6 4'/><g data-layer='path-isen'><path d='M 475 287.5 Q 375 245 325 125' fill='none' stroke='#4d7690' stroke-width='2.6' data-shape='falling' data-flat-on='none'/><circle cx='325' cy='125' r='4.2' fill='#f2f5ee' stroke='#4d7690' stroke-width='2'/><text x='435' y='142.5' text-anchor='start' font-size='17.22' font-weight='700' fill='#4d7690'>등엔트로피 (n = k, 최대 일)</text></g><g data-layer='path-poly'><path d='M 475 287.5 Q 345 258 281.25 125' fill='none' stroke='#8b929c' stroke-width='2.6' data-shape='falling' data-flat-on='none'/><circle cx='281.25' cy='125' r='4.2' fill='#f2f5ee' stroke='#8b929c' stroke-width='2'/><text x='435' y='187.5' text-anchor='start' font-size='17.22' font-weight='700' fill='#5b5f57'>폴리트로픽 (1 &lt; n &lt; k)</text></g><g data-layer='path-isoth'><path d='M 475 287.5 Q 315 270 237.5 125' fill='none' stroke='#2f6b63' stroke-width='2.6' data-shape='falling' data-flat-on='none'/><circle cx='237.5' cy='125' r='4.2' fill='#f2f5ee' stroke='#2f6b63' stroke-width='2'/><text x='435' y='232.5' text-anchor='start' font-size='17.22' font-weight='700' fill='#2f6b63'>등온 (n = 1, 최소 일)</text></g><circle cx='475' cy='287.5' r='5' fill='#f2f5ee' stroke='#2c3a44' stroke-width='2'/><text x='495' y='297.5' text-anchor='start' font-size='17.22' fill='#2c3a44'>1</text><text x='350' y='396' text-anchor='middle' font-size='14.85' fill='#5b5f57' class='fig-note'>곡선 왼쪽 면적이 압축일입니다 — 위쪽 등엔트로피가 가장 크고 아래쪽 등온이 가장 작습니다</text></svg>",
+            "rationale": "세 압축일의 대소 관계는 식 세 개를 비교해서는 안 남는다. 같은 시작점에서 같은 압력까지 올라가는 세 곡선을 겹쳐 놓으면 **왼쪽으로 얼마나 부풀었는가** 하나로 순서가 읽히고, 그것이 곧 이 절의 결론이다. 곡선마다 색을 준 것은 이 자리에서 색이 «온도를 얼마나 뺐는가» 를 가리키기 때문이다 — 파랑이 가장 많이 식힌 등온, 청록이 전혀 안 식힌 등엔트로피이고, 중간은 무채색으로 두어 두 극단 사이임을 보였다.",
+            "afterParagraph": 4,
+            "groundClass": "other",
+            "tabLabel": "압축 경로별 일 비교"
+          },
+          {
+            "id": "fig-intercooling-work-saved",
+            "kind": "comparative",
+            "title": "중간냉각이 아끼는 몫",
+            "svg": "<svg viewBox='0 28.5 700 378.2' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='P-v 선도에서 1단 등엔트로피 압축과 2단 압축·중간냉각 경로를 비교하고, 중간압 Px에서 등온선 T1으로 복귀해 절감된 왼쪽 면적(압축일)을 음영으로 나타낸 그림'><rect y='28.5' width='700' height='378.2' rx='12.5' fill='#f2f5ee'/><g data-layer='saved-area'><path d='M 112.5 77.5 V 332.5 H 577.5' fill='none' stroke='#2c3a44' stroke-width='2' stroke-linecap='butt'/><path d='M 112.5 60 L 105 77.5 L 120 77.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M 595 332.5 L 577.5 325 L 577.5 340 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text class='axis-name' x='112.5' y='47.62' text-anchor='middle' font-size='17.22' fill='#2c3a44'>P</text><text class='axis-name' x='605' y='336.25' text-anchor='start' font-size='17.22' font-family=\"Georgia, 'Times New Roman', serif\" font-style='italic' fill='#2c3a44'>v</text><path d='M 331.75 222 L 326.38 217.38 L 321.38 212.75 L 316.62 208.25 L 312.25 203.62 L 308 199 L 304 194.38 L 300.25 189.75 L 296.75 185.12 L 293.25 180.5 L 290 176 L 287 171.38 L 284 166.75 L 281.12 162.12 L 278.5 157.5 L 275.88 153 L 273.38 148.38 L 271 143.75 L 268.75 139.12 L 266.5 134.5 L 264.38 129.88 L 262.38 125.25 L 260.38 120.75 L 258.38 116.12 L 256.62 111.5 L 211.38 111.5 L 212.62 116.12 L 214 120.75 L 215.38 125.25 L 216.75 129.88 L 218.25 134.5 L 219.75 139.12 L 221.25 143.75 L 222.88 148.38 L 224.62 153 L 226.38 157.5 L 228.25 162.12 L 230.25 166.75 L 232.25 171.38 L 234.38 176 L 236.62 180.5 L 238.88 185.12 L 241.38 189.75 L 244 194.38 L 246.75 199 L 249.62 203.62 L 252.62 208.25 L 255.88 212.75 L 259.38 217.38 L 263 222 Z' fill='#f2cfa6' opacity='0.82' stroke='none'/><line class='guide' data-shape='free' data-flat-on='none' x1='112.5' y1='111.5' x2='256.62' y2='111.5' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='6.25 5'/><line class='guide' data-shape='free' data-flat-on='none' x1='112.5' y1='222' x2='263' y2='222' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='6.25 5'/><line class='guide' data-shape='free' data-flat-on='none' x1='112.5' y1='290' x2='503.75' y2='290' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='6.25 5'/><text class='tick' x='97.5' y='117.75' text-anchor='end' font-size='17.22' fill='#2c3a44'>P<tspan dy='3.12' font-size='83.3%'>2</tspan><tspan dy='-3.12'></tspan></text><text class='tick' x='97.5' y='228.25' text-anchor='end' font-size='17.22' fill='#2f6b63' font-weight='700'>P<tspan dy='3.12' font-size='83.3%'>x</tspan><tspan dy='-3.12'></tspan></text><text class='tick' x='97.5' y='296.25' text-anchor='end' font-size='17.22' fill='#2c3a44'>P<tspan dy='3.12' font-size='83.3%'>1</tspan><tspan dy='-3.12'></tspan></text><path class='ref-line' d='M 503.75 290 L 462.88 285 L 429.75 280.12 L 402.38 275.12 L 379.25 270.12 L 359.62 265.25 L 342.62 260.25 L 327.88 255.25 L 314.88 250.38 L 303.38 245.38 L 293.12 240.38 L 283.88 235.5 L 275.5 230.5 L 268 225.5 L 261.12 220.62 L 254.75 215.62 L 249 210.62 L 243.62 205.75 L 238.75 200.75 L 234.12 195.75 L 229.88 190.88 L 225.88 185.88 L 222.25 180.88 L 218.75 176 L 215.5 171 L 212.38 166 L 209.5 161.12 L 206.75 156.12 L 204.25 151.12 L 201.75 146.25 L 199.5 141.25 L 197.25 136.25 L 195.12 131.38 L 193.12 126.38 L 191.25 121.38 L 189.5 116.5 L 187.75 111.5' fill='none' stroke='#4d7690' stroke-width='1.8' stroke-dasharray='7.5 5' data-shape='falling' data-flat-on='none'/><path class='ref-line' d='M 331.75 222 L 326.38 217.38 L 321.38 212.75 L 316.62 208.25 L 312.25 203.62 L 308 199 L 304 194.38 L 300.25 189.75 L 296.75 185.12 L 293.25 180.5 L 290 176 L 287 171.38 L 284 166.75 L 281.12 162.12 L 278.5 157.5 L 275.88 153 L 273.38 148.38 L 271 143.75 L 268.75 139.12 L 266.5 134.5 L 264.38 129.88 L 262.38 125.25 L 260.38 120.75 L 258.38 116.12 L 256.62 111.5' fill='none' stroke='#b85d19' stroke-width='2.2' stroke-dasharray='7.5 5' data-shape='falling' data-flat-on='none'/><path d='M 503.75 290 L 486 286.62 L 470.12 283.25 L 456 279.75 L 443.25 276.38 L 431.62 273 L 421 269.62 L 411.38 266.25 L 402.5 262.75 L 394.25 259.38 L 386.5 256 L 379.38 252.62 L 372.75 249.25 L 366.5 245.75 L 360.62 242.38 L 355.12 239 L 350 235.62 L 345 232.25 L 340.38 228.75 L 336 225.38 L 331.75 222' fill='none' stroke='#2f6b63' stroke-width='2.6' data-shape='falling' data-flat-on='none'/><path d='M 263 222 L 259.38 217.38 L 255.88 212.75 L 252.62 208.25 L 249.62 203.62 L 246.75 199 L 244 194.38 L 241.38 189.75 L 238.88 185.12 L 236.62 180.5 L 234.38 176 L 232.25 171.38 L 230.25 166.75 L 228.25 162.12 L 226.38 157.5 L 224.62 153 L 222.88 148.38 L 221.25 143.75 L 219.75 139.12 L 218.25 134.5 L 216.75 129.88 L 215.38 125.25 L 214 120.75 L 212.62 116.12 L 211.38 111.5' fill='none' stroke='#2f6b63' stroke-width='2.6' data-shape='falling' data-flat-on='none'/><line x1='331.75' y1='222' x2='276.75' y2='222' stroke='#4d7690' stroke-width='2.6' stroke-linecap='butt'/><path d='M 276.75 216.38 L 265.5 222 L 276.75 227.62 Z' fill='#4d7690' stroke='#4d7690' stroke-width='0.75' stroke-linejoin='round'/><circle cx='503.75' cy='290' r='5' fill='#f2f5ee' stroke='#2c3a44' stroke-width='2'/><circle cx='331.75' cy='222' r='4.5' fill='#f2f5ee' stroke='#2f6b63' stroke-width='2'/><circle cx='263' cy='222' r='4.5' fill='#f2f5ee' stroke='#4d7690' stroke-width='2'/><circle cx='211.38' cy='111.5' r='5' fill='#f2f5ee' stroke='#2f6b63' stroke-width='2'/><circle cx='256.62' cy='111.5' r='4.5' fill='#f2f5ee' stroke='#b85d19' stroke-width='2'/><text x='521.25' y='296.25' text-anchor='start' font-size='17.22' fill='#2c3a44'>1</text><text x='346.75' y='213.25' text-anchor='start' font-size='17.22' fill='#2c3a44'>a</text><text x='245.5' y='250.75' text-anchor='end' font-size='17.22' fill='#4d7690'>c</text><text x='201.38' y='94' text-anchor='end' font-size='17.22' fill='#2f6b63' font-weight='700'>2 (2단)</text><text x='269.12' y='94' text-anchor='start' font-size='17.22' fill='#b85d19'>2′ (1단)</text><g class='callout'><text x='460' y='155' text-anchor='start' font-size='17.22' font-weight='700' fill='#9a470e'>절감된 압축일</text><text x='460' y='180' text-anchor='start' font-size='17.22' fill='#5b5f57'>(왼쪽 면적 감소분)</text><g class='leader'><path d='M 450 162.5 L 257.5 162.5' fill='none' stroke='#9a470e' stroke-width='1.2'/><circle cx='257.5' cy='162.5' r='3' fill='#9a470e'/></g></g><text x='380' y='227.5' text-anchor='start' font-size='17.22' fill='#4d7690' font-weight='700'>중간냉각 (T₁ 복귀)</text><text x='455' y='260' text-anchor='start' font-size='17.22' fill='#2f6b63'>1단 압축</text><text x='205' y='317.5' text-anchor='middle' font-size='17.22' fill='#4d7690'>등온선 T = T₁</text><text class='fig-note' x='350' y='397.5' text-anchor='middle' font-size='14.75' fill='#5b5f57'>중간압에서 T₁까지 식히면 2단 경로가 왼쪽으로 당겨져 ∫v dP 면적이 줄어듭니다</text></g></svg>",
+            "rationale": "P-v 선도 위에 1단 등엔트로피 압축 경로(1→a→2′)와 중간압 \\(P_x\\)에서 등온선 \\(T_1\\)까지 식혀 2단으로 압축하는 경로(1→a→c→2)를 함께 겹쳐, 비체적 감소로 곡선 왼쪽 면적(\\(\\int v\\,dP\\))이 잘려 나가는 물리 메커니즘을 음영으로 직접 보여 준다.",
+            "afterParagraph": 6,
+            "groundClass": "other",
+            "tabLabel": "중간냉각 절감 일"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-intercooling-needs-multistage",
+            "note": "단단 압축 뒤의 후냉각은 이미 소비된 축일을 줄이지 못합니다. 다단 압축 사이에 중간냉각기를 두어 다음 단 입구 비체적 \\(v\\) 를 줄여야 \\(\\int v\\,dP\\) 축일이 절감됩니다.",
+            "belief": "「단단 압축기로 목표 압력까지 한 번에 압축한 뒤 출구 뒤에 냉각기를 달아 식혀도 압축기 소요 동력이 줄어든다」",
+            "refute": "압축이 다 끝난 뒤의 후냉각(aftercooling)은 출구 유체 온도만 낮출 뿐 이미 압축기 축에 들어간 일 \\(\\int v\\,dP\\) 는 전혀 줄이지 못합니다.",
+            "why": "기체를 식히면 비체적이 줄어 압축에 유리하다는 원리를 ‘압축 도중’과 ‘압축 완료 후’로 가리지 않고 적용하기 때문입니다.",
+            "model": "소요 축일을 줄이려면 반드시 압력을 중간압 \\(P_{x} = \\sqrt{P_{1}P_{2}}\\) 에서 끊어 중간냉각(intercooling)으로 비체적 \\(v\\) 를 줄인 뒤 다음 단 압축기에 넣어야 `P-v` 선도 왼쪽 면적이 실제로 잘려 나갑니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-02",
+            "title": "중간냉각과 후냉각의 압축일 절감 차이",
+            "prompt": "단단 압축기로 최종 압력까지 한 번에 압축한 뒤 출구 뒤에 냉각기(후냉각기)를 다는 것과, 2단 압축 사이에 중간냉각기를 두는 것은 총 압축기 축일에서 어떻게 다른가요?",
+            "answer": "후냉각은 이미 소비된 축일을 전혀 줄이지 못합니다. 반면 중간냉각은 2단 압축기 입구의 기체 비체적 v를 줄여 P-v 곡선 왼쪽 면적만큼 실제 축일을 절감합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "다단 압축 최적 중간압력과 경로별 일 크기 비교",
+          "prompt": "이상기체를 두 단에서 같은 지수(n > 1)로 폴리트로픽 압축합니다. 중간냉각으로 첫 입구 온도까지 되돌리고 압력 손실은 무시합니다. 최소 일의 중간압력과 경로별 소요 일을 비교하세요.",
+          "slot1Label": "① 입구 100 kPa에서 출구 900 kPa로 2단 중간냉각 압축할 때 최소 일을 주는 중간압력 P_x",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "두 압력의 기하평균 \\(P_x = \\sqrt{100 \\times 900} = 300\\,\\mathrm{kPa}\\) (각 단 압력비 3으로 동일)"
+            },
+            {
+              "id": "b",
+              "label": "두 압력 구간을 균등하게 절반으로 나눈 산술평균 \\(P_x = \\frac{100 + 900}{2} = 500\\,\\mathrm{kPa}\\) (각 단 압력 상승폭 400 kPa 동일)"
+            },
+            {
+              "id": "c",
+              "label": "입구 압력에 가까운 150 kPa"
+            }
+          ],
+          "slot2Label": "② 같은 입구 상태와 같은 출구 압력까지 가역 압축할 때 소요 일이 가장 작은 경로",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "등온 압축(n = 1) < 폴리트로픽(1 < n < k) < 등엔트로피(n = k)"
+            },
+            {
+              "id": "y",
+              "label": "단열 상태인 등엔트로피(n = k) < 폴리트로픽(1 < n < k) < 등온 압축(n = 1)"
+            },
+            {
+              "id": "z",
+              "label": "세 경로 모두 가역이므로 압축 일이 동일"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "최적 중간압력은 산술평균이 아닌 기하평균 \\(\\sqrt{P_1 P_2}\\)이며, 냉각이 클수록(등온) 비체적이 줄어 압축일이 작습니다.",
+          "errMsg": "산술평균 500 kPa에서는 1단 압력비 5, 2단 압력비 1.8로 불균형해져 총 압축일이 늘어납니다."
+        },
+        "reviewPrerequisites": [
+          {
+            "chapterNumber": 4,
+            "sectionId": "sec-boundary-work",
+            "label": "폴리트로픽 과정",
+            "english": "polytropic process",
+            "linked": false,
+            "diagramIds": [],
+            "afterParagraph": 3
+          }
+        ]
+      },
+      {
+        "id": "sec-isentropic-efficiency",
+        "num": "8.3절",
+        "heading": "등엔트로피 효율 — 이상과 실제를 견주는 자",
+        "topicTag": "등엔트로피 효율, 터빈 효율, 압축기 효율, 노즐 효율, 출구 압력 기준",
+        "defaultAsset": "fig-turbine-hs-gap",
+        "assets": [
+          "fig-turbine-hs-gap",
+          "fig-tb308-compressor-hs",
+          "causal-ch08-entropy-app"
+        ],
+        "beats": [
+          {
+            "id": "sec-isentropic-efficiency-b1",
+            "anchor": "단열 정상유동 기기의 등엔트로피 효율은 실제 성능을 '같은 입구 상태와 같은 출구 압력'의 등엔트로피 기준 과정과 비교하며, 항상 0 < η ≤ 1이 되도록 작은 쪽을 분자에 둡니다.",
+            "prose": "실제 단열 기기는 마찰과 난류 때문에 엔트로피가 생성(\\(s_{2a} > s_1\\))되어 터빈과 노즐은 출력이 줄고 압축기와 펌프는 소요 일이 늘어납니다. 이를 정량화하는 지표가 **등엔트로피 효율(isentropic efficiency)**입니다.\n\n핵심 기준은 **같은 입구 상태(1)에서 같은 출구 압력(\\(P_2\\))까지** 등엔트로피(\\(s_{2s} = s_1\\))로 도달하는 가상 출구 \\(2s\\)입니다(실제 출구 상태 \\(2a\\)와 온도가 같지 않습니다).\n\n\\(\\eta_T = \\frac{w_a}{w_s} \\approx \\frac{h_1 - h_{2a}}{h_1 - h_{2s}}, \\qquad \\eta_C = \\frac{w_s}{w_a} \\approx \\frac{h_{2s} - h_1}{h_{2a} - h_1}, \\qquad \\eta_N = \\frac{\\mathcal{V}_{2a}^2}{\\mathcal{V}_{2s}^2} \\approx \\frac{h_1 - h_{2a}}{h_1 - h_{2s}}\\)\n\n**같은 압력까지 기체를 압축할 때 실제 압축기는 왜 일을 더 쓸까요?**\n\n단열 검사체적이라도 유동 마찰로 엔트로피가 생성되면 출구 엔탈피가 더 높아져 축일이 더 듭니다.\n\n[[ch07:sec-ts-isentropic|7장 5절]]에서 실제 단열 기기가 T-s 선도에서 수직선의 오른쪽으로 기운다는 것을 보았습니다. 그때 **벌어진 폭이 손해의 크기**라고 했습니다. 이 절은 그 폭을 쓰기 좋은 숫자로 바꿉니다.\n\n방법은 간단합니다. 실제 기기의 성능을 **이상 기기의 성능으로 나눕니다.** 그러면 무차원 비율이 나오고, 1 에 가까울수록 좋은 기기입니다. 이 비율을 등엔트로피 효율(isentropic efficiency)이라 합니다.\n\n그런데 «이상 기기» 를 정확히 정의해야 이 비율이 뜻을 갖습니다. 여기가 이 절에서 가장 잘 틀리는 곳입니다.\n\n이상 과정은 같은 입구 상태에서 출발해 **같은 출구 압력**까지 가는 등엔트로피 과정입니다. 출구 **상태**가 같은 것이 아닙니다. 실제 기기의 출구와 이상 기기의 출구는 압력만 같고 온도도 엔탈피도 다릅니다.\n\n이렇게 잡는 이유는 실제 설계 조건이 그렇기 때문입니다. 터빈에 들어오는 증기의 상태는 보일러가 정하고 나가는 압력은 응축기가 정합니다. 설계자가 고를 수 없는 그 두 가지를 고정한 채, 그 사이에서 얼마나 잘 뽑아냈는지를 묻는 것입니다.\n\n터빈은 일을 내놓는 기기이므로 실제를 이상으로 나눕니다.\n\n\\(\\eta_{T} = \\frac{w_{a}}{w_{s}} \\approx \\frac{h_{1} - h_{2a}}{h_{1} - h_{2s}}\\)\n\n압축기는 일을 먹는 기기라 **분자와 분모가 뒤집힙니다.**입니다.\n\n\\(\\eta_{C} = \\frac{w_{s}}{w_{a}} \\approx \\frac{h_{2s} - h_{1}}{h_{2a} - h_{1}}\\)\n\n왜 뒤집는지는 값의 크기를 생각하면 바로 나옵니다. 실제 압축기는 이상보다 **더 많은** 일을 먹으므로 실제를 분자에 두면 값이 1 을 넘습니다. 그러면 실제 기기가 이상보다 낫다는 잘못된 인상을 줍니다. 뒤집으면 언제나 1 이하가 되어 다른 효율들과 같은 자로 읽힙니다.\n\n노즐은 일을 주고받지 않고 **운동에너지**를 만드는 기기입니다. 그래서 원하는 것이 출구 운동에너지이고, 효율도 그것으로 정의합니다.\n\n\\(\\eta_{N} = \\frac{\\mathcal{V}_{2a}^{2}}{\\mathcal{V}_{2s}^{2}} \\approx \\frac{h_{1} - h_{2a}}{h_{1} - h_{2s}}\\)\n\n세 정의를 관통하는 규칙은 하나입니다 — 그 기기가 **원하는 것**이 무엇인지를 먼저 정하고, 실제와 이상을 그것으로 견줍니다. 기기마다 정의가 다른 것은 규칙이 여럿이라서가 아니라 원하는 것이 다르기 때문입니다.\n\n실제 값을 알아 두면 감이 섭니다. 잘 설계된 큰 터빈은 90 %를 넘고, 작은 터빈은 70 % 아래로 떨어지기도 합니다. 그 차이가 그대로 발전량의 차이가 됩니다.",
+            "stageState": {
+              "assetId": "fig-turbine-hs-gap",
+              "focusLayers": [
+                "turb-ideal",
+                "turb-actual"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-isentropic-efficiency-b2",
+            "anchor": "터빈과 노즐은 실제 출력이 이상보다 작아 실제/이상 비를, 압축기와 펌프는 실제 소요 일이 이상보다 커서 이상/실제 비를 쓰며, 일정 비열 이상기체에서는 온도차 비로 줄어듭니다.",
+            "prose": "압축기에 터빈 공식(실제/이상)을 그대로 쓰면 효율이 \\(100\\ \\%\\)를 넘게 됩니다. 공식 모양을 외우기보다 **비가역성 때문에 항상 \\(0 < \\eta \\le 1\\)**이 되도록 작은 값을 분자에 둔다고 기억하면 헷갈리지 않습니다.\n\n| 구분 기준 | 단열 터빈(일 생산) | 단열 압축기·펌프(일 소비) | 단열 노즐(운동에너지 가속) |\n|---|---|---|---|\n| 이상 대 실제 크기 | 실제 출력 감소(\\(w_a < w_s, h_{2a} > h_{2s}\\)) | 실제 일 증가(\\(w_a > w_s, h_{2a} > h_{2s}\\)) | 실제 속도 감소(\\(\\mathcal{V}_{2a}^2 < \\mathcal{V}_{2s}^2\\)) |\n| 등엔트로피 효율 | \\(\\eta_T = \\frac{h_1 - h_{2a}}{h_1 - h_{2s}}\\) | \\(\\eta_C = \\frac{h_{2s} - h_1}{h_{2a} - h_1}\\) | \\(\\eta_N = \\frac{\\mathcal{V}_{2a}^2}{\\mathcal{V}_{2s}^2} = \\frac{2(h_1 - h_{2a}) + \\mathcal{V}_1^2}{2(h_1 - h_{2s}) + \\mathcal{V}_1^2} \\approx \\frac{h_1 - h_{2a}}{h_1 - h_{2s}}\\) (\\(\\mathcal{V}_1 \\approx 0\\)일 때) |\n| 출구 엔트로피 | \\(s_{2a} > s_1 = s_{2s}\\) | \\(s_{2a} > s_1 = s_{2s}\\) | \\(s_{2a} > s_1 = s_{2s}\\) |\n\n일정 비열 이상기체에서는 \\(\\Delta h = c_p\\Delta T\\)이므로 \\(\\eta_T = \\frac{T_1 - T_{2a}}{T_1 - T_{2s}}\\), \\(\\eta_C = \\frac{T_{2s} - T_1}{T_{2a} - T_1}\\)로 곧장 계산하고, 증기 터빈은 [[ch07:sec-entropy-tables|7장 표에서 s 읽기 절]]의 \\(s_{2s} = s_1\\) 건도 역산으로 \\(h_{2s}\\)를 먼저 찾습니다.\n\n**단열 터빈, 단열 압축기, 단열 노즐 — 등엔트로피 효율 부호와 분자·분모**\n\n일정 비열 이상기체 터빈에서는 등엔트로피 이상 일을 \\(w_s = c_p(T_1 - T_{2s})\\) 로 쓰며, 증기 터빈의 출구가 포화혼합물 영역에 떨어지면 [[ch07:sec-entropy-tables|7장 표에서 s 읽기 절]]의 \\(s_2 = s_f + x_2 s_{fg}\\) 로 건도를 먼저 찾습니다.",
+            "stageState": {
+              "assetId": "fig-tb308-compressor-hs",
+              "focusLayers": [
+                "comp-ideal",
+                "comp-actual"
+              ],
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "정상유동 장치의 등엔트로피 효율 정의와 기준 상태",
+              "chunks": [
+                "\\eta_T = \\frac{h_1 - h_{2a}}{h_1 - h_{2s}}, \\qquad \\eta_C = \\frac{h_{2s} - h_1}{h_{2a} - h_1}, \\qquad \\eta_N = \\frac{\\mathcal{V}_{2a}^2}{\\mathcal{V}_{2s}^2}"
+              ],
+              "items": [
+                "등엔트로피 효율의 비교 기준은 같은 입구 상태 \\(1\\)과 같은 출구 압력 \\(P_2\\)에서의 가역 단열(등엔트로피) 출구 상태 \\(2s\\)입니다.",
+                "비가역 마찰 때문에 터빈은 실제 출력이 줄어 \\(\\eta_T = \\frac{w_a}{w_s}\\), 압축기·펌프는 실제 투입 일이 늘어 \\(\\eta_C = \\frac{w_s}{w_a}\\)로 분자·분모가 서로 반대이며 항상 \\(0 < \\eta \\le 1\\)입니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-turbine-hs-gap",
+            "kind": "comparative",
+            "title": "견주는 두 낙차는 같은 출구 압력까지입니다",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -3 640 353' role='img' aria-label='터빈 h-s 선도. 등엔트로피 팽창 1→2s 는 수직 파란 실선, 실제 팽창 1→2a 는 오른쪽으로 기운 주황 점선이다. 왼쪽 세로 화살표로 이상 낙차 w_s 가 실제 낙차 w_a 보다 길음을 한눈에 비교한다'><rect y='-3' width='640' height='353' rx='10' fill='#f2f5ee'/><g data-layer='turb-ideal'><line x1='98.0' y1='308.0' x2='556.0' y2='308.0' stroke='#3a4252' stroke-width='1.8'/><path d='M568.00 308.00 L556.00 313.50 L556.00 302.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='104.0' y1='314.0' x2='104.0' y2='38.0' stroke='#3a4252' stroke-width='1.8'/><path d='M104.00 26.00 L109.50 38.00 L98.50 38.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text class='axis-name' x='576.0' y='313.0' font-size='15.75' fill='#1f2933' text-anchor='start'>s</text><text class='axis-name' x='104.0' y='14.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>h</text><path d='M190.0 112.0 L205.0 110.0 L220.0 108.0 L235.0 105.8 L250.0 103.6 L265.0 101.2 L280.0 98.7 L295.0 96.1 L310.0 93.4 L325.0 90.5 L340.0 87.6 L355.0 84.5 L370.0 81.4 L385.0 78.1 L400.0 74.7 L415.0 71.2 L430.0 67.6 L445.0 63.8 L460.0 60.0 L475.0 56.0' fill='none' stroke='#8b929c' stroke-width='1.8' data-shape='rising' data-flat-on='none'/><path d='M190.0 269.7 L205.0 267.0 L220.0 264.2 L235.0 261.3 L250.0 258.2 L265.0 254.9 L280.0 251.5 L295.0 247.9 L310.0 244.1 L325.0 240.2 L340.0 236.2 L355.0 231.9 L370.0 227.6 L385.0 223.0 L400.0 218.3 L415.0 213.5 L430.0 208.5 L445.0 203.3 L460.0 198.0 L475.0 192.5' fill='none' stroke='#8b929c' stroke-width='1.8' data-shape='rising' data-flat-on='none'/><text x='492.0' y='58.0' font-size='15.75' fill='#5b5f57' text-anchor='start'>P<tspan dy='2.5' font-size='13.2'>1</tspan><tspan dy='-2.5'> (입구)</tspan></text><text x='492.0' y='192.0' font-size='15.75' fill='#5b5f57' text-anchor='start'>P<tspan dy='2.5' font-size='13.2'>2</tspan><tspan dy='-2.5'> (출구)</tspan></text><line x1='270.0' y1='100.4' x2='270.0' y2='253.8' stroke='#0072B2' stroke-width='2.6'/><line class='guide' x1='104.0' y1='100.4' x2='270.0' y2='100.4' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='4 4'/><line class='guide' x1='104.0' y1='253.8' x2='270.0' y2='253.8' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='4 4'/><line x1='140.0' y1='100.4' x2='140.0' y2='242.8' stroke='#0072B2' stroke-width='2.2' stroke-linecap='butt'/><path d='M135.0 242.8 L140.0 253.8 L145.0 242.8 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='158.0' y='184.0' font-size='15.75' font-weight='700' fill='#0072B2' text-anchor='start'>w<tspan dy='2.5' font-size='13.2'>s</tspan></text><circle cx='270.0' cy='100.4' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='270.0' cy='253.8' r='4.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/></g><g data-layer='turb-actual'><line class='ref-line' x1='270.0' y1='100.4' x2='360.0' y2='230.5' stroke='#D55E00' stroke-width='2.6' stroke-dasharray='6 4'/><line class='guide' x1='104.0' y1='230.5' x2='360.0' y2='230.5' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='4 4'/><line x1='204.0' y1='100.4' x2='204.0' y2='219.5' stroke='#D55E00' stroke-width='2.2' stroke-linecap='butt'/><path d='M199.0 219.5 L204.0 230.5 L209.0 219.5 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='222.0' y='168.0' font-size='15.75' font-weight='700' fill='#D55E00' text-anchor='start'>w<tspan dy='2.5' font-size='13.2'>a</tspan></text><circle cx='360.0' cy='230.5' r='4.5' fill='#D55E00' stroke='#D55E00' stroke-width='1.8'/><text x='270.0' y='86.4' font-size='15.75' fill='#3a4252' text-anchor='middle'>1</text><text x='270.0' y='277.8' font-size='15.75' fill='#0072B2' text-anchor='middle'>2s</text><text x='374.0' y='252.5' font-size='15.75' fill='#D55E00' text-anchor='start'>2a</text><text class='fig-note' x='320.0' y='340.0' font-size='14.4' fill='#5b5f57' text-anchor='middle'>세로 낙차로 견주면 실제 일 w<tspan dy='2.8' font-size='13.2'>a</tspan><tspan dy='-2.8'> = h₁ − h</tspan><tspan dy='2.8' font-size='13.2'>2a</tspan><tspan dy='-2.8'> 가 이상 일 w</tspan><tspan dy='2.8' font-size='13.2'>s</tspan><tspan dy='-2.8'> = h₁ − h</tspan><tspan dy='2.8' font-size='13.2'>2s</tspan><tspan dy='-2.8'> 보다 짧습니다</tspan></text></g></svg>",
+            "rationale": "«같은 출구 압력이지 같은 출구 상태가 아니다» 는 문장은 읽고 나면 납득되지만 계산할 때 곧 잊힌다. 그래서 **두 출구점을 같은 압력선 위에 얹어 놓고 서로 다른 높이에 두는 것**을 그림의 유일한 주장으로 삼았다. h-s 를 고른 것은 세로 간격이 곧 일이라 두 낙차를 자로 재듯 비교할 수 있기 때문이고, T-s 로 그리면 그 대응이 한 단계 더 멀어진다. 압력선을 무채색 가는 선으로 둔 것은 그것이 과정이 아니라 배경이기 때문이다.",
+            "afterParagraph": 4,
+            "groundClass": "other",
+            "tabLabel": "터빈 등엔트로피 효율"
+          },
+          {
+            "id": "fig-tb308-compressor-hs",
+            "title": "압축기 — 실제 일이 이상 일보다 길다",
+            "anchorText": "압축기 (일 소비,",
+            "groundClass": "other",
+            "rationale": "교재 그림 8-11(쪽 11, 압축기의 실제 · 등엔트로피 h-s) 결손 — 옆 그림은 터빈뿐이라 「분자와 분모가 뒤집힌다」가 그림으로 안 보였다. 같은 출구 압력 P₂ 위의 2s · 2a 와 두 일의 길이를 견준다. 수치는 넣지 않았다(절 mx 값이 새지 않게).",
+            "svg": "<svg data-gen='열역학/tbfig-1203b-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 1.7 640 358.1' role='img' aria-label='가로축 s, 세로축 h. 회색 곡선 둘이 낮은 압력 P₁ 과 높은 압력 P₂ 의 압력선이다. 입구 상태 1 은 P₁ 위에 있다. 등엔트로피 압축은 1 에서 곧장 위로 P₂ 까지 올라 2s 에 닿고(파랑 실선), 실제 압축은 엔트로피가 늘어 같은 P₂ 의 오른쪽 위 2a 에 닿는다(주황 파선). 왼쪽 화살 둘: 이상 일 w_s = h_2s − h_1 은 짧고, 실제 일 w_a = h_2a − h_1 은 길다 — 압축기는 실제가 더 많은 일을 먹으므로 η_C = w_s / w_a 로 정의해 1 보다 작게 둔다'><g data-layer='comp-ideal'><g class='axis'><line x1='114.0' y1='340.0' x2='531.0' y2='340.0' stroke='#3a4252' stroke-width='1.6'/><path d='M542.00 340.00 L531.00 345.50 L531.00 334.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='120.0' y1='346.0' x2='120.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M120.00 18.00 L125.50 29.00 L114.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='550.0' y='346.0' font-size='15.8' fill='#1f2933' text-anchor='start'>s</text><text x='134.0' y='24.0' font-size='15.8' fill='#1f2933' text-anchor='start'>h</text><path d='M160.0 288.3 L162.7 288.0 L165.3 287.7 L168.0 287.4 L170.7 287.0 L173.3 286.7 L176.0 286.3 L178.7 286.0 L181.3 285.6 L184.0 285.3 L186.7 284.9 L189.3 284.5 L192.0 284.2 L194.7 283.8 L197.3 283.4 L200.0 283.0 L202.7 282.6 L205.3 282.2 L208.0 281.8 L210.7 281.4 L213.3 280.9 L216.0 280.5 L218.7 280.1 L221.3 279.6 L224.0 279.2 L226.7 278.7 L229.3 278.3 L232.0 277.8 L234.7 277.3 L237.3 276.8 L240.0 276.4 L242.7 275.9 L245.3 275.4 L248.0 274.8 L250.7 274.3 L253.3 273.8 L256.0 273.3 L258.7 272.7 L261.3 272.2 L264.0 271.6 L266.7 271.0 L269.3 270.5 L272.0 269.9 L274.7 269.3 L277.3 268.7 L280.0 268.1 L282.7 267.5 L285.3 266.8 L288.0 266.2 L290.7 265.5 L293.3 264.9 L296.0 264.2 L298.7 263.5 L301.3 262.9 L304.0 262.2 L306.7 261.5 L309.3 260.7 L312.0 260.0 L314.7 259.3 L317.3 258.5 L320.0 257.8 L322.7 257.0 L325.3 256.2 L328.0 255.4 L330.7 254.6 L333.3 253.8 L336.0 253.0 L338.7 252.1 L341.3 251.3 L344.0 250.4 L346.7 249.5 L349.3 248.6 L352.0 247.7 L354.7 246.8 L357.3 245.9 L360.0 244.9 L362.7 243.9 L365.3 243.0 L368.0 242.0 L370.7 241.0 L373.3 240.0 L376.0 238.9 L378.7 237.9 L381.3 236.8 L384.0 235.7 L386.7 234.6 L389.3 233.5 L392.0 232.4 L394.7 231.2 L397.3 230.1 L400.0 228.9 L402.7 227.7 L405.3 226.5 L408.0 225.2 L410.7 224.0 L413.3 222.7 L416.0 221.4 L418.7 220.1 L421.3 218.8 L424.0 217.4 L426.7 216.1 L429.3 214.7 L432.0 213.3 L434.7 211.8 L437.3 210.4 L440.0 208.9 L442.7 207.4 L445.3 205.9 L448.0 204.4 L450.7 202.8 L453.3 201.2 L456.0 199.6 L458.7 198.0 L461.3 196.3 L464.0 194.7 L466.7 193.0 L469.3 191.2 L472.0 189.5 L474.7 187.7 L477.3 185.9 L480.0 184.1' fill='none' stroke='#8b929c' stroke-width='1.8' stroke-linejoin='round'/><path d='M160.0 168.3 L162.7 168.0 L165.3 167.7 L168.0 167.4 L170.7 167.0 L173.3 166.7 L176.0 166.3 L178.7 166.0 L181.3 165.6 L184.0 165.3 L186.7 164.9 L189.3 164.5 L192.0 164.2 L194.7 163.8 L197.3 163.4 L200.0 163.0 L202.7 162.6 L205.3 162.2 L208.0 161.8 L210.7 161.4 L213.3 160.9 L216.0 160.5 L218.7 160.1 L221.3 159.6 L224.0 159.2 L226.7 158.7 L229.3 158.3 L232.0 157.8 L234.7 157.3 L237.3 156.8 L240.0 156.4 L242.7 155.9 L245.3 155.4 L248.0 154.8 L250.7 154.3 L253.3 153.8 L256.0 153.3 L258.7 152.7 L261.3 152.2 L264.0 151.6 L266.7 151.0 L269.3 150.5 L272.0 149.9 L274.7 149.3 L277.3 148.7 L280.0 148.1 L282.7 147.5 L285.3 146.8 L288.0 146.2 L290.7 145.5 L293.3 144.9 L296.0 144.2 L298.7 143.5 L301.3 142.9 L304.0 142.2 L306.7 141.5 L309.3 140.7 L312.0 140.0 L314.7 139.3 L317.3 138.5 L320.0 137.8 L322.7 137.0 L325.3 136.2 L328.0 135.4 L330.7 134.6 L333.3 133.8 L336.0 133.0 L338.7 132.1 L341.3 131.3 L344.0 130.4 L346.7 129.5 L349.3 128.6 L352.0 127.7 L354.7 126.8 L357.3 125.9 L360.0 124.9 L362.7 123.9 L365.3 123.0 L368.0 122.0 L370.7 121.0 L373.3 120.0 L376.0 118.9 L378.7 117.9 L381.3 116.8 L384.0 115.7 L386.7 114.6 L389.3 113.5 L392.0 112.4 L394.7 111.2 L397.3 110.1 L400.0 108.9 L402.7 107.7 L405.3 106.5 L408.0 105.2 L410.7 104.0 L413.3 102.7 L416.0 101.4 L418.7 100.1 L421.3 98.8 L424.0 97.4 L426.7 96.1 L429.3 94.7 L432.0 93.3 L434.7 91.8 L437.3 90.4 L440.0 88.9 L442.7 87.4 L445.3 85.9 L448.0 84.4 L450.7 82.8 L453.3 81.2 L456.0 79.6 L458.7 78.0 L461.3 76.3 L464.0 74.7 L466.7 73.0 L469.3 71.2 L472.0 69.5 L474.7 67.7 L477.3 65.9 L480.0 64.1' fill='none' stroke='#8b929c' stroke-width='1.8' stroke-linejoin='round'/><line x1='240.0' y1='276.4' x2='240.0' y2='156.4' stroke='#0072B2' stroke-width='2.4'/><line class='ref-line' x1='240.0' y1='276.4' x2='304.0' y2='142.2' stroke='#D55E00' stroke-width='2.4' stroke-dasharray='6 4'/><circle cx='240.0' cy='276.4' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='240.0' cy='156.4' r='4.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='304.0' cy='142.2' r='4.5' fill='#D55E00' stroke='#D55E00' stroke-width='1.8'/><line class='guide' x1='120.0' y1='276.4' x2='304.0' y2='276.4' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='4 4'/><line class='guide' x1='120.0' y1='156.4' x2='304.0' y2='156.4' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='4 4'/></g><g data-layer='comp-actual'><line class='guide' x1='120.0' y1='142.2' x2='304.0' y2='142.2' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='4 4'/><line x1='146.0' y1='276.4' x2='146.0' y2='167.4' stroke='#0072B2' stroke-width='2.0'/><path d='M146.00 156.36 L151.50 167.36 L140.50 167.36 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='184.0' y1='276.4' x2='184.0' y2='153.2' stroke='#D55E00' stroke-width='2.0'/><path d='M184.00 142.16 L189.50 153.16 L178.50 153.16 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='492.7' y='188.3' font-size='15.8' fill='#8b929c' text-anchor='middle'>P<tspan dy='2.5' font-size='83%'>1</tspan></text><text x='492.7' y='68.3' font-size='15.8' fill='#8b929c' text-anchor='middle'>P<tspan dy='2.5' font-size='83%'>2</tspan></text><text x='254.7' y='298.7' font-size='15.8' fill='#3a4252' text-anchor='middle'>1</text><text x='259.5' y='178.7' font-size='15.8' fill='#0072B2' text-anchor='middle'>2s</text><text x='323.5' y='164.5' font-size='15.8' fill='#D55E00' text-anchor='middle'>2a</text><text x='164.7' y='202.6' font-size='15.8' fill='#0072B2' text-anchor='middle'>w<tspan dy='2.5' font-size='83%'>s</tspan></text><text x='202.7' y='213.5' font-size='15.8' fill='#D55E00' text-anchor='middle'>w<tspan dy='2.5' font-size='83%'>a</tspan></text></g></svg>",
+            "afterParagraph": 7,
+            "tabLabel": "압축기 등엔트로피 효율"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-same-exit-pressure-not-state",
+            "note": "「이상 출구 상태는 실제 출구 상태와 같은 점이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 같은 것은 출구 압력이지 출구 상태가 아닙니다. 이렇게 믿기 쉬운 까닭은 실제 출구 온도가 지문에 있어 그 값으로 표를 찾고 싶어지기 때문입니다. 바르게 보면 h₂s 는 「실제 출구 압력」과 「s₂s = s₁」 두 값으로 표에서 찾습니다. 등엔트로피 효율이 정확히 1 로 나왔다면 실제 출구 상태를 썼는지 의심합니다.",
+            "belief": "「이상 출구 상태는 실제 출구 상태와 같은 점이다」",
+            "refute": "같은 것은 출구 압력이지 출구 상태가 아닙니다.",
+            "why": "실제 출구 온도가 지문에 있어 그 값으로 표를 찾고 싶어지기 때문입니다.",
+            "model": "h₂s 는 「실제 출구 압력」과 「s₂s = s₁」 두 값으로 표에서 찾습니다. 등엔트로피 효율이 정확히 1 로 나왔다면 실제 출구 상태를 썼는지 의심합니다."
+          },
+          {
+            "id": "pit-compressor-efficiency-inverted",
+            "note": "다음으로, 「압축기 효율도 터빈과 같은 꼴로 세운다」고 생각하기 쉽습니다. 그렇지 않습니다 — 터빈 꼴을 그대로 옮기면 압축기 효율이 1 을 넘습니다. 이렇게 믿기 쉬운 까닭은 효율 정의를 기기마다 따로 보지 않고 한 꼴로 묶어 외우기 때문입니다. 바르게 보면 정의를 외우지 말고 **효율은 1 을 넘을 수 없다**는 데서 매번 세웁니다.",
+            "belief": "「압축기 효율도 터빈과 같은 꼴로 세운다」",
+            "refute": "터빈 꼴을 그대로 옮기면 압축기 효율이 1 을 넘습니다.",
+            "why": "효율 정의를 기기마다 따로 보지 않고 한 꼴로 묶어 외우기 때문입니다.",
+            "model": "정의를 외우지 말고 **효율은 1 을 넘을 수 없다**는 데서 매번 세웁니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-03",
+            "title": "압축기와 터빈 등엔트로피 효율의 분자·분모가 반대인 이유",
+            "prompt": "터빈의 등엔트로피 효율은 \\(\\frac{w_a}{w_s}\\)인데 압축기는 왜 뒤집어 \\(\\frac{w_s}{w_a}\\)로 정의하나요?",
+            "answer": "비가역성 때문에 터빈은 실제 출력이 이상보다 작고(w_a < w_s), 압축기는 실제 소요 일이 이상보다 크기(w_a > w_s) 때문에 두 기기 모두 효율이 0과 1 사이에 놓이도록 작은 쪽을 분자에 둡니다."
+          }
+        ],
+        "firstMove": {
+          "title": "이상 출구 2s 확정과 기기별 효율 정의",
+          "prompt": "단열 증기 터빈과 공기 압축기의 등엔트로피 효율을 계산할 때 첫 단계를 고르시오.",
+          "slot1Label": "① 단열 터빈에서 이상 출구 엔탈피 h_2s를 찾기 위해 표에 입력하는 두 상태량",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "실제 출구 압력 P₂와 입구 엔트로피와 같은 값 s_2s = s₁"
+            },
+            {
+              "id": "b",
+              "label": "실제 터빈의 출구 상태를 기준으로 잡아야 하므로 실제 출구 압력 P₂와 실제 출구 온도 T_2a 조합"
+            },
+            {
+              "id": "c",
+              "label": "입구 압력 P₁과 실제 출구 온도 T_2a"
+            }
+          ],
+          "slot2Label": "② 단열 압축기의 등엔트로피 효율 \\(\\eta_C\\)와 실제 출구 온도 \\(T_{2a}\\) 관계(일정 비열 이상기체)",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(T_{2a} = T_1 + \\frac{T_{2s} - T_1}{\\eta_C}\\) (실제 출구 온도가 이상보다 높음)"
+            },
+            {
+              "id": "y",
+              "label": "터빈과 같은 방향으로 효율을 곱해 \\(T_{2a} = T_1 + \\eta_C(T_{2s} - T_1)\\) (실제 출구 온도가 이상보다 낮음)"
+            },
+            {
+              "id": "z",
+              "label": "단열이므로 \\(T_{2a} = T_{2s}\\)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "같은 출구 압력과 입구 엔트로피로 이상 상태를 찾습니다. 단열이고 속도와 높이의 변화가 무시될 때 효율이 1보다 작으면 터빈과 압축기 모두 \\(h_{2a}>h_{2s}\\)입니다. 일정 비열 이상기체에서는 온도도 더 높지만, 두 출구가 같은 압력의 습증기이면 건도만 다르고 온도는 같습니다.",
+          "errMsg": "이상 출구는 입구와 엔트로피가 같습니다. 같은 압력까지 압축할 때 실제 입력 일이 이상 입력 일보다 커야 한다는 점으로 효율의 위치를 확인하세요."
+        },
+        "workedExample": {
+          "id": "we-ch08-adiabatic-air-turbine-sgen",
+          "title": "등엔트로피 효율 85 % 단열 공기 터빈의 실제 출력과 엔트로피 생성률 계산",
+          "given": "일정 비열 이상기체 공기(\\(c_p = 1.005\\), \\(R = 0.287\\,\\mathrm{kJ/(kg\\cdot K)}\\), \\(k = 1.40\\))가 단열 정상유동 터빈에 \\(P_1 = 800\\,\\mathrm{kPa}\\), \\(T_1 = 900\\,\\mathrm{K}\\), 질량유량 \\(\\dot{m} = 2.00\\,\\mathrm{kg/s}\\)로 유입되어 \\(P_2 = 100\\,\\mathrm{kPa}\\)까지 팽창합니다. 터빈의 등엔트로피 효율은 \\(\\eta_T = 85.0\\ \\%\\)입니다(운동·위치에너지 변화 무시).",
+          "objectives": [
+            "lo3",
+            "lo5"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 같은 출구 압력 \\(100\\,\\mathrm{kPa}\\)까지의 등엔트로피 출구 온도 \\(T_{2s} = T_1\\left(\\frac{P_2}{P_1}\\right)^{\\frac{k - 1}{k}} = 900 \\times \\left(\\frac{1}{8}\\right)^{\\frac{0.4}{1.4}}\\)는 ___BLANK_1___ 입니다.",
+              "ans": "\\(496.8\\,\\mathrm{K}\\)",
+              "explain": "\\(\\left(\\frac{1}{8}\\right)^{0.285714} = 0.552045\\)이므로 \\(T_{2s} = 900 \\times 0.552045 = 496.84\\,\\mathrm{K}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 효율 정의 \\(T_{2a} = T_1 - \\eta_T(T_1 - T_{2s}) = 557.3\\,\\mathrm{K}\\)에서 실제 터빈 축동력 출력 \\(\\dot{W}_a = \\dot{m} c_p (T_1 - T_{2a})\\)는 ___BLANK_2___ 입니다.",
+              "ans": "\\(689\\,\\mathrm{kW}\\)",
+              "explain": "\\(T_1 - T_{2a} = 0.85 \\times (900 - 496.84) = 342.69\\,\\mathrm{K}\\), \\(\\dot{W}_a = 2.00 \\times 1.005 \\times 342.69 = 688.8\\,\\mathrm{kW} \\approx 689\\,\\mathrm{kW}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 단열 정상류 엔트로피 수지 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}\\left(c_p\\ln\\frac{T_{2a}}{T_1} - R\\ln\\frac{P_2}{P_1}\\right)\\)로 구한 터빈 내부 엔트로피 생성률은 ___BLANK_3___ 입니다.",
+              "ans": "\\(0.230\\,\\mathrm{kW/K}\\)",
+              "explain": "\\(\\Delta s = 1.005\\ln\\frac{557.31}{900} - 0.287\\ln\\frac{100}{800} = -0.4817 + 0.5968 = 0.1151\\,\\mathrm{kJ/(kg\\cdot K)}\\), \\(\\dot{S}_{\\mathrm{gen}} = 2.00 \\times 0.1151 = 0.2302\\,\\mathrm{kW/K}\\)입니다(독립 검산 \\(\\dot{m} c_p\\ln\\frac{T_{2a}}{T_{2s}} = 0.2309\\,\\mathrm{kW/K}\\)과 0.3 % 이내 일치)."
+            }
+          ]
+        },
+        "reviewPrerequisites": [
+          {
+            "chapterNumber": 7,
+            "sectionId": "sec-ts-isentropic",
+            "label": "등엔트로피 과정",
+            "english": "isentropic process",
+            "linked": false,
+            "diagramIds": [],
+            "afterParagraph": 1
+          }
+        ]
+      },
+      {
+        "id": "sec-entropy-balance",
+        "num": "8.4절",
+        "heading": "엔트로피 수지 — 전달과 생성을 가른다",
+        "topicTag": "엔트로피 수지, 경계 온도, 열전달 엔트로피, 일의 엔트로피 0, 경계 확장",
+        "defaultAsset": "fig-entropy-transfer-vs-generation",
+        "assets": [
+          "fig-entropy-transfer-vs-generation",
+          "fig-boundary-temperature",
+          "causal-ch08-entropy-app"
+        ],
+        "beats": [
+          {
+            "id": "sec-entropy-balance-b1",
+            "anchor": "일반 엔트로피 수지는 \\(S_{\\mathrm{in}} - S_{\\mathrm{out}} + S_{\\mathrm{gen}} = \\Delta S_{\\mathrm{system}}\\)이며, 경계를 넘어 엔트로피를 나르는 통로는 열(\\(\\frac{Q}{T_k}\\))과 질량(m s) 둘뿐이고 일은 0입니다.",
+            "prose": "에너지 수지(\\(E_{\\mathrm{in}} - E_{\\mathrm{out}} = \\Delta E_{\\mathrm{sys}}\\))에 비음수 **생성 항 \\(S_{\\mathrm{gen}}\\)** 하나가 더 붙은 것이 제2법칙의 일반 **엔트로피 수지**입니다.\n\n\\(S_{\\mathrm{in}} - S_{\\mathrm{out}} + S_{\\mathrm{gen}} = \\Delta S_{\\mathrm{system}}\\)\n\n경계를 넘는 세 통로 가운데 엔트로피를 실어 나르는 것은 두 통로뿐입니다.\n\n\\(S_{\\mathrm{heat}} = \\sum \\frac{Q_k}{T_k}, \\qquad S_{\\mathrm{mass}} = ms, \\qquad S_{\\mathrm{work}} = 0\\)\n\n일(축일, 전기일, 경계일)은 정렬된 에너지 이동이므로 엔트로피를 싣지 않습니다. 에너지는 어떤 과정에서든 변화가 전달과 같지만, 엔트로피는 **가역 과정(\\(S_{\\mathrm{gen}} = 0\\))일 때만** 변화가 전달과 같습니다.",
+            "stageState": {
+              "assetId": "fig-entropy-transfer-vs-generation",
+              "focusLayers": [
+                "heat-mass",
+                "work-zero"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-entropy-balance-b2",
+            "anchor": "열에 동반되는 엔트로피 전달 \\(\\frac{Q_k}{T_k}\\)의 온도는 계 평균 온도가 아니라 열이 경계를 넘는 자리의 절대온도 T_k이며, S_gen은 내가 그린 경계 안의 생성만 셉니다.",
+            "prose": "생성 항은 직접 구하는 공식이 없으므로 수지를 뒤집어 잔여로 계산합니다(\\(S_{\\mathrm{gen}} = \\Delta S_{\\mathrm{sys}} - S_{\\mathrm{in}} + S_{\\mathrm{out}}\\)). 이때 가장 자주 틀리는 자리가 \\(T_k\\)입니다.\n\n\\(T_k\\)는 계 안의 평균 온도가 아니라 **내가 그린 경계면 위에서 열이 통과하는 지점의 절대온도**입니다. 뜨거운 주물이나 터빈 케이싱이 방 공기로 열을 버릴 때, 물체 표면 바로 바깥에 경계를 그으면 표면 온도 \\(T_s\\)를 써서 **내부 생성**만 세고, 방 공기까지 포함해 경계를 넓히면 방 온도 \\(T_0\\)를 써서 **표면과 공기 사이의 외부 열전달 비가역성**까지 함께 셉니다. 따라서 \\(S_{\\mathrm{gen}} = 0\\)은 경계 안의 **내적 가역**만 보증합니다.\n\n[[ch07:sec-entropy-generation|7장 2절]]에서 엔트로피 생성을 정의했습니다. 그런데 거기서는 이름만 붙이고 넘어갔습니다. 이 절이 그것을 **실제로 세는** 자리입니다.\n\n출발점은 [[ch02:sec-energy-balance|2장]]부터 써 온 수지의 뼈대와 같습니다. 들어온 것에서 나간 것을 빼면 쌓인 것이 됩니다. 다만 엔트로피에는 항이 하나 더 붙습니다.\n\n\\(S_{in} - S_{out} + S_{gen} = \\Delta S_{system}\\)\n\n에너지 수지와 나란히 놓으면 차이가 딱 하나입니다. 에너지에는 생성 항이 없고 엔트로피에는 있습니다. 이 한 항이 제1법칙과 제2법칙의 차이 전부입니다.\n\n항을 하나씩 봅니다. 먼저 오른쪽의 \\(\\Delta S_{system}\\) 은 계산하기가 오히려 쉽습니다. 엔트로피는 상태량이므로 처음과 나중 값을 빼면 그만입니다. 에너지처럼 여러 형태로 나뉘지도 않습니다.\n\n\\(\\Delta S_{system} = S_{2} - S_{1}\\)\n\n여기서 곧바로 따라오는 결론이 하나 있습니다. **상태가 변하지 않으면 이 항은 0 입니다.** 정상운전 중인 노즐, 압축기, 터빈, 펌프, 열교환기는 안의 상태가 시간에 따라 변하지 않으므로 엔트로피 변화가 0 입니다. 5절에서 이 사실을 계속 씁니다.\n\n다음은 전달 항입니다. 엔트로피가 경계를 넘는 길은 **둘뿐입니다.**\n\n- **열** — 열이 오가면 엔트로피도 함께 오갑니다. 그 양은 열을 그 자리의 절대온도로 나눈 값입니다.\n- **질량** — 질량이 드나들면 그 질량이 가진 엔트로피가 함께 드나듭니다.\n\n그리고 **일에는 엔트로피가 딸려 오지 않습니다.** 제1법칙은 열과 일을 똑같이 취급하지만 제2법칙이 둘을 가릅니다. 엔트로피 전달을 동반하는 에너지 상호작용이 열이고, 동반하지 않는 것이 일입니다. [[ch07:sec-what-is-entropy|7장 3절]]에서 권상기의 일은 분자들이 한 방향으로 함께 움직여 배치의 가짓수를 늘리지 않는다고 한 것이 여기서 수식으로 나타납니다.\n\n수식으로 정리하면 열 전달 몫 \\(S_{\\mathrm{heat}} = \\sum \\frac{Q_k}{T_k}\\)와 질량 전달 몫 \\(S_{\\mathrm{mass}} = ms\\)만 경계 수지에 들어가고, 일에 동반되는 전달 몫은 \\(S_{\\mathrm{work}} = 0\\)입니다.\n\n열 항의 온도에 밑줄을 그어 두십시오. \\(T_{k}\\) 는 **열이 지나간 그 지점의 경계 온도**입니다. 계 안의 평균 온도가 아닙니다. 두 값이 다를 때 어느 것을 쓰느냐로 결과가 갈립니다.\n\n마지막이 생성 항입니다. 이것만 상태량이 아니라 **경로에 달린 양**입니다. 그리고 계산할 때는 대개 이 항을 직접 구하지 않고, 나머지를 다 구한 뒤 **남은 것으로** 얻습니다.\n\n\\(S_{gen} = \\Delta S_{system} - S_{in} + S_{out}\\)\n\n여기서 조심할 것이 하나 더 있습니다. 이렇게 구한 \\(S_{gen}\\) 은 **우리가 그린 경계 안에서 생긴 것만** 셉니다. 경계 밖에서 일어난 비가역은 안 들어갑니다. 그러니 «전체가 얼마나 비가역이었나» 를 알고 싶으면 계와 주위를 함께 포함하도록 **경계를 넓혀** 수지를 다시 써야 합니다.\n\n이중창 유리가 좋은 예입니다. 유리 자체를 계로 잡으면 정상상태라 \\(\\Delta S = 0\\) 이고, 안쪽 면으로 들어온 엔트로피와 바깥 면으로 나간 엔트로피의 차이가 유리 안에서 생긴 몫입니다. 그런데 방 안 공기에서 유리까지, 유리에서 바깥 공기까지 가는 동안에도 온도차 열전달이 있고 거기서도 엔트로피가 생깁니다. 그것까지 세려면 경계를 방 안팎으로 넓혀야 합니다.",
+            "stageState": {
+              "assetId": "fig-boundary-temperature",
+              "focusLayers": [
+                "inner-bound",
+                "outer-bound"
+              ],
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "밀폐계 엔트로피 수지식과 경계 온도 선정의 물리적 의미",
+              "chunks": [
+                "\\sum \\frac{Q_k}{T_k} + S_{\\mathrm{gen}} = \\Delta S_{\\mathrm{sys}} = m(s_2 - s_1)"
+              ],
+              "items": [
+                "열전달에 의한 엔트로피 이동 \\(\\frac{Q_k}{T_k}\\)의 분모 \\(T_k\\)는 계 내부 평균 온도가 아니라 열이 실제로 통과하는 경계면의 절대온도입니다.",
+                "경계를 벽면 표면에 밀착시키면 \\(T_k = T_s\\)가 되어 계 내부 비가역성만 잡히고, 주변 공기까지 포함하는 확장 경계(\\(T_k = T_0\\))를 잡으면 경계 외부 열전달 비가역성까지 총 \\(S_{\\mathrm{gen}}\\)에 포함됩니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-entropy-transfer-vs-generation",
+            "kind": "concept",
+            "title": "엔트로피가 경계를 넘는 길은 둘뿐입니다",
+            "svg": "<svg viewBox='0 114.38 700 270' xmlns='http://www.w3.org/2000/svg'><rect y='114.38' width='700' height='270' rx='12.5' fill='#f2f5ee'/><g data-layer='heat-mass'><rect data-group=\"body\" x='237.5' y='120' width='225' height='187.5' rx='7.5' fill='#e8e2d4' stroke='#2c3a44' stroke-width='2.2'/><text x='350' y='182.5' text-anchor='middle' font-size='17.22' fill='#2c3a44'>S<tspan dy='3.12' font-size='83.3%'>gen</tspan><tspan dy='-3.12'> ≥ 0</tspan></text><circle data-group=\"body\" cx='350' cy='245' r='27.5' fill='#f2f5ee' stroke='#2f6b63' stroke-width='1.8'/><path d='M 350 230 V 260 M 335 245 H 365' fill='none' stroke='#2f6b63' stroke-width='2.2' stroke-linecap='butt'/><path d='M 95 157.5 H 222.5' fill='none' stroke='#2f6b63' stroke-width='2.4' stroke-linecap='butt'/><path d='M 237.5 157.5 L 222.5 150 L 222.5 165 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><path d='M 95 207.5 H 222.5' fill='none' stroke='#2f6690' stroke-width='2.4' stroke-linecap='butt'/><path d='M 237.5 207.5 L 222.5 200 L 222.5 215 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M 95 257.5 H 222.5' fill='none' stroke='#8b929c' stroke-width='2.4' stroke-linecap='butt'/></g><g data-layer='work-zero'><path d='M 237.5 257.5 L 222.5 250 L 222.5 265 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><text x='82.5' y='165' text-anchor='end' font-size='17.22' fill='#2f6b63'>열</text><text x='82.5' y='215' text-anchor='end' font-size='17.22' fill='#2f6690'>질량</text><text x='82.5' y='265' text-anchor='end' font-size='17.22' fill='#8b929c'>일</text><path d='M 462.5 207.5 H 582.5' fill='none' stroke='#2f6b63' stroke-width='2.4' stroke-linecap='butt'/><path d='M 597.5 207.5 L 582.5 200 L 582.5 215 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><text x='617.5' y='215' text-anchor='start' font-size='17.22' fill='#2f6b63'>나감</text><text x='350' y='375' text-anchor='middle' font-size='14.61' fill='#5b5f57' class='fig-note'>일 화살표만 엔트로피를 싣지 않습니다 — 그것이 제2법칙이 둘을 가르는 자리입니다</text></g></svg>",
+            "rationale": "«일에는 엔트로피가 없다» 를 글로만 두면 규칙 하나가 더 늘어난 것으로 읽힌다. 세 화살표를 **같은 굵기·같은 길이로 나란히** 놓고 색만 갈라 놓으면, 셋이 같은 자격으로 경계를 넘는데 하나만 다른 성질을 갖는다는 것이 화면 구조로 드러난다. 일 화살표를 무채색으로 둔 것은 이 자료가 «뜻이 없는 것» 에 써 온 색이기 때문이고, 생성은 화살표를 아예 주지 않아 드나드는 것이 아님을 표시했다.",
+            "afterParagraph": 8,
+            "groundClass": "other",
+            "tabLabel": "엔트로피 전달과 생성"
+          },
+          {
+            "id": "fig-boundary-temperature",
+            "kind": "concept",
+            "title": "나눌 때 쓰는 온도는 경계의 온도입니다",
+            "svg": "<svg viewBox='0 17.5 600 272' xmlns='http://www.w3.org/2000/svg'><rect y='17.5' width='600' height='272' rx='10' fill='#f2f5ee'/><g data-layer='inner-bound'><rect data-group=\"body\" x='16' y='22' width='274' height='234' rx='8' fill='#fffdf7' stroke='#c9c3b4' stroke-width='1.4'/><text data-emph='title' x='153' y='44' text-anchor='middle' font-size='15.2' font-weight='700' fill='#2c3a44'>① 표면 밀착 경계 (T<tspan dy='2.8' font-size='12.4'>k</tspan><tspan dy='-2.8'> = T</tspan><tspan dy='2.8' font-size='12.4'>s</tspan><tspan dy='-2.8'>)</tspan></text><rect data-group=\"body\" x='44' y='74' width='112' height='84' rx='5' fill='#f2b879' stroke='#2c3a44' stroke-width='1.8'/><text x='100' y='110' text-anchor='middle' font-size='14.76' font-weight='700' fill='#2c3a44'>뜨거운 물체</text><text x='100' y='136' text-anchor='middle' font-size='14.76' fill='#2c3a44'>표면 T<tspan dy='2.8' font-size='12.4'>s</tspan><tspan dy='-2.8'></tspan></text><rect class='guide' x='38' y='68' width='124' height='96' rx='7' fill='none' stroke='#2f6b63' stroke-width='2.0' stroke-dasharray='6 4'/><line x1='146.0' y1='116.0' x2='214.0' y2='116.0' stroke='#2f6b63' stroke-width='2.4' stroke-linecap='butt'/><path d='M214.0 120.6 L224.0 116.0 L214.0 111.4 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><text x='196' y='96' text-anchor='middle' font-size='14.76' font-weight='700' fill='#2f6b63'>Q̇</text><text x='250' y='121' text-anchor='middle' font-size='14.76' fill='#4d7690'>방 T₀</text><g class='frac'><text x='185.43' y='202' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='14.76' text-anchor='end' fill='#2f6b63'>전달 항 = −</text><g class='frac'><text x='198.84' y='192.73' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='14.76' text-anchor='middle' fill='#2f6b63'>Q̇</text><line x1='187.33' y1='198.43' x2='210.36' y2='198.43' stroke='#2f6b63' stroke-width='1' stroke-linecap='butt'/><text x='198.84' y='214.61' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='14.76' text-anchor='middle' fill='#2f6b63'>T<tspan dy='2.8' font-size='12.4'>s</tspan><tspan dy='-2.8'></tspan></text></g></g><text class='fig-note' x='153' y='242' text-anchor='middle' font-size='12.6' fill='#5b5f57'>물체 내부 생성만 포함</text></g><g data-layer='outer-bound'><rect data-group=\"body\" x='310' y='22' width='274' height='234' rx='8' fill='#fffdf7' stroke='#c9c3b4' stroke-width='1.4'/><text data-emph='title' x='447' y='44' text-anchor='middle' font-size='15.2' font-weight='700' fill='#2c3a44'>② 방 공기 포함 경계 (T<tspan dy='2.8' font-size='12.4'>k</tspan><tspan dy='-2.8'> = T₀)</tspan></text><rect class='guide' x='330' y='66' width='178' height='100' rx='8' fill='#e8eef2' fill-opacity='0.6' stroke='#D55E00' stroke-width='2.0' stroke-dasharray='6 4'/><rect data-group=\"body\" x='342' y='78' width='96' height='76' rx='5' fill='#f2b879' stroke='#2c3a44' stroke-width='1.8'/><text x='390' y='110' text-anchor='middle' font-size='14.76' font-weight='700' fill='#2c3a44'>물체</text><text x='390' y='134' text-anchor='middle' font-size='14.76' fill='#2c3a44'>T<tspan dy='2.8' font-size='12.4'>s</tspan><tspan dy='-2.8'></tspan></text><text x='474' y='92' text-anchor='middle' font-size='14.76' fill='#4d7690'>공기</text><line x1='438.0' y1='116.0' x2='538.0' y2='116.0' stroke='#D55E00' stroke-width='2.4' stroke-linecap='butt'/><path d='M538.0 120.6 L548.0 116.0 L538.0 111.4 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='536' y='96' text-anchor='middle' font-size='14.76' font-weight='700' fill='#D55E00'>Q̇</text><text x='552' y='146' text-anchor='middle' font-size='14.76' fill='#4d7690'>방 T₀</text><g class='frac'><text x='479.43' y='202' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='14.76' text-anchor='end' fill='#D55E00'>전달 항 = −</text><g class='frac'><text x='492.84' y='192.73' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='14.76' text-anchor='middle' fill='#D55E00'>Q̇</text><line x1='481.33' y1='198.43' x2='504.36' y2='198.43' stroke='#D55E00' stroke-width='1' stroke-linecap='butt'/><text x='492.84' y='214.61' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='14.76' text-anchor='middle' fill='#D55E00'>T₀</text></g></g><text class='fig-note' x='447' y='242' text-anchor='middle' font-size='12.6' fill='#5b5f57'>표면-공기 외부 열전달 비가역 포함</text><text class='fig-note' x='300' y='279' text-anchor='middle' font-size='13.6' fill='#5b5f57'>같은 열 Q̇ 라도 경계가 놓인 자리의 온도(T<tspan dy='2.8' font-size='12.4'>s</tspan><tspan dy='-2.8'> 대 T₀)에 따라</tspan> 엔트로피 생성 범위가 달라집니다</text></g></svg>",
+            "rationale": "경계 온도와 계 내부 온도가 다르다는 것은 «다르다» 고 말해 봐야 남지 않는다. **선을 두 겹으로 그려 그 사이를 비워 두면** 열이 지나는 자리가 안쪽이 아니라 바깥 테두리라는 것이 눈으로 확인된다. 계를 고온색으로 칠하고 테두리는 채우지 않은 것도 같은 이유다 — 색이 있는 곳은 «안» 이고 온도를 재는 곳은 그 바깥이라는 대비가 생긴다. 수치를 넣지 않은 것은 두 값이 얼마나 차이 나는지가 아니라 **어디를 재는가** 가 논점이기 때문이다.",
+            "afterParagraph": 9,
+            "groundClass": "other",
+            "tabLabel": "경계 위치와 온도 비교"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-boundary-temperature-not-system",
+            "note": "「\\(\\frac{Q}{T}\\) 의 T 는 계 안의 평균 온도다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 열에 동반되는 엔트로피 전달 \\(\\frac{Q}{T}\\) 의 T 는 경계 온도입니다. 이렇게 믿기 쉬운 까닭은 상태량을 계산할 때 계의 온도를 쓰던 습관 때문입니다. 바르게 보면 뜨거운 물체가 찬 공기로 열을 버릴 때 물체를 계로 잡으면 물체 표면 온도를, 공기까지 포함하도록 경계를 넓히면 공기 온도를 씁니다. 어느 쪽이든 **내가 그린 경계 위의 온도**입니다.",
+            "belief": "「\\(\\frac{Q}{T}\\) 의 T 는 계 안의 평균 온도다」",
+            "refute": "열에 동반되는 엔트로피 전달 \\(\\frac{Q}{T}\\) 의 T 는 경계 온도입니다.",
+            "why": "상태량을 계산할 때 계의 온도를 쓰던 습관 때문입니다.",
+            "model": "뜨거운 물체가 찬 공기로 열을 버릴 때 물체를 계로 잡으면 물체 표면 온도를, 공기까지 포함하도록 경계를 넓히면 공기 온도를 씁니다. 어느 쪽이든 **내가 그린 경계 위의 온도**입니다."
+          },
+          {
+            "id": "pit-sgen-zero-is-internal-only",
+            "note": "또 하나, 「\\(S_{gen} = 0\\) 이니 전적으로 가역이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — S_gen 은 내가 그린 경계 안의 생성만 셉니다. 이렇게 믿기 쉬운 까닭은 「생성 0 이면 가역」을 경계 없이 외우기 때문입니다. 바르게 보면 S_gen = 0 은 내적 가역까지만 말하니, 경계 밖의 비가역까지 보려면 주위를 포함하도록 경계를 넓혀 다시 씁니다.",
+            "belief": "「\\(S_{gen} = 0\\) 이니 전적으로 가역이다」",
+            "refute": "S_gen 은 내가 그린 경계 안의 생성만 셉니다.",
+            "why": "「생성 0 이면 가역」을 경계 없이 외우기 때문입니다.",
+            "model": "S_gen = 0 은 내적 가역까지만 말하니, 경계 밖의 비가역까지 보려면 주위를 포함하도록 경계를 넓혀 다시 씁니다."
+          },
+          {
+            "id": "pit-entropy-change-equals-transfer-only-if-reversible",
+            "note": "다음으로, 「에너지처럼 엔트로피도 계의 변화가 전달과 같다」고 생각하기 쉽습니다. 그렇지 않습니다 — 엔트로피 변화가 엔트로피 전달과 같은 것은 **가역 과정일 때뿐**입니다. 이렇게 믿기 쉬운 까닭은 두 수지의 생김새가 닮아 에너지 수지의 성질까지 옮겨 오기 때문입니다. 바르게 보면 에너지는 어떤 과정에서든 변화가 전달과 같지만, 엔트로피는 변화가 전달에 생성을 더한 값이라 비가역이면 생성 항이 남습니다.",
+            "belief": "「에너지처럼 엔트로피도 계의 변화가 전달과 같다」",
+            "refute": "엔트로피 변화가 엔트로피 전달과 같은 것은 **가역 과정일 때뿐**입니다.",
+            "why": "두 수지의 생김새가 닮아 에너지 수지의 성질까지 옮겨 오기 때문입니다.",
+            "model": "에너지는 어떤 과정에서든 변화가 전달과 같지만, 엔트로피는 변화가 전달에 생성을 더한 값이라 비가역이면 생성 항이 남습니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-04",
+            "title": "경계 확장 시 엔트로피 생성률이 커지는 이유",
+            "prompt": "표면 온도 420 K인 터빈 케이싱에서 295 K 방 공기로 열이 빠져나갈 때, 경계를 케이싱 표면에서 방 공기까지 넓히면 계산되는 엔트로피 생성률이 왜 더 커지나요?",
+            "answer": "경계를 방 공기까지 넓히면 케이싱 내부 마찰 생성에 더해, 420 K 표면과 295 K 공기 사이의 유한 온도차 열전달 비가역 생성 몫이 경계 안으로 새로 포함되기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "엔트로피 전달 통로 식별과 경계 온도 선택",
+          "prompt": "열과 축일이 동시에 드나드는 밀폐계 및 정상 벽의 엔트로피 수지 첫 설정을 고르시오.",
+          "slot1Label": "① 경계 온도 350 K로 열 70 kJ이 들어오고 축으로 일 20 kJ이 나갈 때 경계를 넘는 엔트로피 전달량",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "일은 엔트로피 전달이 0이므로 열 몫 \\(\\frac{70}{350} = +0.20\\,\\mathrm{kJ/K}\\)만 반영"
+            },
+            {
+              "id": "b",
+              "label": "경계를 통과하는 알짜 에너지 전달량 \\(70 - 20 = 50\\,\\mathrm{kJ}\\)을 경계 온도 350 K로 나누어 반영"
+            },
+            {
+              "id": "c",
+              "label": "열과 일을 더해 \\(\\frac{90}{350}\\)로 반영"
+            }
+          ],
+          "slot2Label": "② 표면 온도 T_s인 장비와 온도 T_0인 주위 공기 사이의 외부 열전달 비가역성까지 모두 세려면 잡아야 할 경계 온도",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "경계를 주위 공기까지 넓혀 경계 온도 T_0를 사용"
+            },
+            {
+              "id": "y",
+              "label": "장비 표면 온도 T_s와 공기 온도 T_0의 산술평균 사용"
+            },
+            {
+              "id": "z",
+              "label": "장비 내부 최고 온도 사용"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "일은 엔트로피를 나르지 않으며, 경계를 주위 공기까지 넓혀 T_0를 쓰면 외부 열전달 비가역성까지 포착합니다.",
+          "errMsg": "열전달 엔트로피 전달의 분모는 항상 '내가 그린 경계 위의 절대온도'입니다."
+        },
+        "reviewPrerequisites": [
+          {
+            "chapterNumber": 7,
+            "sectionId": "sec-entropy-generation",
+            "label": "엔트로피 생성",
+            "english": "entropy generation (S_gen)",
+            "linked": false,
+            "diagramIds": [],
+            "afterParagraph": 1
+          }
+        ]
+      },
+      {
+        "id": "sec-entropy-balance-cv",
+        "num": "8.5절",
+        "heading": "검사체적의 엔트로피 수지",
+        "topicTag": "검사체적 엔트로피 수지, 정상류 생성률, 교축 손실, 열교환기 생성률",
+        "defaultAsset": "fig-cv-entropy-ledger",
+        "assets": [
+          "fig-cv-entropy-ledger",
+          "causal-ch08-entropy-app"
+        ],
+        "beats": [
+          {
+            "id": "sec-entropy-balance-cv-b1",
+            "anchor": "정상류 검사체적에서는 내부 축적률 \\(\\frac{dS_{\\mathrm{CV}}}{dt} = 0\\)이지만 생성률 \\(\\dot{S}_{\\mathrm{gen}}\\)은 0이 아니며, 유출·유입 흐름과 경계 열전달의 차이로 곧장 계산됩니다.",
+            "prose": "질량이 드나드는 검사체적의 시간율 엔트로피 수지에 정상류 조건(\\(\\frac{dS_{\\mathrm{CV}}}{dt} = 0\\))을 적용하면 다음과 같습니다.\n\n\\(\\dot{S}_{\\mathrm{gen}} = \\sum_{\\mathrm{out}} \\dot{m}s - \\sum_{\\mathrm{in}} \\dot{m}s - \\sum \\frac{\\dot{Q}_k}{T_k} \\ge 0\\)\n\n단일 입출구 **단열 정상류** 기기(터빈, 압축기, 노즐, 교축밸브)에서는 더 단순해져 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) \\ge 0\\)입니다. 정상운전 기기에서 0인 것은 검사체적 안에 **쌓이는 변화율**이지 생성률이 아니며, 내부에서 생긴 엔트로피는 그대로 출구 흐름에 실려 나갑니다.\n\n4절의 수지는 어떤 계에도 쓸 수 있습니다. 다만 밀폐계에서는 질량 항이 0 이라 쓸 일이 없었습니다. 이 절에서는 그 항을 살려 검사체적으로 넘어갑니다. [[ch05:sec-steady-energy|5장]]에서 질량 수지와 에너지 수지에 대해 한 것과 똑같은 확장입니다.\n\n4절 수지의 전달 항에, 질량이 경계를 넘으며 실어 나르는 엔트로피 \\(\\dot{m}s\\) 를 입구마다 더하고 출구마다 빼서 시간율 꼴로 적으면 검사체적의 수지가 됩니다.\n\n\\(\\sum \\frac{\\dot{Q}_{k}}{T_{k}} + \\sum_{in} \\dot{m}s - \\sum_{out} \\dot{m}s + \\dot{S}_{gen} = \\frac{dS_{CV}}{dt}\\)\n\n항이 늘어 복잡해 보이지만 하는 일은 4절과 같습니다. 왼쪽 앞의 두 덩어리가 전달이고, 셋째가 생성이며, 오른쪽이 안에 쌓인 몫입니다.\n\n이 식이 **정상류**에서 크게 간단해집니다. 정상류에서는 검사체적 안의 상태가 시간에 따라 변하지 않으므로 오른쪽이 0 입니다. 정리하면 생성률이 남은 것으로 곧바로 나옵니다.\n\n\\(\\dot{S}_{gen} = \\sum_{out} \\dot{m}s - \\sum_{in} \\dot{m}s - \\sum \\frac{\\dot{Q}_{k}}{T_{k}}\\)\n\n읽는 법이 명확합니다. 나간 엔트로피가 들어온 것보다 많은 만큼, 그중 열이 실어 온 몫을 뺀 나머지가 **안에서 생긴 몫**입니다. 안은 그대로인데 나가는 쪽이 더 많다면 그 차이는 어딘가에서 만들어졌을 수밖에 없습니다.\n\n들목과 날목이 하나씩이고 단열이면 식이 한 줄로 줄어듭니다.\n\n\\(\\dot{S}_{gen} = \\dot{m}(s_{2} - s_{1}) \\ge 0\\)\n\n부등호가 말하는 것이 중요합니다. 단열 정상류 기기를 지나면 비엔트로피는 **절대로 줄어들지 않습니다.** [[ch07:sec-ts-isentropic|7장 5절]]에서 실제 단열 기기의 선이 T-s 에서 오른쪽으로만 기운다고 한 것이 바로 이 결론입니다.\n\n두 가지 예로 이 식이 무엇을 잡아내는지 보겠습니다.\n\n샤워기 수도꼭지를 반쯤 잠그면 물이 좁은 틈을 지나면서 압력이 크게 떨어집니다. 이때 일도 열도 오가지 않고 엔탈피도 거의 그대로입니다. 제1법칙만 보면 **아무 일도 일어나지 않은 것처럼 보입니다.** 그런데 엔트로피는 늘어납니다. 이 수지가 그 손해를 잡아 주고, 그것이 제2법칙이 제1법칙보다 더 많은 것을 보는 자리입니다.\n\n보일러의 온수 열교환기도 같은 방식으로 다룹니다. 뜨거운 쪽과 찬 쪽을 **함께 감싸도록** 검사체적을 잡으면 열이 경계를 넘지 않으므로 열 항이 사라지고, 두 흐름의 엔트로피 변화를 더한 값이 곧 생성입니다. 한쪽만 감싸면 열 항이 살아나고 그 자리의 경계 온도를 알아야 하므로 계산이 오히려 어려워집니다.\n\n**경계를 어디에 그리느냐**가 계산의 난이도를 정합니다. [[ch05:sec-steady-energy|5장]]에서 검사체적을 잡는 연습을 한 이유가 여기서도 그대로 유효합니다.\n\n일정 비열 \\(c_p\\) 인 이상기체가 단열 정상유동 기기를 지날 때는 단위 질량당 엔트로피 생성 \\(s_{gen} = s_2 - s_1\\) 에 [[ch07:sec-clausius-entropy|7장]]의 이상기체 엔트로피 변화식을 바로 대입합니다.",
+            "stageState": {
+              "assetId": "fig-cv-entropy-ledger",
+              "focusLayers": [
+                "cv-s-in",
+                "cv-s-out"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-entropy-balance-cv-b2",
+            "anchor": "교축밸브는 엔탈피가 보존되어 제1법칙으로는 손실이 보이지 않지만 엔트로피 수지가 압력 강하 비가역성을 포착하며, 단열 열교환기는 두 흐름을 함께 감싸면 열 항 없이 생성률을 바로 구합니다.",
+            "prose": "- **교축밸브:** \\(h_2 \\approx h_1\\)이라 제1법칙만 보면 아무 손실도 안 보이지만, 마찰 감압으로 \\(s_2 > s_1\\)이 되어 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) > 0\\)으로 비가역 손실의 정체가 드러납니다.\n- **단열 열교환기:** 두 흐름을 **모두 감싸는 경계**를 잡으면 외벽 \\(\\dot{Q} = 0\\)이므로 경계 온도 분포를 몰라도 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}_1(s_{1,\\mathrm{out}} - s_{1,\\mathrm{in}}) + \\dot{m}_2(s_{2,\\mathrm{out}} - s_{2,\\mathrm{in}})\\)로 생성률을 곧장 구할 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch08-entropy-app",
+              "step": 3
+            },
+            "rigor": {
+              "title": "검사체적 엔트로피 수지율과 정상유동 생성률 계산",
+              "chunks": [
+                "\\sum \\frac{\\dot{Q}_k}{T_k} + \\sum_{\\mathrm{in}}\\dot{m}_i s_i - \\sum_{\\mathrm{out}}\\dot{m}_e s_e + \\dot{S}_{\\mathrm{gen}} = \\frac{dS_{\\mathrm{CV}}}{dt}"
+              ],
+              "items": [
+                "정상유동 검사체적에서는 \\(\\frac{dS_{\\mathrm{CV}}}{dt} = 0\\)이므로 엔트로피 생성률은 \\(\\dot{S}_{\\mathrm{gen}} = \\sum \\dot{m}_e s_e - \\sum \\dot{m}_i s_i - \\sum \\frac{\\dot{Q}_k}{T_k}\\)로 직접 계산합니다.",
+                "단일 입출구 단열 정상유동 장치에서는 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) \\ge 0\\)이므로 실제 출구 엔트로피는 항상 입구 이상(\\(s_2 \\ge s_1\\))입니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-cv-entropy-ledger",
+            "kind": "concept",
+            "title": "안이 그대로면 드나든 차이가 곧 생성입니다",
+            "svg": "<svg viewBox='0 61.88 700 287.5' xmlns='http://www.w3.org/2000/svg'><rect y='61.88' width='700' height='287.5' rx='12.5' fill='#f2f5ee'/><g data-layer='cv-s-in'><rect data-group=\"body\" x='237.5' y='137.5' width='225' height='150' rx='5' fill='none' stroke='#8b929c' stroke-width='1.6' stroke-dasharray='7.5 5' class='guide'/><text x='350' y='200' text-anchor='middle' font-size='17.22' fill='#2c3a44'>정상류</text><text x='350' y='245' text-anchor='middle' font-size='17.22' fill='#2c3a44'>안은 그대로</text><path d='M 95 212.5 H 222.5' fill='none' stroke='#2f6690' stroke-width='2.4' stroke-linecap='butt'/><path d='M 237.5 212.5 L 222.5 205 L 222.5 220 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M 462.5 212.5 H 582.5' fill='none' stroke='#2f6690' stroke-width='2.4' stroke-linecap='butt'/><path d='M 597.5 212.5 L 582.5 205 L 582.5 220 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/></g><g data-layer='cv-s-out'><path d='M 350 67.5 V 122.5' fill='none' stroke='#2f6b63' stroke-width='2.4' stroke-linecap='butt'/><path d='M 350 137.5 L 342.5 122.5 L 357.5 122.5 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><text x='160' y='182.5' text-anchor='middle' font-size='17.22' fill='#2f6690'>유동 들어옴</text><text x='530' y='182.5' text-anchor='middle' font-size='17.22' fill='#2f6690'>유동 나감</text><text x='372.5' y='107.5' text-anchor='start' font-size='17.22' fill='#2f6b63'>열 유입 (Q̇<tspan dy='3.12' font-size='85%'>k</tspan><tspan dy='-3.12'> &gt; 0)</tspan></text><text x='350' y='337.5' text-anchor='middle' font-size='14.61' fill='#5b5f57' class='fig-note'>나간 몫에서 들어온 유동과 유입 열이 실어 온 몫을 빼면 남는 것이 생성입니다</text></g></svg>",
+            "rationale": "정상류 수지의 요점은 «오른쪽이 0 이 된다» 는 것 하나이고, 그 순간 남은 항들이 자동으로 방정식이 된다. 그래서 검사체적 안에 **«안은 그대로»** 를 글자로 박아 두었다 — 그것이 이 그림에서 유일하게 새로운 정보이고, 나머지 화살표들은 5장에서 이미 익은 배치다. 경계를 파선으로 둔 것은 검사체적이 물리적 벽이 아니라 우리가 그은 선이기 때문이고, 그래서 안팎이 색으로 갈리지도 않는다.",
+            "afterParagraph": 5,
+            "groundClass": "other",
+            "tabLabel": "검사체적 엔트로피 수지"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-steady-device-delta-s-zero",
+            "note": "「정상운전 기기의 엔트로피 변화가 0 이니 엔트로피가 안 생긴다」고 생각하기 쉽습니다. 그렇지 않습니다 — 0 인 것은 검사체적 안에 쌓이는 양이지 생성이 아닙니다. 이렇게 믿기 쉬운 까닭은 「변화 0」을 「일어난 일 없음」으로 읽기 때문입니다. 바르게 보면 정상운전 중인 노즐, 압축기, 터빈, 펌프, 열교환기의 **엔트로피 변화는 0** 이고, 생긴 몫은 그대로 나가는 흐름에 실려 나갑니다.",
+            "belief": "「정상운전 기기의 엔트로피 변화가 0 이니 엔트로피가 안 생긴다」",
+            "refute": "0 인 것은 검사체적 안에 쌓이는 양이지 생성이 아닙니다.",
+            "why": "「변화 0」을 「일어난 일 없음」으로 읽기 때문입니다.",
+            "model": "정상운전 중인 노즐, 압축기, 터빈, 펌프, 열교환기의 **엔트로피 변화는 0** 이고, 생긴 몫은 그대로 나가는 흐름에 실려 나갑니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-05",
+            "title": "정상운전 단열 교축밸브에서 내부 축적률 0과 생성률 양수의 양립",
+            "prompt": "정상운전 중인 단열 교축밸브에서는 검사체적 안의 엔트로피 변화율 \\(\\frac{dS_{\\mathrm{CV}}}{dt} = 0\\)이고 엔탈피도 \\(h_2 = h_1\\)입니다. 그런데도 밸브에서 손실이 발생함을 어떻게 포착하나요?",
+            "answer": "검사체적 안 축적률이 0일 뿐 출구 비엔트로피가 입구보다 커서(s₂ > s₁) 생성된 엔트로피 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) > 0\\)가 출구 흐름에 실려 나감으로 포착합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "단열 열교환기와 단열 터빈의 정상류 엔트로피 생성률 계산",
+          "prompt": "외벽이 단열된 역류 열교환기의 엔트로피 생성률을 구할 때 가장 유리한 경계 선택을 고르시오.",
+          "slot1Label": "① 두 유체의 입출구 온도와 유량만 주어졌을 때 열교환기 전체 생성률을 구하는 경계",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "두 흐름을 모두 감싸는 경계를 잡아 외벽 \\(\\dot{Q} = 0\\)에서 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}_h\\Delta s_h + \\dot{m}_c\\Delta s_c\\) 계산"
+            },
+            {
+              "id": "b",
+              "label": "물 쪽만 감싸고 경계 온도 없이 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}_c\\Delta s_c\\)로 계산"
+            },
+            {
+              "id": "c",
+              "label": "정상운전 열교환기는 \\(\\frac{dS_{\\mathrm{CV}}}{dt} = 0\\)이므로 \\(\\dot{S}_{\\mathrm{gen}} = 0\\)"
+            }
+          ],
+          "slot2Label": "② 비열 일정 이상기체 단열 정상유동 터빈의 생성률 \\(\\dot{S}_{\\mathrm{gen}}\\) 계산 식",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(\\dot{m}\\left(c_p\\ln\\frac{T_{2a}}{T_1} - R\\ln\\frac{P_2}{P_1}\\right)\\) (항상 0 이상)"
+            },
+            {
+              "id": "y",
+              "label": "\\(\\dot{m} c_p\\ln\\frac{T_{2a}}{T_1}\\) (압력 항 생략)"
+            },
+            {
+              "id": "z",
+              "label": "단열이므로 \\(\\dot{S}_{\\mathrm{gen}} = 0\\)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "열교환기는 두 흐름을 함께 감싸면 경계 온도 없이 생성률을 구할 수 있으며, 정상유동 단열 기기는 S_dot_gen = m_dot(s₂ − s₁)입니다.",
+          "errMsg": "한쪽 유체만 감싸면 벽면을 지나는 열과 경계 온도 분포를 따로 알아야 하며, 단열 기기에서 압력 강하 엔트로피 항을 빼먹으면 음수가 나올 수 있습니다."
+        },
+        "reviewPrerequisites": [
+          {
+            "chapterNumber": 5,
+            "sectionId": "sec-steady-energy",
+            "label": "정상유동 에너지 수지",
+            "english": "steady-flow energy balance",
+            "linked": false,
+            "diagramIds": [],
+            "afterParagraph": 1
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "reversible-steady-flow-work",
+        "sectionRef": "sec-reversible-flow-work",
+        "kind": "derivation",
+        "topic": "일의 상한을 적는다",
+        "name": "가역 정상유동 일 — v dP 는 어디서 오나",
+        "figure": {
+          "id": "fig-rev-flow-work-assembly",
+          "svg": "<svg viewBox='0 38.12 700 311.88' xmlns='http://www.w3.org/2000/svg'><rect y='38.12' width='700' height='311.88' rx='12.5' fill='#f2f5ee'/><g id='g-dev'><rect data-group=\"body\" x='262.5' y='112.5' width='175' height='137.5' rx='10' fill='#fffdf8' stroke='#2c3a44' stroke-width='1.5'/><text x='350' y='187.62' text-anchor='middle' font-size='14.85' fill='#2c3a44'>정상유동 기기</text><path d='M 137.5 150 H 245' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M 257.5 150 L 245 144.38 L 245 155.62 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='181.25' y='132.5' text-anchor='middle' font-size='17.22' fill='#2c3a44'>들목</text><path d='M 447.5 212.5 H 537.5' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M 550 212.5 L 537.5 206.88 L 537.5 218.12 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='500' y='195' text-anchor='middle' font-size='17.22' fill='#2c3a44'>날목</text></g><g id='g-q'><path d='M 350 315 V 270' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M 350 257.5 L 344.38 270 L 355.62 270 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='365' y='302.5' font-size='17.22' fill='#2c3a44'>δq</text></g><g id='g-tag-q'><text x='402.5' y='302.5' font-size='17.22' fill='#2f6b63'>= T ds</text></g><g id='g-w-out'><path d='M 350 97.5 V 60' stroke='#2c3a44' stroke-width='2.2' fill='none'/><path d='M 350 47.5 L 344.38 60 L 355.62 60 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='365' y='77.5' font-size='17.22' fill='#2c3a44'>w<tspan dy='3.12' font-size='83.3%'>out</tspan><tspan dy='-3.12'></tspan></text></g><g id='g-vdp'><rect data-group=\"body\" x='412.5' y='43.75' width='95' height='45' rx='10' fill='#e8eef2' stroke='#2f6b63' stroke-width='1.5'/><text x='460' y='72.5' text-anchor='middle' font-size='17.22' fill='#2f6b63'>v dP</text></g><g id='g-note-7' class='fig-note'><text x='350' y='340' text-anchor='middle' font-size='16.0' fill='#2c3a44'>w<tspan dy='2.5' font-size='90%'>rev,in</tspan><tspan dy='-2.5'> = ∫v dP (압축기·펌프), w</tspan><tspan dy='2.5' font-size='90%'>rev,out</tspan><tspan dy='-2.5'> = −∫v dP (터빈)</tspan></text></g></svg>",
+          "groundClass": "other"
+        },
+        "latex": [
+          "w_{rev} = \\int_{1}^{2} v\\,dP + \\Delta ke + \\Delta pe",
+          "w_{rev} = \\int_{1}^{2} v\\,dP"
+        ],
+        "variables": {
+          "w_{rev}": "단위 질량당 가역 일 — 이 유도에서는 **들어오는 쪽이 양수** (kJ/kg)",
+          "v": "비체적 (m³/kg)",
+          "\\Delta ke": "단위 질량당 운동에너지 변화 (kJ/kg)",
+          "\\Delta pe": "단위 질량당 위치에너지 변화 (kJ/kg)"
+        },
+        "derivationSteps": [
+          {
+            "text": "정상유동 **내적 가역** 과정의 수지를 미분 꼴로 적되, 열과 일 둘 다 **들어오는 쪽을 양수**로 둡니다.",
+            "equations": [
+              "\\delta q_{rev} + \\delta w_{rev} = dh + dke + dpe"
+            ]
+          },
+          {
+            "text": "열을 상태량으로 바꿉니다. 7장의 엔트로피 정의가 그 다리입니다.",
+            "equations": [
+              "\\delta q_{rev} = T\\,ds"
+            ]
+          },
+          {
+            "text": "이제 7장의 둘째 T ds 관계식을 씁니다. 엔탈피가 들어간 쪽입니다.",
+            "equations": [
+              "T\\,ds = dh - v\\,dP"
+            ]
+          },
+          {
+            "text": "두 식을 이으면 열이 엔탈피와 압력만으로 적힙니다.",
+            "equations": [
+              "\\delta q_{rev} = T\\,ds",
+              "\\delta q_{rev} = dh - v\\,dP"
+            ]
+          },
+          {
+            "text": "첫 줄에 넣으면 엔탈피 항이 양쪽에서 지워지고, \\(v\\,dP\\) 는 오른쪽으로 넘어가 부호가 바뀝니다.",
+            "equations": [
+              "\\delta q_{rev} + \\delta w_{rev} = dh + dke + dpe",
+              "dh - v\\,dP + \\delta w_{rev} = dh + dke + dpe",
+              "\\delta w_{rev} = v\\,dP + dke + dpe"
+            ]
+          },
+          {
+            "text": "적분하면 결과가 나옵니다.",
+            "equations": [
+              "w_{rev} = \\int_{1}^{2} v\\,dP + \\Delta ke + \\Delta pe"
+            ]
+          },
+          {
+            "text": "터빈처럼 일을 내놓는 기기에는 값이 양수가 되게 부호를 뒤집어 씁니다.",
+            "equations": [
+              "w_{rev,out} = -\\int_{1}^{2} v\\,dP - \\Delta ke - \\Delta pe"
+            ]
+          }
+        ],
+        "assumptions": [
+          "**내적 가역** 정상유동입니다. 7장의 T ds 관계식과 달리 이 결과에는 그 조건이 남습니다 — 적분을 하려면 경로를 알아야 하기 때문입니다.",
+          "단순 압축성 계입니다. 전기, 자기, 표면장력 같은 다른 일 방식은 무시했습니다.",
+          "이 유도의 부호 규약은 **들어오는 일이 양수**입니다. 2장 규약과 반대이므로 옮겨 쓸 때 주의합니다."
+        ],
+        "notes": "엔탈피 항이 지워지는 다섯째 단계가 이 유도의 전부이고, 그 소거는 둘째 T ds 관계식 덕분입니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-revflow-r1",
+            "stage": "recall",
+            "prompt": "이 유도에서 열을 상태량으로 바꾸는 데 쓴 관계식은 무엇인가요?",
+            "answer": "엔탈피가 들어간 T ds 관계식입니다."
+          }
+        ]
+      },
+      {
+        "id": "bernoulli-from-flow-work",
+        "sectionRef": "sec-reversible-flow-work",
+        "kind": "derivation",
+        "topic": "일의 상한을 적는다",
+        "name": "비압축성 특수형과 베르누이 식",
+        "figure": {
+          "id": "fig-bernoulli-pipe",
+          "svg": "<svg viewBox='0 77 560 203' xmlns='http://www.w3.org/2000/svg'><rect y='77' width='560' height='203' rx='10' fill='#f2f5ee'/><g id='g-pipe'><path d='M90 186 L200 186 L330 106 L470 106 L470 134 L330 134 L200 214 L90 214 Z' fill='#dce6ee'/><path d='M90 186 H200 L330 106 H470 M90 214 H200 L330 134 H470' stroke='#2c3a44' stroke-width='2' fill='none'/></g><g id='g-press'><text x='84' y='172' text-anchor='end' font-size='13.78' fill='#2c3a44'>P<tspan dy='2.5' font-size='83.3%'>1</tspan><tspan dy='-2.5'></tspan></text><text x='455' y='92' text-anchor='middle' font-size='13.78' fill='#2c3a44'>P<tspan dy='2.5' font-size='83.3%'>2</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-vel'><path d='M96 200 H112' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M122 200 L112 195.5 L112 204.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='109' y='234' text-anchor='middle' font-size='13.78' fill='#2c3a44'>𝒱<tspan dy='2.5' font-size='83.3%'>1</tspan><tspan dy='-2.5'></tspan></text><path d='M340 120 H372' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M382 120 L372 115.5 L372 124.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='356' y='92' text-anchor='middle' font-size='13.78' fill='#2c3a44'>𝒱<tspan dy='2.5' font-size='83.3%'>2</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-heights'><path d='M90 252 H470' stroke='#2c3a44' stroke-width='1' fill='none'/><path d='M185 214 V252 M430 134 V252' stroke='#2c3a44' stroke-width='1' fill='none'/><text x='173' y='238' text-anchor='end' font-size='13.78' fill='#2c3a44'>z<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5'></tspan></text><text x='418' y='200' text-anchor='end' font-size='13.78' fill='#2c3a44'>z<tspan dy='2.5' font-size='70%'>2</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-note-6' class='fig-note'><text x='280' y='272' text-anchor='middle' font-size='13.78' fill='#2c3a44'>밀도로 쓴 꼴</text></g></svg>",
+          "groundClass": "process"
+        },
+        "latex": [
+          "w_{rev} = v(P_{2} - P_{1}) + \\Delta ke + \\Delta pe",
+          "v(P_{2} - P_{1}) + \\frac{\\mathcal{V}_{2}^{2} - \\mathcal{V}_{1}^{2}}{2} + g(z_{2} - z_{1}) = 0"
+        ],
+        "variables": {
+          "v": "비체적 — 비압축성이라 상수 (m³/kg)",
+          "\\mathcal{V}": "유속 (m/s)",
+          "z": "기준면에서 잰 높이 (m)",
+          "g": "중력가속도 (m/s²)"
+        },
+        "derivationSteps": [
+          {
+            "text": "앞 카드의 결과에서 출발합니다.",
+            "equations": [
+              "w_{rev} = \\int_{1}^{2} v\\,dP + \\Delta ke + \\Delta pe"
+            ]
+          },
+          {
+            "text": "유체가 비압축성이면 비체적이 상수라 적분 밖으로 나옵니다.",
+            "equations": [
+              "v = \\text{일정}",
+              "\\int_{1}^{2} v\\,dP = v(P_{2} - P_{1})"
+            ]
+          },
+          {
+            "text": "대입하면 비압축성 정상유동의 가역 일이 됩니다. 펌프 계산에 바로 쓰는 형태입니다.",
+            "equations": [
+              "w_{rev} = \\int_{1}^{2} v\\,dP + \\Delta ke + \\Delta pe",
+              "w_{rev} = v(P_{2} - P_{1}) + \\Delta ke + \\Delta pe"
+            ]
+          },
+          {
+            "text": "관이나 노즐처럼 **일을 주고받지 않는** 구간이면 왼쪽이 0 입니다.",
+            "equations": [
+              "w_{rev} = 0"
+            ]
+          },
+          {
+            "text": "두 에너지 항을 풀어 적으면 베르누이 식이 나옵니다.",
+            "equations": [
+              "w_{rev} = v(P_{2} - P_{1}) + \\Delta ke + \\Delta pe",
+              "v(P_{2} - P_{1}) + \\frac{\\mathcal{V}_{2}^{2} - \\mathcal{V}_{1}^{2}}{2} + g(z_{2} - z_{1}) = 0"
+            ]
+          },
+          {
+            "text": "비체적 대신 밀도로 적으면 유체역학에서 보던 꼴이 됩니다.",
+            "equations": [
+              "\\frac{P}{\\rho} + \\frac{\\mathcal{V}^{2}}{2} + gz = \\text{일정}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "비압축성입니다. 액체이거나 압력 변화가 작은 기체여야 합니다.",
+          "**내적 가역**입니다 — 마찰이나 충격파가 있으면 이 식이 그대로 성립하지 않습니다. 실제 배관 계산에서 손실 항을 따로 붙이는 이유가 이것입니다.",
+          "정상유동이고 일 상호작용이 없는 구간입니다."
+        ],
+        "notes": "유체역학의 식이 여기서 유도되면서 **적용 조건이 함께 딸려 옵니다.**",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-bern-c1",
+            "stage": "connect",
+            "prompt": "베르누이 식을 마찰이 있는 긴 배관에 그대로 쓸 수 없는 이유는 무엇인가요?",
+            "answer": "이 식이 내적 가역을 가정하고 유도되었기 때문입니다. 마찰은 비가역이라 그 가정을 깨므로, 실제 계산에서는 손실 항을 따로 더해 보정합니다.",
+            "gradingKeywords": [
+              "내적 가역 가정 위에서 얻은 식이다",
+              "마찰은 비가역이라 가정을 깬다",
+              "손실 항을 따로 붙여야 한다"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "three-compression-works",
+        "sectionRef": "sec-minimizing-compressor-work",
+        "kind": "derivation",
+        "topic": "압축일을 줄인다",
+        "name": "세 압축 경로의 일과 그 순서",
+        "figure": {
+          "id": "fig-compression-paths-area",
+          "svg": "<svg viewBox='0 25 560 254.5' xmlns='http://www.w3.org/2000/svg'><rect y='25' width='560' height='254.5' rx='10' fill='#f2f5ee'/><g id='g-axes'><g stroke='#2c3a44' stroke-width='1.5' fill='none'><path d='M110 230V60M110 230h390'/></g><path d='M110 50 L105.5 60 L114.5 60 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M510 230 L500 225.5 L500 234.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><g fill='#2c3a44' font-size='13.78'><text class='axis-name' x='110' y='40.1' text-anchor='middle'>P</text><text class='axis-name' x='519.6' y='232.6'>v</text></g><path class='guide' stroke-dasharray='4 4' id='guide-p12' data-shape='free' data-flat-on='none' d='M110 90 H250 M110 200 H394' stroke='#2c3a44' stroke-width='1' fill='none'/><g fill='#2c3a44' font-size='13.78'><text class='fig-note' x='98' y='94' text-anchor='end'>P<tspan dy='2.5' font-size='83.3%'>2</tspan><tspan dy='-2.5'></tspan></text><text class='fig-note' x='98' y='204' text-anchor='end'>P<tspan dy='2.5' font-size='83.3%'>1</tspan><tspan dy='-2.5'></tspan></text></g></g><g id='g-area'><path d='M110 90 L219 90 Q280 160 400 200 L110 200 Z' fill='#e8eef2'/></g><g id='g-start'><circle cx='400' cy='200' r='4.5' fill='#2c3a44'/><text x='414' y='205' font-size='13.78' fill='#2c3a44'>1</text></g><g id='g-poly'><path data-shape='falling' d='M400 200 Q280 160 219 90' stroke='#2c3a44' stroke-width='2' fill='none'/><text x='436' y='140' font-size='13.78' fill='#2c3a44'>폴리트로픽</text></g><g id='g-isen'><path data-shape='falling' d='M400 200 Q305 172 231 90' stroke='#4d7690' stroke-width='2' fill='none'/><text x='436' y='110' font-size='13.78' fill='#4d7690'>등엔트로피</text></g><g id='g-iso'><path data-shape='falling' d='M400 200 Q230 180 195 90' stroke='#2f6b63' stroke-width='2' fill='none'/><text x='436' y='170' font-size='13.78' fill='#2f6b63'>등온 (T 일정)</text></g><g id='g-order'><path d='M320 66 H260' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M250 66 L260 61.5 L260 70.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='332' y='71' font-size='13.78' fill='#2c3a44'>일 w 작아짐</text></g><g id='g-note-7' class='fig-note'><text x='280' y='272' text-anchor='middle' font-size='12.83' fill='#2c3a44'>왼쪽 면적이 좁을수록 일이 작습니다 — 등온이 최소입니다</text></g></svg>",
+          "groundClass": "other"
+        },
+        "latex": [
+          "w_{comp,in} = \\frac{kR(T_{2} - T_{1})}{k - 1}",
+          "w_{comp,in} = \\frac{nR(T_{2} - T_{1})}{n - 1}",
+          "w_{comp,in} = RT\\,\\ln\\frac{P_{2}}{P_{1}}"
+        ],
+        "variables": {
+          "k": "비열비 (무차원)",
+          "n": "폴리트로픽 지수 — 1 과 k 사이 (무차원)",
+          "R": "그 기체의 기체상수 (kJ/(kg·K))",
+          "P_{1}": "압축 전 절대압력 (kPa)"
+        },
+        "derivationSteps": [
+          {
+            "text": "1절의 식에서 출발합니다. 운동에너지와 위치에너지 변화는 무시합니다.",
+            "equations": [
+              "w_{comp,in} = \\int_{1}^{2} v\\,dP"
+            ]
+          },
+          {
+            "text": "적분에는 \\(v\\) 와 \\(P\\) 의 관계, 곧 «어떤 경로로 압축하는가» 가 필요해 이상기체 폴리트로픽으로 둡니다.",
+            "equations": [
+              "Pv^{n} = \\text{일정}",
+              "v = \\left(\\frac{\\text{일정}}{P}\\right)^{\\frac{1}{n}}"
+            ]
+          },
+          {
+            "text": "대입해 적분하고 상태방정식으로 정리하면 폴리트로픽 압축일이 나옵니다.",
+            "equations": [
+              "w_{comp,in} = \\int_{1}^{2} v\\,dP",
+              "w_{comp,in} = \\frac{nR(T_{2} - T_{1})}{n - 1} = \\frac{nRT_{1}}{n - 1}\\left[\\left(\\frac{P_{2}}{P_{1}}\\right)^{\\frac{n - 1}{n}} - 1\\right]"
+            ]
+          },
+          {
+            "text": "냉각이 없으면 7장대로 지수가 비열비이니 폴리트로픽 압축일 식에 그대로 넣습니다.",
+            "equations": [
+              "n = k",
+              "w_{comp,in} = \\frac{kR(T_{2} - T_{1})}{k - 1}"
+            ]
+          },
+          {
+            "text": "최대로 식혀 지수가 1 이면 분모가 0 이라 처음 적분으로 돌아가 계산합니다.",
+            "equations": [
+              "n = 1",
+              "Pv = RT = \\text{일정}",
+              "v = \\frac{RT}{P}"
+            ]
+          },
+          {
+            "text": "온도가 상수이므로 적분이 로그로 떨어집니다.",
+            "equations": [
+              "w_{comp,in} = \\int_{1}^{2} \\frac{RT}{P}\\,dP = RT\\,\\ln\\frac{P_{2}}{P_{1}}"
+            ]
+          },
+          {
+            "text": "P-v 왼쪽 면적으로 읽으면 **등온이 최소, 등엔트로피가 최대**이고, 지수를 1 쪽으로 낮출수록 등온에 가깝습니다.",
+            "equations": [
+              "w_{isothermal} \\le w_{polytropic} \\le w_{isentropic}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "이상기체이고 비열이 일정합니다.",
+          "세 경로 모두 **내적 가역**이고 같은 두 압력 사이입니다. 비교가 성립하려면 시작 상태와 끝 압력이 같아야 합니다.",
+          "운동에너지와 위치에너지 변화를 무시했습니다."
+        ],
+        "notes": "지수가 1 이면 폴리트로픽 식이 깨져 **적분으로 돌아가야** 하고, 4장 폴리트로픽에서 겪은 자리입니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-3comp-r1",
+            "stage": "recall",
+            "prompt": "폴리트로픽 지수가 1 일 때 폴리트로픽 압축일 식을 그대로 쓸 수 없는 이유는 무엇인가요?",
+            "answer": "분모가 0 이 되기 때문입니다. 그 경우는 적분으로 돌아가 로그 형태를 얻어야 합니다."
+          }
+        ]
+      },
+      {
+        "id": "optimal-interstage-pressure",
+        "sectionRef": "sec-minimizing-compressor-work",
+        "kind": "derivation",
+        "topic": "압축일을 줄인다",
+        "name": "다단 압축의 최적 중간압력",
+        "figure": {
+          "id": "fig-interstage-minimum",
+          "svg": "<svg viewBox='0 13 560 266.5' xmlns='http://www.w3.org/2000/svg'><rect y='13' width='560' height='266.5' rx='10' fill='#f2f5ee'/><g id='g-c1'><path d='M60 62 H113' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M123 62 L113 57.5 L113 66.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><circle data-group=\"body\" cx='145' cy='62' r='22' fill='#fffdf8' stroke='#2c3a44' stroke-width='1.5'/><line x1='134' y1='43' x2='164' y2='51' stroke='#2c3a44' stroke-width='1.5'/><line x1='134' y1='81' x2='164' y2='73' stroke='#2c3a44' stroke-width='1.5'/><text x='145' y='108' text-anchor='middle' font-size='13.78' fill='#2c3a44'>1단 압축</text></g><g id='g-cool'><path d='M167 62 H216' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M226 62 L216 57.5 L216 66.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='230' y='40' width='76' height='44' fill='#e8eef2' stroke='#2f6b63' stroke-width='1.5'/><polyline points='230,62 242.7,75 255.3,49 268,75 280.7,49 293.3,75 306,62' fill='none' stroke='#2c3a44' stroke-width='1.8' stroke-linejoin='round'/><text x='268' y='108' text-anchor='middle' font-size='13.78' fill='#2c3a44'>중간냉각</text></g><g id='g-c2'><path d='M308 62 H359' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M369 62 L359 57.5 L359 66.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><circle data-group=\"body\" cx='391' cy='62' r='22' fill='#fffdf8' stroke='#2c3a44' stroke-width='1.5'/><line x1='380' y1='43' x2='410' y2='51' stroke='#2c3a44' stroke-width='1.5'/><line x1='380' y1='81' x2='410' y2='73' stroke='#2c3a44' stroke-width='1.5'/><text x='391' y='108' text-anchor='middle' font-size='13.78' fill='#2c3a44'>2단 압축</text><path d='M413 62 H466' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M476 62 L466 57.5 L466 66.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/></g><g id='g-tags'><text x='145' y='28' text-anchor='middle' font-size='13.78' fill='#2f6b63'>P<tspan dy='2.5' font-size='83.3%'>1</tspan><tspan dy='-2.5'> → P</tspan><tspan dy='2.5' font-size='83.3%'>x</tspan><tspan dy='-2.5'></tspan></text><text x='391' y='28' text-anchor='middle' font-size='13.78' fill='#2f6b63'>P<tspan dy='2.5' font-size='83.3%'>x</tspan><tspan dy='-2.5'> → P</tspan><tspan dy='2.5' font-size='83.3%'>2</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-waxes'><path d='M110 230 V130' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M110 120 L105.5 130 L114.5 130 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M110 230 H350' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M360 230 L350 225.5 L350 234.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><g fill='#2c3a44' font-size='13.78'><text class='axis-name' x='103' y='113' text-anchor='end'>w</text><text class='axis-name' x='367' y='231.9'>P<tspan dy='2.5' font-size='83.3%'>x</tspan><tspan dy='-2.5'></tspan></text></g></g><g id='g-wcurve'><path d='M140 150 Q230 260 330 160' stroke='#4d7690' stroke-width='2' fill='none'/></g><g id='g-min'><circle cx='237' cy='207.5' r='4.5' fill='#2f6b63'/><path d='M237 213.5 V230' stroke='#2c3a44' stroke-width='1' fill='none'/><text x='237' y='250' text-anchor='middle' font-size='13.78' fill='#2f6b63'>기하평균</text></g><g id='g-equal'><path d='M405 230 H515' stroke='#2c3a44' stroke-width='1.5' fill='none'/><rect data-group=\"body\" x='415' y='170' width='32' height='60' fill='#dce6ee' stroke='#4d7690' stroke-width='2'/><rect data-group=\"body\" x='473' y='170' width='32' height='60' fill='#dce6ee' stroke='#4d7690' stroke-width='2'/><path d='M447 170 H473' stroke='#4d7690' stroke-width='1.2' fill='none'/><text x='431' y='250' text-anchor='middle' font-size='13.78' fill='#4d7690'>1단</text><text x='489' y='250' text-anchor='middle' font-size='13.78' fill='#4d7690'>2단</text></g><g id='g-note-7' class='fig-note'><text x='280' y='272' text-anchor='middle' font-size='12.83' fill='#2c3a44'>두 단의 일이 같음</text></g></svg>",
+          "groundClass": "process"
+        },
+        "latex": [
+          "P_{x} = \\sqrt{P_{1}P_{2}}",
+          "\\frac{P_{x}}{P_{1}} = \\frac{P_{2}}{P_{x}}"
+        ],
+        "variables": {
+          "P_{x}": "두 단 사이의 중간압력 (kPa)",
+          "P_{1}": "들목 압력 (kPa)",
+          "P_{2}": "최종 압력 (kPa)",
+          "T_{1}": "각 단에 들어가는 온도 — 중간냉각으로 같게 맞춘다 (K)"
+        },
+        "derivationSteps": [
+          {
+            "text": "총 일은 두 단의 합이고, 중간냉각으로 둘째 단 들목도 같은 \\(T_{1}\\) 이라 두 항이 같은 온도를 씁니다.",
+            "equations": [
+              "w_{comp,in} = w_{I,in} + w_{II,in}"
+            ]
+          },
+          {
+            "text": "폴리트로픽 식을 들목에서 중간압력까지, 중간압력에서 최종 압력까지 두 번 씁니다.",
+            "equations": [
+              "w_{I,in} = \\frac{nRT_{1}}{n - 1}\\left[\\left(\\frac{P_{x}}{P_{1}}\\right)^{\\frac{n - 1}{n}} - 1\\right]",
+              "w_{II,in} = \\frac{nRT_{1}}{n - 1}\\left[\\left(\\frac{P_{2}}{P_{x}}\\right)^{\\frac{n - 1}{n}} - 1\\right]",
+              "w_{comp,in} = \\frac{nRT_{1}}{n - 1}\\left[\\left(\\frac{P_{x}}{P_{1}}\\right)^{\\frac{n - 1}{n}} - 1\\right] + \\frac{nRT_{1}}{n - 1}\\left[\\left(\\frac{P_{2}}{P_{x}}\\right)^{\\frac{n - 1}{n}} - 1\\right]"
+            ]
+          },
+          {
+            "text": "이 식에서 **변수는 중간압력 하나뿐**입니다. 나머지는 전부 주어진 값입니다.",
+            "equations": [
+              "w_{comp,in} = f(P_{x})"
+            ]
+          },
+          {
+            "text": "최소가 되는 지점을 찾으려면 그 변수로 미분해 0 으로 둡니다.",
+            "equations": [
+              "\\frac{dw_{comp,in}}{dP_{x}} = 0"
+            ]
+          },
+          {
+            "text": "정리하면 중간압력이 두 압력의 기하평균으로 나옵니다.",
+            "equations": [
+              "P_{x} = \\sqrt{P_{1}P_{2}}"
+            ]
+          },
+          {
+            "text": "이것을 비로 다시 적으면 뜻이 분명해집니다 — **두 단의 압력비가 같아야** 합니다.",
+            "equations": [
+              "\\frac{P_{x}}{P_{1}} = \\frac{P_{2}}{P_{x}}"
+            ]
+          },
+          {
+            "text": "이 조건이면 두 대괄호가 같아져 두 단이 먹는 일도 같습니다.",
+            "equations": [
+              "w_{I,in} = w_{II,in}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "중간냉각으로 둘째 단의 들목 온도를 **첫째 단과 같게** 맞춥니다. 이 조건이 없으면 두 항의 \\(T_{1}\\) 이 달라 결과가 이 꼴로 나오지 않습니다.",
+          "두 단의 폴리트로픽 지수가 같습니다.",
+          "이상기체이고 중간냉각은 등압으로 일어납니다."
+        ],
+        "notes": "단수를 늘려도 모든 단의 압력비가 같을 때가 최적이고, 어디서 멈출지는 **비용**이 정합니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-interstage-c1",
+            "stage": "connect",
+            "prompt": "최적 조건에서 두 단이 먹는 일이 서로 같아지는 것을 식에서 어떻게 읽나요?",
+            "answer": "총 일이 두 대괄호의 합인데, 각 대괄호 안에 그 단의 압력비가 들어 있기 때문입니다. 두 압력비가 같아지면 두 대괄호가 같은 값이 되어 두 단의 일이 같아집니다.",
+            "gradingKeywords": [
+              "각 항이 그 단의 압력비로만 정해진다",
+              "압력비가 같으면 두 항이 같아진다",
+              "그래서 두 단의 일이 같다"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "compressor-work-summary",
+        "sectionRef": "sec-minimizing-compressor-work",
+        "kind": "summary",
+        "topic": "압축기 일",
+        "name": "이상기체 압축기 일 — 등엔트로피, 폴리트로픽, 등온",
+        "appliesTo": "이상기체를 가역으로 압축할 때 단위 질량당 들어가는 일을 경로별로 낼 때",
+        "latex": [
+          "w_{comp,in} = \\frac{kR(T_{2} - T_{1})}{k - 1}",
+          "w_{comp,in} = \\frac{nR(T_{2} - T_{1})}{n - 1}",
+          "w_{comp,in} = RT\\,\\ln\\frac{P_{2}}{P_{1}}",
+          "w_{rev} = \\int_{1}^{2} v\\,dP + \\Delta ke + \\Delta pe",
+          "w_{rev,out} = -\\int_{1}^{2} v\\,dP - \\Delta ke - \\Delta pe"
+        ],
+        "variables": {
+          "k": "비열비(등엔트로피)",
+          "n": "폴리트로픽 지수",
+          "R": "기체 상수"
+        },
+        "derivationSteps": [
+          "가역 정상유동 일 \\(\\int v\\,dP\\)에 경로마다 \\(Pv^k\\), \\(Pv^n\\), \\(Pv\\)가 일정하다는 조건을 넣은 결과입니다."
+        ],
+        "assumptions": [
+          "이상기체, 정상유동, 가역 과정입니다",
+          "운동·위치에너지 변화를 무시합니다"
+        ],
+        "notes": "세 경로 가운데 등온이 일이 가장 작다는 비교는 이론 「압축기 일을 줄이기」 절이 맡습니다."
+      },
+      {
+        "id": "entropy-generation-summary",
+        "sectionRef": "sec-entropy-balance",
+        "kind": "summary",
+        "topic": "엔트로피 생성",
+        "name": "밀폐계와 정상유동의 엔트로피 생성",
+        "appliesTo": "어떤 과정이 가능한지, 비가역성이 얼마인지 엔트로피 수지로 따질 때",
+        "latex": [
+          "S_{gen} = \\Delta S_{system} - S_{in} + S_{out}",
+          "\\Delta S_{system} = S_{2} - S_{1}",
+          "\\dot{S}_{gen} = \\sum_{out} \\dot{m}s - \\sum_{in} \\dot{m}s - \\sum \\frac{\\dot{Q}_{k}}{T_{k}}"
+        ],
+        "variables": {
+          "S_{gen}": "엔트로피 생성(0 이상)",
+          "S_{in}, S_{out}": "열과 질량으로 경계를 드나든 엔트로피",
+          "T_{k}": "열이 경계를 지나는 곳의 온도"
+        },
+        "derivationSteps": [
+          "밀폐계는 첫 식, 정상유동 검사체적은 둘째 식을 쓰고, 결과가 0보다 작으면 그 과정은 불가능합니다."
+        ],
+        "assumptions": [
+          "둘째 식은 정상유동 검사체적입니다"
+        ],
+        "notes": "부호와 경계 온도를 고르는 법은 이론 「엔트로피 수지」 두 절이 맡습니다."
+      },
+      {
+        "id": "isentropic-efficiency-defs",
+        "kind": "summary",
+        "topic": "이상과 견준다",
+        "name": "등엔트로피 효율 — 세 기기의 정의",
+        "latex": [
+          "\\eta_{T} = \\frac{w_{a}}{w_{s}} \\approx \\frac{h_{1} - h_{2a}}{h_{1} - h_{2s}}",
+          "\\eta_{C} = \\frac{w_{s}}{w_{a}} \\approx \\frac{h_{2s} - h_{1}}{h_{2a} - h_{1}}",
+          "\\eta_{N} = \\frac{\\mathcal{V}_{2a}^{2}}{\\mathcal{V}_{2s}^{2}} = \\frac{2(h_{1} - h_{2a}) + \\mathcal{V}_{1}^{2}}{2(h_{1} - h_{2s}) + \\mathcal{V}_{1}^{2}} \\approx \\frac{h_{1} - h_{2a}}{h_{1} - h_{2s}} \\quad (\\mathcal{V}_{1} \\approx 0)"
+        ],
+        "variables": {
+          "h_{2a}": "실제 과정의 출구 비엔탈피 (kJ/kg)",
+          "h_{2s}": "**같은 출구 압력**까지 등엔트로피로 갔을 때의 출구 비엔탈피 (kJ/kg)",
+          "\\eta_{T}": "터빈의 등엔트로피 효율 (무차원)",
+          "\\eta_{C}": "압축기의 등엔트로피 효율 (무차원)"
+        },
+        "derivationSteps": [
+          "터빈이 원하는 것은 일 출력이므로 실제를 이상으로 나눕니다 — \\(\\eta_{T} = \\frac{w_{a}}{w_{s}} \\approx \\frac{h_{1} - h_{2a}}{h_{1} - h_{2s}}\\) 입니다.",
+          "압축기가 원하는 것은 «적게 먹는 것» 이고 실제가 이상보다 더 먹으므로, 값이 1 을 넘지 않도록 이상을 분자에 둡니다 — \\(\\eta_{C} = \\frac{w_{s}}{w_{a}} \\approx \\frac{h_{2s} - h_{1}}{h_{2a} - h_{1}}\\) 입니다.",
+          "노즐이 원하는 것은 출구 운동에너지입니다. 제1원리 \\(h_1 + \\frac{\\mathcal{V}_1^2}{2} = h_2 + \\frac{\\mathcal{V}_2^2}{2}\\)(\\(\\Delta pe \\approx 0\\))에서 \\(\\eta_{N} = \\frac{\\mathcal{V}_{2a}^{2}}{\\mathcal{V}_{2s}^{2}} = \\frac{2(h_{1} - h_{2a}) + \\mathcal{V}_{1}^{2}}{2(h_{1} - h_{2s}) + \\mathcal{V}_{1}^{2}}\\)이며, 입구 속력을 무시할 수 있을 때(\\(\\mathcal{V}_{1} \\approx 0,\\ ke_1 \\ll h_1 - h_2\\))에만 \\(\\eta_{N} \\approx \\frac{h_{1} - h_{2a}}{h_{1} - h_{2s}}\\)로 줄어듭니다.",
+          "펌프는 압축기와 같은 자리이고, 비압축성이라 이상 일이 \\(w_{s} = v(P_{2} - P_{1})\\) 로 간단해집니다."
+        ],
+        "assumptions": [
+          "이상 과정은 같은 입구 상태에서 **같은 출구 압력**까지 가는 등엔트로피 과정입니다. 출구 상태가 같은 것이 아닙니다.",
+          "단열 기기입니다. 열이 오가면 이상 과정을 등엔트로피로 잡는 근거가 사라집니다.",
+          "엔탈피 차이로 바꿔 쓰는 것은 운동에너지와 위치에너지 변화를 무시할 수 있을 때입니다. 노즐은 그 무시가 성립하지 않아 정의 자체가 운동에너지로 되어 있습니다.",
+          "노즐의 엔탈피 비 근사 \\(\\eta_{N} \\approx \\frac{h_{1} - h_{2a}}{h_{1} - h_{2s}}\\)는 입구 운동에너지를 무시할 수 있을 때(\\(\\mathcal{V}_{1} \\approx 0,\\ ke_{1} \\ll h_{1} - h_{2}\\))에만 성립합니다."
+        ],
+        "notes": "세 정의를 따로 외우면 부호와 분모를 자주 틀립니다. «그 기기가 **원하는 것**이 무엇인가» 를 먼저 말하고, 효율이 **1 을 넘지 않도록** 놓습니다. 이 두 줄이면 셋 다 그 자리에서 세워집니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-etadef-r1",
+            "stage": "recall",
+            "prompt": "압축기 효율에서 분자에 오는 것은 실제 일인가요, 등엔트로피 일인가요?",
+            "answer": "등엔트로피 일입니다."
+          }
+        ]
+      },
+      {
+        "id": "entropy-balance-closed",
+        "sectionRef": "sec-entropy-balance",
+        "kind": "derivation",
+        "topic": "생성을 센다",
+        "name": "엔트로피 수지와 밀폐계 형",
+        "figure": {
+          "id": "fig-entropy-ledger-closed",
+          "svg": "<svg viewBox='0 66.8 560 218.8' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='밀폐계 엔트로피 수지: 열만 엔트로피를 전달하고 일은 전달하지 않습니다'><rect y='66.8' width='560' height='218.8' rx='10' fill='#f2f5ee'/><g id='g-sys'><rect data-group='body' x='190' y='95' width='186' height='110' rx='8' fill='#fffdf8' stroke='#2c3a44' stroke-width='2'/><text x='283' y='82' text-anchor='middle' font-size='13.78' font-weight='700' fill='#2c3a44'>밀폐계</text></g><g id='g-acc'><text x='283' y='132' text-anchor='middle' font-size='13.78' font-weight='700' fill='#2c3a44'>축적: ΔS</text></g><g id='g-gen'><circle cx='216' cy='170' r='5' fill='#2f6b63'/><text x='228' y='175' font-size='13.78' font-weight='700' fill='#2f6b63'>내부 생성 S<tspan dy='2.5' font-size='84%'>gen</tspan><tspan dy='-2.5'> ≥ 0</tspan></text></g><g id='g-heat'><path d='M86 158 H178' stroke='#b85d19' stroke-width='2.6' fill='none'/><path d='M178 152 L190 158 L178 164 Z' fill='#b85d19' stroke='#b85d19' stroke-width='0.75' stroke-linejoin='round'/><text x='117' y='133' text-anchor='end' font-size='13.78' font-weight='700' fill='#9a470e'>열 (</text><g class='frac'><text x='132' y='125.18' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='13.78' text-anchor='middle' fill='#9a470e'>Q<tspan dy='2.5' font-size='84%'>k</tspan><tspan dy='-2.5'></tspan></text><line x1='121.9' y1='130.5' x2='142.1' y2='130.5' stroke='#9a470e' stroke-width='1' stroke-linecap='butt'/><text x='132' y='145.6' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='13.78' text-anchor='middle' fill='#9a470e'>T<tspan dy='2.5' font-size='84%'>k</tspan><tspan dy='-2.5'></tspan></text></g><text x='147' y='133' text-anchor='start' font-size='13.78' font-weight='700' fill='#9a470e'>)</text><text x='132' y='185' text-anchor='middle' font-size='13.78' fill='#9a470e'>엔트로피 전달 O</text></g><g id='g-work'><path d='M283 250 V218' stroke='#5b5f57' stroke-width='2' stroke-dasharray='5 3' fill='none'/><path d='M283 207 L278 218 L288 218 Z' fill='#5b5f57' stroke='#5b5f57' stroke-width='0.75' stroke-linejoin='round'/><line x1='274' y1='196' x2='292' y2='214' stroke='#b23b3b' stroke-width='3'/><line x1='292' y1='196' x2='274' y2='214' stroke='#b23b3b' stroke-width='3'/><text x='303' y='242' font-size='13.78' font-weight='700' fill='#b23b3b'>일 (S<tspan dy='2.5' font-size='84%'>work</tspan><tspan dy='-2.5'> = 0 · 차단)</tspan></text></g><g id='g-note-7' class='fig-note'><text x='280' y='278' text-anchor='middle' font-size='12.8' fill='#2c3a44'>밀폐계 경계는 열만 엔트로피를 넘깁니다 — 단열이면 열 길도 닫혀 ΔS = S<tspan dy='2.5' font-size='90%'>gen</tspan><tspan dy='-2.5'> ≥ 0</tspan></text></g></svg>",
+          "groundClass": "other"
+        },
+        "latex": [
+          "S_{in} - S_{out} + S_{gen} = \\Delta S_{system}",
+          "\\sum \\frac{Q_{k}}{T_{k}} + S_{gen} = \\Delta S_{system}"
+        ],
+        "variables": {
+          "S_{gen}": "계 경계 **안에서** 생성된 엔트로피 (kJ/K)",
+          "Q_{k}": "경계의 지점 k 에서 오간 열 (kJ; 계로 유입 시 \\(Q_k > 0\\), 계에서 유출 시 \\(Q_k < 0\\))",
+          "T_{k}": "그 지점의 **경계 온도** (K)",
+          "\\Delta S_{system}": "계의 엔트로피 변화 (kJ/K)"
+        },
+        "derivationSteps": [
+          {
+            "text": "7장의 증가 원리를 들어온 것, 나간 것, 생성, 쌓인 것의 수지로 다시 적습니다.",
+            "equations": [
+              "S_{in} - S_{out} + S_{gen} = \\Delta S_{system}"
+            ]
+          },
+          {
+            "text": "오른쪽 항은 상태량이라 계산이 쉽습니다. 처음과 나중 값을 빼면 됩니다.",
+            "equations": [
+              "\\Delta S_{system} = S_{2} - S_{1}"
+            ]
+          },
+          {
+            "text": "전달 항을 두 갈래로 나눕니다. 엔트로피가 경계를 넘는 길은 열과 질량 둘뿐입니다.",
+            "equations": [
+              "S_{heat} = \\sum \\frac{Q_{k}}{T_{k}}",
+              "S_{mass} = ms"
+            ]
+          },
+          {
+            "text": "일에는 엔트로피가 딸려 오지 않아, 제2법칙이 여기서 열과 일을 가릅니다.",
+            "equations": [
+              "S_{work} = 0"
+            ]
+          },
+          {
+            "text": "이제 밀폐계로 좁힙니다. 질량이 드나들지 않으므로 그 항이 통째로 사라집니다.",
+            "equations": [
+              "S_{in} - S_{out} + S_{gen} = \\Delta S_{system}",
+              "S_{mass} = 0",
+              "\\sum \\frac{Q_{k}}{T_{k}} + S_{gen} = \\Delta S_{system}"
+            ]
+          },
+          {
+            "text": "실제 계산에서는 나머지를 다 구한 뒤 **남은 것**으로 생성을 얻습니다.",
+            "equations": [
+              "S_{gen} = \\Delta S_{system} - \\sum \\frac{Q_{k}}{T_{k}} \\ge 0"
+            ]
+          },
+          {
+            "text": "단열 밀폐계이면 열 항도 사라져 7장의 증가 원리가 그대로 나옵니다.",
+            "equations": [
+              "S_{gen} = \\Delta S_{system} \\ge 0"
+            ]
+          }
+        ],
+        "assumptions": [
+          "\\(T_{k}\\) 는 **경계 지점의 온도**입니다. 계 안의 평균 온도가 아닙니다.",
+          "이렇게 구한 생성은 **내가 그린 경계 안**의 것만 셉니다. 바깥의 비가역까지 세려면 경계를 넓혀 다시 씁니다.",
+          "\\(S_{gen}\\) 은 상태량이 아니라 경로에 달린 양입니다.",
+          "부호 규약: 열 \\(Q_{k}\\)는 계로 유입될 때 양수(\\(Q_{k} > 0\\)), 계에서 유출될 때 음수(\\(Q_{k} < 0\\))로 대입합니다."
+        ],
+        "notes": "ΔS 는 표에서, 열 항은 **경계 온도**로 나눠 구하고 그 차이를 생성으로 읽는 것이 표준 순서입니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-balclosed-r1",
+            "stage": "recall",
+            "prompt": "밀폐계에서 사라지는 전달 항은 무엇인가요?",
+            "answer": "질량에 의한 엔트로피 전달 항입니다."
+          },
+          {
+            "id": "cc-f-balclosed-c1",
+            "stage": "connect",
+            "prompt": "생성 항을 직접 계산하지 않고 «남은 것» 으로 구하는 이유는 무엇인가요?",
+            "answer": "생성은 상태량이 아니라 과정 중에 일어난 비가역의 결과라 직접 셀 수 있는 값이 아니기 때문입니다. 반면 엔트로피 변화는 표에서, 열 전달은 에너지 수지에서 구할 수 있으므로 그 둘로부터 남은 것으로 얻습니다.",
+            "gradingKeywords": [
+              "생성은 상태량이 아니다",
+              "직접 잴 수 있는 양이 아니다",
+              "엔트로피 변화와 열 항을 먼저 구하고 남은 것으로 얻는다"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "entropy-balance-cv-steady",
+        "sectionRef": "sec-entropy-balance-cv",
+        "kind": "derivation",
+        "topic": "생성을 센다",
+        "name": "검사체적의 엔트로피 수지 — 정상류 형",
+        "figure": {
+          "id": "fig-cv-steady-balance",
+          "svg": "<svg viewBox='0 71 560 208.5' xmlns='http://www.w3.org/2000/svg'><rect y='71' width='560' height='208.5' rx='10' fill='#f2f5ee'/><g id='g-cv'><rect data-group=\"body\" x='210' y='100' width='140' height='100' fill='none' stroke='#4d7690' stroke-width='1.5' stroke-dasharray='6 5'/><text x='280' y='86' text-anchor='middle' font-size='13.78' fill='#4d7690'>검사체적</text></g><g id='g-gen'><circle cx='245' cy='172' r='5' fill='#2f6b63'/><text x='258' y='177' font-size='13.78' fill='#2f6b63'>생성 Ṡ</text></g><g id='g-in'><path d='M110 150 H196' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M206 150 L196 145.5 L196 154.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='150' y='132' text-anchor='middle' font-size='13.78' fill='#2c3a44'>들목 s<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-out'><path d='M358 150 H430' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M440 150 L430 145.5 L430 154.5 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='397' y='132' text-anchor='middle' font-size='13.78' fill='#2c3a44'>날목 s<tspan dy='2.5' font-size='70%'>2</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-order'><path d='M430 250 H545' stroke='#2c3a44' stroke-width='1.5' fill='none'/><rect data-group=\"body\" x='445' y='218' width='30' height='32' fill='#dce6ee' stroke='#4d7690' stroke-width='2'/><text x='460' y='204' text-anchor='middle' font-size='13.78' fill='#4d7690'>s<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5'></tspan></text><rect data-group=\"body\" x='500' y='196' width='30' height='54' fill='#dce6ee' stroke='#4d7690' stroke-width='2'/><text x='515' y='182' text-anchor='middle' font-size='13.78' fill='#4d7690'>s<tspan dy='2.5' font-size='70%'>2</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-note-6' class='fig-note'><text x='280' y='272' text-anchor='middle' font-size='12.83' fill='#2c3a44'>비엔트로피 감소 불가</text></g></svg>",
+          "groundClass": "other"
+        },
+        "latex": [
+          "\\dot{S}_{gen} = \\sum_{out} \\dot{m}s - \\sum_{in} \\dot{m}s - \\sum \\frac{\\dot{Q}_{k}}{T_{k}}",
+          "\\dot{S}_{gen} = \\dot{m}(s_{2} - s_{1}) \\ge 0"
+        ],
+        "variables": {
+          "\\dot{S}_{gen}": "엔트로피 생성률 (kW/K)",
+          "\\dot{m}": "질량유량 (kg/s)",
+          "\\dot{Q}_{k}": "경계의 지점 k 를 지나는 열전달률 (kW; 검사체적으로 유입 시 \\(\\dot{Q}_k > 0\\), 유출 시 \\(\\dot{Q}_k < 0\\))",
+          "T_{k}": "그 지점의 경계 온도 (K)"
+        },
+        "derivationSteps": [
+          {
+            "text": "앞 카드의 수지를 시간율 꼴로 적고 질량 항을 살리는, 5장과 같은 확장입니다.",
+            "equations": [
+              "\\sum \\frac{\\dot{Q}_{k}}{T_{k}} + \\sum_{in} \\dot{m}s - \\sum_{out} \\dot{m}s + \\dot{S}_{gen} = \\frac{dS_{CV}}{dt}"
+            ]
+          },
+          {
+            "text": "정상류라 검사체적 안 상태가 그대로여서 오른쪽이 0 입니다.",
+            "equations": [
+              "\\frac{dS_{CV}}{dt} = 0"
+            ]
+          },
+          {
+            "text": "생성에 대해 풀면 정상류 형이 나옵니다.",
+            "equations": [
+              "\\sum \\frac{\\dot{Q}_{k}}{T_{k}} + \\sum_{in} \\dot{m}s - \\sum_{out} \\dot{m}s + \\dot{S}_{gen} = 0",
+              "\\dot{S}_{gen} = \\sum_{out} \\dot{m}s - \\sum_{in} \\dot{m}s - \\sum \\frac{\\dot{Q}_{k}}{T_{k}}"
+            ]
+          },
+          {
+            "text": "들목과 날목이 하나씩이면 질량유량이 같으므로 묶어 낼 수 있습니다.",
+            "equations": [
+              "\\dot{m}_{1} = \\dot{m}_{2} = \\dot{m}",
+              "\\dot{S}_{gen} = \\dot{m}(s_{2} - s_{1}) - \\sum \\frac{\\dot{Q}_{k}}{T_{k}}"
+            ]
+          },
+          {
+            "text": "여기에 단열 조건을 더하면 열 항이 사라집니다.",
+            "equations": [
+              "\\dot{S}_{gen} = \\dot{m}(s_{2} - s_{1}) \\ge 0"
+            ]
+          },
+          {
+            "text": "단열 정상류 기기를 지나면 비엔트로피는 **줄어들 수 없어**, T-s 선이 오른쪽으로만 기웁니다.",
+            "equations": [
+              "s_{2} \\ge s_{1}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "정상류입니다. 검사체적 안에 아무것도 쌓이지 않습니다.",
+          "\\(T_{k}\\) 는 경계 지점의 온도입니다. 경계를 어디에 그렸는지에 따라 값이 달라집니다.",
+          "마지막 두 줄은 들목과 날목이 하나씩일 때입니다. 혼합실이나 열교환기는 셋째 줄의 형태를 그대로 씁니다.",
+          "부호 규약: 열전달률 \\(\\dot{Q}_{k}\\)는 검사체적으로 유입될 때 양수(\\(\\dot{Q}_{k} > 0\\)), 유출될 때 음수(\\(\\dot{Q}_{k} < 0\\))로 대입합니다."
+        ],
+        "notes": "**경계를 어디에 그리느냐**가 난이도를 정해, 열교환기는 두 흐름을 함께 감싸면 경계 온도가 필요 없습니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-balcv-c1",
+            "stage": "connect",
+            "prompt": "단열 정상류 기기에서 출구 비엔트로피가 입구보다 작을 수 없는 이유를 이 식으로 설명하면 무엇인가요?",
+            "answer": "단열이라 열 항이 0 이고 정상류라 쌓이는 몫도 0 이므로, 생성률이 곧 질량유량과 비엔트로피 차이의 곱이 됩니다. 생성률은 음수가 될 수 없으므로 그 차이도 음수가 될 수 없습니다.",
+            "gradingKeywords": [
+              "단열이라 열 항이 0 이다",
+              "정상류라 쌓이는 몫이 0 이다",
+              "생성률이 음수가 될 수 없으므로 비엔트로피 차이도 음수가 아니다"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch08-p01",
+      "ramp": 1,
+      "section": "sec-reversible-flow-work",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 영문 문항이다 — 비체적 0.001002 는 표의 자릿수를 그대로 쓰므로 압력차 곱과 효율 나눗셈에 계산기를 전제로 둔다"
+      },
+      "noDiagramReason": "",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "등엔트로피 효율이 75 % 인 정상 유동 펌프가 비압축성 액체 물(v = 0.001002 \\(\\mathrm{m^3/kg}\\))을 90 kPa 에서 3.2 MPa 로 올릴 때 (a) 가역 입력 일 \\(w_{rev,in}\\) [kJ/kg] 과 (b) 실제 입력 일 \\(w_{a,in}\\) [kJ/kg] 를 구하시오.",
+      "solutionTemplate": "구할 것: w_{rev,in},\\ w_{a,in}\\ [\\mathrm{kJ/kg}] · 조건: 비압축성,\\ v = 0.001002\\ \\mathrm{m^3/kg},\\ \\eta_P = 0.75\n표:\n| 항목 | ① 펌프 입구 | ② 펌프 출구 |\n| 압력 \\(P\\) [kPa] | 90 | 3200 (3.2 MPa) |\n| 비체적 \\(v\\) [\\(\\mathrm{m^3/kg}\\)] | 0.001002 | 0.001002 (비압축성) |\n| 등엔트로피 효율 \\(\\eta_P\\) | 75 % | 목표: \\(w_{rev,in}\\), \\(w_{a,in}\\) |\n정상유동에서 가역 일(받는 일)은\nw_{rev} = \\int_{1}^{2} v\\,dP + \\Delta ke + \\Delta pe\n이고, 운동·위치에너지 변화를 무시하면 비압축성이면 v 가 적분 밖으로 나오므로 가역 일은 v(P_2 - P_1) 이 된다\n(a)\\ w_{rev,in} = 0.001002 \\times (3200 - 90) = ___BLANK_1___\\,\\mathrm{kJ/kg}\n(b)\\ 펌프는 이상 일이 분자이므로\\ w_{a,in} = \\frac{w_{rev,in}}{\\eta_P} = \\frac{___@BLANK_1___}{0.75} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "압력차를 kPa 로 넣으면 결과가 곧바로 kJ/kg 으로 떨어집니다",
+          "answer": "3.12",
+          "explanation": "\\(0.001002 \\times 3110 = 3.11622\\) 입니다. 압력차가 3.11 MPa 나 되는데도 일이 3 kJ/kg 남짓인 것은 액체의 비체적이 그만큼 작기 때문입니다.",
+          "figureSlot": "fig-ch08-p01-wrev-slot",
+          "figureAnswer": "3.12 kJ/kg"
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "실제 펌프는 이상보다 일을 더 먹으므로 나눗셈이 됩니다",
+          "answer": "4.15 kJ/kg",
+          "explanation": "\\(\\frac{3.11622}{0.75}=4.15496\\) 이므로 약 4.15 kJ/kg 입니다. 실제 일이 이상 일보다 커졌는지 확인합니다.",
+          "figureSlot": "fig-ch08-p01-wact-slot",
+          "figureAnswer": "4.15 kJ/kg"
+        }
+      ],
+      "expectedOutput": "물성 출처 — 이 문제가 준 비체적은 교재 포화수 표에서 그 압력의 포화액 값 \\(v_f\\) 로 읽는 값입니다.",
+      "relatedFormulas": [
+        "reversible-steady-flow-work",
+        "isentropic-efficiency-defs"
+      ],
+      "diagrams": [
+        {
+          "id": "fig-ch08-p01-pump",
+          "kind": "illustrative",
+          "title": "액체 물을 올리는 정상 유동 펌프",
+          "caption": "입구와 출구 압력, 펌프 효율이 있는 장치입니다.",
+          "rationale": "지문의 상황과 주어진 값만 놓고 구할 값은 「?」로 비워 둔 힌트 그림입니다.",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 41 640 253.5' role='img' aria-label='정상 유동 펌프가 액체 물을 90 kPa 에서 3.2 MPa 로 올리는 개략도'><circle data-group=\"body\" cx='320' cy='200' r='28' fill='#f4f6f9' stroke='#5b6573' stroke-width='1.8'/><line x1='320' y1='172' x2='348' y2='172' stroke='#5b6573' stroke-width='1.8' stroke-linecap='butt'/><line x1='40.0' y1='200.0' x2='278.0' y2='200.0' stroke='#5b6573' stroke-width='2.2'/><path d='M292.00 200.00 L278.00 207.00 L278.00 193.00 Z' fill='#5b6573' stroke='#5b6573' stroke-width='0.75' stroke-linejoin='round'/><line x1='348.0' y1='172.0' x2='586.0' y2='172.0' stroke='#5b6573' stroke-width='2.2'/><path d='M600.00 172.00 L586.00 179.00 L586.00 165.00 Z' fill='#5b6573' stroke='#5b6573' stroke-width='0.75' stroke-linejoin='round'/><text data-reveal='1' x='40.0' y='238.0' font-size='15.75' fill='#1f2933' text-anchor='start'>입구: 90 kPa 액체 물</text><text data-reveal='1' x='600.0' y='140.0' font-size='15.75' fill='#1f2933' text-anchor='end'>출구: 3.2 MPa</text><text data-reveal='1' x='320.0' y='286.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>등엔트로피 효율 75 %</text><text x='150.0' y='58.0' font-size='15.75' fill='#1f2933' text-anchor='start'>가역 입력 일 <tspan id='fig-ch08-p01-wrev-slot'>?</tspan></text><text x='150.0' y='88.0' font-size='15.75' fill='#1f2933' text-anchor='start'>실제 입력 일 <tspan id='fig-ch08-p01-wact-slot'>?</tspan></text></svg>",
+          "revealMode": "values",
+          "groundClass": "device"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "lo1",
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch08-p02",
+      "ramp": 1,
+      "section": "sec-minimizing-compressor-work",
+      "noDiagramReason": "",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "공기(k = 1.4, R = 0.287 kJ/(kg·K))를 96 kPa, 295 K 에서 1536 kPa 까지 2단 등엔트로피 압축(중간냉각 후 295 K 복귀)할 때 (a) 최소일 중간냉각 압력 \\(P_x\\) [kPa], (b) 각 단 압력비, (c) 총 압축 일 \\(w_{comp,in}\\) [kJ/kg] 를 구하시오.",
+      "solutionTemplate": "구할 것: P_x\\ [\\mathrm{kPa}],\\ \\frac{P_x}{P_1},\\ w_{comp,in}\\ [\\mathrm{kJ/kg}] · 조건: P_1 = 96\\ \\mathrm{kPa},\\ P_2 = 1536\\ \\mathrm{kPa},\\ T_x = T_1 = 295\\ \\mathrm{K},\\ s_{out} = s_{in}\n표:\n| 단계 | 압력 \\(P\\) [kPa] | 입구 온도 \\(T\\) [K] | 조건 |\n| 1단 입구 | 96 | 295 | 등엔트로피 (\\(k = 1.4\\)) |\n| 중간냉각기 | \\(P_x\\) 구할 값 | 295 (완전 냉각) | 두 압력의 기하평균 |\n| 2단 출구 | 1536 | — | 총 압축일 \\(w_{comp,in}\\) 구할 값 |\n총 일을 P_x 의 함수로 적고 최소가 되는 지점을 찾으면 기하평균이 나온다\n(a)\\ P_x = \\sqrt{P_{1}P_2} = \\sqrt{96 \\times 1536} = ___BLANK_1___\n(b)\\ 두 단의 압력비가 같아야 최소이므로 단당 압력비는 \\frac{P_x}{P_1} = \\frac{___@BLANK_1___}{96} = ___BLANK_2___\n(c)\\ 한 단의 일을 구해 두 배 하면\\ w_{comp,in} = 2 \\times 1.0045 \\times (438.4 - 295) = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "두 끝 압력의 기하평균입니다",
+          "answer": "384 kPa",
+          "explanation": "\\(\\sqrt{96 \\times 1536} = \\sqrt{147456} = 384\\) 이므로 384 kPa 입니다.",
+          "figureSlot": "fig-ch08-p02-px-slot",
+          "figureAnswer": "384 kPa"
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "중간 압력을 두 끝 압력으로 각각 나눠 봅니다",
+          "answer": "4.00",
+          "explanation": "\\(\\frac{384}{96} = 4\\) 이고 \\(\\frac{1536}{384} = 4\\) 이므로 두 단이 같은 압력비 4.00 을 갖습니다. 이 조건이 만족되면 두 단이 먹는 일도 서로 같아집니다.",
+          "figureSlot": "fig-ch08-p02-ratio-slot",
+          "figureAnswer": "4.00"
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "중간냉각 덕분에 둘째 단도 같은 295 K 에서 출발합니다",
+          "answer": "288 kJ/kg",
+          "explanation": "각 단의 출구 온도는 \\(295 \\times 4^{0.2857} = 438.4\\) K 입니다. 한 단의 일은 \\(\\frac{kR}{k - 1}(438.4 - 295) = 1.0045 \\times 143.4 = 144.0\\) kJ/kg 이고, 두 단이 같으므로 총 일은 288 kJ/kg 입니다.",
+          "figureSlot": "fig-ch08-p02-work-slot",
+          "figureAnswer": "288 kJ/kg"
+        }
+      ],
+      "expectedOutput": "물성 출처 — 비열비는 교재 Table A-2 의 공기 행, 기체상수는 Table A-1 의 공기 행에서 읽는 값입니다.",
+      "relatedFormulas": [
+        "optimal-interstage-pressure",
+        "three-compression-works"
+      ],
+      "diagrams": [
+        {
+          "id": "fig-ch08-p02-two-stage",
+          "kind": "illustrative",
+          "title": "중간냉각기를 낀 두 단 압축",
+          "caption": "1단 출구 공기가 중간냉각기에서 295 K 로 돌아온 뒤 2단으로 들어갑니다.",
+          "rationale": "지문의 상황과 주어진 값만 놓고 구할 값은 「?」로 비워 둔 힌트 그림입니다.",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 39 640 225.5' role='img' aria-label='공기를 중간냉각기를 낀 두 단 압축기로 96 kPa 에서 1536 kPa 까지 올리는 개략도'><circle data-group=\"body\" cx='170' cy='200' r='28' fill='#f4f6f9' stroke='#5b6573' stroke-width='1.8'/><line x1='156' y1='224.25' x2='194.25' y2='214' stroke='#5b6573' stroke-width='1.8' stroke-linecap='butt'/><line x1='156' y1='175.75' x2='194.25' y2='186' stroke='#5b6573' stroke-width='1.8' stroke-linecap='butt'/><circle data-group=\"body\" cx='470' cy='200' r='28' fill='#f4f6f9' stroke='#5b6573' stroke-width='1.8'/><line x1='456' y1='224.25' x2='494.25' y2='214' stroke='#5b6573' stroke-width='1.8' stroke-linecap='butt'/><line x1='456' y1='175.75' x2='494.25' y2='186' stroke='#5b6573' stroke-width='1.8' stroke-linecap='butt'/><rect data-group=\"body\" x='290.0' y='168.0' width='60.0' height='64.0' fill='#f4f6f9' stroke='#b5652f' stroke-width='1.8' rx='6'/><text x='320.0' y='206.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>냉각</text><line x1='30.0' y1='200.0' x2='128.0' y2='200.0' stroke='#5b6573' stroke-width='2.2'/><path d='M142.00 200.00 L128.00 207.00 L128.00 193.00 Z' fill='#5b6573' stroke='#5b6573' stroke-width='0.75' stroke-linejoin='round'/><line x1='198.0' y1='200.0' x2='276.0' y2='200.0' stroke='#5b6573' stroke-width='2.2'/><path d='M290.00 200.00 L276.00 207.00 L276.00 193.00 Z' fill='#5b6573' stroke='#5b6573' stroke-width='0.75' stroke-linejoin='round'/><line x1='350.0' y1='200.0' x2='428.0' y2='200.0' stroke='#5b6573' stroke-width='2.2'/><path d='M442.00 200.00 L428.00 207.00 L428.00 193.00 Z' fill='#5b6573' stroke='#5b6573' stroke-width='0.75' stroke-linejoin='round'/><line x1='498.0' y1='200.0' x2='596.0' y2='200.0' stroke='#5b6573' stroke-width='2.2'/><path d='M610.00 200.00 L596.00 207.00 L596.00 193.00 Z' fill='#5b6573' stroke='#5b6573' stroke-width='0.75' stroke-linejoin='round'/><text data-reveal='1' x='30.0' y='160.0' font-size='15.75' fill='#1f2933' text-anchor='start'>96 kPa, 295 K</text><text data-reveal='1' x='610.0' y='160.0' font-size='15.75' fill='#1f2933' text-anchor='end'>1536 kPa</text><text data-reveal='1' x='400.0' y='232.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>295 K</text><text x='170.0' y='256.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1단</text><text x='470.0' y='256.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>2단</text><text x='320.0' y='138.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>중간냉각 압력 <tspan id='fig-ch08-p02-px-slot'>?</tspan></text><text x='160.0' y='56.0' font-size='15.75' fill='#1f2933' text-anchor='start'>단당 압력비 <tspan id='fig-ch08-p02-ratio-slot'>?</tspan></text><text x='160.0' y='86.0' font-size='15.75' fill='#1f2933' text-anchor='start'>총 압축 일 <tspan id='fig-ch08-p02-work-slot'>?</tspan></text></svg>",
+          "revealMode": "values",
+          "groundClass": "device"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch08-p06",
+      "ramp": 1,
+      "section": "sec-isentropic-efficiency",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 예제다 — 분수 지수 거듭제곱과 효율 나눗셈이 등엔트로피 관계식 자체라 계산기를 전제로 둔다(시험도 계산기를 쓴다)"
+      },
+      "prompt": "아르곤(일정 비열 이상기체, k = 1.667)을 200 kPa, 27 °C 에서 2 MPa 로 압축해 550 °C 로 내보내는 단열 정상유동 압축기의 (a) 등엔트로피 출구 온도 \\(T_{2s}\\) [K] 와 (b) 등엔트로피 효율 \\(\\eta_C\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: T_{2s}\\ [\\mathrm{K}],\\ \\eta_C · 조건: 단열,\\ T_1 = 300.15\\ \\mathrm{K},\\ T_2 = 823.15\\ \\mathrm{K},\\ \\frac{P_2}{P_1} = 10\n표:\n| 항목 | ① 압축기 입구 | ② 압축기 출구 |\n| 압력 \\(P\\) [kPa] | 200 | 2000 (2 MPa) |\n| 온도 \\(T\\) [K] | 300.15 (27 °C) | 823.15 (550 °C) |\n| 물성, 목표 | 아르곤 \\(k = 1.667\\) | \\(T_{2s}\\), \\(\\eta_C\\) 구할 값 |\n(a) T_{2s} = T_1\\left(\\frac{P_2}{P_1}\\right)^{\\frac{k-1}{k}} = 300.15 \\times 10^{0.4} = ___BLANK_1___\n압축기는 이상 일이 분자이고, 비열이 일정하면 일의 비는 온도 상승의 비다\n(b) \\eta_C = \\frac{w_s}{w_a} = \\frac{T_{2s} - T_1}{T_2 - T_1} = \\frac{___@BLANK_1___ - 300.15}{823.15 - 300.15} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "나중 압력과 처음 압력의 비 10 을 \\(\\frac{k-1}{k} = 0.4\\) 제곱한 값에 처음 온도를 곱합니다",
+          "answer": "754\\,\\mathrm{K}",
+          "explanation": "10 의 0.4 제곱은 2.512 이고 300.15 × 2.512 = 753.9 이므로 세 자리로 754 K 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "이상 온도 상승을 실제 온도 상승으로 나눕니다",
+          "answer": "0.868",
+          "explanation": "\\(\\frac{753.9 - 300.15}{823.15 - 300.15} = 0.8677\\) 이므로 0.868 입니다. 압축기는 이상 일이 분자라 1 보다 작게 나옵니다. 교재 답과 같습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "isentropic-efficiency-defs"
+      ],
+      "diagrams": [],
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 식에 값을 대입하는 계산이라 그릴 형상이 없습니다.",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch08-p04",
+      "ramp": 1,
+      "section": "sec-entropy-balance",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 고체의 엔트로피 변화와 버린 열을 각각 구해 수지에 넣는 계산입니다.",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "비열 0.45 kJ/(kg·K) 인 700 K 철 주물 25 kg 을 295 K 큰 방(열저장소, 경계는 방 공기 쪽 295 K)에 두어 식힐 때 (a) 주물의 엔트로피 변화 [kJ/K], (b) 방출된 열 [kJ], (c) 생성된 엔트로피 \\(S_{gen}\\) [kJ/K] 를 구하시오.",
+      "solutionTemplate": "구할 것: \\Delta S_{system}\\ [\\mathrm{kJ/K}],\\ Q_{out}\\ [\\mathrm{kJ}],\\ S_{gen}\\ [\\mathrm{kJ/K}] · 조건: m = 25\\ \\mathrm{kg},\\ c = 0.45\\ \\mathrm{kJ/(kg \\cdot K)},\\ T_1 = 700\\ \\mathrm{K},\\ T_2 = T_b = 295\\ \\mathrm{K}\n표:\n| 항목 | ① 주물 초기 | ② 주물 최종 (방 공기) |\n| 온도 \\(T\\) [K] | 700 | 295 (\\(T_b\\)) |\n| 질량 \\(m\\), 비열 \\(c\\) | \\(25\\,\\mathrm{kg}\\) | \\(0.45\\,\\mathrm{kJ/(kg\\cdot K)}\\) |\n| 목표 | \\(\\Delta S_{system}\\), \\(Q_{out}\\) | \\(S_{gen}\\) 구할 값 |\n닫힌계의 엔트로피 수지는 S_{in} - S_{out} + S_{gen} = \\Delta S_{system} 이고 열로 나가는 몫이 S_{out} 이다\n경계의 온도 T_b 는 과정 동안 ___BLANK_1___ 하므로 적분 없이 \\frac{Q_{out}}{T_b} 로 쓴다\n(a) \\Delta S_{system} = mc\\ln\\frac{T_2}{T_1} = ___BLANK_2___\n(b)\\ Q_{out} = mc(T_1 - T_2) = 25 \\times 0.45 \\times (700 - 295) = ___BLANK_3___\n(c)\\ 수지 S_{gen} = \\Delta S_{system} + \\frac{Q_{out}}{T_b} 에 넣으면 S_{gen} = ___@BLANK_2___ + \\frac{___@BLANK_3___}{295} = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "경계를 어디에 잡았는지 보고 경계 온도가 과정 동안 변하는지 봅니다 (일정 · 변화 중)",
+          "answer": "일정",
+          "explanation": "경계를 295 K 로 유지되는 방 공기 쪽에 잡았으므로 열이 지나는 경계 온도가 295 K 하나로 일정합니다. 주물 표면에 잡으면 표면 온도가 계속 변해 적분이 필요합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "고체는 비열 하나로 다루고 온도비의 로그를 씁니다",
+          "answer": "−9.72 kJ/K",
+          "explanation": "\\(25 \\times 0.45 \\times \\ln\\frac{295}{700} = -9.721\\) 이므로 −9.72 kJ/K 입니다. 계의 엔트로피가 줄었다고 해서 제2법칙을 어긴 것이 아닙니다. 줄어든 몫은 열에 실려 밖으로 나갔습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "온도차에 질량과 비열을 곱합니다",
+          "answer": "4556 kJ",
+          "explanation": "\\(25 \\times 0.45 \\times 405 = 4556\\) 이므로 4556 kJ 입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "경계가 295 K 에 있으므로 나누는 온도가 하나로 고정됩니다",
+          "answer": "5.72 kJ/K",
+          "explanation": "열이 실어 나간 엔트로피는 \\(\\frac{4556}{295} = 15.44\\) kJ/K 입니다. 수지에 넣으면 \\(-9.72 + 15.44 = 5.72\\) 이므로 5.72 kJ/K 입니다. 경계를 주물 표면에 두었다면 표면 온도가 700 K 에서 295 K 까지 계속 변하므로 적분이 필요했을 텐데, 경계를 방 공기 쪽으로 밀어 두면 나누는 온도가 하나로 고정됩니다."
+        }
+      ],
+      "expectedOutput": "물성 출처 — 철의 비열은 교재 Table A-3 의 해당 행에서 읽는 값입니다.",
+      "relatedFormulas": [
+        "entropy-balance-closed"
+      ],
+      "diagrams": [],
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch08-p07",
+      "ramp": 1,
+      "section": "sec-entropy-balance-cv",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 예제다 — 분수 지수 거듭제곱과 효율 나눗셈이 등엔트로피 관계식 자체라 계산기를 전제로 둔다(시험도 계산기를 쓴다)"
+      },
+      "prompt": "입구 속도가 무시할 만큼 작은 제트 노즐(등엔트로피 효율 93 %)이 공기(\\(c_p = 1.005\\), R = 0.287 kJ/(kg·K), k = 1.4)를 300 kPa, 180 °C 에서 100 kPa 까지 단열 팽창시킬 때 (a) 출구 속도 \\(\\mathcal{V}_{2a}\\) [m/s] 와 (b) 단위 질량당 엔트로피 생성 [kJ/(kg·K)] 을 구하시오.",
+      "solutionTemplate": "구할 것: \\mathcal{V}_{2a}\\ [\\mathrm{m/s}],\\ \\frac{\\dot{S}_{gen}}{\\dot{m}} · 조건: 단열,\\ T_1 = 453.15\\ \\mathrm{K},\\ \\frac{P_2}{P_1} = \\frac{100}{300},\\ \\eta_N = 0.93\n표:\n| 지점 | 압력 \\(P\\) [kPa] | 온도 \\(T\\) [K] | 속도 \\(\\mathcal{V}\\) [m/s] |\n| ① 입구 | 300 | 453.15 (180 °C) | 무시 (\\(\\approx 0\\)) |\n| 2s 이상 출구 | 100 | 331.1 (등엔트로피) | — |\n| 2a 실제 출구 | 100 | 339.6 (\\(\\eta_N = 0.93\\)) | 구할 값 (\\(s_{gen}\\) 포함) |\n이상 출구 온도는 등엔트로피 관계로 \\(T_{2s}=453.15\\left(\\frac{100}{300}\\right)^{2/7}\\approx331.07137\\,\\mathrm{K}\\) 입니다.\n노즐은 출구 운동에너지가 목적이라 효율을 속도 제곱의 비로 정의한다\n\\eta_{N} = \\frac{\\mathcal{V}_{2a}^{2}}{\\mathcal{V}_{2s}^{2}}\n(a) \\mathcal{V}_{2a} = \\sqrt{2000\\,\\eta_N c_p (T_1 - T_{2s})} = \\sqrt{2000 \\times 0.93 \\times 1.005 \\times (453.15 - 331.07137)} = ___BLANK_1___\n정상 단열 단일 흐름의 엔트로피 수지는\n\\sum \\frac{\\dot{Q}_{k}}{T_{k}} + \\sum_{in} \\dot{m}s - \\sum_{out} \\dot{m}s + \\dot{S}_{gen} = \\frac{dS_{CV}}{dt}\n에서 열과 시간 변화가 0 이라 생성이 출구와 입구의 비엔트로피 차가 된다\n\\dot{S}_{gen} = \\dot{m}(s_{2} - s_{1}) \\ge 0\n실제 출구 온도는 \\(T_{2a}=453.15-0.93(453.15-T_{2s})\\approx339.616874\\,\\mathrm{K}\\) 입니다.\n(b) s_2 - s_1 = c_p\\ln\\frac{T_{2a}}{T_1} - R\\ln\\frac{P_2}{P_1} = 1.005\\ln\\frac{339.616874}{453.15} - 0.287\\ln\\frac{100}{300} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "이상 속도를 먼저 엔탈피 낙차로 쓰고, 효율은 속도 제곱의 비라 제곱근으로 들어갑니다. 1 kJ/kg 은 1000 m²/s² 입니다",
+          "answer": "478\\,\\mathrm{m/s}",
+          "explanation": "이상 엔탈피 낙차는 1.005 × 122.1 = 122.7 kJ/kg 이고 2000 × 0.93 × 122.7 의 제곱근이 477.7 이므로 478 m/s 입니다. 교재 8-36 의 답과 같습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "이상기체의 엔트로피 변화식 압력 형태를 씁니다. 단열이라 이 값이 곧 단위 질량당 생성입니다",
+          "answer": "0.0255\\,\\mathrm{kJ/(kg\\cdot K)}",
+          "explanation": "온도 항과 압력 항을 합하면 \\(-0.28984708+0.31530173\\approx0.0255\\,\\mathrm{kJ/(kg\\cdot K)}\\)입니다. 비가역 단열 과정이라 0보다 큽니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "isentropic-efficiency-defs",
+        "entropy-balance-cv-steady"
+      ],
+      "diagrams": [],
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 식에 값을 대입하는 계산이라 그릴 형상이 없습니다.",
+      "objectives": [
+        "lo5"
+      ]
+    },
+    {
+      "id": "ch08-p05",
+      "ramp": 2,
+      "section": "sec-isentropic-efficiency",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 예제다 — 분수 지수 거듭제곱과 효율 나눗셈이 등엔트로피 관계식 자체라 계산기를 전제로 둔다(시험도 계산기를 쓴다)"
+      },
+      "prompt": "아르곤이 800 °C, 1.5 MPa 에서 단열 터빈에 80 kg/min 으로 들어가 200 kPa 로 나갑니다. 터빈 출력은 370 kW 입니다. 아르곤을 비열이 일정한 이상기체(\\(c_p = 0.5203\\) kJ/(kg·K), \\(k = 1.667\\))로 보고 (a) 등엔트로피 출구 온도 \\(T_{2s}\\) [K], (b) 터빈의 등엔트로피 효율 \\(\\eta_T\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: T_{2s}\\ [\\mathrm{K}],\\ \\eta_T · 조건: 단열,\\ T_1 = 1073.15\\ \\mathrm{K},\\ \\frac{P_2}{P_1} = \\frac{200}{1500},\\ \\dot{W} = 370\\ \\mathrm{kW}\n표:\n| 항목 | ① 터빈 입구 | ② 터빈 출구 |\n| 압력 \\(P\\) [kPa] | 1500 (1.5 MPa) | 200 |\n| 온도 \\(T\\) [K] | 1073.15 (800 °C) | \\(T_{2s}\\) 구할 값 |\n| 유량, 출력 | \\(\\dot{m} = 80\\,\\mathrm{kg/min}\\) | \\(\\dot{W} = 370\\,\\mathrm{kW}\\), \\(k = 1.667\\) |\n터빈은 일을 내는 장치라 가역 일은 부호가 반대로\nw_{rev,out} = -\\int_{1}^{2} v\\,dP - \\Delta ke - \\Delta pe\n이고, 이상기체의 등엔트로피 이상 일은 엔탈피 낙차 w_s = c_p (T_1 - T_{2s}) 로 쓴다\n(a) T_{2s} = T_1\\left(\\frac{P_2}{P_1}\\right)^{\\frac{k-1}{k}} = 1073.15 \\times \\left(\\frac{200}{1500}\\right)^{0.4} = ___BLANK_1___\n(b) \\eta_T = \\frac{w_a}{w_s} = \\frac{370 \\times 60}{80\\,c_p (T_1 - T_{2s})} = \\frac{277.5}{0.5203 \\times (1073.15 - ___@BLANK_1___)} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "나중 압력과 처음 압력의 비를 \\(\\frac{k-1}{k} = 0.4\\) 제곱한 값에 처음 온도를 곱합니다. 온도는 켈빈입니다",
+          "answer": "479\\,\\mathrm{K}",
+          "explanation": "\\(\\frac{200}{1500}\\) 의 0.4 제곱은 0.4467 이고 1073.15 × 0.4467 = 479.3 이므로 세 자리로 479 K 입니다. 섭씨 800 을 그대로 쓰지 않도록 켈빈으로 옮긴 값을 씁니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "실제 일은 출력을 질량유량으로 나눈 값입니다. kg/min 을 kg/s 로 먼저 맞춥니다",
+          "answer": "0.898",
+          "explanation": "실제 일은 \\(\\frac{370 \\times 60}{80} = 277.5\\) kJ/kg 이고 이상 일은 0.5203 × (1073.15 − 479.3) = 309.0 kJ/kg 이므로 \\(\\frac{277.5}{309.0} = 0.898\\) 입니다. 터빈은 실제 일이 분자라 1 보다 작게 나옵니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "isentropic-efficiency-defs",
+        "reversible-steady-flow-work"
+      ],
+      "diagrams": [],
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 식에 값을 대입하는 계산이라 그릴 형상이 없습니다.",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch08-p03",
+      "ramp": 2,
+      "section": "sec-isentropic-efficiency",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 표에서 값을 읽어 이상 출구 상태를 잡고 효율을 곱하는 계산입니다. 실제 팽창이 이상 팽창에서 얼마나 벗어나는지는 이 장 이론 절의 삽화가 정본입니다.",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "400 °C, 3 MPa 증기가 등엔트로피 효율 87 % 인 단열 터빈에서 50 kPa 까지 팽창할 때(모든 물성은 증기표에서 읽음) (a) 등엔트로피 출구 건도, (b) \\(h_{2s}\\) [kJ/kg], (c) 실제 출력 일 \\(w_{a,out}\\) [kJ/kg] 를 구하시오.",
+      "solutionTemplate": "구할 것: x_{2s},\\ h_{2s}\\ [\\mathrm{kJ/kg}],\\ w_{a,out}\\ [\\mathrm{kJ/kg}] · 조건: 단열,\\ \\eta_T = 0.87,\\ \\Delta ke \\approx \\Delta pe \\approx 0\n표:\n| 지점 | 압력 \\(P\\) | 상태, 물성 | 비고 |\n| ① 입구 | 3 MPa | 400 °C, \\(h_1 = 3231.7\\), \\(s_1 = 6.9234\\) | 과열증기표 |\n| 2s 이상 출구 | 50 kPa | \\(s_{2s} = s_1\\), \\(s_f = 1.0912\\), \\(s_{fg} = 6.5018\\) | \\(x_{2s}\\), \\(h_{2s}\\) 구할 값 |\n| 2a 실제 출구 | 50 kPa | \\(\\eta_T = 0.87\\) | \\(w_{a,out}\\) 구할 값 |\n이상 출구는 입구와 같은 비엔트로피를 갖고 압력만 50\\ \\mathrm{kPa} 이다\n입구 s_1 = 6.9234 가 50 kPa 의 s_g = 7.5930 보다 작으므로 이상 출구는 ___BLANK_1___ 영역에 있다\n(a)\\ 과열표에서 s_1 = 6.9234,\\ s_f = 1.0912,\\ s_{fg} = 6.5018 이므로\\ x_{2s} = \\frac{6.9234 - 1.0912}{6.5018} = ___BLANK_2___\n(b)\\ h_{2s} = 340.54 + ___@BLANK_2___ \\times 2304.7 = ___BLANK_3___\n(c)\\ 터빈은 실제가 분자이므로\\ w_{a,out} = \\eta_T (h_1 - h_{2s}) = 0.87 \\times (3231.7 - ___@BLANK_3___) = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "s_1 을 50 kPa 의 s_f, s_g 와 견줘 영역을 정합니다 (압축액 · 습증기 · 과열증기 중)",
+          "answer": "습증기",
+          "explanation": "s_1 = 6.9234 가 50 kPa 의 s_g = 7.5930 보다 작으므로 이상 출구는 습증기 영역이고, 건도 식을 쓸 수 있습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "입구의 비엔트로피를 50 kPa 의 포화 값과 견줍니다",
+          "answer": "0.897",
+          "explanation": "\\(x_{2s} = \\frac{6.9234 - 1.0912}{6.5018} = 0.897\\) 입니다. 50 kPa 의 \\(s_g = 7.5930\\) 보다 작으므로 이상 출구가 습증기 영역에 있는 것이 맞습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "포화표의 \\(h_{f}\\) 와 \\(h_{fg}\\) 에 건도를 씁니다",
+          "answer": "2408 kJ/kg",
+          "explanation": "\\(340.54 + 0.897 \\times 2304.7 = 2407.9\\) 이므로 2408 kJ/kg 입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "이상 일을 먼저 구하고 효율을 곱합니다",
+          "answer": "717 kJ/kg",
+          "explanation": "이상 일은 \\(3231.7 - 2407.9 = 823.8\\) kJ/kg 입니다. 터빈 효율은 실제를 이상으로 나눈 값이므로 \\(0.87 \\times 823.8 = 716.7\\) 이고, 반올림하면 717 kJ/kg 입니다. 실제가 이상보다 작은지 확인하면 방향이 맞습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "isentropic-efficiency-defs"
+      ],
+      "diagrams": [],
+      "objectives": [
+        "lo3"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch08-q01",
+      "ramp": 3,
+      "relatedFormulas": [
+        "reversible-steady-flow-work",
+        "isentropic-efficiency-defs"
+      ],
+      "difficulty": "basic",
+      "prompt": "정상유동 펌프가 액체 물(\\(v = 0.001004\\,\\mathrm{m^3/kg}\\)) 18 kg/s를 100 kPa에서 4 MPa로 올리며 축동력 90 kW를 소비합니다. (a) 최소(가역) 입력 동력 [kW]과 (b) 펌프 등엔트로피 효율 [%]을 구하시오.",
+      "answer": "(a) 가역 동력은 70.5 kW 이고, (b) 등엔트로피 효율은 78.3 % 입니다. 여기서 비체적은 문제에서 지정한 일정한 값입니다. 각 압력의 포화액 표에서 다시 읽지 않습니다.",
+      "solutionOutline": [
+        "(a) 비압축성 액체라 비체적이 적분 밖으로 나와 가역 정상유동 일은 \\(w_{rev,in} = v(P_2 - P_1)\\) 로 줄어듭니다.",
+        "(a) \\(0.001004 \\times (4000 - 100) = 3.916\\) kJ/kg 이고, 질량유량을 곱하면 \\(18 \\times 3.916 = 70.5\\) kW 입니다.",
+        "(b) 펌프는 일을 먹는 기기라 효율의 분자가 이상 일이므로 \\(\\eta_{P} = \\frac{70.5}{90} = 0.783\\), 즉 78.3 % 입니다.",
+        "(종합) 검산: 효율이 1 을 넘으면 분자와 분모를 뒤집은 것이고, 실제 동력은 가역 동력보다 커야 합니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 펌프 하나에 압력 두 값을 대입하는 문항이라 그릴 형상이 없다.",
+      "diagrams": [],
+      "schematic": {
+        "kind": "process",
+        "in": "① 100 kPa 액체 물",
+        "out": "② 4 MPa 승압 출구",
+        "stages": [
+          {
+            "box": "정상유동 펌프",
+            "bottom": "↑ 실제 90 kW"
+          }
+        ],
+        "givenSpec": {
+          "kind": "process",
+          "in": "① 100 kPa 액체 물",
+          "out": "② 4 MPa 승압 출구",
+          "stages": [
+            {
+              "box": "정상유동 펌프 (실제 90 kW)",
+              "bottom": "가역 동력 = ?, 펌프 효율 = ?"
+            }
+          ]
+        }
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "① 입구",
+          "② 출구"
+        ],
+        "rows": [
+          [
+            "구분: 주어진 조건 (\\(\\dot{m} = 18\\,\\mathrm{kg/s}\\), \\(v = 0.001004\\))"
+          ],
+          [
+            "압력 \\(P\\) [kPa]",
+            {
+              "v": "100",
+              "k": "given"
+            },
+            {
+              "v": "4000",
+              "k": "given"
+            }
+          ],
+          [
+            "실제 입력 동력 \\(\\dot{W}_{a,in}\\)",
+            {
+              "v": "—",
+              "k": "given"
+            },
+            {
+              "v": "90 kW",
+              "k": "given"
+            }
+          ],
+          [
+            "구분: 가역 동력과 효율"
+          ],
+          [
+            "가역 동력 \\(\\dot{W}_{rev,in}\\), \\(\\eta_P\\)",
+            {
+              "v": "70.5 kW",
+              "k": "goal"
+            },
+            {
+              "v": "78.3 %",
+              "k": "goal"
+            }
+          ]
+        ],
+        "solutionOnly": true
+      },
+      "objectives": [
+        "lo1",
+        "lo3"
+      ],
+      "section": "sec-isentropic-efficiency",
+      "promptLanguage": "ko",
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch08-q04",
+      "ramp": 4,
+      "relatedFormulas": [
+        "isentropic-efficiency-defs"
+      ],
+      "difficulty": "basic",
+      "prompt": "공기가 100 kPa, 295 K로 등엔트로피 효율 82 %인 단열 압축기에 3 kg/s로 들어가 700 kPa로 나옵니다(\\(k = 1.4\\), \\(c_p = 1.005\\,\\mathrm{kJ/(kg\\cdot K)}\\)). (a) 실제 출구 온도 [K]와 (b) 소요 동력 [kW]을 구하시오.",
+      "answer": "(a) 실제 출구 온도는 563 K 이고, (b) 소요 동력은 807 kW 입니다. 물성 출처 — 비열비와 정압비열은 교재 Table A-2 의 공기 행에서 읽는 값입니다",
+      "solutionOutline": [
+        "(a) 이상 출구는 같은 압력까지의 등엔트로피 과정이라 \\(T_{2s} = 295 \\times 7^{0.2857} = 514.4\\) K 입니다.",
+        "(a) 압축기 효율은 이상 일이 분자이므로 실제 온도 상승은 이상 상승을 효율로 나눈 값입니다: \\(T_{2a} = 295 + \\frac{514.4 - 295}{0.82} = 562.5 \\approx 563\\) K.",
+        "(b) 단열 정상유동이므로 \\(w_{a,in} = c_p(T_{2a} - T_1) = 1.005 \\times 267.5 = 268.9\\) kJ/kg 이고, 동력은 \\(3 \\times 268.9 = 807\\) kW.",
+        "(종합) 검산: 실제 출구 온도가 이상 출구 온도 514 K 보다 높아야 하고, 효율을 1 로 보내면 두 온도가 같아야 합니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 온도 세 값을 정의에 대입하는 문항이라 배치나 기하가 답을 바꾸지 않는다.",
+      "diagrams": [],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-isentropic-efficiency",
+      "promptLanguage": "ko",
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch08-q05",
+      "ramp": 4,
+      "relatedFormulas": [
+        "isentropic-efficiency-defs"
+      ],
+      "difficulty": "intermediate",
+      "prompt": "증기가 6 MPa, 500 °C로 단열 터빈에 6.5 kg/s로 들어가 20 kPa로 나오며 측정된 축동력 출력은 6.2 MW입니다(증기표 사용). (a) 등엔트로피 터빈이라면 생산할 단위질량당 일 [kJ/kg]과 (b) 터빈 등엔트로피 효율 [%]을 구하시오.",
+      "answer": "이상 일은 1156 kJ/kg 이고 등엔트로피 효율은 82.5 % 입니다",
+      "solutionOutline": [
+        "입구는 과열표 6 MPa 의 500 °C 행에서 \\(h_1 = 3423.1\\) kJ/kg 이고 \\(s_1 = 6.8826\\ \\mathrm{kJ/(kg \\cdot K)}\\) 입니다.",
+        "이상 출구는 같은 비엔트로피에 20 kPa 이고, 그 압력의 포화표는 \\(s_f = 0.8320\\), \\(s_{fg} = 7.0752\\), \\(s_g = 7.9073\\) 이므로 입구 값이 습증기 영역에 들어옵니다.",
+        "건도는 \\(x_{2s} = \\frac{6.8826 - 0.8320}{7.0752} = 0.855\\) 입니다.",
+        "\\(h_{2s} = 251.42 + 0.8552 \\times 2357.5 = 2267.5\\) kJ/kg 이므로 이상 일은 \\(3423.1 - 2267.5 = 1155.6\\) kJ/kg 이고, 반올림하면 1156 kJ/kg 입니다.",
+        "실제 일은 측정값에서 \\(\\frac{6200}{6.5} = 953.8\\) kJ/kg 입니다.",
+        "터빈은 실제가 분자이므로 \\(\\eta_T = \\frac{953.8}{1155.6} = 0.825\\) 이고 82.5 % 입니다.",
+        "검산: 실제 일이 이상 일보다 작아야 하고, 효율이 1 을 넘으면 표나 출구 압력을 잘못 잡은 것입니다."
+      ],
+      "noDiagramReason": "선택(기준 ⑶) — 두 낙차를 h-s 선도에 얹으면 「같은 출구 압력이지 같은 출구 상태가 아니다」가 눈에 남지만, 이론 절 삽화가 같은 구도를 이미 보여 준다. 이번 회차에는 만들지 않았다.",
+      "diagrams": [],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-isentropic-efficiency",
+      "promptLanguage": "ko",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch08-q06",
+      "ramp": 4,
+      "relatedFormulas": [
+        "isentropic-efficiency-defs"
+      ],
+      "difficulty": "intermediate",
+      "prompt": "공기가 무시할 만큼 작은 속도로 950 kPa, 500 K 상태에서 단열 노즐에 들어가 200 kPa, 측정 속도 560 m/s로 나옵니다(\\(k = 1.4\\), \\(c_p = 1.005\\,\\mathrm{kJ/(kg\\cdot K)}\\)). (a) 등엔트로피 출구 속도 [m/s], (b) 노즐 등엔트로피 효율 [%], (c) 실제 출구 온도 [K]를 구하시오.",
+      "answer": "(a) 이상 출구 속도는 601 m/s, (b) 노즐 효율은 86.8 %, (c) 실제 출구 온도는 344 K 입니다. 물성 출처 — 비열비와 정압비열은 교재 Table A-2 의 공기 행에서 읽는 값입니다",
+      "solutionOutline": [
+        "(a) 노즐이 원하는 것은 출구 운동에너지라 효율도 속도의 제곱비로 정의합니다.",
+        "(a) 이상 출구 온도는 압력비 \\(\\frac{200}{950}\\) 에 지수 0.2857 을 붙이면 0.6407 이므로 \\(T_{2s} = 500 \\times 0.6407 = 320.4\\) K 입니다.",
+        "(a) 입구 속도를 무시했으므로 이상 출구 운동에너지는 엔탈피 낙차 전부인 \\(1.005 \\times (500 - 320.4) = 180.5\\) kJ/kg, 속도는 \\(\\mathcal{V}_{2s} = \\sqrt{2 \\times 180500} = 601\\) m/s 입니다(kJ/kg 에 1000 을 곱해 m²/s²).",
+        "(b) \\(\\eta_{N} = \\frac{\\mathcal{V}_{2a}^{2}}{\\mathcal{V}_{2s}^{2}} = \\frac{560^{2}}{601^{2}} = 0.868\\), 즉 86.8 % 입니다.",
+        "(c) 실제 출구 온도는 에너지 수지 \\(T_{2a} = T_1 - \\frac{\\mathcal{V}_{2a}^{2}}{2000\\,c_p} = 500 - \\frac{560^{2}}{2000 \\times 1.005} = 344.0\\) K 로, 이상 출구 온도 320 K 보다 높아야 합니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 노즐 하나에 정의를 대입하는 문항이라 배치가 답을 바꾸지 않는다.",
+      "diagrams": [],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-isentropic-efficiency",
+      "promptLanguage": "ko",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch08-q08",
+      "ramp": 4,
+      "figureSlots": [
+        {
+          "slot": "slot-ch08-q08",
+          "value": "3.01 kg/s"
+        }
+      ],
+      "relatedFormulas": [
+        "entropy-balance-cv-steady"
+      ],
+      "difficulty": "intermediate",
+      "prompt": "외벽이 잘 단열된 역류 열교환기에서 뜨거운 공기 2.5 kg/s가 500 K에서 350 K로 식으며 액체 물을 290 K에서 320 K로 데웁니다(\\(c_p = 1.005\\), \\(c = 4.18\\,\\mathrm{kJ/(kg\\cdot K)}\\), 압력 강하 무시). 두 흐름을 모두 감싸는 검사체적을 잡아 (a) 물의 질량유량 [kg/s]과 (b) 열교환기 엔트로피 생성률 [kW/K]을 구하고, 물 쪽만 감싸면 추가로 무엇을 알아야 하는지 설명하시오.",
+      "answer": "물 유량: 3.01 kg/s\n\n생성률: 0.341 kW/K\n\n한쪽만 감쌀 때: 열이 경계를 넘으므로 그 자리의 경계 온도를 따로 알아야 합니다\n\n물성 출처: 공기의 정압비열은 교재 Table A-2, 물의 비열은 Table A-3 의 해당 행",
+      "solutionOutline": [
+        "단열이라 뜨거운 쪽이 내놓은 열이 그대로 찬 쪽으로 들어가 \\(\\dot{Q} = 2.5 \\times 1.005 \\times 150 = 376.9\\) kW 입니다.",
+        "물 쪽 온도차가 30 K 이므로 \\(\\dot{m}_w = \\frac{376.9}{125.4} = 3.005\\) kg/s 입니다.",
+        "두 흐름을 함께 감싸면 오간 열이 경계를 넘지 않아 두 흐름의 엔트로피 변화만 남습니다.",
+        "공기 쪽은 식으므로 \\(2.5 \\times 1.005 \\times \\ln\\frac{350}{500} = -0.8961\\) kW/K 입니다.",
+        "물 쪽은 데워지므로 \\(3.005 \\times 4.18 \\times \\ln\\frac{320}{290} = 1.2367\\) kW/K 입니다.",
+        "생성률은 둘의 합인 \\(1.2367 - 0.8961 = 0.3405\\) 이고, 반올림하면 0.341 kW/K 입니다.",
+        "물 쪽만 감싸면 \\(\\frac{\\dot{Q}}{T_b}\\) 항이 살아나는데 경계 온도가 관 벽을 따라 변해 한 값이 아니므로, 경계를 어디에 긋느냐가 난이도를 정합니다.",
+        "검산: 값이 0 이상이고, 두 흐름의 온도차가 0 인 극한에서 생성도 0 으로 가야 합니다."
+      ],
+      "figureMode": "hint",
+      "diagrams": [
+        {
+          "id": "fig-ch08-q08",
+          "kind": "illustrative",
+          "title": "두 흐름이 마주 지나가는 배치",
+          "rationale": "경계선을 한 개도 그리지 않았다 — 경계를 어디에 긋고 그때 무엇을 더 알아야 하는지가 셋째 물음의 답이라, 선을 미리 그으면 그 답을 먼저 말해 버린다. 남긴 것은 지문에 이미 있는 조건뿐이다: 대향류 배치와 네 온도, 단열, 그리고 뜨거운 쪽 유량. 두 유동 화살표는 트랙 길이와 굵기를 같게 잡았다 — 길이는 속도의 몫이라 서로 다르게 두면 없는 정보를 말하게 된다. 관 안쪽 색은 온도가 맡고 입구와 출구에서 색을 바꾸지 않았다(여기서 논점은 온도차의 크기가 아니라 방향이다). 물 쪽 유량은 (a) 의 답이므로 물음표로 뒀다.",
+          "svg": "<svg viewBox='0 25 560 340.5' xmlns='http://www.w3.org/2000/svg'><rect y='25' width='560' height='340.5' rx='10' fill='#f2f5ee'/><text x='280' y='40' text-anchor='middle' font-size='13.78' font-weight='700' fill='#2c3a44'>단열 대향류 열교환기</text><rect x='94' y='88' width='372' height='234' rx='10' fill='#e8e2d4' stroke='#8b929c' stroke-width='1.6'/><g stroke='#8b929c' stroke-width='1' fill='none' stroke-linecap='round'><path d='M98 104 l16 -16'/><path d='M98 322 l16 -16'/><path d='M122 104 l16 -16'/><path d='M122 322 l16 -16'/><path d='M146 104 l16 -16'/><path d='M146 322 l16 -16'/><path d='M170 104 l16 -16'/><path d='M170 322 l16 -16'/><path d='M194 104 l16 -16'/><path d='M194 322 l16 -16'/><path d='M218 104 l16 -16'/><path d='M218 322 l16 -16'/><path d='M242 104 l16 -16'/><path d='M242 322 l16 -16'/><path d='M266 104 l16 -16'/><path d='M266 322 l16 -16'/><path d='M290 104 l16 -16'/><path d='M290 322 l16 -16'/><path d='M314 104 l16 -16'/><path d='M314 322 l16 -16'/><path d='M338 104 l16 -16'/><path d='M338 322 l16 -16'/><path d='M362 104 l16 -16'/><path d='M362 322 l16 -16'/><path d='M386 104 l16 -16'/><path d='M386 322 l16 -16'/><path d='M410 104 l16 -16'/><path d='M410 322 l16 -16'/><path d='M434 104 l16 -16'/><path d='M434 322 l16 -16'/><path d='M94 120 l16 -16'/><path d='M450 120 l16 -16'/><path d='M94 144 l16 -16'/><path d='M450 144 l16 -16'/><path d='M94 168 l16 -16'/><path d='M450 168 l16 -16'/><path d='M94 192 l16 -16'/><path d='M450 192 l16 -16'/><path d='M94 216 l16 -16'/><path d='M450 216 l16 -16'/><path d='M94 240 l16 -16'/><path d='M450 240 l16 -16'/><path d='M94 264 l16 -16'/><path d='M450 264 l16 -16'/><path d='M94 288 l16 -16'/><path d='M450 288 l16 -16'/></g><rect x='110' y='104' width='340' height='202' rx='6' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.2'/><text x='140' y='74' text-anchor='middle' font-size='13.78' fill='#2c3a44'>단열</text><rect data-group=\"body\" x='56' y='150' width='448' height='40' rx='0' fill='#f2b879' stroke='#2c3a44' stroke-width='2.2'/><rect data-group=\"body\" x='56' y='224' width='448' height='40' rx='0' fill='#dce7ef' stroke='#2c3a44' stroke-width='2.2'/><path d='M90 170H458' fill='none' stroke='#2c3a44' stroke-width='2.4' stroke-linecap='butt' stroke-linejoin='round'/><path d='M470 170 L458 164 L458 176 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M470 244H102' fill='none' stroke='#2c3a44' stroke-width='2.4' stroke-linecap='butt' stroke-linejoin='round'/><path d='M90 244 L102 238 L102 250 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><circle class='rate-dot' cx='247.40' cy='122.85' r='1.48' fill='#2c3a44'/><text x='240.4' y='134' text-anchor='start' font-size='13.78' fill='#2c3a44'>m = 2.5 kg/s</text><circle class='rate-dot' cx='267.40' cy='274.85' r='1.48' fill='#2c3a44'/><text x='260.4' y='286' text-anchor='start' font-size='13.78' fill='#2c3a44'>m<tspan dy='2.5' font-size='83.3%'>w</tspan><tspan dy='-2.5'> = <tspan id='slot-ch08-q08'>?</tspan></tspan></text><text x='58' y='112' text-anchor='middle' font-size='13.78' fill='#2c3a44'>공기</text><text x='58' y='136' text-anchor='middle' font-size='13.78' fill='#2c3a44'>500 K</text><text x='502' y='136' text-anchor='middle' font-size='13.78' fill='#2c3a44'>350 K</text><text x='58' y='290' text-anchor='middle' font-size='13.78' fill='#2c3a44'>320 K</text><text x='502' y='290' text-anchor='middle' font-size='13.78' fill='#2c3a44'>290 K</text><text x='502' y='314' text-anchor='middle' font-size='13.78' fill='#2c3a44'>물</text><text x='280' y='358' text-anchor='middle' font-size='11.69' fill='#5b5f57'>두 흐름이 서로 반대 방향으로 지나갑니다</text></svg>",
+          "numericLabels": "intentional",
+          "groundClass": "device"
+        }
+      ],
+      "objectives": [
+        "lo5"
+      ],
+      "section": "sec-entropy-balance-cv",
+      "promptLanguage": "ko",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch08-q09",
+      "ramp": 4,
+      "relatedFormulas": [
+        "entropy-balance-cv-steady"
+      ],
+      "difficulty": "intermediate",
+      "prompt": "지역난방 배관의 8 MPa, 400 °C 증기 3 kg/s가 감압 설비에서 단열 정상유동 교축으로 1.2 MPa까지 감압됩니다(운동·위치에너지 변화 무시, 증기표 사용). (a) 하류 온도 [°C]와 (b) 엔트로피 생성률 [kW/K]을 구하고, 에너지 수지만으로는 이 손실이 드러나지 않는 이유를 설명하시오.",
+      "answer": "하류 온도는 343 °C 이고 생성률은 2.47 kW/K 입니다. 등엔탈피 조건으로 출구 상태를 구할 수 있지만 비가역 손실은 엔트로피 수지로 평가합니다.",
+      "solutionOutline": [
+        "교축은 일, 열, 운동에너지 변화가 없어 엔탈피가 보존되므로, 하류 상태는 그 엔탈피와 1.2 MPa 로 잡힙니다.",
+        "과열표 8 MPa 의 400 °C 행에서 \\(h_1 = 3139.4\\) kJ/kg 이고 \\(s_1 = 6.3658\\ \\mathrm{kJ/(kg \\cdot K)}\\) 입니다.",
+        "1.2 MPa 블록에서 300 °C 행은 \\(h = 3046.3\\) 이고 350 °C 행은 \\(h = 3154.2\\) 이라 3139.4 는 두 행 사이이고, 보간 비율은 \\(\\frac{3139.4 - 3046.3}{3154.2 - 3046.3} = 0.863\\) 입니다.",
+        "같은 비율로 보간하면 \\(T_2 = 343.1\\)°C(유효숫자로 343 °C), \\(s_2 = 7.1892\\ \\mathrm{kJ/(kg \\cdot K)}\\) 입니다.",
+        "단열 단일흐름이라 생성은 비엔트로피 차이 \\(7.1892 - 6.3658 = 0.823\\ \\mathrm{kJ/(kg \\cdot K)}\\) 이고, 유량을 곱하면 2.47 kW/K 입니다.",
+        "제1법칙과 물성표로는 감압 후 온도를 구할 수 있습니다. 엔탈피가 일정해도 일을 얻을 기회가 얼마나 줄었는지는 엔트로피 생성량을 함께 보아야 알 수 있습니다.",
+        "검산: 값이 0 이상이고, 하류 압력을 상류 쪽으로 되돌리면 두 상태가 같아져 생성이 0 으로 갑니다."
+      ],
+      "noDiagramReason": "선택(기준 ⑶) — 밸브 앞뒤 두 점을 T-s 선도에 얹으면 오른쪽으로만 옮겨가는 것이 보이지만, 표 보간과 수지만으로도 결론이 난다. 이번 회차에는 만들지 않았다.",
+      "diagrams": [],
+      "schematic": {
+        "kind": "process",
+        "in": "① 8 MPa, 400 °C",
+        "out": "② 1.2 MPa, 343 °C",
+        "stages": [
+          {
+            "box": "감압 교축 (h 일정)",
+            "bottom": "생성 2.47"
+          }
+        ],
+        "givenSpec": {
+          "kind": "process",
+          "in": "① 8 MPa, 400 °C",
+          "out": "② 1.2 MPa, T₂ = ?",
+          "stages": [
+            {
+              "box": "감압 교축 (h 일정)",
+              "top": "엔트로피 생성률 = ?"
+            }
+          ]
+        }
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "① 상류",
+          "② 하류"
+        ],
+        "rows": [
+          [
+            "구분: 주어진 조건 (\\(\\dot{m} = 3\\,\\mathrm{kg/s}\\))"
+          ],
+          [
+            "압력 \\(P\\) [MPa]",
+            {
+              "v": "8.0",
+              "k": "given"
+            },
+            {
+              "v": "1.2",
+              "k": "given"
+            }
+          ],
+          [
+            "온도 \\(T\\) [°C]",
+            {
+              "v": "400",
+              "k": "given"
+            },
+            {
+              "v": "343 (보간)",
+              "k": "goal"
+            }
+          ],
+          [
+            "구분: 증기표 조회, 엔트로피 생성"
+          ],
+          [
+            "비엔탈피 \\(h\\) [kJ/kg]",
+            {
+              "v": "3139.4",
+              "k": "table"
+            },
+            {
+              "v": "3139.4 (보존)",
+              "k": "calc"
+            }
+          ],
+          [
+            "비엔트로피 \\(s\\) [\\(\\mathrm{kJ/(kg\\cdot K)}\\)]",
+            {
+              "v": "6.3658",
+              "k": "table"
+            },
+            {
+              "v": "7.1892 (보간)",
+              "k": "calc"
+            }
+          ],
+          [
+            "엔트로피 생성률 \\(\\dot{S}_{gen}\\)",
+            {
+              "v": "—",
+              "k": "calc"
+            },
+            {
+              "v": "2.47 kW/K",
+              "k": "goal"
+            }
+          ]
+        ],
+        "solutionOnly": true
+      },
+      "objectives": [
+        "lo5"
+      ],
+      "section": "sec-entropy-balance-cv",
+      "promptLanguage": "ko",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch08-cp01",
+      "section": "sec-isentropic-efficiency",
+      "topic": "1~3절 2단 중간냉각 최적 압력비와 단단 등엔트로피 효율 비교 누적 복습 체크포인트를 신설했습니다.",
+      "checkpoint": {
+        "range": "1~3절",
+        "minutes": 9,
+        "sections": [
+          "sec-reversible-flow-work",
+          "sec-minimizing-compressor-work",
+          "sec-isentropic-efficiency"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "relatedFormulas": [],
+      "prompt": "공기(\\(k = 1.40\\), \\(R = 0.287\\), \\(c_p = 1.005\\,\\mathrm{kJ/(kg\\cdot K)}\\))를 100 kPa, 300 K에서 900 kPa까지 정상 압축합니다. (a) 300 K로 중간냉각하는 2단 등엔트로피 압축의 최적 중간압력 [kPa]과 총 압축 일 [kJ/kg]을 구하시오. (b) 등엔트로피 효율 80.0 %인 단단 단열 압축기의 실제 압축 일 [kJ/kg]을 구하시오.",
+      "answer": "(a) 최적 중간압력: \\(P_{\\mathrm{mid}} = 300\\,\\mathrm{kPa}\\), 2단 최소 압축 일: \\(w_{\\mathrm{2st,in}} = 222\\,\\mathrm{kJ/kg}\\)\n\n(b) 단단 실제 압축 일(\\(\\eta_{C} = 0.800\\)): \\(w_{\\mathrm{1st,a}} = 329\\,\\mathrm{kJ/kg}\\)",
+      "solutionOutline": [
+        "(a) 기하평균 최적 중간압력은 \\(P_{\\mathrm{mid}} = \\sqrt{(100)(900)} = 300\\,\\mathrm{kPa}\\) (단당 압력비 3)이고, \\(w_{\\mathrm{2st,in}} = \\frac{2kRT_{1}}{k - 1}\\left(3^{\\frac{k-1}{k}} - 1\\right) = 2(3.5)(0.287)(300)(3^{0.28571} - 1) = 222.2 \\approx 222\\,\\mathrm{kJ/kg}\\) 입니다.",
+        "(b) 단단 등엔트로피 일은 \\(w_{\\mathrm{1st,s}} = (3.5)(0.287)(300)(9^{0.28571} - 1) = 263.2\\,\\mathrm{kJ/kg}\\) 이므로 실제 소요 일은 \\(w_{\\mathrm{1st,a}} = \\frac{263.21}{0.800} = 329.0\\,\\mathrm{kJ/kg}\\) 입니다."
+      ],
+      "noDiagramReason": "압축 압력비 9와 중간냉각 복귀 온도가 주어져 다단 절감량과 효율 분자·분모 방향 판별이 핵심이다.",
+      "diagrams": [],
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch08-q11",
+      "ramp": 4,
+      "relatedFormulas": [
+        "entropy-balance-cv-steady",
+        "entropy-balance-closed"
+      ],
+      "difficulty": "advanced",
+      "prompt": "증기가 4 MPa, 500 °C로 터빈에 들어가 1 MPa, 300 °C로 나오며 증기 1 kg당 350 kJ의 일을 냅니다. 터빈 케이싱 표면은 420 K, 주위 방 공기는 295 K입니다(증기표 사용). 검사체적 경계를 (a) 케이싱 표면으로 잡을 때와 (b) 방 공기까지 넓혔을 때 증기 1 kg당 엔트로피 생성량 [\\(\\mathrm{kJ/(kg\\cdot K)}\\)]을 구하고 두 값의 차이를 설명하시오.",
+      "answer": "케이싱 경계로는 0.1381 kJ/(kg·K) 이고 방 공기까지 넓히면 0.1829 입니다. 차이 0.0448 은 케이싱 밖 온도차 열전달이 만든 몫입니다",
+      "solutionOutline": [
+        "생성은 「그린 경계 안에서 생긴 것」만 세므로, 같은 기계라도 경계를 다르게 그은 두 물음의 값이 다릅니다.",
+        "과열표 4 MPa·500 °C 에서 \\(h_1 = 3446.0\\) kJ/kg, \\(s_1 = 7.0922\\ \\mathrm{kJ/(kg \\cdot K)}\\), 1.0 MPa·300 °C 에서 \\(h_2 = 3051.6\\) kJ/kg 이고 \\(s_2 = 7.1246\\ \\mathrm{kJ/(kg \\cdot K)}\\) 입니다.",
+        "에너지 수지에서 \\(q = 350 + (3051.6 - 3446.0) = -44.4\\) kJ/kg 이므로 44.4 kJ/kg 이 밖으로 나갑니다.",
+        "경계를 케이싱 표면(420 K)에 두면 \\((7.1246 - 7.0922) + \\frac{44.4}{420} = 0.0324 + 0.1057 = 0.1381\\ \\mathrm{kJ/(kg \\cdot K)}\\) 입니다.",
+        "방 공기(295 K)까지 넓히면 \\(0.0324 + \\frac{44.4}{295} = 0.1829\\ \\mathrm{kJ/(kg \\cdot K)}\\) 입니다.",
+        "차이 0.0448 은 420 K 면에서 295 K 공기로 건너가는 온도차 열전달의 생성으로, 좁은 경계는 이것을 못 봅니다.",
+        "확인: 44.4 에 두 역수의 차 \\(\\frac{1}{295} - \\frac{1}{420}\\) 를 곱하면 0.0448 이 그대로 나옵니다.",
+        "검산: 두 값 모두 0 이상이고, 열손실을 0 으로 되돌리면 두 값이 0.0324 로 하나가 되어야 합니다.",
+        "그래서 「생성 0」은 그린 선 안쪽만 센 것이라 전적으로 가역이라는 결론이 아닙니다."
+      ],
+      "noDiagramReason": "안 그린다(2026-08-25 판정 종결) — 되풀이다. 초안이 든 누출 사유는 절반만 맞다: 지문이 «케이싱 표면» 과 «방 공기까지 넓힌 경계» 를 직접 지정하므로 경계 자체는 누출이 아니다. 대안: 경계만 그리는 안은 누출은 아니지만 되풀이다 — 겹경계 둘과 두 온도라는 구도는 앞 장의 삽화 fig-ch07-q11 이 이미 세우고, 이 문항이 새로 요구하는 것은 과열증기표 읽기와 두 값 차이의 귀속이라 둘 다 기하가 아니다. 겹경계 그림은 먼저 나오는 자리인 ch07 에 한 번 두는 것이 학습 순서에 맞다.",
+      "diagrams": [],
+      "schematic": {
+        "kind": "process",
+        "in": "① 4 MPa, 500 °C",
+        "out": "② 1 MPa, 300 °C",
+        "stages": [
+          {
+            "box": "비단열 터빈",
+            "bottom": "방열 44.4"
+          }
+        ],
+        "givenSpec": {
+          "kind": "process",
+          "in": "① 4 MPa, 500 °C",
+          "out": "② 1 MPa, 300 °C",
+          "stages": [
+            {
+              "box": "비단열 터빈 (출력 350 kJ/kg)",
+              "bottom": "방열량 = ?, 생성량 = ?"
+            }
+          ]
+        }
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "① 입구 (4 MPa, 500 °C)",
+          "② 출구 (1 MPa, 300 °C)"
+        ],
+        "rows": [
+          [
+            "구분: 증기표 조회 (\\(w_{out} = 350\\,\\mathrm{kJ/kg}\\))"
+          ],
+          [
+            "비엔탈피 \\(h\\) [kJ/kg]",
+            {
+              "v": "3446.0",
+              "k": "table"
+            },
+            {
+              "v": "3051.6",
+              "k": "table"
+            }
+          ],
+          [
+            "비엔트로피 \\(s\\) [\\(\\mathrm{kJ/(kg\\cdot K)}\\)]",
+            {
+              "v": "7.0922",
+              "k": "table"
+            },
+            {
+              "v": "7.1246",
+              "k": "table"
+            }
+          ],
+          [
+            "구분: 열손실과 경계별 생성"
+          ],
+          [
+            "열손실 \\(q_{out}\\) [kJ/kg]",
+            {
+              "v": "44.4",
+              "k": "calc"
+            },
+            {
+              "v": "\\(\\Delta s = 0.0324\\)",
+              "k": "calc"
+            }
+          ],
+          [
+            "생성 \\(s_{gen}\\) (420 K vs 295 K)",
+            {
+              "v": "0.1381 (케이싱)",
+              "k": "goal"
+            },
+            {
+              "v": "0.1829 (방 공기)",
+              "k": "goal"
+            }
+          ]
+        ],
+        "solutionOnly": true
+      },
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-entropy-balance-cv",
+      "promptLanguage": "ko",
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch08-q12",
+      "ramp": 4,
+      "relatedFormulas": [
+        "isentropic-efficiency-defs",
+        "entropy-balance-cv-steady"
+      ],
+      "difficulty": "advanced",
+      "prompt": "한 발명가가 5 MPa, 450 °C 증기를 받아 100 kPa로 배출하며 증기 1 kg당 900 kJ의 일을 낸다는 단열 터빈을 제안했습니다(운동·위치에너지 변화 무시, 증기표 사용). 이 주장이 가능한지 수치로 판정하고, 같은 입구 상태와 출구 압력에서 등엔트로피 효율 90 %인 실제 터빈의 최대 출력 [kJ/kg]을 구하시오.",
+      "answer": "불가능합니다. 등엔트로피 일이 843 kJ/kg 뿐이라 주장은 효율 1.068 을 요구하고, 90 % 기기라면 759 kJ/kg 이 한계입니다",
+      "solutionOutline": [
+        "판정 기준은 「같은 입구에서 같은 출구 압력까지 낼 수 있는 최대」, 단열이면 등엔트로피 일입니다.",
+        "과열표 5 MPa 의 450 °C 행에서 \\(h_1 = 3317.2\\) kJ/kg 이고 \\(s_1 = 6.8210\\ \\mathrm{kJ/(kg \\cdot K)}\\) 입니다.",
+        "출구는 100 kPa 에 같은 비엔트로피라 포화표에서 \\(s_f = 1.3028\\) 이고 \\(s_{fg} = 6.0561\\) 이므로 \\(x_{2s} = \\frac{6.8210 - 1.3028}{6.0561} = 0.911\\) 입니다.",
+        "\\(h_{2s} = 417.5 + 0.9112 \\times 2257.4 = 2474.4\\) kJ/kg 이므로 등엔트로피 일은 \\(3317.2 - 2474.4 = 842.8\\) kJ/kg 입니다.",
+        "주장한 900 kJ/kg 은 이 값을 넘어, 효율로 \\(\\frac{900}{842.8} = 1.068\\) 이라 1 을 넘으므로 제2법칙과 어긋납니다.",
+        "90 % 기기라도 \\(0.90 \\times 842.8 = 758.5\\) kJ/kg(세 자리로 759)이라 주장값과 140 kJ/kg 넘게 벌어집니다.",
+        "검산: 등엔트로피 출구가 습증기 영역인지 \\(s_g = 7.3588\\) 와 견주어 확인하고, 주장값을 등엔트로피 일 아래로 낮추면 요구 효율이 1 아래로 내려가는지 봅니다.",
+        "주위에서 열을 받는다면 출력이 더 나올 수 있지만, 발명가가 단열이라고 못 박아 그 길은 닫혀 있습니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 주장한 값과 등엔트로피 상한을 견주는 문항이라 그릴 형상이 없다.",
+      "diagrams": [],
+      "objectives": [
+        "lo5"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch08-cp02",
+      "section": "sec-entropy-balance-cv",
+      "topic": "4~5절 단열 증기 터빈 등엔트로피 효율, 실제 출력, 검사체적 엔트로피 생성률 누적 복습 체크포인트를 신설했습니다.",
+      "checkpoint": {
+        "range": "4~5절",
+        "minutes": 10,
+        "sections": [
+          "sec-entropy-balance",
+          "sec-entropy-balance-cv"
+        ]
+      },
+      "difficulty": "advanced",
+      "ramp": 4,
+      "relatedFormulas": [],
+      "prompt": "증기가 3000 kPa, 400 °C, 4.00 kg/s로 등엔트로피 효율 85.0 %인 단열 터빈에 들어가 50 kPa까지 팽창합니다. (a) 등엔트로피 출구 엔탈피 [kJ/kg]와 실제 축동력 출력 [kW], (b) 실제 출구 건도와 터빈 내부 엔트로피 생성률 [kW/K]을 구하시오.",
+      "answer": "(a) 등엔트로피 출구 엔탈피: \\(h_{2s} = 2410\\,\\mathrm{kJ/kg}\\), 실제 축동력 출력: \\(\\dot{W}_{a} = 2800\\,\\mathrm{kW}\\)\n\n(b) 실제 출구 건도: \\(x_{2a} = 0.951\\), 터빈 내부 엔트로피 생성률: \\(\\dot{S}_{\\mathrm{gen}} = 1.394\\,\\mathrm{kW/K}\\)",
+      "solutionOutline": [
+        "(a) 입구(\\(h_{1} = 3231.7,\\ s_{1} = 6.9234\\))와 \\(50\\,\\mathrm{kPa}\\) 포화표에서 \\(x_{2s} = \\frac{6.9234 - 1.0912}{6.5018} = 0.8970\\), \\(h_{2s} = 340.54 + 0.8970(2304.7) = 2407.9 \\approx 2410\\,\\mathrm{kJ/kg}\\) 이며 \\(\\dot{W}_{a} = \\dot{m}\\eta_{T}(h_{1} - h_{2s}) = (4.00)(0.850)(823.8) = 2801 \\approx 2800\\,\\mathrm{kW}\\) 입니다.",
+        "(b) 실제 출구 엔탈피 \\(h_{2a} = 3231.7 - 0.850(823.8) = 2531.5\\,\\mathrm{kJ/kg}\\) 에서 \\(x_{2a} = \\frac{2531.5 - 340.54}{2304.7} = 0.9506 \\approx 0.951\\), \\(s_{2a} = 1.0912 + 0.9506(6.5018) = 7.2720\\,\\mathrm{kJ/(kg\\cdot K)}\\) 이고 정상 단열 검사체적 수지로 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_{2a} - s_{1}) = 4.00(0.3486) = 1.394\\,\\mathrm{kW/K}\\) 입니다."
+      ],
+      "noDiagramReason": "단열 증기 터빈의 입출구 압력과 등엔트로피 효율이 완결되어 있으며 h-s 선도는 3절 이론 삽화가 맡는다.",
+      "diagrams": [],
+      "objectives": [
+        "lo3",
+        "lo5"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 420
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch08-ox-01",
+        "type": "ox",
+        "claim": "가역 정상유동 일 \\(\\int v\\,dP\\)와 밀폐계 준평형 경계일 \\(\\int P\\,dv\\)는 같은 두 상태를 잇는 경로에서 언제나 같은 크기를 갖습니다.",
+        "prompt": "가역 정상유동 일 \\(\\int v\\,dP\\)와 밀폐계 준평형 경계일 \\(\\int P\\,dv\\)는 같은 두 상태를 잇는 경로에서 언제나 같은 크기를 갖습니다.",
+        "answer": "X",
+        "targetAxis": "P-v 곡선 왼쪽 면적(\\(\\int v\\,dP\\))과 아래쪽 면적(\\(\\int P\\,dv\\)) 구분",
+        "explanation": "운동에너지와 위치에너지 변화를 무시하고 축일 입력을 양으로 두면 가역 정상유동 일은 \\(\\int v\\,dP\\)입니다. 비압축성 액체에서 이는 \\(v\\Delta P\\)이지만 \\(\\int P\\,dv=0\\)입니다. 등온 이상기체처럼 \\(P\\,dv=-v\\,dP\\)여서 두 적분의 크기가 같은 경우도 있습니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "같은 두 상태 1과 2를 잇는 과정이라면 밀폐계 일과 정상유동 일 모두 같은 경로를 따라 적분하므로 크기까지 같을 것이라 착각하기 쉽습니다.",
+        "refutation": "밀폐계 준평형 일 \\(\\int P\\,dv\\)는 선도 아래쪽 넓이이고 가역 정상유동 일 \\(\\int v\\,dP\\)는 왼쪽 넓이이므로, 비압축성 펌프처럼 두 적분값이 크게 다를 수 있습니다."
+      },
+      {
+        "id": "ch08-ox-02",
+        "type": "ox",
+        "claim": "단단 압축기로 최종 압력까지 한 번에 압축한 뒤 출구 뒤에 후냉각기를 달아 기체를 식히면 압축기 소요 축일이 크게 줄어듭니다.",
+        "prompt": "단단 압축기로 최종 압력까지 한 번에 압축한 뒤 출구 뒤에 후냉각기를 달아 기체를 식히면 압축기 소요 축일이 크게 줄어듭니다.",
+        "answer": "X",
+        "targetAxis": "중간냉각(축일 절감)과 후냉각(출구 온도만 저하)의 구분",
+        "explanation": "후냉각은 압축이 끝난 뒤의 온도만 낮출 뿐 이미 투입된 축일을 전혀 줄이지 못하며, 축일을 줄이려면 단 사이 중간냉각으로 다음 단 입구 비체적을 줄여야 합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "후냉각기도 기체의 온도와 부피를 줄여 주므로 단 사이 중간냉각과 마찬가지로 압축기 소요 축일을 절감할 것이라 혼동하기 쉽습니다.",
+        "refutation": "후냉각기는 압축이 모두 끝난 출구 뒤에 놓여 다음 단의 입구 비체적을 줄이지 못하므로, 이미 투입된 압축기 축일을 전혀 줄여 주지 못합니다."
+      },
+      {
+        "id": "ch08-ox-03",
+        "type": "ox",
+        "claim": "단열 터빈의 등엔트로피 효율을 구할 때 이상 출구 엔탈피 h_2s는 실제 출구 압력 P₂와 입구 엔트로피 s₁으로 결정합니다.",
+        "prompt": "단열 터빈의 등엔트로피 효율을 구할 때 이상 출구 엔탈피 h_2s는 실제 출구 압력 P₂와 입구 엔트로피 s₁으로 결정합니다.",
+        "answer": "O",
+        "targetAxis": "등엔트로피 기준 출구 2s의 상태 확정 조건 (P₂, s₁)",
+        "explanation": "등엔트로피 효율은 같은 입구 상태와 같은 출구 압력까지 가역 단열(s_2s = s₁)로 도달하는 이상 과정을 기준으로 비교합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "실제 출구 상태 2a와 비교할 이상 기준 상태 2s를 정할 때 실제 출구 압력 대신 실제 출구 온도 T_2a를 고정해야 한다고 착각하기 쉽습니다.",
+        "refutation": "등엔트로피 효율의 비교 기준은 같은 출구 압력 P₂까지 가역 단열(s_2s = s₁)로 팽창한 이상 상태이므로 (P₂, s₁) 조합으로 2s를 결정합니다."
+      },
+      {
+        "id": "ch08-ox-04",
+        "type": "ox",
+        "claim": "엔트로피 수지에서 열전달에 동반되는 엔트로피 \\(\\frac{Q}{T}\\)의 온도 T는 항상 계 내부의 평균 절대온도를 넣어야 합니다.",
+        "prompt": "엔트로피 수지에서 열전달에 동반되는 엔트로피 \\(\\frac{Q}{T}\\)의 온도 T는 항상 계 내부의 평균 절대온도를 넣어야 합니다.",
+        "answer": "X",
+        "targetAxis": "열전달 엔트로피 전달의 경계 온도 T_b 기준",
+        "explanation": "열에 실려 경계를 넘는 엔트로피 전달의 분모 T는 계 내부 평균 온도가 아니라 열이 경계면을 통과하는 자리의 절대온도 T_b입니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "계 안의 온도가 고르지 않을 때 열전달 엔트로피 항 \\(\\frac{Q}{T}\\)에 습관적으로 계 내부의 평균 온도를 대입하기 쉽습니다.",
+        "refutation": "열전달로 계 경계를 넘나드는 엔트로피 전달량은 열이 실제로 경계면을 통과하는 위치의 경계 절대온도 T_b를 분모로 사용해야 합니다."
+      },
+      {
+        "id": "ch08-ox-05",
+        "type": "ox",
+        "claim": "정상운전 중인 단열 터빈은 내부 엔트로피 변화율이 0이지만, 비가역성 때문에 엔트로피 생성률은 양수일 수 있습니다.",
+        "prompt": "정상운전 중인 단열 터빈은 내부 엔트로피 변화율이 0이지만, 비가역성 때문에 엔트로피 생성률은 양수일 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "정상류 축적률 0과 생성률 양수(출구 유출) 구분",
+        "explanation": "정상운전에서는 검사체적 내부에 쌓이지 않을 뿐 내부에서 생성된 엔트로피가 출구 흐름에 실려 나가므로 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) > 0\\)입니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "정상상태에서는 검사체적 안의 총엔트로피 변화율이 0이므로 내부에서 엔트로피 생성률 \\(\\dot{S}_{\\mathrm{gen}}\\) 역시 0이 된다고 오해하기 쉽습니다.",
+        "refutation": "정상운전에서는 장치 내부에 엔트로피가 축적되지 않을 뿐이며, 내부 비가역성으로 생긴 엔트로피는 출구 유동에 실려 밖으로 빠져나갑니다."
+      },
+      {
+        "id": "ch08-ox-06",
+        "type": "ox",
+        "claim": "축일이나 전기일이 경계를 통과할 때는 에너지와 마찬가지로 그 크기를 경계 온도로 나눈 만큼의 엔트로피가 함께 전달됩니다.",
+        "prompt": "축일이나 전기일이 경계를 통과할 때는 에너지와 마찬가지로 그 크기를 경계 온도로 나눈 만큼의 엔트로피가 함께 전달됩니다.",
+        "answer": "X",
+        "targetAxis": "일의 엔트로피 전달 0(S_work = 0)",
+        "explanation": "일은 정렬된 에너지 전달이라 엔트로피를 동반하지 않으며(S_work = 0), 경계를 넘어 엔트로피를 나르는 통로는 열과 질량유동 둘뿐입니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "에너지 수지에서 열과 일이 동등하게 경계를 통과하듯이, 엔트로피 수지에서도 축일이나 전기일이 그 크기에 비례한 엔트로피를 나른다고 오해하기 쉽습니다.",
+        "refutation": "일은 거시적으로 정렬된 에너지 전달 형태여서 무질서도(엔트로피)를 동반하지 않으므로, 경계를 넘어 엔트로피를 나르는 통로는 열과 질량유동뿐입니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch08-bogi-01",
+        "type": "bogi",
+        "stem": "압축일 절감, 등엔트로피 효율, 검사체적 엔트로피 수지에 관한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "단열 압축기의 등엔트로피 효율은 터빈과 똑같이 \\(\\frac{h_{2a} - h_1}{h_{2s} - h_1}\\)로 정의하므로 실제 압축기에서도 항상 1보다 작습니다.",
+            "explanation": "압축기는 실제 일이 더 크므로 \\(\\eta_C = \\frac{h_{2s} - h_1}{h_{2a} - h_1}\\)로 뒤집어야 1 이하입니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "비열이 일정한 이상기체를 두 단 사이 압력 손실 없이 첫 단 입구 온도까지 완전 중간냉각합니다. 입구 100 kPa에서 출구 1600 kPa로 2단 중간냉각 등엔트로피 압축할 때 총 일을 최소화하는 최적 중간압력은 400 kPa입니다.",
+            "explanation": "두 단의 입구 온도가 같고 압력 손실이 없으면 두 압력비가 같을 때 최소이므로 \\(\\sqrt{100 \\times 1600} = 400\\,\\mathrm{kPa}\\)입니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "어떤 계의 엔트로피 수지에서 \\(S_{\\mathrm{gen}} = 0\\)이 나왔다면 경계 바깥 주위의 온도차 열전달까지 포함해 전적으로 가역인 과정임이 보장됩니다.",
+            "explanation": "\\(S_{\\mathrm{gen}} = 0\\)은 내가 그린 경계 안의 내적 가역까지만 보장하며 외부 비가역성은 따로 봐야 합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "단열 교축밸브는 출입구 엔탈피가 같아 제1법칙만으로는 손실이 드러나지 않지만, \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) > 0\\)으로 비가역 손실을 정량화할 수 있습니다.",
+            "explanation": "단열 교축밸브는 엔탈피가 일정해도 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) > 0\\)으로 비가역 손실을 정량화합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄷ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄱ은 거짓입니다: 압축기는 실제 일이 더 크므로 \\(\\eta_C = \\frac{h_{2s} - h_1}{h_{2a} - h_1}\\)로 뒤집어야 1 이하입니다. ㄴ은 참입니다: 두 단의 입구 온도가 같고 압력 손실이 없으면 두 압력비가 같을 때 최소이므로 \\(\\sqrt{100 \\times 1600} = 400\\,\\mathrm{kPa}\\)입니다. ㄷ은 거짓입니다: \\(S_{\\mathrm{gen}} = 0\\)은 내가 그린 경계 안의 내적 가역까지만 보장하며 외부 비가역성은 따로 봐야 합니다. ㄹ은 참입니다: 단열 교축밸브는 엔탈피가 일정해도 \\(\\dot{S}_{\\mathrm{gen}} = \\dot{m}(s_2 - s_1) > 0\\)으로 비가역 손실을 정량화합니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4",
+          "lo5"
+        ],
+        "misconception": "압축기 등엔트로피 효율에 터빈과 같은 식을 쓰거나, 한 계의 \\(S_{\\mathrm{gen}} = 0\\)을 바깥 주위까지 포함한 전 우주 가역성 보장으로 확대 해석하기 쉽습니다.",
+        "refutation": "압축기는 실제 일이 이상 일보다 크므로 \\(\\eta_C = \\frac{h_{2s} - h_1}{h_{2a} - h_1}\\)로 정의하며, \\(S_{\\mathrm{gen}} = 0\\)은 잡은 경계 내부의 내적 가역까지만 보장합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch08-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "열손실이 있는 실제 증기 터빈이 4 MPa, 500 °C 증기를 받아 1 MPa, 300 °C로 배출하며 축일을 생산하고, 케이싱 표면 온도 420 K에서 주위 방 공기 295 K로 열 \\(q_{\\mathrm{out}}\\)을 잃습니다. ① 검사체적 경계를 (A) 케이싱 표면에 딱 맞게 그었을 때와 (B) 295 K 방 공기까지 넓혀 그었을 때 각각의 단위질량당 엔트로피 생성 식을 세우고, ② 경계 (B)의 엔트로피 생성이 경계 (A)보다 큰 물리적 이유와 두 값의 차이를 수식으로 밝히며, ③ 만약 터빈을 단열로 설계할 때 등엔트로피 효율 \\(\\eta_T\\)를 평가하는 기준 상태 2s를 어떻게 찾는지 서술하시오.",
+        "modelAnswer": "첫째, 정상류 단일 입출구 검사체적 엔트로피 수지 \\(s_{\\mathrm{gen}} = (s_2 - s_1) + \\frac{q_{\\mathrm{out}}}{T_b}\\)에서 경계 (A)는 열이 케이싱 표면 온도 420 K를 통과하므로 \\(s_{\\mathrm{gen},A} = (s_2 - s_1) + \\frac{q_{\\mathrm{out}}}{420}\\), 경계 (B)는 열이 방 공기 온도 295 K를 통과하므로 \\(s_{\\mathrm{gen},B} = (s_2 - s_1) + \\frac{q_{\\mathrm{out}}}{295}\\)입니다(축일은 엔트로피 전달이 0). 둘째, 두 값의 차이는 \\(s_{\\mathrm{gen},B} - s_{\\mathrm{gen},A} = q_{\\mathrm{out}}\\left(\\frac{1}{295} - \\frac{1}{420}\\right) > 0\\)이며, 이는 경계 (A) 바깥에 있던 420 K 표면과 295 K 방 공기 사이의 유한 온도차 열전달 비가역성이 경계 (B) 안으로 새로 포함되었기 때문입니다. 셋째, 단열 터빈의 등엔트로피 효율 기준 상태 2s는 실제 출구 온도 300 °C가 아니라 실제 출구 압력 1 MPa와 입구 엔트로피 \\(s_{2s} = s_1\\) 두 상태량으로 증기표에서 \\(h_{2s}\\)를 찾아 \\(\\eta_T = \\frac{h_1 - h_{2a}}{h_1 - h_{2s}}\\)로 평가합니다.",
+        "atomicCriteria": [
+          "[1점] [경계별 엔트로피 수지 수립] 경계 (A)는 케이싱 온도 T_s = 420 K, 경계 (B)는 방 온도 T_0 = 295 K를 분모에 대입하고 축일 엔트로피 전달은 0으로 처리함 → 두 생성 식을 정확히 세웁니다.",
+          "[1점] [두 경계 생성 차이의 물리 기제] 차이 \\(q_{\\mathrm{out}}\\left(\\frac{1}{295} - \\frac{1}{420}\\right) > 0\\)을 도출함 → 케이싱 표면과 방 공기 사이의 유한 온도차 외부 열전달 비가역성임을 밝힙니다.",
+          "[1점] [등엔트로피 기준 출구 2s 확정] 단열 터빈의 이상 출구 2s는 실제 출구 압력 P₂와 s_2s = s₁으로 찾음 → \\(\\eta_T = \\frac{h_1 - h_{2a}}{h_1 - h_{2s}}\\) 정의와 연결합니다."
+        ],
+        "acceptedEquivalents": [
+          "방열이 계 밖으로 나가므로 수지 우변 이항 시 \\(+\\frac{q_{\\mathrm{out}}}{T_b}\\)로 더해져 T_b가 낮을수록 s_gen이 커진다는 서술 인정",
+          "경계 (A)는 터빈 내부 비가역성만, 경계 (B)는 내부 + 외부 공기와의 온도차 열전달 비가역성까지 합산한다는 서술 인정"
+        ],
+        "negativeConstraints": [
+          "축일 \\(\\frac{w_{\\mathrm{out}}}{T}\\)를 엔트로피 전달 항에 포함하면 1번 항목 0점 처리",
+          "기준 상태 2s를 실제 출구 온도 300 °C로 찾는다고 서술하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "경계 온도",
+          "420 K",
+          "295 K",
+          "유한 온도차 열전달",
+          "s_2s = s_1",
+          "등엔트로피 효율"
+        ],
+        "objectives": [
+          "lo3",
+          "lo4",
+          "lo5"
+        ]
+      }
+    ]
+  }
+}

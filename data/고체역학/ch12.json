@@ -1,0 +1,2351 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "2학년 1학기",
+  "subject": "고체역학",
+  "chapterNumber": 12,
+  "chapterTitle": "평면응력의 응용",
+  "summary": "여러 하중이 한 점에 동시에 작용할 때 바깥 자유 표면의 응력을 평면응력 요소(\\(\\sigma_x, \\sigma_y, \\tau_{xy}\\))로 정리하는 틀을 세웁니다. 박판 조건(\\(\\frac{r}{t} \\ge 10\\)) 아래 구형 압력용기(\\(\\sigma = \\frac{pr}{2t}\\))와 원통형 압력용기(\\(\\sigma_1 = \\frac{pr}{t}, \\sigma_2 = \\frac{pr}{2t}\\), 세로 용접선 지배)의 막응력 기초를 정립한 뒤, 선형탄성·소변형 전제 위에서 편심 축하중과 조합하중 부재의 동종 응력 중첩 및 복수 위험점 후보(바깥 연단 대 중립축 옆면) 비교 절차를 완성합니다.",
+  "keywords": [
+    "평면응력",
+    "응력요소",
+    "압력용기",
+    "박판",
+    "구형 용기",
+    "원통형 용기",
+    "원주응력",
+    "축응력",
+    "이축응력",
+    "조합하중",
+    "중첩",
+    "위험점",
+    "이음매"
+  ],
+  "chapterIntro": {
+    "summary": "[[ch07:sec-normal-stress|7장]]부터 [[ch10:sec-flexure-formula|10장]]까지 하중을 **한 번에 하나씩** 다뤘습니다. 축력이면 축력, 비틀림이면 비틀림, 휨이면 휨입니다. 실제 부재는 그렇지 않습니다. 자전거 크랭크는 밟는 힘에 굽으면서 동시에 비틀리고, 압력용기의 벽은 두 방향으로 동시에 당겨집니다. 이 장은 압력용기 막응력 기초와 함께, **한 점에 여러 응력이 동시에 걸리는 조합하중**을 어떻게 모으고 어디가 가장 위험한지 답합니다.",
+    "question": "압력용기는 왜 세로로 길게 터지나요? 굽으면서 비틀리는 축에서 가장 위험한 점은 어디인가요?",
+    "prerequisite": "[[ch07:fig-stress-definition|7장에서 정의한 수직응력과 전단응력]]이 재료이고, 응력을 만드는 기본 공식이 [[ch08:sec-force-displacement|8장의 힘-변위 관계]], [[ch09:sec-torsion-formula|9장의 비틀림 공식]], [[ch10:sec-flexure-formula|10장의 휨공식]]에 있습니다. 이 장은 그 공식들을 **쓰는 법**이 아니라 **합치는 법**을 다룹니다.",
+    "nextLink": "이 장이 고체역학 1학기의 마지막 장입니다. 여기서 압력용기 기초와 조합하중을 통해 한 점의 응력을 \\(\\sigma_x, \\sigma_y, \\tau_{xy}\\)로 모았습니다. 그 상태에서 **가장 큰 수직응력과 가장 큰 전단응력이 어느 면에 생기는지**는 [[ch11:sec-principal|11장 '가장 큰 값은 얼마이고 어느 면인가요' 절]]의 주응력·모어원 방법으로 최종 판정합니다.",
+    "misconception": "「원통형 압력용기의 벽은 어느 방향으로나 같은 응력을 받는다」고 생각하기 쉽습니다. 둘레 방향 응력이 축 방향의 두 배라, 원통 용기는 길이 방향을 따라 세로로 갈라집니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "평면응력 상태를 응력요소로 그리고 세 성분으로 적을 수 있습니다.",
+      "text": "평면응력 상태를 응력요소로 그리고 세 성분으로 적을 수 있습니다.",
+      "relatedSections": [
+        "sec-plane-stress"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "구형 압력용기의 벽응력 \\(\\sigma = \\frac{pr}{2t}\\)를 자유물체도로 유도하고, 박판 조건을 판정할 수 있습니다.",
+      "text": "구형 압력용기의 벽응력 \\(\\sigma = \\frac{pr}{2t}\\)를 자유물체도로 유도하고, 박판 조건을 판정할 수 있습니다.",
+      "relatedSections": [
+        "sec-spherical-vessel"
+      ],
+      "relatedFormulas": [
+        "f1"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "원통형 압력용기의 원주응력과 축응력이 2 대 1 인 것을 유도하고, 그것으로 파괴 방향과 이음매 설계를 설명할 수 있습니다.",
+      "text": "원통형 압력용기의 원주응력과 축응력이 2 대 1 인 것을 유도하고, 그것으로 파괴 방향과 이음매 설계를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-cylindrical-vessel"
+      ],
+      "relatedFormulas": [
+        "f2"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "여러 하중이 만든 응력을 왜 더할 수 있는지 말하고, 같은 종류끼리만 더한다는 규칙을 지킬 수 있습니다.",
+      "text": "여러 하중이 만든 응력을 왜 더할 수 있는지 말하고, 같은 종류끼리만 더한다는 규칙을 지킬 수 있습니다.",
+      "relatedSections": [
+        "sec-superposition"
+      ],
+      "relatedFormulas": [
+        "f3"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "조합하중을 받는 부재에서 위험점 후보를 고르고 그 점의 응력요소를 세울 수 있습니다.",
+      "text": "조합하중을 받는 부재에서 위험점 후보를 고르고 그 점의 응력요소를 세울 수 있습니다.",
+      "relatedSections": [
+        "sec-critical-point"
+      ],
+      "relatedFormulas": [
+        "f4"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "12장 평면응력의 응용 핵심 공식, 압력용기 비교 및 조합하중 판정표",
+    "headers": [
+      "주제·영역",
+      "핵심 공식",
+      "핵심 비율·후보 기준",
+      "성립 전제·해석 주의점"
+    ],
+    "headersPlain": [
+      "주제·영역",
+      "핵심 공식",
+      "핵심 비율·후보 기준",
+      "성립 전제·해석 주의점"
+    ],
+    "rows": [
+      [
+        "평면응력 요소",
+        "\\(\\sigma_x,\\ \\sigma_y,\\ \\tau_{xy} = \\tau_{yx}\\)",
+        "바깥 자유 표면에서 \\(\\sigma_z = 0\\)",
+        "세 칸을 채운 뒤 주응력·최대전단은 11장 모어원·변환식으로 최종 판정"
+      ],
+      [
+        "구형 박판 압력용기",
+        "\\(\\sigma_1 = \\sigma_2 = \\frac{pr}{2t}\\)",
+        "박판 기준 \\(\\frac{r}{t} \\ge 10\\); 외면 면내 전단 0, 절대 최대 전단 \\(\\frac{pr}{4t}\\)",
+        "\\(p\\)는 내외부 압력 차(계기압력); 두꺼운 벽(\\(\\frac{r}{t} < 10\\))에 쓰면 내벽 응력 과소평가"
+      ],
+      [
+        "원통형 박판 압력용기",
+        "\\(\\sigma_1 = \\frac{pr}{t},\\ \\sigma_2 = \\frac{pr}{2t},\\ \\Delta r = r\\frac{\\sigma_1 - \\nu\\sigma_2}{E}\\)",
+        "원주 대 축 = 2 대 1; 면내 최대 전단 \\(\\frac{pr}{4t}\\), 절대 \\(\\frac{pr}{2t}\\)",
+        "세로 용접선이 원주 용접선의 2배 응력 부담; 축응력은 양 끝이 막힌 용기 기준"
+      ],
+      [
+        "편심 축하중 중첩",
+        "\\(\\sigma_x = \\frac{P}{A} - \\frac{(Pe)y}{I}\\)",
+        "직사각형 인장 개시 편심 한계 \\(e = \\frac{I}{Ac} = \\frac{h}{6}\\)",
+        "선형탄성 + 소변형 필수; 세장 기둥이 휘어 편심이 스스로 커지면(좌굴) 중첩 불가"
+      ],
+      [
+        "조합하중 원형 축·보",
+        "\\(\\sigma_x = \\mp\\frac{Mc}{I} = \\mp\\frac{32M}{\\pi d^3},\\ \\tau_{xy} = \\frac{Tc}{I_p} = \\frac{16T}{\\pi d^3}\\)",
+        "상·하 연단(\\(y=\\pm c\\), 휨+비틀림) 대 중립축 옆면(비틀림+횡전단 가산 쪽)",
+        "같은 종류·같은 면끼리만 부호 유지 대수합; 원형 축 중립축 두 옆면 중 \\(T, V\\) 가산 쪽 선택"
+      ]
+    ],
+    "footnote": "12장 실전 3단 사다리: 1단 위험 단면 4내력(\\(N, V, M, T\\)) 및 박판 기준(\\(\\frac{r}{t} \\ge 10\\)) 확인 → 2단 후보점별 동종 응력 부호 대수합으로 응력요소 세 칸 구축 → 3단 11장 주응력·절대 최대 전단 비교로 최종 위험점 확정."
+  },
+  "stageAssets": {
+    "causal-ch12-vessels": {
+      "id": "causal-ch12-vessels",
+      "targetSection": "sec-plane-stress",
+      "driver": "causal-board",
+      "tabLabel": "⑤ 12장 평면응력 요소와 박판 압력용기 사슬",
+      "title": "평면응력 세 성분 표기에서 박판 판정, 구형 이축응력, 원통형 2 대 1 막응력·파괴 방향까지",
+      "states": [
+        {
+          "btn": "1. 평면응력 요소의 세 칸 채우기",
+          "chain": "부재 바깥 자유 표면(\\(\\sigma_z = 0\\)) → 마주 보는 면 평형과 \\(\\tau_{xy} = \\tau_{yx}\\) 대칭 → 한 점의 응력을 \\(\\sigma_x, \\sigma_y, \\tau_{xy}\\) 세 칸에 모아 표기 → 11장 주응력·모어원 판정으로 연결",
+          "chunks": [
+            "\\sigma_x,\\qquad \\sigma_y,\\qquad \\tau_{xy} = \\tau_{yx}"
+          ],
+          "note": "12장은 여러 하중이 한 점에 만드는 응력을 세 칸에 정확히 채우는 데까지 다루며, 회전면 최댓값 판정은 11장 모어원·주응력으로 완성합니다."
+        },
+        {
+          "btn": "2. 박판 조건과 구형 이축 막응력",
+          "chain": "박판 판정선(\\(\\frac{r}{t} \\ge 10\\)) 확인 → 두께 방향 분포 균일 근사 → 지름면 반구 자유물체도(\\(\\pi r^2 p = 2\\pi r t\\,\\sigma\\)) → 모든 접선 방향 동일한 이축응력 \\(\\sigma = \\frac{pr}{2t}\\)",
+          "chunks": [
+            "\\frac{r}{t} \\ge 10,\\qquad \\sigma_1 = \\sigma_2 = \\frac{pr}{2t}"
+          ],
+          "note": "압력 \\(p\\)는 절대압력이 아니라 내외부 압력 차(대기 중 탱크라면 계기압력)이며, 구형 외면은 면내 최대 전단이 0이고 두께 방향 절대 최대 전단이 \\(\\frac{pr}{4t}\\)입니다."
+        },
+        {
+          "btn": "3. 원통형 2 대 1 비와 세로 용접선 지배",
+          "chain": "세로 절단(\\(2rLp = 2tL\\sigma_1\\)) 대 수직 절단(\\(\\pi r^2 p = 2\\pi r t\\sigma_2\\)) → 원주응력이 축응력의 정확히 2배 → 원주 방향으로 먼저 끊어져 **균열과 지배 용접선이 축과 나란한 세로 방향**",
+          "chunks": [
+            "\\sigma_1 = \\frac{pr}{t},\\qquad \\sigma_2 = \\frac{pr}{2t},\\qquad \\Delta r = r\\varepsilon_1 = r\\frac{\\sigma_1 - \\nu\\sigma_2}{E}"
+          ],
+          "note": "원주응력은 원주 방향으로 당기므로 파괴 균열과 위험 용접 이음매는 응력 방향에 수직인 축 방향(세로)으로 놓입니다."
+        }
+      ]
+    },
+    "causal-ch12-combined": {
+      "id": "causal-ch12-combined",
+      "targetSection": "sec-superposition",
+      "driver": "causal-board",
+      "tabLabel": "⑤ 12장 응력 중첩, 편심 하중, 위험점 후보 사슬",
+      "title": "중첩 원리의 두 전제에서 편심 축하중 치환, 4성분 중첩 표, 복수 위험점 후보 비교까지",
+      "states": [
+        {
+          "btn": "1. 중첩의 두 전제와 동종 합산 규칙",
+          "chain": "선형탄성 재료 + 소변형(변형이 하중 팔길이를 바꾸지 않음) → 각 하중 응력을 독립 계산 → 같은 면·같은 방향 수직응력끼리, 같은 면 전단응력끼리 부호 유지 대수합",
+          "chunks": [
+            "\\sigma_x = \\sigma_P + \\sigma_M,\\qquad \\tau_{xy} = \\tau_T \\pm \\tau_V"
+          ],
+          "note": "수직응력과 전단응력을 한 숫자로 합치지 않고 응력요소의 세 칸에 나눠 적으며, 좌굴처럼 변형이 편심 모멘트를 키우면 중첩이 깨집니다."
+        },
+        {
+          "btn": "2. 편심 축하중 치환과 인장 전환 경계",
+          "chain": "도심에서 \\(e\\) 벗어난 축하중 \\(P\\) → 도심 축력 \\(P\\) + 굽힘우력 \\(M = Pe\\) 치환 → \\(\\sigma_x = \\frac{P}{A} - \\frac{(Pe)y}{I}\\) → 직사각형 단면은 \\(e > \\frac{h}{6}\\)에서 반대쪽 면 응력 부호 반전",
+          "chunks": [
+            "\\sigma_x = \\frac{P}{A} - \\frac{(Pe)y}{I},\\qquad e_{\\mathrm{lim}} = \\frac{I}{Ac} = \\frac{h}{6}"
+          ],
+          "note": "압축만 가하더라도 편심이 핵심 구역(\\(\\frac{h}{6}\\))을 벗어나면 반대편 연단에 인장응력이 생기므로 석재·콘크리트 기둥에서 치명적입니다."
+        },
+        {
+          "btn": "3. 조합하중 위험점 후보 압축과 모어원 판정",
+          "chain": "위험 단면 4내력(\\(N, V, M, T\\)) 확정 → 후보점(상·하 연단: 휨 최대·횡전단 0 대 중립축 옆면: 휨 0·비틀림+횡전단 가산) 각각의 응력요소 구축 → 모어원으로 주응력·최대전단 비교해 최종 위험점 확정",
+          "chunks": [
+            "\\sigma_x = \\mp\\frac{Mc}{I} = \\mp\\frac{32M}{\\pi d^3},\\qquad \\tau_{xy} = \\frac{Tc}{I_p} = \\frac{16T}{\\pi d^3}"
+          ],
+          "note": "휨응력이 최대인 점과 전단응력이 최대인 점이 다르므로 한 점만 보고 단정하지 않고 모든 후보점의 응력요소를 세워 비교합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-plane-stress",
+        "num": "12.1절",
+        "heading": "평면응력 — 한 점의 상태를 어떻게 적나요",
+        "topicTag": "평면응력, 응력요소, 전단 대칭, 조합하중 표기",
+        "defaultAsset": "fig-plane-stress-element",
+        "assets": [
+          "fig-plane-stress-element",
+          "causal-ch12-vessels"
+        ],
+        "beats": [
+          {
+            "id": "sec-plane-stress-b1",
+            "anchor": "실제 부재는 축력, 비틀림, 휨이 동시에 걸리므로 한 점에서 떼어 낸 미소 정육면체(응력요소)로 여러 응력을 한 자리에 모아 표기합니다.",
+            "prose": "[[ch07:sec-normal-stress|7장]]부터 [[ch10:sec-flexure-formula|10장]]까지는 하중을 한 번에 하나씩만 다루어 답이 응력 하나(\\(\\frac{P}{A}\\), \\(\\frac{Tr}{I_p}\\), \\(-\\frac{My}{I}\\))로 끝났습니다. 그러나 실제 기계 부재는 여러 하중을 동시에 받습니다. 자전거 크랭크는 밟는 힘에 굽으면서 동시에 비틀리고, 압력용기 벽은 두 방향으로 동시에 당겨집니다.\n\n한 점에 겹친 여러 응력을 정리하는 표준 틀이 **응력요소**입니다. 관심점에서 아주 작은 정육면체를 떼어 내 각 면에 걸린 응력을 그리며, 마주 보는 면끼리는 평형으로 크기가 같고 방향이 반대입니다. 특히 부재의 바깥 표면은 공기와 맞닿아 있어 그 면에 걸리는 응력이 0이므로, 한 쌍의 면에 응력이 전혀 없는 **평면응력** 상태가 됩니다.",
+            "stageState": {
+              "assetId": "fig-plane-stress-element"
+            },
+            "rigor": {
+              "title": "평면응력 두께 변형 구분과 11장 최종 판정 연결",
+              "items": [
+                "표면에 외력이 없는 얇은 평판이나 부재 바깥 표면은 두께 방향 응력 \\(\\sigma_z = 0\\)인 평면응력 상태이지만, 면내 인장이나 압축에 따른 푸아송 효과 때문에 두께 방향 변형률 \\(\\varepsilon_z\\)은 0이 아니라 실제로 일어납니다.",
+                "12장은 압력용기와 조합하중에서 각 하중의 응력을 정확히 모아 응력요소의 세 칸(\\(\\sigma_x, \\sigma_y, \\tau_{xy}\\))을 채우는 전반부를 맡고, 그 요소에서 최대 주응력과 최대 전단응력을 구하는 최종 판정은 11장 모어원과 응력변환으로 완결됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-plane-stress-b2",
+            "anchor": "평면응력은 모멘트 평형으로 \\(\\tau_{xy} = \\tau_{yx}\\)가 성립하므로 두 수직응력 \\(\\sigma_x, \\sigma_y\\)와 하나의 전단응력 \\(\\tau_{xy}\\) 세 성분만으로 완전히 기술됩니다.",
+            "prose": "한 면의 응력이 0인 평면응력 상태에서 남는 성분은 세 가지뿐입니다.\n\n| 기호 | 의미 | 대표 발생 하중 |\n|---|---|---|\n| \\(\\sigma_x\\) | \\(x\\)면에 수직인 응력 | 축력, 휨, 압력용기 축 방향 |\n| \\(\\sigma_y\\) | \\(y\\)면에 수직인 응력 | 압력용기 원주 방향, 2방향 하중 |\n| \\(\\tau_{xy}\\) | 두 면에 나란한 전단응력 | 비틀림, 보의 횡전단 |\n\n미소 요소의 모멘트 평형 \\((\\tau_{xy}\\,dy)\\,dx = (\\tau_{yx}\\,dx)\\,dy\\)에 따라 \\(\\tau_{xy} = \\tau_{yx}\\)이므로 전단응력은 하나만 적습니다. 예를 들어 축 방향(\\(x\\)) 인장 \\(40\\,\\mathrm{MPa}\\)과 비틀림 전단 \\(25\\,\\mathrm{MPa}\\)이 걸린 축 표면 점의 평면응력 세 성분은 \\(\\sigma_x = 40\\,\\mathrm{MPa}\\), \\(\\sigma_y = 0\\), \\(\\tau_{xy} = 25\\,\\mathrm{MPa}\\)입니다.",
+            "stageState": {
+              "assetId": "causal-ch12-vessels",
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-plane-stress-b3",
+            "anchor": "12장은 각 하중의 응력을 모아 평면응력 요소 세 칸을 채우는 데까지 담당하고, 그 상태에서 최대 수직응력과 최대 전단응력을 찾는 최종 판정은 11장 방법과 맞물립니다.",
+            "prose": "이 장의 역할 범위는 명확합니다. 압력용기라면 두 방향 막응력을 구하고, 조합하중이라면 각 하중이 만든 응력을 따로 구해 같은 자리의 세 칸(\\(\\sigma_x, \\sigma_y, \\tau_{xy}\\))에 정확히 채워 넣습니다.\n\n세 칸을 채운 뒤 «어느 경사면에 가장 큰 수직응력과 최대 전단응력이 걸리는가»를 구해 재료 한계와 비교하는 단계는 [[ch11:sec-principal|11장 '가장 큰 값은 얼마이고 어느 면인가요' 절]]에서 다룬 주응력과 모어원 방법으로 이어집니다. 따라서 12장의 응력요소 구축은 조합하중 파괴 설계의 핵심 전반부입니다.",
+            "stageState": {
+              "assetId": "fig-plane-stress-element"
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-plane-stress-element",
+            "title": "평면응력은 세 값으로 적힙니다",
+            "anchorText": "- 단일 하중(7~10장):",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 22.5 640 295' role='img' aria-label='평면응력 요소. 좌우 면에 σx, 위아래 면에 σy, 네 면에 전단응력 τxy 가 면 바깥에 나란히 걸린다'><text class='fig-note' x='320.0' y='310.0' font-size='13.36' fill='#5a6472' text-anchor='middle'>바깥 표면이면 나머지 한 면의 응력이 0 이라 평면응력입니다</text><rect data-group=\"body\" x='262.0' y='102.0' width='116.0' height='116.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><line x1='382.0' y1='160.0' x2='417.4' y2='160.0' stroke='#b4471f' stroke-width='1.4'/><path d='M428.40 160.00 L417.40 165.50 L417.40 154.50 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><line x1='258.0' y1='160.0' x2='222.6' y2='160.0' stroke='#b4471f' stroke-width='1.4'/><path d='M211.60 160.00 L222.60 154.50 L222.60 165.50 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><text x='436.6' y='165.8' font-size='15.75' fill='#b4471f' text-anchor='start'>σ<tspan dy='2.5' font-size='83.3%'>x</tspan></text><line x1='320.0' y1='222.0' x2='320.0' y2='257.4' stroke='#2f6690' stroke-width='1.4'/><path d='M320.00 268.40 L314.50 257.40 L325.50 257.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.0' y1='98.0' x2='320.0' y2='62.6' stroke='#2f6690' stroke-width='1.4'/><path d='M320.00 51.60 L325.50 62.60 L314.50 62.60 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='39.4' font-size='15.75' fill='#2f6690' text-anchor='middle'>σ<tspan dy='2.5' font-size='83.3%'>y</tspan></text><text x='405.2' y='119.4' font-size='15.75' fill='#2f6f4e' text-anchor='start'>τ<tspan dy='2.5' font-size='83.3%'>xy</tspan></text><line x1='390.0' y1='151.3' x2='390.0' y2='124.6' stroke='#2f6f4e' stroke-width='1.4'/><path d='M390.00 113.60 L395.50 124.60 L384.50 124.60 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><line x1='328.7' y1='90.0' x2='355.4' y2='90.0' stroke='#2f6f4e' stroke-width='1.4'/><path d='M366.40 90.00 L355.40 95.50 L355.40 84.50 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><line x1='250.0' y1='168.7' x2='250.0' y2='195.4' stroke='#2f6f4e' stroke-width='1.4'/><path d='M250.00 206.40 L244.50 195.40 L255.50 195.40 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><line x1='311.3' y1='230.0' x2='284.6' y2='230.0' stroke='#2f6f4e' stroke-width='1.4'/><path d='M273.60 230.00 L284.60 224.50 L284.60 235.50 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/></svg>",
+            "caption": "붉은 화살표가 x 방향 수직응력, 파란 것이 y 방향, 초록이 전단입니다. 마주 보는 면끼리는 크기가 같고 향이 반대라 값은 셋뿐입니다.",
+            "afterParagraph": 2,
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch12-s1-01",
+            "title": "부재 바깥 자유 표면이 평면응력 상태가 되는 이유",
+            "prompt": "축력, 휨, 비틀림이 동시에 걸린 구동축의 바깥 표면에서 \\(z\\)축을 표면에 수직한 법선 방향으로 잡았을 때, \\(\\sigma_z\\)와 면외 전단응력 \\(\\tau_{xz}, \\tau_{yz}\\)가 0이 되는 물리적 이유를 답하세요.",
+            "answer": "부재 바깥 표면은 외력이 가해지지 않는 공기(자유 경계)와 맞닿아 있어 표면에 작용하는 수직응력과 전단응력이 모두 0이기 때문입니다."
+          },
+          {
+            "id": "wu-ch12-s1-02",
+            "title": "응력요소에서 전단응력 성분이 하나로 줄어드는 근거",
+            "prompt": "평면응력 요소에는 수직인 두 면(\\(x\\)면과 \\(y\\)면)에 전단응력 \\(\\tau_{xy}\\)와 \\(\\tau_{yx}\\)가 각각 걸리지만 독립 미지수가 하나뿐인 이유를 평형 조건으로 설명하세요.",
+            "answer": "미소 정사각형 요소 \\(dx\\times dy\\)의 회전 모멘트 평형식 \\((\\tau_{xy}\\,dy)\\,dx = (\\tau_{yx}\\,dx)\\,dy\\)에서 \\(\\tau_{xy} = \\tau_{yx}\\)가 반드시 성립하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "조합하중 표면 점의 평면응력 성분 배치와 해석 단계 분리",
+          "prompt": "여러 하중이 동시에 걸린 부재 표면의 한 점을 해석할 때, 응력요소 세 칸을 채우는 원칙과 다음 판정 단계를 고르시오.",
+          "slot1Label": "① 각 하중이 만든 응력을 응력요소에 적는 방법",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "각 하중 응력을 방향과 종류에 맞춰 \\(\\sigma_x, \\sigma_y, \\tau_{xy}\\) 세 칸에 나누어 적고 동종 성분만 부호 맞게 합산"
+            },
+            {
+              "id": "b",
+              "label": "수직응력과 전단응력을 구분하지 않고 크기만 모두 더해 하나의 스칼라 응력으로 표기"
+            },
+            {
+              "id": "c",
+              "label": "부재 바깥 표면의 응력요소는 외부 공기와 맞닿아 단축 상태와 같으므로 \\(\\sigma_x\\) 칸만 채우고 전단응력 \\(\\tau_{xy}\\)는 생략"
+            }
+          ],
+          "slot2Label": "② 세 칸을 모두 채운 뒤 파괴 안전을 최종 판정하는 단계",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "완성된 \\(\\sigma_x, \\sigma_y, \\tau_{xy}\\)에 11장의 주응력 공식과 모어원을 적용해 최대 주응력과 절대 최대 전단을 산정"
+            },
+            {
+              "id": "y",
+              "label": "칸에 채운 \\(\\sigma_x, \\sigma_y, \\tau_{xy}\\) 가운데 수치상 가장 큰 값이 곧 임의 경사면 최대 응력이므로 변환 없이 종료"
+            },
+            {
+              "id": "z",
+              "label": "항상 \\(\\sigma_x\\)와 \\(\\sigma_y\\)의 평균값만 재료 항복강도와 비교"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. 12장에서 동종 성분만 모아 응력요소 세 칸을 채운 뒤, 11장의 주응력·모어원으로 최종 위험도를 판정합니다.",
+          "errMsg": "수직응력과 전단응력은 별도 칸에 배치해야 하며, 임의 좌표축 세 값의 최댓값이 곧 주응력은 아닙니다.",
+          "why": "응력요소 세 칸은 특정 좌표축 기준 표현이므로, 동종 성분만 대수합해 세 칸을 채운 뒤 회전 변환으로 주응력과 최대 전단을 구해야 합니다."
+        }
+      },
+      {
+        "id": "sec-spherical-vessel",
+        "num": "12.2절",
+        "heading": "구형 압력용기 — 어느 방향으로 잘라도 같습니다",
+        "topicTag": "구형 압력용기, 박판 조건, 막응력, 계기압력, 이축응력",
+        "defaultAsset": "fig-sphere-cut",
+        "assets": [
+          "fig-sphere-cut",
+          "causal-ch12-vessels"
+        ],
+        "beats": [
+          {
+            "id": "sec-spherical-vessel-b1",
+            "anchor": "압력용기 막응력 공식은 안쪽 반지름 대 벽 두께 비가 \\(\\frac{r}{t} \\ge 10\\)인 얇은 벽(박판) 조건을 만족해 두께 방향 응력 변화를 무시할 수 있을 때만 성립합니다.",
+            "prose": "프로판 저장구나 스쿠버 탱크의 반구 마개 같은 구형 압력용기의 벽 응력을 구하기 전에, 먼저 **박판(얇은 벽) 조건**부터 확인해야 합니다.\n\n\\(\\frac{r}{t} \\ge 10\\)\n\n안쪽 반지름 \\(r\\)을 벽 두께 \\(t\\)로 나눈 값이 10 이상이면 벽 두께 안쪽과 바깥쪽의 응력 차이가 매우 작아 두께 방향 분포를 평균값 하나로 근사하는 막응력 공식이 잘 맞습니다. 반대로 \\(\\frac{r}{t} < 10\\)인 두꺼운 벽 용기에서는 내벽 응력이 평균보다 훨씬 크게 나타나므로 박판 공식을 그대로 쓰면 위험 쪽으로 오차가 생기며, 두꺼운 벽 이론은 이 과정의 범위 밖입니다.",
+            "stageState": {
+              "assetId": "fig-sphere-cut"
+            },
+            "rigor": {
+              "title": "박판 조건 한계와 구형 용기 이축응력 특성",
+              "items": [
+                "안쪽 반지름 대 벽 두께 비 \\(\\frac{r}{t} \\ge 10\\) 조건이 깨지는 두꺼운 벽 용기에서는 안쪽 벽 응력이 평균 막응력보다 훨씬 크게 치솟으므로 박판 공식 \\(\\sigma = \\frac{pr}{2t}\\)을 적용하면 위험 쪽 오차가 발생합니다.",
+                "얇은 구형 용기는 완전 대칭이라 모든 접선 방향 인장응력이 같아 면내 전단응력은 0이지만, 두께 방향 응력(\\(0\\) 또는 \\(-p\\))까지 포함한 3차원 절대 최대 전단응력은 \\(\\frac{pr}{4t}\\)로 0이 아니며, 제작·공간 효율 때문에 실무에서는 원통 몸통과 반구 마개를 결합해 씁니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-spherical-vessel-b2",
+            "anchor": "구를 지름면으로 잘라 반구의 수평 평형 \\(\\pi r^2 p = 2\\pi r t\\,\\sigma\\)를 풀면 벽 인장응력 \\(\\sigma = \\frac{pr}{2t}\\)가 나오며, 압력 \\(p\\)는 내외부 압력 차인 계기압력을 씁니다.",
+            "prose": "박판 구형 용기를 지름면으로 잘라 반구를 고립하면 힘은 단 두 개만 남습니다 — 내부 압력이 지름 원판 면적 \\(\\pi r^2\\)을 미는 힘 \\(\\pi r^2 p\\)와, 잘린 얇은 벽 고리 단면적 \\(2\\pi r t\\)가 당겨 버티는 힘 \\(2\\pi r t\\,\\sigma\\)입니다. 두 힘의 평형을 \\(\\sigma\\)로 풀면 구형 용기의 막응력 공식이 한 줄로 얻어집니다.\n\n\\(\\sigma = \\frac{pr}{2t} = \\frac{\\text{내외부 압력 차}\\times\\text{반지름}}{2\\times\\text{벽 두께}}\\)\n\n대기 중 탱크라면 내외부 압력 차 \\(p\\)는 절대압력이 아니라 계기압력입니다. 예를 들어 반지름 \\(600\\,\\mathrm{mm}\\), 두께 \\(10\\,\\mathrm{mm}\\) 구형 탱크에 계기압력 \\(2\\,\\mathrm{MPa}\\)이 걸리면 \\(\\frac{r}{t} = 60 \\ge 10\\)으로 박판 조건을 통과하고 벽 응력은 \\(\\sigma = \\frac{(2)(600)}{(2)(10)} = 60\\,\\mathrm{MPa}\\)입니다.",
+            "stageState": {
+              "assetId": "causal-ch12-vessels",
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-spherical-vessel-b3",
+            "anchor": "구형 용기는 어느 지름면으로 잘라도 동일한 이축응력 \\(\\sigma_1 = \\sigma_2 = \\frac{pr}{2t}\\)가 작용해 같은 압력에서 원통형보다 최대 응력이 절반이지만 제작·배치 효율 때문에 원통 몸통과 반구 마개를 결합해 씁니다.",
+            "prose": "구는 완전 대칭이라 어느 방향 지름면으로 잘라도 똑같은 자유물체도가 나오므로, 벽면 임의 점의 모든 접선 방향 수직응력이 같습니다. 이런 상태를 등방 **이축응력**이라 합니다.\n\n\\(\\sigma_1 = \\sigma_2 = \\frac{pr}{2t}\\)\n\n바깥 표면에서는 두께 방향 응력 \\(\\sigma_3 = 0\\)이고 안쪽 표면에서는 \\(\\sigma_3 = -p\\)이지만, 박판에서는 \\(p\\)가 \\(\\frac{pr}{2t}\\)보다 훨씬 작아 대개 무시합니다. 다만 바깥 표면에서 두 접선 주응력이 같아 면내 최대 전단응력은 0이지만, \\(\\sigma_3 = 0\\)을 포함한 절대 최대 전단응력은 \\(\\tau_{\\mathrm{abs}} = \\frac{pr}{4t}\\)로 0이 아닙니다.\n\n같은 압력과 반지름에서 구형 용기의 최대 응력은 다음 절의 원통형 용기의 **정확히 절반**이므로 초고압 저장조에 유리합니다. 다만 구형은 제작 난도와 공간 활용이 불리하므로 실무에서는 **원통 몸통에 반구 마개**를 붙인 형상으로 절충합니다.",
+            "stageState": {
+              "assetId": "fig-sphere-cut"
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-sphere-cut",
+            "title": "반구를 떼면 힘 두 개만 남습니다",
+            "anchorText": "**2. 구형 용기의 응력**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 44.5 640 254' role='img' aria-label='구형 용기를 지름면으로 잘라 왼쪽 반을 떼어 낸 단면. 바깥 반원과 안쪽 반원 사이의 띠가 벽이고 오른쪽 잘린 면에서 벽은 위아래 두 토막으로 보인다. 빈 속에서 붉은 압력 화살표 셋이 벽 안쪽 면을 향해 바깥으로 밀고 화살 머리는 안쪽 면에서 멈춘다. 잘린 벽 두 토막에서 초록 벽응력 화살표가 절단면에 수직으로 오른쪽을 향한다'><path d='M300.0 50.0 A100.0 100.0 0 0 0 300.0 250.0 L300.0 238.0 A88.0 88.0 0 0 1 300.0 62.0 Z' fill='#cfd6df' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><line x1='273.1' y1='176.9' x2='248.4' y2='201.6' stroke='#b4471f' stroke-width='2.2'/><path d='M238.48 211.52 L243.43 196.67 L253.33 206.57 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><line x1='262.0' y1='150.0' x2='227.0' y2='150.0' stroke='#b4471f' stroke-width='2.2'/><path d='M213.00 150.00 L227.00 143.00 L227.00 157.00 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><line x1='273.1' y1='123.1' x2='248.4' y2='98.4' stroke='#b4471f' stroke-width='2.2'/><path d='M238.48 88.48 L253.33 93.43 L243.43 103.33 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><text x='246.4' y='178.2' font-size='15.75' fill='#b4471f' text-anchor='middle'>p</text><line x1='305.0' y1='56.0' x2='337.0' y2='56.0' stroke='#2f6f4e' stroke-width='2.2'/><path d='M351.00 56.00 L337.00 63.00 L337.00 49.00 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><text x='361.0' y='62.0' font-size='15.75' fill='#2f6f4e' text-anchor='start'>σ</text><line x1='305.0' y1='244.0' x2='337.0' y2='244.0' stroke='#2f6f4e' stroke-width='2.2'/><path d='M351.00 244.00 L337.00 251.00 L337.00 237.00 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><text x='361.0' y='250.0' font-size='15.75' fill='#2f6f4e' text-anchor='start'>σ</text><text x='300.0' y='290.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>지름면으로 자른 반구의 자유물체도</text></svg>",
+            "caption": "붉은 화살표가 안쪽 압력이 반구를 밀어내는 힘, 초록이 잘린 벽면이 붙잡는 힘입니다. 잘린 벽은 폭이 얇은 고리라 넓이가 곧 둘레에 두께를 곱한 것입니다.",
+            "afterParagraph": 5,
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "p1",
+            "note": "「공식의 \\(p\\) 는 용기 안의 절대압력이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — \\(p\\) 는 **압력 차**입니다. 이렇게 믿기 쉬운 까닭은 압력계에 찍힌 값이나 문제에 주어진 압력을 그대로 넣고 싶어지기 때문입니다. 바르게 보면 안쪽이 500 kPa 이고 바깥이 대기압이면 식에 넣을 값은 400 kPa 정도이고, 진공 용기처럼 바깥이 더 큰 경우에는 부호가 뒤집혀 벽이 압축을 받으며 그때는 응력이 아니라 **찌그러짐**이 먼저 문제가 됩니다.",
+            "belief": "「공식의 \\(p\\) 는 용기 안의 절대압력이다」",
+            "refute": "\\(p\\) 는 **압력 차**입니다.",
+            "why": "압력계에 찍힌 값이나 문제에 주어진 압력을 그대로 넣고 싶어지기 때문입니다.",
+            "model": "안쪽이 500 kPa 이고 바깥이 대기압이면 식에 넣을 값은 400 kPa 정도이고, 진공 용기처럼 바깥이 더 큰 경우에는 부호가 뒤집혀 벽이 압축을 받으며 그때는 응력이 아니라 **찌그러짐**이 먼저 문제가 됩니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch12-s2-01",
+            "title": "막응력 공식에 절대압력이 아닌 계기압력을 넣는 이유",
+            "prompt": "대기압 \\(0.1\\,\\mathrm{MPa}\\) 환경에 놓인 구형 저장 탱크 내부의 절대압력이 \\(0.5\\,\\mathrm{MPa}\\)입니다. 벽 응력 공식 \\(\\sigma = \\frac{pr}{2t}\\)에 \\(0.5\\,\\mathrm{MPa}\\) 대신 \\(0.4\\,\\mathrm{MPa}\\)을 넣어야 하는 물리적 이유를 답하세요.",
+            "answer": "바깥 공기가 용기 외벽을 \\(0.1\\,\\mathrm{MPa}\\)로 안쪽으로 눌러 내부 압력의 일부를 상쇄하므로, 벽을 실제로 바깥으로 팽창시켜 당기는 순 힘은 내외부 압력 차(계기압력 \\(0.4\\,\\mathrm{MPa}\\))에 비례하기 때문입니다."
+          },
+          {
+            "id": "wu-ch12-s2-02",
+            "title": "구형 탱크 바깥 표면의 면내 최대 전단 대 절대 최대 전단",
+            "prompt": "구형 박판 탱크 바깥 표면(\\(\\sigma_1 = \\sigma_2 = \\frac{pr}{2t},\\ \\sigma_3 = 0\\))에서 벽면과 평행한 면내 최대 전단응력과 두께 방향까지 포함한 절대 최대 전단응력은 각각 얼마인지 비교하세요.",
+            "answer": "두 접선 주응력이 같으므로 면내 모어원이 점으로 축소되어 면내 최대 전단은 \\(0\\)이지만, 두께 방향 \\(\\sigma_3 = 0\\)을 포함하면 절대 최대 전단응력은 \\(\\tau_{\\mathrm{abs}} = \\frac{\\sigma_1 - 0}{2} = \\frac{pr}{4t}\\)입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "구형 압력용기 해석 전 박판 조건과 압력 기준 판정",
+          "prompt": "구형 압력용기의 벽 응력을 계산하기 전에 반드시 먼저 점검해야 할 기하 조건과 압력 입력 기준을 고르시오.",
+          "slot1Label": "① 막응력 공식 \\(\\sigma = \\frac{pr}{2t}\\) 적용 가능성 선행 판정",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "안쪽 반지름 대 벽 두께 비 \\(\\frac{r}{t} \\ge 10\\)인지 먼저 확인해 얇은 벽(박판) 근사 성립 여부를 판정"
+            },
+            {
+              "id": "b",
+              "label": "용기 벽 두께 \\(t\\)가 두꺼울수록 내압 분산이 균일해져 공식이 잘 맞으므로 \\(\\frac{r}{t} < 10\\) 범위에서만 막응력 공식을 적용"
+            },
+            {
+              "id": "c",
+              "label": "구형은 대칭이므로 반지름과 두께 비와 무관하게 모든 벽 두께에서 막응력 공식이 정확해"
+            }
+          ],
+          "slot2Label": "② 공식에 대입할 압력 \\(p\\)와 외부 과압(진공 용기) 주의점",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "내외부 압력 차(계기압력)를 대입하며, 외압이 더 큰 진공 용기는 압축 좌굴(찌그러짐) 위험을 별도 경계"
+            },
+            {
+              "id": "y",
+              "label": "대기압을 포함한 내부 절대압력을 항상 그대로 대입"
+            },
+            {
+              "id": "z",
+              "label": "외부 압력이 더 크더라도 벽면이 균일한 압축 응력만 받을 뿐 기하학적 좌굴은 일어나지 않으므로 동일 막응력 공식만 점검"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. \\(\\frac{r}{t} \\ge 10\\) 박판 조건과 내외부 압력 차(계기압력)를 먼저 확인하고, 외압 지배 시 좌굴을 경계해야 합니다.",
+          "errMsg": "막응력 공식은 \\(\\frac{r}{t} \\ge 10\\)인 얇은 벽과 내외부 압력 차(계기압력) 기준에서만 성립합니다.",
+          "why": "두꺼운 벽은 반지름 방향 응력 구배가 커져 박판 공식이 내벽 응력을 과소평가하며, 벽을 당기는 순 압력은 내외부 압력 차입니다."
+        }
+      },
+      {
+        "id": "sec-cylindrical-vessel",
+        "num": "12.3절",
+        "heading": "원통형 압력용기 — 두 방향이 2 대 1 입니다",
+        "topicTag": "원통형 압력용기, 원주응력, 축응력, 세로 용접선, 반지름 팽창",
+        "defaultAsset": "fig-cylinder-cuts",
+        "assets": [
+          "fig-cylinder-cuts",
+          "fig-hoop-vs-axial",
+          "causal-ch12-vessels"
+        ],
+        "beats": [
+          {
+            "id": "sec-cylindrical-vessel-b1",
+            "anchor": "양 끝이 막힌 원통형 박판 용기를 세로와 가로 두 방향으로 자르면 원주응력 \\(\\sigma_1 = \\frac{pr}{t}\\)이 축응력 \\(\\sigma_2 = \\frac{pr}{2t}\\)의 정확히 2배가 됩니다.",
+            "prose": "프로판 봄베, 소화기, 보일러 드럼 같은 원통형 압력용기는 구와 달리 **자르는 방향에 따라 벽 응력이 다릅니다.**\n\n- **축을 따라 세로 절단(길이 \\(L\\)):** 내부 압력이 미는 투영 넓이 \\(2rL\\)을 위·아래 잘린 벽 넓이 \\(2tL\\)이 붙잡아 \\(p(2rL) = \\sigma_1(2tL)\\)에서 **원주응력(후프 응력)**이 나옵니다.\n- **축에 수직 절단:** 끝 마개를 미는 압력 넓이 \\(\\pi r^2\\)을 고리 벽 넓이 \\(2\\pi r t\\)가 붙잡아 \\(p(\\pi r^2) = \\sigma_2(2\\pi r t)\\)에서 **축응력**이 나옵니다(양 끝이 막혀 압력이 벽으로 전달되는 용기 기준).\n\n\\(\\sigma_1 = \\frac{pr}{t},\\qquad \\sigma_2 = \\frac{pr}{2t}\\)\n\n수압 넓이 대 벽 넓이의 비가 \\(\\frac{r}{t}\\) 대 \\(\\frac{r}{2t}\\)로 갈리기 때문에 원주응력은 언제나 축응력(및 같은 반지름·두께의 구형 응력)의 **정확히 2배**입니다. 예를 들어 반지름 \\(400\\,\\mathrm{mm}\\), 두께 \\(8\\,\\mathrm{mm}\\) 원통에 계기압력 \\(1.5\\,\\mathrm{MPa}\\)이 걸리면 \\(\\sigma_1 = 75\\,\\mathrm{MPa}\\), \\(\\sigma_2 = 37.5\\,\\mathrm{MPa}\\)입니다.",
+            "stageState": {
+              "assetId": "fig-cylinder-cuts",
+              "step": 2
+            },
+            "rigor": {
+              "title": "원주·축 2대1 비율의 넓이 근거와 파괴 방향",
+              "items": [
+                "세로 절단에서는 압력 투영 넓이 \\(2rL\\)을 벽 넓이 \\(2tL\\)이 받아 \\(\\sigma_1 = \\frac{pr}{t}\\)이 되고, 가로 절단에서는 끝 마개 원판 넓이 \\(\\pi r^2\\)을 고리 벽 넓이 \\(2\\pi rt\\)가 받아 \\(\\sigma_2 = \\frac{pr}{2t}\\)이 되므로 두 방향 응력이 정확히 2 대 1로 갈립니다.",
+                "원주응력이 두 배 크기 때문에 내압 과부하 시 원통 용기는 축과 나란한 세로 방향으로 길게 찢어지며, 따라서 세로 용접 이음매는 원주 용접 이음매보다 두 배 높은 강도를 갖도록 설계해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-cylindrical-vessel-b2",
+            "anchor": "원주응력이 축응력의 2배이므로 원통 용기는 원주 방향으로 먼저 끊어져 축과 나란한 세로 균열이 나며, 세로 용접 이음매가 원주 이음매보다 2배 강한 강도를 요구합니다.",
+            "prose": "원주응력 \\(\\sigma_1\\)이 축응력 \\(\\sigma_2\\)보다 2배 크므로 재료는 원주 방향으로 당겨지다 먼저 끊어집니다. **원주 방향으로 끊어진다는 것은 갈라진 틈(파괴면)이 원통 축과 나란한 세로 방향으로 길게 찢어진다는 뜻**입니다. 소시지를 삶을 때 길이 방향으로 터지고 낡은 수도관이 세로로 갈라지는 현상이 모두 같은 이유입니다.\n\n| 용접 이음매 방향 | 수직으로 당기는 응력 | 요구 이음 강도 |\n|---|---|---|\n| **세로 이음매**(축에 나란한 용접선) | 원주응력 \\(\\sigma_1 = \\frac{pr}{t}\\) | 원주 이음매의 **2배** |\n| **원주 이음매**(축에 수직인 용접선) | 축응력 \\(\\sigma_2 = \\frac{pr}{2t}\\) | 세로 이음매의 절반 |\n\n나선형으로 감아 용접한 관의 비스듬한 이음매 역시 같은 평형과 응력변환으로 이음매 수직·전단응력을 산정해 설계합니다.",
+            "stageState": {
+              "assetId": "fig-hoop-vs-axial"
+            }
+          },
+          {
+            "id": "sec-cylindrical-vessel-b3",
+            "anchor": "원통 외면 응력요소는 축·원주 방향이 주축이라 전단응력이 0이며, 원통 반지름 팽창량은 원주 방향 2축 후크 변형률 \\(\\varepsilon_1 = \\frac{\\Delta r}{r} = \\frac{\\sigma_1 - \\nu\\sigma_2}{E}\\)에 반지름을 곱해 구합니다.",
+            "prose": "원통 바깥 표면의 한 점에서 축 방향을 \\(x\\), 원주 방향을 \\(y\\)로 두면 두 방향이 대칭축이므로 전단응력이 0인 주응력 상태가 됩니다.\n\n\\(\\sigma_x = \\frac{pr}{2t},\\qquad \\sigma_y = \\frac{pr}{t},\\qquad \\tau_{xy} = 0\\)\n\n또한 원통 둘레 \\(2\\pi r\\)의 늘어남 비율이 곧 반지름 \\(r\\)의 늘어남 비율과 같으므로, 내압에 의한 반지름 팽창량 \\(\\Delta r\\)은 [[ch11:sec-hooke-plane|11장 평면응력 후크 법칙]]으로 구한 원주 방향 변형률 \\(\\varepsilon_1\\)(또는 \\(\\varepsilon_\\theta\\))에 반지름 \\(r\\)을 곱해 계산합니다.\n\n\\(\\varepsilon_1 = \\frac{\\Delta C}{C} = \\frac{\\Delta r}{r} = \\frac{\\sigma_1 - \\nu\\sigma_2}{E},\\qquad \\Delta r = r\\varepsilon_1\\)\n\n축 방향 인장응력 \\(\\sigma_2\\)가 푸아송 수축(\\(-\\nu\\sigma_2\\))으로 반지름 팽창을 일부 줄여 주며, 벽 두께가 얇아지는 반지름(두께) 방향 변형률 \\(\\varepsilon_r = \\varepsilon_3 = -\\frac{\\nu}{E}(\\sigma_1 + \\sigma_2) < 0\\)과는 구별해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch12-vessels",
+              "step": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-cylinder-cuts",
+            "title": "자르는 방향이 둘이고 답도 둘입니다",
+            "anchorText": "**1. 원통형 압력용기와 두 절단 방향**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 53 640 289.5' role='img' aria-label='왼쪽은 축에 수직으로 자른 원통 입체이다. 왼쪽 끝은 막힌 머리로 보이는 반은 실선, 안 보이는 반은 파선이고 오른쪽 끝이 잘린 면이다. 잘린 면의 고리(벽) 둘레를 따라 초록 축응력 σ2 화살표 다섯이 같은 길이로 오른쪽을 향하고, 고리 안 유체 면에는 붉은 압력 p 화살표 셋이 몸통 쪽(왼쪽)으로 민다. 오른쪽은 축을 따라 가로로 자른 아래 반원통을 비스듬히 위에서 본 입체이다. 윗면이 잘린 면이고 그 양 끝의 벽 두 줄에서 초록 원주응력 σ1 화살표가 위로 당기고, 가운데 유체 면에는 붉은 압력 p 화살표 셋이 아래로 민다'><defs><linearGradient id='tbf-ch12-cylinder-cuts-g1' gradientUnits='userSpaceOnUse' x1='0.0' y1='112.0' x2='0.0' y2='228.0'><stop offset='0' stop-color='#abb4bb'/><stop offset='0.16' stop-color='#dbe7f0'/><stop offset='0.29' stop-color='#f5f8fb'/><stop offset='0.4' stop-color='#dbe7f0'/><stop offset='0.82' stop-color='#dbe7f0'/><stop offset='1' stop-color='#a4adb4'/></linearGradient></defs><text x='150.0' y='70.0' font-size='15.75' fill='#1f2933' font-weight='700' text-anchor='middle'>축에 수직으로</text><path d='M50.0 112.0 L180.0 112.0 A24.4 58.0 0 0 1 180.0 228.0 L50.0 228.0 A24.4 58.0 0 0 1 50.0 112.0 Z' fill='url(#tbf-ch12-cylinder-cuts-g1)' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><path class='hidden-edge' d='M50.0 112.0 A24.4 58.0 0 0 1 50.0 228.0' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='14.4 3.6'/><ellipse data-group=\"body\" cx='180.0' cy='170.0' rx='24.4' ry='58.0' fill='#c1cbd3' stroke='#3a4252' stroke-width='1.8'/><ellipse data-group=\"body\" cx='180.0' cy='170.0' rx='21.0' ry='50.0' fill='#cfe2f3' stroke='#3a4252' stroke-width='1.2'/><line x1='193.9' y1='116.0' x2='217.9' y2='116.0' stroke='#2f6f4e' stroke-width='2.0'/><path d='M231.89 116.00 L217.89 123.00 L217.89 109.00 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><line x1='203.3' y1='131.8' x2='227.3' y2='131.8' stroke='#2f6f4e' stroke-width='2.0'/><path d='M241.34 131.82 L227.34 138.82 L227.34 124.82 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><line x1='209.4' y1='170.0' x2='233.4' y2='170.0' stroke='#2f6f4e' stroke-width='2.0'/><path d='M247.36 170.00 L233.36 177.00 L233.36 163.00 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><line x1='203.3' y1='208.2' x2='227.3' y2='208.2' stroke='#2f6f4e' stroke-width='2.0'/><path d='M241.34 208.18 L227.34 215.18 L227.34 201.18 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><line x1='193.9' y1='224.0' x2='217.9' y2='224.0' stroke='#2f6f4e' stroke-width='2.0'/><path d='M231.89 224.00 L217.89 231.00 L217.89 217.00 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><text x='227.9' y='96.0' font-size='15.75' fill='#2f6f4e' text-anchor='middle'>σ<tspan dy='2.5' font-size='70%'>2</tspan></text><line x1='192.0' y1='156.0' x2='177.0' y2='156.0' stroke='#b4471f' stroke-width='1.6'/><path d='M168.00 156.00 L177.00 151.50 L177.00 160.50 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><line x1='192.0' y1='176.0' x2='177.0' y2='176.0' stroke='#b4471f' stroke-width='1.6'/><path d='M168.00 176.00 L177.00 171.50 L177.00 180.50 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><line x1='192.0' y1='196.0' x2='177.0' y2='196.0' stroke='#b4471f' stroke-width='1.6'/><path d='M168.00 196.00 L177.00 191.50 L177.00 200.50 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><text x='145.6' y='182.0' font-size='15.75' fill='#b4471f' text-anchor='end'>p</text><text x='150.0' y='300.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>축응력 σ<tspan dy='2.5' font-size='70%'>2</tspan><tspan dy='-2.5'> — 벽이 고리 하나</tspan></text><line x1='330.0' y1='60.0' x2='330.0' y2='250.0' stroke='#c9cfdb' stroke-width='1.2'/><text x='470.0' y='70.0' font-size='15.75' fill='#1f2933' font-weight='700' text-anchor='middle'>축을 따라 세로로</text><path d='M355.0 195.0 A70.0 70.0 0 0 0 474.5 244.5 L513.4 205.6 A70.0 70.0 0 0 0 533.9 156.1 L393.9 156.1 Z' fill='#e6eef4' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path class='hidden-edge' d='M393.9 156.1 A70.0 70.0 0 0 0 513.4 205.6' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='14.4 3.6'/><path d='M365.0 195.0 L485.0 195.0 L523.9 156.1 L403.9 156.1 Z' fill='#cfe2f3' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/><path d='M355.0 195.0 L365.0 195.0 L403.9 156.1 L393.9 156.1 Z' fill='#cfd6df' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/><path d='M485.0 195.0 L495.0 195.0 L533.9 156.1 L523.9 156.1 Z' fill='#cfd6df' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/><path d='M355.0 195.0 A70.0 70.0 0 0 0 495.0 195.0 L485.0 195.0 A60.0 60.0 0 0 1 365.0 195.0 Z' fill='#cfd6df' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M365.0 195.0 A60.0 60.0 0 0 0 485.0 195.0 Z' fill='#cfe2f3' stroke='#3a4252' stroke-width='1.2'/><line x1='398.9' y1='151.1' x2='398.9' y2='121.1' stroke='#2f6f4e' stroke-width='2.0'/><path d='M398.94 107.06 L405.94 121.06 L391.94 121.06 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><line x1='528.9' y1='151.1' x2='528.9' y2='121.1' stroke='#2f6f4e' stroke-width='2.0'/><path d='M528.94 107.06 L535.94 121.06 L521.94 121.06 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><text x='544.9' y='121.1' font-size='15.75' fill='#2f6f4e' text-anchor='start'>σ<tspan dy='2.5' font-size='70%'>1</tspan></text><line x1='409.7' y1='163.8' x2='409.7' y2='181.3' stroke='#b4471f' stroke-width='1.6'/><path d='M409.67 190.33 L405.17 181.33 L414.17 181.33 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><line x1='433.7' y1='163.8' x2='433.7' y2='181.3' stroke='#b4471f' stroke-width='1.6'/><path d='M433.67 190.33 L429.17 181.33 L438.17 181.33 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><line x1='457.7' y1='163.8' x2='457.7' y2='181.3' stroke='#b4471f' stroke-width='1.6'/><path d='M457.67 190.33 L453.17 181.33 L462.17 181.33 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><text x='471.7' y='180.0' font-size='15.75' fill='#b4471f' text-anchor='start'>p</text><text x='470.0' y='300.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>원주응력 σ<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5'> — 벽이 두 줄</tspan></text><text x='320.0' y='334.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>두 방향으로 자른 원통의 자유물체도</text></svg>",
+            "caption": "왼쪽은 잘린 벽이 고리 하나이고 오른쪽은 위아래 두 줄입니다. 압력이 미는 넓이를 잘린 벽 넓이로 나눈 비가 오른쪽이 왼쪽의 두 배라 2 대 1 이 됩니다.",
+            "afterParagraph": 1,
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-hoop-vs-axial",
+            "title": "그래서 세로로 터집니다",
+            "anchorText": "**2. 파괴 방향과 용접 이음매**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 93.5 640 177' role='img' aria-label='가로로 누운 닫힌 원통 용기의 입체. 앞 끝면 타원은 실선이고 뒤 끝은 보이는 반이 실선, 안 보이는 반이 파선이다. 몸통 앞면 가운데에 축과 나란한 붉은 틈이 있고, 틈 가운데에서 파란 원주응력 σ1 화살표가 위아래로 틈을 벌린다. 앞 끝면 밖에서 초록 축응력 σ2 화살표가 축을 따라 오른쪽을 향한다'><defs><linearGradient id='tbf-ch12-hoop-vs-axial-g1' gradientUnits='userSpaceOnUse' x1='0.0' y1='98.0' x2='0.0' y2='222.0'><stop offset='0' stop-color='#abb4bb'/><stop offset='0.16' stop-color='#dbe7f0'/><stop offset='0.29' stop-color='#f5f8fb'/><stop offset='0.4' stop-color='#dbe7f0'/><stop offset='0.82' stop-color='#dbe7f0'/><stop offset='1' stop-color='#a4adb4'/></linearGradient></defs><path d='M140.0 98.0 L420.0 98.0 A22.3 62.0 0 0 1 420.0 222.0 L140.0 222.0 A22.3 62.0 0 0 1 140.0 98.0 Z' fill='url(#tbf-ch12-hoop-vs-axial-g1)' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><path class='hidden-edge' d='M140.0 98.0 A22.3 62.0 0 0 1 140.0 222.0' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='14.4 3.6'/><ellipse data-group=\"body\" cx='420.0' cy='160.0' rx='22.3' ry='62.0' fill='#ced9e2' stroke='#3a4252' stroke-width='1.8'/><path d='M200 160.0 Q240 150.0 280 160.0 Q320 170.0 360 160.0' fill='none' stroke='#b4471f' stroke-width='3'/><line x1='280.0' y1='152.0' x2='280.0' y2='128.0' stroke='#2f6690' stroke-width='2.2'/><path d='M280.00 114.00 L287.00 128.00 L273.00 128.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='280.0' y1='168.0' x2='280.0' y2='192.0' stroke='#2f6690' stroke-width='2.2'/><path d='M280.00 206.00 L273.00 192.00 L287.00 192.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='298.0' y='126.0' font-size='15.75' fill='#2f6690' text-anchor='start'>원주응력 σ<tspan dy='2.5' font-size='70%'>1</tspan></text><line x1='447.3' y1='160.0' x2='473.3' y2='160.0' stroke='#2f6f4e' stroke-width='2.2'/><path d='M487.32 160.00 L473.32 167.00 L473.32 153.00 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><text x='497.3' y='166.0' font-size='15.75' fill='#2f6f4e' text-anchor='start'>축응력 σ<tspan dy='2.5' font-size='70%'>2</tspan></text><text x='280.0' y='262.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>원주응력이 두 배라 틈은 축과 나란해집니다</text></svg>",
+            "caption": "붉은 선이 갈라진 틈입니다. 원주 방향으로 끊어지므로 틈 자체는 축과 나란하게 길어집니다.",
+            "afterParagraph": 10,
+            "groundClass": "device"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "p2",
+            "note": "「원주응력이 만드는 틈은 원주 방향으로 난다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 원주응력은 **원주 방향으로 당기는** 응력이고, 그것이 만드는 파괴면은 **축과 나란합니다.** 이렇게 믿기 쉬운 까닭은 이름이 방향을 가리키니 파괴면도 같은 방향일 것 같기 때문입니다. 바르게 보면 응력의 방향과 갈라지는 틈의 방향은 서로 수직입니다.",
+            "belief": "「원주응력이 만드는 틈은 원주 방향으로 난다」",
+            "refute": "원주응력은 **원주 방향으로 당기는** 응력이고, 그것이 만드는 파괴면은 **축과 나란합니다.**",
+            "why": "이름이 방향을 가리키니 파괴면도 같은 방향일 것 같기 때문입니다.",
+            "model": "응력의 방향과 갈라지는 틈의 방향은 서로 수직입니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch12-s3-01",
+            "title": "원통 용기의 세로 용접선과 원주 용접선의 강도 비",
+            "prompt": "양 끝이 막힌 원통형 압력용기를 강판으로 말아 용접할 때, 축에 나란한 세로 용접선과 둘레를 한 바퀴 감는 원주 용접선 중 어느 쪽이 몇 배 더 큰 수직 인장응력을 받는지 설명하세요.",
+            "answer": "축에 나란한 세로 용접선이 정확히 2배 더 큰 인장응력을 받습니다. 세로 용접선을 양쪽으로 잡아당기는 응력이 원주응력 \\(\\sigma_1 = \\frac{pr}{t}\\)이고, 원주 용접선을 당기는 응력이 축응력 \\(\\sigma_2 = \\frac{pr}{2t}\\)이기 때문입니다."
+          },
+          {
+            "id": "wu-ch12-s3-02",
+            "title": "양 끝이 열린 배관과 막힌 원통 용기의 축응력 차이",
+            "prompt": "피스톤 등으로 끝 마개 압력이 원통 벽에 전달되지 않는 열린 원통관과 양 끝이 용접 마개로 막힌 원통 압력용기에서, 원주응력 \\(\\sigma_1\\)과 축응력 \\(\\sigma_2\\) 중 어느 성분이 달라지는지 답하세요.",
+            "answer": "원주응력 \\(\\sigma_1 = \\frac{pr}{t}\\)은 그대로 유지되지만, 끝 마개를 미는 압력이 벽으로 전달되지 않으므로 축응력 \\(\\sigma_2\\)는 0이 됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "원통형 용기 파괴 방향 판정과 외면 반지름 팽창 계산 전략",
+          "prompt": "양 끝이 막힌 원통형 박판 압력용기의 용접 이음매 검토와 내압에 의한 반지름 팽창량 계산에서 올바른 첫 수를 고르시오.",
+          "slot1Label": "① 원통 용기 균열 방향 및 위험 이음매 판정",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "원주응력 \\(\\sigma_1 = \\frac{pr}{t}\\)이 축응력의 2배이므로 응력에 수직인 축 방향(세로) 균열 및 세로 용접선을 지배 기준으로 설정"
+            },
+            {
+              "id": "b",
+              "label": "원주응력 \\(\\sigma_1\\)이 원통 둘레를 따라 작용하므로 파괴 균열 역시 둘레 방향(가로)으로 열리며 원주 용접선의 안전율 \\(n\\)이 설계의 지배 기준"
+            },
+            {
+              "id": "c",
+              "label": "양 끝이 막혀 있으면 원주응력과 축응력이 구형처럼 같아져 두 용접선의 위험도가 동일"
+            }
+          ],
+          "slot2Label": "② 원통 반지름 팽창량 \\(\\Delta r\\) 산정 시 적용 식",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "축응력 \\(\\sigma_2\\)의 푸아송 수축을 반영한 2축 원주 변형률 \\(\\varepsilon_1 = \\frac{\\sigma_1 - \\nu\\sigma_2}{E}\\)에 반지름 \\(r\\)을 곱함"
+            },
+            {
+              "id": "y",
+              "label": "1축 식 \\(\\varepsilon_1 = \\frac{\\sigma_1}{E}\\)만 사용해 축응력 \\(\\sigma_2\\)의 영향을 생략"
+            },
+            {
+              "id": "z",
+              "label": "두께 방향 변형률 \\(\\varepsilon_z\\)에 반지름 \\(r\\)을 곱해 팽창량 산정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. 원주응력이 2배라 세로 용접선이 지배하며, 반지름 팽창에는 σ_2의 푸아송 효과를 포함한 2축 후크 법칙을 씁니다.",
+          "errMsg": "파괴면은 최대 인장응력(원주응력)에 수직인 세로 방향이며, 2축 응력 벽면의 변형률은 νσ_2 항을 빼먹으면 과대평가됩니다.",
+          "why": "인장 파괴면은 인장 방향에 수직으로 열리고, 이축 인장 벽면에서는 축응력이 푸아송 효과로 원주 방향 늘어남을 줄여 줍니다."
+        },
+        "workedExample": {
+          "id": "we-ch12-cyl-expansion",
+          "title": "원통형 박판 압력용기의 원주·축응력 및 내압 반지름 팽창량 산정",
+          "given": "안쪽 반지름 \\(r = 600\\,\\mathrm{mm}\\), 벽 두께 \\(t = 12\\,\\mathrm{mm}\\)인 양 끝이 막힌 강철 원통형 탱크(\\(E = 200\\,\\mathrm{GPa}\\), \\(\\nu = 0.30\\))에 내부 계기압력 \\(p = 1.8\\,\\mathrm{MPa}\\)이 작용합니다. 박판 조건 확인 후 원주응력과 축응력, 원주 방향 변형률, 그리고 반지름 팽창량 \\(\\Delta r\\)을 차례로 구하시오.",
+          "objectives": [
+            "lo3"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — \\(\\frac{r}{t} = \\frac{600}{12} = 50 \\ge 10\\)이므로 박판 조건을 만족하며, 원주응력 \\(\\sigma_1 = \\frac{pr}{t}\\)와 축응력 \\(\\sigma_2 = \\frac{pr}{2t}\\)는 각각 ___BLANK_1___ 입니다.",
+              "ans": "\\(\\sigma_1 = 90.0\\,\\mathrm{MPa},\\ \\sigma_2 = 45.0\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_1 = \\frac{1.8\\times 600}{12} = 90.0\\,\\mathrm{MPa}\\), \\(\\sigma_2 = \\frac{90.0}{2} = 45.0\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 축응력의 푸아송 수축을 반영한 원주 방향 변형률 \\(\\varepsilon_1 = \\frac{\\Delta r}{r} = \\frac{\\sigma_1 - \\nu\\sigma_2}{E}\\)은 ___BLANK_2___ 입니다.",
+              "ans": "\\(3.83 \\times 10^{-4}\\)",
+              "explain": "\\(\\varepsilon_1 = \\frac{90.0 - 0.30(45.0)}{200000} = \\frac{76.5}{200000} = 3.825\\times 10^{-4} \\approx 3.83\\times 10^{-4}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 반지름 팽창량 \\(\\Delta r = r\\varepsilon_1\\)은 ___BLANK_3___ 입니다.",
+              "ans": "\\(0.230\\,\\mathrm{mm}\\)",
+              "explain": "\\(\\Delta r = 600\\times 3.825\\times 10^{-4} = 0.2295\\,\\mathrm{mm} \\approx 0.230\\,\\mathrm{mm}\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-superposition",
+        "num": "12.4절",
+        "heading": "조합하중 — 왜 그냥 더할 수 있나요",
+        "topicTag": "조합하중, 중첩 원리, 동종 성분 합산, 편심 축하중",
+        "defaultAsset": "fig-superposition-bars",
+        "assets": [
+          "fig-superposition-bars",
+          "fig-va-eccentric",
+          "causal-ch12-combined"
+        ],
+        "beats": [
+          {
+            "id": "sec-superposition-b1",
+            "anchor": "여러 하중이 만든 응력을 따로 구해 같은 점에서 더하는 중첩 원리는 재료가 선형탄성이고 변형이 작아 하중 작용 후 기하가 유지될 때만 성립합니다.",
+            "prose": "자전거 크랭크는 굽힘과 비틀림을, 굴뚝은 자중 압축과 바람 휨을, 나사는 인장과 비틀림을 동시에 받습니다. 각 하중이 만드는 응력을 따로 구한 뒤 같은 점에서 합치는 방법을 **중첩**이라 합니다.\n\n중첩을 아무 때나 쓸 수 있는 것은 아니며 **두 가지 전제**가 모두 충족되어야 합니다.\n\n- **선형탄성 재료:** 응력이 변형률에 정비례해야 합니다.\n- **소변형(작은 변형):** 하중이 걸린 뒤에도 부재의 기하 형상과 힘의 팔길이가 거의 변하지 않아야 합니다.\n\n예를 들어 길고 가는 기둥에 편심 압축이 걸려 크게 휘면, 휜 처짐만큼 편심 거리가 스스로 늘어나 추가 굽힘모멘트를 만듭니다(변형이 하중을 바꿈). 이처럼 소변형 조건이 깨지는 좌굴 상황에서는 단순 중첩이 실제 응력을 과소평가합니다.",
+            "stageState": {
+              "assetId": "fig-superposition-bars"
+            },
+            "rigor": {
+              "title": "중첩 두 전제와 편심 압축 인장 발생 원리",
+              "items": [
+                "여러 하중의 응답을 따로 구해 더하는 중첩 원리는 재료가 선형 탄성이고 변형이 아주 작아 하중 작용 뒤에도 기하와 힘의 팔길이가 거의 변하지 않을 때만 성립하며, 긴 기둥처럼 처짐이 편심 모멘트를 스스로 키우는 좌굴 영역에서는 성립하지 않습니다.",
+                "기둥을 위에서 누르기만 해도 하중이 도심에서 치우친 편심 압축이면 중심 압축력 \\(P\\)와 굽힘우력 \\(Pe\\)의 중첩 결과 반대편 연단에 인장응력이 생길 수 있으므로, 반드시 인장(+), 압축(-) 부호를 살려 같은 면의 같은 종류 응력끼리만 합산해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-superposition-b2",
+            "anchor": "중첩은 같은 면의 같은 방향 수직응력끼리, 같은 면의 전단응력끼리만 부호를 유지해 대수합하며, 편심 축하중은 도심 축력 \\(P\\)와 굽힘우력 \\(Pe\\)의 합으로 바꿉니다.",
+            "prose": "조합하중 계산에서 가장 자주 틀리는 자리가 합산 규칙입니다.\n\n| 더할 수 있는 쌍 | 더할 수 없는 쌍 |\n|---|---|\n| 같은 방향의 수직응력끼리(\\(\\sigma_x\\)끼리) | 수직응력과 전단응력 |\n| 같은 면의 전단응력끼리(\\(\\tau_{xy}\\)끼리) | 서로 수직인 방향의 수직응력 |\n\n반드시 **인장은 양(+), 압축은 음(-)** 부호를 유지한 채 더해야 상쇄되는 면과 보태지는 면을 정확히 가릴 수 있습니다. 예컨대 압축 축력 \\(-10\\,\\mathrm{MPa}\\)에 휨이 윗면 \\(+30\\,\\mathrm{MPa}\\), 아랫면 \\(-30\\,\\mathrm{MPa}\\)을 만들면 윗면은 \\(+20\\,\\mathrm{MPa}\\) 인장, 아랫면은 \\(-40\\,\\mathrm{MPa}\\) 압축입니다.\n\n단면 도심을 지나지 않는 **편심 축하중**은 도심의 축력 \\(P\\)와 굽힘우력 \\(M = Pe\\)로 치환해 더합니다.\n\n\\(\\sigma_x = \\frac{P}{A} - \\frac{(Pe)y}{I}\\)\n\n여기서 \\(P\\)는 인장이 양, \\(y\\)는 중립축 위쪽이 양, \\(e\\)는 도심 아래(\\( -y\\)쪽) 편심이 양입니다(위로 치우치면 \\(e < 0\\)). 예를 들어 \\(50\\,\\mathrm{mm}\\times 80\\,\\mathrm{mm}\\) 봉에 \\(80\\,\\mathrm{mm}\\) 방향 편심 \\(20\\,\\mathrm{mm}\\)로 \\(40\\,\\mathrm{kN}\\) 인장을 가하면 축응력 \\(10\\,\\mathrm{MPa}\\)과 휨응력 \\(\\pm 15\\,\\mathrm{MPa}\\)이 합쳐져 양 끝 연단은 \\(+25\\,\\mathrm{MPa}\\)과 \\(-5\\,\\mathrm{MPa}\\)이 됩니다.",
+            "stageState": {
+              "assetId": "fig-va-eccentric"
+            },
+            "rigor": {
+              "title": "편심 축하중 부호 규약과 응력요소 세 칸 채우기",
+              "items": [
+                "편심 축하중 식 \\(\\sigma_x = \\frac{P}{A} - \\frac{(Pe)y}{I}\\)에서 \\(P\\)는 인장이 양, \\(y\\)는 중립축 위쪽이 양, 편심 거리 \\(e\\)는 도심 아래(\\( -y \\)) 쪽 치우침이 양이며, 위로 치우치면 \\(e\\)에 음수를 대입해야 10장 휨공식 부호와 일치합니다.",
+                "중첩의 최종 목적은 \\(\\sigma_x\\), \\(\\sigma_y\\), \\(\\tau_{xy}\\)를 한 숫자로 뭉치는 것이 아니라 같은 면의 같은 성분끼리만 부호째 합산해 응력요소 세 칸을 정확히 채우는 것이며, 최대 응력 추출은 11장 모어원이 담당합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-superposition-b3",
+            "anchor": "조합하중 전단 중첩에서는 원형 축 비틀림 전단과 보 횡전단의 벡터 방향이 더해지는 쪽과 상쇄되는 쪽을 구분해 같은 면의 전단응력만 대수합합니다.",
+            "prose": "조합하중에서는 수직응력 \\(\\sigma_x = \\sigma_P + \\sigma_M\\)뿐 아니라 전단응력도 같은 면에 겹칠 수 있습니다. 와이드 플랜지(I형) 보의 웨브에서는 플랜지 두께 \\(t_f\\)와 웨브 두께 \\(t_w\\)로 1차 모멘트 \\(Q\\)를 구해 횡전단응력 \\(\\tau = \\frac{VQ}{I t_w}\\)을 계산하고, 원형 단면 축의 바깥 반지름 \\(r_o\\) 표면에서는 비틀림 전단응력 \\(\\tau = \\frac{T r_o}{I_p}\\)을 구합니다.\n\n특히 원형 축에 비틀림 \\(T\\)와 횡전단력 \\(V\\)가 동시에 걸릴 때 중립축의 양 옆면 중 **한쪽 옆면에서는 두 전단 벡터 방향이 같아 더해지고 반대쪽 옆면에서는 방향이 반대라 서로 깎입니다.** 따라서 항상 크기만 더하지 말고 단면 위에서 두 전단 화살표 방향을 그려 가산되는 쪽 옆면을 정확히 찾아야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch12-combined",
+              "step": 0
+            },
+            "rigor": {
+              "title": "전단응력 벡터 방향 가산·상쇄 구분",
+              "items": [
+                "축력·휨의 수직응력 \\(\\sigma_x\\)와 비틀림·횡전단의 전단응력 \\(\\tau_{xy}\\)는 서로 다른 칸에 기록해야 하며 절대 한 숫자로 더하지 않습니다.",
+                "원형 축에 비틀림 \\(T\\)와 횡전단력 \\(V\\)가 동시에 걸릴 때는 중립축 양 옆면 가운데 두 전단 화살표가 같은 방향이라 더해지는 위험 옆면과 서로 반대라 상쇄되는 옆면을 반드시 단면 그림으로 구분해야 합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-superposition-bars",
+            "title": "따로 구해 같은 자리에서 더합니다",
+            "anchorText": "**1. 중첩 원리와 두 성립 조건**",
+            "svg": "<svg viewBox='0 25.5 560 275.5' xmlns='http://www.w3.org/2000/svg' role='img'><text data-emph='title' x='90' y='42' font-size='15.5' fill='#2f3542' font-weight='700' text-anchor='middle'>축력</text><line x1='90' y1='90' x2='90' y2='220' stroke='#3a4252' stroke-width='1.6'/><rect data-group=\"body\" x='90' y='90' width='46' height='130' fill='#f3ded2' stroke='#b4471f' stroke-width='2'/><line x1='170' y1='54' x2='170' y2='266' stroke='#c9cfdb' stroke-width='1.2'/><text data-emph='title' x='260' y='42' font-size='15.5' fill='#2f3542' font-weight='700' text-anchor='middle'>휨</text><line x1='260' y1='90' x2='260' y2='220' stroke='#3a4252' stroke-width='1.6'/><path d='M260 90 L206 90 L260 155 Z' fill='#dbe4ee' stroke='#2f6690' stroke-width='2' stroke-linejoin='round'/><path d='M260 155 L314 220 L260 220 Z' fill='#f3ded2' stroke='#b4471f' stroke-width='2' stroke-linejoin='round'/><line x1='350' y1='54' x2='350' y2='266' stroke='#c9cfdb' stroke-width='1.2'/><text data-emph='title' x='450' y='42' font-size='15.5' fill='#2f3542' font-weight='700' text-anchor='middle'>더한 것</text><line x1='420' y1='90' x2='420' y2='220' stroke='#3a4252' stroke-width='1.6'/><path d='M420 90 L412.0 90 L420 99.6 Z' fill='#dbe4ee' stroke='#2f6690' stroke-width='2' stroke-linejoin='round'/><path d='M420 99.6 L520.0 220 L420 220 Z' fill='#f3ded2' stroke='#b4471f' stroke-width='2' stroke-linejoin='round'/><text x='90' y='250' font-size='12.8' fill='#5a6472' text-anchor='middle'>어디서나 같습니다</text><text x='260' y='250' font-size='12.8' fill='#5a6472' text-anchor='middle'>중립축에서 0 입니다</text><text x='450' y='250' font-size='12.8' fill='#5a6472' text-anchor='middle'>한쪽은 커지고 한쪽은 줄어듭니다</text><text x='280' y='293.4' font-size='12.8' fill='#5a6472' text-anchor='middle'>같은 방향 수직응력이라 자리마다 값을 그대로 더합니다</text></svg>",
+            "caption": "왼쪽 두 분포를 높이마다 더한 것이 오른쪽입니다. 위쪽에서는 휨의 압축이 축력의 인장을 깎고, 아래쪽에서는 둘이 같은 부호라 합쳐집니다.",
+            "afterParagraph": 1,
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-va-eccentric",
+            "title": "편심 축하중의 도심 축력 P와 굽힘모멘트 Pe 등가 치환",
+            "anchorText": "**3. 편심 축하중과 조합하중 식**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 27.5 640 375' role='img' aria-label='세 줄 그림. 맨 위는 오른쪽으로 당기는 축하중 P 가 도심에서 아래로 e 떨어져 걸린 수평 부재다. 둘째 줄은 같은 P 를 도심에 옮긴 것, 셋째 줄은 옮기며 생긴 모멘트 M = Pe 만 건 것이다. 각 줄 오른쪽에 단면 응력 분포를 붙였다 — 도심의 P 는 고른 인장 P/A, 모멘트는 위 압축 · 아래 인장의 직선 −(Pe)y/I, 둘을 더한 맨 위는 아래 끝 인장이 크고 위 끝에 작은 압축이 남는 직선 분포다. y 는 위가 양, e 는 아래(−y) 쪽 치우침이다'><rect data-group=\"body\" x='120.0' y='40.0' width='240.0' height='60.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='2.0'/><line class='axis' x1='104.0' y1='70.0' x2='376.0' y2='70.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='24 3 1 3'/><line x1='360.0' y1='88.0' x2='402.0' y2='88.0' stroke='#b45309' stroke-width='2.4'/><path d='M416.00 88.00 L402.00 95.00 L402.00 81.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='120.0' y1='88.0' x2='78.0' y2='88.0' stroke='#b45309' stroke-width='2.4'/><path d='M64.00 88.00 L78.00 81.00 L78.00 95.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='376.0' y1='70.0' x2='416.0' y2='70.0' stroke='#3a4252' stroke-width='1.0'/><g data-group=\"dim\" class='dim'>\n  <line x1='428.19' y1='70' x2='460.16' y2='70' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='428.19' y1='88' x2='460.16' y2='88' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='450.00' y1='53.79' x2='450.00' y2='104.21' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='450.00' y1='53.79' x2='450.00' y2='37.58' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='450.00' y1='104.21' x2='450.00' y2='120.42' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M450.00 70.00 L445.62 53.79 L454.38 53.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M450.00 88.00 L454.38 104.21 L445.62 104.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n<text x='465.74' y='83.45' font-size='15.75' fill='#2c3a44' text-anchor='start'>e</text></g><line x1='540.0' y1='32.0' x2='540.0' y2='108.0' stroke='#3a4252' stroke-width='1.4'/><path d='M540.0 40.0 L529.0 40.0 L540.0 50.0 Z' fill='#fbe3d3' stroke='#b4471f' stroke-width='1.6' stroke-linejoin='round'/><path d='M540.0 50.0 L595.0 100.0 L540.0 100.0 Z' fill='#dbe7f3' stroke='#2f6690' stroke-width='1.6' stroke-linejoin='round'/><rect data-group=\"body\" x='120.0' y='185.0' width='240.0' height='60.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='2.0'/><line class='axis' x1='104.0' y1='215.0' x2='376.0' y2='215.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='24 3 1 3'/><line x1='360.0' y1='215.0' x2='402.0' y2='215.0' stroke='#b45309' stroke-width='2.4'/><path d='M416.00 215.00 L402.00 222.00 L402.00 208.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='120.0' y1='215.0' x2='78.0' y2='215.0' stroke='#b45309' stroke-width='2.4'/><path d='M64.00 215.00 L78.00 208.00 L78.00 222.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='540.0' y1='177.0' x2='540.0' y2='253.0' stroke='#3a4252' stroke-width='1.4'/><path d='M540.0 185.0 L562.0 185.0 L562.0 245.0 L540.0 245.0 Z' fill='#dbe7f3' stroke='#2f6690' stroke-width='1.6' stroke-linejoin='round'/><rect data-group=\"body\" x='120.0' y='330.0' width='240.0' height='60.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='2.0'/><line class='axis' x1='104.0' y1='360.0' x2='376.0' y2='360.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='24 3 1 3'/><path d='M372.45 390.32 A31.00 31.00 0 0 0 384.05 334.80' fill='none' stroke='#b45309' stroke-width='2.40' stroke-linecap='butt'/>\n<path d='M370.87 325.36 L388.77 328.21 L379.33 341.38 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><path d='M107.55 390.32 A31.00 31.00 0 0 1 95.95 334.80' fill='none' stroke='#b45309' stroke-width='2.40' stroke-linecap='butt'/>\n<path d='M109.13 325.36 L100.67 341.38 L91.23 328.21 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='496' y='346' font-size='15.75' fill='#b4471f' text-anchor='end'>압축</text><text x='584' y='388' font-size='15.75' fill='#2f6690' text-anchor='start'>인장</text><line x1='540.0' y1='322.0' x2='540.0' y2='398.0' stroke='#3a4252' stroke-width='1.4'/><path d='M540.0 330.0 L507.0 330.0 L540.0 360.0 Z' fill='#fbe3d3' stroke='#b4471f' stroke-width='1.6' stroke-linejoin='round'/><path d='M540.0 360.0 L573.0 390.0 L540.0 390.0 Z' fill='#dbe7f3' stroke='#2f6690' stroke-width='1.6' stroke-linejoin='round'/><text x='60.0' y='148.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>=</text><text x='60.0' y='293.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>+</text><text x='388.0' y='109.9' font-size='15.75' fill='#b45309' text-anchor='middle'>P</text><text x='426.9' y='219.5' font-size='15.75' fill='#b45309' text-anchor='middle'>P</text><text x='412.0' y='314.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>M = Pe</text></svg>",
+            "rationale": "시각 감사 강추(2026-11-23, 3배치 판정). 편심 하중을 도심의 P 와 M = Pe 로 나눠 더하는 중첩이 식뿐이었다. 세 줄(원래 = 도심 P + 모멘트)과 각 단면 응력 분포. 분포 크기는 모식.",
+            "afterParagraph": 11,
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "p3",
+            "note": "「비틀림이 만든 전단과 가로 전단력이 만든 전단은 같은 종류이니 어느 점에서나 서로 보탠다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 같은 면의 전단이라도 방향이 반대인 점에서는 서로 깎입니다. 이렇게 믿기 쉬운 까닭은 표의 «같은 면의 전단응력끼리 더한다»를 크기를 합치는 말로 읽기 때문입니다. 바르게 보면 원형 축의 중립축 위 두 옆면 가운데 한쪽에서는 두 전단이 같은 방향이라 커지고 반대쪽에서는 반대 방향이라 줄어드니, 커지는 쪽 옆면을 후보로 골라 계산합니다.",
+            "belief": "「비틀림이 만든 전단과 가로 전단력이 만든 전단은 같은 종류이니 어느 점에서나 서로 보탠다」",
+            "refute": "같은 면의 전단이라도 방향이 반대인 점에서는 서로 깎입니다.",
+            "why": "표의 «같은 면의 전단응력끼리 더한다»를 크기를 합치는 말로 읽기 때문입니다.",
+            "model": "원형 축의 중립축 위 두 옆면 가운데 한쪽에서는 두 전단이 같은 방향이라 커지고 반대쪽에서는 반대 방향이라 줄어드니, 커지는 쪽 옆면을 후보로 골라 계산합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch12-s4-01",
+            "title": "세장한 기둥이 편심 압축으로 크게 휘었을 때 중첩이 깨지는 이유",
+            "prompt": "재료가 항복응력 아래의 선형탄성 범위에 있더라도, 가늘고 긴 기둥이 편심 압축하중을 받아 중앙이 눈에 띄게 옆으로 휘어지면 단순 중첩 \\(\\sigma = -\\frac{P}{A} \\pm \\frac{Pec}{I}\\)이 틀리는 이유를 답하세요.",
+            "answer": "중첩의 둘째 전제인 소변형 조건이 깨졌기 때문입니다. 기둥이 휘어진 처짐 \\(\\delta\\)만큼 하중 작용선의 팔길이가 \\(e + \\delta\\)로 스스로 커져 추가 굽힘모멘트 \\(P\\delta\\)가 발생하므로 초기 편심 \\(e\\)만으로 구한 단순 중첩은 실제 응력을 과소평가합니다."
+          },
+          {
+            "id": "wu-ch12-s4-02",
+            "title": "원형 축 중립축 양 옆면에서 비틀림 전단과 횡전단의 합산 방향",
+            "prompt": "수평 외팔 원형 축의 자유단에 아래 방향 횡하중 \\(V\\)와 비틀림모멘트 \\(T\\)가 동시에 작용합니다. 고정단 중립축의 왼쪽 옆면과 오른쪽 옆면의 합성 전단응력이 서로 다른 이유를 설명하세요.",
+            "answer": "횡전단 \\(\\tau_V\\)는 양 옆면 모두에서 아래 방향으로 작용하지만, 비틀림 전단 \\(\\tau_T\\)는 한쪽 옆면에서는 아래 방향(가산), 반대쪽 옆면에서는 위 방향(상쇄)으로 돌기 때문에 가산되는 쪽 옆면의 전단응력이 더 큽니다."
+          }
+        ],
+        "firstMove": {
+          "title": "편심 하중 치환과 조합하중 동종 성분 부호 대수합 전략",
+          "prompt": "편심 압축력과 횡하중·비틀림이 함께 걸린 부재에 중첩 원리를 적용할 때, 전제 조건 점검과 합산 규칙을 올바르게 고르시오.",
+          "slot1Label": "① 중첩 원리 적용 전 반드시 확인해야 할 두 전제",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "재료가 선형탄성 범위이고 변형이 작아 하중 작용 후 편심·팔길이 기하가 거의 변하지 않는지 확인"
+            },
+            {
+              "id": "b",
+              "label": "재료가 연성 금속이기만 하면 소성 항복 후에도 중첩 원리가 그대로 성립"
+            },
+            {
+              "id": "c",
+              "label": "부재가 반력을 정역학만으로 풀 수 있는 정정 구조물이기만 하면 큰 처짐이나 좌굴 중에도 초기 편심으로 중첩 적용 가능"
+            }
+          ],
+          "slot2Label": "② 한 점의 축응력, 휨응력, 비틀림 전단을 결합하는 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "같은 방향의 축응력과 휨응력만 인장(+)·압축(-) 부호를 살려 더하고, 전단응력은 별도 \\(\\tau_{xy}\\) 칸에 벡터 방향으로 합산"
+            },
+            {
+              "id": "y",
+              "label": "축응력, 휨응력, 비틀림 전단의 절댓값을 모두 더해 한 숫자로 합산"
+            },
+            {
+              "id": "z",
+              "label": "축 방향 압축력이 지배적인 편심 압축에서는 단면 전체에 압축 응력만 걸리므로 굽힘모멘트 \\(M = Pe\\)로 생기는 인장 부호 항은 계산에서 제외"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. 선형탄성과 소변형 전제를 확인한 뒤 동종 성분만 부호·방향을 살려 응력요소 각 칸에 모아야 합니다.",
+          "errMsg": "소성 영역이나 대변형에서는 중첩이 깨지며, 수직응력과 전단응력을 한 숫자로 더해서는 안 됩니다.",
+          "why": "선형성과 미소 변형이 유지될 때만 각 하중 해의 선형 결합이 성립하며, 이종 응력 성분의 합성은 응력요소 세 칸 구축 후 모어원으로 수행합니다."
+        }
+      },
+      {
+        "id": "sec-critical-point",
+        "num": "12.5절",
+        "heading": "위험점을 어떻게 고르나요",
+        "topicTag": "위험점 후보, 굽힘-비틀림 원형 축, 4성분 중첩 표, 모어원 판정",
+        "defaultAsset": "fig-critical-point-shaft",
+        "assets": [
+          "fig-critical-point-shaft",
+          "causal-ch12-combined"
+        ],
+        "beats": [
+          {
+            "id": "sec-critical-point-b1",
+            "anchor": "조합하중 부재의 위험점은 표면 우선, 최대 내력 단면 선택, 단면 내 각 응력 최대점 추출, 복수 후보 전원 계산 비교의 4단계로 압축합니다.",
+            "prose": "응력을 더하는 법을 알아도 **어느 점에서 더해야 하는지** 고르지 못하면 설계가 끝나지 않습니다. 부재 안의 무한히 많은 점을 다 계산할 수 없으므로 아래 4단계 규칙으로 후보를 압축합니다.\n\n1. **표면 우선:** 휨응력과 비틀림 전단응력 모두 표면에서 최대이며 바깥 표면은 평면응력 조건을 만족합니다.\n2. **최대 내력 단면:** 굽힘모멘트 선도와 비틀림모멘트 선도에서 봉우리가 나타나는 위험 단면을 선택합니다.\n3. **단면 내 최대 응력점:** 휨은 중립축에서 가장 먼 상·하 연단, 비틀림은 원형 축 표면 전체, 횡전단은 중립축입니다.\n4. **복수 후보 전원 계산:** 휨응력이 최대인 점과 전단응력이 최대인 점이 서로 다를 수 있으므로, 한 점이 자동으로 이긴다고 단정하지 않고 **모든 후보점의 응력요소를 세워 비교**합니다.",
+            "stageState": {
+              "assetId": "fig-critical-point-shaft"
+            },
+            "rigor": {
+              "title": "복수 후보점 전원 비교와 압력탱크 조합 확장",
+              "items": [
+                "축력, 굽힘, 비틀림, 횡전단이 함께 걸린 부재에서는 휨응력이 최대인 상·하 연단과 횡전단이 최대인 중립축 옆면이 서로 다르므로, 한 점이 자동으로 위험하다고 단정하지 말고 모든 후보점의 응력요소를 세워 11장 주응력과 최대 전단응력으로 최종 판정해야 합니다.",
+                "서 있는 원통 압력탱크처럼 내압에 자중 압축과 바람 휨·전단이 겹칠 때도 바람 맞은 쪽, 바람 반대쪽, 옆면 후보점마다 같은 종류 응력끼리 부호를 살려 중첩하고 응력요소 세 칸을 채우는 절차는 완전히 동일합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-critical-point-b2",
+            "anchor": "굽힘과 비틀림을 동시에 받는 원형 축에서는 상·하 연단(휨 최대+비틀림)과 중립축 옆면(휨 0+비틀림+횡전단) 두 후보점의 응력요소를 세우고, 내압, 자중, 바람이 겹친 탱크도 같은 절차로 합산합니다.",
+            "prose": "자전거 크랭크, 감속기 출력축, 드릴 비트처럼 굽힘모멘트 \\(M\\)과 비틀림모멘트 \\(T\\)를 함께 받는 원형 축의 대표 후보 두 곳을 비교해 봅시다.\n\n| 후보점 | 수직응력 \\(\\sigma_x\\) | 전단응력 \\(\\tau_{xy}\\) |\n|---|---|---|\n| **위 또는 아래 표면(A)** | 위 \\(-\\frac{Mc}{I}\\), 아래 \\(+\\frac{Mc}{I}\\) | 비틀림(\\(\\frac{Tc}{I_p} = \\frac{16T}{\\pi d^3}\\)), 횡전단 0 |\n| **좌·우 옆 표면(B)** | 0(중립축) | 비틀림 \\(\\pm\\) 횡전단(가산 쪽이 위험) |\n\n예를 들어 지름 \\(40\\,\\mathrm{mm}\\) 축(\\(I = 1.257\\times 10^5\\,\\mathrm{mm^4},\\ I_p = 2.513\\times 10^5\\,\\mathrm{mm^4}\\))에 \\(M = 400\\,\\mathrm{N\\cdot m}\\), \\(T = 300\\,\\mathrm{N\\cdot m}\\)가 걸리면 휨응력은 위쪽(\\(y=+c\\))에서 \\(-63.7\\,\\mathrm{MPa}\\), 아래쪽(\\(y=-c\\))에서 \\(+63.7\\,\\mathrm{MPa}\\), 옆면 중립축에서 0입니다. 횡전단을 무시하면 세 점의 비틀림 전단응력 크기는 모두 \\(23.9\\,\\mathrm{MPa}\\)입니다. 다만 짧고 뭉툭한 축이나 보에서는 [[ch10:fig-shear-parabola|10장의 전단응력 분포]]상 중립축 횡전단이 커져 옆면 후보가 더 위험해질 수 있습니다. 서 있는 압력탱크(내압 + 자중 압축 + 바람 휨·전단) 역시 바람 쪽, 반대쪽, 옆면 세 후보점에 대해 성분별로 합산하는 절차는 완전히 같습니다.",
+            "stageState": {
+              "assetId": "causal-ch12-combined",
+              "step": 2
+            },
+            "rigor": {
+              "title": "조합하중 4성분 중첩 표 3단 사다리",
+              "items": [
+                "1단에서 위험 단면을 잘라 단면 도심의 4내력(\\(N, V, M, T\\))을 모두 구하고, 2단에서 상·하 연단과 중립축 옆면을 행으로 둔 4열 표에 수직응력 합과 전단응력 합을 부호와 방향째 중첩합니다.",
+                "3단에서 각 후보점의 응력요소에 11장 모어원을 적용해 최대 주응력과 최대 전단응력을 비교해야 하며, 짧고 뭉툭한 보나 축에서는 휨응력이 0인 중립축 옆면 후보가 전단 중첩으로 가장 위험해질 수 있습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-critical-point-b3",
+            "anchor": "압력용기 막응력과 조합하중 4성분 중첩 표 3단 사다리를 거쳐 완성된 각 후보점의 응력요소는 11장 모어원 판정으로 최종 위험점을 확정합니다.",
+            "prose": "**조합하중 4성분 중첩 표 3단 사다리**로 실전 계산을 체계화합니다.\n\n- **1단:** 위험 단면을 절단해 단면 도심의 4내력(\\(N, V, M, T\\))을 모두 구합니다.\n- **2단:** 후보점(상·하 연단, 중립축 옆면)을 행으로 두고 축력·굽힘 수직응력 합과 비틀림·횡전단 전단응력 합의 부호·방향을 4열 표로 중첩합니다(원형 단면 \\(T, V\\) 가산 쪽 필수 구분).\n- **3단:** 각 후보점의 응력요소에 [[ch11:sec-mohr|11장 '모어원 — 같은 이야기를 그림 하나로' 절]]의 모어원을 적용해 가장 큰 주응력과 최대 전단응력을 내는 최종 위험점을 확정합니다.\n\n| 구분 기준 | 구형 압력용기(\\(\\frac{r}{t} \\ge 10\\)) | 원통형 압력용기(\\(\\frac{r}{t} \\ge 10\\)) | 조합하중 보·축 |\n|---|---|---|---|\n| 주응력 크기 | 모든 접선 방향 \\(\\sigma = \\frac{pr}{2t}\\) | 원주 \\(\\sigma_1 = \\frac{pr}{t}\\), 축 \\(\\sigma_2 = \\frac{pr}{2t}\\) | 점별 응력요소로 모어원 계산 |\n| 최대 전단응력 | 면내 0, 절대 \\(\\tau_{\\mathrm{abs}} = \\frac{pr}{4t}\\) | 면내 \\(\\frac{pr}{4t}\\), 절대 \\(\\tau_{\\mathrm{abs}} = \\frac{pr}{2t}\\) | 후보점별 \\(R\\)과 \\(\\tau_{\\mathrm{abs}}\\) 비교 |\n| 위험 위치 | 벽면 전체 균일 | 세로 용접선(원주응력 2배) | 바깥 연단(휨 최대) 대 중립축(전단 최대) |",
+            "stageState": {
+              "assetId": "causal-ch12-combined",
+              "step": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-critical-point-shaft",
+            "title": "굽으면서 비틀리는 축의 두 후보",
+            "anchorText": "**2. 원형 축과 보의 대표 후보**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 383' role='img' aria-label='위 줄 왼쪽은 왼쪽 벽에 고정된 원형 축의 옆모습이다. 자유단 위에서 하중 P 가 아래로 누르고 자유단 둘레의 호 화살표가 비틀림 T 를 건다. 벽 가까운 자리에 단면 위치가 가는 일점쇄선으로 표시돼 있다. 위 줄 오른쪽은 그 단면으로 원 위 꼭대기에 A, 중립축(가로 중심선) 위 옆에 B 가 있다. 아래 줄은 두 점의 응력 요소이고 x 가 축 방향이다. A 는 휨 수직응력 σx 가 좌우로 당기고 비틀림 전단응력 τxy 가 네 면을 돈다. B 는 중립축 위라 휨 수직응력이 0 이고 비틀림 전단 τ_T 와 횡전단 τ_V 가 가산된다'><defs><linearGradient id='tbf-ch12-critical-point-shaft-g1' gradientUnits='userSpaceOnUse' x1='0.0' y1='70.0' x2='0.0' y2='110.0'><stop offset='0' stop-color='#abb4bb'/><stop offset='0.16' stop-color='#dbe7f0'/><stop offset='0.29' stop-color='#f5f8fb'/><stop offset='0.4' stop-color='#dbe7f0'/><stop offset='0.82' stop-color='#dbe7f0'/><stop offset='1' stop-color='#a4adb4'/></linearGradient></defs><line x1='70.0' y1='44.0' x2='70.0' y2='136.0' stroke='#3a4252' stroke-width='3'/><line x1='70.0' y1='48.0' x2='63.0' y2='55.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='56.0' x2='63.0' y2='63.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='64.0' x2='63.0' y2='71.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='72.0' x2='63.0' y2='79.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='80.0' x2='63.0' y2='87.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='88.0' x2='63.0' y2='95.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='96.0' x2='63.0' y2='103.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='104.0' x2='63.0' y2='111.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='112.0' x2='63.0' y2='119.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='120.0' x2='63.0' y2='127.0' stroke='#3a4252' stroke-width='1.4'/><line x1='70.0' y1='128.0' x2='63.0' y2='135.0' stroke='#3a4252' stroke-width='1.4'/><rect x='70.0' y='70.0' width='230.0' height='40.0' fill='url(#tbf-ch12-critical-point-shaft-g1)' stroke='none'/><line x1='70.00' y1='70.00' x2='300.00' y2='70.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='square'/><line x1='300.00' y1='70.00' x2='300.00' y2='110.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='square'/><line x1='300.00' y1='110.00' x2='70.00' y2='110.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='square'/><ellipse data-group=\"body\" cx='300.0' cy='90.0' rx='7.2' ry='20.0' fill='#c1cbd3' stroke='#2f6690' stroke-width='1.4'/><line class='axis' x1='70.0' y1='90.0' x2='314.0' y2='90.0' stroke='#3a4252' stroke-width='0.7' stroke-dasharray='16.8 2.1 0.7 2.1'/><line x1='286.0' y1='8.0' x2='286.0' y2='51.0' stroke='#b45309' stroke-width='2.4'/><path d='M286.00 65.00 L279.00 51.00 L293.00 51.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><path data-group=\"rot\" d='M320.65 60.51 A36.00 36.00 0 0 1 330.94 108.41' fill='none' stroke='#b45309' stroke-width='2.40' stroke-linecap='butt'/>\n<path d='M322.65 122.34 L323.97 104.27 L337.90 112.56 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line class='axis' x1='104.0' y1='56.0' x2='104.0' y2='124.0' stroke='#3a4252' stroke-width='0.7' stroke-dasharray='16.8 2.1 0.7 2.1'/><text x='104.0' y='48.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>단면</text><circle data-group=\"body\" cx='500.0' cy='90.0' r='44.0' fill='#dbe7f0' stroke='#3a4252' stroke-width='2'/><line class='axis' x1='444.0' y1='90.0' x2='556.0' y2='90.0' stroke='#3a4252' stroke-width='0.7' stroke-dasharray='16.8 2.1 0.7 2.1'/><line class='axis' x1='500.0' y1='34.0' x2='500.0' y2='146.0' stroke='#3a4252' stroke-width='0.7' stroke-dasharray='16.8 2.1 0.7 2.1'/><circle cx='500.0' cy='46.0' r='5' fill='#b4471f'/><circle cx='544.0' cy='90.0' r='5' fill='#2f6f4e'/><text x='514.0' y='36.0' font-size='15.75' fill='#b4471f' text-anchor='start'>A</text><text x='554.0' y='112.0' font-size='15.75' fill='#2f6f4e' text-anchor='start'>B</text><text x='438.0' y='96.0' font-size='15.75' fill='#5a6472' text-anchor='end'>중립축</text><text x='170.0' y='192.0' font-size='15.75' fill='#b4471f' text-anchor='middle'>A — 휨 + 비틀림</text><text x='470.0' y='192.0' font-size='15.75' fill='#2f6f4e' text-anchor='middle'>B — 비틀림 + 횡전단 (σ<tspan dy='2.5' font-size='83.3%'>x</tspan><tspan dy='-2.5'> = 0)</tspan></text><line x1='330.0' y1='314.0' x2='359.0' y2='314.0' stroke='#3a4252' stroke-width='1.2'/><path d='M368.00 314.00 L359.00 318.50 L359.00 309.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='330.0' y1='314.0' x2='330.0' y2='285.0' stroke='#3a4252' stroke-width='1.2'/><path d='M330.00 276.00 L334.50 285.00 L325.50 285.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='378.0' y='320.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='330.0' y='260.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>y</text><text x='320.0' y='378.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>A는 휨+비틀림(횡전단 0), B는 중립축(휨 0)에서 비틀림+횡전단 가산</text><rect data-group=\"body\" x='126.0' y='226.0' width='88.0' height='88.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><line x1='218.0' y1='270.0' x2='242.2' y2='270.0' stroke='#3a4252' stroke-width='1.4'/><path d='M253.20 270.00 L242.20 275.50 L242.20 264.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='122.0' y1='270.0' x2='97.8' y2='270.0' stroke='#3a4252' stroke-width='1.4'/><path d='M86.80 270.00 L97.80 264.50 L97.80 275.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='261.4' y='275.8' font-size='15.75' fill='#1f2933' text-anchor='start'>σ<tspan dy='2.5' font-size='83.3%'>x</tspan></text><text x='241.2' y='311.0' font-size='15.75' fill='#1f2933' text-anchor='start'>τ<tspan dy='2.5' font-size='83.3%'>xy</tspan></text><line x1='226.0' y1='276.6' x2='226.0' y2='294.2' stroke='#3a4252' stroke-width='1.4'/><path d='M226.00 305.20 L220.50 294.20 L231.50 294.20 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='176.6' y1='326.0' x2='194.2' y2='326.0' stroke='#3a4252' stroke-width='1.4'/><path d='M205.20 326.00 L194.20 331.50 L194.20 320.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='114.0' y1='263.4' x2='114.0' y2='245.8' stroke='#3a4252' stroke-width='1.4'/><path d='M114.00 234.80 L119.50 245.80 L108.50 245.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='163.4' y1='214.0' x2='145.8' y2='214.0' stroke='#3a4252' stroke-width='1.4'/><path d='M134.80 214.00 L145.80 208.50 L145.80 219.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='426.0' y='226.0' width='88.0' height='88.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><text x='541.2' y='311.0' font-size='15.75' fill='#1f2933' text-anchor='start'>τ<tspan dy='3.6' font-size='70%'>T</tspan><tspan dy='-3.6'> + τ</tspan><tspan dy='3.6' font-size='70%'>V</tspan></text><line x1='526.0' y1='276.6' x2='526.0' y2='294.2' stroke='#3a4252' stroke-width='1.4'/><path d='M526.00 305.20 L520.50 294.20 L531.50 294.20 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='476.6' y1='326.0' x2='494.2' y2='326.0' stroke='#3a4252' stroke-width='1.4'/><path d='M505.20 326.00 L494.20 331.50 L494.20 320.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='414.0' y1='263.4' x2='414.0' y2='245.8' stroke='#3a4252' stroke-width='1.4'/><path d='M414.00 234.80 L419.50 245.80 L408.50 245.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='463.4' y1='214.0' x2='445.8' y2='214.0' stroke='#3a4252' stroke-width='1.4'/><path d='M434.80 214.00 L445.80 208.50 L445.80 219.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='271.8' y='23.3' font-size='15.75' fill='#1f2933' text-anchor='middle'>P</text><text x='300.0' y='142.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>T</text></svg>",
+            "caption": "위 줄은 횡하중 P 로 굽고 T 로 비틀리는 외팔 축과 그 단면이고, 아래 줄이 두 후보의 응력요소입니다. A 는 휨 수직응력과 비틀림 전단(횡전단 0)이, 중립축 옆면 B 는 휨 0 대신 비틀림 전단과 횡전단이 가산되어 걸립니다.",
+            "afterParagraph": 6,
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "p4",
+            "note": "「휨응력이 가장 큰 점이 곧 위험점이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 자동으로 위험점은 아닙니다. 이렇게 믿기 쉬운 까닭은 휨만 걸린 보에서는 휨응력 최대점이 곧 위험점이었기 때문입니다. 바르게 보면 비틀림이 함께 걸리면 휨이 0 인 옆면에서 조합 결과가 더 나쁠 수 있으니, **후보 점마다 조합한 결과**를 견줍니다.",
+            "belief": "「휨응력이 가장 큰 점이 곧 위험점이다」",
+            "refute": "자동으로 위험점은 아닙니다.",
+            "why": "휨만 걸린 보에서는 휨응력 최대점이 곧 위험점이었기 때문입니다.",
+            "model": "비틀림이 함께 걸리면 휨이 0 인 옆면에서 조합 결과가 더 나쁠 수 있으니, **후보 점마다 조합한 결과**를 견줍니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch12-s5-01",
+            "title": "굽힘과 비틀림이 함께 걸린 원형 축에서 상·하 연단과 중립축 옆면의 성분 차이",
+            "prompt": "수직 횡하중 \\(V\\), 굽힘모멘트 \\(M\\), 비틀림모멘트 \\(T\\)가 동시에 걸린 원형 축 단면에서 상·하 끝점과 중립축 옆면의 응력 성분이 어떻게 갈리는지(각각 0이 되는 성분 포함) 답하세요.",
+            "answer": "상·하 끝점은 휨응력 \\(\\sigma_x\\)가 최대이고 횡전단 \\(\\tau_V = 0\\)이라 비틀림 전단 \\(\\tau_T\\)만 걸립니다. 반면 중립축 옆면은 휨응력 \\(\\sigma_x = 0\\)이지만 비틀림 전단 \\(\\tau_T\\)와 최대 횡전단 \\(\\tau_V\\)가 같은 면에 겹쳐 한쪽 옆면에서 가산됩니다."
+          },
+          {
+            "id": "wu-ch12-s5-02",
+            "title": "자중·바람을 함께 받는 수직 원통 압력탱크의 지배 응력 판별",
+            "prompt": "내압을 받는 수직 원통형 저장 탱크 바닥 단면에 자중 압축과 바람 굽힘모멘트가 겹쳤습니다. 바람이 불어오는 쪽(바람 쪽)과 반대쪽 벽면에서 원주응력 \\(\\sigma_1\\)과 축 방향 수직응력 중 어느 성분이 위치에 따라 달라지는지 답하세요.",
+            "answer": "원주응력 \\(\\sigma_1 = \\frac{pr}{t}\\)은 둘레 어디서나 동일하며, 위치에 따라 갈리는 것은 축 방향 수직응력(내압 축인장 + 자중 압축 \\(\\pm\\) 바람 휨응력)입니다. 바람 쪽은 바람 휨이 인장을 더해 축응력이 커지고, 반대쪽은 압축이 더해져 줄어듭니다."
+          }
+        ],
+        "firstMove": {
+          "title": "조합하중 원형 축 위험점 후보 선정과 최종 순위 판정",
+          "prompt": "굽힘모멘트 \\(M\\), 횡전단력 \\(V\\), 비틀림모멘트 \\(T\\)가 동시에 작용하는 원형 축의 위험점을 확정하는 절차를 고르시오.",
+          "slot1Label": "① 단면 둘레에서 응력요소를 반드시 세워야 할 후보점 구성",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "휨응력이 최대인 상·하 연단(A)과, 휨은 0이지만 \\(\\tau_T\\)와 \\(\\tau_V\\)가 같은 방향으로 더해지는 중립축 옆면(B)을 모두 후보로 설정"
+            },
+            {
+              "id": "b",
+              "label": "휨응력이 가장 큰 상·하 연단 한 점만 계산하면 옆면은 자동으로 안전하므로 생략"
+            },
+            {
+              "id": "c",
+              "label": "단면의 중심축(\\(r = 0\\))이 모든 응력이 모이는 자리이므로 중심점 한 곳만 계산"
+            }
+          ],
+          "slot2Label": "② 두 후보점 A, B의 최종 위험 순위를 확정하는 기준",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "각 후보점의 응력요소(\\(\\sigma_x, \\sigma_y, \\tau_{xy}\\))에 11장의 주응력과 최대 전단응력을 계산해 재료 파괴 기준에 따라 비교"
+            },
+            {
+              "id": "y",
+              "label": "각 후보 지점의 수직응력과 전단응력을 응력 변환식 없이 단순 절댓값으로 더한 \\(|\\sigma_x| + |\\tau_{xy}|\\) 값이 큰 쪽을 바로 위험점으로 확정"
+            },
+            {
+              "id": "z",
+              "label": "비틀림이 존재하면 무조건 중립축 옆면이 상·하 연단보다 더 위험하다고 확정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. 상·하 연단과 전단 가산 옆면을 모두 후보로 세워 각 점의 주응력·최대전단을 비교해야 최종 위험점을 확정할 수 있습니다.",
+          "errMsg": "단면 중심은 휨과 비틀림이 모두 0이며, 두 후보점의 순위는 단순 합이 아니라 모어원 주응력·최대전단으로 가립니다.",
+          "why": "상·하 연단은 휨+비틀림, 중립축 옆면은 비틀림+횡전단이 지배하므로 두 후보점의 응력요소로 모어원 주응력·최대전단을 비교해야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch12-shaft-combined",
+          "title": "굽힘과 비틀림을 동시에 받는 중실 원형 축 위험점의 주응력·최대전단 산정",
+          "given": "지름 \\(d = 60\\,\\mathrm{mm}\\)인 중실 원형 강철 축의 위험 단면에 굽힘모멘트 \\(M = 900\\,\\mathrm{N\\cdot m}\\)와 비틀림모멘트 \\(T = 1200\\,\\mathrm{N\\cdot m}\\)가 동시에 작용합니다(횡전단은 무시). 상·하 연단 위험점의 휨응력, 비틀림 전단응력, 그리고 주응력과 면내 최대 전단응력을 차례로 구하시오.",
+          "objectives": [
+            "lo5"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 중실 원형 단면 상·하 연단(\\(c = \\frac{d}{2}\\))의 휨응력의 크기 \\(|\\sigma_x| = \\frac{Mc}{I} = \\frac{32M}{\\pi d^3}\\)은 ___BLANK_1___ 입니다.",
+              "ans": "\\(42.4\\,\\mathrm{MPa}\\)",
+              "explain": "\\(|\\sigma_x| = \\frac{32\\times 900\\times 10^3}{\\pi\\times 60^3} \\approx 42.4\\,\\mathrm{MPa}\\)입니다. 양의 굽힘모멘트이므로 아래 연단은 인장, 위 연단은 압축입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 원형 축 외면의 비틀림 전단응력 \\(\\tau_{xy} = \\frac{Tc}{I_p} = \\frac{16T}{\\pi d^3}\\)은 ___BLANK_2___ 입니다.",
+              "ans": "\\(28.3\\,\\mathrm{MPa}\\)",
+              "explain": "표면의 비틀림 전단응력 크기는 \\(\\frac{16\\times 1200\\times 10^3}{\\pi\\times 60^3} \\approx 28.3\\,\\mathrm{MPa}\\)입니다. 중립축 옆면에서는 이 전단응력만 작용합니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 아래 연단의 응력요소(\\(\\sigma_x = 42.44\\,\\mathrm{MPa},\\ \\sigma_y = 0,\\ \\tau_{xy} = 28.29\\,\\mathrm{MPa}\\))에 모어원을 적용한 주응력 \\(\\sigma_1, \\sigma_2\\)와 최대 전단응력 \\(\\tau_{\\max}\\)는 ___BLANK_3___ 입니다.",
+              "ans": "\\(\\sigma_1 = 56.6\\,\\mathrm{MPa},\\ \\sigma_2 = -14.15\\,\\mathrm{MPa},\\ \\tau_{\\max} = 35.4\\,\\mathrm{MPa}\\)",
+              "explain": "아래 연단의 모어원 중심은 \\(+21.22\\,\\mathrm{MPa}\\)이고 반지름은 \\(R=\\sqrt{21.22^2 + 28.29^2}\\approx 35.4\\,\\mathrm{MPa}\\)입니다. 위 연단은 중심만 \\(-21.22\\,\\mathrm{MPa}\\)로 바뀌어 \\(\\sigma_1 = 14.15\\,\\mathrm{MPa}\\), \\(\\sigma_2 = -56.6\\,\\mathrm{MPa}\\)입니다. 두 연단의 면내 최대 전단응력은 같고 옆면의 \\(28.3\\,\\mathrm{MPa}\\)보다 큽니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f1",
+        "kind": "derivation",
+        "topic": "압력용기",
+        "name": "구형 용기의 벽응력 — 반구 하나로",
+        "appliesTo": "박판 구형 압력용기(반지름을 두께로 나눈 값이 10 이상). 내압을 받는 경우입니다.",
+        "latex": [
+          "\\sigma = \\frac{pr}{2t}"
+        ],
+        "variables": {
+          "\\sigma": "벽의 수직응력 (Pa) — 모든 방향이 같습니다",
+          "p": "내부와 외부의 압력 차 (Pa)",
+          "r": "구의 안반지름 (m)",
+          "t": "벽 두께 (m)"
+        },
+        "assumptions": [
+          "벽이 얇습니다 — 반지름을 두께로 나눈 값이 10 이상입니다.",
+          "두께 안에서 응력이 일정하다고 봅니다.",
+          "이음매나 지지대 근처처럼 응력이 국부적으로 집중되는 자리는 뺍니다.",
+          "압력 \\(p\\)는 절대압력이 아니라 내·외부 압력 차인 계기압력(gauge pressure)입니다."
+        ],
+        "derivationSteps": [
+          {
+            "text": "구를 중심 평면으로 잘라 **반구 하나와 그 안의 유체**를 자유물체로 잡고, 방향은 아무래도 좋습니다.",
+            "equations": []
+          },
+          {
+            "text": "곡면 압력을 다 더하는 대신 **투영 면적**인 자른 원의 넓이를 쓰면 미는 힘이 한 줄로 나옵니다.",
+            "equations": [
+              "F_{p} = p\\pi r^{2}"
+            ]
+          },
+          {
+            "text": "잘린 벽은 폭이 두께인 얇은 고리라 넓이가 둘레에 두께를 곱한 것입니다.",
+            "equations": [
+              "A_{wall} = 2\\pi rt \\;\\Rightarrow\\; F_{wall} = \\sigma(2\\pi rt)"
+            ]
+          },
+          {
+            "text": "반구가 날아가지 않으니 미는 힘과 붙잡는 힘이 같습니다.",
+            "equations": [
+              "\\sigma(2\\pi rt) = p\\pi r^{2}"
+            ]
+          },
+          {
+            "text": "정리하면 \\(\\pi\\) 와 \\(r\\) 하나가 약분됩니다.",
+            "equations": [
+              "\\sigma = \\frac{pr}{2t}"
+            ]
+          },
+          {
+            "text": "자르는 방향을 바꿔도 그림이 같아 **모든 방향의 수직응력이 같고**, 바깥 표면이면 이축응력입니다.",
+            "equations": [
+              "\\sigma_1 = \\sigma_2 = \\frac{pr}{2t},\\qquad \\sigma_3 = 0"
+            ]
+          },
+          {
+            "text": "압력에 길이를 곱하고 길이로 나누면 다시 압력입니다.",
+            "equations": [
+              "\\left[\\frac{\\mathrm{Pa} \\times \\mathrm{m}}{\\mathrm{m}}\\right] = \\mathrm{Pa}"
+            ]
+          }
+        ],
+        "notes": "곡면 압력의 합력은 옆 성분이 대칭으로 상쇄되어 투영 면적에 압력을 곱한 것과 같고, 원통 유도도 이 요령을 씁니다.",
+        "comprehensionChecks": [
+          {
+            "id": "d1c1",
+            "stage": "connect",
+            "afterStep": 2,
+            "prompt": "곡면에 걸린 압력을 투영 면적으로 대신 셀 수 있는 이유는 무엇인가요?",
+            "answer": "곡면 위의 각 점에서 압력이 면에 수직으로 작용하는데, 자른 방향과 나란한 성분들이 대칭으로 서로 상쇄되기 때문입니다. 남는 것은 자른 면에 수직인 성분뿐이고 그 합이 투영 면적에 압력을 곱한 값입니다.",
+            "gradingKeywords": "옆 성분이 상쇄 · 수직 성분만 남음 · 투영 면적"
+          }
+        ],
+        "sectionRef": "sec-spherical-vessel"
+      },
+      {
+        "id": "f2",
+        "kind": "derivation",
+        "topic": "압력용기",
+        "name": "원통 용기 — 두 번 잘라 두 값을 얻습니다",
+        "appliesTo": "박판 원통형 압력용기의 원통 부분. 마개 근처는 응력이 다르므로 뺍니다.",
+        "latex": [
+          "\\sigma_1 = \\frac{pr}{t}",
+          "\\sigma_2 = \\frac{pr}{2t}"
+        ],
+        "variables": {
+          "\\sigma_1": "원주응력 (Pa) — 원주 방향으로 당깁니다",
+          "\\sigma_2": "축응력 (Pa) — 축 방향으로 당깁니다",
+          "p": "내부와 외부의 압력 차 (Pa)",
+          "r": "원통의 안반지름 (m)",
+          "t": "벽 두께 (m)"
+        },
+        "assumptions": [
+          "벽이 얇습니다 — 반지름을 두께로 나눈 값이 10 이상입니다.",
+          "원통 부분만 봅니다 — 마개와 만나는 자리는 국부 응력이 다릅니다.",
+          "두께 안에서 응력이 일정하다고 봅니다.",
+          "압력 \\(p\\)는 내·외부 압력 차인 계기압력이며, 축방향 응력 \\(\\sigma_2 = \\frac{pr}{2t}\\)는 양 끝이 마개로 막힌 밀폐(closed-end) 원통 용기에서 성립합니다."
+        ],
+        "derivationSteps": [
+          {
+            "text": "먼저 **축에 수직으로** 잘라 마개 쪽 반쪽과 유체를 잡으니 앞 유도와 같은 그림입니다.",
+            "equations": [
+              "F_{p} = p\\pi r^{2},\\qquad F_{wall} = \\sigma_{2}(2\\pi rt)"
+            ]
+          },
+          {
+            "text": "자른 면의 모양이 같아 평형에서 나온 축응력이 **구형 용기와 똑같은 값**입니다.",
+            "equations": [
+              "\\sigma_2 = \\frac{pr}{2t}"
+            ]
+          },
+          {
+            "text": "이번에는 **축을 따라 세로로** 잘라 길이 \\(b\\) 토막의 위쪽 반통과 유체를 떼어 냅니다.",
+            "equations": []
+          },
+          {
+            "text": "반원기둥면의 투영 면적은 **지름에 길이를 곱한 직사각형**이라 미는 힘이 바로 나옵니다.",
+            "equations": [
+              "F_{p} = p(2rb)"
+            ]
+          },
+          {
+            "text": "**여기가 앞과 달라서** 세로로 자르면 잘린 벽이 위아래 **두 줄**이고, 압력이 미는 넓이 \\(2rb\\) 를 이 벽 넓이로 나눈 비가 \\(\\frac{r}{t}\\) 로 축에 수직인 자름의 \\(\\frac{r}{2t}\\) 보다 두 배 큽니다.",
+            "equations": [
+              "A_{wall} = 2bt \\;\\Rightarrow\\; F_{wall} = \\sigma_{1}(2bt)"
+            ]
+          },
+          {
+            "text": "평형에서 원주응력이 나오고, \\(b\\) 가 약분되어 토막 길이와 무관합니다.",
+            "equations": [
+              "\\sigma_{1}(2bt) = p(2rb) \\;\\Rightarrow\\; \\sigma_1 = \\frac{pr}{t}"
+            ]
+          },
+          {
+            "text": "두 값을 견주면 원주 방향이 축 방향의 두 배입니다.",
+            "equations": [
+              "\\frac{\\sigma_1}{\\sigma_2} = 2"
+            ]
+          },
+          {
+            "text": "같은 치수의 구형 용기와 견주면 축응력은 같고 원주응력만 두 배라 구가 유리하다는 결론과 맞습니다.",
+            "equations": [
+              "\\sigma_{sphere} = \\sigma_2 = \\frac{1}{2}\\sigma_1"
+            ]
+          }
+        ],
+        "notes": "압력이 미는 넓이 대 잘린 벽 넓이의 비가 축에 수직인 자름과 세로 자름에서 1 대 2 라 답이 두 배로 벌어지고, **세로 용접 이음매는 원주 이음매의 두 배 강해야 합니다**.",
+        "pitfalls": [
+          {
+            "id": "d2p1",
+            "note": "「이 유도는 용기 전체에서 맞는다」라고 생각하기 쉽습니다. 그렇지 않습니다 — **원통 부분에서만** 맞습니다. 이렇게 믿기 쉬운 까닭은 식이 용기 전체의 반지름과 두께로 쓰여 있어 어디서나 통할 것 같기 때문입니다. 바르게 보면 마개와 만나는 자리에서는 두 부분의 변형이 달라 서로를 잡아당기고, 그 결과 국부적으로 훨씬 큰 응력과 굽힘이 생기니 실제 용기가 그 자리에서 자주 깨집니다.",
+            "belief": "「이 유도는 용기 전체에서 맞는다」",
+            "refute": "**원통 부분에서만** 맞습니다.",
+            "why": "식이 용기 전체의 반지름과 두께로 쓰여 있어 어디서나 통할 것 같기 때문입니다.",
+            "model": "마개와 만나는 자리에서는 두 부분의 변형이 달라 서로를 잡아당기고, 그 결과 국부적으로 훨씬 큰 응력과 굽힘이 생기니 실제 용기가 그 자리에서 자주 깨집니다."
+          }
+        ],
+        "comprehensionChecks": [
+          {
+            "id": "d2c1",
+            "stage": "explain",
+            "afterStep": 5,
+            "prompt": "처음 배우는 친구에게 가르치듯 답해 보세요 — 세로로 자를 때 잘린 벽의 넓이는 왜 두 배가 될까요? 그림으로 설명해 보세요.",
+            "answer": "축에 수직으로 자르면 잘린 자리가 원통을 한 바퀴 도는 고리 하나입니다. 축을 따라 세로로 자르면 위쪽 반통이 아래쪽과 **두 군데**에서 이어져 있으므로, 같은 길이 \\(b\\) 에 대해 잘린 자리가 두 줄이 됩니다.",
+            "gradingKeywords": "고리 하나 · 두 군데에서 이어짐 · 두 줄"
+          },
+          {
+            "id": "d2c2",
+            "stage": "recall",
+            "afterStep": 6,
+            "prompt": "6단계에서 길이 \\(b\\) 가 약분된다는 것은 무슨 뜻인가요?",
+            "answer": "토막을 얼마나 길게 잡든 답이 같다는 뜻입니다. 자유물체를 어떻게 자르든 결과가 달라지지 않아야 하므로, 약분되는 것이 오히려 유도가 옳다는 신호입니다."
+          }
+        ],
+        "sectionRef": "sec-cylindrical-vessel"
+      },
+      {
+        "id": "f3",
+        "kind": "derivation",
+        "topic": "조합하중",
+        "name": "편심 하중 — 축력과 휨을 더합니다",
+        "appliesTo": "단면의 도심을 지나지 않는 축하중. 기둥에 치우쳐 놓인 하중, 브래킷, ㄷ자 클램프가 그렇습니다.",
+        "latex": [
+          "\\sigma_x = \\frac{P}{A} - \\frac{(Pe)y}{I}"
+        ],
+        "variables": {
+          "P": "축하중 (N) — 인장을 양으로",
+          "e": "도심에서 하중 작용선까지의 거리 (m)",
+          "A": "단면적 (m²)",
+          "I": "중립축에 대한 단면 2차 모멘트 (m⁴)",
+          "y": "중립축에서 잰 좌표 (m)"
+        },
+        "assumptions": [
+          "재료가 선형탄성입니다.",
+          "변형이 작아 하중이 걸린 뒤에도 편심거리가 그대로입니다.",
+          "부재가 가늘고 길지 않습니다 — 좌굴이 앞서면 중첩이 깨집니다."
+        ],
+        "derivationSteps": [
+          {
+            "text": "하중이 도심에서 \\(e\\) 만큼 떨어져 아는 공식이 없으니 **아는 모양으로 바꿉니다**.",
+            "equations": []
+          },
+          {
+            "text": "[[ch02:fig-force-couple-transfer|2장]] 힘-우력계로 하중을 도심에 옮기고 우력을 붙입니다.",
+            "equations": [
+              "P\\;\\text{(편심)}",
+              "\\to P\\;\\text{(도심)}+M",
+              "M=Pe"
+            ]
+          },
+          {
+            "text": "도심 축력과 굽힘모멘트, 아는 문제 둘의 응력을 따로 적습니다.",
+            "equations": [
+              "\\sigma_{axial} = \\frac{P}{A},\\qquad \\sigma_{bend} = -\\frac{My}{I}"
+            ]
+          },
+          {
+            "text": "둘 다 같은 면에 같은 방향으로 걸린 수직응력이므로 **부호를 지켜 더합니다.**",
+            "equations": [
+              "\\sigma_x = \\frac{P}{A} - \\frac{(Pe)y}{I}"
+            ]
+          },
+          {
+            "text": "중립축에서 \\(c\\) 떨어진 두 표면은 **한쪽이 커지고 한쪽이 줄어듭니다**.",
+            "equations": [
+              "\\sigma_{top} = \\frac{P}{A} - \\frac{Pec}{I},\\qquad \\sigma_{bot} = \\frac{P}{A} + \\frac{Pec}{I}"
+            ]
+          },
+          {
+            "text": "**한쪽 표면의 부호가 뒤집히는 편심**은 위쪽 응력이 0 이 되는 \\(e\\) 로 구합니다.",
+            "equations": [
+              "\\frac{P}{A} = \\frac{Pec}{I} \\;\\Rightarrow\\; e = \\frac{I}{Ac}"
+            ]
+          },
+          {
+            "text": "이보다 편심이 크면 한쪽 표면의 부호가 뒤집힙니다. 압축 하중이면 그쪽이 인장이 되므로 콘크리트처럼 **인장에 약한 재료**에서는 설계 판정선이 됩니다.",
+            "equations": [
+              "e>\\frac{I}{Ac}"
+            ]
+          },
+          {
+            "text": "편심이 0 이면 굽힘 항이 사라져 8장의 축하중 공식으로 돌아갑니다.",
+            "equations": [
+              "e = 0 \\;\\Rightarrow\\; \\sigma_x = \\frac{P}{A}"
+            ]
+          }
+        ],
+        "notes": "**아는 공식이 없는 하중을 아는 하중들의 합으로 바꾸는** 힘-우력계가 조합하중의 첫걸음이고 판정선도 거기서 나옵니다.",
+        "comprehensionChecks": [
+          {
+            "id": "d3c1",
+            "stage": "connect",
+            "afterStep": 2,
+            "prompt": "편심 하중을 도심으로 옮기면서 우력을 붙이지 않으면 무엇이 틀리나요?",
+            "answer": "부재가 굽지 않는 것이 되어 버립니다. 힘을 평행하게 옮기면 그 자체로 상황이 달라지므로 옮긴 거리와 힘의 곱만큼 우력을 함께 붙여야 원래와 같은 하중입니다.",
+            "gradingKeywords": "굽힘이 사라진다 · 힘-우력계 · 옮긴 거리 곱하기 힘"
+          }
+        ],
+        "sectionRef": "sec-superposition"
+      },
+      {
+        "id": "f4",
+        "kind": "derivation",
+        "topic": "조합하중",
+        "name": "굽으면서 비틀리는 축 — 두 후보를 세웁니다",
+        "appliesTo": "휨과 비틀림을 함께 받는 원형 축. 자전거 크랭크, 감속기 출력축, 드릴 비트가 그렇습니다.",
+        "latex": [
+          "\\sigma_x(y=\\pm c) = \\mp\\frac{Mc}{I}",
+          "\\tau_{xy} = \\frac{Tc}{I_p}"
+        ],
+        "variables": {
+          "M": "그 단면의 굽힘모멘트 (\\(\\mathrm{N\\cdot m}\\))",
+          "T": "그 단면의 비틀림모멘트 (\\(\\mathrm{N\\cdot m}\\))",
+          "c": "축의 바깥 반지름 (m)",
+          "I": "중립축에 대한 단면 2차 모멘트 (m⁴)",
+          "I_p": "극관성모멘트 (m⁴)"
+        },
+        "assumptions": [
+          "원형 단면입니다 — 비틀림 공식이 원형에서만 성립합니다.",
+          "재료가 선형탄성이고 변형이 작습니다.",
+          "중립축 위쪽을 \\(+y\\)로 잡습니다. 휨응력의 크기는 위·아래 연단에서, 비틀림 전단응력의 크기는 외주 전체에서 최대입니다.",
+          "횡전단력 \\(V = 0\\)(순수 굽힘+비틀림)이거나 세장 축으로 중립축 횡전단응력 \\(\\frac{4V}{3A}\\)을 무시할 수 있습니다(\\(V \\ne 0\\)이면 후보 B의 가산 측 전단응력은 \\(\\tau_{xy} = \\frac{Tc}{I_p} + \\frac{4V}{3A}\\))."
+        ],
+        "derivationSteps": [
+          {
+            "text": "두 모멘트 선도의 봉우리로 위험 단면을 고르고, 자리가 다르면 **둘 다 후보 단면으로** 둡니다.",
+            "equations": []
+          },
+          {
+            "text": "그 단면에서 휨은 [[ch10:sec-flexure-formula|10장]] 공식, 비틀림은 9장 공식으로 따로 적습니다.",
+            "equations": [
+              "\\sigma_x = -\\frac{My}{I},\\qquad \\tau_{xy} = \\frac{T\\rho}{I_p}"
+            ]
+          },
+          {
+            "text": "[[ch09:sec-torsion-formula|9장]] 비틀림 전단응력의 크기는 표면 어디서나 같고 **휨만 자리에 따라 갈립니다**.",
+            "equations": [
+              "\\text{표면}:\\quad \\tau_{xy} = \\frac{Tc}{I_p} \\quad (\\text{어디서나 같다})",
+              "\\sigma_x = -\\frac{My}{I} \\quad (y=0\\text{에서 부호 반전})"
+            ]
+          },
+          {
+            "text": "후보 A는 위 연단(\\(y=+c\\))과 아래 연단(\\(y=-c\\))입니다. 휨응력은 크기가 같고 부호가 반대입니다.",
+            "equations": [
+              "\\text{A}:\\quad \\sigma_x = \\mp\\frac{Mc}{I},\\qquad \\tau_{xy} = \\frac{Tc}{I_p}"
+            ]
+          },
+          {
+            "text": "후보 B 는 중립축 옆 표면이라 휨응력이 0 이며, 횡전단 무시(\\(V = 0\\)) 시 비틀림만 남은 **순수전단**이고 \\(V \\ne 0\\)이면 같은 방향 측에 횡전단 \\(\\frac{4V}{3A}\\)이 더해집니다.",
+            "equations": [
+              "\\text{B}\\;(V = 0):\\quad \\sigma_x = 0,\\qquad \\tau_{xy} = \\frac{Tc}{I_p}",
+              "\\text{B}\\;(V \\ne 0):\\quad \\tau_{xy} = \\frac{Tc}{I_p} \\pm \\frac{4V}{3A}\\;(\\text{가산 측 선택})"
+            ]
+          },
+          {
+            "text": "원형 단면은 극관성모멘트가 관성모멘트의 두 배입니다.",
+            "equations": [
+              "I_p = 2I"
+            ]
+          },
+          {
+            "text": "따라서 \\(T\\ne 0\\)일 때 두 응력의 크기 비는 두 모멘트의 크기 비로 정해집니다.",
+            "equations": [
+              "\\text{A 에서}:\\quad \\left|\\frac{\\sigma_x}{\\tau_{xy}}\\right| = \\frac{|M|c}{I} \\times \\frac{2I}{|T|c} = \\frac{2|M|}{|T|}"
+            ]
+          },
+          {
+            "text": "두 후보의 응력요소까지가 이 장이고, **어느 쪽이 위험한지는 11장 방법으로** 판정하며 자동으로 정해지지 않습니다.",
+            "equations": []
+          }
+        ],
+        "notes": "표면에서 균일한 9장의 비틀림 덕분에 3단계에서 후보가 둘로 줄고, 아니었다면 표면 전체를 훑어야 했습니다.",
+        "comprehensionChecks": [
+          {
+            "id": "d4c1",
+            "stage": "explain",
+            "afterStep": 7,
+            "prompt": "처음 배우는 친구에게 가르치듯 답해 보세요 — 응력의 크기 비 \\(\\frac{2|M|}{|T|}\\)에서 2 는 왜 붙을까요?",
+            "answer": "원형 단면에서 극관성모멘트가 관성모멘트의 두 배(\\(I_p = 2I\\))이기 때문입니다. 같은 반지름에서 비틀림 전단응력의 분모가 두 배라 그만큼 응력이 작아지고, 그 차이가 비에 2 로 나타납니다.",
+            "gradingKeywords": "I_p 가 I 의 두 배 · 분모가 두 배 · 원형 단면"
+          }
+        ],
+        "sectionRef": "sec-critical-point"
+      },
+      {
+        "id": "f-summary",
+        "kind": "summary",
+        "topic": "공식 정리",
+        "name": "이 장의 결과식 정리",
+        "appliesTo": "이 장 문제를 풀 때 앞 카드에서 유도한 결과식을 한 곳에서 꺼내 쓸 때 사용합니다.",
+        "latex": [
+          "\\sigma = \\frac{pr}{2t}",
+          "\\sigma_1 = \\frac{pr}{t}",
+          "\\sigma_2 = \\frac{pr}{2t}",
+          "\\sigma_x = \\frac{P}{A} - \\frac{(Pe)y}{I}",
+          "\\sigma_x(y=\\pm c) = \\mp\\frac{Mc}{I}",
+          "\\tau_{xy} = \\frac{Tc}{I_p}"
+        ],
+        "variables": {
+          "\\sigma": "벽의 수직응력 (Pa) — 모든 방향이 같습니다",
+          "p": "내부와 외부의 압력 차 (Pa)",
+          "r": "구의 안반지름 (m)",
+          "t": "벽 두께 (m)",
+          "\\sigma_1": "원주응력 (Pa) — 원주 방향으로 당깁니다",
+          "\\sigma_2": "축응력 (Pa) — 축 방향으로 당깁니다",
+          "P": "축하중 (N) — 인장을 양으로",
+          "e": "도심에서 하중 작용선까지의 거리 (m)",
+          "A": "단면적 (m²)",
+          "I": "중립축에 대한 단면 2차 모멘트 (m⁴)",
+          "y": "중립축에서 잰 좌표 (m)",
+          "M": "그 단면의 굽힘모멘트 (\\(\\mathrm{N\\cdot m}\\))",
+          "T": "그 단면의 비틀림모멘트 (\\(\\mathrm{N\\cdot m}\\))",
+          "c": "축의 바깥 반지름 (m)",
+          "I_p": "극관성모멘트 (m⁴)"
+        },
+        "derivationSteps": [
+          "「구형 용기의 벽응력 — 반구 하나로」 카드에서 유도한 결과식을 이 카드에 모았습니다.",
+          "「원통 용기 — 두 번 잘라 두 값을 얻습니다」 카드에서 유도한 결과식을 이 카드에 모았습니다.",
+          "「편심 하중 — 축력과 휨을 더합니다」 카드에서 유도한 결과식을 이 카드에 모았습니다.",
+          "「굽으면서 비틀리는 축 — 두 후보를 세웁니다」 카드에서 유도한 결과식을 이 카드에 모았습니다."
+        ],
+        "assumptions": [
+          "[박판 압력용기 \\(\\sigma = \\frac{pr}{2t},\\ \\sigma_1 = \\frac{pr}{t},\\ \\sigma_2 = \\frac{pr}{2t}\\)] 박판 조건(\\(\\frac{r}{t} \\ge 10\\)), 두께 방향 응력 균일, 이음매·마개 국부 응력 집중 배제를 전제하며, \\(p\\)는 내·외부 압력 차인 계기압력이고 원통 축응력 \\(\\sigma_2\\)는 양 끝이 막힌 밀폐 용기에서 성립합니다.",
+          "[편심 축하중·조합하중 중첩] 재료가 **선형 탄성**이고 변형이 작아 하중 작용선과 팔길이가 바뀌지 않는 **소변형(기하 비선형·좌굴 배제)** 조건에서 중첩 원리가 성립합니다.",
+          "[굽힘·비틀림 조합 원형 축 \\(\\tau_{xy} = \\frac{Tc}{I_p}\\)] 비틀림 전단응력 공식은 **원형 단면(중실 또는 동심 중공)** 축에서 성립합니다."
+        ],
+        "notes": "각 식의 조건과 유도는 앞의 카드에서 확인합니다.",
+        "sectionRef": "sec-critical-point"
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "pr1",
+      "ramp": 1,
+      "section": "sec-spherical-vessel",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "내부 게이지 압력 1.6 MPa 를 저장하는 안쪽 반지름 450 mm, 벽 두께 10 mm 구형 어큐뮬레이터의 벽 응력을 구하고 얇은 벽 셸 여부를 판정하시오.",
+      "relatedFormulas": [
+        "f1"
+      ],
+      "solutionTemplate": "조건: 구형 압력용기 안쪽 반지름 \\(r = 450\\ \\mathrm{mm}\\), 벽 두께 \\(t = 10\\ \\mathrm{mm}\\), 게이지 압력 \\(p = 1.6\\ \\mathrm{MPa}\\)\n구할 것: 얇은 벽 판정 \\(\\frac{r}{t}\\), 벽 막응력 \\(\\sigma\\ [\\mathrm{MPa}]\\)\n\n공식을 쓰기 전에 벽이 얇은지부터 봅니다.\n반지름을 두께로 나눈 값이 10 이상이어야 이 절의 결과를 쓸 수 있습니다.\n\n___BLANK_1___\n\n조건이 성립하므로 구형 용기의 막응력을 그대로 구합니다.\n\n___BLANK_2___\n\n판정: ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "두 수를 그대로 나누기만 하면 됩니다",
+          "answer": "\\frac{r}{t} = \\frac{450}{10} = 45 > 10",
+          "explanation": "45 는 판정선 10 보다 훨씬 크므로 두께 안에서 응력이 일정하다고 봐도 됩니다. 이 확인을 건너뛰면 뒤에 나온 숫자가 맞는지 틀린지조차 말할 수 없습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "구는 어느 지름면으로 잘라도 같으므로 값이 하나뿐입니다",
+          "answer": "\\sigma = \\frac{pr}{2t} = \\frac{1.6 \\times 0.450}{2 \\times 0.010} = 36.0\\ \\mathrm{MPa}",
+          "explanation": "압력을 MPa 로, 길이를 m 로 맞춰 넣었으므로 답도 MPa 로 나옵니다. 구형 용기라 이 값이 벽 안 모든 방향의 수직응력이고, 바깥 표면에서는 세 번째 방향이 0 이라 이축응력 상태입니다.",
+          "figureSlot": "fig-12-pr1-slot",
+          "figureAnswer": "36.0 MPa"
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(\\frac{r}{t} = 45\\) 를 판정선 10 과 견줍니다",
+          "answer": "그렇습니다, 막응력 공식으로 충분합니다",
+          "explanation": "\\(\\frac{r}{t} = 45\\) 가 10 을 넘으므로 두께 안 응력 변화를 무시해도 됩니다."
+        }
+      ],
+      "expectedOutput": "",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-12-pr1-sphere-accumulator",
+          "kind": "illustrative",
+          "title": "압력을 받는 구형 어큐뮬레이터의 단면",
+          "rationale": "안쪽 압력, 안쪽 반지름, 벽 두께가 한 단면의 어디에 있는지 보여 반지름 대 두께 비 판정과 벽응력 식의 기호와 잇는다.",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 13.5 640 315' role='img' aria-label='질소를 저장하는 구형 어큐뮬레이터를 지름면으로 자른 단면. 안쪽에 게이지 압력 1.6 MPa 이 걸리고 안쪽 반지름은 450 mm, 벽 두께는 10 mm 이다. 구할 값은 벽응력이다'><circle data-group=\"body\" cx='320.0' cy='160.0' r='100.0' fill='#e4e7ec' stroke='#3a4252' stroke-width='1.8'/><circle data-group=\"body\" cx='320.0' cy='160.0' r='90.0' fill='#f2f5f9' stroke='#8b929c' stroke-width='1.4'/><line x1='302.3' y1='142.3' x2='280.4' y2='120.4' stroke='#2f6690' stroke-width='2.0'/><path d='M270.50 110.50 L285.35 115.45 L275.45 125.35 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='337.7' y1='142.3' x2='359.6' y2='120.4' stroke='#2f6690' stroke-width='2.0'/><path d='M369.50 110.50 L364.55 125.35 L354.65 115.45 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='337.7' y1='177.7' x2='359.6' y2='199.6' stroke='#2f6690' stroke-width='2.0'/><path d='M369.50 209.50 L354.65 204.55 L364.55 194.65 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='302.3' y1='177.7' x2='280.4' y2='199.6' stroke='#2f6690' stroke-width='2.0'/><path d='M270.50 209.50 L275.45 194.65 L285.35 204.55 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.0' y1='160.0' x2='399.0' y2='160.0' stroke='#3a4252' stroke-width='1.4'/><path d='M410.00 160.00 L399.00 165.50 L399.00 154.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='320.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>벽응력 σ =<tspan id='fig-12-pr1-slot'>?</tspan></text><text data-reveal='1' x='441.0' y='250.4' font-size='15.75' fill='#1f2933' text-anchor='middle'>p = 1.6 MPa</text><text data-reveal='1' x='290.1' y='164.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>r = 450</text><g class='callout'><text data-reveal='1' x='383.8' y='51.4' font-size='15.75' fill='#1f2933' text-anchor='middle'>t = 10</text><line x1='354.2' y1='66.0' x2='359.2' y2='57.4' stroke='#3a4252' stroke-width='1.0'/><line x1='359.2' y1='57.4' x2='408.5' y2='57.4' stroke='#3a4252' stroke-width='1.0'/></g><text data-reveal='1' x='632.0' y='30.3' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: mm</text></svg>",
+          "groundClass": "device"
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "level": 2,
+      "parTimeSec": 150
+    },
+    {
+      "id": "pr2",
+      "ramp": 1,
+      "section": "sec-cylindrical-vessel",
+      "lintWaivers": {
+        "calculator-free-first-rung": "재료역학 계산 문항이다 — 교재식에 치수·하중을 그대로 넣는 대입이라 계산기를 전제로 둔다(난도 눈금만 basic)"
+      },
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "게이지 압력 0.3 MPa 인 안쪽 반지름 300 mm, 벽 두께 8 mm 원통형 오토클레이브의 두 막응력을 구하고 축, 둘레 방향 용접 이음 중 더 큰 하중 쪽을 밝히시오.",
+      "relatedFormulas": [
+        "f2"
+      ],
+      "solutionTemplate": "조건: 원통형 압력용기 안쪽 반지름 \\(r = 300\\ \\mathrm{mm}\\), 벽 두께 \\(t = 8\\ \\mathrm{mm}\\), 게이지 압력 \\(p = 0.3\\ \\mathrm{MPa}\\)\n구할 것: 원주응력 \\(\\sigma_1\\ [\\mathrm{MPa}]\\), 축응력 \\(\\sigma_2\\ [\\mathrm{MPa}]\\), 더 큰 하중을 받는 이음 방향\n기호: \\(\\sigma_1\\): 원주(후프) 응력, \\(\\sigma_2\\): 축방향 응력\n표: 단면 방향 | 압력, 치수 | 가로지르는 이음매 // 원주 방향 \\(\\sigma_1\\) | \\(p = 0.3\\ \\mathrm{MPa}\\), \\(r = 300\\), \\(t = 8\\ \\mathrm{mm}\\) | 세로 용접 이음매 // 축 방향 \\(\\sigma_2\\) | 동일 조건 | 원주 용접 이음매\n\n원통은 자를 방향이 둘이라 답도 둘입니다.\n먼저 축을 따라 세로로 잘라 얻는 원주응력입니다.\n\n___BLANK_1___\n\n다음은 축에 수직으로 잘라 얻는 축응력입니다.\n\n___BLANK_2___\n\n두 값을 견주면 어느 이음매가 더 힘든지가 그대로 따라 나옵니다.\n\n___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "세로로 자르면 잘린 벽이 위아래 두 줄입니다",
+          "answer": "\\sigma_1 = \\frac{pr}{t} = \\frac{0.30 \\times 0.300}{0.008} = 11.25\\ \\mathrm{MPa}",
+          "explanation": "분모에 2 가 없는 쪽이 원주응력입니다. 압력이 미는 넓이를 잘린 벽 넓이로 나눈 비가 세로 자름에서 \\(\\frac{r}{t}\\), 축에 수직인 자름에서 \\(\\frac{r}{2t}\\) 라 축 방향의 두 배가 됩니다.",
+          "figureSlot": "fig-12-pr2-slot-hoop",
+          "figureAnswer": "11.25 MPa"
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "이 값은 같은 반지름, 같은 두께의 구형 용기와 같습니다",
+          "answer": "\\sigma_2 = \\frac{pr}{2t} = \\frac{0.30 \\times 0.300}{2 \\times 0.008} = 5.63\\ \\mathrm{MPa}",
+          "explanation": "축에 수직으로 자르면 잘린 자리가 고리 하나라 구형 용기와 그림이 똑같습니다. 그래서 축응력은 구형의 값과 같습니다.",
+          "figureSlot": "fig-12-pr2-slot-axial",
+          "figureAnswer": "5.63 MPa"
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "이음매는 자기와 나란한 방향의 응력이 아니라 자기를 가로지르는 응력을 견딥니다",
+          "answer": "원주응력이 축응력의 두 배(\\(\\frac{11.25}{5.63} = 2\\))라 축과 나란한 세로 이음매가 두 배를 받습니다",
+          "explanation": "원주응력은 원주 방향으로 당기므로 그것을 가로막는 것은 축과 나란한 용접선입니다. 그래서 세로 이음매가 원주 이음매의 두 배로 강해야 하고, 낡은 관이 대개 세로로 길게 갈라지는 것도 같은 이유입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-12-pr2-autoclave-cylinder",
+          "kind": "illustrative",
+          "title": "압력을 받는 원통형 몸통",
+          "rationale": "한 원통 벽에서 원환 방향과 축 방향 두 응력이 서로 다른 방향이라는 것을 보여 두 식과 두 용접 이음의 방향을 잇는다.",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 38 640 305.5' role='img' aria-label='가로로 누운 원통형 오토클레이브 몸통의 입체. 왼쪽 끝은 보이는 반이 실선, 안 보이는 반이 파선이고 오른쪽 끝은 벽 두께가 보이게 자른 면이다. 안쪽 반지름 300 mm 벽 두께 8 mm 이고 게이지 압력 0.3 MPa 이 걸린다. 구할 값은 두 방향 막응력이다'><defs><linearGradient id='tbf-ch12-pr2-autoclave-g1' gradientUnits='userSpaceOnUse' x1='0.0' y1='90.0' x2='0.0' y2='250.0'><stop offset='0' stop-color='#abb4bb'/><stop offset='0.16' stop-color='#dbe7f0'/><stop offset='0.29' stop-color='#f5f8fb'/><stop offset='0.4' stop-color='#dbe7f0'/><stop offset='0.82' stop-color='#dbe7f0'/><stop offset='1' stop-color='#a4adb4'/></linearGradient></defs><path d='M150.0 90.0 L440.0 90.0 A28.8 80.0 0 0 1 440.0 250.0 L150.0 250.0 A28.8 80.0 0 0 1 150.0 90.0 Z' fill='url(#tbf-ch12-pr2-autoclave-g1)' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><path class='hidden-edge' d='M150.0 90.0 A28.8 80.0 0 0 1 150.0 250.0' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='14.4 3.6'/><ellipse data-group=\"body\" cx='440.0' cy='170.0' rx='28.8' ry='80.0' fill='#c1cbd3' stroke='#3a4252' stroke-width='1.8'/><ellipse data-group=\"body\" cx='440.0' cy='170.0' rx='25.6' ry='71.0' fill='#f2f5f9' stroke='#3a4252' stroke-width='1.2'/><g data-group=\"dim\" class='dim'><line x1='440.0' y1='170.0' x2='440.0' y2='120.2' stroke='#3a4252' stroke-width='1.0'/><path d='M440.00 104.00 L444.38 120.21 L435.62 120.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='callout'><text data-reveal='1' x='519.9' y='154.1' font-size='15.75' fill='#1f2933' text-anchor='middle'>r = 300</text><line x1='440.0' y1='138.1' x2='488.0' y2='160.1' stroke='#3a4252' stroke-width='1.0'/><line x1='488.0' y1='160.1' x2='551.8' y2='160.1' stroke='#3a4252' stroke-width='1.0'/></g><g class='callout'><text data-reveal='1' x='519.7' y='76.1' font-size='15.75' fill='#1f2933' text-anchor='middle'>t = 8</text><g class='leader'><path d='M539.36 82.00 L500.00 82.00 L457.83 96.18' fill='none' stroke='#8b929c' stroke-width='1'/><path d='M449.30 99.05 L457.05 93.88 L458.60 98.49 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/></g></g><text data-reveal='1' x='300.0' y='176.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>p = 0.3 MPa</text><text x='320.0' y='300.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>원환응력 σ<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5'> =</tspan><tspan id='fig-12-pr2-slot-hoop'>?</tspan></text><text x='320.0' y='335.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>축응력 σ<tspan dy='2.5' font-size='70%'>2</tspan><tspan dy='-2.5'> =</tspan><tspan id='fig-12-pr2-slot-axial'>?</tspan></text><text data-reveal='1' x='632.0' y='55.0' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: mm</text></svg>",
+          "groundClass": "device"
+        }
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "level": 2,
+      "parTimeSec": 150
+    },
+    {
+      "id": "pr3",
+      "ramp": 1,
+      "section": "sec-superposition",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "60 mm × 90 mm 직사각형 강봉에 90 mm 방향 편심 20 mm 로 압축력 48 kN 이 걸릴 때 양 끝 면 수직응력과 한 면이 0 이 되는 편심을 구하시오.",
+      "relatedFormulas": [
+        "f3"
+      ],
+      "diagrams": [
+        {
+          "id": "fig-12-pr3-eccentric-bar",
+          "title": "편심 압축을 받는 직사각형 막대",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -5 640 343.5' role='img' aria-label='단면 60 mm × 90 mm 의 직사각형 강철 막대가 90 mm 치수 방향으로 도심에서 20 mm 벗어난 작용선을 따라 48 kN 으로 압축된다'><rect data-group=\"body\" x='165.0' y='80.0' width='270.0' height='200.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><line class='axis' x1='300.0' y1='60.0' x2='300.0' y2='302.0' stroke='#3a4252' stroke-width='1.2' stroke-dasharray='28.8 3.6 1.2 3.6'/><line x1='360.0' y1='20.0' x2='360.0' y2='66.0' stroke='#b45309' stroke-width='2.4'/><path d='M360.00 80.00 L353.00 66.00 L367.00 66.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'>\n  <line x1='165' y1='292.19' x2='165' y2='334.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='435' y1='292.19' x2='435' y2='334.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='181.21' y1='324.00' x2='418.79' y2='324.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M165.00 324.00 L181.21 319.62 L181.21 328.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M435.00 324.00 L418.79 328.38 L418.79 319.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='300.00' y='318.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>90</text>\n</g><g data-group=\"dim\" class='dim'>\n  <line x1='300' y1='92.19' x2='300' y2='146.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='360' y1='92.19' x2='360' y2='146.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='283.79' y1='136.00' x2='376.21' y2='136.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='283.79' y1='136.00' x2='267.58' y2='136.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='376.21' y1='136.00' x2='392.42' y2='136.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M300.00 136.00 L283.79 140.38 L283.79 131.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M360.00 136.00 L376.21 131.62 L376.21 140.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='330.00' y='130.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>20</text>\n</g><text x='405.2' y='36.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>P = 48 kN</text><text x='632.0' y='11.8' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: mm</text></svg>"
+        }
+      ],
+      "solutionTemplate": "조건: 직사각형 강철 막대 \\(b = 60\\ \\mathrm{mm}\\), \\(h = 90\\ \\mathrm{mm}\\), 압축 하중 \\(P = 48\\ \\mathrm{kN}\\), 편심 \\(e = 20\\ \\mathrm{mm}\\)\n구할 것: 양 끝 면 수직응력 \\(\\sigma\\ [\\mathrm{MPa}]\\), 한 면 응력 0 이 되는 편심 \\(e\\ [\\mathrm{mm}]\\)\n기호: \\(e\\): 하중 작용점의 도심에서의 편심 거리\n표: 하중, 치수 | 주어진 값 | 편심 작용 // 단면 | \\(b = 60\\ \\mathrm{mm}\\), \\(h = 90\\ \\mathrm{mm}\\) | 도심 거리 \\(e = 20\\ \\mathrm{mm}\\) // 압축 하중 | \\(P = 48\\ \\mathrm{kN}\\) | 축력 + 굽힘 중첩\n\n편심 하중은 그대로는 아는 공식이 없습니다.\n도심으로 옮기고 우력을 붙여 아는 문제 둘로 바꿉니다.\n먼저 축력 몫입니다.\n\n___BLANK_1___\n\n굽힘 몫은 단면 2차 모멘트를 잡고 나면 한 줄입니다.\n\n___BLANK_2___\n\n둘 다 같은 면에 같은 방향으로 걸린 수직응력이므로 부호를 지켜 더합니다.\n압축을 음으로 둡니다.\n\n___BLANK_3___\n\n마지막으로 한쪽 면이 0 이 되는 편심을 구합니다.\n\n___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "이 항은 단면 어디서나 같은 값입니다",
+          "answer": "\\frac{P}{A} = \\frac{48 \\times 10^{3}}{0.060 \\times 0.090} = 8.89\\ \\mathrm{MPa}",
+          "explanation": "하중을 도심으로 옮겼으므로 이 항은 8장의 축하중 공식 그대로입니다. 압축이므로 뒤에서 부호를 붙일 때 음수로 들어갑니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "우력의 크기는 하중에 옮긴 거리를 곱한 값입니다",
+          "answer": "I = \\frac{bh^{3}}{12} = \\frac{0.060 \\times 0.090^{3}}{12} = 3.645 \\times 10^{-6}\\ \\mathrm{m}^{4}\n\\frac{Pec}{I} = \\frac{(48 \\times 10^{3})0.020 \\times 0.045}{3.645 \\times 10^{-6}} = 11.85\\ \\mathrm{MPa}",
+          "explanation": "편심 20 mm 가 그대로 우력의 팔이 됩니다. 중립축에서 가장 먼 자리를 보므로 좌표는 단면 높이의 절반인 45 mm 입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "절댓값으로 더하면 상쇄되는 쪽을 놓칩니다",
+          "answer": "\\sigma = -8.89 - 11.85 = -20.7\\ \\mathrm{MPa}\n\\sigma = -8.89 + 11.85 = 2.96\\ \\mathrm{MPa}",
+          "explanation": "하중선 쪽 면에서는 두 항이 같은 부호라 합쳐지고, 반대쪽 면에서는 굽힘의 인장이 축력의 압축을 넘어서 부호가 뒤집힙니다. 부호를 지키지 않으면 이 뒤집힘을 통째로 못 봅니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "두 항의 크기가 같아지는 자리를 찾습니다",
+          "answer": "e = \\frac{I}{Ac} = \\frac{h}{6} = \\frac{90}{6} = 15.00\\ \\mathrm{mm}",
+          "explanation": "직사각 단면에서는 이 판정선이 언제나 단면 높이의 6분의 1 로 정리됩니다. 편심이 그보다 작으면 단면 전체가 압축으로 남고, 콘크리트나 조적처럼 인장에 약한 재료에서는 이것이 곧 설계 판정선이 됩니다."
+        }
+      ],
+      "expectedOutput": "한 면 20.7 MPa 압축, 반대 면 2.96 MPa 인장 — 편심이 15.00 mm 이하면 인장이 사라진다",
+      "figureMode": "given",
+      "objectives": [
+        "lo4"
+      ],
+      "level": 5,
+      "parTimeSec": 270
+    },
+    {
+      "id": "pr4",
+      "ramp": 1,
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-12-pr4-conveyor-shaft",
+          "kind": "illustrative",
+          "title": "굽힘과 비틀림을 받는 구동축",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 58.5 640 132.2' role='img' aria-label='컨베이어 구동축, 지름 50 mm 의 중실축, 베어링 바로 안쪽 단면이 굽힘 모멘트 420 N·m 와 비틀림 모멘트 560 N·m 를 함께 받는다. 윗면의 한 점과 중립축 위 옆면의 한 점'><defs><linearGradient id='tbf-c12-pr4-g1' gradientUnits='userSpaceOnUse' x1='0.0' y1='115.0' x2='0.0' y2='185.0'><stop offset='0' stop-color='#abb4bb'/><stop offset='0.16' stop-color='#dbe7f0'/><stop offset='0.29' stop-color='#f5f8fb'/><stop offset='0.4' stop-color='#dbe7f0'/><stop offset='0.82' stop-color='#dbe7f0'/><stop offset='1' stop-color='#a4adb4'/></linearGradient></defs><rect data-group=\"body\" x='190.0' y='115.0' width='280.0' height='70.0' fill='url(#tbf-c12-pr4-g1)' stroke='#2f6690' stroke-width='1.8'/><path data-group=\"rot\" d='M476.00 117.09 A38.00 38.00 0 0 1 487.39 172.82' fill='none' stroke='#b45309' stroke-width='2.40' stroke-linecap='butt'/>\n<path d='M477.66 185.78 L480.91 167.95 L493.87 177.68 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><path data-group=\"rot\" d='M200.17 108.99 A36.00 36.00 0 0 1 259.79 96.18' fill='none' stroke='#b45309' stroke-width='2.40' stroke-linecap='butt'/>\n<path d='M271.10 107.80 L253.98 101.84 L265.60 90.53 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><circle cx='360.0' cy='115.0' r='4.0' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><circle cx='420.0' cy='150.0' r='4.0' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><g data-group=\"dim\" class='dim'>\n  <line x1='177.81' y1='115' x2='129.84' y2='115' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='177.81' y1='185' x2='129.84' y2='185' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='140.00' y1='131.21' x2='140.00' y2='168.79' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M140.00 115.00 L144.38 131.21 L135.62 131.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M140.00 185.00 L135.62 168.79 L144.38 168.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='134.72' y='155.78' font-size='15.75' fill='#2c3a44' text-anchor='end'>d = 50 mm</text>\n</g><text x='510.0' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>T = 560 N·m</text><text x='234.0' y='78.3' font-size='15.75' fill='#1f2933' text-anchor='middle'>M = 420 N·m</text><text x='360.0' y='100.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>윗면의 점</text><text x='378.7' y='154.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>옆면의 점</text></svg>"
+        }
+      ],
+      "section": "sec-critical-point",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "지름 50 mm 중실축 단면에 윗면을 인장하는 굽힘모멘트 \\(420\\ \\mathrm{N\\cdot m}\\) 와 비틀림모멘트 \\(560\\ \\mathrm{N\\cdot m}\\) 가 걸릴 때(횡전단 무시) 윗면과 옆면 중립축 점의 응력 요소를 세우고 순위 판정에 필요한 추가 값을 밝히시오.",
+      "relatedFormulas": [
+        "f4"
+      ],
+      "solutionTemplate": "조건: 중실 구동축 지름 \\(d = 50\\ \\mathrm{mm}\\), 윗면을 인장하는 굽힘모멘트 \\(M = -420\\ \\mathrm{N\\cdot m}\\), 토크 \\(T = 560\\ \\mathrm{N\\cdot m}\\), 횡전단 무시\n구할 것: 윗면 A 및 옆면 B 의 응력요소 \\((\\sigma_x, \\sigma_y, \\tau_{xy})\\ [\\mathrm{MPa}]\\), 위험도 순위 판정\n기호: \\(\\sigma_x\\): 축방향 휨응력, \\(\\tau_{xy}\\): 비틀림 전단응력\n표: 표면 후보 | 단면 위치 | 작용 내력 (\\(M = -420\\), \\(T = 560\\ \\mathrm{N\\cdot m}\\)) // 점 A (윗면) | \\(y = c = 25\\ \\mathrm{mm}\\) | 휨 \\(\\sigma_x\\) + 비틀림 \\(\\tau_{xy}\\) // 점 B (옆면) | \\(y = 0\\) (중립축) | 비틀림 \\(\\tau_{xy}\\) (순수전단)\n\n두 하중이 만드는 응력을 따로 구한 뒤 같은 점에서 모읍니다.\n원형 단면이라 두 공식 모두 지름 하나로 정리됩니다.\n먼저 휨응력입니다.\n\n___BLANK_1___\n\n비틀림 전단응력도 같은 방식입니다.\n\n___BLANK_2___\n\n위 표면의 점부터 응력요소를 세웁니다.\n\n___BLANK_3___\n\n중립축 위의 옆 표면은 사정이 다릅니다.\n\n___BLANK_4___\n\n순위를 가리려면 더 구할 것: ___BLANK_5___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "중립축에서 가장 먼 자리를 봅니다",
+          "answer": "\\sigma_x = -\\frac{Mc}{I} = -\\frac{32M}{\\pi d^{3}} = -\\frac{32 \\times (-420) \\times 10^3}{\\pi \\times 50^{3}} = 34.2\\ \\mathrm{MPa}",
+          "explanation": "윗면은 \\(y=+c\\)이고 윗면을 늘리는 굽힘모멘트는 음수이므로 응력은 양수입니다. 모멘트의 단위는 \\(\\mathrm{N\\cdot mm}\\)로 바꿔 대입했습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "비틀림은 표면 어디서나 같은 값입니다",
+          "answer": "\\tau_{xy} = \\frac{Tc}{I_p} = \\frac{16T}{\\pi d^{3}} = \\frac{16 \\times 560 \\times 10^3}{\\pi \\times 50^{3}} = 22.8\\ \\mathrm{MPa}",
+          "explanation": "극관성모멘트가 단면 2차 모멘트의 두 배라 분모의 상수가 32 대신 16 입니다. 표면이면 어느 점이든 같은 값이므로 두 후보에 똑같이 들어갑니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "휨과 비틀림이 함께 걸리는 자리입니다",
+          "answer": "\\text{A}: \\sigma_x = 34.2\\ \\mathrm{MPa},\\ \\sigma_y = 0,\\ \\tau_{xy} = 22.8\\ \\mathrm{MPa}",
+          "explanation": "바깥 표면이라 나머지 한 면의 응력이 0 이고, 축 방향과 원주 방향 중 원주 방향에는 당기는 것이 없어 두 번째 수직응력도 0 입니다. 세 칸 중 두 칸이 찼습니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "중립축 위에서는 휨응력이 사라집니다",
+          "answer": "\\text{B}: \\sigma_x = 0,\\ \\sigma_y = 0,\\ \\tau_{xy} = 22.8\\ \\mathrm{MPa}",
+          "explanation": "수직응력이 하나도 없고 전단만 남은 순수전단 상태입니다. A 와는 종류가 다른 응력요소라 크기만 견줘서는 어느 쪽이 나쁜지 말할 수 없고, 축을 돌려 가며 최대 수직응력과 최대 전단응력을 구해야 갈립니다."
+        },
+        {
+          "id": "BLANK_5",
+          "hint": "응력 요소를 돌려 가며 극값을 찾습니다",
+          "answer": "각 점의 주응력과 최대 전단응력",
+          "explanation": "A 와 B 는 응력 상태의 종류가 달라, 모어원으로 얻는 주응력과 최대 전단응력으로 견줘야 순위가 갈립니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo5"
+      ],
+      "level": 5,
+      "parTimeSec": 270
+    }
+  ],
+  "problems": [
+    {
+      "id": "q1",
+      "ramp": 3,
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-12-q1-hydrogen-shells",
+          "kind": "illustrative",
+          "title": "구형과 원통형 수소 용기",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -11.5 640 254' role='img' aria-label='내부 반지름 1.25 m, 게이지 압력 3.5 MPa 의 수소 충전소 용기: 구형과 원통형'><defs><linearGradient id='tbf-c12-q1-g1' gradientUnits='userSpaceOnUse' x1='0.0' y1='84.0' x2='0.0' y2='216.0'><stop offset='0' stop-color='#abb4bb'/><stop offset='0.16' stop-color='#dbe7f0'/><stop offset='0.29' stop-color='#f5f8fb'/><stop offset='0.4' stop-color='#dbe7f0'/><stop offset='0.82' stop-color='#dbe7f0'/><stop offset='1' stop-color='#a4adb4'/></linearGradient></defs><circle data-group=\"body\" cx='160.0' cy='150.0' r='88.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><circle data-group=\"body\" cx='160.0' cy='150.0' r='81.0' fill='#ffffff' stroke='#2f6690' stroke-width='1.8'/><path d='M320.0 84.0 L540.0 84.0 A23.8 66.0 0 0 1 540.0 216.0 L320.0 216.0 A23.8 66.0 0 0 1 320.0 84.0 Z' fill='url(#tbf-c12-q1-g1)' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><path class='hidden-edge' d='M320.0 84.0 A23.8 66.0 0 0 1 320.0 216.0' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='14.4 3.6'/><ellipse data-group=\"body\" cx='540.0' cy='150.0' rx='23.8' ry='66.0' fill='#c1cbd3' stroke='#3a4252' stroke-width='1.8'/><ellipse data-group=\"body\" cx='540.0' cy='150.0' rx='21.2' ry='59.0' fill='#cfe2f3' stroke='#3a4252' stroke-width='1.2'/><g data-group=\"dim\" class='dim'><line x1='160.00' y1='150.00' x2='211.78' y2='179.90' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><path d='M225.82 188.00 L209.59 183.69 L213.97 176.11 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='172.0' y='206.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>r = 1.25 m</text></g><text x='160.0' y='50.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>구형 용기</text><text x='430.0' y='69.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>원통형 용기, 같은 r</text><text x='160.0' y='130.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>p = 3.5</text><text x='78.3' y='26.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>허용 응력 140</text><text x='632' y='8.9' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: MPa</text></svg>"
+        }
+      ],
+      "difficulty": "basic",
+      "prompt": "안쪽 반지름 \\(1.25\\,\\mathrm{m}\\), 내부 계기압력 \\(3.5\\,\\mathrm{MPa}\\), 허용응력 \\(140\\,\\mathrm{MPa}\\)인 수소 충전소 저장 용기를 설계합니다. 먼저 구형 용기로 벽 두께를 정하고 박판 조건을 확인한 뒤, 같은 반지름의 원통형 용기로 설계해 두 벽 두께의 비를 구하시오.",
+      "relatedFormulas": [
+        "f1",
+        "f2"
+      ],
+      "answer": "t = 15.63 mm이고 반지름을 두께로 나눈 값이 80 이라 박판 조건을 만족합니다; t = 31.3 mm 로 구형의 두 배입니다",
+      "solutionOutline": [
+        {
+          "text": "(공통) **Conceptualize** — 두 경우 모두 벽에서 가장 큰 수직응력이 허용응력을 넘지 않게 두께를 정합니다. 구는 방향이 없어 값이 하나이고, 원통은 원주응력이 지배합니다.",
+          "equations": []
+        },
+        {
+          "text": "**Analyze** — 구형 용기의 막응력을 허용응력과 같게 두고 두께에 대해 풉니다.",
+          "equations": [
+            "\\sigma_{allow} = \\frac{pr}{2t} \\;\\Rightarrow\\; t = \\frac{pr}{2\\sigma_{allow}}",
+            "t = \\frac{3.5 \\times 1.25 \\times 10^{3}}{2 \\times 140} = 15.63\\ \\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "구한 두께로 박판 조건을 되짚습니다. 반지름을 두께로 나눈 값이 80 이므로 이 절의 공식을 쓴 것이 정당합니다. 이 확인은 답을 낸 뒤에 하는 형식 절차가 아니라, 답이 성립하는 근거를 되짚는 자리입니다.",
+          "equations": []
+        },
+        {
+          "text": "원통은 원주응력이 구형의 두 배이므로 같은 자리에서 분모의 2 가 빠집니다.",
+          "equations": [
+            "t = \\frac{pr}{\\sigma_{allow}} = \\frac{3.5 \\times 1.25 \\times 10^{3}}{140} = 31.3\\ \\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "(종합) **Finalize** — 같은 압력과 같은 반지름에서 원통은 벽이 두 배 두꺼워야 합니다. 압력이 아주 높은 저장조를 구로 만드는 이유가 이 한 줄에 있습니다. 대신 구는 만들기 어렵고 같은 부피에 자리를 더 차지하므로, 실제 설비에서는 원통 몸통에 반구 마개를 붙인 절충형이 흔합니다.",
+          "equations": []
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-cylindrical-vessel",
+      "level": 3,
+      "parTimeSec": 240
+    },
+    {
+      "id": "q2",
+      "ramp": 4,
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-12-q2-buried-main",
+          "kind": "illustrative",
+          "title": "매설 가스관 단면",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 25 640 230.5' role='img' aria-label='바깥지름 508 mm, 두께 9.5 mm 인 매설 가스관의 단면, 게이지 압력 1.9 MPa'><circle data-group=\"body\" cx='300.0' cy='150.0' r='100.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><circle data-group=\"body\" cx='300.0' cy='150.0' r='93.0' fill='#ffffff' stroke='#2f6690' stroke-width='1.8'/><g class=\"callout\"><line x1='200.0' y1='150.0' x2='174.0' y2='124.0' stroke='#3a4252' stroke-width='1.0'/><line x1='174.0' y1='124.0' x2='72.0' y2='124.0' stroke='#3a4252' stroke-width='1.0'/><text x='123.0' y='116.1' font-size='15.75' fill='#1f2933' text-anchor='middle'>바깥지름 508</text></g><g class='callout'><text x='425.6' y='100.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>두께 9.5</text><line x1='368.2' y1='81.8' x2='393.3' y2='106.8' stroke='#3a4252' stroke-width='1.0'/><line x1='393.3' y1='106.8' x2='457.8' y2='106.8' stroke='#3a4252' stroke-width='1.0'/></g><text x='300.0' y='142.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1.9 MPa</text><text x='632.0' y='41.8' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: mm</text></svg>"
+        }
+      ],
+      "difficulty": "intermediate",
+      "prompt": "지중 가스 주배관의 규격이 바깥지름 \\(508\\,\\mathrm{mm}\\), 벽 두께 \\(9.5\\,\\mathrm{mm}\\)이고 내부 계기압력 \\(1.9\\,\\mathrm{MPa}\\)로 운전됩니다. (a) 양 끝이 막힌 자유 팽창 박판 원통 모델을 적용할 때 관 벽의 원주응력과 축응력을 구하시오. (b) 동료 엔지니어가 안쪽 반지름 대신 바깥 반지름을 같은 공식에 대입했을 때 원주응력에 생기는 오차 크기와 그 오차가 내압 원주응력 단일 항목 검토에서 안전·위험 중 어느 쪽으로 기우는지 밝히시오.",
+      "relatedFormulas": [
+        "f2"
+      ],
+      "answer": "(a) 원주응력 48.9 MPa, 축응력 24.5 MPa (b) 50.8 MPa 가 나와 3.89 % 크게 잡힙니다 — 내압에 의한 원주 인장응력 단일 항목 검토에서는 응력을 크게 잡는 보수적(안전 측) 편향입니다(토압, 열구속, 외압 좌굴 등 매설배관 복합하중 전체의 안전을 보장하지는 않습니다)",
+      "solutionOutline": [
+        {
+          "text": "(공통) **Conceptualize** — 공식에 들어가는 반지름은 안반지름입니다. 배관은 바깥지름으로 규격이 매겨지므로, 계산에 들어가기 전에 지문의 수를 표준형으로 고치는 단계가 하나 붙습니다.",
+          "equations": []
+        },
+        {
+          "text": "(a) **Analyze** — 바깥지름에서 벽 두께를 양쪽으로 빼고 반으로 나눕니다.",
+          "equations": [
+            "r = \\frac{508 - 2 \\times 9.5}{2} = 244.5\\ \\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "박판 조건을 확인합니다. 반지름을 두께로 나눈 값이 25.7 이라 이 절의 공식이 유효한 범위입니다.",
+          "equations": []
+        },
+        {
+          "text": "두 막응력을 구합니다. 축응력은 원주응력의 절반이므로 따로 계산할 것도 없습니다. 축응력 식은 양 끝이 막힌 관의 값이라, 땅에 묻혀 흙에 붙잡힌 실제 관의 축 방향은 이와 다를 수 있습니다.",
+          "equations": [
+            "\\sigma_1 = \\frac{pr}{t} = \\frac{1.9 \\times 0.2445}{0.0095} = 48.9\\ \\mathrm{MPa}",
+            "\\sigma_2 = \\frac{\\sigma_1}{2} = 24.5\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 바깥반지름 254 mm 를 그대로 넣으면 분자가 커져 값이 올라갑니다.",
+          "equations": [
+            "\\sigma_1' = \\frac{1.9 \\times 0.254}{0.0095} = 50.8\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(종합) **Finalize** — 차이는 3.89 %이며, 내압에 의한 원주 인장응력 단일 항목 검토에서는 응력을 크게 잡는 보수적(안전 측) 편향입니다(토압, 열구속, 외압 좌굴 등 매설배관 복합하중 전체의 안전을 뜻하지는 않습니다). 박판 공식에 안반지름을 쓰는 이유는 그쪽이 이론적 엄밀해에 더 가까워서가 아니라, 유체 압력이 실제로 안쪽 면(반지름 \\(r_i\\))에 작용하므로 자유물체도 힘 평형(\\(2\\sigma_1 t = 2p r_i\\))에 따른 벽 두께 평균 막응력과 일치하기 때문입니다. 실제로 두꺼운 원통 Lamé 엄밀해의 내벽 최대 원주응력은 \\(49.87\\ \\mathrm{MPa}\\)로 평균반지름 식(\\(49.85\\ \\mathrm{MPa}\\))에 가장 가깝고, 바깥반지름 식(\\(50.8\\ \\mathrm{MPa}\\))이 이를 보수적으로 감싸는 반면 안반지름 식(\\(48.9\\ \\mathrm{MPa}\\))은 내벽 최댓값보다 약 \\(1.9\\,\\%\\) 작습니다. 벽이 두꺼워질수록 두 값의 차이가 커지고, 두께가 안반지름의 10분의 1을 넘으면 박판 근사의 오차가 커지므로 그때는 Lamé 두꺼운 원통 이론으로 바꿔야 합니다.",
+          "equations": []
+        }
+      ],
+      "stateTable": {
+        "layout": "rows",
+        "cols": [
+          "항목",
+          "값"
+        ],
+        "rows": [
+          [
+            "구분: 박판 조건, 막응력"
+          ],
+          [
+            "안반지름 r [mm]",
+            {
+              "v": "244.5 (박판비 25.7)",
+              "k": "calc"
+            }
+          ],
+          [
+            "\\(\\sigma_1, \\sigma_2\\) [MPa]",
+            {
+              "v": "48.9, 24.5",
+              "k": "goal"
+            }
+          ],
+          [
+            "구분: 바깥반지름 오사용"
+          ],
+          [
+            "\\(\\sigma_1^\\prime\\) [MPa]",
+            {
+              "v": "50.8 (+3.89 % 단일항목 보수적)",
+              "k": "goal"
+            }
+          ]
+        ]
+      },
+      "schematic": {
+        "kind": "process",
+        "title": "매설 가스관 안반지름 r = 244.5 vs 바깥반지름 오사용 비교",
+        "in": "OD=508, t=9.5",
+        "mid": "박판 25.7",
+        "out": "차이 +3.89 %",
+        "stages": [
+          {
+            "box": "안반지름 r=244.5"
+          },
+          {
+            "box": "바깥 r=254 비교"
+          }
+        ]
+      },
+      "prepSteps": [
+        "① 안반지름 환산과 박판 검사: \\(r = \\frac{508 - 2(9.5)}{2} = 244.5\\ \\mathrm{mm}\\), \\(\\frac{r}{t} = 25.7 \\ge 10\\)"
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-cylindrical-vessel",
+      "level": 5,
+      "parTimeSec": 270
+    },
+    {
+      "id": "q3",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "figureMode": "given",
+      "noDiagramReason": "필수(기준 ⑴) — 밑동 단면의 어느 모서리를 보는가와 수평 힘의 작용 높이가 논점의 절반이라 배치 그림이 값을 한다. 2026-08-25 배치에서 삽화 `fig-p12-pedestal` 을 붙였다. 하중 둘의 자리만 두고 밑동의 응력 분포, 등가 편심, 어느 모서리가 인장인지, 넘어짐 표시는 뺐다. 받침대의 전체 높이는 지문에 없으므로 치수로 적지 않고 꼭대기를 파단선으로 끊었다.",
+      "prompt": "밑면이 \\(0.5\\,\\mathrm{m}\\times 0.8\\,\\mathrm{m}\\) 직사각형인 석재 받침대에 수직 압축하중 \\(260\\,\\mathrm{kN}\\)이 도심을 지나 작용하고, 밑면에서 \\(2.6\\,\\mathrm{m}\\) 높이에서 \\(0.8\\,\\mathrm{m}\\) 변과 나란한 수평 힘 \\(9\\,\\mathrm{kN}\\)이 밉니다. 석재는 인장을 거의 견디지 못합니다. (a) 밑면 양쪽 모서리 중 어느 한쪽이라도 인장 상태가 되는지 판정하시오. (b) 같은 높이에서 수평 힘이 얼마까지 커지면 인장이 처음 나타나기 시작하는지 구하시오.",
+      "relatedFormulas": [
+        "f3"
+      ],
+      "answer": "(a) 두 모서리 모두 압축입니다 — 1.089 MPa 와 0.211 MPa 이므로 인장은 생기지 않습니다 (b) 수평 힘이 13.33 kN 까지 커지면 한쪽 모서리의 응력이 0 이 되고(지금 9 kN 의 1.481 배), 그보다 커지면 인장으로 뒤집힙니다",
+      "diagrams": [
+        {
+          "id": "fig-p12-pedestal",
+          "title": "땅에 선 석재 받침대와 두 하중",
+          "numericLabels": "intentional",
+          "svg": "<svg viewBox='0 19.5 560 323' xmlns='http://www.w3.org/2000/svg' role='img'><defs><pattern id='hatch-pd' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='8' stroke='#8a94a6' stroke-width='1.4'/></pattern></defs><line x1='95' y1='290' x2='340' y2='290' stroke='#3a4252' stroke-width='2'/><rect data-group=\"body\" x='95' y='290' width='245' height='12' fill='url(#hatch-pd)'/><path d='M161 290 L161 71 L169 65 L176 74 L185 66 L193 73 L202 64 L210 72 L219 68 L219 290 Z' fill='#e8eaf0' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><line x1='190' y1='82' x2='190' y2='286' stroke='#8a94a6' stroke-width='1.2' stroke-dasharray='7 5' class='guide'/><g data-group=\"dim\" class='dim'><line x1='149.23' y1='101.5' x2='106.11' y2='101.5' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><line x1='149.23' y1='290' x2='106.11' y2='290' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><line x1='115.00' y1='113.85' x2='115.00' y2='277.65' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><path d='M115.00 101.50 L118.71 113.85 L111.29 113.85 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M115.00 290.00 L111.29 277.65 L118.71 277.65 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><g transform='rotate(-90 109.96 195.75)'><text x='109.96' y='195.75' font-size='13.78' fill='#2c3a44' text-anchor='middle'>2.6 m</text></g></g><line x1='190' y1='24' x2='190' y2='53.65' stroke='#b4471f' stroke-width='2.6' stroke-linecap='butt'/><path d='M190 66 L183.82 53.65 L196.18 53.65 Z' fill='#b4471f' stroke='#b4471f' stroke-width='0.75' stroke-linejoin='round'/><text data-reveal='1' x='202' y='40' font-size='13.78' fill='#b4471f' text-anchor='start'>260 kN</text><line x1='300' y1='101.5' x2='231.35' y2='101.5' stroke='#2f6f4e' stroke-width='2.6' stroke-linecap='butt'/><path d='M219 101.5 L231.35 95.32 L231.35 107.68 Z' fill='#2f6f4e' stroke='#2f6f4e' stroke-width='0.75' stroke-linejoin='round'/><text data-reveal='1' x='266' y='85' font-size='13.78' fill='#2f6f4e' text-anchor='middle'>9 kN</text><circle cx='164' cy='290' r='2' fill='#3a4252'/><circle cx='216' cy='290' r='2' fill='#3a4252'/><text x='151' y='277' font-size='13.78' fill='#2f3542' text-anchor='end'>K</text><text x='229' y='277' font-size='13.78' fill='#2f3542' text-anchor='start'>L</text><rect data-group=\"body\" x='380' y='180' width='68' height='42.5' fill='#e8eaf0' stroke='#3a4252' stroke-width='2'/><g class='leader'><path d='M449 154 L445 154 L414 180' fill='none' stroke='#8a94a6' stroke-width='1.1' stroke-linejoin='round'/><circle cx='414' cy='180' r='2' fill='#8a94a6'/></g><text x='452' y='158' font-size='13.78' fill='#2f3542' text-anchor='start'>0.8 m</text><g class='leader'><path d='M463 226 L459 226 L448 201' fill='none' stroke='#8a94a6' stroke-width='1.1' stroke-linejoin='round'/><circle cx='448' cy='201' r='2' fill='#8a94a6'/></g><text x='466' y='230' font-size='13.78' fill='#2f3542' text-anchor='start'>0.5 m</text><text x='414' y='248' font-size='13.78' fill='#5a6472' text-anchor='middle'>밑동 단면</text><text x='250' y='335.1' font-size='11.81' fill='#5a6472' text-anchor='middle'>위쪽 파단선은 받침대가 더 이어진다는 표시입니다</text></svg>",
+          "caption": "연직 하중은 도심을 지나고, 수평 힘은 밑동에서 2.6 m 높이에 걸립니다. 받침대의 전체 높이는 이 문제에 주어지지 않습니다.",
+          "groundClass": "device"
+        }
+      ],
+      "solutionOutline": [
+        {
+          "text": "(공통) **Conceptualize** — 밑동 단면에 걸리는 것은 연직 하중이 만드는 고른 압축과 수평 힘이 만드는 굽힘입니다. 둘 다 같은 면에 같은 방향으로 걸린 수직응력이므로 부호를 지켜 더하면 됩니다.",
+          "equations": []
+        },
+        {
+          "text": "(a) **Analyze** — 고른 압축부터 구합니다.",
+          "equations": [
+            "A = 0.50 \\times 0.80 = 0.40\\ \\mathrm{m}^{2}",
+            "\\frac{P}{A} = \\frac{260 \\times 10^{3}}{0.40} = 0.650\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "수평 힘이 밑동에 만드는 굽힘모멘트와 그것이 주는 응력입니다. 단면계수를 잡아 두면 한 줄로 끝납니다.",
+          "equations": [
+            "S = \\frac{bh^{2}}{6} = \\frac{0.50 \\times 0.80^{2}}{6} = 0.05333\\ \\mathrm{m}^{3}",
+            "\\frac{M}{S} = \\frac{9.0 \\times 2.6 \\times 10^{3}}{0.05333} = 0.439\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "압축을 음으로 두고 두 모서리에서 더합니다. 굽힘 항이 압축 항보다 작으므로 어느 쪽도 부호가 뒤집히지 않습니다.",
+          "equations": [
+            "\\sigma = -0.650 - 0.439 = -1.089\\ \\mathrm{MPa}",
+            "\\sigma = -0.650 + 0.439 = -0.211\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 한쪽이 0 이 되는 조건은 굽힘 항이 압축 항과 꼭 같아지는 자리입니다. 작용 높이는 그대로 두고 그 조건을 수평 힘에 대해 풉니다.",
+          "equations": [
+            "\\frac{P}{A} = \\frac{Hz}{S} \\;\\Rightarrow\\; H = \\frac{P}{A} \\frac{S}{z}",
+            "H = \\frac{260 \\times 10^{3}}{0.40} \\times \\frac{0.05333}{2.6} = 13.33 \\times 10^{3}\\ \\mathrm{N} = 13.33\\ \\mathrm{kN}"
+          ]
+        },
+        {
+          "text": "(종합) **Finalize** — 같은 판정을 편심으로 바꿔 읽으면 더 빨리 보입니다. 수평 힘을 등가 편심으로 환산하면 90 mm 이고 직사각 단면의 판정선인 단면 높이의 6분의 1 은 133.3 mm 이므로, 지금은 여유가 있습니다. 이 6분의 1 이 석재와 조적 구조에서 밑동을 설계하는 기준이고, 넘어가면 모서리가 벌어져 실제로 힘을 받는 접촉면이 줄어듭니다.",
+          "equations": []
+        }
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-superposition",
+      "level": 5,
+      "parTimeSec": 270
+    },
+    {
+      "id": "q4",
+      "ramp": 4,
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-12-q4-accumulator-ring",
+          "kind": "illustrative",
+          "title": "어큐뮬레이터 실린더 단면",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 50 640 179.5' role='img' aria-label='안쪽 반지름 60 mm, 벽 15 mm 인 유압 어큐뮬레이터 실린더의 단면, 게이지 압력 21 MPa'><circle data-group=\"body\" cx='300.0' cy='150.0' r='75.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><circle data-group=\"body\" cx='300.0' cy='150.0' r='60.0' fill='#ffffff' stroke='#2f6690' stroke-width='1.8'/><g data-group=\"dim\" class='dim'><line x1='300.00' y1='150.00' x2='272.58' y2='177.42' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><path d='M261.11 188.89 L269.48 174.33 L275.67 180.52 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='267.9' y='164.7' font-size='15.75' fill='#1f2933' text-anchor='middle'>60</text></g><g class='callout'><text x='377.1' y='89.3' font-size='15.75' fill='#1f2933' text-anchor='middle'>벽 15</text><line x1='347.7' y1='102.3' x2='354.8' y2='95.2' stroke='#3a4252' stroke-width='1.0'/><line x1='354.8' y1='95.2' x2='399.4' y2='95.2' stroke='#3a4252' stroke-width='1.0'/></g><text x='300.0' y='142.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>21 MPa</text><text x='632.0' y='66.8' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: mm</text></svg>"
+        }
+      ],
+      "difficulty": "intermediate",
+      "prompt": "안쪽 반지름 \\(60\\,\\mathrm{mm}\\), 벽 두께 \\(15\\,\\mathrm{mm}\\)인 유압 어큐뮬레이터 원통이 계기압력 \\(21\\,\\mathrm{MPa}\\)로 운전됩니다. (a) 이 장의 막응력 공식을 여기에 적용할 수 있는지 판정하시오. (b) 그래도 공식을 적용해 나온 원주응력과 축응력이 실제값에 비해 각각 어느 방향(안전·위험)으로 어긋나는지 밝히시오. (c) 후배 엔지니어가 박판 비율 기준을 통과할 때까지 벽 두께를 얇게 깎자고 제안했습니다. 이 제안을 수치로 평가하시오.",
+      "relatedFormulas": [
+        "f2"
+      ],
+      "answer": "(a) 반지름이 두께의 4.00 배뿐이라 박판 조건인 10 이상을 못 채웁니다 (b) 공식대로는 원주 84.0 MPa, 축 42.0 MPa 인데 두 성분의 오차 방향이 서로 반대입니다 — 원주응력은 두께 안에서 안쪽이 훨씬 크게 받으므로 실제 최댓값보다 작게 나와 위험 쪽이고, 축응력은 마개 힘을 받는 실제 벽 단면 넓이 π(r_o² − r_i²) 가 공식이 쓰는 2πrt 보다 커서 실제값보다 크게 나와 안전 쪽입니다. 설계를 가르는 것은 위험 쪽으로 기운 원주응력입니다 (c) 두께를 6.00 mm 로 줄이면 조건은 통과하지만 원주응력이 210 MPa 로 뜁니다 — 조건을 맞추려고 벽을 얇게 하는 것은 목적을 배반합니다",
+      "solutionOutline": [
+        {
+          "text": "(공통) **Conceptualize** — 박판 이론은 「두께 안에서 응력이 거의 일정하다」는 가정 위에 서 있습니다. 그 가정이 성립하는지를 먼저 재고, 성립하지 않으면 숫자를 내기 전에 그 사실부터 말해야 합니다.",
+          "equations": []
+        },
+        {
+          "text": "(a) **Analyze** — 판정선은 반지름을 두께로 나눈 값 하나입니다.",
+          "equations": [
+            "\\frac{r}{t} = \\frac{60}{15} = 4.00 < 10"
+          ]
+        },
+        {
+          "text": "조건이 깨졌습니다. 벽이 반지름의 4분의 1 이나 되므로 안쪽 표면과 바깥쪽 표면이 받는 응력이 크게 다르고, 두께 방향으로 하나의 평균값을 쓰는 것이 더는 정당하지 않습니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 그래도 공식을 넣어 보면 이런 값이 나옵니다.",
+          "equations": [
+            "\\sigma_1 = \\frac{pr}{t} = \\frac{21 \\times 0.060}{0.015} = 84.0\\ \\mathrm{MPa}",
+            "\\sigma_2 = \\frac{pr}{2t} = 42.0\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "이 값은 두께 방향 평균에 가깝습니다. 두꺼운 벽에서는 안쪽 표면이 훨씬 크게 받으므로 실제 최댓값은 이보다 큽니다. 오차가 위험 쪽으로 기울어 있다는 점이 중요합니다 — 답이 작게 나오면 설계자가 안심하고 넘어가기 때문입니다.",
+          "equations": []
+        },
+        {
+          "text": "(c) 판정선만 보고 두께를 줄이면 이렇게 됩니다.",
+          "equations": [
+            "t = \\frac{r}{10} = 6.00\\ \\mathrm{mm}",
+            "\\sigma_1 = \\frac{21 \\times 0.060}{0.006} = 210\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(종합) **Finalize** — 벽을 얇게 하면 조건은 통과하지만 원주응력이 2.5 배로 뜁니다. 압력이 높으면 애초에 박판으로 갈 수 없다는 뜻이고, 그때 필요한 것은 다른 두께가 아니라 다른 이론입니다. 두꺼운 벽 해석은 이 자료의 범위 밖이라고 구형 압력용기 절의 박판 조건이 밝혀 둔 자리가 바로 여기입니다. 검사 조건을 통과시키는 것과 부재를 안전하게 만드는 것은 서로 다른 일입니다.",
+          "equations": []
+        }
+      ],
+      "stateTable": {
+        "layout": "rows",
+        "cols": [
+          "항목",
+          "값"
+        ],
+        "rows": [
+          [
+            "구분: 박판 기준 검사"
+          ],
+          [
+            "반지름 비 \\(\\frac{r}{t}\\)",
+            {
+              "v": "4.00 (< 10 불합)",
+              "k": "goal"
+            }
+          ],
+          [
+            "구분: 공식 강행 오차"
+          ],
+          [
+            "\\(\\sigma_1, \\sigma_2\\) [MPa]",
+            {
+              "v": "84.0 (위험), 42.0 (안전)",
+              "k": "goal"
+            }
+          ],
+          [
+            "구분: t=6 mm 축소 역효과"
+          ],
+          [
+            "축소 시 \\(\\sigma_1\\)",
+            {
+              "v": "210 MPa (2.5배 급등)",
+              "k": "goal"
+            }
+          ]
+        ]
+      },
+      "schematic": {
+        "kind": "process",
+        "title": "두꺼운 벽(비율 4 < 10) 한계 판정과 벽 두께 깎기 역효과",
+        "in": "r=60, t=15, p=21",
+        "mid": "비율 4 < 10",
+        "out": "t=6 → σ₁=210",
+        "stages": [
+          {
+            "box": "박판 가정 붕괴"
+          },
+          {
+            "box": "t=6 mm 급등 확인"
+          }
+        ]
+      },
+      "objectives": [
+        "lo3",
+        "lo5"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-cylindrical-vessel",
+      "level": 6,
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch12-cp01",
+      "section": "sec-cylindrical-vessel",
+      "checkpoint": {
+        "range": "1~3절",
+        "minutes": 6,
+        "sections": [
+          "sec-plane-stress",
+          "sec-spherical-vessel",
+          "sec-cylindrical-vessel"
+        ]
+      },
+      "difficulty": "intermediate",
+      "prompt": "수치 계산 없이 답하시오. (a) 박판 판정 기준 \\(\\frac{r}{t}\\)을 밝히고, 막응력 공식에 절대압력이 아니라 계기압력을 대입하는 이유를 설명하시오. (b) 원통형 압력용기의 원주응력과 축응력을 비교하고, 세로 용접 이음매가 원주 용접 이음매보다 2배 더 위험한 이유를 설명하시오. (c) 구형 탱크 바깥 벽면에서의 면내 최대 전단응력과 절대 최대 전단응력을 비교하시오.",
+      "relatedFormulas": [
+        "f1",
+        "f2"
+      ],
+      "noDiagramReason": "1~3절 얇은 벽 압력용기 막응력과 용접선·절대 최대전단 판정 체크포인트로 별도 삽화가 필요하지 않습니다.",
+      "answer": "(a) 반지름 대 두께 비 \\(\\frac{r}{t} \\ge 10\\) 이어야 벽 두께 방향 응력 변화를 무시하는 얇은 벽 막응력 공식을 쓸 수 있으며, 내외부 압력 차가 벽을 당기므로 게이지 압력(gauge pressure)을 대입합니다. (b) 원통 용기는 원주응력(hoop stress) \\(\\sigma_1 = \\frac{pr}{t}\\) 이 축응력 \\(\\sigma_2 = \\frac{pr}{2t}\\) 의 2배이므로 축과 나란한 세로 용접선이 둘레 용접선보다 2배 큰 인장응력을 받습니다. (c) 구형 탱크 바깥 벽은 두 접선 주응력이 같아 면내 최대전단은 0이지만, 바깥면 \\(\\sigma_3 = 0\\) 과 조합한 절대 최대전단은 \\(\\tau_{\\mathrm{abs}} = \\frac{pr}{4t}\\) 입니다.",
+      "solutionOutline": [
+        {
+          "text": "얇은 벽 가정 \\(\\frac{r}{t} \\ge 10\\) 확인이 압력용기 계산의 첫 단계입니다.",
+          "equations": []
+        },
+        {
+          "text": "구형 용기 바깥 벽은 \\(\\sigma_1 = \\sigma_2 = \\frac{pr}{2t},\\ \\sigma_3 = 0\\) 이므로 두께 방향 45도 면에서 절대 최대전단이 생깁니다.",
+          "equations": []
+        }
+      ],
+      "ramp": 4,
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "① (a) 박판 · 압력",
+          "② (b) 원통 용접선",
+          "③ (c) 구형 탱크 벽"
+        ],
+        "rows": [
+          [
+            "구분: 판정 기준과 식"
+          ],
+          [
+            "지배 식",
+            {
+              "v": "\\(\\frac{r}{t} \\ge 10\\)",
+              "k": "given"
+            },
+            {
+              "v": "\\(\\sigma_1 = \\frac{pr}{t} = 2\\sigma_2\\)",
+              "k": "given"
+            },
+            {
+              "v": "\\(\\sigma_1 = \\sigma_2,\\ \\sigma_3 = 0\\)",
+              "k": "given"
+            }
+          ],
+          [
+            "구분: 공학 결론"
+          ],
+          [
+            "핵심 결론",
+            {
+              "v": "내외 압력차 게이지 대입",
+              "k": "goal"
+            },
+            {
+              "v": "세로 이음매가 2배 하중",
+              "k": "goal"
+            },
+            {
+              "v": "면내 0, 절대 \\(\\frac{pr}{4t}\\)",
+              "k": "goal"
+            }
+          ]
+        ]
+      },
+      "schematic": {
+        "kind": "network",
+        "title": "압력용기 3대 핵심 — 박판 기준 · 원통 2:1 · 구형 절대 전단",
+        "in": "박판 압력용기",
+        "out": "위험 응력 판정",
+        "branches": [
+          "박판비≥10, p게이지",
+          "원통 σ₁=2σ₂",
+          "구형 면내전단 0"
+        ]
+      },
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "promptLanguage": "ko",
+      "level": 5,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch12-cp02",
+      "section": "sec-critical-point",
+      "checkpoint": {
+        "range": "4~5절",
+        "minutes": 7,
+        "sections": [
+          "sec-superposition",
+          "sec-critical-point"
+        ]
+      },
+      "difficulty": "intermediate",
+      "prompt": "수치 계산 없이 답하시오. (a) 짧은 기둥의 편심 축하중이 어떻게 도심 축력과 굽힘모멘트로 치환되는지 설명하고, 응력 중첩이 성립하기 위한 두 가정을 밝히시오. (b) 굽힘모멘트 \\(M\\), 비틀림모멘트 \\(T\\), 횡전단력 \\(V\\)를 동시에 받는 원형 축에서 위험점을 확정하려면 둘레의 후보점을 최소 두 곳 이상 잡아 모어원으로 평가해야 하는 이유를 설명하시오.",
+      "relatedFormulas": [
+        "f3",
+        "f4"
+      ],
+      "noDiagramReason": "4~5절 편심하중 중첩 조건과 조합하중 위험점 판별 절차 체크포인트로 별도 삽화가 필요하지 않습니다.",
+      "answer": "(a) 편심 하중 \\(P\\) 를 단면 도심으로 옮기면 같은 축력 \\(P\\) 와 우력 \\(M = Pe\\) 가 생기므로 \\(\\sigma = \\frac{P}{A} \\pm \\frac{Pec}{I}\\) 로 더하며, 응력 중첩(stress superposition)은 선형탄성 재료와 미소 변형 두 조건 아래에서만 성립합니다. (b) 원형 축에서 상·하 끝점은 굽힘응력과 비틀림 전단이 크고 횡전단이 0인 반면, 중립축 양 옆점은 굽힘응력이 0이지만 비틀림 전단과 횡전단이 같은 방향으로 더해질 수 있어 두 후보점의 응력요소로 모어원 주응력·최대전단을 각각 비교해야 위험점(critical point)을 확정할 수 있습니다.",
+      "solutionOutline": [
+        {
+          "text": "조합하중 해석은 단면 4내력(\\(N, V, M, T\\))을 분리한 뒤 같은 점·같은 면의 응력 성분끼리만 대수합합니다.",
+          "equations": []
+        },
+        {
+          "text": "후보점별 응력요소를 세워 모어원으로 주응력과 최대 전단응력을 비교한 뒤 지배 위험점을 고릅니다.",
+          "equations": []
+        }
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo4",
+        "lo5"
+      ],
+      "promptLanguage": "ko",
+      "level": 6,
+      "parTimeSec": 270
+    },
+    {
+      "id": "q5",
+      "ramp": 4,
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-12-q5-air-receiver",
+          "kind": "illustrative",
+          "title": "세운 압축공기 탱크",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 35.5 640 226' role='img' aria-label='안쪽 반지름 0.9 m, 벽 12 mm 의 세운 압축공기 탱크. 밑 단면에 위 껍데기 무게 190 kN, 바람 모멘트 165 kN·m, 전단 55 kN. 내압 0.85 MPa'><defs><linearGradient id='tbf-c12-q5-g1' gradientUnits='userSpaceOnUse' x1='255.0' y1='0.0' x2='345.0' y2='0.0'><stop offset='0' stop-color='#abb4bb'/><stop offset='0.16' stop-color='#dbe7f0'/><stop offset='0.29' stop-color='#f5f8fb'/><stop offset='0.4' stop-color='#dbe7f0'/><stop offset='0.82' stop-color='#dbe7f0'/><stop offset='1' stop-color='#a4adb4'/></linearGradient></defs><line x1='170.0' y1='250.0' x2='430.0' y2='250.0' stroke='#3a4252' stroke-width='3'/><line x1='179.0' y1='250.0' x2='172.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='187.0' y1='250.0' x2='180.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='195.0' y1='250.0' x2='188.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='203.0' y1='250.0' x2='196.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='211.0' y1='250.0' x2='204.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='219.0' y1='250.0' x2='212.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='227.0' y1='250.0' x2='220.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='235.0' y1='250.0' x2='228.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='243.0' y1='250.0' x2='236.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='251.0' y1='250.0' x2='244.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='259.0' y1='250.0' x2='252.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='267.0' y1='250.0' x2='260.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='275.0' y1='250.0' x2='268.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='283.0' y1='250.0' x2='276.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='291.0' y1='250.0' x2='284.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='299.0' y1='250.0' x2='292.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='307.0' y1='250.0' x2='300.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='315.0' y1='250.0' x2='308.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='323.0' y1='250.0' x2='316.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='331.0' y1='250.0' x2='324.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='339.0' y1='250.0' x2='332.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='347.0' y1='250.0' x2='340.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='355.0' y1='250.0' x2='348.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='363.0' y1='250.0' x2='356.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='371.0' y1='250.0' x2='364.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='379.0' y1='250.0' x2='372.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='387.0' y1='250.0' x2='380.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='395.0' y1='250.0' x2='388.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='403.0' y1='250.0' x2='396.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='411.0' y1='250.0' x2='404.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='419.0' y1='250.0' x2='412.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><line x1='427.0' y1='250.0' x2='420.0' y2='257.0' stroke='#3a4252' stroke-width='1.4'/><rect x='255.0' y='40.0' width='90.0' height='210.0' fill='url(#tbf-c12-q5-g1)' stroke='none'/><line x1='255.00' y1='40.00' x2='345.00' y2='40.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='square'/><line x1='345.00' y1='40.00' x2='345.00' y2='250.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='square'/><line x1='255.00' y1='250.00' x2='255.00' y2='40.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='square'/><line x1='140.0' y1='140.0' x2='240.0' y2='140.0' stroke='#b45309' stroke-width='2.4'/><path d='M254.00 140.00 L240.00 147.00 L240.00 133.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><path data-group=\"rot\" d='M345.02 205.00 A30.00 30.00 0 0 1 386.73 194.45' fill='none' stroke='#b45309' stroke-width='2.40' stroke-linecap='butt'/>\n<path d='M400.53 202.95 L382.48 201.35 L390.98 187.55 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='128.1' y='126.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>바람(전단 55 kN)</text><text x='353.0' y='178.0' font-size='15.75' fill='#1f2933' text-anchor='start'>165 kN·m</text><text x='456.4' y='104.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>위 셸 190 kN, 내압 0.85 MPa</text><circle cx='300.0' cy='150.0' r='3' fill='#3a4252'/><g data-group=\"dim\" class='dim'><line x1='300.0' y1='150.0' x2='329.0' y2='150.0' stroke='#3a4252' stroke-width='1.0'/><path d='M345.00 150.00 L329.00 145.60 L329.00 154.40 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='345.0' y1='150.0' x2='351.0' y2='150.0' stroke='#3a4252' stroke-width='1.0'/></g><text x='360.0' y='155.5' font-size='15.75' fill='#1f2933' text-anchor='start'>안반지름 0.9 m</text><g class='callout'><line x1='255.0' y1='205.0' x2='233.0' y2='205.0' stroke='#3a4252' stroke-width='1.0'/><circle cx='255.0' cy='205.0' r='2.5' fill='#3a4252'/><text x='229.0' y='210.0' font-size='15.75' fill='#1f2933' text-anchor='end'>벽 두께 12 mm</text></g></svg>"
+        }
+      ],
+      "difficulty": "advanced",
+      "prompt": "수직 압축공기 저장 탱크의 원통 몸통이 안쪽 반지름 \\(0.9\\,\\mathrm{m}\\), 벽 두께 \\(12\\,\\mathrm{mm}\\)이고 내부 계기압력 \\(0.85\\,\\mathrm{MPa}\\)을 받습니다. 바닥 단면에서 위쪽 탱크 자중은 \\(190\\,\\mathrm{kN}\\)이고 바람이 굽힘모멘트 \\(165\\,\\mathrm{kN\\cdot m}\\)와 횡전단력 \\(55\\,\\mathrm{kN}\\)을 가합니다. 얇은 고리 단면으로 보아 단면적은 둘레×두께, 단면 2차 모멘트는 \\(0.02748\\,\\mathrm{m^4}\\), 양 옆면의 바람 전단응력은 평균 전단응력의 2배(\\(\\frac{2V}{A}\\))로 계산합니다. 바람 쪽, 반대쪽, 옆면 세 후보점의 응력 성분을 모두 나열하고, 어느 응력이 벽 전체를 지배하는지, 그리고 세 후보의 최종 순위를 가리려면 무엇이 더 필요한지 밝히시오.",
+      "relatedFormulas": [
+        "f2",
+        "f3"
+      ],
+      "answer": "세 후보 모두 원주 방향이 63.8 MPa 로 같고 갈리는 것은 축 방향뿐입니다 — 바람 쪽 34.5 MPa, 반대쪽 23.7 MPa, 옆면 29.1 MPa 에 전단 1.621 MPa. 벽을 지배하는 것은 자중도 바람도 아니고 내압이 만든 원주응력이며, 세 후보의 순위는 11장의 주응력·최대전단 계산이 나와야 갈립니다",
+      "solutionOutline": [
+        {
+          "text": "**Conceptualize** — 하중이 셋입니다. 내압은 두 방향으로 당기고, 자중은 축 방향으로 누르고, 바람은 축 방향 굽힘과 단면 전단을 만듭니다. 같은 종류끼리만 더한다는 규칙대로 축 방향 수직응력을 한 칸에 모으고, 원주 방향과 전단은 각각 따로 둡니다.",
+          "equations": []
+        },
+        {
+          "text": "**Categorize** — 얇은 고리로 보고 단면 성질을 먼저 잡습니다.",
+          "equations": [
+            "A = 2\\pi rt = 2\\pi 0.900 \\times 0.012 = 0.06786\\ \\mathrm{m}^{2}",
+            "I = \\pi r^{3}t = \\pi (0.900)^{3}(0.012) = 0.02748\\ \\mathrm{m}^{4}"
+          ]
+        },
+        {
+          "text": "**Analyze** — 내압이 만드는 두 응력입니다. 원주 방향은 나머지 하중이 건드리지 않으므로 여기서 값이 그대로 확정됩니다.",
+          "equations": [
+            "\\sigma_{hoop} = \\frac{pr}{t} = \\frac{0.85 \\times 0.900}{0.012} = 63.8\\ \\mathrm{MPa}",
+            "\\sigma_{ax,p} = \\frac{pr}{2t} = 31.9\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "자중은 단면 전체를 고르게 누르므로 자리에 상관없이 같은 값입니다.",
+          "equations": [
+            "\\frac{W}{A} = \\frac{190 \\times 10^{3}}{0.06786} = 2.80\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "바람의 굽힘은 한쪽을 당기고 반대쪽을 누릅니다. 중립축 위의 옆면에서는 0 입니다.",
+          "equations": [
+            "\\frac{Mr}{I} = \\frac{(165 \\times 10^{3})(0.900)}{0.02748} = 5.40\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "세 후보의 축 방향 응력을 부호를 지켜 모읍니다. 내압의 인장이 크므로 셋 다 인장으로 남습니다.",
+          "equations": [
+            "\\text{바람 쪽}: 31.9 - 2.80 + 5.40 = 34.5\\ \\mathrm{MPa}",
+            "\\text{반대쪽}: 31.9 - 2.80 - 5.40 = 23.7\\ \\mathrm{MPa}",
+            "\\text{옆면}: 31.9 - 2.80 = 29.1\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "옆면에는 굽힘이 없는 대신 단면 전단이 남습니다. 바람 쪽과 반대쪽에서는 이 전단이 0 이므로 세 후보가 서로 다른 종류의 응력요소가 됩니다.",
+          "equations": [
+            "\\tau = \\frac{2V}{A} = \\frac{2 \\times 55 \\times 10^{3}}{0.06786} = 1.621\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "**Finalize** — 세 후보 모두 원주 방향이 63.8 MPa 로 같고 축 방향만 갈립니다. 자중과 바람을 다 더해도 축 방향은 원주 방향의 절반 근처에 머무르므로, 이 탱크의 벽 두께를 정하는 것은 바람이 아니라 내압입니다. 다만 축 방향이 가장 작은 바람 반대쪽 점은 두 수직응력의 차가 가장 커서 **면내** 최대 전단이 가장 큰 자리이기도 합니다. 다만 세 점 모두 바깥 표면이라 세 번째 수직응력이 0 이고 두 수직응력이 같은 부호이므로, 절대 최대 전단은 세 점 모두 원주응력의 절반 근처(약 31.9 MPa)로 사실상 같습니다. 어느 후보가 실제로 위험한지는 그 계산을 하는 11장의 몫이고, 이 장이 답하는 데까지는 세 후보의 응력요소를 세운 것까지입니다.",
+          "equations": []
+        }
+      ],
+      "objectives": [
+        "lo3",
+        "lo5"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-critical-point",
+      "level": 8,
+      "parTimeSec": 360
+    },
+    {
+      "id": "q6",
+      "ramp": 4,
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-12-q6-eccentric-strut",
+          "kind": "illustrative",
+          "title": "편심으로 눌리는 가는 지주",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -53 640 324.5' role='img' aria-label='25 mm × 60 mm 단면, 길이 1.6 m 가는 알루미늄 지주를 도심에서 60 mm 방향으로 18 mm 벗어난 선으로 14 kN 이 민다'><line x1='220.0' y1='260.0' x2='340.0' y2='260.0' stroke='#3a4252' stroke-width='3'/><line x1='229.0' y1='260.0' x2='222.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='237.0' y1='260.0' x2='230.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='245.0' y1='260.0' x2='238.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='253.0' y1='260.0' x2='246.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='261.0' y1='260.0' x2='254.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='269.0' y1='260.0' x2='262.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='277.0' y1='260.0' x2='270.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='285.0' y1='260.0' x2='278.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='293.0' y1='260.0' x2='286.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='301.0' y1='260.0' x2='294.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='309.0' y1='260.0' x2='302.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='317.0' y1='260.0' x2='310.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='325.0' y1='260.0' x2='318.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><line x1='333.0' y1='260.0' x2='326.0' y2='267.0' stroke='#3a4252' stroke-width='1.4'/><rect x='272.0' y='60.0' width='16.0' height='200.0' fill='#dbe7f0' stroke='none'/><line x1='272.00' y1='60.00' x2='288.00' y2='60.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='square'/><line x1='288.00' y1='60.00' x2='288.00' y2='260.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='square'/><line x1='272.00' y1='260.00' x2='272.00' y2='60.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='square'/><line class='hidden-edge' x1='280.0' y1='30.0' x2='280.0' y2='260.0' stroke='#3a4252' stroke-width='1.0' stroke-dasharray='12 3'/><line x1='316.0' y1='10.0' x2='316.0' y2='44.0' stroke='#b45309' stroke-width='2.4'/><path d='M316.00 58.00 L309.00 44.00 L323.00 44.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'>\n  <line x1='280' y1='17.81' x2='280' y2='-30.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='316' y1='-2.19' x2='316' y2='-30.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='263.79' y1='-20.00' x2='332.21' y2='-20.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='263.79' y1='-20.00' x2='247.58' y2='-20.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='332.21' y1='-20.00' x2='348.42' y2='-20.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M280.00 -20.00 L263.79 -15.62 L263.79 -24.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M316.00 -20.00 L332.21 -24.38 L332.21 -15.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n<text x='298.00' y='-36.40' font-size='15.75' fill='#2c3a44' text-anchor='middle'>18 mm</text></g><g data-group=\"dim\" class='dim'>\n  <line x1='259.81' y1='60' x2='189.84' y2='60' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='210' y1='260' x2='189.84' y2='260' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='200.00' y1='76.21' x2='200.00' y2='243.79' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M200.00 60.00 L204.38 76.21 L195.62 76.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M200.00 260.00 L195.62 243.79 L204.38 243.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <g transform='rotate(-90 194.06 160)'><text x='194.06' y='160' font-size='15.75' fill='#2c3a44' text-anchor='middle'>1.6 m</text></g>\n</g><rect data-group=\"body\" x='400.0' y='130.0' width='32.5' height='78.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><text x='347.1' y='20.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>14 kN</text><text x='416.0' y='230.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>단면 25 × 60 mm</text></svg>"
+        }
+      ],
+      "difficulty": "advanced",
+      "prompt": "단면 \\(25\\,\\mathrm{mm}\\times 60\\,\\mathrm{mm}\\), 길이 \\(1.6\\,\\mathrm{m}\\)인 가늘고 긴 알루미늄 지주가 \\(60\\,\\mathrm{mm}\\) 방향으로 도심에서 \\(18\\,\\mathrm{mm}\\) 치우친 압축력 \\(14\\,\\mathrm{kN}\\)을 받습니다. (a) 이 장의 중첩 규칙으로 양 끝 면의 응력을 계산하시오. (b) 다이얼 게이지로 재어 보니 높이 중앙부가 하중 작용선 쪽으로 \\(4.5\\,\\mathrm{mm}\\) 더 휘어졌습니다. 이 측정값이 뜻하는 실제 편심으로 중앙 단면 응력을 다시 구하고 (a) 결과와 비교하시오. (c) 이 비교가 중첩 원리의 성립 조건에 대해 무엇을 말해 주는지 설명하시오.",
+      "relatedFormulas": [
+        "f3"
+      ],
+      "answer": "(a) 26.1 MPa 압축과 7.47 MPa 인장 (b) 편심이 22.5 mm 가 되어 30.3 MPa 압축과 11.67 MPa 인장 — 처음 답이 13.85 % 작게 나왔습니다 (c) 중첩은 변형이 작아 하중이 걸린 뒤에도 기하가 그대로라는 것을 전제하는데, 이 부재는 휘면서 편심이 스스로 커지므로 그 전제가 깨집니다",
+      "solutionOutline": [
+        {
+          "text": "(공통) **Conceptualize** — 편심 압축이므로 힘을 도심으로 옮기고 우력을 붙이면 축력과 휨 둘로 갈립니다. 두 응력을 부호를 지켜 더하는 것이 이 장의 절차입니다.",
+          "equations": []
+        },
+        {
+          "text": "(a) **Analyze** — 단면적과 고른 압축부터 구합니다.",
+          "equations": [
+            "A = 0.025 \\times 0.060 = 1.500 \\times 10^{-3}\\ \\mathrm{m}^{2}",
+            "\\frac{P}{A} = \\frac{14 \\times 10^{3}}{1.500 \\times 10^{-3}} = 9.333\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "편심 축하중 등가식을 쓰면 굽힘 몫이 하나의 비로 들어옵니다.",
+          "equations": [
+            "\\frac{6e}{h} = \\frac{6 \\times 18}{60} = 1.800",
+            "\\sigma = -9.333(1 + 1.800) = -26.1\\ \\mathrm{MPa}",
+            "\\sigma = -9.333(1 - 1.800) = 7.47\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 재어 보니 하중선 쪽으로 4.5 mm 가 더 휘었습니다. 그 자리에서는 하중 작용선이 도심에서 그만큼 더 떨어져 있는 셈입니다.",
+          "equations": [
+            "e' = 18 + 4.5 = 22.5\\ \\mathrm{mm}",
+            "\\frac{6e'}{h} = \\frac{6 \\times 22.5}{60} = 2.250"
+          ]
+        },
+        {
+          "text": "같은 식에 새 편심을 넣습니다. 하중은 하나도 늘지 않았는데 응력이 올라갑니다.",
+          "equations": [
+            "\\sigma = -9.333(1 + 2.250) = -30.3\\ \\mathrm{MPa}",
+            "\\sigma = -9.333(1 - 2.250) = 11.67\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "두 답을 견줍니다. 처음 계산은 압축 쪽에서 4.20 MPa 를 놓쳤고, 그 비율이 13.85 % 입니다.",
+          "equations": [
+            "\\frac{30.33 - 26.13}{30.33} = 0.1385"
+          ]
+        },
+        {
+          "text": "(c) **Finalize** — 이 장은 중첩이 성립할 조건을 둘로 못 박았습니다. 재료가 선형탄성일 것, 그리고 변형이 작아 하중이 걸린 뒤에도 기하가 거의 그대로일 것입니다. 여기서 깨진 것은 둘째입니다. 부재가 휘자 편심이 커졌고 커진 편심이 다시 더 큰 굽힘을 만드는데, 각 하중을 따로 풀어 더하는 방법은 그 되먹임을 담지 못합니다. 이런 부재는 좌굴 문제로 넘어가고 이 자료의 범위 밖이며, 처짐이 큰 중간 높이 단면에 (a)의 답을 그대로 쓰면 안 되는 이유가 그것입니다.",
+          "equations": []
+        }
+      ],
+      "objectives": [
+        "lo1",
+        "lo4"
+      ],
+      "promptLanguage": "ko",
+      "section": "sec-superposition",
+      "level": 8,
+      "parTimeSec": 360
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch12-ox-01",
+        "type": "ox",
+        "claim": "결함이 없고 인장강도가 방향에 따라 같으며 양 끝이 막힌 원통형 박판 압력용기는 원주응력이 축응력의 2배이므로, 몸통에서 내압에 의한 인장 파괴 시 갈라지는 균열은 원통 축과 나란한 세로 방향으로 생기기 쉽습니다.",
+        "prompt": "결함이 없고 인장강도가 방향에 따라 같으며 양 끝이 막힌 원통형 박판 압력용기는 원주응력이 축응력의 2배이므로, 몸통에서 내압에 의한 인장 파괴 시 갈라지는 균열은 원통 축과 나란한 세로 방향으로 생기기 쉽습니다.",
+        "answer": "O",
+        "oxCorrect": true,
+        "targetAxis": "원주응력으로 벌어지는 압력용기 몸통 균열의 방향",
+        "explanation": "몸통의 원주응력 \\(\\frac{pr}{t}\\)이 축응력 \\(\\frac{pr}{2t}\\)보다 커서 원주 방향으로 벌어지는 세로 균열이 우세합니다. 결함이나 약한 이음부가 있으면 다른 곳에서 먼저 파괴될 수 있습니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "원통 압력용기의 두 막응력 중 원주응력이 크므로 파괴 균열도 원주 응력 방향을 따라 가로(원주 방향)로 갈라진다고 반대로 추론하기 쉽습니다.",
+        "refutation": "인장 균열은 최대 인장응력 방향에 수직인 면을 벌리며 자라므로 둘레 방향으로 당기는 원주응력 때문에 축과 나란한 세로 균열이 먼저 발생합니다."
+      },
+      {
+        "id": "ch12-ox-03",
+        "type": "ox",
+        "claim": "구형 박판 압력용기의 바깥 표면에서는 두 접선 주응력이 같아 면내 최대 전단응력은 0이지만, 두께 방향 응력 \\(\\sigma_3 = 0\\)을 포함한 절대 최대 전단응력은 \\(\\frac{pr}{4t}\\)입니다.",
+        "prompt": "구형 박판 압력용기의 바깥 표면에서는 두 접선 주응력이 같아 면내 최대 전단응력은 0이지만, 두께 방향 응력 \\(\\sigma_3 = 0\\)을 포함한 절대 최대 전단응력은 \\(\\frac{pr}{4t}\\)입니다.",
+        "answer": "O",
+        "oxCorrect": true,
+        "targetAxis": "구형 용기 외면 면내 전단 0 대 절대 최대 전단 \\(\\frac{pr}{4t}\\) 구분",
+        "explanation": "구형 용기 외면은 \\(\\sigma_1 = \\sigma_2 = \\frac{pr}{2t}, \\sigma_3 = 0\\)이므로 면내 최대 전단은 \\(\\frac{\\sigma_1 - \\sigma_2}{2} = 0\\)이지만 절대 최대 전단은 \\(\\frac{\\sigma_1 - 0}{2} = \\frac{pr}{4t}\\)입니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "구형 용기의 두 접선 응력이 같아 모어원 반지름이 0이라는 점만 보고 용기 벽 전체에서 전단응력이 완전히 0이라고 단정하기 쉽습니다.",
+        "refutation": "표면 평면 안에서의 전단응력은 0이지만 두께 방향 주응력 \\(\\sigma_3 = 0\\)을 포함한 면외 45도 경사면에는 \\(\\frac{pr}{4t}\\)의 절대 최대 전단응력이 작용합니다."
+      },
+      {
+        "id": "ch12-ox-02",
+        "type": "ox",
+        "claim": "박판 압력용기 막응력 공식 \\(\\sigma = \\frac{pr}{2t}\\)에서 \\(p\\)는 대기압을 포함한 용기 내부의 절대압력을 그대로 대입해야 정확한 벽 응력이 나옵니다.",
+        "prompt": "박판 압력용기 막응력 공식 \\(\\sigma = \\frac{pr}{2t}\\)에서 \\(p\\)는 대기압을 포함한 용기 내부의 절대압력을 그대로 대입해야 정확한 벽 응력이 나옵니다.",
+        "answer": "X",
+        "oxCorrect": false,
+        "targetAxis": "압력용기 공식의 내외부 압력 차(계기압력) 기준",
+        "explanation": "외부 대기압이 용기 외벽을 안쪽으로 눌러 내부 압력을 일부 상쇄하므로, 벽을 당기는 순 힘은 절대압력이 아니라 내외부 압력 차(계기압력)에 비례합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "열역학 이상기체 상태방정식처럼 압력용기 응력 공식의 압력 \\(p\\)에도 대기압을 더한 절대압력을 넣어야 한다고 혼동하기 쉽습니다.",
+        "refutation": "용기 바깥 벽면에는 대기압이 안쪽으로 누르고 있으므로 벽면을 당겨 인장응력을 만드는 순 압력은 내외부 압력 차인 계기압력입니다."
+      },
+      {
+        "id": "ch12-ox-04",
+        "type": "ox",
+        "claim": "직사각형 단면 기둥에 압축력만 가하면 하중 작용선이 도심에서 얼마나 치우치더라도 단면 전체에는 언제나 압축응력만 걸립니다.",
+        "prompt": "직사각형 단면 기둥에 압축력만 가하면 하중 작용선이 도심에서 얼마나 치우치더라도 단면 전체에는 언제나 압축응력만 걸립니다.",
+        "answer": "X",
+        "oxCorrect": false,
+        "targetAxis": "편심 압축 시 인장 전환 한계(\\(e > \\frac{h}{6}\\)) 존재",
+        "explanation": "편심 압축력은 도심 압축력과 굽힘모멘트 \\(Pe\\)의 합과 같으므로 직사각형 단면에서 편심 \\(e > \\frac{h}{6}\\)이면 반대쪽 연단의 휨 인장응력이 축 압축응력을 넘어 인장이 발생합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "축 방향으로 누르는 압축 하중만 걸린 기둥에는 편심과 무관하게 단면 어느 곳에도 인장응력이 생길 수 없다고 단정하기 쉽습니다.",
+        "refutation": "편심 압축은 도심 압축과 굽힘모멘트 \\(Pe\\)를 함께 주므로 직사각형 단면에서 편심이 핵 영역(\\(e \\le \\frac{h}{6}\\))을 벗어나면 반대편 연단에 인장이 발생합니다."
+      },
+      {
+        "id": "ch12-ox-05",
+        "type": "ox",
+        "claim": "굽힘모멘트와 비틀림모멘트, 횡전단력이 동시에 작용하는 원형 축에서는 상·하 연단과 중립축 옆면의 응력요소를 모두 세워 주응력과 최대 전단응력을 비교해야 위험점을 확정합니다.",
+        "prompt": "굽힘모멘트와 비틀림모멘트, 횡전단력이 동시에 작용하는 원형 축에서는 상·하 연단과 중립축 옆면의 응력요소를 모두 세워 주응력과 최대 전단응력을 비교해야 위험점을 확정합니다.",
+        "answer": "O",
+        "oxCorrect": true,
+        "targetAxis": "조합하중 원형 축의 복수 후보점 모어원 비교 원칙",
+        "explanation": "상·하 연단은 휨응력이 최대이고 횡전단이 0인 반면, 중립축 옆면은 휨응력이 0이지만 비틀림 전단과 횡전단이 가산될 수 있어 두 후보를 모두 평가해야 위험점을 확정할 수 있습니다.",
+        "objectives": [
+          "lo1",
+          "lo5"
+        ],
+        "misconception": "조합하중 보나 축에서 위험점은 항상 굽힘응력이 최대인 상하 연단 한 곳에서만 나타난다고 보고 중립축 옆면을 점검하지 않기 쉽습니다.",
+        "refutation": "중립축 옆면은 휨응력이 0이지만 비틀림 전단응력과 가로 횡전단응력이 같은 방향으로 합산되어 최대 전단응력 기준에서 연단보다 더 위험할 수 있습니다."
+      },
+      {
+        "id": "ch12-ox-06",
+        "type": "ox",
+        "claim": "원형 축의 중립축 위 양 옆면에서는 비틀림 전단응력과 가로 횡전단응력이 같은 면에 작용하므로, 왼쪽과 오른쪽 두 옆면 모두에서 두 전단응력의 크기가 서로 더해집니다.",
+        "prompt": "원형 축의 중립축 위 양 옆면에서는 비틀림 전단응력과 가로 횡전단응력이 같은 면에 작용하므로, 왼쪽과 오른쪽 두 옆면 모두에서 두 전단응력의 크기가 서로 더해집니다.",
+        "answer": "X",
+        "oxCorrect": false,
+        "targetAxis": "원형 축 중립축 양 옆면의 비틀림·횡전단 가산 대 상쇄 구분",
+        "explanation": "횡전단응력은 양 옆면에서 같은 방향이지만 비틀림 전단응력은 축 둘레를 돌아 한쪽 옆면에서는 같은 방향(가산), 반대쪽 옆면에서는 반대 방향(상쇄)이 됩니다.",
+        "objectives": [
+          "lo4",
+          "lo5"
+        ],
+        "misconception": "원형 축 중립축 위의 두 옆면은 기하학적으로 대칭이므로 비틀림 전단과 가로 횡전단이 양쪽 옆면에서 똑같이 더해진다고 오해하기 쉽습니다.",
+        "refutation": "횡전단응력은 단면 양쪽에서 같은 방향으로 향하지만 비틀림 전단응력은 축 중심을 돌아 양쪽에서 반대 방향이 되므로 한쪽만 가산되고 반대쪽은 상쇄됩니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch12-bogi-01",
+        "type": "bogi",
+        "stem": "박판 압력용기와 조합하중 부재의 응력 중첩 및 위험점 판정에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "안쪽 반지름 대 벽 두께 비가 \\(\\frac{r}{t} = 4\\)인 두꺼운 원통 용기는 박판 기준 \\(\\frac{r}{t} \\ge 10\\)을 충족하도록 벽 두께를 얇게 깎으면 안전성이 높아집니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "같은 안쪽 반지름과 같은 내부 계기압력, 같은 허용응력 조건에서 구형 압력용기에 필요한 벽 두께는 원통형 압력용기 벽 두께의 정확히 절반입니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "가늘고 긴 알루미늄 지주가 편심 압축을 받아 중앙부가 하중선에서 멀어지는 쪽으로 크게 휘어지면, 재료가 선형탄성 범위에 있더라도 초기 편심만으로 계산한 단순 중첩이 실제 응력을 과대평가합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "내압과 자중 압축, 바람 굽힘모멘트를 동시에 받는 수직 원통 저장 탱크 바닥 단면에서 원주응력은 둘레 위치와 무관하게 같고 축 방향 수직응력만 위치에 따라 달라집니다."
+          }
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄹ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 2,
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "hardBogi": [
+          "ㄴ",
+          "ㄷ"
+        ],
+        "explanation": "ㄴ, ㄹ이 옳습니다. ㄱ은 박판 조건을 맞추려고 벽을 얇게 깎으면 벽 응력 \\(\\frac{pr}{t}\\)이 급증해 훨씬 위험해집니다. ㄷ은 지주가 하중선에서 멀어지는 쪽으로 휘면 편심이 \\(e + \\delta\\)로 커져 실제 굽힘응력이 더 커지므로 초기 편심 단순 중첩은 실제 응력을 과소평가합니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4",
+          "lo5"
+        ],
+        "misconception": "박판 기준 \\(\\frac{r}{t} \\ge 10\\)을 맞추려고 두께를 얇게 하면 안전하다고 역으로 해석하거나, 처짐에 의한 편심 증가 효과를 과대평가로 반대로 기억하기 쉽습니다.",
+        "refutation": "벽 두께가 얇아지면 막응력 \\(\\frac{pr}{t}\\)이 오히려 커져 파손 위험이 높아지며, 압축 하중에서 처짐이 생기면 편심이 \\(e + \\delta\\)로 커지므로 초기 편심 단순 중첩은 실제 응력을 과소평가합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch12-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "공장 설비 안전 진단 보고서에 다음 세 가지 판단이 실렸습니다: ① 양 끝이 막힌 원통형 박판 압력탱크(\\(\\frac{r}{t} = 40\\))는 둘레를 따라 감는 원주 용접선이 세로 용접선보다 길어 취약하므로 원주 용접선의 허용응력을 2배 높여야 한다는 판단, ② 가늘고 긴 석재·알루미늄 기둥에 편심 압축하중이 걸릴 때 재료가 항복하지 않았으면 중앙부가 하중선에서 멀어지는 쪽으로 크게 휘더라도 초기 편심 \\(e\\)만으로 \\(\\sigma = -\\frac{P}{A} \\pm \\frac{Pec}{I}\\)를 계산하면 안전하다는 판단, ③ 수직 횡하중 \\(V\\), 굽힘모멘트 \\(M\\), 비틀림모멘트 \\(T\\)가 동시에 걸린 짧은 원형 축에서 휨응력이 최대인 상단 표면 점만 계산하면 나머지 둘레 점은 모두 안전하므로 옆면 검토를 생략해도 된다는 판단입니다. ① 원통 용기의 두 막응력 비와 이음매 방향에 근거한 판단 ①의 오류 교정, ② 중첩 원리의 두 전제 중 소변형 조건 붕괴에 근거한 판단 ②의 오류 교정, ③ 원형 축의 복수 위험점 후보와 횡전단·비틀림 가산에 근거한 판단 ③의 오류 교정을 각각 서술하시오.",
+        "modelAnswer": "첫째, 양 끝이 막힌 원통형 박판 용기에서는 원주응력 \\(\\sigma_1 = \\frac{pr}{t}\\)이 축응력 \\(\\sigma_2 = \\frac{pr}{2t}\\)의 2배이며, 원주응력은 원통 축과 나란한 세로 용접선을 수직으로 잡아당깁니다. 반면 원주 용접선은 절반 크기인 축응력만 받습니다. 막응력의 비만으로 위험이나 필요한 검사 강도까지 두 배라고 정할 수는 없습니다. 둘째, 응력 중첩 원리는 재료의 선형탄성과 함께 하중 작용 후 기하가 변하지 않는다는 소변형 조건을 전제로 합니다. 가늘고 긴 기둥이 하중선에서 멀어지는 쪽으로 크게 휘면 처짐 \\(\\delta\\)만큼 실제 편심이 \\(e + \\delta\\)로 커져 추가 굽힘모멘트 \\(P\\delta\\)가 생기므로, 초기 편심 \\(e\\)만으로 구한 단순 중첩은 실제 압축·인장 응력을 과소평가해 안전하지 않습니다. 셋째, 짧은 원형 축에서는 상단 표면이 휨응력 최대·횡전단 0인 반면, 중립축의 양 옆면 중 한쪽은 휨응력이 0이지만 비틀림 전단응력 \\(\\tau_T\\)와 최대 횡전단응력 \\(\\tau_V\\)가 같은 방향으로 더해져 매우 큰 전단응력을 받습니다. 따라서 상·하 연단과 전단이 가산되는 중립축 옆면 후보 모두의 응력요소를 세워 모어원으로 주응력과 최대 전단응력을 비교해야 최종 위험점을 확정할 수 있습니다.",
+        "atomicCriteria": [
+          "[1점] 원통 용기 막응력 비와 지배 용접선 교정 → 원주응력(\\(\\frac{pr}{t}\\))이 축응력(\\(\\frac{pr}{2t}\\))의 2배이고 원주응력이 세로 용접선에 걸리므로 세로 용접선에 수직인 막응력이 원주 용접선에 수직인 막응력의 2배임을 교정함",
+          "[1점] 세장 기둥의 소변형 전제 붕괴 교정 → 선형탄성뿐 아니라 소변형 전제가 필요하며, 하중선에서 멀어지는 중앙 처짐 \\(\\delta\\)로 편심이 \\(e + \\delta\\)로 증가해 초기 편심 단순 중첩이 실제 응력을 과소평가함을 설명함",
+          "[1점] 짧은 원형 축의 복수 후보점과 전단 가산 교정 → 상단 연단은 횡전단이 0인 반면 중립축 한쪽 옆면에서는 비틀림 전단과 횡전단이 같은 방향으로 가산되므로 두 후보점의 응력요소를 모어원으로 비교해야 함을 제시함"
+        ],
+        "acceptedEquivalents": [
+          "세로 용접선 지배 설명 시 '원주응력 방향에 수직인 축 방향(길이 방향) 이음매가 두 배 응력을 부담'으로 표현해도 동일하게 인정함",
+          "소변형 붕괴 설명 시 '변형이 하중 팔길이를 키우는 기하 비선형(좌굴 효과)으로 중첩 불가'로 서술해도 인정함"
+        ],
+        "negativeConstraints": [
+          "원주응력이 원주 용접선을 당긴다고 방향을 반대로 연결하면 첫째 항목 0점 처리함",
+          "주어진 방향으로 기둥이 휘어도 선형탄성이면 초기 편심 중첩이 정확하거나 실제 응력을 과대평가한다고 서술하면 둘째 항목을 인정하지 않음",
+          "원형 축의 중립축 양 옆면 모두에서 비틀림 전단과 횡전단이 더해지거나, 상단 연단에도 최대 횡전단이 걸린다고 서술하면 셋째 항목을 감점·불인정함"
+        ],
+        "gradingKeywords": [
+          "원주응력 2배와 세로 용접선",
+          "소변형 붕괴와 편심 증가 과소평가",
+          "중립축 옆면 비틀림-횡전단 가산"
+        ],
+        "objectives": [
+          "lo3",
+          "lo4",
+          "lo5"
+        ]
+      }
+    ]
+  }
+}

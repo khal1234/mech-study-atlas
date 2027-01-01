@@ -1,0 +1,1722 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A2-conservation-balance",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "subject": "응용유체역학",
+  "chapterNumber": 11,
+  "chapterTitle": "압축성 유동 (Compressible Flow)",
+  "summary": "이상기체 등엔트로피 관계에서 출발해 국소 음속과 마하수 영역·마하콘, 등엔트로피 정체특성, 열역학 제2법칙에 지배되는 정상충격파, 그리고 축소-확대 노즐의 면적-마하수 관계, 막힘(choking), 배압 4영역까지 통합 정리합니다.",
+  "keywords": [
+    "이상기체 열역학",
+    "비열비 k",
+    "음속과 마하수",
+    "압축성 유동 영역",
+    "정체(stagnation) 특성",
+    "정상충격파",
+    "축소-확대 노즐",
+    "막힘(choking)"
+  ],
+  "chapterIntro": {
+    "summary": "밀도 변화를 무시할 수 없는 고속 기체의 압축성 유동을 이상기체 열역학, 마하수, 정체특성, 정상충격파, 가변 단면 노즐의 다섯 단계로 해석합니다. 비가역 과정의 엔트로피(과정의 비가역성을 나타내는 열역학 상태량) 증가가 어떻게 충격파 방향과 정체압력 손실을 결정하는지까지 연결합니다.",
+    "question": "기체가 아주 빠르게 흘러 밀도가 크게 바뀔 때 유속을 어떤 무차원수로 분류하고, 정체특성, 정상충격파, 노즐 막힘은 어떻게 계산하나요?",
+    "prerequisite": "[[열역학@ch03:sec-ideal-gas|열역학 3장]]의 이상기체 상태방정식, [[열역학@ch07:sec-ts-isentropic|열역학 7장]]의 등엔트로피 관계, 그리고 [[ch10:sec-surface-waves|10장]]의 프루드수·수력도약 유비를 바탕으로 이어 갑니다.",
+    "nextLink": "이 장에서 확립한 정체특성, 정상충격파, 축소-확대 노즐 막힘 이론은 가스터빈, 로켓 추진, 초음속 항공기 설계와 후속 열동력 과목의 직접적인 기초가 됩니다.",
+    "misconception": "단열 정상충격파에서 정체온도가 보존된다고 정체압력까지 보존되는 등엔트로피 과정은 아니며, 축소-확대 노즐이라고 배압과 무관하게 항상 초음속이 나오는 것도 아닙니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "이상기체의 비열비 k와 등엔트로피 관계식을 설명하고, 그것이 이 장의 나머지 내용의 출발점이라는 것을 이해할 수 있습니다.",
+      "text": "이상기체의 비열비 k와 등엔트로피 관계식을 설명하고, 그것이 이 장의 나머지 내용의 출발점이라는 것을 이해할 수 있습니다.",
+      "relatedSections": [
+        "sec-ideal-gas-review"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "음속과 마하수를 구하고, 마하수로 압축성 유동 영역(비압축성, 아음속, 초음속 등)을 분류할 수 있습니다.",
+      "text": "음속과 마하수를 구하고, 마하수로 압축성 유동 영역(비압축성, 아음속, 초음속 등)을 분류할 수 있습니다.",
+      "relatedSections": [
+        "sec-mach-number-regimes"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "정체온도, 정체압력, 정체밀도를 마하수의 함수로 구할 수 있습니다.",
+      "text": "정체온도, 정체압력, 정체밀도를 마하수의 함수로 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-stagnation-properties"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "정상충격파 앞뒤의 마하수, 압력, 온도 관계를 구하고, 충격파가 반드시 초음속에서 아음속으로만 일어나는 이유를 엔트로피로 설명할 수 있습니다.",
+      "text": "정상충격파 앞뒤의 마하수, 압력, 온도 관계를 구하고, 충격파가 반드시 초음속에서 아음속으로만 일어나는 이유를 엔트로피로 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-normal-shock"
+      ],
+      "relatedFormulas": [
+        "f-appfluid11-normal-shock"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "면적-마하수 관계로 노즐 단면의 마하수를 구하고, 막힘 유량과 축소-확대 노즐의 배압 영역을 판정할 수 있습니다.",
+      "text": "면적-마하수 관계로 노즐 단면의 마하수를 구하고, 막힘 유량과 축소-확대 노즐의 배압 영역을 판정할 수 있습니다.",
+      "relatedSections": [
+        "sec-isentropic-nozzle"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "11장 압축성 유동 음속, 정체특성, 정상충격파 및 C-D 노즐 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 공식",
+      "적용 조건·경계",
+      "실전 주의·속산"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 공식",
+      "적용 조건·경계",
+      "실전 주의·속산"
+    ],
+    "rows": [
+      [
+        "이상기체·음속",
+        "\\(p = \\rho RT,\\ c = \\sqrt{kRT},\\ Ma = \\frac{V}{c},\\ \\sin\\alpha = \\frac{1}{Ma}\\)",
+        "절대온도·절대압력 필수",
+        "\\(Ma \\le 0.3\\) 비압축성 경계(밀도 변화 < 5 %)"
+      ],
+      [
+        "정체특성",
+        "\\(\\frac{T_0}{T} = 1 + \\frac{k-1}{2}Ma^2,\\ \\frac{p_0}{p} = \\left(\\frac{T_0}{T}\\right)^{\\frac{k}{k-1}}\\)",
+        "단열(\\(T_0\\)) / 등엔트로피(\\(p_0\\))",
+        "동압 \\(\\frac{1}{2}\\rho V^2 = \\frac{1}{2}k p Ma^2\\)"
+      ],
+      [
+        "정상충격파",
+        "\\(Ma_y^2 = \\frac{(k-1)Ma_x^2 + 2}{2kMa_x^2 - (k-1)},\\ \\frac{p_y}{p_x} = \\frac{2k}{k+1}Ma_x^2 - \\frac{k-1}{k+1}\\)",
+        "\\(Ma_x > 1 \\to Ma_y < 1\\) 필수",
+        "\\(T_0\\) 일정, \\(p_{0y} < p_{0x}\\), \\(\\Delta s > 0\\)"
+      ],
+      [
+        "면적-속도·임계",
+        "\\(\\frac{dV}{V} = -\\frac{dA}{A}\\frac{1}{1 - Ma^2},\\ \\dot{m}_{\\max} = 0.6847\\frac{p_0 A^*}{\\sqrt{RT_0}}\\)",
+        "공기(\\(k = 1.4\\)) 목 \\(\\frac{p^*}{p_0} = 0.528\\)",
+        "막힘 후 배압 감소로 유량 증가 불가"
+      ],
+      [
+        "C-D 노즐 충격파",
+        "\\(A_y^* = A_t\\frac{p_{0x}}{p_{0y}},\\ \\frac{A_e}{A_y^*} = \\frac{A_e}{A_t}\\frac{p_{0y}}{p_{0x}}\\)",
+        "단열 정상 노즐 내부 충격파",
+        "충격파 뒤 확대부는 아음속 디퓨저"
+      ]
+    ],
+    "footnote": "11장 실전 3단 점검: 1단 절대온도·절대압력 환산과 Ma 산출 → 2단 등엔트로피 정체비 대 비가역 충격파(T_0 보존, p_0 감소) 분리 → 3단 C-D 노즐 배압 4영역 판정 및 A* 이동 직결 역산."
+  },
+  "stageAssets": {
+    "causal-ch11-compressible": {
+      "id": "causal-ch11-compressible",
+      "targetSection": "sec-ideal-gas-review",
+      "driver": "causal-board",
+      "tabLabel": "압축성 유동 마하수, 정체, 충격파, 노즐 보드",
+      "title": "이상기체 등엔트로피 → 음속과 마하수 → 정체특성 → 정상충격파 → C-D 노즐 막힘",
+      "states": [
+        {
+          "btn": "1. 이상기체와 음속·마하수",
+          "chain": "절대온도·절대압력 환산 필수 → 등엔트로피 \\(\\frac{p}{\\rho^k}\\) 일정 → 국소 음속 \\(c = \\sqrt{kRT}\\) → Ma ≤ 0.3 비압축성, Ma > 1 마하콘",
+          "chunks": [
+            "\\begin{gathered} p = \\rho RT,\\quad c_p - c_v = R,\\quad k = \\frac{c_p}{c_v},\\quad c = \\sqrt{kRT} \\\\ Ma = \\frac{V}{c},\\quad \\sin\\alpha = \\frac{1}{Ma}\\ (Ma \\ge 1) \\end{gathered}"
+          ],
+          "note": "음속은 기체의 절대온도에만 의존하므로 차가운 고고도에서는 같은 비행 속도라도 마하수가 더 커집니다."
+        },
+        {
+          "btn": "2. 등엔트로피 정체특성",
+          "chain": "단열 정체 감속(V → 0) → 정체온도비(단열만으로 보존) → 가역 등엔트로피 결합 시 정체압력비·정체밀도비",
+          "chunks": [
+            "\\begin{gathered} \\frac{T_0}{T} = 1 + \\frac{k-1}{2}Ma^2 \\\\ \\frac{p_0}{p} = \\left(1 + \\frac{k-1}{2}Ma^2\\right)^{\\frac{k}{k-1}},\\quad \\frac{\\rho_0}{\\rho} = \\left(1 + \\frac{k-1}{2}Ma^2\\right)^{\\frac{1}{k-1}} \\end{gathered}"
+          ],
+          "note": "축일 없는 단열 유동에서는 마찰이 있어도 \\(T_0\\)는 보존되지만, \\(p_0\\)는 등엔트로피가 깨질수록 감소합니다."
+        },
+        {
+          "btn": "3. 정상충격파와 제2법칙",
+          "chain": "연속, 운동량, 에너지(\\(T_0\\) 보존) 결합 → \\(Ma_x > 1\\)에서 \\(Ma_y < 1\\) 급감속 → 정압·정온 상승, 엔트로피 증가로 \\(p_0\\) 감소",
+          "chunks": [
+            "\\begin{gathered} Ma_y^2 = \\frac{(k-1)Ma_x^2 + 2}{2kMa_x^2 - (k-1)},\\quad \\frac{p_y}{p_x} = \\frac{2k}{k+1}Ma_x^2 - \\frac{k-1}{k+1} \\\\ \\frac{p_{0y}}{p_{0x}} = \\frac{p_y}{p_x}\\left(\\frac{2 + (k-1)Ma_y^2}{2 + (k-1)Ma_x^2}\\right)^{\\frac{k}{k-1}} < 1 \\end{gathered}"
+          ],
+          "note": "\\(Ma_x < 1\\) 팽창 충격파는 엔트로피 감소를 요구해 열역학 제2법칙에 위배되므로 실현되지 않습니다."
+        },
+        {
+          "btn": "4. C-D 노즐 막힘과 배압 4영역",
+          "chain": "면적-속도 부호 반전 → 목(dA = 0)에서만 Ma = 1 막힘 → 배압 4영역(벤투리, 내부 충격파, 과팽창, 설계·부족팽창)",
+          "chunks": [
+            "\\begin{gathered} \\frac{dV}{V} = -\\frac{dA}{A}\\frac{1}{1 - Ma^2},\\quad \\dot{m}_{\\max} = 0.6847\\,\\frac{p_0 A^*}{\\sqrt{RT_0}}\\ (k = 1.4) \\\\ \\frac{A_x^*}{A_y^*} = \\frac{p_{0y}}{p_{0x}},\\quad \\frac{A_e}{A_y^*} = \\frac{A_e}{A_t}\\frac{p_{0y}}{p_{0x}} \\end{gathered}"
+          ],
+          "note": "목이 막힌 뒤에는 배압을 더 낮춰도 질량유량이 늘지 않고 확대부 내부 충격파 위치만 출구 쪽으로 이동합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-ideal-gas-review",
+        "num": "11.1절",
+        "heading": "이상기체 열역학 복습",
+        "topicTag": "이상기체 상태방정식, 절대온도·절대압력, 비열비 k, 등엔트로피 관계",
+        "defaultAsset": "fig-11-ideal-gas-isentropic",
+        "assets": [
+          "fig-11-ideal-gas-isentropic",
+          "causal-ch11-compressible"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-ideal-gas-isentropic",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "이상기체 등엔트로피 과정의 T-s 선도와 상태량 관계",
+            "rationale": "11.1절 압축성 유동의 열역학 출발점인 이상기체 상태식과 등엔트로피 수직 경로(s = 상수)를 T-s 평면으로 시각화했다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 10 640 264' role='img' aria-label='T-s 선도에서 두 등압선 p1과 p2 사이를 수직으로 잇는 등엔트로피 과정과 이상기체 상태 관계식'><rect x='0' y='10' width='640' height='264' rx='10' fill='#f8f6f0'/><text x='320' y='27' font-size='15.75' font-weight='700' data-emph='title' fill='#1f2933' text-anchor='middle'>등엔트로피 과정은 T-s 선도에서 수직선입니다</text><g data-layer='axes'><line x1='74' y1='254' x2='318' y2='254' stroke='#3a4252' stroke-width='1.8'/><path d='M328 254 L318 249.5 L318 258.5 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='74' y1='254' x2='74' y2='62' stroke='#3a4252' stroke-width='1.8'/><path d='M74 52 L69.5 62 L78.5 62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='338' y='259' font-size='15.75' font-style='italic' fill='#1f2933' text-anchor='start'>s</text><text x='58' y='60' font-size='15.75' font-style='italic' fill='#1f2933' text-anchor='end'>T</text></g><g data-layer='isobars'><path d='M98 232 Q196 202 298 156' fill='none' stroke='#0072B2' stroke-width='2.0'/><path d='M98 156 Q196 122 298 68' fill='none' stroke='#D55E00' stroke-width='2.0'/><text x='306' y='162' font-size='15.75' fill='#0072B2' text-anchor='start'>p<tspan dy='3.6' font-size='11.0'>1</tspan><tspan dy='-3.6'></tspan></text><text x='306' y='74' font-size='15.75' fill='#D55E00' text-anchor='start'>p<tspan dy='3.6' font-size='11.0'>2</tspan><tspan dy='-3.6'></tspan></text></g><g data-layer='isentropic-line'><line x1='196' y1='194' x2='196' y2='137' stroke='#009E73' stroke-width='2.4'/><path d='M196 127 L191.5 137 L200.5 137 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><circle cx='196' cy='199' r='4.2' fill='#0072B2'/><circle cx='196' cy='119' r='4.2' fill='#D55E00'/><text x='196' y='236' font-size='15.75' fill='#1f2933' text-anchor='middle'>상태 1</text><text x='184' y='96' font-size='15.75' fill='#1f2933' text-anchor='end'>상태 2</text><text x='184' y='176' font-size='15.75' fill='#009E73' text-anchor='end'>Δs = 0</text></g><g data-layer='relations'><rect x='376' y='58' width='246' height='206' rx='8' fill='#ffffff' stroke='#3a4252' stroke-width='1.5'/><text x='499' y='98' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>이상기체 핵심 관계</text><text x='499' y='128' font-size='15.75' fill='#1f2933' text-anchor='middle'>p = ρRT, c<tspan dy='3.6' font-size='13.2'>p</tspan><tspan dy='-3.6'> − c</tspan><tspan dy='3.6' font-size='13.2'>v</tspan><tspan dy='-3.6'> = R</tspan></text><text x='499' y='172' font-size='15.75' fill='#009E73' text-anchor='middle'>가역 단열 (Δs = 0)</text><text x='499' y='202' font-size='15.75' fill='#009E73' text-anchor='middle'>p ρ<tspan dy='-5' font-size='13.2'>−k</tspan><tspan dy='5'> = 상수</tspan></text><text x='499' y='244' font-size='15.75' fill='#4b5563' text-anchor='middle'>공기 기준: k = 1.4</text></g></svg>",
+            "tabLabel": "이상기체 등엔트로피 T-s 선도"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-af11-absolute-temp-pressure-only",
+            "note": "압축성 유동의 상태방정식, 음속, 정체온도·정체압력 식에는 반드시 절대온도(\\(\\mathrm{K},\\ {}^{\\circ}\\mathrm{R}\\))와 절대압력을 대입합니다.",
+            "belief": "온도가 섭씨(\\(20\\ {}^{\\circ}\\mathrm{C}\\))나 계기압(\\(\\mathrm{kPa(g)}\\))으로 주어졌을 때 음속 \\(c = \\sqrt{kRT}\\) 나 \\(\\frac{T_0}{T}\\) 비에 그 숫자를 바로 넣어도 된다고 착각하기 쉽습니다.",
+            "refute": "압축성 식의 모든 \\(T\\) 와 \\(p\\) 는 절대 척도 기준입니다. 섭씨 \\(0\\ {}^{\\circ}\\mathrm{C}\\) 를 대입하면 음속이 \\(0\\) 이 되는 모순이 생기며, 온도비·압력비 자체가 완전히 틀어집니다.",
+            "why": "이상기체 법칙 \\(p = \\rho R T\\) 가 절대영도와 완전진공을 0점으로 정의된 비례 관계이기 때문입니다.",
+            "model": "압축성 문제의 첫 줄에서 무조건 \\(T[\\mathrm{K}] = T[{}^{\\circ}\\mathrm{C}] + 273.15\\), \\(p_{\\mathrm{abs}} = p_{\\mathrm{gauge}} + p_{\\mathrm{atm}}\\) 환산부터 적습니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-ideal-gas-review-b1",
+            "anchor": "압축성 유동은 밀도가 압력과 온도에 따라 크게 변하므로 반드시 절대온도와 절대압력으로 적은 이상기체 상태방정식에서 출발합니다.",
+            "prose": "10장까지는 밀도가 일정한 비압축성 유동을 다루었습니다. 고속 기체 유동(제트 엔진 흡입구, 초음속 풍동, 로켓 노즐)에서는 밀도 변화가 지배적이므로 [[열역학@ch03:sec-ideal-gas|열역학 3장]]의 이상기체 상태방정식과 [[열역학@ch04:sec-ideal-gas-uh|열역학 4장]]의 비열 관계가 유체역학 지배식과 결합됩니다.\n\n\\(p = \\rho RT,\\qquad c_p - c_v = R,\\qquad k = \\frac{c_p}{c_v}\\)\n\n공기는 상온 부근에서 \\(k \\approx 1.4\\), \\(R = 287\\,\\mathrm{J/(kg\\cdot K)}\\)입니다. 이 장의 모든 상태방정식, 음속, 정체비 식은 **절대온도**(\\(\\mathrm{K},\\ {}^{\\circ}\\mathrm{R}\\))와 **절대압력** 기준이므로 섭씨 온도나 게이지 압력을 그대로 넣는 실수를 첫 줄에서 차단해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch11-compressible",
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-ideal-gas-review-b2",
+            "anchor": "마찰과 열전달이 없는 등엔트로피 과정은 T-s 선도에서 수직선이며, \\(\\frac{p}{\\rho^k} = \\text{상수}\\) 관계가 음속과 정체특성의 출발점이 됩니다.",
+            "prose": "열전달이 없고(단열) 내부 **점성(흐름에 저항하는 끈적임)** 마찰도 없는 가역 단열 과정을 **등엔트로피(isentropic, \\(\\Delta s = 0\\))** 과정이라 합니다([[열역학@ch07:sec-ts-isentropic|열역학 7장]]). 비열이 일정한 이상기체의 등엔트로피 과정은 \\(T\\)-\\(s\\) 선도에서 수직 경로를 그리며 다음 상태 관계를 따릅니다.\n\n\\(\\frac{p}{\\rho^k} = \\text{상수},\\qquad \\frac{T_2}{T_1} = \\left(\\frac{p_2}{p_1}\\right)^{\\frac{k-1}{k}} = \\left(\\frac{\\rho_2}{\\rho_1}\\right)^{k-1}\\)\n\n이어지는 절의 음속 공식, 정체압력비, 그리고 가변 단면 노즐의 면적-마하수 관계가 모두 이 등엔트로피 식에서 직접 유도됩니다.",
+            "stageState": {
+              "assetId": "fig-11-ideal-gas-isentropic",
+              "dimOthers": false,
+              "step": 0
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-11-1-abs-temp",
+            "title": "압축성 식에 섭씨 온도를 넣으면 생기는 모순",
+            "prompt": "공기 온도가 \\(0\\,{}^{\\circ}\\mathrm{C}\\)일 때 섭씨 숫자를 그대로 이상기체 상태식이나 등엔트로피 온도비 \\(\\frac{T_2}{T_1}\\)에 넣으면 어떤 물리적 모순이 생기나요?",
+            "answer": "\\(T = 0\\)을 넣으면 밀도가 무한대로 발산하고 온도비 분모가 0이 되는 모순이 생깁니다. 이상기체 법칙과 등엔트로피 식은 절대영도 기준이므로 반드시 \\(273.15\\,\\mathrm{K}\\)로 환산해야 합니다.",
+            "objectives": [
+              "lo1"
+            ]
+          },
+          {
+            "id": "wu-11-1-k-from-cp-r",
+            "title": "정압비열과 기체상수로 비열비 k 구하기",
+            "prompt": "어떤 이상기체의 정압비열 \\(c_p = 1.005\\,\\mathrm{kJ/(kg\\cdot K)}\\)와 기체상수 \\(R = 0.287\\,\\mathrm{kJ/(kg\\cdot K)}\\)만 주어졌을 때 비열비 \\(k\\)를 구하는 순서를 말해 보세요.",
+            "answer": "먼저 \\(c_v = c_p - R = 0.718\\,\\mathrm{kJ/(kg\\cdot K)}\\)을 구한 뒤 \\(k = \\frac{c_p}{c_v} = \\frac{1.005}{0.718} \\approx 1.40\\)으로 계산합니다.",
+            "objectives": [
+              "lo1"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "압축성 이상기체 계산의 첫 단위·과정 점검",
+          "prompt": "공기 압축성 유동 문제에서 온도(°C)와 게이지 압력(\\(\\mathrm{kPa(g)}\\))이 주어졌을 때 계산 시작 전 반드시 밟을 첫 절차를 고르시오.",
+          "slot1Label": "① 모든 압축성 공식 대입 전 단위 환산 규칙",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "온도는 절대온도(\\(\\mathrm{K} = {}^{\\circ}\\mathrm{C} + 273.15\\)), 압력은 절대압력(\\(p_{\\mathrm{abs}} = p_g + p_{\\mathrm{atm}}\\))으로 먼저 환산"
+            },
+            {
+              "id": "b",
+              "label": "압력비나 온도비처럼 비율을 구할 때는 섭씨와 게이지 압력을 그대로 나누어도 무방"
+            },
+            {
+              "id": "c",
+              "label": "기체상수 \\(R\\)을 \\(\\mathrm{kJ/(kg\\cdot K)}\\) 숫자로 음속 식 \\(\\sqrt{kRT}\\)에 바로 대입"
+            }
+          ],
+          "slot2Label": "② 등엔트로피 압축 시 압력이 밀도보다 더 크게 오르는 이유",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(p \\propto \\rho^k\\) (\\(k = 1.4 > 1\\))이며 압축 일로 기체 온도 \\(T\\)도 함께 상승하기 때문"
+            },
+            {
+              "id": "y",
+              "label": "등엔트로피 압축 과정에서는 기체 온도 \\(T\\)가 일정하게 유지되므로 이상기체 압력 \\(p\\)가 밀도 \\(\\rho\\)에 정확히 1차 비례"
+            },
+            {
+              "id": "z",
+              "label": "이상기체의 비열비 \\(k = \\frac{c_p}{c_v}\\)는 1보다 작은 상수이므로 등엔트로피 압축 시 압력이 밀도보다 완만하게 증가"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "압축성 유동은 절대온도·절대압력 환산이 제1원칙이며, 등엔트로피 압축은 온도 상승이 동반되어 \\(p \\propto \\rho^k\\)로 압력이 더 크게 오릅니다.",
+          "errMsg": "온도·압력 비율도 절대 척도여야 맞고 \\(R\\)은 음속 식에서 \\(\\mathrm{J/(kg\\cdot K)}\\)을 써야 하며, 등엔트로피는 등온이 아닙니다."
+        }
+      },
+      {
+        "id": "sec-mach-number-regimes",
+        "num": "11.2절",
+        "heading": "음속, 마하수, 압축성 유동 영역",
+        "topicTag": "이상기체 음속 c, 마하수 Ma, 비압축성 한계 Ma=0.3, 마하콘과 마하각 α",
+        "defaultAsset": "fig-ch11-mach-cones",
+        "assets": [
+          "fig-ch11-mach-cones",
+          "fig-ch11-pulse-cv",
+          "causal-ch11-compressible"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch11-mach-cones",
+            "kind": "illustrative",
+            "title": "마하수가 커질수록 좁아지는 마하콘",
+            "rationale": "조사 sr_fluids · vr_followup3(2026-12-03). 교재 그림 11.3 덧그림은 Ma < 1 · = 1 · > 1 을 비교한다. 이 그림은 초음속 안에서 Ma 만 바꿔 α 가 좁아지는 것(sin α 가 마하수의 역수)과 「마하파 ≠ 충격파」를 맡는다(vr_followup3 22). M 슬라이더는 위젯 몫.",
+            "groundClass": "process",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 640 412' role='img' aria-label='Ma = 1.5(α = 41.8°), Ma = 2.0(α = 30.0°), Ma = 4.0(α = 14.5°) 세 마하콘 각각의 진행 중심선과 원뿔 모선 사이 반각 α 각도 호를 표시한 도판'><rect x='0' y='2' width='640' height='412' rx='10' fill='#f8f6f0'/><text x='320.0' y='22.0' font-size='15.75' font-weight='700' data-emph='title' fill='#2c3a44' text-anchor='middle'>마하수가 커질수록 좁아지는 마하콘과 반각 α</text><line x1='96.00' y1='98.00' x2='59.50' y2='98.00' stroke='#2b5c8f' stroke-width='2.2'/><path d='M50.00 98.00 L59.50 93.80 L59.50 102.20 Z' fill='#2b5c8f' stroke='#2b5c8f' stroke-width='0.6' stroke-linejoin='round'/><text x='72.0' y='86.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='middle'>V</text><line x1='104.0' y1='98.0' x2='360.0' y2='98.0' class='guide' stroke='#64748b' stroke-width='1.5' stroke-dasharray='6,4'/><circle cx='136.0' cy='98.0' r='21.3' fill='none' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><circle cx='168.0' cy='98.0' r='42.7' fill='none' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><line x1='104.0' y1='98.0' x2='175.6' y2='34.0' stroke='#2b5c8f' stroke-width='2.6'/><line x1='104.0' y1='98.0' x2='175.6' y2='162.0' stroke='#2b5c8f' stroke-width='2.6'/><circle cx='104.0' cy='98.0' r='4.2' fill='#2b5c8f'/><path d='M160.00 98.00 A56.00 56.00 0 0 0 150.97 67.50' fill='none' stroke='#c0392b' stroke-width='2.0'/><path d='M146.28 60.29 L153.82 65.65 L148.11 69.35 Z' fill='#c0392b' stroke='#c0392b' stroke-width='0.6' stroke-linejoin='round'/><text x='182.0' y='77.0' font-size='15.75' font-weight='700' fill='#c0392b' text-anchor='middle'>α</text><text x='424.0' y='90.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='start'>Ma = 1.5</text><text x='424.0' y='114.0' font-size='15.75' font-weight='700' fill='#c0392b' text-anchor='start'>반각 α = 41.8°</text><line x1='24' y1='158.0' x2='616' y2='158.0' class='guide' stroke='#e2ddd2' stroke-width='1.1' stroke-dasharray='4,4'/><line x1='96.00' y1='214.00' x2='59.50' y2='214.00' stroke='#2f7d57' stroke-width='2.2'/><path d='M50.00 214.00 L59.50 209.80 L59.50 218.20 Z' fill='#2f7d57' stroke='#2f7d57' stroke-width='0.6' stroke-linejoin='round'/><text x='72.0' y='202.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='middle'>V</text><line x1='104.0' y1='214.0' x2='360.0' y2='214.0' class='guide' stroke='#64748b' stroke-width='1.5' stroke-dasharray='6,4'/><circle cx='148.0' cy='214.0' r='22.0' fill='none' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><circle cx='192.0' cy='214.0' r='44.0' fill='none' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><line x1='104.0' y1='214.0' x2='220.0' y2='147.0' stroke='#2f7d57' stroke-width='2.6'/><line x1='104.0' y1='214.0' x2='220.0' y2='281.0' stroke='#2f7d57' stroke-width='2.6'/><circle cx='104.0' cy='214.0' r='4.2' fill='#2f7d57'/><path d='M182.00 214.00 A78.00 78.00 0 0 0 175.43 182.67' fill='none' stroke='#c0392b' stroke-width='2.0'/><path d='M171.98 174.79 L178.54 181.30 L172.32 184.04 Z' fill='#c0392b' stroke='#c0392b' stroke-width='0.6' stroke-linejoin='round'/><text x='206.0' y='195.0' font-size='15.75' font-weight='700' fill='#c0392b' text-anchor='middle'>α</text><text x='424.0' y='206.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='start'>Ma = 2.0</text><text x='424.0' y='230.0' font-size='15.75' font-weight='700' fill='#c0392b' text-anchor='start'>반각 α = 30.0°</text><line x1='24' y1='272.0' x2='616' y2='272.0' class='guide' stroke='#e2ddd2' stroke-width='1.1' stroke-dasharray='4,4'/><line x1='96.00' y1='318.00' x2='59.50' y2='318.00' stroke='#c95d2e' stroke-width='2.2'/><path d='M50.00 318.00 L59.50 313.80 L59.50 322.20 Z' fill='#c95d2e' stroke='#c95d2e' stroke-width='0.6' stroke-linejoin='round'/><text x='72.0' y='306.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='middle'>V</text><line x1='104.0' y1='318.0' x2='360.0' y2='318.0' class='guide' stroke='#64748b' stroke-width='1.5' stroke-dasharray='6,4'/><circle cx='186.0' cy='318.0' r='20.5' fill='none' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><circle cx='268.0' cy='318.0' r='41.0' fill='none' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><line x1='104.0' y1='318.0' x2='330.5' y2='259.4' stroke='#c95d2e' stroke-width='2.6'/><line x1='104.0' y1='318.0' x2='330.5' y2='376.6' stroke='#c95d2e' stroke-width='2.6'/><circle cx='104.0' cy='318.0' r='4.2' fill='#c95d2e'/><path d='M252.00 318.00 A148.00 148.00 0 0 0 249.20 289.33' fill='none' stroke='#c0392b' stroke-width='2.0'/><path d='M247.53 280.89 L252.53 288.67 L245.86 289.99 Z' fill='#c0392b' stroke='#c0392b' stroke-width='0.6' stroke-linejoin='round'/><text x='280.0' y='302.0' font-size='15.75' font-weight='700' fill='#c0392b' text-anchor='middle'>α</text><text x='424.0' y='310.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='start'>Ma = 4.0</text><text x='424.0' y='334.0' font-size='15.75' font-weight='700' fill='#c0392b' text-anchor='start'>반각 α = 14.5°</text><text x='204.11' y='392.00' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='start'>마하콘 반각:</text><text x='339.70' y='392.00' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='end'>sin α =</text><g class='frac'><text x='360.98' y='382.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>1</text><line x1='348.7' y1='388.19' x2='373.27' y2='388.19' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='360.98' y='405.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>Ma</text></g><text x='377.27' y='392.00' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='start'>(Ma ≥ 1)</text></svg>"
+          },
+          {
+            "id": "fig-ch11-pulse-cv",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "약한 압력 펄스와 함께 움직이는 검사체적 — 음속의 출처",
+            "svg": "<svg data-gen='응용유체역학/tbh4-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 41.7 640 351.5' role='img' aria-label='관 속을 오른쪽으로 음속 c 로 나아가는 약한 압력 펄스. 위 칸은 정지한 관에서 본 모습 — 앞쪽 유체는 멈춰 있고 뒤쪽은 압력, 밀도, 속도가 조금씩 커졌다. 아래 칸은 펄스와 함께 움직이는 얇은 검사체적에서 본 모습 — 유체가 오른쪽에서 c 로 들어와 왼쪽으로 c − δV 로 나간다'><line x1='40.0' y1='84.0' x2='600.0' y2='84.0' stroke='#3a4252' stroke-width='2.2'/><line x1='40.0' y1='176.0' x2='600.0' y2='176.0' stroke='#3a4252' stroke-width='2.2'/><rect x='40.0' y='84.0' width='280.0' height='92.0' fill='#dbe6f1' stroke='none' stroke-width='0'/><line x1='320.0' y1='84.0' x2='320.0' y2='176.0' stroke='#D55E00' stroke-width='3.0'/><text x='40.0' y='64.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700' data-emph='title'>(a) 정지한 관에서</text><line x1='330.0' y1='68.0' x2='375.0' y2='68.0' stroke='#D55E00' stroke-width='2.0'/><path d='M386.00 68.00 L375.00 73.50 L375.00 62.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='180.0' y='126.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>p + δp,  ρ + δρ</text><text x='180.0' y='154.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>속도 δV</text><text x='470.0' y='126.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>p,  ρ</text><text x='470.0' y='154.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>V = 0</text><line x1='40.0' y1='254.0' x2='600.0' y2='254.0' stroke='#3a4252' stroke-width='2.2'/><line x1='40.0' y1='346.0' x2='600.0' y2='346.0' stroke='#3a4252' stroke-width='2.2'/><rect x='40.0' y='254.0' width='280.0' height='92.0' fill='#dbe6f1' stroke='none' stroke-width='0'/><line x1='320.0' y1='254.0' x2='320.0' y2='346.0' stroke='#D55E00' stroke-width='3.0'/><text x='40.0' y='234.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700' data-emph='title'>(b) 펄스와 함께 움직이는 검사체적에서</text><rect data-group=\"body\" x='310.0' y='254.0' width='20.0' height='92.0' fill='none' stroke='#3a4252' stroke-width='1.4'/><line x1='500.0' y1='314.0' x2='431.0' y2='314.0' stroke='#0072B2' stroke-width='2.2'/><path d='M420.00 314.00 L431.00 308.50 L431.00 319.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='240.0' y1='314.0' x2='171.0' y2='314.0' stroke='#0072B2' stroke-width='2.2'/><path d='M160.00 314.00 L171.00 308.50 L171.00 319.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='470.0' y='286.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>c, p, ρ</text><text x='180.0' y='286.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>c − δV, p + δp, ρ + δρ</text><text x='320.0' y='380.0' font-size='13.40' fill='#5b6470' text-anchor='middle'>이 검사체적에 연속식과 운동량식을 쓰면 음속 식이 나옵니다</text><text x='396.7' y='72.3' font-size='15.8' fill='#D55E00' text-anchor='middle'>c</text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 11.1 의 생각을 우리 그림으로 다시 그림(fa_tbH4). 본문은 음속 식의 결과만 쓰고 유도는 유체역학 2장을 가리킨다. 그 유도의 출발 장면(정지 관 · 움직이는 검사체적)을 두 칸으로 두었다."
+          }
+        ],
+        "widgets": [
+          {
+            "id": "wid-11-mach-cone",
+            "title": "Ma 를 1 위로 올리면 압력파가 원뿔 안에 갇히고, 클수록 원뿔이 좁아진다",
+            "rationale": "fa_template3(2026-12-03, placement.md). 정지 그림 fig-ch11-mach-cones 는 아음속 · 음속 · 초음속 세 칸을 고정된 Ma 로 보인다. 이 위젯은 Ma 를 0.2 에서 4 까지 연속으로 움직여 Ma = 1 을 지나는 순간 원뿔이 생기고 \\(\\sin\\alpha = \\frac{1}{Ma}\\) 로 좁아지는 것을 보이며, 「Ma 를 2 에서 4 로 올리면 α 는?」 을 먼저 묻는다. 값: Ma 2 → α 30°(본문 예제와 같음) — buildlib.widgets.mach_state 와 뷰어 node 대조.",
+            "widget": {
+              "kind": "mach-cone",
+              "params": {
+                "Ma": 2
+              },
+              "caption": "처음에는 Ma = 2로 마하각이 30°입니다. 음속에서는 모든 파면이 음원에서 한 수직선에 접합니다. 이때 90°는 초음속 쪽에서 접근한 한계각입니다. 아음속에서는 마하 원뿔이 없고, Ma = 4이면 각이 약 14.5°로 좁아집니다."
+            }
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-af11-mach-not-just-speed",
+            "note": "「마하수가 크면 절대 속도도 빠르다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 같은 속도라도 마하수는 달라집니다. 이렇게 믿기 쉬운 까닭은 「마하 2」처럼 속도 단위인 양 쓰는 일상 표현 때문입니다. 바르게 보면 마하수는 **그 지점의 국소 음속(그 지점의 온도)과 견준 상대값**이라, 온도가 낮은 고고도에서는 음속이 낮아 같은 속도라도 마하수가 더 커집니다.",
+            "belief": "마하수가 크면 절대 속도도 빠릅니다.",
+            "refute": "아닙니다. 같은 속도라도 마하수는 달라집니다.",
+            "why": "「마하 2」처럼 속도 단위인 양 쓰는 일상 표현 때문입니다.",
+            "model": "마하수는 **그 지점의 국소 음속(그 지점의 온도)과 견준 상대값**이라, 온도가 낮은 고고도에서는 음속이 낮아 같은 속도라도 마하수가 더 커집니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-mach-number-regimes-b1",
+            "anchor": "이상기체 음속은 절대온도의 제곱근에만 비례하며, 유속을 국소 음속으로 나눈 마하수가 압축성 유동 영역을 가릅니다.",
+            "prose": "약한 압력 펄스(소리)가 기체 속을 전파하는 속도인 **음속(speed of sound)** \\(c\\)는 펄스와 함께 움직이는 검사체적의 연속·운동량 식과 등엔트로피 관계에서 유도됩니다. 같은 이상기체에서는 음속이 오직 절대온도 \\(T\\)만의 함수이며, 유속 \\(V\\)를 이 국소 음속으로 나눈 무차원수가 **마하수(Mach number)**입니다.\n\n\\(c = \\sqrt{kRT},\\qquad Ma = \\frac{V}{c}\\)\n\n공기(\\(k = 1.4\\))는 \\(Ma = 0.3\\)일 때 밀도 변화가 약 4.5 % (5 % 미만)에 그치므로 \\(Ma \\le 0.3\\)을 비압축성 근사 경계로 씁니다. 온도가 낮은 고고도에서는 음속이 작아지므로 같은 절대 비행 속도라도 마하수는 더 커집니다.\n\n| 영역 | 마하수 범위 | 교란 전파 특징 |\n|---|---|---|\n| 비압축성 | \\(Ma \\le 0.3\\) | 밀도 변화 5 % 미만, 압력 교란 거의 대칭 전파 |\n| 압축성 아음속 | \\(0.3 < Ma < 1.0\\) | 압력 교란이 상류까지 비대칭 전파 |\n| 천이음속 | \\(0.9 \\le Ma \\le 1.2\\) | 아음속·초음속 국소 혼재 및 충격파 출현 시작 (\\(Ma = 1.0\\)에서는 \\(\\alpha = 90^\\circ\\) 수직 평면파) |\n| 초음속 | \\(Ma > 1.0\\) | 교란이 \\(\\sin\\alpha = \\frac{1}{Ma}\\)인 원뿔(마하콘) 내부에만 국한 (극초음속 \\(Ma > 5\\)) |",
+            "stageState": {
+              "assetId": "fig-ch11-pulse-cv",
+              "dimOthers": false,
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-mach-number-regimes-b2",
+            "anchor": "초음속에서는 음원이 압력파보다 앞서 나가므로 교란 도달 영역이 마하각 α의 원뿔(마하콘) 안에 갇히며, Ma가 클수록 원뿔이 좁아집니다.",
+            "prose": "10장의 프루드수가 유속과 표면파 속도의 비였듯, 마하수는 유속과 음속의 비입니다. 아음속(\\(Ma < 1\\))에서는 음파가 물체보다 빨라 상류로 미리 경고를 보내지만, 초음속(\\(Ma > 1\\))에서는 물체가 자기가 낸 압력파보다 앞서 나가므로 압력파 포락선이 **마하콘(Mach cone)**이라는 원뿔을 이룹니다.\n\n\\(\\sin\\alpha = \\frac{1}{Ma}\\quad (Ma \\ge 1)\\)\n\n마하수가 커질수록 마하반각 \\(\\alpha\\)는 좁아집니다(\\(Ma = 2\\)일 때 \\(30^\\circ\\)). 단, 마하콘 면은 아주 약한 등엔트로피 압력파가 겹친 **마하파**이며, 상태량이 불연속으로 크게 뛰는 **충격파**와는 구별해야 합니다.",
+            "stageState": {
+              "assetId": "fig-ch11-mach-cones",
+              "dimOthers": false,
+              "step": 0
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-11-2-altitude-mach",
+            "title": "고도 상승(기온 하강)이 같은 비행 속도의 마하수에 미치는 영향",
+            "prompt": "여객기가 해면(기온 \\(15\\,{}^{\\circ}\\mathrm{C}\\))과 순항 고도(기온 \\(-50\\,{}^{\\circ}\\mathrm{C}\\))에서 똑같은 절대 속력 \\(250\\,\\mathrm{m/s}\\)로 비행한다면 어느 쪽의 마하수가 더 큰가요?",
+            "answer": "순항 고도 쪽이 더 큽니다. 음속 \\(c = \\sqrt{kRT}\\)가 낮은 절대온도에서 작아지므로(약 \\(299\\,\\mathrm{m/s}\\) 대 \\(340\\,\\mathrm{m/s}\\)) 같은 \\(250\\,\\mathrm{m/s}\\)라도 고고도 마하수가 \\(0.835\\)로 해면(\\(0.735\\))보다 큽니다.",
+            "objectives": [
+              "lo2"
+            ]
+          },
+          {
+            "id": "wu-11-2-mach-cone-trend",
+            "title": "초음속 마하수 증가에 따른 마하각 변화",
+            "prompt": "초음속 비행기의 마하수가 \\(Ma = 2\\)에서 \\(Ma = 4\\)로 두 배가 되면 마하콘 반각 \\(\\alpha\\)는 커지나요, 작아지나요?",
+            "answer": "\\(\\sin\\alpha = \\frac{1}{Ma}\\)이므로 마하수가 2에서 4로 커지면 \\(\\sin\\alpha\\)가 \\(0.5\\)에서 \\(0.25\\)로 줄어 마하각 \\(\\alpha\\)가 \\(30^\\circ\\)에서 약 \\(14.5^\\circ\\)로 더 좁아집니다.",
+            "objectives": [
+              "lo2"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "국소 음속 계산과 압축성 유동 영역 판정",
+          "prompt": "고속 기류에서 마하수와 교란 전파 특성을 판정할 때 가장 먼저 지켜야 할 기준을 고르시오.",
+          "slot1Label": "① 마하수 계산에 사용하는 음속 \\(c = \\sqrt{kRT}\\)의 조건",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "해당 지점의 국소 절대온도 \\(T\\) (\\(\\mathrm{K}\\))와 \\(R\\) (\\(\\mathrm{J/(kg\\cdot K)}\\))을 대입해 국소 음속 산출"
+            },
+            {
+              "id": "b",
+              "label": "유동 고도나 국소 기온이 크게 변하더라도 표준 공기 물성인 해면 음속 \\(c = 343\\,\\mathrm{m/s}\\)을 분모 기준 상수로 고정해 마하수를 산출"
+            },
+            {
+              "id": "c",
+              "label": "압축으로 기체 정압력이 높아지면 이상기체 음속도 정압력에 비례해 커지므로 절대온도 대신 정압력 값을 음속 식에 먼저 대입"
+            }
+          ],
+          "slot2Label": "② 비압축성 근사 가능 경계와 초음속 교란 영역",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(Ma \\le 0.3\\)이면 밀도 변화가 5 % 미만이라 비압축성 근사 가능, \\(Ma > 1\\)이면 교란이 마하콘 내부에 갇힘"
+            },
+            {
+              "id": "y",
+              "label": "유속이 음속보다 느린 \\(Ma < 1\\) 아음속 전 구간에서는 유체 밀도가 실질적으로 일정하므로 비압축성 베르누이 식을 그대로 적용"
+            },
+            {
+              "id": "z",
+              "label": "비행 속도가 음속을 넘는 \\(Ma > 1\\) 초음속 구간에서는 압력파가 비행기 앞쪽 상류로 더 멀리 앞서 퍼져 소리가 미리 도달"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "음속은 국소 절대온도만의 함수이며, 비압축성 근사는 \\(Ma \\le 0.3\\)까지, 초음속 교란은 마하콘 내부에만 국한됩니다.",
+          "errMsg": "고고도의 차가운 공기에서는 음속이 줄어 마하수가 커지며, \\(0.3 < Ma < 1\\) 구간은 아음속이지만 압축성 효과를 고려해야 합니다."
+        }
+      },
+      {
+        "id": "sec-stagnation-properties",
+        "num": "11.3절",
+        "heading": "정체 특성",
+        "topicTag": "정체온도, 정체압력, 정체밀도, 단열 보존 대 등엔트로피 보존",
+        "defaultAsset": "fig-ch11-stagnation-concept",
+        "assets": [
+          "fig-ch11-stagnation-concept",
+          "causal-ch11-compressible"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch11-stagnation-concept",
+            "kind": "illustrative",
+            "title": "정체 특성 — 등엔트로피로 속도를 0까지 낮춘 가상의 상태",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 640 342' role='img' aria-label='좌측 물체 앞코 정체점 감속 유동(T, p, ρ, V 에서 T₀, p₀, ρ₀, V = 0)과 우측 T-s 선도상 가역 등엔트로피 정체(p₀) 대비 비가역 단열 정체(T₀ 보존, p₀′ 감소) 도판'><rect x='0' y='2' width='640' height='342' rx='10' fill='#f8f6f0'/><text x='320.0' y='22.0' font-size='15.75' font-weight='700' data-emph='title' fill='#2c3a44' text-anchor='middle'>정체 특성: 유동 감속(V → 0)과 T-s 선도 대비</text><line x1='292' y1='42' x2='292' y2='336' class='guide' stroke='#d5d0c5' stroke-width='1.2' stroke-dasharray='4,4'/><text x='148.0' y='56.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='middle'>1. 물체 앞코 감속 (V → 0)</text><path data-group='body' d='M284 114 L206 114 C174 114 160 144 160 178 C160 212 174 242 206 242 L284 242 Z' fill='#e2e8f0' stroke='#2c3a44' stroke-width='2.2'/><line x1='26.00' y1='178.00' x2='142.50' y2='178.00' stroke='#2b5c8f' stroke-width='2.4'/><path d='M152.00 178.00 L142.50 182.20 L142.50 173.80 Z' fill='#2b5c8f' stroke='#2b5c8f' stroke-width='0.6' stroke-linejoin='round'/><circle cx='160' cy='178' r='5.0' fill='#c0392b'/><path d='M26 148 C106 148 134 136 162 108 C188 90 222 90 284 90' fill='none' stroke='#5a87b8' stroke-width='1.8'/><line x1='38.00' y1='148.00' x2='81.60' y2='148.00' stroke='#5a87b8' stroke-width='1.8'/><path d='M90.00 148.00 L81.60 151.60 L81.60 144.40 Z' fill='#5a87b8' stroke='#5a87b8' stroke-width='0.6' stroke-linejoin='round'/><path d='M26 208 C106 208 134 220 162 248 C188 266 222 266 284 266' fill='none' stroke='#5a87b8' stroke-width='1.8'/><line x1='38.00' y1='208.00' x2='81.60' y2='208.00' stroke='#5a87b8' stroke-width='1.8'/><path d='M90.00 208.00 L81.60 211.60 L81.60 204.40 Z' fill='#5a87b8' stroke='#5a87b8' stroke-width='0.6' stroke-linejoin='round'/><text x='84.0' y='92.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='middle'>정적 상태</text><text x='84.0' y='114.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='middle'>T, p, ρ, V</text><text x='224.0' y='162.0' font-size='15.75' font-weight='700' fill='#c0392b' text-anchor='middle'>정체점 (V=0)</text><text x='224.0' y='198.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>T₀, p₀, ρ₀</text><text x='148.0' y='298.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>속도가 0으로 줄며</text><text x='148.0' y='320.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>운동에너지가 엔탈피로 전환</text><text x='466.0' y='56.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='middle'>2. T-s 선도: 가역 vs 비가역</text><line x1='342.00' y1='276.00' x2='342.00' y2='81.50' stroke='#2c3a44' stroke-width='1.8'/><path d='M342.00 72.00 L346.20 81.50 L337.80 81.50 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.6' stroke-linejoin='round'/><line x1='342.00' y1='276.00' x2='598.50' y2='276.00' stroke='#2c3a44' stroke-width='1.8'/><path d='M608.00 276.00 L598.50 280.20 L598.50 271.80 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.6' stroke-linejoin='round'/><text x='330.0' y='82.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='end'>T</text><text x='618.0' y='281.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='start'>s</text><path d='M392.0 236.1 L397.8 234.1 L403.7 232.0 L409.5 229.8 L415.3 227.5 L421.2 225.2 L427.0 222.7 L432.8 220.2 L438.7 217.5 L444.5 214.7 L450.3 211.9 L456.2 208.8 L462.0 205.7 L467.8 202.5 L473.7 199.1 L479.5 195.6 L485.3 191.9 L491.2 188.1 L497.0 184.1 L502.8 179.9 L508.7 175.6 L514.5 171.1 L520.3 166.5 L526.2 161.6 L532.0 156.5' fill='none' stroke='#2b5c8f' stroke-width='1.8'/><path d='M396.0 147.3 L398.5 144.9 L401.0 142.5 L403.5 140.0 L406.0 137.5 L408.5 134.9 L411.0 132.3 L413.5 129.7 L416.0 127.0 L418.5 124.2 L421.0 121.4 L423.5 118.6 L426.0 115.7 L428.5 112.7 L431.0 109.7 L433.5 106.7 L436.0 103.6 L438.5 100.4 L441.0 97.2 L443.5 94.0 L446.0 90.6 L448.5 87.3 L451.0 83.8 L453.5 80.3' fill='none' stroke='#2f7d57' stroke-width='1.8'/><path d='M488.0 145.4 L490.0 143.5 L492.0 141.5 L494.0 139.5 L496.0 137.5 L498.0 135.4 L500.0 133.4 L502.0 131.3 L504.0 129.1 L506.0 127.0 L508.0 124.8 L510.0 122.5 L512.0 120.3 L514.0 118.0 L516.0 115.7 L518.0 113.3 L520.0 110.9 L522.0 108.5 L524.0 106.1 L526.0 103.6 L528.0 101.1 L530.0 98.5 L532.0 95.9 L534.0 93.3 L536.0 90.6' fill='none' stroke='#c95d2e' stroke-width='1.8'/><line x1='342.0' y1='118.0' x2='574' y2='118.0' class='guide' stroke='#64748b' stroke-width='1.3' stroke-dasharray='5,4'/><line x1='342.0' y1='224.0' x2='424.0' y2='224.0' class='guide' stroke='#64748b' stroke-width='1.3' stroke-dasharray='5,4'/><text x='334.0' y='123.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='end'>T₀</text><text x='334.0' y='229.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='end'>T</text><line x1='424.00' y1='217.00' x2='424.00' y2='135.50' stroke='#2f7d57' stroke-width='2.6'/><path d='M424.00 126.00 L428.20 135.50 L419.80 135.50 Z' fill='#2f7d57' stroke='#2f7d57' stroke-width='0.6' stroke-linejoin='round'/><line x1='429.0' y1='218.0' x2='507.0' y2='126.0' stroke='#c95d2e' stroke-width='2.2' stroke-dasharray='5,3'/><line x1='490.00' y1='146.00' x2='501.82' y2='132.21' stroke='#c95d2e' stroke-width='2.2'/><path d='M508.00 125.00 L505.01 134.95 L498.63 129.48 Z' fill='#c95d2e' stroke='#c95d2e' stroke-width='0.6' stroke-linejoin='round'/><circle cx='424.0' cy='224.0' r='4.6' fill='#2b5c8f'/><circle cx='424.0' cy='118.0' r='4.6' fill='#2f7d57'/><circle cx='514.0' cy='118.0' r='4.6' fill='#c95d2e'/><text x='406.0' y='94.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='end'>p₀</text><text x='548.0' y='94.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='start'>p₀′ &lt; p₀</text><text x='550.0' y='168.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='start'>정압 p</text><text x='408.0' y='174.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='end'>가역</text><text x='408.0' y='194.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='end'>(Δs=0)</text><text x='522.0' y='216.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='start'>비가역</text><text x='522.0' y='236.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='start'>(Δs&gt;0)</text><text x='458.0' y='258.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='middle'>정적 (T, p, ρ)</text><text x='468.0' y='320.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>단열이면 T₀ 보존, 마찰이면 p₀ 감소</text></svg>",
+            "rationale": "정체 특성이 실제로 관측되는 상태가 아니라, 등엔트로피 사고실험으로 정의되는 기준 상태라는 것을 화살표와 조건 라벨로 명확히 했다.",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-af11-stagnation-not-measured",
+            "note": "「정체 특성은 계기로 직접 재는 값이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 대부분은 이론적 기준값입니다. 이렇게 믿기 쉬운 까닭은 피토관이 정체압을 읽는 장면을 앞 과목에서 보았기 때문입니다. 바르게 보면 정체 상태는 **유동을 등엔트로피로 정지시켰다고 상상한 상태**라 마찰이 조금만 있어도 실제 과정과 어긋나고, 피토관처럼 국소적으로 거의 등엔트로피에 가깝게 세우는 계측기에서만 정체압을 근사적으로 잽니다.",
+            "belief": "정체 특성은 계기로 직접 재는 값입니다.",
+            "refute": "아닙니다. 대부분은 이론적 기준값입니다.",
+            "why": "피토관이 정체압을 읽는 장면을 앞 과목에서 보았습니다.",
+            "model": "정체 상태는 **유동을 등엔트로피로 정지시켰다고 상상한 상태**라 마찰이 조금만 있어도 실제 과정과 어긋나고, 피토관처럼 국소적으로 거의 등엔트로피에 가깝게 세우는 계측기에서만 정체압을 근사적으로 잽니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-stagnation-properties-b1",
+            "anchor": "유동을 무마찰 단열로 정지시킨 기준 상태가 정체특성이며, 정체온도비, 정체압력비, 정체밀도비는 모두 마하수와 비열비만으로 정해집니다.",
+            "prose": "흐르는 기체 입자를 열전달과 축일 없이(단열), 그리고 마찰 없이(등엔트로피) 속도가 0이 되는 **정체점(유속이 0으로 감속된 기준 상태)**까지 감속시켰다고 가정할 때의 온도, 압력, 밀도를 **정체특성(\\(T_0, p_0, \\rho_0\\))**이라 합니다. 정상 단열 에너지식 \\(c_p T_0 = c_p T + \\frac{V^2}{2}\\)에 \\(c_p = \\frac{kR}{k-1}\\)과 \\(V^2 = Ma^2 kRT\\)를 결합하고 등엔트로피 관계를 적용하면 세 정체비를 얻습니다.\n\n\\(\\frac{T_0}{T} = 1 + \\frac{k-1}{2}Ma^2,\\qquad \\frac{p_0}{p} = \\left(1 + \\frac{k-1}{2}Ma^2\\right)^{\\frac{k}{k-1}},\\qquad \\frac{\\rho_0}{\\rho} = \\left(1 + \\frac{k-1}{2}Ma^2\\right)^{\\frac{1}{k-1}}\\)\n\n마하수가 커질수록 운동에너지가 엔탈피로 전환되는 몫이 커져 정체온도와 정체압력이 정적 값보다 훨씬 크게 상승합니다.",
+            "stageState": {
+              "assetId": "fig-ch11-stagnation-concept",
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-stagnation-properties-b2",
+            "anchor": "정체온도 T_0는 축일 없는 단열 유동이면 마찰이 있어도 보존되지만, 정체압력 p_0는 등엔트로피가 깨지는 비가역 과정에서 반드시 감소합니다.",
+            "prose": "실전 문제에서 가장 중요한 구분은 **\\(T_0\\) 보존 조건과 \\(p_0\\) 보존 조건이 다르다**는 점입니다. 정체온도 식은 오직 단열·무축일 에너지 보존에서만 나왔으므로, 관 마찰이나 정상충격파처럼 내부 비가역 손실이 있더라도 단열이기만 하면 \\(T_0\\)는 일정하게 유지됩니다.\n\n반면 정체압력 \\(p_0\\)는 등엔트로피 조건을 전제로 정의되므로, 마찰이나 충격파로 **엔트로피(과정의 비가역성을 나타내는 열역학 상태량)**가 증가하면 \\(p_0\\)는 영구히 감소합니다. 예를 들어 공기(\\(k = 1.4\\))가 \\(T = 288\\,\\mathrm{K}, p = 95.0\\,\\mathrm{kPa}, Ma = 0.588\\)로 흐를 때 등엔트로피 정체값은 \\(T_0 \\approx 307.9\\,\\mathrm{K}, p_0 \\approx 120.0\\,\\mathrm{kPa}\\)입니다.",
+            "stageState": {
+              "assetId": "causal-ch11-compressible",
+              "step": 1
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-11-3-adiabatic-vs-isentropic",
+            "title": "마찰이 있는 단열 덕트에서 T_0와 p_0의 거동",
+            "prompt": "열전달과 축일이 없는 단열 배관 안을 공기가 마찰을 겪으며 흐를 때 정체온도 \\(T_0\\)와 정체압력 \\(p_0\\)는 각각 어떻게 변하나요?",
+            "answer": "열과 일의 출입이 없으므로 에너지 보존에 따라 정체온도 \\(T_0\\)는 일정하게 유지되지만, 마찰로 엔트로피가 증가하므로 정체압력 \\(p_0\\)는 하류로 갈수록 감소합니다.",
+            "objectives": [
+              "lo3"
+            ]
+          },
+          {
+            "id": "wu-11-3-dynamic-pressure-ma",
+            "title": "온도를 모를 때 압력과 마하수로 동압 표현하기",
+            "prompt": "초음속 풍동에서 정압 \\(p\\)와 마하수 \\(Ma\\)는 알지만 정온도 \\(T\\)와 밀도 \\(\\rho\\)를 모를 때, 동압 \\(\\frac{1}{2}\\rho V^2\\)를 \\(k, p, Ma\\)만으로 어떻게 고쳐 쓸 수 있나요?",
+            "answer": "\\(\\rho V^2 = \\rho (Ma^2 kRT) = k(\\rho RT)Ma^2 = k p Ma^2\\)이므로 동압은 \\(\\frac{1}{2}k p Ma^2\\)로 온도를 몰라도 바로 계산할 수 있습니다.",
+            "objectives": [
+              "lo3"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "정체온도와 정체압력의 보존 조건 판별",
+          "prompt": "비열이 일정한 이상기체가 정상 단열 유로에서 축일 없이 감속합니다. 높이 변화는 무시합니다. 비가역 감속의 정체량과 피토관 측정값을 해석하는 기준을 고르세요.",
+          "slot1Label": "① 단열·무축일 비가역 유동에서 보존되는 정체량",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "정체온도 \\(T_0\\)는 에너지 보존으로 일정하고, 정체압력 \\(p_0\\)는 엔트로피 증가만큼 감소"
+            },
+            {
+              "id": "b",
+              "label": "단열 조건에서는 에너지 출입과 마찰 손실이 함께 차단되므로 정체온도 \\(T_0\\)와 정체압력 \\(p_0\\)가 모두 일정하게 보존"
+            },
+            {
+              "id": "c",
+              "label": "유로 내 마찰열이 내부에서 발생하므로 하류로 갈수록 정체온도 \\(T_0\\)가 상승하고 정체압력 \\(p_0\\)는 변하지 않음"
+            }
+          ],
+          "slot2Label": "② 아음속과 초음속에서 피토관 압력을 해석하는 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "아음속에서는 감속에 따른 압축을 고려하고 초음속에서는 앞쪽 충격파의 정체압력 손실도 반영"
+            },
+            {
+              "id": "y",
+              "label": "마하수가 1을 넘기 전까지는 충격파가 생기지 않으므로 비압축성 피토관 공식이 모든 아음속 구간에서 정확"
+            },
+            {
+              "id": "z",
+              "label": "등엔트로피 감속 과정에서는 정체온도와 정적온도가 \\(T_0 = T\\)로 같게 유지되므로 비압축성 피토관 식과 결과가 동일"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정체온도는 보존되지만 충격파를 통과하면 정체압력이 낮아집니다. 아음속에서 손실이 작은 정체 과정에는 등엔트로피 관계를 쓰고, 초음속에서는 탐침 앞 충격파 뒤의 정체압력을 측정합니다.",
+          "errMsg": "마찰열은 내부에서 운동에너지가 열로 바뀐 것이므로 총엔탈피(\\(T_0\\))는 그대로이고 정체압력(\\(p_0\\))만 줄어듭니다."
+        }
+      },
+      {
+        "id": "sec-normal-shock",
+        "num": "11.4절",
+        "heading": "정상충격파",
+        "topicTag": "정상충격파, 초음속에서 아음속 급전환, 정체온도 보존과 정체압력 손실, 엔트로피 제2법칙 제약",
+        "defaultAsset": "fig-ch11-shock-jump",
+        "assets": [
+          "fig-ch11-shock-jump",
+          "causal-ch11-compressible"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch11-shock-jump",
+            "kind": "comparative",
+            "title": "정상충격파를 지나며 뛰는 상태량",
+            "rationale": "교재 그림 11.5 는 덕트 속 충격파와 검사체적만 보이고 상태량의 도약은 그래프로 그리지 않는다. 여기는 본문 풍동 예제와 같은 Ma 2.0 에서 관계식으로 계산한 비를 흐름 방향 계단 그래프 둘(오르는 것, 줄거나 그대로인 것)에 나누어 싣고, 위 띠의 화살 길이를 유속에 비례시켜 「얇은 자리에서 뛴다」와 「정체온도는 그대로, 정체압력은 준다」를 한 화면에서 보이게 했다.",
+            "svg": "<svg viewBox='0 18 640 437' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='덕트 속 정상충격파. 상류 마하수 2.0 의 초음속 흐름이 충격파를 지나 마하수 0.58 의 아음속이 된다. 아래 그래프는 흐름 방향을 따라 압력이 4.50 배, 밀도가 2.67 배, 온도가 1.69 배로 뛰고, 속도는 0.38 배, 정체압력은 0.72 배로 줄며, 정체온도는 그대로임을 보인다'><rect y='18' width='640' height='437' rx='10' fill='#f2f5ee'/><text data-emph='title' x='320.0' y='36.0' text-anchor='middle' font-size='17.6' fill='#2c3a44' font-weight='700' class='fig-note'>정상충격파를 지나며 뛰는 상태량</text><path d='M40,100 H600 M40,162 H600' stroke='#7e8ea1' stroke-width='4' fill='none'/><path d='M320,102 V160' stroke='#b0413e' stroke-width='5' fill='none'/><path d='M160.0,117.0 H270.0' stroke='#4d7690' stroke-width='2' fill='none'/><path d='M280.0,117.0 L270.0,113.0 L270.0,121.0 Z' fill='#4d7690' stroke='#4d7690' stroke-width='0.75' stroke-linejoin='round'/><path d='M360.0,117.0 H395.0' stroke='#4d7690' stroke-width='2' fill='none'/><path d='M405.0,117.0 L395.0,113.0 L395.0,121.0 Z' fill='#4d7690' stroke='#4d7690' stroke-width='0.75' stroke-linejoin='round'/><path d='M160.0,145.0 H270.0' stroke='#4d7690' stroke-width='2' fill='none'/><path d='M280.0,145.0 L270.0,141.0 L270.0,149.0 Z' fill='#4d7690' stroke='#4d7690' stroke-width='0.75' stroke-linejoin='round'/><path d='M360.0,145.0 H395.0' stroke='#4d7690' stroke-width='2' fill='none'/><path d='M405.0,145.0 L395.0,141.0 L395.0,149.0 Z' fill='#4d7690' stroke='#4d7690' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='82.0' text-anchor='middle' font-size='15.75' fill='#b0413e' class='fig-note'>충격파</text><text x='180.0' y='188.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note'>상류 Ma = 2.0, 초음속</text><text x='460.0' y='188.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note'>하류 Ma = 0.58, 아음속</text><text x='162.0' y='220.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' font-weight='700' class='fig-note'>오르는 것</text><path d='M62,246 V386 H262' stroke='#2c3a44' stroke-width='1.4' fill='none'/><path d='M162,389 V399' stroke='#b0413e' stroke-width='3' fill='none'/><path d='M57,386.0 H62' stroke='#2c3a44' stroke-width='1.2'/><text x='47.0' y='391.9' text-anchor='end' font-size='15.75' fill='#2c3a44' class='tick'>0</text><path d='M57,360.5 H62' stroke='#2c3a44' stroke-width='1.2'/><text x='47.0' y='366.5' text-anchor='end' font-size='15.75' fill='#2c3a44' class='tick'>1</text><path d='M57,335.1 H62' stroke='#2c3a44' stroke-width='1.2'/><text x='47.0' y='341.0' text-anchor='end' font-size='15.75' fill='#2c3a44' class='tick'>2</text><path d='M57,309.6 H62' stroke='#2c3a44' stroke-width='1.2'/><text x='47.0' y='315.6' text-anchor='end' font-size='15.75' fill='#2c3a44' class='tick'>3</text><path d='M57,284.2 H62' stroke='#2c3a44' stroke-width='1.2'/><text x='47.0' y='290.1' text-anchor='end' font-size='15.75' fill='#2c3a44' class='tick'>4</text><path d='M57,258.7 H62' stroke='#2c3a44' stroke-width='1.2'/><text x='47.0' y='264.7' text-anchor='end' font-size='15.75' fill='#2c3a44' class='tick'>5</text><path d='M272.0,386.0 L262.0,382.0 L262.0,390.0 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='278.0' y='391.9' text-anchor='start' font-size='15.75' fill='#2c3a44' class='axis-name'>x</text><path d='M64,360.5 H162' stroke='#7c8896' stroke-width='3' fill='none' data-shape='rising' data-flat-on='none'/><text x='72.0' y='346.5' text-anchor='start' font-size='15.75' fill='#7c8896'>상류 = 1</text><path d='M162,360.5 V271.5 H262' stroke='#a05a3a' stroke-width='3' fill='none' data-shape='rising' data-flat-on='none'/><text x='258.0' y='257.5' text-anchor='end' font-size='15.75' fill='#a05a3a'>p 4.50</text><path d='M162,360.5 V318.1 H262' stroke='#2f6b63' stroke-width='3' fill='none' data-shape='rising' data-flat-on='none'/><text x='258.0' y='304.1' text-anchor='end' font-size='15.75' fill='#2f6b63'>ρ 2.67</text><path d='M162,360.5 V343.0 H262' stroke='#7a5c99' stroke-width='3' fill='none' data-shape='rising' data-flat-on='none'/><text x='258.0' y='369.8' text-anchor='end' font-size='15.75' fill='#7a5c99'>T 1.69</text><g class='fig-note'><text x='480.0' y='220.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' font-weight='700' class='fig-note'>줄거나 그대로인 것</text><path d='M380,246 V386 H580' stroke='#2c3a44' stroke-width='1.4' fill='none'/><path d='M480,389 V399' stroke='#b0413e' stroke-width='3' fill='none'/><path d='M375,386.0 H380' stroke='#2c3a44' stroke-width='1.2'/><text x='365.0' y='391.9' text-anchor='end' font-size='15.75' fill='#2c3a44' class='tick'>0</text><path d='M375,327.7 H380' stroke='#2c3a44' stroke-width='1.2'/><text x='365.0' y='333.6' text-anchor='end' font-size='15.75' fill='#2c3a44' class='tick'>0.5</text><path d='M375,269.3 H380' stroke='#2c3a44' stroke-width='1.2'/><text x='365.0' y='275.3' text-anchor='end' font-size='15.75' fill='#2c3a44' class='tick'>1</text><path d='M590.0,386.0 L580.0,382.0 L580.0,390.0 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='596.0' y='391.9' text-anchor='start' font-size='15.75' fill='#2c3a44' class='axis-name'>x</text><path d='M382,269.3 H480' stroke='#7c8896' stroke-width='3' fill='none' data-shape='falling' data-flat-on='none'/><text x='390.0' y='255.3' text-anchor='start' font-size='15.75' fill='#7c8896'>상류 = 1</text><path d='M480,269.3 V269.3 H580' stroke='#2f6b63' stroke-width='3' fill='none' data-shape='falling' data-flat-on='none' stroke-dasharray='7 4'/><text x='576.0' y='255.3' text-anchor='end' font-size='15.75' fill='#2f6b63'>T<tspan baseline-shift='sub' font-size='83.3%'>0</tspan> 1.00</text><path d='M480,269.3 V301.9 H580' stroke='#a05a3a' stroke-width='3' fill='none' data-shape='falling' data-flat-on='none'/><text x='576.0' y='328.6' text-anchor='end' font-size='15.75' fill='#a05a3a'>p<tspan baseline-shift='sub' font-size='83.3%'>0</tspan> 0.72</text><path d='M480,269.3 V342.2 H580' stroke='#4d7690' stroke-width='3' fill='none' data-shape='falling' data-flat-on='none'/><text x='576.0' y='369.0' text-anchor='end' font-size='15.75' fill='#4d7690'>V 0.38</text></g><text class='fig-note' x='162.0' y='414.0' text-anchor='middle' font-size='15.75' fill='#b0413e'>충격파 위치</text><text class='fig-note' x='480.0' y='414.0' text-anchor='middle' font-size='15.75' fill='#b0413e'>충격파 위치</text><text class='fig-note' x='62.0' y='238.0' text-anchor='middle' font-size='15.75' fill='#2c3a44'>하류비</text><text class='fig-note' x='380.0' y='238.0' text-anchor='middle' font-size='15.75' fill='#2c3a44'>하류비</text><text x='320.0' y='447.3' text-anchor='middle' font-size='13.21' fill='#2c3a44' class='fig-note'>충격파 두께가 거의 0 이라 상태량이 그 자리에서 곧바로 뜁니다</text></svg>",
+            "groundClass": "process"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-af11-shock-requires-supersonic",
+            "note": "「정상충격파는 아음속 흐름에서도 생길 수 있다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 상류가 초음속(\\(Ma_x > 1\\))이어야 합니다. 이렇게 믿기 쉬운 까닭은 충격파 관계식이 \\(Ma_x < 1\\) 을 넣어도 숫자를 내주기 때문입니다. 바르게 보면 그 답은 엔트로피가 저절로 줄어드는 과정이라 물리적으로 불가능하고, **10장의 수력도약이 상류 초임계(\\(Fr > 1\\))를 요구하는 것과 같은 구조의 제약**입니다.",
+            "belief": "정상충격파는 아음속 흐름에서도 생길 수 있습니다.",
+            "refute": "아닙니다. 상류가 초음속(\\(Ma_x > 1\\))이어야 합니다.",
+            "why": "충격파 관계식이 \\(Ma_x < 1\\) 을 넣어도 숫자를 내줍니다.",
+            "model": "그 답은 엔트로피가 저절로 줄어드는 과정이라 물리적으로 불가능하고, **10장의 수력도약이 상류 초임계(\\(Fr > 1\\))를 요구하는 것과 같은 구조의 제약**입니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-normal-shock-b1",
+            "anchor": "정상충격파는 두께가 극히 얇은 불연속면으로, 연속, 운동량, 에너지 식을 결합해 상류 마하수만으로 하류 상태비를 결정합니다.",
+            "prose": "초음속 유동에 유한한 압력 교란이나 배압 조건이 걸리면 두께가 거의 0에 가까운 얇은 불연속면인 **정상충격파(normal shock)**가 형성됩니다. 충격파 상류(\\(x\\))와 하류(\\(y\\))에 단열·무마찰 벽면 조건의 연속, 운동량, 에너지(\\(T_{0y} = T_{0x}\\)) 방정식을 결합하면 하류 마하수와 정압비, 정온도비가 상류 마하수 \\(Ma_x\\)만의 함수로 닫힙니다.\n\n\\(Ma_y^2 = \\frac{(k-1)Ma_x^2 + 2}{2kMa_x^2 - (k-1)},\\qquad \\frac{p_y}{p_x} = \\frac{2k}{k+1}Ma_x^2 - \\frac{k-1}{k+1}\\)\n\n\\(\\frac{T_y}{T_x} = \\left(1 + \\frac{k-1}{2}Ma_x^2\\right)\\left(\\frac{2k}{k-1}Ma_x^2 - 1\\right)\\frac{2(k-1)}{(k+1)^2 Ma_x^2}\\)\n\n예를 들어 공기(\\(k = 1.4\\))에서 \\(Ma_x = 2.0\\)인 초음속 흐름이 정상충격파를 지나면 \\(Ma_y \\approx 0.577\\) 아음속으로 급감속하면서 정압은 4.50배, 정온도는 1.69배로 뛰어오릅니다.",
+            "stageState": {
+              "assetId": "fig-ch11-shock-jump",
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-normal-shock-b2",
+            "anchor": "열역학 제2법칙(Δs ≥ 0) 때문에 정상충격파는 반드시 초음속에서 아음속으로만 일어나며, 비가역 손실로 정체압력이 영구 감소합니다.",
+            "prose": "충격파는 단열이므로 정체온도 \\(T_{0y} = T_{0x}\\)가 보존되지만, 극도로 얇은 파면 내부의 격렬한 점성 구배와 열전도 때문에 **엔트로피가 증가(\\(s_y > s_x\\))**하는 강한 비가역 과정입니다. 그 결과 정체압력은 반드시 감소하며, 상류 마하수가 클수록 정체압력 손실이 급격히 커집니다(\\(Ma_x = 2.0\\)에서 약 28 % 손실).\n\n\\(\\frac{p_{0y}}{p_{0x}} = \\frac{p_y}{p_x}\\left(\\frac{2 + (k-1)Ma_y^2}{2 + (k-1)Ma_x^2}\\right)^{\\frac{k}{k-1}} < 1\\)\n\n만약 아음속 값(\\(Ma_x < 1\\))을 관계식에 대입하면 수학적으로는 초음속 하류 해(\\(Ma_y > 1\\))가 나오지만, 그 과정은 엔트로피 감소를 요구해 열역학 제2법칙에 위배되므로 실현되지 않습니다. 이는 10장 수력도약이 반드시 \\(Fr_1 > 1\\)을 요구하는 것과 정확히 같은 물리 구조입니다.",
+            "stageState": {
+              "assetId": "causal-ch11-compressible",
+              "step": 2
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-11-4-shock-diffuser",
+            "title": "충격파 뒤 이상적 확산기의 정체압력 회복 한계",
+            "prompt": "정상충격파 뒤쪽 아음속 흐름을 마찰 없는 이상적 등엔트로피 확산기로 아주 천천히 감속시키면 충격파 앞의 정체압력 \\(p_{0x}\\)을 되찾을 수 있나요?",
+            "answer": "되찾을 수 없습니다. 이상적 확산기는 입구에 들어온 정체압력 \\(p_{0y}\\)을 보존할 뿐이며, 충격파 내부 비가역 엔트로피 증가로 잃어버린 \\(p_{0x} - p_{0y}\\)는 영구 손실입니다.",
+            "objectives": [
+              "lo4"
+            ]
+          },
+          {
+            "id": "wu-11-4-expansion-shock",
+            "title": "아음속 상류에서 팽창 충격파가 불가능한 이유",
+            "prompt": "정상충격파 관계식에 \\(Ma_x = 0.6\\)을 넣어도 양의 \\(Ma_y\\)가 계산되는데, 자연계에서 아음속이 충격파를 지나 초음속으로 뛰지 않는 이유는 무엇인가요?",
+            "answer": "\\(Ma_x < 1 \\to Ma_y > 1\\) 과정은 \\(\\Delta s < 0\\)(엔트로피 감소)과 \\(p_{0y} > p_{0x}\\)를 요구해 열역학 제2법칙에 정면으로 위배되기 때문입니다.",
+            "objectives": [
+              "lo4"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "정상충격파 상태량 변화 부호와 제2법칙 판정",
+          "prompt": "공기 초음속 유동(\\(Ma_x > 1\\))이 단열 정상충격파를 통과할 때 6개 상태량(\\(Ma, p, T, T_0, p_0, s\\))의 변화 방향을 판정하시오.",
+          "slot1Label": "① 정상충격파 통과 시 감소하는 상태량과 일정한 상태량",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(Ma\\)와 \\(p_0\\)는 감소하고, \\(T_0\\)는 단열 에너지 보존으로 일정하며, \\(p, T, s\\)는 증가"
+            },
+            {
+              "id": "b",
+              "label": "외부와 열교환이 없는 단열 등엔트로피 과정이므로 정체온도 \\(T_0\\), 정체압력 \\(p_0\\), 엔트로피 \\(s\\)는 모두 일정하고 \\(Ma\\)만 감소"
+            },
+            {
+              "id": "c",
+              "label": "충격파 통과 시 급격한 압축 일이 가해지므로 하류 정체온도 \\(T_0\\)와 정체압력 \\(p_0\\)가 모두 상류보다 크게 상승"
+            }
+          ],
+          "slot2Label": "② 충격파 앞 정압과 뒤 정체압력을 재는 초음속 피토관 해석의 첫 주의",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "피토관 앞에 이탈 충격파가 서므로 피토관이 재는 값은 충격파 뒤 정체압력 \\(p_{0y}\\) (\\(< p_{0x}\\))임을 반영"
+            },
+            {
+              "id": "y",
+              "label": "피토관 선단 끝점은 속도가 0인 정체점이므로 초음속 자유흐름에서도 충격파 손실 없이 상류 정체압력 \\(p_{0x}\\)을 직접 측정"
+            },
+            {
+              "id": "z",
+              "label": "충격파 뒤에서는 유동이 이미 아음속으로 바뀌었으므로 별도 보정 없이 비압축성 식 \\(p_0 - p = \\frac{1}{2}\\rho V^2\\)으로 속도 산출"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정상충격파에서는 \\(T_0\\) 일정, \\(Ma, p_0\\) 감소, \\(p, T, s\\) 증가이며, 초음속 피토관은 충격파 뒤 정체압력 \\(p_{0y}\\)을 읽습니다.",
+          "errMsg": "단열이라고 등엔트로피는 아니므로 충격파에서 \\(p_0\\)가 줄고 \\(s\\)가 늘어나며, 초음속 피토관 앞에는 반드시 충격파가 섭니다."
+        }
+      },
+      {
+        "id": "sec-isentropic-nozzle",
+        "num": "11.5절",
+        "heading": "노즐 속 등엔트로피 유동 — 면적, 마하수, 막힘",
+        "topicTag": "면적-속도 관계, 축소-확대 노즐, 임계 면적비 \\(\\frac{A}{A^*}\\), 막힘 유량, 배압 4영역, 임계 면적 이동 속산",
+        "defaultAsset": "fig-ch11-area-velocity",
+        "assets": [
+          "fig-ch11-area-velocity",
+          "fig-ch11-nozzle-ts",
+          "fig-ch11-area-ratio",
+          "causal-ch11-compressible"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch11-area-velocity",
+            "kind": "illustrative",
+            "title": "면적 변화와 속도 변화 — 마하수가 부호를 가른다",
+            "rationale": "fa_fluids2(2026-12-03). 본문 식 \\(\\frac{dV}{V} = -\\frac{dA}{A}\\,\\frac{1}{1 - Ma^{2}}\\) 의 부호 네 경우를 통로 모양과 화살표 길이로만 보인다. 교재 표 11.2 와 그림 11.9 는 글자 표와 덕트 둘로 나눠 보이는데, 한 칸에 한 경우를 두어 「아음속은 줄어들 때, 초음속은 늘 때 빨라진다」가 한눈에 대조되게 했다. 배압을 바꾸는 장면은 위젯 wid-11-choked-nozzle 몫으로 남겼다.",
+            "groundClass": "other",
+            "svg": "<svg data-gen='응용유체역학/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 2.3 640 375.4' role='img' aria-label='왼쪽에서 오른쪽으로 흐르는 네 통로. 위 줄은 아음속, 아래 줄은 초음속이고 왼쪽 칸은 단면이 줄고 오른쪽 칸은 단면이 는다. 아음속에서는 줄어드는 통로에서 빨라지고, 초음속에서는 거꾸로 늘어나는 통로에서 빨라진다'><text x='320.0' y='26.0' font-size='17.5' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>면적이 줄 때 빨라질까, 늘 때 빨라질까 — 마하수가 가른다</text><text x='235.0' y='72.0' font-size='15.8' fill='#1f2933' text-anchor='middle' font-weight='700'>단면이 줄어드는 통로</text><text x='485.0' y='72.0' font-size='15.8' fill='#1f2933' text-anchor='middle' font-weight='700'>단면이 늘어나는 통로</text><line class='guide' x1='360.0' y1='56.0' x2='360.0' y2='366.0' stroke='#c3c9d1' stroke-width='1.2' stroke-dasharray='4 4'/><text x='18.0' y='134.0' font-size='15.8' fill='#1f2933' text-anchor='start'>아음속</text><text x='18.0' y='160.0' font-size='15.8' fill='#1f2933' text-anchor='start'>Ma &lt; 1</text><path d='M135.00 96.00 L335.00 120.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><path d='M135.00 184.00 L335.00 160.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><path d='M161.00 140.00 L179.00 140.00' fill='none' stroke='#0072B2' stroke-width='2.0'/><path d='M189.00 140.00 L179.00 135.00 L179.00 145.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><path d='M214.50 140.00 L245.50 140.00' fill='none' stroke='#0072B2' stroke-width='2.0'/><path d='M255.50 140.00 L245.50 135.00 L245.50 145.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><path d='M268.00 140.00 L312.00 140.00' fill='none' stroke='#0072B2' stroke-width='2.0'/><path d='M322.00 140.00 L312.00 135.00 L312.00 145.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='235.0' y='210.0' font-size='15.8' fill='#0072B2' text-anchor='middle' font-weight='700'>빨라짐, 노즐 구실</text><path d='M385.00 120.00 L585.00 96.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><path d='M385.00 160.00 L585.00 184.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><path d='M398.00 140.00 L442.00 140.00' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-dasharray='5 3'/><path d='M452.00 140.00 L442.00 135.00 L442.00 145.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><path d='M464.50 140.00 L495.50 140.00' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-dasharray='5 3'/><path d='M505.50 140.00 L495.50 135.00 L495.50 145.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><path d='M531.00 140.00 L549.00 140.00' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-dasharray='5 3'/><path d='M559.00 140.00 L549.00 135.00 L549.00 145.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='485.0' y='210.0' font-size='15.8' fill='#D55E00' text-anchor='middle' font-weight='700'>느려짐, 디퓨저 구실</text><text x='18.0' y='288.0' font-size='15.8' fill='#1f2933' text-anchor='start'>초음속</text><text x='18.0' y='314.0' font-size='15.8' fill='#1f2933' text-anchor='start'>Ma &gt; 1</text><path d='M135.00 250.00 L335.00 274.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><path d='M135.00 338.00 L335.00 314.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><path d='M148.00 294.00 L192.00 294.00' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-dasharray='5 3'/><path d='M202.00 294.00 L192.00 289.00 L192.00 299.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><path d='M214.50 294.00 L245.50 294.00' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-dasharray='5 3'/><path d='M255.50 294.00 L245.50 289.00 L245.50 299.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><path d='M281.00 294.00 L299.00 294.00' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-dasharray='5 3'/><path d='M309.00 294.00 L299.00 289.00 L299.00 299.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='235.0' y='364.0' font-size='15.8' fill='#D55E00' text-anchor='middle' font-weight='700'>느려짐, 디퓨저 구실</text><path d='M385.00 274.00 L585.00 250.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><path d='M385.00 314.00 L585.00 338.00' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linejoin='round'/><path d='M411.00 294.00 L429.00 294.00' fill='none' stroke='#0072B2' stroke-width='2.0'/><path d='M439.00 294.00 L429.00 289.00 L429.00 299.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><path d='M464.50 294.00 L495.50 294.00' fill='none' stroke='#0072B2' stroke-width='2.0'/><path d='M505.50 294.00 L495.50 289.00 L495.50 299.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><path d='M518.00 294.00 L562.00 294.00' fill='none' stroke='#0072B2' stroke-width='2.0'/><path d='M572.00 294.00 L562.00 289.00 L562.00 299.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='485.0' y='364.0' font-size='15.8' fill='#0072B2' text-anchor='middle' font-weight='700'>빨라짐, 노즐 구실</text></svg>"
+          },
+          {
+            "id": "fig-ch11-nozzle-ts",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "T-s 선도의 정체 상태와 정적 상태",
+            "svg": "<svg data-gen='응용유체역학/tbh4-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -25.2 640 358.4' role='img' aria-label='T-s 선도에서 정체 상태와 정적 상태. 등엔트로피 흐름은 세로 직선 위에 있어, 정체 상태 T₀ 는 등압선 p₀ 위, 흐르는 기체의 T 는 더 낮은 등압선 p 위에 있다. 그 사이 높이 차가 속도의 몫이고 Ma = 1 이 되는 T* 는 0.833 T₀ 다'><line x1='130.0' y1='260.0' x2='530.0' y2='260.0' stroke='#3a4252' stroke-width='1.4'/><path d='M540.00 260.00 L530.00 265.00 L530.00 255.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='130.0' y1='260.0' x2='130.0' y2='26.0' stroke='#3a4252' stroke-width='1.4'/><path d='M130.00 16.00 L135.00 26.00 L125.00 26.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><g class='mathline'><text x='549.45' y='265.51' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='start' fill='#1f2933'>s</text></g><g class='mathline'><text x='125.39' y='-2.9' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='start' fill='#1f2933'>T</text></g><polyline points='149.0,143.4 154.7,141.4 160.4,139.5 166.1,137.5 171.8,135.4 177.5,133.4 183.2,131.3 188.9,129.1 194.6,126.9 200.3,124.7 206.0,122.5 211.7,120.2 217.4,117.9 223.1,115.5 228.8,113.1 234.5,110.6 240.2,108.2 245.9,105.6 251.6,103.1 257.3,100.4 263.0,97.8 268.7,95.1 274.4,92.4 280.1,89.6 285.8,86.7 291.5,83.8 297.2,80.9 302.9,77.9 308.6,74.9 314.3,71.8 320.0,68.7 325.7,65.5 331.4,62.3 337.1,59.0 342.8,55.6 348.5,52.2 354.2,48.8' fill='none' stroke='#8b929c' stroke-width='1.8' stroke-linejoin='round'/><polyline points='149.0,195.9 154.7,194.8 160.4,193.7 166.1,192.6 171.8,191.5 177.5,190.3 183.2,189.2 188.9,188.0 194.6,186.8 200.3,185.6 206.0,184.4 211.7,183.1 217.4,181.8 223.1,180.5 228.8,179.2 234.5,177.9 240.2,176.5 245.9,175.1 251.6,173.7 257.3,172.2 263.0,170.8 268.7,169.3 274.4,167.8 280.1,166.3 285.8,164.7 291.5,163.1 297.2,161.5 302.9,159.9 308.6,158.2 314.3,156.5 320.0,154.8 325.7,153.0 331.4,151.3 337.1,149.4 342.8,147.6 348.5,145.7 354.2,143.8 359.9,141.9 365.6,139.9 371.3,137.9 377.0,135.9 382.7,133.8 388.4,131.7 394.1,129.6 399.8,127.4 405.5,125.2 411.2,123.0 416.9,120.7 422.6,118.4 428.3,116.0 434.0,113.6 439.7,111.2 445.4,108.7 451.1,106.2 456.8,103.7 462.5,101.1 468.2,98.4 473.9,95.7 479.6,93.0 485.3,90.2 491.0,87.4' fill='none' stroke='#8b929c' stroke-width='1.8' stroke-linejoin='round'/><line x1='320.0' y1='68.7' x2='320.0' y2='154.8' stroke='#0072B2' stroke-width='2.6'/><circle cx='320.0' cy='68.7' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1'/><circle cx='320.0' cy='154.8' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1'/><circle cx='320.0' cy='100.6' r='5' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><text x='320.0' y='320.0' font-size='13.40' fill='#5b6470' text-anchor='middle'>노즐 흐름 전체가 같은 s 의 세로 한 줄 위에 있습니다(k = 1.4)</text><text x='369.7' y='53.1' font-size='15.8' fill='#1f2933' text-anchor='middle'>p₀</text><text x='501.7' y='91.7' font-size='15.8' fill='#1f2933' text-anchor='middle'>p</text><text x='301.5' y='55.9' font-size='15.8' fill='#0072B2' text-anchor='middle'>T₀</text><text x='306.3' y='142.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>T</text><text x='380.1' y='87.8' font-size='15.8' fill='#D55E00' text-anchor='middle'>T* = 0.833 T₀</text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 11.7 의 생각을 우리 그림으로 다시 그림(fa_tbH4). 등엔트로피 노즐 흐름이 T-s 선도의 세로 한 줄이라는 것과 T₀ · T* · T 의 자리를 보인다. 등압선은 꼴, \\(\\frac{T^*}{T_0} = \\frac{2}{k+1}\\) 은 계산값이다."
+          },
+          {
+            "id": "fig-ch11-area-ratio",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "면적비와 마하수 — 한 면적비에 두 해",
+            "svg": "<svg data-gen='응용유체역학/tbh4-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -30.5 640 335' role='img' aria-label='k = 1.4 기체의 면적비와 마하수. 곡선은 Ma = 1 에서 가장 낮은 1 이고, 1 보다 큰 면적비 하나에 아음속 해와 초음속 해가 하나씩 있다. 본문 예 Ma = 2 는 1.69'><line x1='130.0' y1='260.0' x2='530.0' y2='260.0' stroke='#3a4252' stroke-width='1.4'/><path d='M540.00 260.00 L530.00 265.00 L530.00 255.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='130.0' y1='260.0' x2='130.0' y2='26.0' stroke='#3a4252' stroke-width='1.4'/><path d='M130.00 16.00 L135.00 26.00 L125.00 26.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='130.0' y='291.2' font-size='15.8' fill='#1f2933' text-anchor='middle'>0</text><line x1='248.8' y1='260.0' x2='248.8' y2='266.0' stroke='#3a4252' stroke-width='1.2'/><text x='248.8' y='291.2' font-size='15.8' fill='#1f2933' text-anchor='middle'>1</text><line x1='367.5' y1='260.0' x2='367.5' y2='266.0' stroke='#3a4252' stroke-width='1.2'/><text x='367.5' y='291.2' font-size='15.8' fill='#1f2933' text-anchor='middle'>2</text><line x1='486.2' y1='260.0' x2='486.2' y2='266.0' stroke='#3a4252' stroke-width='1.2'/><text x='486.2' y='291.2' font-size='15.8' fill='#1f2933' text-anchor='middle'>3</text><text x='113.0' y='265.5' font-size='15.8' fill='#1f2933' text-anchor='end'>0</text><line x1='124.0' y1='211.1' x2='130.0' y2='211.1' stroke='#3a4252' stroke-width='1.2'/><text x='113.0' y='216.6' font-size='15.8' fill='#1f2933' text-anchor='end'>1</text><line x1='124.0' y1='162.2' x2='130.0' y2='162.2' stroke='#3a4252' stroke-width='1.2'/><text x='113.0' y='167.7' font-size='15.8' fill='#1f2933' text-anchor='end'>2</text><line x1='124.0' y1='113.3' x2='130.0' y2='113.3' stroke='#3a4252' stroke-width='1.2'/><text x='113.0' y='118.8' font-size='15.8' fill='#1f2933' text-anchor='end'>3</text><line x1='124.0' y1='64.4' x2='130.0' y2='64.4' stroke='#3a4252' stroke-width='1.2'/><text x='113.0' y='70.0' font-size='15.8' fill='#1f2933' text-anchor='end'>4</text><g class='mathline'><text x='549.45' y='265.51' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='start' fill='#1f2933'>Ma</text></g><g class='frac'><g class='frac'><text x='130' y='-12.79' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933'>A</text><line x1='117.72' y1='-6.71' x2='142.28' y2='-6.71' stroke='#1f2933' stroke-width='1.02' stroke-linecap='butt'/><text x='130' y='10.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933'>A*</text></g></g><polyline points='145.4,40.2 146.7,55.9 147.9,69.4 149.1,81.2 150.3,91.6 151.5,100.7 152.7,108.9 153.9,116.2 155.2,122.8 156.4,128.8 157.6,134.2 158.8,139.2 160.0,143.7 161.2,147.9 162.5,151.8 163.7,155.3 164.9,158.6 166.1,161.7 167.3,164.5 168.5,167.2 169.7,169.7 171.0,172.0 172.2,174.2 173.4,176.2 174.6,178.1 175.8,179.9 177.0,181.6 178.2,183.2 179.5,184.8 180.7,186.2 181.9,187.6 183.1,188.8 184.3,190.1 185.5,191.2 186.8,192.3 188.0,193.4 189.2,194.3 190.4,195.3 191.6,196.2 192.8,197.0 194.0,197.8 195.3,198.6 196.5,199.3 197.7,200.0 198.9,200.7 200.1,201.3 201.3,202.0 202.6,202.5 203.8,203.1 205.0,203.6 206.2,204.1 207.4,204.6 208.6,205.0 209.8,205.4 211.1,205.9 212.3,206.2 213.5,206.6 214.7,207.0 215.9,207.3 217.1,207.6 218.3,207.9 219.6,208.2 220.8,208.4 222.0,208.7 223.2,208.9 224.4,209.1 225.6,209.3 226.9,209.5 228.1,209.7 229.3,209.9 230.5,210.0 231.7,210.2 232.9,210.3 234.1,210.4 235.4,210.6 236.6,210.7 237.8,210.7 239.0,210.8 240.2,210.9 241.4,211.0 242.7,211.0 243.9,211.0 245.1,211.1 246.3,211.1 247.5,211.1 248.7,211.1' fill='none' stroke='#0072B2' stroke-width='2.6' stroke-linejoin='round'/><polyline class='guide' points='249.9,211.1 251.2,211.1 252.4,211.1 253.6,211.0 254.8,211.0 256.0,211.0 257.2,210.9 258.5,210.9 259.7,210.8 260.9,210.7 262.1,210.6 263.3,210.5 264.5,210.4 265.7,210.3 267.0,210.2 268.2,210.1 269.4,210.0 270.6,209.8 271.8,209.7 273.0,209.6 274.2,209.4 275.5,209.2 276.7,209.1 277.9,208.9 279.1,208.7 280.3,208.5 281.5,208.3 282.8,208.1 284.0,207.9 285.2,207.7 286.4,207.5 287.6,207.3 288.8,207.0 290.0,206.8 291.3,206.6 292.5,206.3 293.7,206.1 294.9,205.8 296.1,205.5 297.3,205.2 298.6,205.0 299.8,204.7 301.0,204.4 302.2,204.1 303.4,203.8 304.6,203.4 305.8,203.1 307.1,202.8 308.3,202.5 309.5,202.1 310.7,201.8 311.9,201.4 313.1,201.0 314.4,200.7 315.6,200.3 316.8,199.9 318.0,199.5 319.2,199.1 320.4,198.7 321.6,198.3 322.9,197.9 324.1,197.5 325.3,197.1 326.5,196.6 327.7,196.2 328.9,195.7 330.1,195.3 331.4,194.8 332.6,194.3 333.8,193.9 335.0,193.4 336.2,192.9 337.4,192.4 338.7,191.9 339.9,191.3 341.1,190.8 342.3,190.3 343.5,189.8 344.7,189.2 345.9,188.7 347.2,188.1 348.4,187.5 349.6,186.9 350.8,186.4 352.0,185.8 353.2,185.2 354.5,184.6 355.7,183.9 356.9,183.3 358.1,182.7 359.3,182.0 360.5,181.4 361.7,180.7 363.0,180.1 364.2,179.4 365.4,178.7 366.6,178.0 367.8,177.3 369.0,176.6 370.3,175.9 371.5,175.2 372.7,174.4 373.9,173.7 375.1,172.9 376.3,172.2 377.5,171.4 378.8,170.6 380.0,169.8 381.2,169.0 382.4,168.2 383.6,167.4 384.8,166.5 386.0,165.7 387.3,164.8 388.5,164.0 389.7,163.1 390.9,162.2 392.1,161.3 393.3,160.4 394.6,159.5 395.8,158.6 397.0,157.7 398.2,156.7 399.4,155.8 400.6,154.8 401.8,153.8 403.1,152.8 404.3,151.8 405.5,150.8 406.7,149.8 407.9,148.8 409.1,147.7 410.4,146.7 411.6,145.6 412.8,144.5 414.0,143.4 415.2,142.3 416.4,141.2 417.6,140.1 418.9,138.9 420.1,137.8 421.3,136.6 422.5,135.4 423.7,134.2 424.9,133.0 426.2,131.8 427.4,130.6 428.6,129.4 429.8,128.1 431.0,126.8 432.2,125.5 433.4,124.2 434.7,122.9 435.9,121.6 437.1,120.3 438.3,118.9 439.5,117.6 440.7,116.2 441.9,114.8 443.2,113.4 444.4,111.9 445.6,110.5 446.8,109.1 448.0,107.6 449.2,106.1 450.5,104.6 451.7,103.1 452.9,101.6 454.1,100.0 455.3,98.4 456.5,96.9 457.7,95.3 459.0,93.7 460.2,92.0 461.4,90.4 462.6,88.7 463.8,87.1 465.0,85.4 466.3,83.7 467.5,81.9 468.7,80.2 469.9,78.4 471.1,76.6 472.3,74.9 473.5,73.0 474.8,71.2 476.0,69.4 477.2,67.5 478.4,65.6 479.6,63.7 480.8,61.8 482.1,59.8 483.3,57.9 484.5,55.9 485.7,53.9 486.9,51.9 488.1,49.8 489.3,47.8 490.6,45.7 491.8,43.6 493.0,41.5' fill='none' stroke='#D55E00' stroke-width='2.6' stroke-linejoin='round' stroke-dasharray='8 4'/><line class='guide' x1='130.0' y1='211.1' x2='510.0' y2='211.1' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='4 3'/><circle cx='248.8' cy='211.1' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><line class='guide' x1='174.2' y1='177.5' x2='367.5' y2='177.5' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='3 3'/><circle cx='367.5' cy='177.5' r='5' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><circle cx='174.2' cy='177.5' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1'/><text x='248.8' y='232.4' font-size='15.8' fill='#1f2933' text-anchor='middle'>목 Ma = 1</text><text x='427.7' y='198.8' font-size='15.8' fill='#D55E00' text-anchor='middle'>Ma = 2 → 1.69</text><text x='218.1' y='164.7' font-size='15.8' fill='#0072B2' text-anchor='middle'>Ma = 0.37</text><text x='201.6' y='141.7' font-size='15.8' fill='#0072B2' text-anchor='middle'>아음속</text><text x='435.5' y='79.1' font-size='15.8' fill='#D55E00' text-anchor='middle'>초음속</text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 11.10 의 생각을 우리 그림으로 다시 그림(fa_tbH4). 본문 면적비 식을 k = 1.4 로 찍고 mx 예 Ma = 2(1.69)와 같은 면적비의 아음속 해를 함께 찍었다."
+          }
+        ],
+        "widgets": [
+          {
+            "id": "wid-11-choked-nozzle",
+            "title": "배압을 낮춰 가면 목이 막히고, 그 뒤로는 충격파 자리만 출구 쪽으로 밀려난다",
+            "rationale": "fa_fluids2(2026-12-03). 정지 그림 fig-ch11-area-velocity 는 면적과 속도 변화의 부호만 보인다. 이 위젯은 본문과 같은 면적비 2 노즐에서 배압 비 \\(\\frac{p_b}{p_0}\\) 를 바꿔 축을 따른 압력비, 마하수, 질량유량 곡선을 함께 움직이고 「막힌 뒤 배압을 더 낮추면 유량은?」을 먼저 묻는다. 값: 면적비 2 에서 제1 임계 0.937, 출구 충격파 0.513, 설계 0.094, 배압 비 0.8 의 충격파 자리 \\(\\frac{x}{L} \\approx 0.73\\)(본문 목록과 같음) — buildlib.widgets.nozzle_state 와 검산 스크립트 대조.",
+            "widget": {
+              "kind": "choked-nozzle",
+              "params": {
+                "pb": 0.8,
+                "Ae": 2
+              },
+              "caption": "초기 면적비 \\(\\frac{A_e}{A_t}=2\\)에서 배압비 0.8이면 목에서 음속에 도달하고 확대부 안의 \\(\\frac{x}{L}\\approx0.73\\)에 충격파가 생깁니다. 이 면적비에서 배압비가 약 0.937보다 크면 목까지 아음속입니다. 약 0.513보다 낮아지면 목을 지난 확대부 전체가 초음속입니다. 임계 배압비는 면적비에 따라 달라집니다. 설계 근처 표시는 조절 눈금 중 설계 배압비에 가장 가까운 값입니다."
+            }
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-af11-cd-nozzle-not-always-supersonic",
+            "note": "「축소-확대 노즐을 달면 출구에서는 언제나 초음속이 나온다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 배압이 충분히 낮지 않으면 노즐 전체가 아음속이거나, 확대부 안의 충격파 뒤에서 다시 아음속이 됩니다. 이렇게 믿기 쉬운 까닭은 로켓 노즐 사진이 늘 설계 조건의 초음속 분사만 보여 주기 때문입니다. 바르게 보면 모양은 초음속을 허락할 뿐이고, **출구 상태를 정하는 것은 배압과 정체압력의 비**입니다.",
+            "belief": "축소-확대 노즐을 달면 출구에서는 언제나 초음속이 나옵니다.",
+            "refute": "아닙니다. 배압이 충분히 낮지 않으면 노즐 전체가 아음속이거나, 확대부 안의 충격파 뒤에서 다시 아음속이 됩니다.",
+            "why": "로켓 노즐 사진이 늘 설계 조건의 초음속 분사만 보여 줍니다.",
+            "model": "모양은 초음속을 허락할 뿐이고, **출구 상태를 정하는 것은 배압과 정체압력의 비**입니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-isentropic-nozzle-b1",
+            "anchor": "면적-속도 관계식에서 분모 (1 - Ma²)의 부호가 Ma = 1에서 뒤집히므로, 아음속은 축소부에서, 초음속은 확대부에서 가속합니다.",
+            "prose": "단면적이 변하는 등엔트로피 통로에서 연속식 로그 미분(\\(\\frac{d\\rho}{\\rho} + \\frac{dA}{A} + \\frac{dV}{V} = 0\\))에 \\(dp = -\\rho V\\,dV\\)와 \\(c^2 = \\frac{dp}{d\\rho}\\)을 결합하면 가변 단면 압축성 유동의 핵심 지배식을 얻습니다.\n\n\\(\\frac{dV}{V} = -\\frac{dA}{A}\\frac{1}{1 - Ma^2}\\)\n\n아음속(\\(Ma < 1\\))에서는 단면이 좁아질수록 빨라지지만, 초음속(\\(Ma > 1\\))에서는 밀도가 속도보다 더 빨리 줄어들어 거꾸로 **단면이 넓어져야 가속**합니다. 따라서 정지 기체를 초음속까지 가속하려면 반드시 **축소-확대(C-D) 노즐**이 필요하며, 음속(\\(Ma = 1\\))은 \\(dA = 0\\)인 목(throat)에서만 도달합니다.",
+            "stageState": {
+              "assetId": "fig-ch11-area-velocity",
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-isentropic-nozzle-b2",
+            "anchor": "면적비 \\(\\frac{A}{A^*} > 1\\)에는 아음속과 초음속 두 해가 대응하며, 목이 음속(Ma = 1)에 닿으면 배압을 더 낮춰도 유량이 늘지 않는 막힘이 일어납니다.",
+            "prose": "목에서 \\(Ma = 1\\)이 되는 임계 상태(별표 표기, 공기 \\(k = 1.4\\)에서 \\(\\frac{T^*}{T_0} = 0.833\\), \\(\\frac{p^*}{p_0} = 0.528\\), \\(\\frac{\\rho^*}{\\rho_0} = 0.634\\))의 단면적 \\(A^*\\)를 기준으로 쓰면 면적비와 최대 막힘 유량은 다음과 같습니다.\n\n\\(\\frac{A}{A^*} = \\frac{1}{Ma}\\left[\\frac{2}{k+1}\\left(1 + \\frac{k-1}{2}Ma^2\\right)\\right]^{\\frac{k+1}{2(k-1)}},\\qquad \\dot{m}_{\\max} = 0.6847\\,\\frac{p_0 A^*}{\\sqrt{RT_0}}\\ (k = 1.4)\\)\n\n배압비 \\(\\frac{p_b}{p_0}\\)가 임계값에 닿아 목이 음속이 되면 하류 압력 저하 신호가 음속으로 거슬러 목을 넘지 못하므로 **막힘(choked flow)**이 일어나 유량이 고정됩니다. 유량을 더 늘리려면 상류 정체압력 \\(p_0\\)를 높이거나 목 면적 \\(A^*\\)을 키워야 합니다.",
+            "stageState": {
+              "assetId": "fig-ch11-area-ratio",
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-isentropic-nozzle-b3",
+            "anchor": "축소-확대 노즐은 배압비에 따라 벤투리, 내부 충격파, 과팽창, 설계·부족팽창 네 영역으로 갈리며, 내부 충격파 뒤 출구 마하수는 A* 이동 직결식으로 역산합니다.",
+            "prose": "축소-확대 노즐(\\(\\frac{A_e}{A_t} = 2\\) 공기 노즐 기준)은 배압비 \\(\\frac{p_b}{p_0}\\)를 낮춰 갈 때 네 영역을 차례로 거칩니다: ⑴ **벤투리 영역**(\\(> 0.937\\), 전 구간 아음속), ⑵ **내부 충격파 영역**(\\(0.513 < \\frac{p_b}{p_0} < 0.937\\), 확대부 내부 수직충격파), ⑶ **과팽창 영역**(\\(0.094 < \\frac{p_b}{p_0} < 0.513\\), 출구 밖 경사충격파), ⑷ **설계·부족팽창 영역**(\\(\\le 0.094\\), 무파 설계 또는 출구 밖 팽창파).\n\n**실전 속산 — 충격파 전후 임계 기준면적(\\(A^*\\)) 이동 직결식:** 단열 정상 노즐(\\(T_{0x} = T_{0y}\\))에서는 질량유량 보존(\\(\\dot{m} \\propto p_0 A^*\\))에 따라 다음 관계가 정확히(오차 0 %) 성립합니다.\n\n\\(\\frac{A_x^*}{A_y^*} = \\frac{p_{0y}}{p_{0x}},\\qquad A_y^* = A_t\\frac{p_{0x}}{p_{0y}},\\qquad \\frac{A_e}{A_y^*} = \\frac{A_e}{A_t}\\frac{p_{0y}}{p_{0x}}\\)\n\n**10장 개수로 대 11장 압축성 유동의 물리 대응:**\n\n| 물리 대응 항목 | 10장 개수로 유동 (자유표면) | 11장 압축성 기체 유동 (이상기체) |\n|---|---|---|\n| 상태 변수와 파속 | 수심 \\(y\\), 표면파속 \\(c = \\sqrt{gy}\\) | 밀도 \\(\\rho\\), 온도 \\(T\\), 음속 \\(c = \\sqrt{kRT}\\) |\n| 지배 무차원수 | 프루드수 \\(Fr = \\frac{V}{\\sqrt{gy}}\\) | 마하수 \\(Ma = \\frac{V}{\\sqrt{kRT}}\\) |\n| 임계 초킹(막힘) | \\(Fr = 1\\) (바닥 턱, 수축부) | \\(Ma = 1\\) (노즐 목 \\(A_t\\)) |\n| 불연속 비가역 천이 | 수력도약 (\\(Fr_1 > 1 \\to Fr_2 < 1,\\ h_L > 0\\)) | 정상충격파 (\\(Ma_x > 1 \\to Ma_y < 1,\\ \\Delta s > 0,\\ p_{0y} < p_{0x}\\)) |",
+            "stageState": {
+              "assetId": "fig-ch11-nozzle-ts",
+              "dimOthers": false,
+              "step": 3
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-11-5-choked-backpressure",
+            "title": "막힌 노즐에서 유량을 늘리는 유일한 방법",
+            "prompt": "수축 노즐 출구가 이미 음속(\\(Ma = 1\\))으로 막힌 상태에서 하류 배압 \\(p_b\\)를 절반으로 더 낮추면 질량유량이 어떻게 되며, 유량을 실제로 늘리려면 무엇을 바꿔야 하나요?",
+            "answer": "하류 압력 저하 신호가 음속 목을 거슬러 올라가지 못하므로 질량유량은 변하지 않습니다. \\(\\dot{m}_{\\max} \\propto \\frac{p_0 A^*}{\\sqrt{T_0}}\\)이므로 유량을 늘리려면 상류 정체압력 \\(p_0\\)를 높이거나 목 면적 \\(A^*\\)을 넓히거나 \\(T_0\\)를 낮춰야 합니다.",
+            "objectives": [
+              "lo5"
+            ]
+          },
+          {
+            "id": "wu-11-5-supersonic-converging",
+            "title": "초음속 유동이 수축 덕트에 들어갈 때의 속도 변화",
+            "prompt": "초음속(\\(Ma > 1\\)) 기류가 단면적이 점점 좁아지는 수축 통로로 등엔트로피 유입되면 속도는 빨라지나요, 느려지나요?",
+            "answer": "느려집니다. \\(\\frac{dV}{V} = -\\frac{dA}{A}\\frac{1}{1 - Ma^2}\\)에서 \\(1 - Ma^2 < 0\\)이므로 \\(dA < 0\\)일 때 \\(dV < 0\\)이 되어 초음속 디퓨저로 작동합니다.",
+            "objectives": [
+              "lo5"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "축소-확대 노즐의 배압 영역 판정과 내부 충격파 역산",
+          "prompt": "기하 면적비 \\(\\frac{A_e}{A_t}\\)와 배압비 \\(\\frac{p_b}{p_0}\\)가 주어진 축소-확대 노즐 문제를 풀 때의 첫 판단을 고르시오.",
+          "slot1Label": "① 축소-확대 노즐 출구 상태(아음속 대 초음속)를 가르는 결정 변수",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "기하 면적비 \\(\\frac{A_e}{A_t}\\)로 구한 3개 임계 압력비와 실제 배압비 \\(\\frac{p_b}{p_0}\\)를 대조해 4영역 중 확정"
+            },
+            {
+              "id": "b",
+              "label": "확대부 형상이 설치되어 있고 목 면적보다 출구 면적이 크기만 하면 실제 배압비 크기와 무관하게 노즐 출구는 등엔트로피 초음속 유동으로 확정"
+            },
+            {
+              "id": "c",
+              "label": "노즐 목에서 임계 상태인 \\(Ma = 1\\)에 도달하기만 하면 하류 확대부 내부에서는 수직충격파가 형성되지 않으므로 출구까지 등엔트로피 초음속 유지"
+            }
+          ],
+          "slot2Label": "② 확대부 내부에 정상충격파가 섰을 때 출구 아음속 마하수 \\(Ma_e\\)를 빠르게 구하는 연결",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "단열 질량보존 \\(A_y^* = A_t\\frac{p_{0x}}{p_{0y}}\\)으로 새 기준면적을 구해 \\(\\frac{A_e}{A_y^*}\\)의 아음속 가지를 읽음"
+            },
+            {
+              "id": "y",
+              "label": "충격파 뒤에도 \\(A^* = A_t\\)가 불변이므로 원래 \\(\\frac{A_e}{A_t}\\)의 아음속 해를 그대로 사용"
+            },
+            {
+              "id": "z",
+              "label": "충격파 뒤 확대부는 초음속 가속 구간이므로 출구 마하수가 1보다 커짐"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "C-D 노즐은 배압비 \\(\\frac{p_b}{p_0}\\)로 4영역을 먼저 가르고, 내부 충격파 뒤에는 \\(p_0\\) 감소에 비례해 커진 \\(A_y^*\\)로 출구 아음속 마하수를 역산합니다.",
+          "errMsg": "확대부가 있어도 배압이 높으면 벤투리 아음속이나 내부 충격파가 생기며, 충격파 뒤에는 \\(p_0\\)가 줄어 \\(A_y^* > A_t\\)로 바뀝니다."
+        },
+        "workedExample": {
+          "id": "we-ch11-normal-shock-nozzle",
+          "title": "막힌 축소-확대 노즐의 최대 질량유량과 확대부 내부 정상충격파 뒤 A* 이동 계산",
+          "given": "정체압력 \\(p_{0x} = 500\\,\\mathrm{kPa}\\), 정체온도 \\(T_0 = 320\\,\\mathrm{K}\\)인 공기 저장조(\\(k = 1.4\\), \\(R = 287\\,\\mathrm{J/(kg\\cdot K)}\\))가 목 면적 \\(A_t = 4.00\\,\\mathrm{cm^2}\\), 출구 면적 \\(A_e = 10.0\\,\\mathrm{cm^2}\\)인 축소-확대 노즐로 공기를 방출합니다. 목은 음속으로 막혀 있고 확대부 내부에서 상류 마하수 \\(Ma_x = 1.80\\)인 지점에 정상충격파가 형성되어 있을 때 (1) 노즐 질량유량 \\(\\dot{m}\\), (2) 충격파 뒤 마하수 \\(Ma_y\\)와 정체압력비 \\(\\frac{p_{0y}}{p_{0x}}\\), (3) 충격파 뒤 임계 기준면적 \\(A_y^*\\)와 출구 면적비 \\(\\frac{A_e}{A_y^*}\\)를 구하시오.",
+          "objectives": [
+            "lo4",
+            "lo5"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 목이 막혀 있으므로 \\(p_{0x} = 5.00\\times 10^5\\,\\mathrm{Pa}\\), \\(A_t = 4.00\\times 10^{-4}\\,\\mathrm{m^2}\\)을 막힘 유량식 \\(\\dot{m}_{\\max} = 0.6847\\,\\frac{p_{0x} A_t}{\\sqrt{RT_0}}\\)에 대입하면 \\(\\dot{m} =\\) ___BLANK_1___ 입니다.",
+              "ans": "\\(0.452\\,\\mathrm{kg/s}\\)",
+              "explain": "\\(\\sqrt{RT_0} = \\sqrt{(287)(320)} = 303.1\\,\\mathrm{m/s}\\)이므로 \\(\\dot{m} = 0.6847\\,\\frac{(5.00\\times 10^5)(4.00\\times 10^{-4})}{303.1} = 0.4519\\,\\mathrm{kg/s} \\approx 0.452\\,\\mathrm{kg/s}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — \\(Ma_x = 1.80\\) 정상충격파에서 \\(Ma_y = \\sqrt{\\frac{0.4(1.80)^2 + 2}{2.8(1.80)^2 - 0.4}} = 0.617\\), \\(\\frac{p_y}{p_x} = 3.613\\)이며 정체압력비 \\(\\frac{p_{0y}}{p_{0x}} =\\) ___BLANK_2___ 입니다.",
+              "ans": "\\(0.813\\)",
+              "explain": "\\(\\frac{p_{0y}}{p_{0x}} = (3.613)\\left(\\frac{2 + 0.4(0.6165)^2}{2 + 0.4(1.80)^2}\\right)^{3.5} = 0.8127 \\approx 0.813\\)로 정체압력의 약 18.7 %가 충격파에서 영구 손실됩니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — \\(A^*\\) 이동 직결식 \\(A_y^* = A_t\\frac{p_{0x}}{p_{0y}} = \\frac{4.00}{0.8127} = 4.92\\,\\mathrm{cm^2}\\)을 적용하면 출구 기준 면적비 \\(\\frac{A_e}{A_y^*} =\\) ___BLANK_3___ 이고, 충격파 뒤 확대부는 아음속 디퓨저로 작동하므로 출구 유동은 아음속입니다.",
+              "ans": "\\(2.03\\)",
+              "explain": "\\(\\frac{A_e}{A_y^*} = \\frac{10.0}{4.922} = 2.032 \\approx 2.03\\)이며, 면적비 2.032의 아음속 가지에서 출구 마하수(\\(Ma_e \\approx 0.30\\))를 곧바로 읽을 수 있습니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "stagnation-properties-derivation",
+        "sectionRef": "sec-stagnation-properties",
+        "kind": "derivation",
+        "topic": "정체온도비 · 정체압력비의 유도",
+        "name": "정체엔탈피에서 마하수로 쓴 정체온도비와 정체압력비를 얻는다",
+        "latex": [
+          "\\frac{T_0}{T} = 1+\\frac{k-1}{2}Ma^2",
+          "\\frac{p_0}{p} = \\left(1+\\frac{k-1}{2}Ma^2\\right)^{\\frac{k}{k-1}}",
+          "\\frac{\\rho_0}{\\rho} = \\left(1+\\frac{k-1}{2}Ma^2\\right)^{\\frac{1}{k-1}}"
+        ],
+        "appliesTo": "비열이 일정한 이상기체가 단열로 정체점까지 감속할 때, 정지 상태의 온도와 압력을 흐름의 마하수로 구하는 절차입니다.",
+        "assumptions": [
+          "정상유동이고 열전달 · 축일이 없으며, 위치에너지 변화는 무시합니다",
+          "이상기체이고 비열 \\(c_p\\), 비열비 \\(k\\) 가 일정합니다",
+          "정체점까지의 감속 과정은 마찰이 없는 등엔트로피 과정입니다"
+        ],
+        "variables": {
+          "T_0, p_0": "정체온도, 정체압력(흐름을 정지시켰을 때의 값)",
+          "T, p, V": "정지시키기 전 흐름의 온도, 압력, 속도",
+          "c_p": "정압비열",
+          "k": "비열비",
+          "Ma": "흐름의 마하수"
+        },
+        "derivationSteps": [
+          {
+            "text": "정체점까지 감속하는 유선에 에너지방정식을 쓰고, 열전달 · 일 · 위치에너지를 빼면 정체엔탈피가 남습니다.",
+            "equations": [
+              "h_0 = h + \\frac{V^2}{2}"
+            ],
+            "show": [
+              "g-flow",
+              "g-stag",
+              "g-note-1"
+            ]
+          },
+          {
+            "text": "비열이 일정한 이상기체라 \\(h = c_{p}T\\) 이므로 정체엔탈피 식은 온도의 식이 됩니다.",
+            "equations": [
+              "c_{p}T_0 = c_{p}T + \\frac{V^2}{2} \\;\\Rightarrow\\; T_0 = T + \\frac{V^2}{2c_{p}}"
+            ],
+            "show": [
+              "g-flow",
+              "g-stag",
+              "g-note-2"
+            ]
+          },
+          {
+            "text": "앞 걸음의 \\(T_0 = T + \\frac{V^2}{2c_{p}}\\) 의 양변을 T 로 나눕니다.",
+            "equations": [
+              "\\frac{T_0}{T} = 1 + \\frac{V^2}{2c_{p}T}"
+            ],
+            "show": [
+              "g-flow",
+              "g-stag",
+              "g-note-3"
+            ]
+          },
+          {
+            "text": "이상기체의 \\(c_p = \\frac{kR}{k-1}\\) 와 음속 \\(c^2 = kRT\\) 를 앞 걸음의 속도항에 넣으면 \\(\\frac{V}{c} = Ma\\) 가 나옵니다.",
+            "equations": [
+              "\\frac{V^2}{2c_{p}T} = \\frac{(k-1)V^2}{2kRT} = \\frac{k-1}{2}\\frac{V^2}{c^2}",
+              "\\frac{T_0}{T} = 1+\\frac{k-1}{2}Ma^2"
+            ],
+            "show": [
+              "g-flow",
+              "g-stag",
+              "g-note-4"
+            ]
+          },
+          {
+            "text": "\\(\\frac{p}{\\rho^k}\\) 가 일정한 등엔트로피 과정이니 압력비 · 밀도비는 온도비의 거듭제곱입니다.",
+            "equations": [
+              "\\frac{p_0}{p} = \\left(\\frac{T_0}{T}\\right)^{\\frac{k}{k-1}}, \\quad \\frac{\\rho_0}{\\rho} = \\left(\\frac{T_0}{T}\\right)^{\\frac{1}{k-1}}",
+              "\\frac{p_0}{p} = \\left(1+\\frac{k-1}{2}Ma^2\\right)^{\\frac{k}{k-1}},\\quad \\frac{\\rho_0}{\\rho} = \\left(1+\\frac{k-1}{2}Ma^2\\right)^{\\frac{1}{k-1}}"
+            ],
+            "show": [
+              "g-flow",
+              "g-stag",
+              "g-note-5"
+            ]
+          },
+          {
+            "text": "확인 — 본문 예제의 \\(Ma = 0.5\\), \\(k = 1.4\\) 를 넣어 봅니다.",
+            "equations": [
+              "\\frac{T_0}{T} = 1+0.2(0.5)^2 = 1.05, \\quad \\frac{p_0}{p} = (1.05)^{3.5} \\approx 1.19"
+            ],
+            "show": [
+              "g-flow",
+              "g-stag",
+              "g-note-6"
+            ]
+          }
+        ],
+        "notes": "속도 V 가 크면 \\(T_0\\) 는 T 보다 확연히 크고, 감속이 등엔트로피가 아니면(예: 충격파) \\(T_0\\) 는 같아도 \\(p_0\\) 는 줄어듭니다.",
+        "figure": {
+          "id": "fig-deriv-stagnation",
+          "svg": "<svg viewBox='0 25.5 640 216.4' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='정체점까지 감속하는 유선. 상류의 T, p, V 가 물체 앞 정체점에서 T0, p0, V=0 이 된다'><rect y='25.5' width='640' height='210.7' rx='10' fill='#f2f5ee'/><g id='g-flow'><path d='M600,40 H470 Q400,40 400,110 Q400,180 470,180 H600 Z' fill='#7e8ea1' stroke='#7e8ea1' stroke-width='2'/><path d='M60,66 H290 C350,66 390,30 470,30 H600' stroke='#4d7690' stroke-width='1.6' fill='none'/><path d='M60,154 H290 C350,154 390,190 470,190 H600' stroke='#4d7690' stroke-width='1.6' fill='none'/><path d='M60.0,110.0 H376.0' stroke='#4d7690' stroke-width='2' fill='none'/><path d='M386.0,110.0 L376.0,106.0 L376.0,114.0 Z' fill='#4d7690' stroke='#4d7690' stroke-width='0.75' stroke-linejoin='round'/><text x='70.0' y='92.0' text-anchor='start' font-size='15.75' fill='#2c3a44' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>T, p, V</text></g><g id='g-stag'><circle cx='400' cy='110' r='5' fill='#b0413e'/><text x='384.0' y='90.0' text-anchor='end' font-size='15.75' fill='#b0413e' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>T<tspan baseline-shift='sub' font-size='88%'>0</tspan>, p<tspan baseline-shift='sub' font-size='88%'>0</tspan>, V = 0</text></g><g id='g-note-1' class='fig-note'><text x='320.0' y='228.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>유선 위 에너지 보존</text></g><g id='g-note-2' class='fig-note'><text x='320.0' y='228.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>엔탈피를 온도의 식으로 바꾼다</text></g><g id='g-note-3' class='fig-note'><text x='320.0' y='228.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>양변을 T 로 나눕니다</text></g><g id='g-note-4' class='fig-note'><text x='320.0' y='228.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>c<tspan baseline-shift='sub' font-size='88%'>p</tspan> 와 음속식을 넣으면 속도항이 Ma² 이 됩니다</text></g><g id='g-note-5' class='fig-note'><text x='320.0' y='228.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>정체과정은 등엔트로피라 압력 · 밀도도 온도비로</text></g><g id='g-note-6' class='fig-note'><text x='320.0' y='228.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>Ma = 0.5, k = 1.4 를 넣어 봅니다</text></g></svg>",
+          "numericLabels": "intentional",
+          "groundClass": "other"
+        }
+      },
+      {
+        "id": "f-appfluid11-normal-shock",
+        "sectionRef": "sec-normal-shock",
+        "kind": "derivation",
+        "topic": "정상충격파 마하수 관계의 유도",
+        "name": "연속, 운동량, 에너지 방정식을 결합해 충격파 앞뒤의 마하수 관계를 얻는다",
+        "latex": "Ma_y^2 = \\frac{(k-1)Ma_x^2+2}{2kMa_x^2-(k-1)}",
+        "appliesTo": "정상충격파의 상류 조건(Ma_x)으로부터 하류 마하수(Ma_y)를 구하는 절차입니다.",
+        "assumptions": [
+          "충격파는 두께가 0에 가까운 불연속면으로 근사합니다",
+          "충격파를 지나는 동안 열전달도 일도 없습니다(단열, 벽 마찰 없음)"
+        ],
+        "variables": {
+          "Ma_x, Ma_y": "충격파 상류, 하류의 마하수",
+          "k": "비열비"
+        },
+        "derivationSteps": [
+          {
+            "text": "충격파 앞뒤에 연속방정식(질량유량 보존)을 씁니다.",
+            "equations": [
+              "\\rho_x V_x = \\rho_y V_y"
+            ],
+            "show": [
+              "g-duct",
+              "g-lab",
+              "g-cv",
+              "g-note-1"
+            ]
+          },
+          {
+            "text": "운동량방정식(압력차가 운동량 변화와 균형)을 씁니다.",
+            "equations": [
+              "p_x+\\rho_x V_x^2 = p_y+\\rho_y V_y^2"
+            ],
+            "show": [
+              "g-duct",
+              "g-lab",
+              "g-cv",
+              "g-note-2"
+            ]
+          },
+          {
+            "text": "충격파는 두께가 0이라 열전달도 일도 없으므로, 에너지방정식은 정체엔탈피(따라서 정체온도)가 보존된다는 조건이 됩니다.",
+            "equations": [
+              "T_{0y} = T_{0x}"
+            ],
+            "show": [
+              "g-duct",
+              "g-lab",
+              "g-cv",
+              "g-t0",
+              "g-note-3"
+            ]
+          },
+          {
+            "text": "정체온도 공식을 양쪽에 적고, 앞 걸음의 보존 조건으로 둘을 같다고 놓아 온도비를 두 마하수의 함수로 얻습니다.",
+            "equations": [
+              "T_0 = T\\left(1+\\frac{k-1}{2}Ma^2\\right)",
+              "T_y\\left(1+\\frac{k-1}{2}Ma_y^2\\right) = T_x\\left(1+\\frac{k-1}{2}Ma_x^2\\right)"
+            ],
+            "show": [
+              "g-duct",
+              "g-lab",
+              "g-cv",
+              "g-t0",
+              "g-note-4"
+            ]
+          },
+          {
+            "text": "연속·운동량 방정식을 이상기체 음속·마하수로 정리하고 에너지방정식의 온도비와 결합해 Ma_y²의 이차방정식을 얻습니다.",
+            "equations": [
+              "Ma_y^2\\left[2kMa_x^2-(k-1)\\right] = (k-1)Ma_x^2+2"
+            ],
+            "show": [
+              "g-duct",
+              "g-lab",
+              "g-cv",
+              "g-t0",
+              "g-note-5"
+            ]
+          },
+          {
+            "text": "Ma_y²에 대해 정리합니다.",
+            "equations": [
+              "Ma_y^2 = \\frac{(k-1)Ma_x^2+2}{2kMa_x^2-(k-1)}"
+            ],
+            "show": [
+              "g-duct",
+              "g-lab",
+              "g-cv",
+              "g-t0",
+              "g-note-6"
+            ]
+          },
+          {
+            "text": "확인 — 풍동 시험부 예제의 Ma_x=2.0을 넣어 봅니다.",
+            "equations": [
+              "Ma_y^2 = \\frac{0.4\\times4+2}{2\\times1.4\\times4-0.4} = \\frac{3.6}{10.8} \\;\\Rightarrow\\; Ma_y \\approx 0.577"
+            ],
+            "show": [
+              "g-duct",
+              "g-lab",
+              "g-cv",
+              "g-t0",
+              "g-note-7"
+            ]
+          }
+        ],
+        "notes": "이차방정식의 다른 해 Ma_y = Ma_x 는 충격파가 없는 자명한 경우입니다.",
+        "figure": {
+          "id": "fig-deriv-normal-shock",
+          "svg": "<svg viewBox='0 4.6 640 249.3' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='덕트 속 정상충격파. 상류 x 의 초음속 흐름이 충격파를 지나 하류 y 의 아음속이 되고, 충격파를 감싼 검사체적에서 연속 운동량 에너지 방정식을 쓴다'><rect y='4.6' width='640' height='243.9' rx='10' fill='#f2f5ee'/><g id='g-duct'><path d='M30,90 H610 M30,190 H610' stroke='#7e8ea1' stroke-width='4' fill='none'/><path d='M320,92 V188' stroke='#b0413e' stroke-width='5' fill='none'/><path d='M90.0,155.0 H200.0' stroke='#4d7690' stroke-width='2' fill='none'/><path d='M210.0,155.0 L200.0,151.0 L200.0,159.0 Z' fill='#4d7690' stroke='#4d7690' stroke-width='0.75' stroke-linejoin='round'/><path d='M430.0,155.0 H480.0' stroke='#4d7690' stroke-width='2' fill='none'/><path d='M490.0,155.0 L480.0,151.0 L480.0,159.0 Z' fill='#4d7690' stroke='#4d7690' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='66.0' text-anchor='middle' font-size='15.75' fill='#b0413e' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>충격파</text></g><g id='g-lab'><text x='135.0' y='128.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>상류 x, Ma &gt; 1</text><text x='505.0' y='128.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>하류 y, Ma &lt; 1</text></g><g id='g-cv'><path d='M230,36 H410 V208 H230 Z' stroke='#2c3a44' stroke-width='1.6' stroke-dasharray='7 4' class='guide' fill='none'/><text x='230.0' y='22.0' text-anchor='start' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>검사체적</text></g><g id='g-t0' class='fig-note'><text x='332.0' y='172.0' text-anchor='start' font-size='15.75' fill='#b0413e' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>T<tspan baseline-shift='sub' font-size='88%'>0</tspan> 보존</text></g><g id='g-note-1' class='fig-note'><text x='320.0' y='240.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>질량유량 ρV 는 충격파 앞뒤가 같습니다</text></g><g id='g-note-2' class='fig-note'><text x='320.0' y='240.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>압력 차이가 곧 운동량 변화</text></g><g id='g-note-3' class='fig-note'><text x='320.0' y='240.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>단열이라 정체온도가 그대로입니다</text></g><g id='g-note-4' class='fig-note'><text x='320.0' y='240.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>양쪽 정체온도 식을 같다고 놓습니다</text></g><g id='g-note-5' class='fig-note'><text x='320.0' y='240.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>연속 · 운동량 식과 결합해 Ma<tspan baseline-shift='sub' font-size='88%'>y</tspan> 의 이차식</text></g><g id='g-note-6' class='fig-note'><text x='320.0' y='240.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>Ma<tspan baseline-shift='sub' font-size='88%'>y</tspan> 에 대해 정리합니다</text></g><g id='g-note-7' class='fig-note'><text x='320.0' y='240.0' text-anchor='middle' font-size='15.75' fill='#2c3a44' class='fig-note' paint-order='stroke' stroke='#f2f5ee' stroke-width='4'>Ma<tspan baseline-shift='sub' font-size='88%'>x</tspan> = 2.0 이면 Ma<tspan baseline-shift='sub' font-size='88%'>y</tspan> ≈ 0.577</text></g></svg>",
+          "numericLabels": "intentional",
+          "groundClass": "process"
+        }
+      },
+      {
+        "id": "f-11-summary",
+        "kind": "summary",
+        "topic": "압축성 유동 정리",
+        "name": "음속과 마하수에서 정체 특성, 정상충격파까지",
+        "appliesTo": "압축성 유동 문항에서 음속, 유동 영역, 정체값, 충격파 앞뒤 값 가운데 어느 식을 먼저 꺼낼지 고를 때",
+        "latex": [
+          "k = \\frac{c_p}{c_v}",
+          "\\frac{p}{\\rho^k} = \\text{상수}\\ (\\text{등엔트로피})",
+          "c = \\sqrt{kRT}",
+          "Ma = \\frac{V}{c}",
+          "\\frac{T_0}{T} = 1+\\frac{k-1}{2}Ma^2",
+          "\\frac{p_0}{p} = \\left(1+\\frac{k-1}{2}Ma^2\\right)^{\\frac{k}{k-1}}",
+          "Ma_y^2 = \\frac{(k-1)Ma_x^2+2}{2kMa_x^2-(k-1)}",
+          "\\frac{p_y}{p_x} = \\frac{2k}{k+1}Ma_x^2-\\frac{k-1}{k+1}",
+          "\\frac{A}{A^*} = \\frac{1}{Ma}\\left[\\frac{2}{k+1}\\left(1+\\frac{k-1}{2}Ma^2\\right)\\right]^{\\frac{k+1}{2(k-1)}}"
+        ],
+        "variables": {
+          "k": "비열비",
+          "T_0": "정체온도",
+          "p_0": "정체압력",
+          "Ma_x, Ma_y": "충격파 상류, 하류 마하수",
+          "A, A^*": "통로 넓이, 임계 넓이(Ma = 1 이 되는 넓이)"
+        },
+        "derivationSteps": [
+          "그 자리 온도로 음속을 내고 마하수로 유동 영역(0.3 이하는 비압축성)을 가립니다.",
+          "등엔트로피로 멈춘 가상 상태의 정체값은 마하수 하나로 정해집니다.",
+          "상류가 초음속인 정상충격파는 상류 마하수 하나로 하류 마하수와 압력비를 냅니다.",
+          "통로 넓이가 바뀌는 곳에서는 넓이비 한 식이 마하수를 잇고, 같은 넓이비에 아음속 해와 초음속 해가 하나씩 있어 하류 조건으로 고릅니다."
+        ],
+        "assumptions": [
+          "이상기체, 비열 일정입니다",
+          "정상충격파는 상류가 초음속일 때만 생깁니다"
+        ],
+        "notes": "각 식의 유도는 두 장의 유도 카드가 맡습니다. 이 카드는 문항에서 **마하수부터 내고 어느 관계식으로 갈지 고르는 자리**입니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch11-p04",
+      "section": "sec-ideal-gas-review",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "lintWaivers": {
+        "calculator-free-first-rung": "거듭제곱 k = 1.4 는 정수값으로 떨어지지 않는다 — 등엔트로피 관계에 처음 대입하는 것이 이 절의 훈련이다"
+      },
+      "prompt": "100 kPa 의 공기(k = 1.4)를 등엔트로피로 압축해 밀도를 두 배로 만들 때 압력을 구하시오.",
+      "solutionTemplate": "구할 것: 압력 \\(p_2\\ [\\mathrm{kPa}]\\) · 조건: 등엔트로피, \\(k = 1.4\\), 밀도비 \\(\\frac{\\rho_2}{\\rho_1} = 2\\)\n표: 상태 | 압력 \\(p\\;[\\mathrm{kPa}]\\) | 밀도 배수 // 초기 (1) | 100 | 1 // 압축 후 (2, \\(k=1.4\\)) | — | 2\n➜ 등엔트로피 관계 \\(\\frac{p}{\\rho^k} = \\text{상수}\\) 을 두 상태에 씁니다\n \\frac{p_1}{\\rho_1^k} = \\frac{p_2}{\\rho_2^k}\n p_2 = p_1\\left(\\frac{\\rho_2}{\\rho_1}\\right)^k = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "100 에 2 의 1.4 제곱을 곱합니다",
+          "answer": "100 \\times 2^{1.4} = 264\\ \\mathrm{kPa}",
+          "explanation": "밀도가 두 배여도 압력은 두 배보다 더 오릅니다 — 압축하는 동안 온도도 함께 오르기 때문입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 대입 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo1"
+      ]
+    },
+    {
+      "id": "ch11-p05",
+      "section": "sec-mach-number-regimes",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "음속이 340 m/s 인 공기 속을 68 m/s 로 나는 물체의 마하수를 구하시오.",
+      "solutionTemplate": "구할 것: Ma · 조건: V = 68 m/s, c = 340 m/s\n➜ 마하수는 유속과 음속의 비입니다\n Ma = \\frac{V}{c} = \\frac{68}{340} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "68 은 340 의 5 분의 1 입니다",
+          "answer": "0.2",
+          "explanation": "0.3 이하라 비압축성으로 다뤄도 됩니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 나눗셈 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch11-p06",
+      "section": "sec-stagnation-properties",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "공기(k = 1.4)가 마하수 1 로 흐를 때 정체온도비 \\(\\frac{T_0}{T}\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: 정체온도비 \\(\\frac{T_0}{T}\\) · 조건: \\(k = 1.4\\), \\(\\mathrm{Ma} = 1\\)\n➜ 정체온도비는 마하수 하나로 정해집니다\n \\frac{T_0}{T} = 1+\\frac{k-1}{2}Ma^2 = 1 + 0.2\\times1 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{1.4 - 1}{2} = 0.2\\) 입니다",
+          "answer": "1.200",
+          "explanation": "정온도가 250 K 면 정체온도는 300 K 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 대입 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch11-p07",
+      "section": "sec-normal-shock",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "공기(k = 1.4)에서 상류 마하수가 2 인 정상충격파의 압력비 \\(\\frac{p_y}{p_x}\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: 수직충격파 압력비 \\(\\frac{p_y}{p_x}\\) · 조건: \\(k = 1.4\\), \\(\\mathrm{Ma}_x = 2\\)\n➜ 압력비 공식에 넣습니다(\\(\\frac{2k}{k+1} = \\frac{2.8}{2.4}\\), \\(\\frac{k-1}{k+1} = \\frac{0.4}{2.4}\\))\n \\frac{p_y}{p_x} = \\frac{2.8\\times4 - 0.4}{2.4} = \\frac{10.8}{2.4} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "10.8 을 2.4 로 나눕니다",
+          "answer": "4.50",
+          "explanation": "충격파를 지나며 압력이 네 배 넘게 뜁니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 대입 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch11-p01",
+      "section": "sec-mach-number-regimes",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "lintWaivers": {
+        "calculator-free-first-rung": "공기 물성(k = 1.4, R = 287)과 해면 온도 288 K 를 그대로 쓰는 음속이라 제곱근이 깔끔하지 않다 — 계산기 없는 음속·마하수 대입은 절 예제가 맡는다"
+      },
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "공기(k = 1.4, R = 287 J/(kg·K))의 온도가 288 K 일 때 음속 c 를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: c · 조건: k=1.4, R=287 J/(kg·K), T=288 K\n➜ 공식 대입\n c = \\sqrt{kRT} = \\sqrt{1.4\\times287\\times288} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "1.4와 287, 288을 먼저 곱한 뒤 제곱근을 취합니다",
+          "answer": "340 m/s",
+          "explanation": "\\(c = \\sqrt{1.4\\times287\\times288} \\approx 340.2\\)m/s입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 공식에 값을 대입하는 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch11-p02",
+      "section": "sec-stagnation-properties",
+      "stage": "single_blank",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "공기(k = 1.4)가 V = 200 m/s 로 흐르고 그 자리 음속이 c = 340.2 m/s 일 때 정체온도비 \\(\\frac{T_0}{T}\\) 를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: \\frac{T_0}{T} · 조건: V=200 m/s, c=340.2 m/s, k=1.4\n➜ 마하수\n Ma = \\frac{V}{c} = \\frac{200}{340.2} = 0.588\n➜ 정체온도비 공식 대입\n \\frac{T_0}{T} = 1+\\frac{k-1}{2}Ma^2 = 1+\\frac{0.4}{2}(0.588)^2 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0.588의 제곱에 0.2를 곱한 뒤 1을 더합니다",
+          "answer": "1.069",
+          "explanation": "\\(\\frac{T_0}{T} = 1+0.2(0.588)^2 \\approx 1.069\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "기준 ⑷ — 공식에 값을 대입하는 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch11-p03",
+      "section": "sec-normal-shock",
+      "stage": "process_fill",
+      "difficulty": "advanced",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "상류 마하수 Ma_x = 2 인 정상충격파(k = 1.4)에서 하류 마하수 Ma_y 를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: Ma_y · 조건: Ma_x=2.0, k=1.4\n➜ 공식 대입\n Ma_y^2 = \\frac{(k-1)Ma_x^2+2}{2kMa_x^2-(k-1)} = \\frac{0.4\\times4+2}{2\\times1.4\\times4-0.4} = \\frac{3.6}{10.8} = 0.333\n➜ 제곱근\n Ma_y = \\sqrt{0.333} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0.333의 제곱근을 취합니다",
+          "answer": "0.577",
+          "explanation": "\\(Ma_y = \\sqrt{0.333} \\approx 0.577\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-appfluid11-normal-shock"
+      ],
+      "noDiagramReason": "기준 ⑷ — 공식에 값을 대입하는 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo4"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch11-q01",
+      "section": "sec-stagnation-properties",
+      "difficulty": "basic",
+      "prompt": "터보제트 흡입구에서 정온도 \\(T = 288\\,\\mathrm{K}\\), 정압 \\(p = 95\\,\\mathrm{kPa}\\), 마하수 \\(Ma = 0.588\\) (\\(k = 1.4\\))일 때 정체압력 \\(p_0\\)를 구하시오.",
+      "answer": "정체압력 p_0는 약 120.0 kPa입니다.",
+      "solutionOutline": [
+        "조건은 p=95.0 kPa, Ma=0.588 이고, 구할 것은 p_0 입니다.",
+        {
+          "text": "정체압력비 공식에 대입합니다.",
+          "equations": [
+            "\\frac{p_0}{p} = \\left(1+0.2(0.588)^2\\right)^{3.5} \\approx 1.264"
+          ]
+        },
+        {
+          "text": "p_0를 구합니다.",
+          "equations": [
+            "p_0 = 95.0\\times1.264 \\approx 120.0\\ \\text{kPa}"
+          ]
+        },
+        "확인 — sec-stagnation-properties 의 검산값과 일치합니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 공식에 값을 대입하는 계산이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 3,
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 150
+    },
+    {
+      "id": "ch11-q02",
+      "section": "sec-normal-shock",
+      "difficulty": "intermediate",
+      "prompt": "어떤 동료가 \"정상충격파 전후로 정체온도가 보존되므로 충격파는 등엔트로피 과정임이 틀림없다\"고 주장했습니다. 이 주장의 타당성을 평가하시오.",
+      "answer": "판정: 틀렸습니다 — 정체온도 보존은 에너지방정식(단열, 일 없음)의 결과일 뿐 등엔트로피와 별개입니다\n\n반증: 충격파에서 정체압력이 감소 → 엔트로피 증가\n\n정리: 단열(정체온도 보존)과 등엔트로피(단열이면서 가역)는 다른 개념",
+      "solutionOutline": [
+        "조건은 '정체온도 보존 = 등엔트로피'라는 주장이고, 구할 것은 그 타당성입니다.",
+        "충격파에서 정체온도는 보존되지만 정체압력은 줄어 엔트로피가 늘어납니다.",
+        "단열(정체온도 보존)과 등엔트로피(단열이면서 가역)는 다른 개념이라 주장은 틀렸습니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 개념적 판단을 요구하는 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 3,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch11-q03",
+      "section": "sec-normal-shock",
+      "difficulty": "intermediate",
+      "prompt": "초음속 풍동의 정상충격파(\\(Ma_x = 2\\))에서 정압비 \\(\\frac{p_y}{p_x} = 4.5\\)와 정온도비 \\(\\frac{T_y}{T_x} = 1.6875\\)를 얻었습니다. 상류 정적 상태가 \\(T_x = 250\\,\\mathrm{K}\\), \\(p_x = 30\\,\\mathrm{kPa}\\)일 때 하류 정온도 \\(T_y\\)와 정압 \\(p_y\\)를 구하시오.",
+      "answer": "T_y는 약 422 K, p_y는 약 135.0 kPa입니다.",
+      "solutionOutline": [
+        "조건은 T_x=250 K, p_x=30.0 kPa 과 이미 구한 비율(4.50, 1.6875)이고, 구할 것은 T_y, p_y 입니다.",
+        {
+          "text": "비율에 상류값을 곱합니다.",
+          "equations": [
+            "T_y = 1.6875\\times250 \\approx 422\\ \\text{K}",
+            "p_y = 4.50\\times30.0 \\approx 135.0\\ \\text{kPa}"
+          ]
+        },
+        "확인 — sec-normal-shock 의 검산값과 일치합니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 이미 구한 비율로 실제값을 계산하는 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-appfluid11-normal-shock"
+      ],
+      "diagrams": [],
+      "ramp": 3,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch11-q04",
+      "section": "sec-normal-shock",
+      "difficulty": "advanced",
+      "prompt": "한 학생이 정상충격파 마하수 관계식에 아음속 상류값 \\(Ma_x = 0.6\\)을 넣어 수학적으로 유효한 \\(Ma_y\\)를 얻었습니다. 이 해가 물리적으로 가능한 충격파에 대응하지 않는 이유를 설명하시오.",
+      "answer": "판정: 방정식은 값을 내놓지만 물리적으로 실현되지 않습니다 — 정상충격파는 상류가 초음속이어야 합니다\n\n까닭: 아음속 상류의 해는 엔트로피 감소를 요구해 열역학 제2법칙에 위배\n\n학생의 값: 대수적 해일 뿐 · 아음속에서의 압력 상승은 확산기의 점진적 감속 같은 다른 메커니즘으로 일어남",
+      "solutionOutline": [
+        "조건은 Ma_x=0.6(아음속)을 넣어 얻은 수학적 해이고, 구할 것은 그 해가 물리적으로 불가능한 이유입니다.",
+        "아음속 상류의 해는 엔트로피 감소를 요구해 열역학 제2법칙에 어긋납니다(10장 수력도약의 Fr1<1 과 같은 구조).",
+        "방정식의 수학적 해와 물리적으로 실현되는 해는 다를 수 있습니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 해의 물리적 타당성을 판단하는 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-appfluid11-normal-shock"
+      ],
+      "diagrams": [],
+      "ramp": 3,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch11-q06",
+      "section": "sec-stagnation-properties",
+      "difficulty": "intermediate",
+      "prompt": "제트 여객기가 고도 \\(15{,}000\\,\\mathrm{m}\\) (표준대기 정온도 \\(T = 216.65\\,\\mathrm{K}\\))에서 속도 \\(265\\,\\mathrm{m/s}\\)로 비행합니다. 공기를 \\(k = 1.4\\), \\(R = 287\\,\\mathrm{J/(kg\\cdot K)}\\)인 이상기체로 보고 엔진으로 들어가는 공기의 정체온도를 구하시오.",
+      "answer": "마하수: Ma 약 0.898 (음속 약 295 m/s)\n\n정체온도: T_0 약 252 K (약 −21.5 °C)",
+      "solutionOutline": [
+        "조건은 T=216.65 K, V=265 m/s, k=1.4, R=287 J/(kg·K) 이고, 구할 것은 T₀ 입니다.",
+        {
+          "text": "음속과 마하수를 먼저 구합니다.",
+          "equations": [
+            "c = \\sqrt{kRT} \\approx 295\\ \\mathrm{m/s}, \\quad Ma = \\frac{V}{c} \\approx 0.898"
+          ]
+        },
+        {
+          "text": "정체온도비 식에 넣습니다.",
+          "equations": [
+            "T_0 = T\\left(1+\\frac{k-1}{2}Ma^2\\right) \\approx 252\\ \\mathrm{K}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 값이 문장에 모두 적혀 있고 그림이 값을 만들지 않는 계산 문항이다.",
+      "relatedFormulas": [
+        "stagnation-properties-derivation"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch11-q05",
+      "section": "sec-stagnation-properties",
+      "difficulty": "advanced",
+      "prompt": "마하 2 공기 풍동의 정체압력이 \\(900\\,\\mathrm{kPa}\\)입니다. 이 풍동 시험부에 놓인 지름 \\(1\\,\\mathrm{cm}\\) 구의 항력계수가 \\(0.95\\)일 때 구가 받는 항력을 구하시오.",
+      "answer": "정압: p 약 115.0 kPa\n\n항력: D 약 24.0 N",
+      "solutionOutline": [
+        "조건은 p₀=900 kPa, Ma=2, k=1.4, 구 지름 1.0 cm, C_D=0.95 이고, 구할 것은 항력입니다.",
+        {
+          "text": "정체압력비로 시험부 정압을 구합니다.",
+          "equations": [
+            "p = p_0\\left(1+\\frac{k-1}{2}Ma^2\\right)^{-\\frac{k}{k-1}} \\approx 115\\ \\mathrm{kPa}"
+          ]
+        },
+        {
+          "text": "동압을 압력과 마하수로 바꿔 쓰면 온도를 몰라도 됩니다(\\(\\rho_{air}V^2 = k\\,p\\,Ma^2\\)).",
+          "equations": [
+            "D = C_D\\,\\frac{1}{2}\\rho_{air}V^2 A = C_D\\,\\frac{k}{2}\\,p\\,Ma^2\\,\\frac{\\pi d^2}{4} \\approx 24.0\\ \\mathrm{N}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 값이 문장에 모두 적혀 있고 그림이 값을 만들지 않는 계산 문항이다.",
+      "relatedFormulas": [
+        "stagnation-properties-derivation"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch11-cp01",
+      "section": "sec-stagnation-properties",
+      "topic": "1~3절 절대온도 음속, 마하각, 단열 정체온도 보존 누적 점검",
+      "difficulty": "advanced",
+      "checkpoint": {
+        "range": "1~3절",
+        "minutes": 8,
+        "sections": [
+          "sec-ideal-gas-review",
+          "sec-mach-number-regimes",
+          "sec-stagnation-properties"
+        ]
+      },
+      "promptLanguage": "ko",
+      "prompt": "공기(\\(k = 1.400\\), \\(R = 287\\,\\mathrm{J/(kg\\cdot K)}\\))가 덕트 안을 정온도 \\(T = 300\\,\\mathrm{K}\\) (\\(26.85\\,{}^{\\circ}\\mathrm{C}\\)), 마하수 \\(Ma = 2.00\\)으로 정상 유동합니다. (a) \\(c = \\sqrt{kRT}\\)에 섭씨 값을 바로 대입하면 틀리는 이유를 설명하고 음속 \\(c\\), 유속 \\(V\\), 마하콘 반각 \\(\\alpha\\) (도)를 구하시오. (b) 정체온도 \\(T_0\\) (\\(\\mathrm{K}\\))를 구하고 마찰이 있는 단열 감속에서 \\(T_0\\)가 변하는지 판정하시오.",
+      "answer": "(a) 이상기체 음속 식은 절대온도 기준이므로 섭씨 값을 넣으면 물리적 0점이 어긋납니다. \\(c = 347\\ \\mathrm{m/s}\\), \\(V = 694\\ \\mathrm{m/s}\\), \\(\\alpha = 30.0^{\\circ}\\) 입니다.\n\n(b) \\(T_0 = 540\\ \\mathrm{K}\\) 이며, 축일 없는 정상 단열 유동에서는 마찰이 있어도 에너지 보존에 따라 \\(T_0\\) 는 변하지 않습니다(정체압력 \\(p_0\\) 만 감소).",
+      "solutionOutline": [
+        "(a) 절대온도 \\(T=300\\ \\mathrm{K}\\) 를 대입해 \\(c=\\sqrt{kRT}\\approx 347\\ \\mathrm{m/s}\\), \\(V=Ma\\,c\\approx 694\\ \\mathrm{m/s}\\), \\(\\sin\\alpha=\\frac{1}{2}\\Rightarrow\\alpha=30.0^{\\circ}\\) 를 계산합니다.",
+        "(b) \\(T_0 = T\\left(1 + \\frac{k-1}{2}Ma^2\\right) = 540\\ \\mathrm{K}\\) 를 구하고, 단열·무축일 조건에서 마찰은 \\(T_0\\) 를 바꾸지 못함을 확인합니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 절대온도 환산, 마하각, 정체온도 보존을 수식과 원리로 점검하는 누적 복습 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "ramp": 4,
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch11-cp02",
+      "section": "sec-isentropic-nozzle",
+      "topic": "4~5절 정상충격파 상태 변화, 제2법칙, C-D 노즐 임계면적 이동 누적 점검",
+      "difficulty": "advanced",
+      "checkpoint": {
+        "range": "4~5절",
+        "minutes": 9,
+        "sections": [
+          "sec-normal-shock",
+          "sec-isentropic-nozzle"
+        ]
+      },
+      "promptLanguage": "ko",
+      "prompt": "정상충격파와 막힌 축소-확대 노즐(\\(k = 1.400\\))을 점검합니다. (a) 정상충격파 전후로 \\(Ma, p, T, T_0, p_0, s\\)가 어떻게 변하며 팽창 충격파(\\(Ma_x < 1 \\to Ma_y > 1\\))가 왜 불가능한지 설명하시오. (b) 목 면적 \\(A_t = 10.00\\,\\mathrm{cm^2}\\), 출구 면적 \\(A_e = 20.0\\,\\mathrm{cm^2}\\)인 막힌 노즐 내부에 \\(\\frac{p_{0y}}{p_{0x}} = 0.800\\)인 정상충격파가 섰을 때 임계 기준면적 이동 속산으로 \\(A_y^*\\)와 \\(\\frac{A_e}{A_y^*}\\)를 구하고 출구 유동이 아음속인지 초음속인지 판정하시오.",
+      "answer": "(a) \\(Ma\\) 감소(\\(>1 \\to <1\\)), \\(p, T, s\\) 증가, \\(T_0\\) 일정, \\(p_0\\) 감소합니다. \\(Ma_x < 1\\) 팽창 충격파는 \\(\\Delta s < 0\\) 으로 열역학 제2법칙에 위배되어 불가능합니다.\n\n(b) \\(A_y^* = 12.50\\ \\mathrm{cm^2}\\), \\(\\frac{A_e}{A_y^*} = 1.600\\) 이며, 충격파 뒤 확대부는 아음속 디퓨저로 작동하므로 출구 유동은 **아음속(subsonic)**입니다.",
+      "solutionOutline": [
+        "(a) 정상충격파에서 초음속 유동이 아음속으로 느려지면 운동에너지가 줄고 정온과 정압이 올라갑니다. 단열이고 축일이 없어 정체온도는 일정합니다. 비가역 과정이라 엔트로피가 증가하고, 같은 정체온도에서 정체압력은 낮아집니다. 이 변화를 거꾸로 밟는 팽창 충격파라면 단열인데 엔트로피가 감소하므로 불가능합니다.",
+        "(b) 질량유량과 정체온도가 같아서 임계면적과 정체압력의 곱이 보존됩니다. 따라서 \\(A_y^*=A_t\\frac{p_{0x}}{p_{0y}}=12.50\\ \\mathrm{cm^2}\\)이고 \\(\\frac{A_e}{A_y^*}=1.600\\)입니다. 면적비만으로는 두 해가 가능하지만 충격파 직후가 아음속이므로 확대부에서 더 감속하는 해를 택합니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 정상충격파 물성 부호와 노즐 기준면적 이동식을 직결 점검하는 누적 복습 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "ramp": 4,
+      "objectives": [
+        "lo4",
+        "lo5"
+      ],
+      "parTimeSec": 420
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch11-ox-01",
+        "type": "ox",
+        "claim": "같은 이상기체가 똑같은 절대 비행 속도로 날더라도 기온이 낮은 고고도에서는 음속이 작아지므로 마하수가 더 커집니다.",
+        "prompt": "같은 이상기체가 똑같은 절대 비행 속도로 날더라도 기온이 낮은 고고도에서는 음속이 작아지므로 마하수가 더 커집니다.",
+        "answer": "O",
+        "targetAxis": "음속의 절대온도 의존성과 고고도 마하수 증가",
+        "explanation": "\\(c = \\sqrt{kRT}\\)이므로 온도가 낮은 고고도에서 음속이 작아지고, 같은 유속 \\(V\\)를 더 작은 음속으로 나누므로 \\(Ma = \\frac{V}{c}\\)가 커집니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "마하수는 순전히 비행 속도에 비례하므로 비행기 속도가 같다면 고도나 기온이 달라져도 마하수가 변하지 않는다고 생각하기 쉽습니다.",
+        "refutation": "이상기체 음속 \\(c = \\sqrt{kRT}\\)는 절대온도의 제곱근에 비례하므로, 기온이 낮은 고고도에서는 분모 음속이 작아져 같은 비행 속도에서도 마하수가 더 커집니다."
+      },
+      {
+        "id": "ch11-ox-02",
+        "type": "ox",
+        "claim": "단열 정상충격파는 전후로 정체온도가 그대로 보존되므로 정체압력도 함께 보존되는 가역 등엔트로피 과정입니다.",
+        "prompt": "단열 정상충격파는 전후로 정체온도가 그대로 보존되므로 정체압력도 함께 보존되는 가역 등엔트로피 과정입니다.",
+        "answer": "X",
+        "targetAxis": "단열(T_0 보존)과 등엔트로피(p_0 보존) 구분",
+        "explanation": "단열·무축일이면 비가역이어도 \\(T_0\\)는 보존되지만, 충격파 내부 비가역 손실로 엔트로피가 증가해 정체압력 \\(p_0\\)는 영구 감소합니다.",
+        "objectives": [
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "단열 과정이어서 열 출입이 없으면 정체온도 \\(T_0\\)뿐 아니라 정체압력 \\(p_0\\)도 함께 보존되는 등엔트로피 과정이라고 혼동하기 쉽습니다.",
+        "refutation": "단열과 무축일 조건은 총엔탈피(\\(T_0\\))만 보존할 뿐이며, 충격파 내부 비가역 손실로 엔트로피가 증가하면 정체압력 \\(p_0\\)는 \\(e^{-\\Delta s / R}\\) 비율로 영구 감소합니다."
+      },
+      {
+        "id": "ch11-ox-03",
+        "type": "ox",
+        "claim": "수축 노즐 출구가 이미 음속(Ma = 1)으로 막힌 상태에서도 하류 배압을 절반으로 더 낮추면 질량유량이 추가로 증가합니다.",
+        "prompt": "수축 노즐 출구가 이미 음속(Ma = 1)으로 막힌 상태에서도 하류 배압을 절반으로 더 낮추면 질량유량이 추가로 증가합니다.",
+        "answer": "X",
+        "targetAxis": "노즐 막힘(choking) 후 배압 독립성",
+        "explanation": "목이 음속에 도달하면 하류 압력 저하 교란이 음속을 거슬러 상류로 전달되지 못하므로 배압을 아무리 낮춰도 질량유량은 최대 막힘 유량에 고정됩니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "출구 배압을 더 크게 낮추면 압력차가 커지므로 이미 막힌 수축 노즐에서도 질량유량이 계속 늘어날 것이라고 직관적으로 기대하기 쉽습니다.",
+        "refutation": "출구가 \\(Ma = 1\\)에 도달하면 하류 압력 저하 정보인 음파가 유동을 거슬러 상류로 전파될 수 없으므로 배압을 더 내려도 질량유량은 최대치에 고정됩니다."
+      },
+      {
+        "id": "ch11-ox-04",
+        "type": "ox",
+        "claim": "초음속 유동(Ma > 1)이 단면적이 점점 넓어지는 등엔트로피 확대 통로를 지나면 밀도가 빠르게 줄어 유속이 더 빨라집니다.",
+        "prompt": "초음속 유동(Ma > 1)이 단면적이 점점 넓어지는 등엔트로피 확대 통로를 지나면 밀도가 빠르게 줄어 유속이 더 빨라집니다.",
+        "answer": "O",
+        "targetAxis": "초음속 흐름에서 단면적에 따른 속도 변화",
+        "explanation": "\\(\\frac{dV}{V} = -\\frac{dA}{A}\\frac{1}{1 - Ma^2}\\)에서 \\(Ma > 1\\)이면 \\(1 - Ma^2 < 0\\)이므로 단면 확대(\\(dA > 0\\))가 속도 증가(\\(dV > 0\\))를 일으킵니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "축소-확대 관에서 단면적이 넓어지면 연속방정식에 따라 유속이 언제나 느려진다고 비압축성 직관을 그대로 적용하기 쉽습니다.",
+        "refutation": "압축성 면적-속도 관계식에서 \\(Ma > 1\\)일 때는 \\(1 - Ma^2 < 0\\)으로 부호가 뒤집히므로, 단면적이 넓어질 때 밀도가 더 급격히 줄어 유속이 오히려 가속됩니다."
+      },
+      {
+        "id": "ch11-ox-05",
+        "type": "ox",
+        "claim": "축소-확대 노즐에서 목의 유동이 음속(Ma = 1)으로 막히면, 하류 배압비 크기와 관계없이 확대부 전 구간이 등엔트로피 초음속 유동으로 가속됩니다.",
+        "prompt": "축소-확대 노즐에서 목의 유동이 음속(Ma = 1)으로 막히면, 하류 배압비 크기와 관계없이 확대부 전 구간이 등엔트로피 초음속 유동으로 가속됩니다.",
+        "answer": "X",
+        "targetAxis": "C-D 노즐 출구 상태의 배압비 의존성",
+        "explanation": "목이 음속에 도달해 질량유량이 막히더라도, 배압비 \\(\\frac{p_b}{p_0}\\)가 제2 임계압력비와 제3 임계압력비 사이에 있으면 확대부 내부에 수직충격파가 형성되어 출구는 아음속으로 나오며 제1과 제2 임계 사이에서는 전 구간 아음속이 됩니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "축소-확대 노즐의 목이 음속으로 막히면 확대부는 배압과 무관하게 자동으로 완전 초음속 팽창을 한다고 오해하기 쉽습니다.",
+        "refutation": "목의 막힘은 최대 질량유량만 고정할 뿐이며, 배압비가 제2 임계압력비보다 높으면 확대부 내부에 정상충격파가 발생해 아음속 출구로 전환됩니다."
+      },
+      {
+        "id": "ch11-ox-06",
+        "type": "ox",
+        "claim": "정상충격파 관계식에 아음속 상류 마하수 \\(0<M_1<1\\)을 대입하면 수학적으로도 하류 마하수의 양의 실수 해가 전혀 존재하지 않습니다.",
+        "prompt": "정상충격파 관계식에 아음속 상류 마하수 \\(0<M_1<1\\)을 대입하면 수학적으로도 하류 마하수의 양의 실수 해가 전혀 존재하지 않습니다.",
+        "answer": "X",
+        "targetAxis": "팽창 충격파의 수학적 해 존재 대 제2법칙 물리 배제",
+        "explanation": "\\(2\\gamma M_1^2>\\gamma-1\\)이면 아음속에서도 \\(M_2>1\\)인 실수 해를 얻습니다. 다만 엔트로피가 줄어 물리적인 충격파가 될 수 없습니다. 부등식이 성립하지 않으면 유한한 양의 실수 해도 없습니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "아음속 상류에서 초음속으로 뛰는 팽창 충격파는 대수 방정식 자체에서도 해가 나오지 않아 불가능하다고 오해하기 쉽습니다.",
+        "refutation": "질량과 운동량, 에너지 보존식만 풀면 조건부로 양의 실수 해를 얻기도 하지만, 그 해는 엔트로피 감소를 요구하므로 열역학 제2법칙이 물리적으로 배제합니다."
+      },
+      {
+        "id": "ch11-ox-07",
+        "type": "ox",
+        "claim": "초음속 유동에서 마하수가 커질수록 마하콘 반각 α는 사인 역수 관계에 따라 점점 더 좁아집니다.",
+        "prompt": "초음속 유동에서 마하수가 커질수록 마하콘 반각 α는 사인 역수 관계에 따라 점점 더 좁아집니다.",
+        "answer": "O",
+        "targetAxis": "마하각 \\(\\sin\\alpha = \\frac{1}{Ma}\\) 단조 감소",
+        "explanation": "\\(\\sin\\alpha = \\frac{1}{Ma}\\)이므로 \\(Ma\\)가 커질수록 마하반각 \\(\\alpha\\)가 작아져 교란 원뿔이 날카롭게 좁아집니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "초음속 비행체가 빨라질수록 충격파 교란 영역인 마하콘 원뿔도 뒤쪽으로 더 넓게 벌어질 것이라고 반대로 착각하기 쉽습니다.",
+        "refutation": "음파 반경 \\(ct\\)에 비해 이동 거리 \\(Vt\\)가 더 빨리 커지므로 마하반각 \\(\\alpha = \\arcsin\\left(\\frac{1}{Ma}\\right)\\)는 마하수가 커질수록 점점 더 좁고 날카로워집니다."
+      },
+      {
+        "id": "ch11-ox-08",
+        "type": "ox",
+        "claim": "단열 축소-확대 노즐 확대부 안에 정상충격파가 서면 충격파 뒤 임계 기준면적 A_y*는 목 면적 A_t보다 작아집니다.",
+        "prompt": "단열 축소-확대 노즐 확대부 안에 정상충격파가 서면 충격파 뒤 임계 기준면적 A_y*는 목 면적 A_t보다 작아집니다.",
+        "answer": "X",
+        "targetAxis": "충격파 뒤 A* 이동 방향(p_0 감소 → A_y* 증가)",
+        "explanation": "단열 질량보존 \\(p_{0x} A_x^* = p_{0y} A_y^*\\)에서 \\(p_{0y} < p_{0x}\\)이므로 충격파 뒤 기준면적 \\(A_y^* = A_t\\frac{p_{0x}}{p_{0y}}\\)는 목 면적 \\(A_t\\)보다 커집니다.",
+        "objectives": [
+          "lo4",
+          "lo5"
+        ],
+        "misconception": "충격파를 통과하며 유속이 아음속으로 느려지고 압력이 오르면 기준 목 면적 \\(A^*\\)도 함께 줄어들 것이라고 혼동하기 쉽습니다.",
+        "refutation": "단열 조건에서 막힌 질량유량은 \\(p_0 A^*\\)에 비례해 일정해야 하므로, 충격파를 지나 정체압력 \\(p_{0y}\\)가 줄어든 만큼 임계 기준면적 \\(A_y^*\\)는 목 면적 \\(A_t\\)보다 커집니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch11-bogi-01",
+        "type": "bogi",
+        "stem": "이상기체 압축성 유동의 음속, 정체특성, 정상충격파에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "label": "ㄱ",
+            "text": "공기(\\(k = 1.4\\))에서 \\(Ma = 0.3\\)일 때 정적 밀도에 대한 정체 밀도의 상대 증가율이 5 % 미만이므로 \\(Ma \\le 0.3\\)을 비압축성 근사의 실용 경계로 삼습니다."
+          },
+          {
+            "label": "ㄴ",
+            "text": "단열 배관 내부를 마찰과 함께 흐르는 이상기체는 마찰열이 발생하므로 하류로 갈수록 정체온도 \\(T_0\\)가 꾸준히 상승합니다."
+          },
+          {
+            "label": "ㄷ",
+            "text": "정상충격파 앞의 상류 마하수 \\(Ma_x\\)가 커질수록 충격파를 거친 뒤 남는 정체압력비 \\(\\frac{p_{0y}}{p_{0x}}\\)는 더 작아져 손실이 커집니다."
+          },
+          {
+            "label": "ㄹ",
+            "text": "초음속 유동에 피토관을 삽입하면 선단 앞에 충격파가 형성되므로 탐침이 읽는 압력은 충격파 뒤 정체압력 \\(p_{0y}\\)입니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ, ㄷ, ㄹ",
+          "ㄴ",
+          "ㄱ, ㄹ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄱ(참): \\(Ma = 0.3\\)에서 정적 밀도에 대한 정체 밀도의 상대 증가율이 약 4.56 %로 비압축성 근사 기준입니다. ㄴ(거짓): 단열·무축일이면 마찰이 있어도 총엔탈피(\\(T_0\\))는 보존되고 \\(p_0\\)만 줄어듭니다. ㄷ(참): 상류 마하수가 클수록 충격파 강도와 엔트로피 생성이 커져 \\(\\frac{p_{0y}}{p_{0x}}\\)가 급감합니다. ㄹ(참): 이탈 충격파 뒤 정체압력 \\(p_{0y}\\)을 측정합니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "단열 배관 내부를 흐르며 마찰열이 생기면 기체의 정체온도 \\(T_0\\)가 하류를 따라 계속 올라간다고 생각하기 쉽습니다.",
+        "refutation": "단열 유로에서 축일이 없으면 마찰에 의한 내부 엔트로피 생성은 정체압력 \\(p_0\\)만 떨어뜨릴 뿐 총엔탈피와 정체온도 \\(T_0\\)는 전 구간에서 일정합니다."
+      },
+      {
+        "id": "ch11-bogi-02",
+        "type": "bogi",
+        "stem": "축소-확대 노즐의 등엔트로피 유동과 막힘 현상에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "label": "ㄱ",
+            "text": "단면적이 변하는 등엔트로피 통로에서 유속이 정확히 음속(\\(Ma = 1\\))에 도달할 수 있는 자리는 \\(dA = 0\\)인 목뿐입니다."
+          },
+          {
+            "label": "ㄴ",
+            "text": "막힌 노즐에서 상류 정체온도와 목 면적이 고정된 채 정체압력 \\(p_0\\)를 1.5배로 높이면 최대 질량유량도 1.5배로 늘어납니다."
+          },
+          {
+            "label": "ㄷ",
+            "text": "확대부 내부에 정상충격파가 서 있는 C-D 노즐에서 충격파 하류의 확대 구간은 아음속 디퓨저로 작동해 출구 유동이 아음속이 됩니다."
+          },
+          {
+            "label": "ㄹ",
+            "text": "목이 임계 단면인 노즐의 출구 면적비 \\(\\frac{A_e}{A_t} > 1\\)가 주어지면 등엔트로피 면적-마하수 식은 아음속 해 없이 초음속 해만 가집니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄹ",
+          "ㄱ, ㄴ, ㄷ",
+          "ㄱ, ㄹ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ(참): \\(\\frac{dV}{V} = -\\frac{dA}{A}\\frac{1}{1 - Ma^2}\\)에서 \\(Ma = 1\\)일 때 유한한 가속을 가지려면 \\(dA = 0\\)이어야 합니다. ㄴ(참): \\(\\dot{m}_{\\max} \\propto \\frac{p_0 A^*}{\\sqrt{T_0}}\\)입니다. ㄷ(참): 충격파 직후 아음속이 되고, 아음속이 확대부를 지나면 감속·승압하므로 출구는 아음속입니다. ㄹ(거짓): \\(\\frac{A}{A^*} > 1\\)에는 항상 아음속 해와 초음속 해 두 개가 존재합니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "목이 음속에 도달한 축소-확대 노즐의 출구 면적비 \\(\\frac{A_e}{A_t} > 1\\)에는 등엔트로피 초음속 해 하나만 대응한다고 단정하기 쉽습니다.",
+        "refutation": "등엔트로피 면적-마하수 관계는 \\(\\frac{A}{A^*} > 1\\)마다 아음속 가지와 초음속 가지 두 개의 실수 해를 가지며 실제 실현 가지는 배압비가 결정합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch11-essay-01",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "축소-확대(C-D) 노즐의 등엔트로피 가속과 확대부 내부 정상충격파 형성에 대해 다음 세 판단축을 모두 포함해 4~5문장으로 인과 구조를 설명하시오: ① 면적-속도 관계식으로 아음속에서 초음속으로 가속하는 데 축소-확대 형상이 필수인 이유, ② 목이 막힌(choked) 뒤 배압을 더 낮춰도 질량유량이 고정되는 물리적 까닭, ③ 확대부 내부 정상충격파 전후의 정체온도, 정체압력, 임계 기준면적(\\(A^*\\)) 변화.",
+        "modelAnswer": "등엔트로피 가변 단면 유동의 면적-속도 관계식 \\(\\frac{dV}{V} = -\\frac{dA}{A}\\frac{1}{1 - Ma^2}\\)에서 분모의 부호가 \\(Ma = 1\\)을 경계로 뒤집히므로, 아음속(\\(Ma < 1\\))은 단면이 좁아질 때 가속하고 초음속(\\(Ma > 1\\))은 단면이 넓어질 때 가속하며 \\(Ma = 1\\)은 \\(dA = 0\\)인 목에서만 도달합니다. 따라서 정지 기체를 초음속까지 밀어 올리려면 수축부로 목에서 음속에 도달한 뒤 확대부로 초음속 팽창시키는 축소-확대 형상이 필수입니다. 일단 목이 음속(\\(Ma = 1\\))으로 막히면 하류 배압이 더 낮아졌다는 압력 교란 신호가 음속으로 거슬러 올라가도 목을 넘어 상류로 전해지지 못하므로, 질량유량은 목 면적과 상류 정체 상태만으로 정해지는 최대값에 고정됩니다. 배압이 제1 임계압력비와 제2 임계압력비 사이에 놓여 확대부 안에 정상충격파가 서면, 충격파는 단열이지만 내부 점성·열전도에 의한 비가역 엔트로피 증가를 동반하므로 정체온도 \\(T_0\\)는 보존되는 반면 정체압력 \\(p_0\\)는 감소하고, 단열 질량보존(\\(p_0 A^* = \\text{일정}\\))에 따라 충격파 뒤 임계 기준면적 \\(A_y^* = A_t\\frac{p_{0x}}{p_{0y}}\\)은 목 면적보다 커집니다.",
+        "atomicCriteria": [
+          "면적-속도 관계식 \\(\\frac{dV}{V} = -\\frac{dA}{A}\\frac{1}{1 - Ma^2}\\)에서 아음속 축소 가속, 목(\\(dA=0\\)) 음속 도달, 초음속 확대 가속이 분기됨을 명시함",
+          "목이 음속으로 막히면 하류 배압 저하 압력파가 목을 거슬러 상류로 전파되지 못해 질량유량이 고정됨을 인과로 설명함",
+          "정상충격파가 단열 비가역 과정이므로 정체온도 \\(T_0\\)는 보존되지만 엔트로피 증가로 정체압력 \\(p_0\\)가 감소함을 제시함",
+          "단열 질량보존(\\(p_0 A^*\\) 일정)에 의해 충격파 뒤 임계 기준면적 \\(A_y^*\\)가 목 면적 \\(A_t\\)보다 커진다고 결론지음"
+        ],
+        "acceptedEquivalents": [
+          "면적-속도 식 대신 초음속에서 밀도 감소율이 속도 증가율을 압도해 단면 확대가 필요하다는 연속식 물리 논증",
+          "충격파 뒤 확대부가 아음속 디퓨저로 작동해 출구가 아음속이 된다는 보충 설명"
+        ],
+        "negativeConstraints": [
+          "초음속에서도 단면이 좁아져야 가속한다고 면적-속도 부호를 반대로 서술하면 첫 항목 0점",
+          "정상충격파에서 정체온도가 보존되므로 정체압력도 보존된다고 서술하면 충격파 항목 0점",
+          "충격파 뒤 정체압력이 줄어들면서 임계 기준면적 \\(A_y^*\\)도 함께 작아진다고 방향을 역전하면 \\(A^*\\) 항목 0점"
+        ],
+        "gradingKeywords": [
+          "면적-속도 식 아음속 축소 초음속 확대 가속",
+          "목 음속 막힘 하류 압력파 상류 차단 유량 고정",
+          "정상충격파 T_0 보존 엔트로피 증가 p_0 감소",
+          "단열 질량보존 충격파 뒤 Ay* 증가"
+        ],
+        "objectives": [
+          "lo3",
+          "lo4",
+          "lo5"
+        ]
+      }
+    ]
+  }
+}

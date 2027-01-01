@@ -1,0 +1,1590 @@
+{
+  "subject": "기계요소설계",
+  "noTheoryDiagramReason": "2026-12-03 덧붙임 — 공개판에도 우리 SVG 를 둔다: `sec-lewis-bending`(고체 계열 조사 · 그림 보강). 아래의 「공개판에서는 그림 없이 나간다」 는 교재 덧그림만 두고 한 말이다. 2026-11-20 판정 — **교재 그림으로 그린 절(비공개판 덧그림, 레시피 `ch11.lecture-figures.recipe.json`):** `sec-lewis-bending`(배치 도식 이를 외팔보로 보는 근사 — 하중 자리와 위험단면). 공개판은 교재 그림을 싣지 않아 이 절이 공개판에서는 그림 없이 나간다. **안 그려도 되는 절:** `sec-agma-stress-equations`(규격식은 계수의 곱이고 그 구조는 표가 더 곧바로 보입니다), `sec-agma-factors`(계수 하나하나는 표와 선도에서 읽는 값이며, 그 선도는 규격의 것이라 옮기면 독자성에 걸립니다), `sec-safety-factors-design`(안전율 비교는 수의 일입니다). **다시 판정(2026-12-03 3차):** `sec-surface-durability` 에 두 원통 접촉의 띠와 반타원 압력 그림을 둔다 — 「치면이 접촉응력을 반복해 받는다」가 어디에 어떤 꼴로 서는지 그림 없이는 안 보였다.",
+  "chapterNumber": 11,
+  "chapterTitle": "스퍼기어, 헬리컬기어 (Spur and Helical Gears)",
+  "keywords": [
+    "Lewis 굽힘강도공식",
+    "형상계수",
+    "표면내구도",
+    "피팅",
+    "AGMA 응력공식",
+    "AGMA 강도공식",
+    "동적계수",
+    "과부하계수",
+    "하중분포계수",
+    "안전계수 SF SH",
+    "기어맞물림설계"
+  ],
+  "chapterIntro": {
+    "summary": "10장이 기어 이에 걸리는 힘(\\(W_t\\), \\(W_r\\))을 구했으니, 이 장은 그 힘으로 기어 이가 «망가지는가»를 판정합니다. 기어 이는 두 가지 서로 다른 방식으로 파손됩니다 — 이뿌리가 굽힘으로 부러지거나(굽힘피로), 이 표면이 반복 접촉응력으로 부스러지는(표면피로, 피팅) 것입니다. 이 장은 이 둘을 각각 판정하는 미국 기어제조협회(AGMA)의 표준 절차를 다룹니다.",
+    "question": "왜 기어는 «하나의 안전계수»가 아니라 굽힘과 접촉(피팅)에 대해 각각 별도의 안전계수(\\(S_F\\), \\(S_H\\))를 갖나요? 그리고 접촉응력에 대한 안전계수는 왜 굽힘의 안전계수와 똑같은 방식으로 비교할 수 없나요?",
+    "prerequisite": "[[ch02:sec-special-stress-states|2장]]의 Hertz 접촉응력, [[ch04:sec-endurance-limit-factors|4장]]의 피로 보정계수 개념, [[ch10:sec-force-analysis|10장]]의 접선력 \\(W_t\\)을 바탕으로 기어 이의 강도 설계를 수행합니다.",
+    "nextLink": "기어 동력전달의 강도 판정을 마쳤다면, [[ch12:sec-clutch-brake-overview|12장]]에서는 회전 동력을 의도적으로 끊고 잇거나 저장하는 클러치, 브레이크, 플라이휠로 이어집니다.",
+    "misconception": "「기어 이는 굽힘 강도만 맞으면 안전하다」고 생각하기 쉽습니다. 이뿌리 굽힘 파손 말고도 접촉면이 피팅으로 상하는 표면 피로가 따로 있어, 두 가지를 각각 확인합니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "ch11-lo1",
+      "statement": "Lewis 굽힘강도공식을 캔틸레버 보 모델로 유도할 수 있습니다.",
+      "relatedSections": [
+        "sec-lewis-bending"
+      ],
+      "relatedFormulas": [
+        "df-lewis-bending"
+      ],
+      "text": "Lewis 굽힘강도공식을 캔틸레버 보 모델로 유도할 수 있습니다."
+    },
+    {
+      "id": "ch11-lo2",
+      "statement": "AGMA 굽힘응력식과 접촉응력식의 구조(전달하중에 여러 보정계수를 곱하는 형태)를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-agma-stress-equations"
+      ],
+      "relatedFormulas": [
+        "df-agma-stress"
+      ],
+      "text": "AGMA 굽힘응력식과 접촉응력식의 구조(전달하중에 여러 보정계수를 곱하는 형태)를 설명할 수 있습니다."
+    },
+    {
+      "id": "ch11-lo3",
+      "statement": "AGMA 보정계수들이 각각 무엇을 보정하는지(과하중, 동적효과, 치수효과, 하중분포, 표면상태 등) 분류해 말할 수 있습니다.",
+      "relatedSections": [
+        "sec-agma-factors"
+      ],
+      "text": "AGMA 보정계수들이 각각 무엇을 보정하는지(과하중, 동적효과, 치수효과, 하중분포, 표면상태 등) 분류해 말할 수 있습니다."
+    },
+    {
+      "id": "ch11-lo4",
+      "statement": "굽힘 안전계수 \\(S_F\\)와 접촉(피팅) 안전계수 \\(S_H\\)를 계산하고, 왜 이 둘을 직접 비교할 수 없는지 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-safety-factors-design"
+      ],
+      "text": "굽힘 안전계수 \\(S_F\\)와 접촉(피팅) 안전계수 \\(S_H\\)를 계산하고, 왜 이 둘을 직접 비교할 수 없는지 설명할 수 있습니다."
+    }
+  ],
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-lewis-bending",
+        "num": "11.1절",
+        "heading": "Lewis의 굽힘강도공식",
+        "topicTag": "Lewis 공식, 외팔보 모델, 등응력 포물선, 형상계수",
+        "defaultAsset": "fig-11-lewis",
+        "assets": [
+          "fig-11-lewis",
+          "causal-ch11-gear-strength"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-lewis",
+            "title": "이를 외팔보로 단순화 — 등응력 포물선이 위험단면을 정한다",
+            "anchorText": "**2. 하중 표기 관례**",
+            "groundClass": "device",
+            "rationale": "본문의 「두께 t, 길이 ℓ 외팔보」 와 유도 카드의 「닮은꼴 삼각형으로 묶이는 t 와 ℓ」 이 이 그림의 어디인지 보이게, 하중점을 꼭짓점으로 한 같은 응력 포물선이 이의 옆면에 닿는 자리(위험단면)와 그 모형 외팔보를 나란히 두었다. 이 모양은 사다리꼴로 단순화한 모식이다. 교재 배치 도식(덧그림 lec-11-lewis-cantilever)과 구도를 달리해 모형 보를 옆에 붙였다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 4 640 310' role='img' aria-label='왼쪽은 기어 이 하나의 옆모습으로 이끝에 접선하중 W_t가 유격 없이 밀착 작용하며, 등응력 포물선이 치면에 접하는 이뿌리 위험단면(두께 t, 하중 팔 길이 ℓ)을 보여 준다. 오른쪽은 같은 t와 ℓ을 갖는 사각 단면 외팔보 모형이다.'><g data-layer='main'><text data-emph='title' x='320' y='22' font-size='16.4' fill='#1f2933' text-anchor='middle' font-weight='700'>이를 외팔보로 단순화 — 등응력 포물선이 위험단면을 정한다</text><path data-group='body' d='M160 84 L220 84 L250 234 L284 280 L96 280 L130 234 Z' fill='#eef1f5' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><line x1='40' y1='280' x2='340' y2='280' stroke='#3a4252' stroke-width='2.0'/><path class='datum' d='M130 234 L132 224.17 L134 214.67 L136 205.5 L138 196.67 L140 188.17 L142 180 L144 172.17 L146 164.67 L148 157.5 L150 150.67 L152 144.17 L154 138 L156 132.17 L158 126.67 L160 121.5 L162 116.67 L164 112.17 L166 108 L168 104.17 L170 100.67 L172 97.5 L174 94.67 L176 92.17 L178 90 L180 88.17 L182 86.67 L184 85.5 L186 84.67 L188 84.17 L190 84 L192 84.17 L194 84.67 L196 85.5 L198 86.67 L200 88.17 L202 90 L204 92.17 L206 94.67 L208 97.5 L210 100.67 L212 104.17 L214 108 L216 112.17 L218 116.67 L220 121.5 L222 126.67 L224 132.17 L226 138 L228 144.17 L230 150.67 L232 157.5 L234 164.67 L236 172.17 L238 180 L240 188.17 L242 196.67 L244 205.5 L246 214.67 L248 224.17 L250 234' fill='none' stroke='#0072B2' stroke-width='2.2' stroke-linejoin='round' stroke-dasharray='7 4'/><line x1='130' y1='234' x2='250' y2='234' stroke='#D55E00' stroke-width='2.4'/><line x1='274' y1='84' x2='232' y2='84' stroke='#D55E00' stroke-width='2.6'/><path d='M220 84 L232 79 L232 89 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><circle cx='190' cy='84' r='3.5' fill='#3a4252'/><rect data-group='body' x='440' y='84' width='60' height='150' fill='#eef1f5' stroke='#3a4252' stroke-width='2.0'/><line x1='400' y1='234' x2='540' y2='234' stroke='#3a4252' stroke-width='2.0'/><line x1='554' y1='92' x2='512' y2='92' stroke='#D55E00' stroke-width='2.6'/><path d='M500 92 L512 87 L512 97 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='440' y1='234' x2='500' y2='234' stroke='#D55E00' stroke-width='2.4'/><line x1='404' y1='234' x2='394' y2='244' stroke='#3a4252' stroke-width='1.2'/><line x1='424' y1='234' x2='414' y2='244' stroke='#3a4252' stroke-width='1.2'/><line x1='444' y1='234' x2='434' y2='244' stroke='#3a4252' stroke-width='1.2'/><line x1='464' y1='234' x2='454' y2='244' stroke='#3a4252' stroke-width='1.2'/><line x1='484' y1='234' x2='474' y2='244' stroke='#3a4252' stroke-width='1.2'/><line x1='504' y1='234' x2='494' y2='244' stroke='#3a4252' stroke-width='1.2'/><line x1='524' y1='234' x2='514' y2='244' stroke='#3a4252' stroke-width='1.2'/><g data-group='dim' class='dim'><line x1='130' y1='247.39' x2='130' y2='274.16' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='250' y1='247.39' x2='250' y2='274.16' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='146.21' y1='264' x2='233.79' y2='264' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><path d='M130 264 L146.21 259.62 L146.21 268.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M250 264 L233.79 268.38 L233.79 259.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='190' y='258.33' font-size='15.8' fill='#2c3a44' text-anchor='middle' font-style='italic'>t</text></g><g data-group='dim' class='dim'><line x1='155.82' y1='84' x2='57.54' y2='84' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='117.81' y1='234' x2='57.84' y2='234' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='68' y1='100.21' x2='68' y2='217.79' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><path d='M68 84 L72.38 100.21 L63.62 100.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M68 234 L63.62 217.79 L72.38 217.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='57.5' y='159' font-size='15.8' fill='#2c3a44' text-anchor='middle' font-style='italic' transform='rotate(-90 57.5 159)'>ℓ</text></g><g data-group='dim' class='dim'><line x1='440' y1='247.39' x2='440' y2='278.16' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='500' y1='247.39' x2='500' y2='278.16' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='423.79' y1='268' x2='516.21' y2='268' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='423.79' y1='268' x2='407.58' y2='268' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='516.21' y1='268' x2='532.42' y2='268' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><path d='M440 268 L423.79 272.38 L423.79 263.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M500 268 L516.21 263.62 L516.21 272.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='470' y='262.33' font-size='15.8' fill='#2c3a44' text-anchor='middle' font-style='italic'>t</text></g><g data-group='dim' class='dim'><line x1='427.81' y1='84' x2='401.84' y2='84' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='427.81' y1='234' x2='401.84' y2='234' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><line x1='412' y1='100.21' x2='412' y2='217.79' stroke='#3a4252' stroke-width='1.0' stroke-linecap='butt'/><path d='M412 84 L416.38 100.21 L407.62 100.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M412 234 L407.62 217.79 L416.38 217.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='401.5' y='159' font-size='15.8' fill='#2c3a44' text-anchor='middle' font-style='italic' transform='rotate(-90 401.5 159)'>ℓ</text></g><text x='190' y='144' font-size='15.8' fill='#0072B2' text-anchor='middle' font-weight='600'>포물선</text><text x='190' y='302' font-size='15.8' fill='#1f2933' text-anchor='middle' font-weight='700'>기어 이</text><text x='470' y='302' font-size='15.8' fill='#1f2933' text-anchor='middle' font-weight='700'>사각 단면 외팔보</text><text x='288' y='86' font-size='15.8' fill='#D55E00' text-anchor='start' font-weight='700' font-style='italic'>W<tspan dy='2.5' font-size='13.2' font-style='italic'>t</tspan></text><text x='566' y='96' font-size='15.8' fill='#D55E00' text-anchor='start' font-weight='700' font-style='italic'>W<tspan dy='2.5' font-size='13.2' font-style='italic'>t</tspan></text><text x='190' y='218' font-size='15.8' fill='#D55E00' text-anchor='middle' font-weight='700'>위험단면</text></g></svg>",
+            "tabLabel": "Lewis 외팔보 모델"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-lewis-bending-b1",
+            "anchor": "Lewis 굽힘 모델은 기어 이 하나를 사각 외팔보로 단순화하고 등응력 포물선이 치면에 접하는 이뿌리 필릿을 위험단면으로 규정합니다.",
+            "stageState": {
+              "assetId": "fig-11-lewis",
+              "dimOthers": false,
+              "step": 0
+            },
+            "prose": "1892년 W. Lewis가 제안한 모델은 지금도 기어 굽힘강도 계산의 출발점입니다. 기어 이 하나를 면폭 \\(F\\), 이뿌리 위험단면 두께 \\(t\\), 하중 팔 길이 \\(\\ell\\)인 사각 단면 **외팔보(캔틸레버)**로 단순화하고, 이끝에 면폭 \\(F\\) 전체로 균일하게 분포하는 하중 \\(W_t\\)를 가정합니다.\n\n이끝 하중점을 꼭짓점으로 하는 등응력 포물선이 치면 곡선에 접하는 위치가 이뿌리 위험단면이며, 고정단 부근의 최대 굽힘모멘트와 필릿 단면 변화의 응력집중이 겹쳐 굽힘 파절이 가장 먼저 시작됩니다."
+          },
+          {
+            "id": "sec-lewis-bending-b2",
+            "anchor": "이뿌리 닮은꼴 삼각형 기하를 무차원 Lewis 형상계수 \\(Y\\)로 묶으면 굽힘응력이 \\(\\sigma = \\frac{W_t}{FmY}\\)로 압축됩니다.",
+            "stageState": {
+              "assetId": "fig-11-lewis",
+              "dimOthers": false,
+              "step": 1
+            },
+            "prose": "이끝 하중 중 반지름 압축 성분은 무시하고 접선 전달하중 \\(W_t\\)가 만드는 순수 굽힘응력에 닮은꼴 삼각형 기하를 적용해 **Lewis 형상계수 \\(Y\\)**를 도입합니다.\n\n\\(\\sigma = \\frac{W_t}{F m Y} = \\frac{\\text{접선 전달하중}}{\\text{면폭}\\times\\text{모듈}\\times\\text{Lewis 형상계수}}\\)\n\n잇수가 늘어나 이뿌리가 두꺼워질수록 \\(Y\\)가 커져 굽힘응력이 줄어들며, 굽힘 파단을 막으려면 이끝 두께만 키우는 것이 아니라 모듈 \\(m\\)이나 면폭 \\(F\\)을 키워 이뿌리 굽힘 저항을 확보해야 합니다.",
+            "rigor": {
+              "title": "Lewis 굽힘응력식의 물리적 전제와 한계",
+              "chunks": [
+                "\\sigma = \\frac{6 W_t \\ell}{F t^2} = \\frac{W_t}{F m Y}, \\qquad Y = \\frac{t^2}{6 \\ell m}"
+              ],
+              "items": [
+                "쓰는 자리: 기어 이를 외팔보로 단순화해 예비 설계에서 이뿌리 굽힘응력 규모를 빠르게 어림할 때 적용합니다.",
+                "단순화 한계: 단일 이쌍이 전 하중을 받고 반지름 압축응력, 이뿌리 응력집중, 동적 충격은 빠진 이상화 식입니다.",
+                "확장 연결: 실제 치형 응력집중과 운전 충격은 뒤 절의 AGMA 형상계수 \\(Y_J\\)와 보정계수로 보완합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-lewis-bending-b3",
+            "anchor": "다단 기어열에서는 힘의 성분 표기(\\(W_t, W_r\\))와 작용 주체 숫자 첨자(\\(W_{23}\\))를 분리해 자유물체도 부호 혼선을 막습니다.",
+            "stageState": {
+              "assetId": "causal-ch11-gear-strength",
+              "dimOthers": false,
+              "step": 0
+            },
+            "prose": "여러 단이 맞물리는 복합 기어열에서는 하중의 종류(전체 \\(W\\), 접선 \\(W_t\\), 반지름 \\(W_r\\))를 나타내는 성분 표기와, «기어 2가 기어 3에 가하는 힘»처럼 작용 관계를 뜻하는 숫자 첨자(\\(W_{23}\\))를 구분하는 관례를 씁니다. 이 표기 원칙을 지키면 다단 감속기의 작용·반작용 쌍을 혼선 없이 자유물체도에 옮길 수 있습니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch11-01",
+            "title": "Lewis 외팔보 모델의 위험단면 결정 원리",
+            "prompt": "Lewis 모델에서 이뿌리 위험단면은 등응력 포물선이 치면에 접하는 곳으로 정합니다. 같은 접선하중에서 잇수가 늘어나 이뿌리가 두꺼워지면 형상계수 \\(Y\\)와 굽힘응력은 각각 어느 방향으로 변하나요?",
+            "answer": "이뿌리가 두꺼워져 형상계수 \\(Y\\)가 커지고, 분모에 \\(Y\\)가 들어가므로 굽힘응력은 줄어듭니다.",
+            "objectives": [
+              "ch11-lo1"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "Lewis 굽힘강도공식의 모델 가정과 한계",
+          "prompt": "기어 이뿌리 굽힘응력을 Lewis 공식 \\(\\sigma = \\frac{W_t}{F m Y}\\)으로 추정할 때 모델의 가정과 AGMA 확장 이유를 고르시오.",
+          "slot1Label": "① Lewis 공식이 기어 이를 단순화한 역학 모델과 최대 응력 위치",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "양단 고정 보 모델로, 하중이 가해지는 이 끝단(tip)에서 최대 굽힘응력이 생깁니다."
+            },
+            {
+              "id": "b",
+              "label": "외팔보 모델로, 이뿌리 필렛에서 최대 굽힘응력이 생깁니다."
+            },
+            {
+              "id": "c",
+              "label": "순수 축 압축 기둥 모델로, 두 이가 닿는 피치원에서 최대 압축응력이 생깁니다."
+            }
+          ],
+          "slot2Label": "② Lewis 공식만으로 실무 기어 강도 설계를 끝낼 수 없는 핵심 누락 요인",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "기어의 치폭 \\(F\\)와 모듈 \\(m\\)이 Lewis 기본 공식의 분모에 포함되지 않았습니다."
+            },
+            {
+              "id": "y",
+              "label": "스퍼기어의 인벌류트 치형에는 적용할 수 없고 웜기어의 미끄럼 접촉에만 쓰입니다."
+            },
+            {
+              "id": "z",
+              "label": "필렛 응력집중, 동적 충격, 편하중, 치면 피팅이 빠졌습니다."
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "Lewis 공식은 기어 이를 외팔보로 근사해 이뿌리 공칭 굽힘응력을 주며, 응력집중과 동적, 편하중, 접촉피로를 보완한 것이 AGMA 규격입니다.",
+          "errMsg": "Lewis 공식은 외팔보 모델 기반의 기초식이며, AGMA 보정계수가 응력집중, 동적, 편하중 효과를 보강합니다.",
+          "objectives": [
+            "ch11-lo1"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch11-lewis-bending",
+          "title": "전달 토크로부터 Lewis 이뿌리 굽힘응력과 허용 최대하중 산출",
+          "given": "모듈 \\(m = 5\\,\\mathrm{mm}\\), 잇수 \\(N = 25\\)(피치지름 \\(d = m N = 125\\,\\mathrm{mm}\\)), 면폭 \\(F = 48\\,\\mathrm{mm}\\), Lewis 형상계수 \\(Y = 0.340\\)인 표준 스퍼기어에 토크 \\(T = 255\\,\\mathrm{N\\cdot m}\\)이 전달됩니다. 접선 전달하중 \\(W_t\\), Lewis 굽힘응력 \\(\\sigma\\), 그리고 허용 굽힘응력 \\(\\sigma_{\\mathrm{all}} = 125\\,\\mathrm{MPa}\\)일 때의 최대 허용 접선하중 \\(W_{t,\\max}\\)를 구합니다.",
+          "objectives": [
+            "ch11-lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 피치지름 \\(d = 0.125\\,\\mathrm{m}\\)을 써서 접선 전달하중 \\(W_t = \\frac{2T}{d}\\)를 구하면 ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(4080\\,\\mathrm{N}\\)",
+              "explain": "\\(W_t = \\frac{2 \\times 255}{0.125} = 4080\\,\\mathrm{N}\\)이며, 피치지름은 \\(d = m N = 5 \\times 25 = 125\\,\\mathrm{mm} = 0.125\\,\\mathrm{m}\\)입니다."
+            },
+            {
+              "text": "2단계: Lewis 굽힘강도공식 \\(\\sigma = \\frac{W_t}{F m Y}\\)에 치수를 대입하면 이뿌리 굽힘응력은 ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(50.0\\,\\mathrm{MPa}\\)",
+              "explain": "분모 \\(F m Y = 48 \\times 5 \\times 0.340 = 81.6\\,\\mathrm{mm^2}\\)이므로 \\(\\sigma = \\frac{4080}{81.6} = 50.0\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "3단계: 허용 굽힘응력이 \\(\\sigma_{\\mathrm{all}} = 125\\,\\mathrm{MPa}\\)일 때 Lewis 공식 기준 최대 허용 접선하중 \\(W_{t,\\max} = \\sigma_{\\mathrm{all}} F m Y\\)는 ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(10.2\\,\\mathrm{kN}\\)",
+              "explain": "\\(W_{t,\\max} = 125 \\times 81.6 = 10200\\,\\mathrm{N} = 10.2\\,\\mathrm{kN}\\)이며, 현재 하중 \\(4080\\,\\mathrm{N}\\) 대비 \\(2.50\\)배의 정적 Lewis 여유를 가집니다."
+            }
+          ],
+          "prompt": "접선 전달하중 \\(W_t\\), Lewis 굽힘응력 \\(\\sigma\\), 그리고 허용 굽힘응력 \\(\\sigma_{\\mathrm{all}} = 125\\,\\mathrm{MPa}\\)일 때의 최대 허용 접선하중 \\(W_{t,\\max}\\)를 구하시오."
+        }
+      },
+      {
+        "id": "sec-surface-durability",
+        "num": "11.2절",
+        "heading": "표면 내구도(치면 접촉피로와 피팅)",
+        "topicTag": "치면 접촉응력, Hertz 접촉, 피팅, 표면 박리, 독립 판정",
+        "defaultAsset": "fig-11-hertz",
+        "assets": [
+          "fig-11-hertz",
+          "causal-ch11-gear-strength"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-hertz",
+            "title": "치면을 두 원통으로 — 닿는 띠 2b 위에 반타원 압력",
+            "anchorText": "**치면 접촉응력과 피팅(pitting)**",
+            "groundClass": "other",
+            "rationale": "옛 사유 「헤르츠 접촉의 결과를 가져다 쓰는 자리라 식이 정본」을 다시 봤다 — 본문이 「2장의 접촉응력을 반복해서 받는다」고만 해서, 그 응력이 어디에 어떤 꼴로 서는지(두 원통이 닿는 좁은 띠, 가운데가 가장 큰 반타원)가 화면에 없었다. 왼쪽은 두 치면을 반지름 r₁, r₂ 원통으로 보는 근사, 오른쪽은 닿는 자리를 키운 압력 분포다. 값은 안 적었다(절 mx 는 \\(\\sqrt{2.25} = 1.5\\) 배 — 생성기 checks 가 대조). 교재(11. 스퍼기어, 헬리컬기어.pdf 11-2 절)의 그림은 이 작업에서 열지 않았고 모식으로 새로 그렸다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -8.5 640 467' role='img' aria-label='왼쪽: 맞물린 두 이의 치면을 반지름 r₁(위, 작은 원)과 r₂(아래, 큰 원)인 두 원통으로 본 그림. 위아래에서 하중 W 가 눌러 두 원이 한 점에서 닿는다. 오른쪽: 닿는 자리를 키운 그림 — 닿는 띠의 너비 2b 위에 반타원 꼴 압력이 서고 가운데 꼭대기가 최대 접촉응력이다. 이 반복 응력이 치면을 조금씩 떼어 내는 것이 피팅이다'><g data-layer='main'><circle data-group=\"body\" cx='200.0' cy='128.0' r='62.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.8'/><circle data-group=\"body\" cx='200.0' cy='290.0' r='100.0' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.8'/><line x1='200.0' y1='-4.0' x2='200.0' y2='48.0' stroke='#3a4252' stroke-width='2.4'/><path d='M200.00 62.00 L193.00 48.00 L207.00 48.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='200.0' y1='454.0' x2='200.0' y2='408.0' stroke='#3a4252' stroke-width='2.4'/><path d='M200.00 394.00 L207.00 408.00 L193.00 408.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><circle data-group=\"body\" cx='200.0' cy='190.0' r='16.0' fill='none' stroke='#3a4252' stroke-width='1.2'/><line x1='380.0' y1='230.0' x2='600.0' y2='230.0' stroke='#3a4252' stroke-width='2.0'/><path d='M580.0 230.0 L579.7 222.9 L578.9 215.9 L577.5 209.0 L575.6 202.2 L573.1 195.6 L570.2 189.1 L566.7 183.0 L562.8 177.1 L558.4 171.5 L553.6 166.4 L548.5 161.6 L542.9 157.2 L537.0 153.3 L530.9 149.8 L524.4 146.9 L517.8 144.4 L511.0 142.5 L504.1 141.1 L497.1 140.3 L490.0 140.0 L482.9 140.3 L475.9 141.1 L469.0 142.5 L462.2 144.4 L455.6 146.9 L449.1 149.8 L443.0 153.3 L437.1 157.2 L431.5 161.6 L426.4 166.4 L421.6 171.5 L417.2 177.1 L413.3 183.0 L409.8 189.1 L406.9 195.6 L404.4 202.2 L402.5 209.0 L401.1 215.9 L400.3 222.9 L400.0 230.0 Z' fill='#f8e3d6' stroke='#D55E00' stroke-width='2.4' stroke-linejoin='round'/><line x1='422.5' y1='170.5' x2='422.5' y2='218.0' stroke='#D55E00' stroke-width='1.8'/><path d='M422.50 228.00 L417.50 218.00 L427.50 218.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='445.0' y1='152.1' x2='445.0' y2='218.0' stroke='#D55E00' stroke-width='1.8'/><path d='M445.00 228.00 L440.00 218.00 L450.00 218.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='467.5' y1='142.9' x2='467.5' y2='218.0' stroke='#D55E00' stroke-width='1.8'/><path d='M467.50 228.00 L462.50 218.00 L472.50 218.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='490.0' y1='140.0' x2='490.0' y2='218.0' stroke='#D55E00' stroke-width='1.8'/><path d='M490.00 228.00 L485.00 218.00 L495.00 218.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='512.5' y1='142.9' x2='512.5' y2='218.0' stroke='#D55E00' stroke-width='1.8'/><path d='M512.50 228.00 L507.50 218.00 L517.50 218.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='535.0' y1='152.1' x2='535.0' y2='218.0' stroke='#D55E00' stroke-width='1.8'/><path d='M535.00 228.00 L530.00 218.00 L540.00 218.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='557.5' y1='170.5' x2='557.5' y2='218.0' stroke='#D55E00' stroke-width='1.8'/><path d='M557.50 228.00 L552.50 218.00 L562.50 218.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'>\n  <line x1='400' y1='243.39' x2='400' y2='284.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='580' y1='243.39' x2='580' y2='284.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='416.21' y1='274.00' x2='563.79' y2='274.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M400.00 274.00 L416.21 269.62 L416.21 278.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M580.00 274.00 L563.79 278.38 L563.79 269.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='490.00' y='268.33' font-size='15.8' fill='#2c3a44' text-anchor='middle'>2b</text>\n</g><text x='490.0' y='70.0' font-size='15.8' fill='#8b929c' text-anchor='middle'>닿는 자리를 키우면</text><g data-group=\"dim\" class='dim'><line x1='200.00' y1='128.00' x2='162.94' y2='106.60' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><path d='M148.90 98.50 L165.13 102.81 L160.76 110.39 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='179.9' y='105.1' font-size='15.8' fill='#1f2933' text-anchor='middle'>r<tspan dy='2.5' font-size='70%'>1</tspan></text></g><g data-group=\"dim\" class='dim'><line x1='200.00' y1='290.00' x2='269.97' y2='249.60' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><path d='M284.00 241.50 L272.15 253.39 L267.78 245.81 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='236.5' y='257.6' font-size='15.8' fill='#1f2933' text-anchor='middle'>r<tspan dy='2.5' font-size='70%'>2</tspan></text></g><text x='213.6' y='33.3' font-size='15.8' fill='#1f2933' text-anchor='middle'>W</text><text x='213.6' y='428.3' font-size='15.8' fill='#1f2933' text-anchor='middle'>W</text><text x='490.0' y='130.2' font-size='15.8' fill='#D55E00' text-anchor='middle'>최대 접촉응력</text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-11-lewis-not-enough",
+            "belief": "Lewis 외팔보 굽힘응력만 허용치 아래로 낮추면 동력전달 기어의 수명이 보장된다고 여깁니다.",
+            "refute": "실제 강재 기어는 이가 부러지기 전에 반복 Hertz 접촉에 의한 치면 박리(피팅)로 먼저 망가지는 경우가 흔하므로 표면 내구도를 함께 검증해야 합니다.",
+            "why": "외팔보 굽힘 모델을 먼저 배우다 보니 이뿌리 파손을 유일한 주 파괴 형태로 단정하기 쉽기 때문입니다.",
+            "model": "굽힘 계산 직후 반드시 피치선 Hertz 접촉응력을 점검하고, 표면 여유가 모자라면 치면 경화 열처리로 경도를 높입니다.",
+            "note": "동력전달 강재 기어는 이뿌리 파손 전에 반복 Hertz 접촉 피팅이 먼저 한계에 닿는 일이 잦습니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-surface-durability-b1",
+            "anchor": "기어 치면의 반복 Hertz 접촉응력이 표면 내구강도를 넘으면 피치선 부근에서 박리(표면이 피로로 벗겨지는 현상)가 일어나는 피팅이 진행됩니다.",
+            "stageState": {
+              "assetId": "fig-11-hertz",
+              "dimOthers": false,
+              "step": 0
+            },
+            "prose": "이뿌리 굽힘 파손과 별도로, 맞물리는 기어 치면은 [[ch02:sec-special-stress-states|2장]]의 **Hertz 접촉응력**을 반복해서 받습니다. 강한 법선하중 아래 구름과 미끄럼이 겹치면 접촉면 바로 아래의 반복 전단응력으로 미세 균열이 표면까지 성장합니다.\n\n반복 접촉응력이 표면 내구(치면피로) 강도를 넘으면 치면이 작게 떨어져 나가는 **박리(표면이 피로로 벗겨지는 현상)**, 곧 **피팅(pitting, 점부식)**이 주로 피치선 부근에서 시작됩니다."
+          },
+          {
+            "id": "sec-surface-durability-b2",
+            "anchor": "치면 접촉응력은 전달하중의 제곱근(\\(\\sigma_c \\propto \\sqrt{W_t}\\))에 비례하므로 굽힘응력의 선형 비례와 하중 민감도가 근본적으로 다릅니다.",
+            "stageState": {
+              "assetId": "fig-11-hertz",
+              "dimOthers": false,
+              "step": 1
+            },
+            "prose": "두 치면의 맞물림은 곡률반지름이 다른 두 원통의 선접촉으로 모델링되며, 하중이 커질수록 접촉 띠 폭 \\(2b\\)도 탄성 변형으로 함께 넓어집니다. 그 결과 최대 접촉압력 \\(\\sigma_c\\)는 하중에 정비례하지 않고 **전달하중의 제곱근**에 비례(\\(\\sigma_c \\propto \\sqrt{W_t}\\))합니다.\n\n예를 들어 전달하중이 2.25배가 되면 이뿌리 굽힘응력은 2.25배가 되지만, 치면 접촉응력은 \\(\\sqrt{2.25} = 1.5\\)배로 증가합니다.",
+            "rigor": {
+              "title": "Hertz 선접촉 모델과 치면 피팅의 지배 조건",
+              "chunks": [
+                "\\sigma_c = C_p \\sqrt{\\frac{W_t}{d_P F I}}, \\qquad \\frac{\\sigma_{c,2}}{\\sigma_{c,1}} = \\sqrt{\\frac{W_{t,2}}{W_{t,1}}}"
+              ],
+              "items": [
+                "Hertz 선접촉 성립 전제: 선형탄성, 등방성, 균질 재료이고 접촉 반폭이 치면 곡률반경보다 훨씬 작은 미소 변형 법선 접촉일 때 \\(\\sigma_c \\propto \\sqrt{W_t}\\)가 성립합니다.",
+                "파손 양상 대조: 굽힘 파손이 이가 통째로 부러지는 급격한 파절인 반면, 피팅은 서서히 진행되며 소음과 진동을 키워 기어를 못 쓰게 만듭니다.",
+                "방지 대책: 피팅은 반복 접촉피로 현상이므로 침탄이나 질화 같은 표면 경화 열처리로 표면 경도와 접촉 내구강도를 높이거나 면폭과 중심거리를 키웁니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-surface-durability-b3",
+            "anchor": "실제 강재 기어는 굽힘 파절보다 치면 피팅이 먼저 한계에 닿는 사례가 많으므로 굽힘과 피팅 두 파손 모드를 반드시 독립적으로 판정합니다.",
+            "stageState": {
+              "assetId": "causal-ch11-gear-strength",
+              "dimOthers": false,
+              "step": 1
+            },
+            "prose": "실제 동력전달용 강재 기어에서는 이가 부러지기 전에 치면 피팅이 먼저 한계에 닿아 소음과 마멸이 급증하는 일이 매우 흔합니다. 반면 표면 경화 열처리로 치면 경도만 크게 높인 기어에서는 이뿌리 굽힘 여유가 먼저 바닥날 수도 있으므로, 굽힘과 피팅 두 모드는 반드시 **각각 독립적으로** 판정합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch11-02",
+            "title": "하중 2.25배 증가 시 굽힘응력 대 접촉응력 배수",
+            "prompt": "기어 접선하중 \\(W_t\\)가 2.25배로 커졌습니다. 이뿌리 굽힘응력과 치면 접촉응력은 각각 몇 배가 되나요?",
+            "answer": "굽힘응력은 하중에 1승 비례해 2.25배, 접촉응력은 제곱근에 비례해 \\(\\sqrt{2.25} = 1.50\\)배가 됩니다.",
+            "objectives": [
+              "ch11-lo2"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "치면 접촉피로(피팅)와 Hertz 접촉응력의 비선형성",
+          "prompt": "스퍼기어 쌍의 전달하중 \\(W_t\\)가 4배로 커졌을 때 굽힘응력과 접촉응력의 증가 비율 차이를 판별하는 첫 수를 고르시오.",
+          "slot1Label": "① 전달하중 \\(W_t\\)가 4배 될 때 AGMA 굽힘응력 \\(\\sigma\\)와 접촉응력 \\(\\sigma_c\\)의 증가 배수",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "굽힘응력과 치면 접촉응력 모두 접선하중 \\(W_t\\)에 선형 비례하므로 각각 4배 증가합니다."
+            },
+            {
+              "id": "b",
+              "label": "굽힘응력은 하중 제곱근에 비례해 2배, 접촉응력은 제곱에 비례해 16배로 증가합니다."
+            },
+            {
+              "id": "c",
+              "label": "굽힘응력은 4배, Hertz 접촉응력(\\(\\propto \\sqrt{W_t}\\))은 2배입니다."
+            }
+          ],
+          "slot2Label": "② 이러한 제곱근 관계 때문에 굽힘 안전계수 \\(S_F\\)와 같은 하중 기준으로 비교해야 하는 접촉 지표",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(S_H^2\\)과 \\(S_F\\)를 비교해 작은 쪽이 지배 모드입니다."
+            },
+            {
+              "id": "y",
+              "label": "응력 비인 \\(S_H\\)를 제곱하지 않고 \\(S_F\\)와 직접 비교해 작은 쪽을 지배 모드로 봅니다."
+            },
+            {
+              "id": "z",
+              "label": "접촉 안전계수의 제곱근 \\(\\sqrt{S_H}\\)을 구해 \\(S_F\\)와 같은 하중 기준으로 비교합니다."
+            }
+          ],
+          "ans1": "c",
+          "ans2": "x",
+          "okMsg": "접촉응력은 하중의 제곱근에 비례하므로 하중 배수 기준에서 \\(S_F\\)와 대등한 값은 \\(S_H^2\\)입니다.",
+          "errMsg": "\\(\\sigma \\propto W_t,\\ \\sigma_c \\propto \\sqrt{W_t}\\)이므로 같은 하중 여유를 비교하려면 \\(S_F\\)와 \\(S_H^2\\)을 견주어야 합니다.",
+          "objectives": [
+            "ch11-lo2",
+            "ch11-lo4"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch11-surface-durability",
+          "title": "Hertz 기본 치면 접촉응력 산출과 하중 증가에 따른 제곱근 스케일링",
+          "given": "강재-강재 표준 평기어 쌍(탄성정수계수 \\(C_p = 191\\,\\sqrt{\\mathrm{MPa}}\\))에서 피니언 피치지름 \\(d_P = 80\\,\\mathrm{mm}\\), 면폭 \\(F = 40\\,\\mathrm{mm}\\), 피팅 형상계수 \\(I = 0.10\\)이며, 모든 AGMA 보정계수가 기준값 \\(1.0\\)인 조건에서 접선하중 \\(W_t = 2880\\,\\mathrm{N}\\)이 작용합니다. 기본 접촉응력 \\(\\sigma_c\\)를 구하고, 하중이 \\(W_t' = 5120\\,\\mathrm{N}\\)으로 늘어났을 때의 새 접촉응력 \\(\\sigma_c'\\)를 산출합니다.",
+          "objectives": [
+            "ch11-lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 기준 하중 \\(W_t = 2880\\,\\mathrm{N}\\)에서 근호 안의 하중 밀도 항 \\(\\frac{W_t}{d_P F I}\\)를 계산하면 ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(9.00\\,\\mathrm{MPa}\\)",
+              "explain": "\\(d_P F I = 80 \\times 40 \\times 0.10 = 320\\,\\mathrm{mm^2}\\)이므로 \\(\\frac{2880}{320} = 9.00\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: 기본 Hertz 치면 접촉응력 \\(\\sigma_c = C_p \\sqrt{\\frac{W_t}{d_P F I}}\\)는 ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(573\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_c = 191 \\times \\sqrt{9.00} = 191 \\times 3 = 573\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "3단계: 접선하중이 \\(W_t' = 5120\\,\\mathrm{N}\\)으로 증가하면 접촉응력은 제곱근 비례로 변해 \\(\\sigma_c' =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(764\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\frac{W_t'}{d_P F I} = \\frac{5120}{320} = 16.0\\,\\mathrm{MPa}\\)이므로 \\(\\sigma_c' = 191 \\times \\sqrt{16.0} = 191 \\times 4 = 764\\,\\mathrm{MPa}\\)입니다."
+            }
+          ],
+          "prompt": "기본 접촉응력 \\(\\sigma_c\\)를 구하고, 하중이 \\(W_t' = 5120\\,\\mathrm{N}\\)으로 늘어났을 때의 새 접촉응력 \\(\\sigma_c'\\)를 산출하시오."
+        }
+      },
+      {
+        "id": "sec-agma-stress-equations",
+        "num": "11.3절",
+        "heading": "AGMA 응력식과 강도식",
+        "topicTag": "AGMA 표준, 허용응력크기, 굽힘응력식, 접촉응력식",
+        "defaultAsset": "fig-11-stress-zones",
+        "assets": [
+          "fig-11-stress-zones",
+          "causal-ch11-gear-strength"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-stress-zones",
+            "title": "기어 이의 치면 접촉응력과 이뿌리 굽힘응력 구역",
+            "groundClass": "other",
+            "rationale": "치면 피팅과 이뿌리 파절이 서로 다른 위치와 안전계수로 평가되는 이유를 보여줍니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 59 640 211.5' role='img' aria-label='스퍼기어 이의 치면 접촉피로와 이뿌리 굽힘 파절 위험 구역'><g data-layer='main'><path d='M230.0 265.0 L250.0 165.0 L270.0 100.0 L326.0 100.0 L346.0 165.0 L366.0 265.0 Z' fill='#f3f4f6' stroke='#1f2937' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><line x1='155.0' y1='168.0' x2='217.2' y2='177.8' stroke='#2563eb' stroke-width='2.6'/><path d='M231.00 180.00 L216.08 184.73 L218.26 170.90 Z' fill='#2563eb' stroke='#2563eb' stroke-width='0.75' stroke-linejoin='round'/><text x='150.0' y='174.0' font-size='15.8' font-weight='600' text-anchor='end' fill='#2563eb' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>맞물림 힘 W</text><circle data-group=\"body\" cx='254.0' cy='183.0' r='10.0' fill='#dbeafe' stroke='#2563eb' stroke-width='2.0'/><text x='192.0' y='218.0' font-size='15.8' font-weight='600' text-anchor='end' fill='#2563eb' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>치면 접촉(σ<tspan dy='2.5' font-size='13.2'>c</tspan><tspan dy='-2.5' font-size='15.75'>)</tspan></text><circle data-group=\"body\" cx='236.0' cy='250.0' r='10.0' fill='#ffedd5' stroke='#ea580c' stroke-width='2.0'/><circle data-group=\"body\" cx='360.0' cy='250.0' r='10.0' fill='#e0e7ff' stroke='#7c3aed' stroke-width='2.0'/><text x='192.0' y='262.0' font-size='15.8' font-weight='600' text-anchor='end' fill='#ea580c' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>이뿌리 인장(σ)</text><text x='388.0' y='256.0' font-size='15.8' font-weight='600' text-anchor='start' fill='#7c3aed' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>반대쪽 압축</text><text x='298.0' y='76.0' font-size='15.8' font-weight='600' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>기어 이 단면</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-agma-stress-equations-b1",
+            "anchor": "AGMA 표준 응력식은 Lewis 굽힘식과 Hertz 접촉식의 뼈대에 과부하, 동적 충격, 치수효과, 하중분포, 표면상태 보정계수를 곱해 실제 운전 응력을 산출합니다.",
+            "stageState": {
+              "assetId": "fig-11-stress-zones",
+              "dimOthers": false,
+              "step": 0
+            },
+            "prose": "미국 기어제조협회(**AGMA**) 표준 절차는 Lewis 굽힘식과 Hertz 접촉식을 뼈대로 삼되, 실제 운전 조건(과부하, 동적효과, 치수효과, 하중분포, 표면상태)을 체계적인 보정계수 곱으로 반영합니다.\n\n\\(\\sigma = \\frac{W_t K_o K_v K_s}{F m}\\frac{K_m K_B}{Y_J}, \\qquad \\sigma_c = C_p\\sqrt{\\frac{W_t K_o K_v K_s K_m}{d_P F}\\frac{C_f}{I}}\\)\n\n두 식을 나란히 보면 공통 하중 증폭 인자(\\(W_t K_o K_v K_s K_m\\))가 굽힘응력에는 1승으로, 접촉응력에는 제곱근 안에 들어가는 구조적 차이가 분명히 드러납니다."
+          },
+          {
+            "id": "sec-agma-stress-equations-b2",
+            "anchor": "AGMA 강도식은 기어 전용 기준 허용응력크기 \\(S_t, S_c\\)에 수명계수, 온도계수, 신뢰도계수를 보정해 실제 운전 조건의 허용응력 한계를 확정합니다.",
+            "stageState": {
+              "assetId": "fig-11-stress-zones",
+              "dimOthers": false,
+              "step": 1
+            },
+            "prose": "강도 쪽 역시 요구 수명, 온도, 신뢰도에 맞춰 보정합니다. AGMA는 기어 재료의 기준 강도를 **허용응력크기(\\(S_t, S_c\\))**라 부르고, 표준 반복수(\\(10^7\\) 사이클)와 99 % 신뢰도 기준의 시험값에 수명계수(\\(Y_N, Z_N\\)), 경도비계수(\\(C_H\\)), 온도계수(\\(K_T\\)), 신뢰도계수(\\(K_R\\))를 적용합니다.\n\n\\(\\sigma_{\\mathrm{all}} = \\frac{S_t Y_N}{K_T K_R}, \\qquad \\sigma_{c,\\mathrm{all}} = \\frac{S_c Z_N C_H}{K_T K_R}\\)\n\n실제 계산 응력은 소문자 그리스 기호(\\(\\sigma, \\sigma_c\\))로, 기준 강도는 대문자(\\(S_t, S_c\\))로 구분해 표기합니다.",
+            "rigor": {
+              "title": "AGMA 허용응력크기 기호 규약과 전용성 경고",
+              "chunks": [
+                "\\sigma_{\\mathrm{all}} = \\frac{S_t Y_N}{K_T K_R}, \\qquad \\sigma_{c,\\mathrm{all}} = \\frac{S_c Z_N C_H}{K_T K_R}"
+              ],
+              "items": [
+                "전용성 주의: AGMA 표에서 읽은 \\(S_t, S_c\\)는 기어 굽힘과 치면 피팅 판정에만 쓰는 전용 값이므로, [[ch03:sec-static-strength|3장]]의 축 항복강도 \\(S_y\\)나 인장강도 자리에 대입해서는 안 됩니다.",
+                "보정 방향: 요구 수명이 길면 \\(Y_N, Z_N\\)이 1보다 작아지고, 고온이거나 높은 신뢰도를 요구하면 분모의 \\(K_T, K_R\\)이 커져 허용응력이 보수적으로 내려갑니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-agma-stress-equations-b3",
+            "anchor": "AGMA 표준 절차에서 동하중계수 증가는 치형 오차와 고속 회전에서 비롯되고, 하중분포계수 증가는 축 처짐과 정렬 불량에서 비롯됩니다.",
+            "stageState": {
+              "assetId": "causal-ch11-gear-strength",
+              "dimOthers": false,
+              "step": 2
+            },
+            "prose": "실제 운전 원인을 계수에 연결할 때는 «시간에 따른 충격»과 «치폭을 따른 쏠림»을 갈라 보아야 합니다. 치형 오차와 고속 회전으로 맞물림 충격이 커지면 동적계수 \\(K_v\\)가 상승하고, 축 처짐과 조립 정렬 불량으로 치면 한쪽에 힘이 몰리면 하중분포계수 \\(K_m\\)이 커집니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch11-03",
+            "title": "AGMA 허용응력크기의 전용성",
+            "prompt": "AGMA 규격표에서 읽은 강재 기어의 허용굽힘응력 \\(S_t\\)를 같은 강재로 만든 축의 정적 항복 판정 기준값으로 그대로 써도 되나요?",
+            "answer": "안 됩니다. \\(S_t\\)는 기어 이의 반복 굽힘 전용 허용응력이므로 축 정적 항복 판정에는 해당 재료의 항복강도 \\(S_y\\)를 써야 합니다.",
+            "objectives": [
+              "ch11-lo2"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch11-agma-stress",
+          "title": "AGMA 굽힘응력과 수명 보정 허용굽힘응력 산출",
+          "given": "전동기 구동 정밀 감속기의 평기어(접선하중 \\(W_t = 3600\\,\\mathrm{N}\\), 면폭 \\(F = 45\\,\\mathrm{mm}\\), 모듈 \\(m = 4\\,\\mathrm{mm}\\))에 AGMA 계수 \\(K_o = 1.00\\), \\(K_v = 1.20\\), \\(K_s = 1.00\\), \\(K_m = 1.35\\), \\(K_B = 1.00\\), 굽힘 형상계수 \\(Y_J = 0.36\\)이 주어졌습니다. 재료의 기준 허용굽힘응력이 \\(S_t = 270\\,\\mathrm{MPa}\\)이고 \\(Y_N = 0.96\\), \\(K_T = 1.00\\), \\(K_R = 1.00\\)일 때 AGMA 굽힘응력 \\(\\sigma\\)와 보정 허용굽힘응력 \\(\\sigma_{\\mathrm{all}}\\)을 구합니다.",
+          "objectives": [
+            "ch11-lo2",
+            "ch11-lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 보정계수를 곱하기 전 기본 명목 하중 응력 항 \\(\\frac{W_t}{F m}\\)을 계산하면 ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(20.0\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\frac{W_t}{F m} = \\frac{3600}{45 \\times 4} = \\frac{3600}{180} = 20.0\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: 모든 보정계수와 형상계수 \\(Y_J = 0.36\\)을 반영한 AGMA 굽힘응력 \\(\\sigma = \\frac{W_t K_o K_v K_s K_m K_B}{F m Y_J}\\)는 ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(90.0\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\frac{1.00 \\times 1.20 \\times 1.00 \\times 1.35 \\times 1.00}{0.36} = 4.50\\)이므로 \\(\\sigma = 20.0 \\times 4.50 = 90.0\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "3단계: 수명, 온도, 신뢰도를 반영한 보정 허용굽힘응력 \\(\\sigma_{\\mathrm{all}} = \\frac{S_t Y_N}{K_T K_R}\\)은 ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(259.2\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_{\\mathrm{all}} = \\frac{270 \\times 0.96}{1.00 \\times 1.00} = 259.2\\,\\mathrm{MPa}\\)이며, 굽힘 안전계수는 \\(S_F = \\frac{259.2}{90.0} = 2.88\\)입니다."
+            }
+          ],
+          "prompt": "재료의 기준 허용굽힘응력이 \\(S_t = 270\\,\\mathrm{MPa}\\)이고 \\(Y_N = 0.96\\), \\(K_T = 1.00\\), \\(K_R = 1.00\\)일 때 AGMA 굽힘응력 \\(\\sigma\\)와 보정 허용굽힘응력 \\(\\sigma_{\\mathrm{all}}\\)을 구하시오."
+        }
+      },
+      {
+        "id": "sec-agma-factors",
+        "num": "11.4절",
+        "heading": "AGMA 보정계수들의 분류와 역할",
+        "topicTag": "과부하계수, 동적계수, 하중분포계수, 탄성계수, 수명계수",
+        "defaultAsset": "fig-11-km-load-dist",
+        "assets": [
+          "fig-11-km-load-dist",
+          "fig-11-kv-curve",
+          "causal-ch11-gear-strength"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-km-load-dist",
+            "title": "AGMA 하중분포계수 — 면폭 방향 편하중이 응력을 키운다",
+            "anchorText": "조회 기준: 재질, 정밀도 등급",
+            "groundClass": "other",
+            "rationale": "총 전달하중 면적이 같아도 축 처짐과 정렬 오차가 생기면 치폭 한쪽 끝으로 하중이 몰려 최대 선하중이 평균을 크게 넘는다는 하중분포계수 정의를 좌우 대조로 보여 준다.",
+            "svg": "<svg data-gen='기계요소설계/phase3-static-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 9.5 630 273' role='img' aria-label='왼쪽은 이상적으로 정렬된 기어 면폭 F 위에 하중이 균일하게 분포(Km = 1.0)하는 모습이고, 오른쪽은 축 처짐과 정렬 오차로 총 하중은 같지만 한쪽 치끝으로 하중이 몰려 최대 선하중 wmax가 평균 wavg보다 커지는 모습(Km = wmax / wavg &gt; 1)이다.'><g data-layer='main'><line class='divider' x1='310.0' y1='14.0' x2='310.0' y2='278.0' stroke='#d5dce4' stroke-width='1.2' stroke-dasharray='5 4'/><text x='156.0' y='28.0' font-size='15.5' fill='#0072B2' text-anchor='middle'>이상적 정렬 (K<tspan dy='3.5' font-size='13'>m</tspan><tspan dy='-3.5' font-size='15.5'> = 1.0</tspan>)</text><rect data-group=\"body\" x='56.0' y='130.0' width='200.0' height='68.0' fill='#dbeafe' stroke='#0072B2' stroke-width='2.0'/><line x1='76.0' y1='134.0' x2='76.0' y2='187.5' stroke='#0072B2' stroke-width='1.5'/><path d='M76.0 196.0 L72.6 187.5 L79.4 187.5 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='116.0' y1='134.0' x2='116.0' y2='187.5' stroke='#0072B2' stroke-width='1.5'/><path d='M116.0 196.0 L112.6 187.5 L119.4 187.5 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='156.0' y1='134.0' x2='156.0' y2='187.5' stroke='#0072B2' stroke-width='1.5'/><path d='M156.0 196.0 L152.6 187.5 L159.4 187.5 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='196.0' y1='134.0' x2='196.0' y2='187.5' stroke='#0072B2' stroke-width='1.5'/><path d='M196.0 196.0 L192.6 187.5 L199.4 187.5 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='236.0' y1='134.0' x2='236.0' y2='187.5' stroke='#0072B2' stroke-width='1.5'/><path d='M236.0 196.0 L232.6 187.5 L239.4 187.5 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='56.0' y='198.0' width='200.0' height='42.0' fill='#eef1f5' stroke='#24303c' stroke-width='1.8'/><text x='156.0' y='224.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>기어 면폭 F</text><text x='156.0' y='116.0' font-size='15.5' fill='#0072B2' text-anchor='middle'>균일 분포 w<tspan dy='3.5' font-size='13'>avg</tspan></text><text x='156.0' y='268.0' font-size='15.5' fill='#6c7682' text-anchor='middle'>전 면폭이 고르게 분담</text><text x='468.0' y='28.0' font-size='15.5' fill='#D55E00' text-anchor='middle'>축 처짐, 정렬 오차 (K<tspan dy='3.5' font-size='13'>m</tspan><tspan dy='-3.5' font-size='15.5'> > 1.0</tspan>)</text><path d='M368.0 198.0 L368.0 174.0 L568.0 86.0 L568.0 198.0 Z' fill='#ffedd5' stroke='#D55E00' stroke-width='2.0' stroke-linejoin='round'/><line class='guide' x1='358.0' y1='130.0' x2='578.0' y2='130.0' stroke='#0072B2' stroke-width='1.4' stroke-dasharray='6 4'/><line x1='388.0' y1='169.2' x2='388.0' y2='187.5' stroke='#D55E00' stroke-width='1.5'/><path d='M388.0 196.0 L384.6 187.5 L391.4 187.5 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='428.0' y1='151.6' x2='428.0' y2='187.5' stroke='#D55E00' stroke-width='1.5'/><path d='M428.0 196.0 L424.6 187.5 L431.4 187.5 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='468.0' y1='134.0' x2='468.0' y2='187.5' stroke='#D55E00' stroke-width='1.5'/><path d='M468.0 196.0 L464.6 187.5 L471.4 187.5 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='508.0' y1='116.4' x2='508.0' y2='187.5' stroke='#D55E00' stroke-width='1.5'/><path d='M508.0 196.0 L504.6 187.5 L511.4 187.5 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='548.0' y1='98.8' x2='548.0' y2='187.5' stroke='#D55E00' stroke-width='1.5'/><path d='M548.0 196.0 L544.6 187.5 L551.4 187.5 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='368.0' y='198.0' width='200.0' height='42.0' fill='#eef1f5' stroke='#24303c' stroke-width='1.8'/><text x='468.0' y='224.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>기어 면폭 F</text><text x='560.0' y='72.0' font-size='15.5' fill='#D55E00' text-anchor='end'>치끝 집중 w<tspan dy='3.5' font-size='13'>max</tspan></text><text x='372.0' y='114.0' font-size='15.5' fill='#0072B2' text-anchor='start'>평균 w<tspan dy='3.5' font-size='13'>avg</tspan></text><text x='468.0' y='268.0' font-size='15.5' fill='#D55E00' text-anchor='middle'>치끝 선하중 집중 (K<tspan dy='3.5' font-size='13'>m</tspan><tspan dy='-3.5' font-size='15.5'> &gt; 1.0)</tspan></text></g></svg>"
+          },
+          {
+            "id": "fig-11-kv-curve",
+            "title": "전송정밀도 등급별 AGMA 동적계수 Kv 곡선",
+            "groundClass": "other",
+            "rationale": "SI 속도 V(m/s) 증가와 정밀도 등급 Qv 에 따른 충격 증폭 계수를 실제 AGMA 식으로 그렸습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 41 640 289.5' role='img' aria-label='전송정밀도 Qv = 6, 8, 10 에 따른 AGMA 동적계수 Kv 곡선'><g data-layer='main'><line x1='85.0' y1='290.0' x2='516.0' y2='290.0' stroke='#1f2937' stroke-width='2.0'/><path d='M530.00 290.00 L516.00 297.00 L516.00 283.00 Z' fill='#1f2937' stroke='#1f2937' stroke-width='0.75' stroke-linejoin='round'/>\n<line x1='85.0' y1='290.0' x2='85.0' y2='94.0' stroke='#1f2937' stroke-width='2.0'/><path d='M85.00 80.00 L92.00 94.00 L78.00 94.00 Z' fill='#1f2937' stroke='#1f2937' stroke-width='0.75' stroke-linejoin='round'/>\n<text x='540.0' y='296.0' font-size='15.8' font-weight='600' text-anchor='start' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>V (m/s)</text>\n<text x='85.0' y='58.0' font-size='15.8' font-weight='600' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>K<tspan dy='2.5' font-size='13.2'>v</tspan></text><path d='M85.0 290.0 L95.4 260.4 L105.8 248.3 L116.1 239.1 L126.5 231.4 L136.9 224.7 L147.2 218.7 L157.6 213.1 L168.0 208.0 L178.4 203.2 L188.8 198.6 L199.1 194.3 L209.5 190.2 L219.9 186.3 L230.2 182.5 L240.6 178.9 L251.0 175.4 L261.4 172.0 L271.8 168.8 L282.1 165.6 L292.5 162.5 L302.9 159.5 L313.2 156.6 L323.6 153.7 L334.0 150.9 L344.4 148.2 L354.8 145.5 L365.1 142.9 L375.5 140.3 L385.9 137.8 L396.2 135.3 L406.6 132.9 L417.0 130.5 L427.4 128.2 L437.8 125.9 L448.1 123.6 L458.5 121.3 L468.9 119.1 L479.2 117.0 L489.6 114.8 L500.0 112.7' fill='none' stroke='#dc2626' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/><text x='510.0' y='118.7' font-size='15.8' font-weight='600' text-anchor='start' fill='#dc2626' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>Q<tspan dy='2.5' font-size='13.2'>v</tspan><tspan dy='-2.5' font-size='15.75'>=6</tspan></text><path d='M85.0 290.0 L95.4 271.1 L105.8 263.5 L116.1 257.8 L126.5 253.0 L136.9 248.9 L147.2 245.2 L157.6 241.8 L168.0 238.6 L178.4 235.7 L188.8 232.9 L199.1 230.3 L209.5 227.9 L219.9 225.5 L230.2 223.2 L240.6 221.1 L251.0 219.0 L261.4 217.0 L271.8 215.0 L282.1 213.1 L292.5 211.3 L302.9 209.5 L313.2 207.8 L323.6 206.1 L334.0 204.4 L344.4 202.8 L354.8 201.3 L365.1 199.7 L375.5 198.2 L385.9 196.7 L396.2 195.3 L406.6 193.9 L417.0 192.5 L427.4 191.1 L437.8 189.8 L448.1 188.4 L458.5 187.2 L468.9 185.9 L479.2 184.6 L489.6 183.4 L500.0 182.2' fill='none' stroke='#ea580c' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/><text x='510.0' y='188.2' font-size='15.8' font-weight='600' text-anchor='start' fill='#ea580c' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>Q<tspan dy='2.5' font-size='13.2'>v</tspan><tspan dy='-2.5' font-size='15.75'>=8</tspan></text><path d='M85.0 290.0 L95.4 280.0 L105.8 276.1 L116.1 273.1 L126.5 270.7 L136.9 268.6 L147.2 266.7 L157.6 265.0 L168.0 263.4 L178.4 261.9 L188.8 260.5 L199.1 259.2 L209.5 258.0 L219.9 256.8 L230.2 255.7 L240.6 254.6 L251.0 253.5 L261.4 252.5 L271.8 251.6 L282.1 250.6 L292.5 249.7 L302.9 248.9 L313.2 248.0 L323.6 247.2 L334.0 246.4 L344.4 245.6 L354.8 244.8 L365.1 244.1 L375.5 243.3 L385.9 242.6 L396.2 241.9 L406.6 241.2 L417.0 240.5 L427.4 239.9 L437.8 239.2 L448.1 238.6 L458.5 238.0 L468.9 237.4 L479.2 236.8 L489.6 236.2 L500.0 235.6' fill='none' stroke='#2563eb' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/><text x='510.0' y='241.6' font-size='15.8' font-weight='600' text-anchor='start' fill='#2563eb' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>Q<tspan dy='2.5' font-size='13.2'>v</tspan><tspan dy='-2.5' font-size='15.75'>=10</tspan></text><text x='71.0' y='296.0' font-size='15.8' text-anchor='end' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>1.0</text><text x='71.0' y='208.9' font-size='15.8' text-anchor='end' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>1.4</text><text x='71.0' y='121.9' font-size='15.8' text-anchor='end' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>1.8</text><text x='292.5' y='316.0' font-size='15.8' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>10</text><text x='500.0' y='322.0' font-size='15.8' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>20</text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-11-unit-cp-and-kv",
+            "belief": "AGMA 동적계수 \\(K_v\\) 식의 상수 200 이나 탄성계수 \\(C_p\\) 는 무차원이라 아무 단위계 값을 넣어도 된다고 생각합니다.",
+            "refute": "SI 단위에서는 V 를 m/s 로 넣고 200 을 쓰며 강재-강재 \\(C_p = 191\\,\\sqrt{\\mathrm{MPa}}\\) 이지만, US 단위에서는 1200 과 2300 \\(\\sqrt{\\mathrm{psi}}\\) 를 써야 합니다.",
+            "why": "영문 교재 예제와 한국어 SI 교재 예제가 섞여 있을 때 경험 계수의 차원을 잊기 때문입니다.",
+            "model": "AGMA 계산 맨 위에 SI 단위(N, mm, MPa, m/s)를 적고 \\(C_p, K_v, Y_N, Z_N\\) 의 단위계 일관성을 한 번에 확인합니다.",
+            "note": "\\(C_p\\) 와 \\(K_v\\) 는 단위계 종속 값이므로 SI 전용 상수(191, 200)를 씁니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-agma-factors-b1",
+            "anchor": "AGMA 기하 및 치수·편하중 계수군에서는 축 처짐과 조립 정렬 오차로 치폭 끝단에 하중이 몰릴수록 하중분포계수 \\(K_m\\)이 크게 상승합니다.",
+            "stageState": {
+              "assetId": "fig-11-km-load-dist",
+              "dimOthers": false,
+              "step": 0
+            },
+            "prose": "수많은 AGMA 보정계수는 물리적 성격별 5군으로 묶어 읽으면 구조가 명쾌합니다. 첫째 **기하 형상** 군에는 Lewis \\(Y\\)를 확장해 이뿌리 응력집중까지 반영한 굽힘 형상계수 \\(J\\)(또는 \\(Y_J\\)), 피팅 형상계수 \\(I\\), 재료 탄성계수 차이를 반영하는 탄성정수계수 \\(C_p\\)(SI 강재-강재 \\(191\\sqrt{\\mathrm{MPa}}\\))가 속합니다.\n\n둘째 **치수와 분포 효과** 군에는 치수효과계수 \\(K_s\\), 얇은 림 보정용 림두께계수 \\(K_B\\), 그리고 치폭을 따라 하중이 고르게 퍼지는 정도를 나타내는 **하중분포계수 \\(K_m\\)(또는 \\(K_H\\))**이 들어갑니다. 치폭이 지나치게 넓고 축이 휘어 한쪽 끝단만 접촉하면 \\(K_m\\)이 급격히 상승합니다."
+          },
+          {
+            "id": "sec-agma-factors-b2",
+            "anchor": "원동기와 부하의 외부 충격은 과부하계수 \\(K_o\\)로, 낮은 가공 정밀도 등급 \\(Q_v\\)과 빠른 피치선 속도 \\(V\\)의 맞물림 충격은 동적계수 \\(K_v\\)로 증폭됩니다.",
+            "stageState": {
+              "assetId": "fig-11-kv-curve",
+              "dimOthers": false,
+              "step": 1
+            },
+            "prose": "셋째 **하중의 실제 크기** 군은 평균 전달하중 \\(W_t\\) 위의 외부 충격과 내부 동적 충격을 분리해 반영합니다. **과부하계수 \\(K_o\\)**는 전동기처럼 매끄러운 원동기인지, 단기통 엔진이나 분쇄기처럼 충격이 거친 원동기·부하인지에 따라 정적 기준 하중을 키웁니다.\n\n**동적계수 \\(K_v\\)**는 제작 정밀도 등급 \\(Q_v\\)과 피치선 속도 \\(V\\)가 맞물림 충격에 미치는 영향을 정량화합니다. 정밀도 등급이 낮고 회전속도가 빠를수록 \\(K_v\\)가 1.0보다 크게 상승하므로, 고속 기어에서는 정밀 연삭으로 \\(Q_v\\)을 높이는 편이 동적 하중 억제에 유리합니다.",
+            "rigor": {
+              "title": "AGMA 보정계수 5군 분류와 조회 기준",
+              "chunks": [
+                "K_v = \\left(\\frac{A + \\sqrt{200 V}}{A}\\right)^B"
+              ],
+              "items": [
+                "하중 크기군(\\(K_o, K_v\\)): 외부 원동기·부하 충격 특성(\\(K_o\\))과 정밀도 등급 \\(Q_v\\)·피치선 속도 \\(V\\)에 따른 동적 증폭(\\(K_v\\))을 구분해 적용합니다.",
+                "표 조회 절차: 각 계수는 재질, 정밀도 등급, 요구 수명, 목표 신뢰도에 맞추어 AGMA 표, 선도, 경험식에서 조회해 대입합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-agma-factors-b3",
+            "anchor": "표면 거칠기(\\(C_f\\)), 경도비(\\(C_H\\)), 반복수명(\\(Y_N, Z_N\\)), 신뢰도(\\(K_R\\)), 온도(\\(K_T\\)) 계수는 재료 상태와 운전 환경에 맞추어 강도와 응력을 보정합니다.",
+            "stageState": {
+              "assetId": "causal-ch11-gear-strength",
+              "dimOthers": false,
+              "step": 2
+            },
+            "prose": "넷째 **표면과 재료 상태** 군에는 치면 다듬질 거칠기를 반영하는 표면다듬질계수 \\(C_f\\)와, 피니언과 큰기어 사이의 경도 차이를 반영하는 경도비계수 \\(C_H\\)가 속합니다. 다섯째 **수명, 신뢰도, 환경** 군에는 요구 반복수에 따른 반복응력 수명계수 \\(Y_N, Z_N\\), 생존 확률 기반 신뢰도계수 \\(K_R\\), 운전 온도 기반 온도계수 \\(K_T\\)가 포함되어 최종 설계 조건을 마감합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch11-04",
+            "title": "운전 조건 악화 시 증가하는 AGMA 계수 매칭",
+            "prompt": "원동기를 전동기에서 충격이 큰 단기통 엔진으로 바꾸고, 기어 정밀도 등급을 낮춘 채 더 빠르게 돌리면 각각 어느 AGMA 계수가 커지나요?",
+            "answer": "원동기 충격 증가는 과부하계수 \\(K_o\\)를, 낮은 정밀도와 고속 운전은 동적계수 \\(K_v\\)를 크게 만듭니다.",
+            "objectives": [
+              "ch11-lo3"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "AGMA 보정계수(\\(K_o, K_v, K_m\\))의 물리 원인 대응",
+          "prompt": "고속 감속기에서 가공 정밀도 저하와 축 처짐 과다가 동시에 발견됐을 때, 커지는 AGMA 계수를 고르는 첫 수를 고르시오.",
+          "slot1Label": "① 기어 가공 정밀도 등급이 떨어지고 피치선 속도 \\(V\\)가 높아질 때 급증하는 계수",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "동적계수 \\(K_v\\)입니다."
+            },
+            {
+              "id": "b",
+              "label": "온도계수 \\(K_T\\)입니다."
+            },
+            {
+              "id": "c",
+              "label": "탄성계수 \\(C_p\\)입니다."
+            }
+          ],
+          "slot2Label": "② 축 처짐과 베어링 정렬 오차로 치폭 한쪽 끝에 하중이 쏠릴 때 커지는 계수",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "원동기 충격용 과부하계수 \\(K_o\\)입니다."
+            },
+            {
+              "id": "y",
+              "label": "하중분포계수 \\(K_m\\)입니다."
+            },
+            {
+              "id": "z",
+              "label": "치면 조도용 표면다듬질계수 \\(C_f\\)입니다."
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "속도와 정밀도 오차의 맞물림 충격은 \\(K_v\\), 축 처짐과 정렬 오차에 의한 치폭 편하중은 \\(K_m\\)으로 반영됩니다.",
+          "errMsg": "\\(K_v\\)는 속도와 정밀도 동적 충격, \\(K_m\\)은 치폭 방향 편하중, \\(K_o\\)는 원동기와 부하 외부 충격 계수입니다.",
+          "objectives": [
+            "ch11-lo3"
+          ]
+        }
+      },
+      {
+        "id": "sec-safety-factors-design",
+        "num": "11.5절",
+        "heading": "안전계수와 기어 맞물림 설계",
+        "topicTag": "굽힘 안전계수, 피팅 안전계수, 하중 기준 비교, 3단 조작 사다리",
+        "defaultAsset": "fig-11-sf-vs-sh2",
+        "assets": [
+          "fig-11-sf-vs-sh2",
+          "causal-ch11-gear-strength"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-11-sf-vs-sh2",
+            "kind": "illustrative",
+            "title": "접선하중에 대한 굽힘응력 선형 증가와 접촉응력 제곱근 증가 비교",
+            "caption": "굽힘응력은 하중에 비례하고 접촉응력은 하중의 제곱근에 비례하므로 하중 기준 안전여유는 굽힘 안전계수와 피팅 안전계수의 제곱을 견줍니다.",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 14 640 302' role='img' aria-label='가로축 전달 하중 배수(0~3), 세로축 응력 증가 배수(0~3) 선도. 기준 설계점 (1, 1)에서 두 곡선이 교차하며, 과부하 구간(x > 1)에서 굽힘응력은 y = x로 가파르게 오르고 접촉응력은 y = √x로 완만하게 올라 동일 허용응력 배수에서 피팅 하중 여유가 S_H²가 된다'><g data-layer='main'><g class='axis'><line x1='84' y1='244' x2='556' y2='244' stroke='#3a4252' stroke-width='1.8'/><path d='M566 244 L556 248.5 L556 239.5 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='84' y1='244' x2='84' y2='36' stroke='#3a4252' stroke-width='1.8'/><path d='M84 26 L88.5 36 L79.5 36 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><line class='guide' x1='234' y1='178' x2='234' y2='244' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='5 4'/><line class='guide' x1='84' y1='178' x2='234' y2='178' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='5 4'/><line x1='234' y1='244' x2='234' y2='250' stroke='#3a4252' stroke-width='1.4'/><line x1='384' y1='244' x2='384' y2='250' stroke='#3a4252' stroke-width='1.4'/><line x1='534' y1='244' x2='534' y2='250' stroke='#3a4252' stroke-width='1.4'/><line x1='78' y1='178' x2='84' y2='178' stroke='#3a4252' stroke-width='1.4'/><line x1='78' y1='112' x2='84' y2='112' stroke='#3a4252' stroke-width='1.4'/><line x1='78' y1='46' x2='84' y2='46' stroke='#3a4252' stroke-width='1.4'/><text x='84' y='276' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><text x='234' y='276' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='600'>1</text><text x='384' y='276' font-size='15.75' fill='#1f2933' text-anchor='middle'>2</text><text x='534' y='276' font-size='15.75' fill='#1f2933' text-anchor='middle'>3</text><text x='66' y='183' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='600'>1</text><text x='66' y='117' font-size='15.75' fill='#1f2933' text-anchor='end'>2</text><text x='66' y='51' font-size='15.75' fill='#1f2933' text-anchor='end'>3</text><text x='100' y='34' font-size='15.75' fill='#1f2933' text-anchor='start'>응력 증가 배수</text><text x='320' y='306' font-size='15.75' fill='#1f2933' text-anchor='middle'>전달 하중 배수 (과부하 영역: x &gt; 1)</text><line x1='84' y1='244' x2='534' y2='46' stroke='#0072B2' stroke-width='2.6'/><path d='M84.0 244.0 L99.0 223.1 L114.0 214.5 L129.0 207.9 L144.0 202.3 L159.0 197.3 L174.0 192.9 L189.0 188.8 L204.0 185.0 L219.0 181.4 L234.0 178.0 L249.0 174.8 L264.0 171.7 L279.0 168.7 L294.0 165.9 L309.0 163.2 L324.0 160.5 L339.0 157.9 L354.0 155.5 L369.0 153.0 L384.0 150.7 L399.0 148.4 L414.0 146.1 L429.0 143.9 L444.0 141.8 L459.0 139.6 L474.0 137.6 L489.0 135.6 L504.0 133.6 L519.0 131.6 L534.0 129.7' fill='none' stroke='#D55E00' stroke-width='2.6' stroke-linejoin='round'/><circle cx='234' cy='178' r='5.0' fill='#1f2933' stroke='#ffffff' stroke-width='1.4'/><text x='246' y='196' font-size='15.75' fill='#1f2933' text-anchor='start'>(1, 1) 기준 설계 하중</text><text x='392' y='64' font-size='15.75' fill='#0072B2' text-anchor='end' font-weight='600'>굽힘응력 (1승: S<tspan dy='2.5' font-size='13.2'>F</tspan><tspan dy='-2.5'>)</tspan></text><text x='440' y='224' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='600'>접촉응력 (제곱근: 하중 여유 S<tspan dy='2.5' font-size='13.2'>H</tspan><tspan dy='-6.5' font-size='13.2'>2</tspan><tspan dy='4.0'>)</tspan></text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-11-sf-vs-sh-square",
+            "belief": "\\(S_F = 1.80\\) 이고 \\(S_H = 1.40\\) 이면 하중 여유가 단순히 1.80 대 1.40이라서 피팅이 더 위험하다고 바로 결론짓습니다.",
+            "refute": "굽힘응력은 하중 \\(W_t\\) 에 1승 비례하지만 접촉응력은 \\(\\sqrt{W_t}\\) 에 비례하므로, 하중 기준 피팅 여유는 \\(S_H^2 = 1.40^2 = 1.96 > 1.80\\) 이 되어 오히려 굽힘이 더 위험합니다.",
+            "why": "두 안전계수가 모두 허용응력을 실제응력으로 나눈 꼴로 생겨서 같은 하중 척도라고 무의식중에 비교하기 때문입니다.",
+            "model": "기어 안전계수를 비교할 때는 언제나 표 끝에 \\(S_H^2\\) 칸을 한 줄 더 적어, \\(S_F\\) 와 \\(S_H^2\\) 를 같은 전달하중 척도에서 대조합니다.",
+            "note": "전달하중 기준의 지배 파손을 가리려면 \\(S_F\\) 와 \\(S_H\\) 가 아니라 \\(S_F\\) 와 \\(S_H^2\\) 을 비교해야 합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-safety-factors-design-b1",
+            "anchor": "이뿌리 파절은 반복 굽힘 피로에서, 치면 피팅은 반복 Hertz 면압에서 발생하므로 윤활과 표면 경도 조건을 구별해 두 안전여유를 함께 대조합니다.",
+            "stageState": {
+              "assetId": "fig-11-sf-vs-sh2",
+              "dimOthers": false,
+              "step": 0
+            },
+            "prose": "기어 이가 통째로 부러지는 사고는 반복 굽힘 하중이 피로 한계를 넘을 때 생기고, 이 표면에 곰보 자국이 생기는 피팅은 접촉면의 반복 Hertz 면압 때문에 발생합니다. 표면 경화 열처리를 하면 치면의 면압 저항은 크게 오르나 이뿌리 굽힘 여유는 다를 수 있으므로, 윤활 상태와 표면 경도 조건을 먼저 구별해 읽고 굽힘 안전(\\(S_F\\))과 면압 안전(\\(S_H\\)) 양쪽을 모두 점검합니다."
+          },
+          {
+            "id": "sec-safety-factors-design-b2",
+            "anchor": "굽힘응력은 하중에 1승 비례하고 접촉응력은 하중의 제곱근에 비례하므로, 같은 전달하중 기준의 안전여유는 반드시 \\(S_F\\)와 \\(S_H^2\\)으로 비교합니다.",
+            "stageState": {
+              "assetId": "fig-11-sf-vs-sh2",
+              "dimOthers": false,
+              "step": 1
+            },
+            "prose": "AGMA 굽힘 안전계수 \\(S_F = \\frac{\\sigma_{\\mathrm{all}}}{\\sigma}\\)와 피팅 안전계수 \\(S_H = \\frac{\\sigma_{c,\\mathrm{all}}}{\\sigma_c}\\)는 겉모양이 같아 보여도 **직접 비교할 수 없습니다**. 굽힘응력은 하중에 정비례해 \\(S_F\\)가 곧 하중 배수이지만, [[ch02:sec-special-stress-states|2장]]의 Hertz 접촉응력은 하중의 제곱근에 비례하므로 하중 관점의 안전여유는 반드시 **\\(S_H^2\\)**으로 환산해 비교해야 합니다.\n\n| 기준 | 이뿌리 굽힘 파손 | 치면 피팅(접촉피로) |\n|---|---|---|\n| 응력-하중 관계 | \\(\\sigma \\propto W_t\\) (1승 비례) | \\(\\sigma_c \\propto \\sqrt{W_t}\\) (제곱근 비례) |\n| 안전계수 정의 | \\(S_F = \\frac{\\sigma_{\\mathrm{all}}}{\\sigma}\\) | \\(S_H = \\frac{\\sigma_{c,\\mathrm{all}}}{\\sigma_c}\\) |\n| 하중 기준 비교 | \\(S_F\\) 그대로 하중 배수 | \\(S_H^2\\)으로 환산해야 하중 배수 |\n| 지배 시 대표 개선책 | 모듈 \\(m\\)·면폭 \\(F\\) 확대 | 표면 경화 열처리(경도 상향)·중심거리 확대 |\n\n예를 들어 \\(S_F = 1.60\\), \\(S_H = 1.20\\)일 때 하중 기준 여유는 \\(S_H^2 = 1.44 < 1.60\\)이므로 치면 피팅이 먼저 한계에 닿고, \\(S_F = 1.50\\), \\(S_H = 1.30\\)이면 \\(S_H^2 = 1.69 > 1.50\\)이므로 이뿌리 굽힘이 먼저 파손됩니다.",
+            "rigor": {
+              "title": "실전 속산 — 피팅 안전계수 제곱 하중 환산",
+              "chunks": [
+                "S_F = \\frac{\\sigma_{\\mathrm{all}}}{\\sigma}, \\qquad S_H = \\frac{\\sigma_{c,\\mathrm{all}}}{\\sigma_c}, \\qquad S_{H,\\mathrm{load}} = S_H^2"
+              ],
+              "items": [
+                "정확성 근거: Hertz 탄성 선접촉 범위에서 \\(\\sigma_c \\propto \\sqrt{W_t}\\)이므로 하중 기준 피팅 여유 \\(S_{H,\\mathrm{load}} = S_H^2\\)은 근사가 아닌 정확식입니다.",
+                "하중 변화 해석: 전달 토크가 커질 때 \\(S_F\\)와 \\(S_H^2\\)이 모두 \\(\\frac{1}{W_t}\\)에 비례해 줄어들므로, 두 값 중 작은 쪽이 지배 파손 모드가 됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-safety-factors-design-b3",
+            "anchor": "AGMA 기어맞물림설계는 초기 모듈·치폭 가정, \\(S_F\\) 대 \\(S_H^2\\) 지배 모드 판별, 지배 모드 맞춤 역조정의 3단 반복 사다리로 수렴시킵니다.",
+            "stageState": {
+              "assetId": "causal-ch11-gear-strength",
+              "dimOthers": false,
+              "step": 3
+            },
+            "prose": "기어맞물림설계는 전 계수와 두 안전계수를 결합해 동력, 속도, 수명 조건에서 모듈, 면폭, 재료를 반복 결정하는 절차입니다.\n\n| 단계 | 목표 | 핵심 조작 |\n|---|---|---|\n| 1단 (초기 사양) | 모듈 \\(m\\)과 치폭 \\(F\\) 가정 | 전달 토크와 잇수로 \\(W_t\\)를 구하고 표준 모듈 \\(m\\)과 \\(F \\approx 10m\\) 범위에서 초기 치수를 설정합니다. |\n| 2단 (지배 판별) | \\(S_F\\) 대 \\(S_H^2\\) 비교 | AGMA 보정계수를 적용해 굽힘 여유 \\(S_F\\)와 피팅 하중 여유 \\(S_H^2\\) 중 작은 쪽을 지배 모드로 확정합니다. |\n| 3단 (역조정 수렴) | 지배 모드 맞춤 수정 | 굽힘 지배면 모듈 \\(m\\) 확대, 피팅 지배면 치면 경도(열처리) 상향 또는 중심거리 확대 후 재검증합니다. |\n\n이 3단 사다리로 두 안전계수가 모두 목표치를 만족하면 기어 사양이 확정되어 뒤의 동력전달장치 통합 설계로 이어집니다."
+          }
+        ],
+        "firstMove": {
+          "title": "기어 굽힘 대 피팅 지배 파손 판정과 설계 개선 첫 수",
+          "prompt": "동력전달 스퍼기어 쌍의 AGMA 해석 결과 \\(S_F = 1.50,\\ S_H = 1.30\\)이 나왔을 때의 지배 모드 판정과 개선 방향을 고르시오.",
+          "slot1Label": "① 하중 기준 안전여유를 비교했을 때 먼저 한계에 도달하는 지배 파손 모드",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(S_H = 1.30 < S_F = 1.50\\)이므로 치면 피팅이 이뿌리 굽힘보다 먼저 한계에 닿습니다."
+            },
+            {
+              "id": "b",
+              "label": "\\(S_H^2 = 1.69 > S_F = 1.50\\)이므로 굽힘이 먼저 지배합니다."
+            },
+            {
+              "id": "c",
+              "label": "두 안전계수가 모두 1.0보다 크므로 과부하 시 어느 모드가 먼저 파손될지 비교할 수 없습니다."
+            }
+          ],
+          "slot2Label": "② 다른 기어 쌍에서 치면 접촉 피로가 문제가 될 때 피팅 저항을 높일 대책",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "하중분포계수 \\(K_m\\)을 키우기 위해 축의 베어링 지지 간격을 최대한 넓혀 배치합니다."
+            },
+            {
+              "id": "y",
+              "label": "같은 중심거리와 치면 경도를 유지한 채 피니언 잇수만 줄여 피팅 저항을 높입니다."
+            },
+            {
+              "id": "z",
+              "label": "치면 표면 경화 열처리로 경도를 높이거나 중심거리를 키웁니다."
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "\\(S_H^2 = 1.69 > S_F = 1.50\\)이므로 굽힘이 먼저 한계에 닿으며, 피팅 지배 시에는 표면 경화(경도 상향)나 중심거리 확대가 정석입니다.",
+          "errMsg": "접촉응력은 하중의 제곱근에 비례하므로 반드시 \\(S_H^2\\)과 \\(S_F\\)를 비교해야 합니다.",
+          "objectives": [
+            "ch11-lo4"
+          ]
+        },
+        "warmups": [
+          {
+            "id": "wu-ch11-05",
+            "title": "피팅 안전계수 제곱 환산 속산",
+            "prompt": "어느 기어의 굽힘 안전계수 \\(S_F = 1.75\\), 피팅 안전계수 \\(S_H = 1.35\\)일 때 하중을 키워 가면 어느 파손 모드가 먼저 나타나나요?",
+            "answer": "\\(S_H^2 = 1.35^2 = 1.82 > S_F = 1.75\\)이므로 전달하중 기준으로는 이뿌리 굽힘 파손이 먼저 나타납니다.",
+            "objectives": [
+              "ch11-lo4"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch11-safety-factors",
+          "title": "굽힘 안전계수 \\(S_F\\)와 피팅 하중 여유 \\(S_H^2\\) 대조 및 지배 모드 판정",
+          "given": "침탄 경화 강재 평기어 쌍의 AGMA 해석 결과 보정 허용굽힘응력 \\(\\sigma_{\\mathrm{all}} = 306\\,\\mathrm{MPa}\\), 실제 굽힘응력 \\(\\sigma = 180\\,\\mathrm{MPa}\\), 보정 허용접촉응력 \\(\\sigma_{c,\\mathrm{all}} = 1050\\,\\mathrm{MPa}\\), 실제 치면 접촉응력 \\(\\sigma_c = 840\\,\\mathrm{MPa}\\)로 산출되었습니다. \\(S_F\\), \\(S_H\\), 그리고 하중 기준 피팅 여유 \\(S_H^2\\)를 계산해 지배 파손 모드를 판정합니다.",
+          "objectives": [
+            "ch11-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 이뿌리 굽힘 안전계수 \\(S_F = \\frac{\\sigma_{\\mathrm{all}}}{\\sigma}\\)를 계산하면 ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(1.70\\)",
+              "explain": "\\(S_F = \\frac{306}{180} = 1.70\\)이며, 굽힘응력은 하중에 1승 비례하므로 전달하중이 \\(1.70\\)배일 때 굽힘 한계에 닿습니다."
+            },
+            {
+              "text": "2단계: 치면 접촉(피팅) 안전계수 \\(S_H = \\frac{\\sigma_{c,\\mathrm{all}}}{\\sigma_c}\\)를 계산하면 ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(1.25\\)",
+              "explain": "\\(S_H = \\frac{1050}{840} = 1.25\\)이며, 응력 기준 여유이므로 하중 기준 비교를 위해 제곱 환산이 필요합니다."
+            },
+            {
+              "text": "3단계: 동일 전달하중 기준 피팅 안전여유 \\(S_H^2\\)는 ___BLANK_3___ 이므로, \\(S_H^2 < S_F\\)에 따라 치면 피팅이 먼저 한계에 닿습니다.",
+              "blankId": "B3",
+              "ans": "\\(1.5625\\)",
+              "explain": "\\(S_H^2 = 1.25^2 = 1.5625\\)로 \\(S_F = 1.70\\)보다 작으므로 전달하중을 키워 가면 치면 피팅이 먼저 발생합니다."
+            }
+          ],
+          "prompt": "\\(S_F\\), \\(S_H\\), 그리고 하중 기준 피팅 여유 \\(S_H^2\\)를 계산해 지배 파손 모드를 판정하시오."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "df-lewis-bending",
+        "kind": "derivation",
+        "topic": "기어 이의 굽힘응력",
+        "name": "Lewis 굽힘강도공식",
+        "appliesTo": "기어 이를 캔틸레버 보로 단순화해 이뿌리의 굽힘응력을 구할 때",
+        "latex": [
+          "\\sigma = \\frac{W^{t}}{FmY}"
+        ],
+        "variables": {
+          "W^{t}": "접선방향 전달하중",
+          "\\ell": "이의 캔틸레버 길이(이끝에서 이뿌리까지)",
+          "t": "이뿌리의 두께",
+          "F": "면폭(치폭)",
+          "Y": "Lewis 형상계수(이의 실제 형상을 반영하는 무차원 계수)",
+          "m": "모듈"
+        },
+        "derivationSteps": [
+          {
+            "text": "이를 두께 t, 길이 ℓ 사각 단면 외팔보로 보면 이끝 접선하중의 모멘트와 단면계수가 다음과 같습니다.",
+            "equations": [
+              "M = W^{t}\\ell, \\quad Z = \\frac{Ft^{2}}{6}"
+            ]
+          },
+          {
+            "text": "2장의 굽힘응력식에 대입하면 이뿌리의 굽힘응력을 얻습니다.",
+            "equations": [
+              "\\sigma = \\frac{M}{Z} = \\frac{6W^{t}\\ell}{Ft^{2}}"
+            ]
+          },
+          {
+            "text": "닮은꼴 삼각형으로 서로 묶이는 t 와 ℓ 의 기하 부분을 무차원 형상계수 Y 로 묶습니다.",
+            "equations": [
+              "\\sigma = \\frac{W^{t}}{FmY}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "이 전체 하중이 이끝의 한 점에 집중된다고 가정합니다(가장 보수적인 위치).",
+          "굽힘응력만 고려하고, 압축과 전단 성분은 무시합니다(AGMA 공식이 이후 이를 다른 계수로 보완합니다)."
+        ],
+        "notes": "Lewis 공식이 빠뜨린 응력집중, 동적효과, 하중분포는 AGMA 보정계수(\\(K_v\\), \\(K_m\\), \\(K_B\\) 등)가 채웁니다.",
+        "sectionRef": "sec-lewis-bending"
+      },
+      {
+        "id": "df-agma-contact",
+        "kind": "summary",
+        "topic": "AGMA 접촉피로응력",
+        "name": "AGMA 치면 접촉응력식과 안전계수",
+        "appliesTo": "스퍼·헬리컬 기어의 치면 피팅 저항성과 접촉 안전계수 \\(S_H\\) 를 평가할 때",
+        "latex": [
+          "\\sigma_c = C_p \\sqrt{W_t K_o K_v K_s \\frac{K_m}{d_P F}\\frac{C_f}{I}}"
+        ],
+        "variables": {
+          "\\sigma_c": "계산된 AGMA 치면 접촉응력",
+          "C_p": "탄성정수계수(SI 단위 \\(\\sqrt{\\mathrm{MPa}}\\), 강재-강재 191)",
+          "W_t": "피치원 접선력(교재 표기 \\(W^t\\))",
+          "K_o, K_v, K_s, K_m": "과부하계수, 동적계수, 치수계수, 하중분포계수(ISO \\(K_H\\))",
+          "d_P, F": "피니언 피치원 지름과 면폭(ISO 치폭 \\(b\\))",
+          "C_f": "표면상태계수(ISO \\(Z_R\\))",
+          "I": "피팅 저항 형상계수(ISO \\(Z_I\\), 스퍼 \\(\\frac{\\cos\\phi_t \\sin\\phi_t}{2}\\frac{m_G}{m_G+1}\\))",
+          "Z_N, C_H, K_T, K_R": "접촉 수명계수, 경도비계수(ISO \\(Z_W\\)), 온도계수, 신뢰도계수",
+          "S_H": "접촉(피팅) 안전계수"
+        },
+        "derivationSteps": [
+          "선형탄성, 등방성, 균질 재료의 미소 변형 법선 선접촉(접촉 폭 \\(2b \\ll\\) 곡률반경) Hertz 식에 과부하, 동적, 치수, 하중분포 보정계수를 제곱근 안에 넣어 정리합니다. — \\(\\sigma_c = C_p \\sqrt{W_t K_o K_v K_s \\frac{K_m}{d_P F}\\frac{C_f}{I}}\\)",
+          "허용 접촉응력과 비교해 안전계수를 계산할 때, 응력이 \\(\\sqrt{W_t}\\)에 비례하므로 하중 기준 피팅 여유는 \\(S_H^2\\)입니다. — \\(S_H = \\frac{S_c Z_N C_H}{K_T K_R \\sigma_c}\\)"
+        ],
+        "assumptions": [
+          "선형탄성, 등방성, 균질 재료이며 접촉 폭이 치면 곡률반경보다 매우 작은 미소 변형 법선 접촉(Hertz 선접촉)을 가정합니다.",
+          "외접 기어는 \\(\\frac{m_G}{m_G + 1}\\), 내접 기어는 \\(\\frac{m_G}{m_G - 1}\\)을 쓰며, 하중 기준 안전여유는 \\(S_H^2\\)로 굽힘 \\(S_F\\)와 비교합니다."
+        ],
+        "notes": "표면경화 또는 높은 치면 경도(HB)가 필요한 이유는 치면 피팅이 주로 최대 Hertz 응력에서 시작하기 때문입니다.",
+        "sectionRef": "sec-agma-stress-equations"
+      },
+      {
+        "id": "df-agma-stress",
+        "kind": "summary",
+        "topic": "AGMA 표준 응력·강도식의 구조",
+        "name": "AGMA 굽힘응력식과 접촉응력식",
+        "appliesTo": "기어 이의 굽힘응력과 접촉(피팅)응력을 AGMA 표준 절차로 계산할 때",
+        "latex": [
+          "\\sigma = \\frac{W^{t}K_{o}K_{v}K_{s}}{Fm}\\frac{K_{m}K_{B}}{Y_{J}}",
+          "\\sigma_{c} = C_{p}\\sqrt{\\frac{W^{t}K_{o}K_{v}K_{s}K_{m}}{d_{P}F}\\frac{C_{f}}{I}}"
+        ],
+        "variables": {
+          "W^{t}": "접선방향 전달하중",
+          "K_{o}": "과부하계수",
+          "K_{v}": "동적계수",
+          "K_{s}": "치수효과계수",
+          "K_{m}": "하중분포계수",
+          "K_{B}": "림두께계수",
+          "Y_{J}": "굽힘강도 형상계수",
+          "F": "이 너비",
+          "m": "모듈",
+          "C_{p}": "탄성정수계수",
+          "C_{f}": "표면상태계수",
+          "I": "피팅저항 형상계수",
+          "d_{P}": "피니언 피치지름",
+          "\\sigma": "AGMA 굽힘응력",
+          "\\sigma_{c}": "AGMA 접촉응력"
+        },
+        "derivationSteps": [
+          "굽힘응력식은 Lewis 공식 \\(\\sigma = \\frac{W^{t}}{FmY}\\)의 하중과 형상 부분에, 실제 조건을 반영하는 계수(과부하 \\(K_o\\), 동적 \\(K_v\\), 치수 \\(K_s\\), 하중분포 \\(K_m\\), 림두께 \\(K_B\\))를 곱해 확장한 형태입니다",
+          "접촉응력식은 2장의 Hertz 접촉응력과 같은 구조로, 하중에 같은 보정계수들을 곱한 값의 제곱근에 비례하는 형태에 탄성정수계수 \\(C_p\\), 표면상태계수 \\(C_f\\), 피팅저항 형상계수 \\(I\\) 를 반영합니다",
+          "허용응력(강도) 쪽도 대칭적으로 보정됩니다 — 기준 굽힘강도 \\(S_t\\)에 수명계수 \\(Y_N\\)을 곱하고 온도계수와 신뢰도계수로 나눈 값이 실제로 비교하는 허용굽힘응력이고, 접촉 쪽도 같은 방식(\\(S_c\\), \\(Z_N\\))을 따릅니다"
+        ],
+        "assumptions": [
+          "AGMA가 정리한 각 계수는 특정 범위의 재료, 정밀도 등급, 하중 조건에서 검증된 값이므로, 그 적용 범위를 벗어나면 별도 검토가 필요합니다."
+        ],
+        "notes": "이 카드는 `kind: summary`입니다 — 개별 계수(\\(K_v\\), \\(K_m\\) 등)를 하나씩 유도하는 대신, AGMA 표준이 «전달하중에 여러 보정계수를 곱한다»는 하나의 구조로 되어 있다는 것을 정리해 보여줍니다. 각 계수의 실제 값은 표나 선도에서 찾습니다(sec-agma-factors 참고).",
+        "sectionRef": "sec-agma-stress-equations"
+      },
+      {
+        "id": "df-dynamic-factor",
+        "kind": "summary",
+        "topic": "AGMA 동적계수",
+        "name": "AGMA 동적계수 Kv 식",
+        "appliesTo": "피치선 속도 V 와 기어 정밀도 등급 \\(Q_v\\) 로 충격 증폭 계수 \\(K_v\\) 를 구할 때",
+        "latex": [
+          "K_v = \\left(\\frac{A + \\sqrt{200 V}}{A}\\right)^B"
+        ],
+        "variables": {
+          "K_v": "AGMA 동적계수(\\(\\ge 1\\))",
+          "V": "피치선 속도(m/s)",
+          "Q_v": "AGMA 전송정밀도 등급 번호(보통 6~11)",
+          "A, B": "등급 \\(Q_v\\) 로 정해지는 지수·계수 상수"
+        },
+        "derivationSteps": [
+          "정밀도 등급 \\(Q_v\\) 로부터 지수 B 와 상수 A 를 먼저 구합니다. — \\(B = 0.25(12 - Q_v)^{2/3}, \\quad A = 50 + 56(1 - B)\\)",
+          "피치선 속도 V (m/s) 를 대입해 동적계수 \\(K_v\\) 를 계산합니다. — \\(K_v = \\left(\\frac{A + \\sqrt{200 V}}{A}\\right)^B\\)"
+        ],
+        "assumptions": [
+          "SI 단위 속도 V 는 반드시 m/s 로 넣어야 상수 200 이 맞습니다.",
+          "허용 최대 피치선 속도는 \\(V_{\\max} = \\frac{[A + (Q_v - 3)]^2}{200}\\) 로 제한됩니다."
+        ],
+        "notes": "정밀도 등급 \\(Q_v\\) 가 높을수록 B 가 작아져 고속에서도 \\(K_v\\) 가 1 에 가깝게 유지됩니다.",
+        "sectionRef": "sec-agma-factors"
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "pr1",
+      "ramp": 1,
+      "section": "sec-lewis-bending",
+      "lintWaivers": {
+        "calculator-free-first-rung": "설계 계산 문항이다 — 강의자료의 치수·물성값을 그대로 넣는 식 대입이라 계산기를 전제로 둔다(난도 눈금만 basic)"
+      },
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 하중과 치수를 Lewis 공식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "면폭 F = 25 mm, 모듈 m = 3 mm인 기어 이에 접선하중 \\(W_t\\) = 2500 N이 걸리고, 형상계수 Y = 0.32입니다. Lewis 공식으로 이뿌리 굽힘응력 σ를 구하세요.",
+      "relatedFormulas": [
+        "df-lewis-bending"
+      ],
+      "solutionTemplate": "구할 것: Lewis 굽힘응력 \\sigma\\ [\\mathrm{MPa}] · 조건: W_t = 2500\\ \\mathrm{N},\\ F = 25\\ \\mathrm{mm},\\ m = 3\\ \\mathrm{mm},\\ Y = 0.32\n\\(\\sigma=\\frac{W^t}{FmY}\\)에 대입합니다.\n\n___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "세 값(F, m, Y)을 모두 분모에 곱합니다",
+          "answer": "\\sigma = \\frac{2500}{25\\times3\\times0.32} = \\frac{2500}{24} = 104.2\\ \\mathrm{MPa}",
+          "explanation": "Lewis 공식은 응력집중이나 동적효과 같은 실제 조건을 반영하지 않는 단순 모델입니다 — 이 값은 실제 설계에서 AGMA 보정계수를 곱하기 전의 «출발점»에 해당합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch11-lo1"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch11-pr-hertz-scale-basic",
+      "section": "sec-surface-durability",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "기어 전달 하중이 1.96배로 증가할 때 치면 접촉응력 \\(\\sigma_c\\) 는 기존의 몇 배가 되는지 구하시오.",
+      "solutionTemplate": "구할 것: 접촉응력 배수 \\frac{\\sigma_{c,2}}{\\sigma_{c,1}}\n\\frac{\\sigma_{c,2}}{\\sigma_{c,1}} = \\sqrt{\\frac{W_2}{W_1}} = \\sqrt{1.96} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "Hertz 접촉응력은 하중의 제곱근에 비례합니다.",
+          "answer": "1.4배",
+          "explanation": "\\(\\sqrt{1.96} = 1.4\\)이므로 접촉응력은 1.4배가 됩니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch11-lo2"
+      ]
+    },
+    {
+      "id": "pr2",
+      "ramp": 1,
+      "section": "sec-agma-stress-equations",
+      "lintWaivers": {
+        "calculator-free-first-rung": "설계 계산 문항이다 — 강의자료의 치수·물성값을 그대로 넣는 식 대입이라 계산기를 전제로 둔다(난도 눈금만 basic)"
+      },
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 여러 보정계수를 곱해 AGMA 굽힘응력을 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "pr1과 같은 기어(\\(W_t = 2500\\,\\mathrm{N}\\), F = 25 mm, m = 3 mm)에 \\(K_o = 1.25,\\ K_v = 1.15,\\ K_s = 1,\\ K_m = 1.3,\\ K_B = 1,\\ Y_J = 0.4\\) 를 적용한 AGMA 굽힘응력 \\(\\sigma\\) 를 구하시오.",
+      "relatedFormulas": [
+        "df-agma-stress"
+      ],
+      "solutionTemplate": "구할 것: AGMA 굽힘응력 \\sigma\\ [\\mathrm{MPa}] · 조건: W_t = 2500\\ \\mathrm{N},\\ F = 25\\ \\mathrm{mm},\\ m = 3\\ \\mathrm{mm},\\ K_o=1.25,\\ K_v=1.15,\\ K_s=1,\\ K_m=1.3,\\ K_B=1,\\ Y_J=0.4\n표: AGMA 굽힘 항목 | 기본 하중과 치수 | 운용 보정계수 | 치형과 분배 계수 // 주어진 값 | \\(W_t = 2500\\,\\mathrm{N},\\; F = 25\\,\\mathrm{mm},\\; m = 3\\,\\mathrm{mm}\\) | \\(K_o = 1.25,\\; K_v = 1.15,\\; K_s = 1\\) | \\(K_m = 1.3,\\; K_B = 1,\\; Y_J = 0.4\\)\n\\(\\sigma=\\frac{W^tK_{o}K_{v}K_{s}}{Fm}\\frac{K_{m}K_{B}}{Y_J}\\)에 대입합니다.\n\n___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "두 괄호(하중 쪽, 분포·형상 쪽)를 따로 계산한 뒤 곱하면 실수하기 쉽지 않습니다",
+          "answer": "\\frac{2500\\times1.25\\times1.15}{25\\times3} = 47.92, \\quad \\frac{1.3\\times1.0}{0.40} = 3.25, \\quad \\sigma = 47.92\\times3.25 = 155.7\\ \\mathrm{MPa}",
+          "explanation": "pr1의 단순 Lewis 응력(104.2 MPa)보다 50 % 가까이 커졌습니다 — 실제 사용 조건(과부하, 동적효과, 하중분포)을 반영하면 단순 모델이 항상 과소평가한다는 것을 보여 줍니다."
+        }
+      ],
+      "expectedOutput": "",
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch11-lo2",
+        "ch11-lo3"
+      ]
+    },
+    {
+      "id": "pr3",
+      "ramp": 1,
+      "section": "sec-safety-factors-design",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 굽힘·접촉 응력과 허용응력으로 두 안전계수를 구해 비교하는 계산이라 배치 정보가 없다.",
+      "prompt": "pr2의 굽힘응력 \\(\\sigma \\approx 155.7\\,\\mathrm{MPa}\\)(\\(S_t = 310\\,\\mathrm{MPa}\\))와 접촉응력 \\(\\sigma_c = 450\\,\\mathrm{MPa}\\)(\\(S_c = 520\\,\\mathrm{MPa}\\))에 대한 안전계수 \\(S_F,\\ S_H\\) 와 더 위험한 쪽을 구하시오.",
+      "relatedFormulas": [],
+      "solutionTemplate": "구할 것: S_F,\\ S_H,\\ S_H^2\\text{ 및 지배 파손 판정} · 조건: \\sigma = 155.7\\ \\mathrm{MPa},\\ S_t = 310\\ \\mathrm{MPa},\\ \\sigma_c = 450\\ \\mathrm{MPa},\\ S_c = 520\\ \\mathrm{MPa}\n표: 기어 파손 양식 | 작용 응력 [MPa] | 허용 강도 [MPa] | 안전계수 및 하중 기준 // 이뿌리 굽힘 피로 | \\(\\sigma = 155.7\\) | \\(S_t = 310\\) | \\(S_F\\) (응력 \\(\\propto W_t\\)) // 치면 접촉 피로(피팅) | \\(\\sigma_c = 450\\) | \\(S_c = 520\\) | \\(S_H\\) 및 하중 기준 \\(S_H^2\\)\n두 안전계수를 각각 구합니다.\n\n___BLANK_1___\n\nSH를 하중 기준(제곱)으로 바꿉니다.\n\n___BLANK_2___\n\n같은 하중 기준에서 여유가 작은 파손 형태를 판정합니다.\n\n___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "둘 다 «허용응력을 실제 응력으로 나눈 값»입니다",
+          "answer": "S_F = \\frac{310}{155.7} = 1.991, \\quad S_H = \\frac{520}{450} = 1.156",
+          "explanation": "\\(S_F\\)와 \\(S_H\\)는 정의는 같은 형태지만, 접촉응력이 하중의 제곱근에 비례한다는 사실 때문에 «응력의 비»와 «하중의 비»가 서로 다른 의미를 갖습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(S_H^2\\)이 하중 기준의 실제 여유입니다",
+          "answer": "S_H^2 = \\left(\\frac{520}{450}\\right)^2 = 1.335",
+          "explanation": "접촉응력은 하중의 제곱근에 비례하므로, 응력비 \\(S_H\\)를 제곱한 1.335가 하중 기준의 여유입니다. 반올림한 1.156을 제곱하면 1.336이 되니, 제곱은 반올림 전의 비로 합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "SF와 SH² 가운데 하중 여유가 작은 쪽을 고릅니다",
+          "answer": "S_H^2 = 1.335 < S_F = 1.991 \\;\\Rightarrow\\; \\text{피팅 위험}",
+          "explanation": "같은 하중 기준으로 비교하면 표면피로 쪽의 여유가 더 작습니다. \\(S_H\\)를 제곱하지 않고 \\(S_F\\)와 직접 비교하면 두 파손 형태의 여유 차이를 실제보다 크게 봅니다."
+        }
+      ],
+      "expectedOutput": "",
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch11-lo4"
+      ]
+    },
+    {
+      "id": "pr4",
+      "ramp": 2,
+      "section": "sec-safety-factors-design",
+      "stage": "single_blank",
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 목표 안전계수로부터 필요한 모듈을 거꾸로 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "\\(W_t = 2200\\ \\mathrm{N}\\), F = 20 mm, Y = 0.35인 기어에서, 허용굽힘응력 \\(S_t\\) = 280 MPa에 대해 목표 안전계수 \\(S_F\\) = 2를 만족하는 최소 모듈 m을 Lewis 공식으로 구하세요.",
+      "relatedFormulas": [
+        "df-lewis-bending"
+      ],
+      "solutionTemplate": "구할 것: 최소 모듈 m\\ [\\mathrm{mm}] · 조건: W_t = 2200\\ \\mathrm{N},\\ F = 20\\ \\mathrm{mm},\\ Y = 0.35,\\ S_t = 280\\ \\mathrm{MPa},\\ S_F = 2\n먼저 허용응력을 목표 안전계수로 나눠 목표 응력을 구합니다.\n\n___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\sigma_{allow}=\\frac{S_t}{S_F}\\), \\(m=\\frac{W^t}{F\\,Y\\,\\sigma_{allow}}\\)",
+          "answer": "\\sigma_{allow} = \\frac{280}{2} = 140\\ \\mathrm{MPa}, \\quad m = \\frac{2200}{20\\times0.35\\times140} = \\frac{2200}{980} = \\frac{110}{49}\\approx 2.24\\ \\mathrm{mm}",
+          "explanation": "계산한 하한은 \\(2.244898\\ \\mathrm{mm}\\)에 가깝습니다. 반올림한 \\(2.24\\ \\mathrm{mm}\\)를 그대로 쓰면 안전계수가 약 1.996으로 목표에 못 미칩니다. 하한 이상인 표준 모듈에서 \\(2.5\\ \\mathrm{mm}\\)를 고르면 안전계수가 약 2.23입니다."
+        }
+      ],
+      "expectedOutput": "σ_allow = 140 MPa, m ≈ 2.24 mm(하한 이상 표준값 2.5 선택)",
+      "objectives": [
+        "ch11-lo1"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "problems": [
+    {
+      "id": "q1",
+      "ramp": 2,
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 하중과 치수를 Lewis 공식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "F = 30 mm, m = 4 mm, Y = 0.35인 기어 이에 \\(W_t\\) = 3000 N이 걸립니다. Lewis 굽힘응력 σ를 구하세요.",
+      "relatedFormulas": [
+        "df-lewis-bending"
+      ],
+      "answer": "σ ≈ 71.4 MPa",
+      "solutionOutline": [
+        {
+          "text": "정의식에 대입합니다.",
+          "equations": [
+            "\\sigma = \\frac{3000}{30\\times4\\times0.35} = \\frac{3000}{42} = 71.4\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "이 값은 아직 AGMA 보정계수를 곱하기 전의 값이라, 실제 설계 판정에는 q2 같은 절차가 추가로 필요합니다."
+        }
+      ],
+      "objectives": [
+        "ch11-lo1"
+      ],
+      "promptLanguage": "ko",
+      "level": 4,
+      "parTimeSec": 240
+    },
+    {
+      "id": "q2",
+      "ramp": 2,
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 여러 보정계수를 곱해 AGMA 굽힘응력을 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "q1과 같은 기어(\\(W_t = 3000\\ \\mathrm{N}\\), F = 30 mm, m = 4 mm)에 \\(K_o\\) = 1.5, \\(K_v\\) = 1.2, \\(K_s\\) = 1, \\(K_m\\) = 1.25, \\(K_B\\) = 1, \\(Y_J\\) = 0.38을 적용합니다. AGMA 굽힘응력 σ를 구하세요.",
+      "relatedFormulas": [
+        "df-agma-stress"
+      ],
+      "answer": "σ ≈ 148.0 MPa",
+      "solutionOutline": [
+        {
+          "text": "하중 쪽 괄호를 먼저 계산합니다.",
+          "equations": [
+            "\\frac{3000\\times1.5\\times1.2}{30\\times4} = 45.0"
+          ]
+        },
+        {
+          "text": "분포·형상 쪽 괄호를 계산한 뒤 곱합니다.",
+          "equations": [
+            "\\frac{1.25\\times1.0}{0.38} = 3.29, \\quad \\sigma = 45.0\\times3.29 = 148.0\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "q1의 단순 Lewis 응력(71.4 MPa)의 두 배가 넘습니다 — 이 기어는 q1보다 과부하계수(1.5)가 훨씬 커서, 실제 사용 환경(원동기·부하기계의 충격 특성)이 훨씬 가혹하다는 뜻입니다."
+        }
+      ],
+      "objectives": [
+        "ch11-lo2",
+        "ch11-lo3"
+      ],
+      "promptLanguage": "ko",
+      "level": 4,
+      "parTimeSec": 240
+    },
+    {
+      "id": "q4",
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 목표 안전계수로부터 필요한 면폭을 거꾸로 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "\\(W_t = 2600\\ \\mathrm{N}\\), m = 3.5 mm, Y = 0.33인 기어에서, \\(S_t\\) = 320 MPa에 대해 \\(S_F\\) = 1.8을 만족하는 최소 면폭 F를 구하세요.",
+      "relatedFormulas": [
+        "df-lewis-bending"
+      ],
+      "answer": "F ≈ 12.66 mm",
+      "solutionOutline": [
+        {
+          "text": "목표 응력을 구합니다.",
+          "equations": [
+            "\\sigma_{allow} = \\frac{320}{1.8} = 177.8\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "Lewis 공식을 F에 대해 풀어 대입합니다.",
+          "equations": [
+            "F = \\frac{2600}{3.5\\times0.33\\times177.8} = 12.66\\ \\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "이 값도 실제로는 표준 면폭이나 «모듈의 몇 배» 같은 실무 관례로 반올림해 정합니다."
+        }
+      ],
+      "objectives": [
+        "ch11-lo1"
+      ],
+      "promptLanguage": "ko",
+      "level": 5,
+      "parTimeSec": 300
+    },
+    {
+      "id": "q6",
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "noDiagramReason": "선택(기준 ⑶) — 정의·분류를 묻는 서술형 판단 문항이라 배치 정보가 없다.",
+      "prompt": "기어 강도 설계에서는 이뿌리 굽힘과 치면 접촉(피팅)에 대해 안전계수 \\(S_F\\)와 \\(S_H\\)를 따로 두고, 두 값을 그대로 크기 비교하지 않습니다. ① 두 응력이 전달 접선하중 \\(W_t\\)에 비례하는 방식의 차이, ② 지배 파손 모드를 가리기 위해 두 안전계수를 어떤 기준으로 변환해 비교해야 하는지 두 축으로 설명하시오.",
+      "relatedFormulas": [],
+      "answer": "이뿌리 굽힘응력은 전달 접선하중 \\(W_t\\)에 정비례하므로 \\(S_F = \\frac{S_t}{\\sigma}\\)가 곧 하중 몇 배에서 파손에 닿는지를 뜻합니다. 반면 치면 접촉응력은 Hertz 선접촉에 따라 \\(\\sigma_c \\propto \\sqrt{W_t}\\)로 비례하므로 \\(S_H = \\frac{S_c}{\\sigma_c}\\)는 응력 비일 뿐이며, 같은 하중 기준으로 비교하려면 \\(S_H^2\\)을 구해 \\(S_F\\)와 견주어 더 작은 쪽을 지배 파손 모드로 판정해야 합니다.",
+      "solutionOutline": [
+        {
+          "text": "굽힘응력식의 하중 의존성을 봅니다 — \\(\\sigma = \\frac{W_t}{FmY}\\)는 \\(W_t\\)에 정비례합니다. 그래서 \\(\\frac{S_t}{\\sigma}\\)는 하중이 몇 배까지 늘어나도 되는지를 그대로 나타냅니다."
+        },
+        {
+          "text": "접촉응력(Hertz 응력)은 2장에서 다뤘듯 두 곡면이 맞닿을 때 응력이 하중의 제곱근에 비례합니다 — 하중이 4배가 되어도 응력은 2배만 늘어납니다."
+        },
+        {
+          "text": "그래서 \\(S_H = \\frac{S_c}{\\sigma_c}\\)는 «하중이 몇 배 남았는가»를 곧바로 말해 주지 않고, 그 제곱(\\(S_H\\)²)이라야 하중 기준의 여유가 됩니다. \\(S_F\\)와 \\(S_H\\)는 정의 형태는 같아 보여도 서로 다른 물리량의 비이므로, 직접 비교하면 굽힘과 피팅 중 무엇이 더 위험한지 잘못 판단하게 됩니다."
+        }
+      ],
+      "objectives": [
+        "ch11-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 5,
+      "parTimeSec": 300,
+      "atomicCriteria": [
+        "[1점] [하중-응력 비례 지수 차이] 굽힘응력은 \\(W_t\\)에 1승 비례하고 접촉응력은 \\(\\sqrt{W_t}\\)에 제곱근 비례함을 명시합니다.",
+        "[1점] [동일 하중 기준 비교법] \\(S_H\\)를 제곱한 \\(S_H^2\\)이 하중 기준 피팅 여유이므로 \\(S_F\\)와 \\(S_H^2\\) 중 작은 쪽으로 지배 모드를 판정함을 결론짓습니다."
+      ],
+      "acceptedEquivalents": [
+        "하중을 \\(n\\)배 올릴 때 굽힘응력은 \\(n\\)배, 접촉응력은 \\(\\sqrt{n}\\)배 커지므로 \\(S_H\\)를 제곱해야 \\(S_F\\)와 같은 기준이 된다는 서술 인정"
+      ],
+      "negativeConstraints": [
+        "\\(S_H\\)와 \\(S_F\\)가 모두 하중 배수이므로 그대로 비교할 수 있다고 서술하면 0점"
+      ]
+    },
+    {
+      "id": "ch11-cp01",
+      "section": "sec-surface-durability",
+      "checkpoint": {
+        "range": "1~2절",
+        "minutes": 7,
+        "sections": [
+          "sec-lewis-bending",
+          "sec-surface-durability"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "relatedFormulas": [
+        "df-lewis-bending"
+      ],
+      "prompt": "동력전달 스퍼기어에 작용하는 접선하중 \\(W_t\\) 를 운전 조건 변경으로 4배 키웠습니다(치수와 재료 동일). (a) 이뿌리 굽힘응력 \\(\\sigma\\) 와 치면 접촉응력 \\(\\sigma_c\\) 는 각각 몇 배로 커지나요? (b) Lewis 굽힘 모델에서 기어 이를 어떤 구조 요소로 근사하며, 치면 피팅(점부식)은 주로 치면의 어느 높이 부근에서 시작되는지 답하세요.",
+      "answer": "(a) 굽힘응력 4배 및 접촉응력 \\(\\sqrt{4} = 2\\) 배, (b) 외팔보 모델로 근사하며 피팅은 주로 피치선 부근에서 시작됩니다.",
+      "solutionOutline": [
+        "(a) 굽힘응력 \\(\\sigma = \\frac{W_t}{F m Y} \\propto W_t\\) 이므로 4배, Hertz 접촉응력 \\(\\sigma_c \\propto \\sqrt{W_t}\\) 이므로 \\(\\sqrt{4} = 2\\) 배가 됩니다.",
+        "(b) Lewis 공식은 기어 이를 폭 \\(F\\) 인 외팔보로 모델링해 이뿌리 필릿의 굽힘응력을 구하며, 피팅은 반복 Hertz 접촉응력이 높은 피치선 근처에서 주로 시작됩니다."
+      ],
+      "noDiagramReason": "굽힘 1승 대 접촉 제곱근 비례와 파손 위치를 판정하는 무계산기 누적 문항",
+      "objectives": [
+        "ch11-lo2"
+      ],
+      "promptLanguage": "ko",
+      "level": 6,
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch11-cp02",
+      "section": "sec-safety-factors-design",
+      "checkpoint": {
+        "range": "3~5절",
+        "minutes": 7,
+        "sections": [
+          "sec-agma-stress-equations",
+          "sec-agma-factors",
+          "sec-safety-factors-design"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "relatedFormulas": [
+        "df-agma-stress"
+      ],
+      "prompt": "AGMA 해석 결과 어느 기어의 굽힘 안전계수가 \\(S_F = 1.60\\), 치면 피팅 안전계수가 \\(S_H = 1.20\\) 으로 나왔습니다. (a) 하중 기준 안전여유(\\(S_F\\) 대 \\(S_H^2\\))를 암산해 어느 파손 모드가 설계를 지배하는지 판정하세요. (b) 축 처짐과 정렬 오차가 커질 때 악화되는 AGMA 보정계수 이름과, 지배 모드를 개선하기 위한 대표 설계 조치를 한 줄로 답하세요.",
+      "answer": "(a) \\(S_H^2 = 1.440 < S_F = 1.600\\) 이므로 치면 피팅이 지배합니다, (b) 하중분포계수 \\(K_m\\) 이 커지며, 치면 피팅 개선에는 표면 경화 열처리(경도 상향)나 모듈과 중심거리 확대가 효과적입니다.",
+      "solutionOutline": [
+        "(a) 접촉응력이 \\(\\sqrt{W_t}\\) 에 비례하므로 하중 기준 피팅 여유는 \\(S_H^2 = 1.20^2 = 1.44 < S_F = 1.60\\) 이 되어 치면 피팅이 먼저 한계에 닿습니다.",
+        "(b) 정렬 오차로 치폭 끝단에 하중이 몰리면 하중분포계수 \\(K_m\\) 이 커지며, 피팅 지배 시 치면 경도를 높이거나 중심거리를 키워 접촉응력을 낮춥니다."
+      ],
+      "noDiagramReason": "피팅 제곱 여유와 굽힘 여유 암산 비교, AGMA 계수와 설계 조치를 판정하는 무계산기 문항",
+      "objectives": [
+        "ch11-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 6,
+      "parTimeSec": 420
+    },
+    {
+      "id": "q3",
+      "ramp": 2,
+      "difficulty": "advanced",
+      "noDiagramReason": "불필요(기준 ⑷) — 두 안전계수를 구해 하중 기준으로 비교하는 계산이라 배치 정보가 없다.",
+      "prompt": "q2의 σ ≈ 148 MPa에 대해 \\(S_t\\) = 300 MPa, \\(\\sigma_{c}\\) = 420 MPa에 대해 \\(S_c\\) = 460 MPa입니다. \\(S_F\\), \\(S_H\\)를 구하고 하중 기준으로 어느 파손 모드가 지배하는지 밝히세요.",
+      "relatedFormulas": [],
+      "answer": "\\(S_F\\) ≈ 2.03, \\(S_H\\) ≈ 1.095, \\(S_H\\)² ≈ 1.200 (피팅이 지배)",
+      "solutionOutline": [
+        {
+          "text": "두 안전계수를 각각 구합니다.",
+          "equations": [
+            "S_F = \\frac{300}{148.0} = 2.03, \\quad S_H = \\frac{460}{420} = 1.095"
+          ]
+        },
+        {
+          "text": "굽힘응력은 하중에 비례하지만 접촉응력은 하중의 제곱근에 비례합니다. 하중 배수로 비교하려면 반올림 전 접촉응력비를 제곱합니다.",
+          "equations": [
+            "S_H^2 = \\left(\\frac{460}{420}\\right)^2 = 1.200"
+          ]
+        },
+        {
+          "text": "현재 하중에서 약 20 %만 더해도 접촉 한계에 먼저 닿습니다. 굽힘 한계에 이르려면 하중이 현재의 약 두 배가 되어야 합니다."
+        }
+      ],
+      "objectives": [
+        "ch11-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 7,
+      "parTimeSec": 420
+    },
+    {
+      "id": "q5",
+      "ramp": 2,
+      "difficulty": "advanced",
+      "noDiagramReason": "선택(기준 ⑶) — SF와 SH를 잘못 견줬을 때의 영향을 짚는 판단 문항이라 배치 정보가 없다.",
+      "prompt": "q3의 결과(\\(S_F \\approx 2.03,\\ S_H \\approx 1.095\\))를 본 어느 학생이 «\\(S_F\\)가 \\(S_H\\)의 약 1.85배이니 굽힘 쪽이 피팅보다 1.85배 더 여유 있다»고 결론지었습니다. ① 이 학생 비교의 오류를 하중-응력 비례 지수 차이로 지적하고, ② 하중 기준으로 환산한 올바른 여유 배수를 계산하시오.",
+      "relatedFormulas": [],
+      "answer": "굽힘응력은 하중 \\(W_t\\)에 1차 비례하므로 \\(S_F\\)가 곧 하중 배수이지만, Hertz 접촉응력은 \\(\\sqrt{W_t}\\)에 비례하므로 하중 기준 피팅 여유는 \\(S_H\\)가 아니라 \\(S_H^2 = 1.095^2 \\approx 1.200\\)입니다. 따라서 학생의 \\(\\frac{S_F}{S_H} \\approx 1.851\\) 비교는 서로 다른 차원을 직접 나눈 오류이며, 올바른 하중 기준 배수는 \\(\\frac{S_F}{S_H^2} = \\frac{2.03}{1.200} \\approx 1.690\\)배입니다.",
+      "solutionOutline": [
+        {
+          "text": "학생의 계산을 그대로 재현합니다. 반올림이 결과를 흔들지 않게 중간값을 한 자리 더 둡니다.",
+          "equations": [
+            "\\frac{S_F}{S_H} = \\frac{2.027}{1.0952} = 1.851"
+          ]
+        },
+        {
+          "text": "\\(S_H\\)는 «응력의 비»이지 «하중의 비»가 아닙니다 — 접촉응력이 하중의 제곱근에 비례하므로, 하중 기준으로 비교하려면 \\(S_H\\)를 제곱한 값을 써야 합니다.",
+          "equations": [
+            "\\frac{S_F}{S_H^2} = \\frac{2.027}{1.1995} = 1.690"
+          ]
+        },
+        {
+          "text": "방향(굽힘이 더 여유 있다)은 맞지만, 배수는 학생의 1.851배가 아니라 1.690배입니다. 하중이 아니라 응력을 기준으로 배수를 말하면 항상 실제보다 큰 격차로 과장됩니다 — \\(S_H\\)가 1보다 크면 항상 \\(S_H^2 > S_H\\)이므로 \\(\\frac{S_F}{S_H}\\)가 \\(\\frac{S_F}{S_H^2}\\)보다 항상 크게 나오기 때문입니다."
+        }
+      ],
+      "objectives": [
+        "ch11-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 7,
+      "parTimeSec": 420,
+      "atomicCriteria": [
+        "[1점] [비례 지수 오류 지적] \\(\\sigma \\propto W_t\\)인 \\(S_F\\)와 \\(\\sigma_c \\propto \\sqrt{W_t}\\)인 \\(S_H\\)를 제곱 환산 없이 직접 비교한 것이 오류임을 지적합니다.",
+        "[1점] [올바른 하중 기준 배수] 하중 기준 피팅 여유 \\(S_H^2 \\approx 1.20\\)을 구하고 올바른 배수 \\(\\frac{S_F}{S_H^2} \\approx 1.690\\)(오답 1.851 대비)을 산출합니다."
+      ],
+      "acceptedEquivalents": [
+        "접촉응력 제곱근 비례 때문에 하중 기준 비교에는 \\(S_H^2\\)을 써야 한다는 서술 인정"
+      ],
+      "negativeConstraints": [
+        "\\(\\frac{S_F}{S_H} = 1.85\\)배를 올바른 하중 기준 여유로 인정하면 0점"
+      ]
+    }
+  ],
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "summary": "기어 이를 사각 외팔보로 단순화한 Lewis 굽힘응력식(\\(\\sigma = \\frac{W_t}{FmY}\\))에서 출발해, 반복 Hertz 접촉응력에 의한 치면 피팅(점부식) 및 박리(표면이 피로로 벗겨지는 현상), AGMA 굽힘·접촉 응력식과 5군 보정계수(\\(K_o, K_v, K_s, K_m, K_B, Y_J, C_p, I\\)), 그리고 하중 기준 지배 파손 모드 판정(\\(S_F\\) 대 \\(S_H^2\\))과 기어 맞물림 반복 설계까지 통합합니다.",
+  "referenceVault": {
+    "title": "11장 스퍼·헬리컬기어 Lewis 굽힘, 치면 피팅, AGMA 보정계수, 안전계수 비교 참조표",
+    "headers": [
+      "항목",
+      "핵심 공식·정의",
+      "지배 변수·비례",
+      "설계 주의점"
+    ],
+    "headersPlain": [
+      "항목",
+      "핵심 공식·정의",
+      "지배 변수·비례",
+      "설계 주의점"
+    ],
+    "rows": [
+      [
+        "Lewis 굽힘 모델",
+        "\\(\\sigma = \\frac{W_t}{F m Y}\\)",
+        "외팔보 단순화; \\(\\sigma \\propto W_t\\) (1승 비례)",
+        "응력집중, 동적, 편하중 미반영 → 실무는 AGMA 확장 필수"
+      ],
+      [
+        "치면 피팅(접촉)",
+        "반복 Hertz 선접촉 응력 \\(\\sigma_c \\propto \\sqrt{W_t}\\)",
+        "피치선 부근 박리(표면 피로 부스러짐) 시작",
+        "굽힘은 급격 파절, 피팅은 서서히 소음·진동 증가"
+      ],
+      [
+        "AGMA 5군 계수",
+        "\\(K_o, K_v, K_s, K_m, K_B\\) / \\(J, I, C_p\\) / \\(Y_N, Z_N, K_R, K_T\\)",
+        "SI 단위: \\(V\\) [m/s], 강재-강재 \\(C_p = 191\\sqrt{\\mathrm{MPa}}\\)",
+        "\\(K_m\\)은 축 처짐·정렬 오차에 민감; \\(S_t, S_c\\)는 기어 전용 허용응력"
+      ],
+      [
+        "안전계수 비교",
+        "굽힘 \\(S_F = \\frac{\\sigma_{\\mathrm{all}}}{\\sigma}\\), 피팅 \\(S_H = \\frac{\\sigma_{c,\\mathrm{all}}}{\\sigma_c}\\)",
+        "하중 기준 비교: \\(S_F\\) 대 \\(S_H^2\\)",
+        "\\(S_H\\)를 제곱하지 않고 \\(S_F\\)와 직접 비교하면 지배 모드 오판"
+      ],
+      [
+        "지배 모드 개선",
+        "굽힘 지배 → 모듈 \\(m\\)·면폭 확대 / 피팅 지배 → 치면 경도·중심거리 확대",
+        "피니언이 더 자주 맞물려 경도·수명 여유 불리",
+        "기어 쌍 전체의 최소 하중 여유(\\(\\min(S_F, S_H^2)\\))로 확정"
+      ]
+    ],
+    "footnote": "11장 판정 핵심: 기어는 이뿌리 굽힘과 치면 피팅을 각각 독립 계산한 뒤, 반드시 \\(S_F\\)와 \\(S_H^2\\)을 같은 전달하중 척도에서 대조해 지배 모드를 가립니다."
+  },
+  "stageAssets": {
+    "causal-ch11-gear-strength": {
+      "id": "causal-ch11-gear-strength",
+      "targetSection": "sec-lewis-bending",
+      "driver": "causal-board",
+      "tabLabel": "11장 Lewis 외팔보에서 치면 피팅, AGMA 보정계수, 안전계수 비교까지의 사슬",
+      "title": "접선력 Lewis 굽힘에서 Hertz 치면 피팅, AGMA 5군 보정계수, 하중 기준 안전계수 비교까지의 흐름",
+      "states": [
+        {
+          "btn": "1. Lewis 외팔보 굽힘 기초",
+          "chain": "이끝 접선력 \\(W_t\\) → 등응력 포물선 접점 위험단면(두께 \\(t\\), 팔 \\(\\ell\\)) → 형상계수 \\(Y\\) 도입 → \\(\\sigma = \\frac{W_t}{FmY}\\)",
+          "chunks": [
+            "\\sigma = \\frac{W_t}{F m Y}"
+          ],
+          "note": "굽힘응력은 전달 하중 \\(W_t\\)에 1승 정비례하며, 초과 시 기어 이가 급격히 부러집니다."
+        },
+        {
+          "btn": "2. Hertz 치면 접촉과 피팅",
+          "chain": "맞물리는 두 치면을 반지름 \\(r_1, r_2\\) 원통으로 근사 → 반복 Hertz 접촉응력 \\(\\sigma_c \\propto \\sqrt{W_t}\\) → 피치선 부근 박리(피팅) 진행",
+          "chunks": [
+            "\\sigma_c \\propto \\sqrt{W_t}"
+          ],
+          "note": "강재 동력전달 기어는 이가 부러지기 전에 치면 피팅이 먼저 한계에 닿는 일이 흔합니다."
+        },
+        {
+          "btn": "3. AGMA 5군 보정계수 조립",
+          "chain": "Lewis 기초식 확장 → 기하(\\(J, I, C_p\\)), 하중(\\(K_o, K_v\\)), 치수·분포(\\(K_s, K_m, K_B\\)), 표면(\\(C_f, C_H\\)), 수명·신뢰도(\\(Y_N, Z_N, K_R, K_T\\)) 통합",
+          "chunks": [
+            "\\sigma = W_t K_o K_v K_s \\frac{1}{F m} \\frac{K_m K_B}{Y_J}"
+          ],
+          "note": "\\(F\\)는 면폭(ISO 기호 \\(b\\)), \\(m\\)은 모듈(ISO \\(m_t\\)), \\(K_m\\)은 하중분포계수(ISO \\(K_H\\))입니다. SI 단위에서는 \\(C_p\\)와 \\(K_v\\) 상수를 SI 전용 값(강재 \\(191\\,\\sqrt{\\mathrm{MPa}}\\))으로 맞춰 씁니다."
+        },
+        {
+          "btn": "4. 하중 기준 안전계수 대조",
+          "chain": "굽힘 \\(S_F\\) (하중 배수) 대 피팅 \\(S_H\\) (응력 배수) → \\(S_H\\)를 제곱해 \\(S_F\\)와 \\(S_H^2\\)을 동일 하중 척도에서 비교 → 지배 모드 맞춤 수정",
+          "chunks": [
+            "S_F \\quad \\text{vs.} \\quad S_H^2"
+          ],
+          "note": "\\(S_F = 1.60,\\ S_H = 1.20\\)이면 \\(S_H^2 = 1.44 < 1.60\\)이므로 피팅이 먼저 한계에 닿습니다."
+        }
+      ]
+    }
+  },
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch11-ox-01",
+        "type": "ox",
+        "claim": "어느 기어의 \\(S_F = 1.60\\), \\(S_H = 1.35\\)라면 하중 기준 피팅 여유 \\(S_H^2 = 1.82 > 1.60\\)이므로 이뿌리 굽힘이 먼저 한계에 닿습니다.",
+        "prompt": "어느 기어의 \\(S_F = 1.60\\), \\(S_H = 1.35\\)라면 하중 기준 피팅 여유 \\(S_H^2 = 1.82 > 1.60\\)이므로 이뿌리 굽힘이 먼저 한계에 닿습니다.",
+        "answer": "O",
+        "targetAxis": "\\(S_F\\) 대 \\(S_H^2\\) 하중 기준 지배 모드 판정",
+        "explanation": "접촉응력이 \\(\\sqrt{W_t}\\)에 비례하므로 하중 기준 피팅 여유는 \\(S_H^2 = 1.35^2 = 1.8225 > S_F = 1.60\\)이 되어 굽힘이 먼저 한계에 도달합니다.",
+        "objectives": [
+          "ch11-lo4"
+        ],
+        "misconception": "안전계수 숫자만 단순 비교해 \\(S_H = 1.35 < S_F = 1.60\\)이므로 치면 피팅이 굽힘보다 먼저 파손된다고 판정하는 오개념입니다.",
+        "refutation": "Hertz 접촉응력은 전달하중의 제곱근에 비례하므로 하중 기준 여유는 \\(S_H^2\\)과 \\(S_F\\)를 직접 비교해야 지배 파손 모드를 올바르게 가릴 수 있습니다."
+      },
+      {
+        "id": "ch11-ox-02",
+        "type": "ox",
+        "claim": "Lewis 굽힘응력식만으로 이뿌리 응력이 허용치 이하임을 확인했다면, 강재 동력전달 기어는 반복 접촉 피팅 없이 설계 수명을 보장받습니다.",
+        "prompt": "Lewis 굽힘응력식만으로 이뿌리 응력이 허용치 이하임을 확인했다면, 강재 동력전달 기어는 반복 접촉 피팅 없이 설계 수명을 보장받습니다.",
+        "answer": "X",
+        "targetAxis": "굽힘 강도와 치면 피팅의 독립 검증 필요성",
+        "explanation": "실제 강재 기어는 이가 부러지기 전에 피치선 부근 반복 Hertz 접촉에 의한 치면 피팅(박리)이 먼저 한계에 닿는 경우가 흔하므로 두 모드를 모두 검증해야 합니다.",
+        "objectives": [
+          "ch11-lo2"
+        ],
+        "misconception": "기어 이가 뿌리에서 부러지지 않게 Lewis 굽힘응력만 확인하면 기어 수명 설계가 끝난다고 여기는 오개념입니다.",
+        "refutation": "동력전달 강재 기어는 이뿌리 절손보다 피치선 주위의 반복 접촉 피팅이 먼저 발생하는 경우가 많아 굽힘과 접촉 두 모드를 모두 검증해야 합니다."
+      },
+      {
+        "id": "ch11-ox-04",
+        "type": "ox",
+        "claim": "AGMA 탄성정수계수 \\(C_p\\)와 동적계수 \\(K_v\\) 식에 들어가는 상수는 무차원 상수이므로 SI 단위와 US 관용 단위에서 동일한 숫자를 그대로 사용합니다.",
+        "prompt": "AGMA 탄성정수계수 \\(C_p\\)와 동적계수 \\(K_v\\) 식에 들어가는 상수는 무차원 상수이므로 SI 단위와 US 관용 단위에서 동일한 숫자를 그대로 사용합니다.",
+        "answer": "X",
+        "targetAxis": "AGMA \\(C_p\\)와 \\(K_v\\)의 단위계 종속성",
+        "explanation": "강재-강재 \\(C_p\\)는 SI에서 \\(191\\sqrt{\\mathrm{MPa}}\\), US에서 \\(2300\\sqrt{\\mathrm{psi}}\\)이며 \\(K_v\\) 속도 상수도 단위계에 따라 다르므로 SI 전용 상수를 지켜야 합니다.",
+        "objectives": [
+          "ch11-lo3"
+        ],
+        "misconception": "AGMA 경험식의 탄성계수 \\(C_p\\)나 동적계수 \\(K_v\\) 상수를 단위계와 상관없이 무차원 상수로 취급해 숫자를 혼용하는 오개념입니다.",
+        "refutation": "\\(C_p\\)는 응력 제곱근 차원을 가지며 \\(K_v\\)의 속도 상수도 \\(\\mathrm{m/s}\\)와 \\(\\mathrm{ft/min}\\) 기준이 서로 달라 SI 전용 상수를 지켜야 합니다."
+      },
+      {
+        "id": "ch11-ox-06",
+        "type": "ox",
+        "claim": "AGMA 규격표의 기어 허용굽힘응력 \\(S_t\\)는 재료 고유 물성인 항복강도와 같으므로 같은 강재로 만든 축의 정적 항복 판정에도 그대로 대입할 수 있습니다.",
+        "prompt": "AGMA 규격표의 기어 허용굽힘응력 \\(S_t\\)는 재료 고유 물성인 항복강도와 같으므로 같은 강재로 만든 축의 정적 항복 판정에도 그대로 대입할 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "AGMA 전용 허용응력 \\(S_t\\)와 일반 재료 항복강도의 구분",
+        "explanation": "AGMA \\(S_t\\)는 기어 이의 반복 굽힘 피로 전용 허용응력크기이므로 축이나 일반 부품의 정적 항복강도 \\(S_y\\)와 혼용할 수 없습니다.",
+        "objectives": [
+          "ch11-lo2"
+        ],
+        "misconception": "규격표에 나온 기어 허용굽힘응력 \\(S_t\\)를 강재의 정적 항복강도 \\(S_y\\)와 같은 일반 재료 물성으로 혼용하는 오개념입니다.",
+        "refutation": "AGMA \\(S_t\\)는 \\(10^7\\) 사이클 등 특정 반복 수명과 신뢰도를 전제로 정한 기어 치면 전용 피로 허용응력이므로 일반 축 정적 설계에 대입할 수 없습니다."
+      },
+      {
+        "id": "ch11-ox-03",
+        "type": "ox",
+        "claim": "동일한 기어에서 전달 접선하중 \\(W_t\\)가 4배로 커지면 이뿌리 굽힘응력은 4배, 치면 Hertz 접촉응력은 \\(\\sqrt{4} = 2\\)배로 증가합니다.",
+        "prompt": "동일한 기어에서 전달 접선하중 \\(W_t\\)가 4배로 커지면 이뿌리 굽힘응력은 4배, 치면 Hertz 접촉응력은 \\(\\sqrt{4} = 2\\)배로 증가합니다.",
+        "answer": "O",
+        "targetAxis": "굽힘 1승 비례 대 접촉 제곱근 비례",
+        "explanation": "외팔보 굽힘응력은 \\(\\sigma \\propto W_t\\)로 4배가 되고, 두 원통 선접촉 Hertz 응력은 \\(\\sigma_c \\propto \\sqrt{W_t}\\)로 2배가 됩니다.",
+        "objectives": [
+          "ch11-lo1",
+          "ch11-lo2"
+        ],
+        "misconception": "전달하중 \\(W_t\\)가 4배 늘면 이뿌리 굽힘응력과 치면 접촉응력 모두 4배씩 비례 증가한다고 단순 선형 추정하는 오개념입니다.",
+        "refutation": "굽힘응력은 하중에 정비례(\\(4\\)배)하지만 선접촉 Hertz 접촉응력은 하중의 제곱근에 비례(\\(\\sqrt{4} = 2\\)배)하므로 민감도가 서로 다릅니다."
+      },
+      {
+        "id": "ch11-ox-05",
+        "type": "ox",
+        "claim": "축 처짐과 조립 정렬 오차로 기어 면폭 한쪽 끝에 하중이 쏠리면 AGMA 하중분포계수 \\(K_m\\)이 1보다 커져 굽힘응력과 접촉응력이 모두 상승합니다.",
+        "prompt": "축 처짐과 조립 정렬 오차로 기어 면폭 한쪽 끝에 하중이 쏠리면 AGMA 하중분포계수 \\(K_m\\)이 1보다 커져 굽힘응력과 접촉응력이 모두 상승합니다.",
+        "answer": "O",
+        "targetAxis": "정렬 오차에 의한 하중분포계수 \\(K_m\\) 증가",
+        "explanation": "면폭 방향 편하중으로 최대 선하중이 평균을 넘으면 \\(K_m > 1\\)이 되어 이뿌리 굽힘응력과 치면 접촉응력이 모두 커집니다.",
+        "objectives": [
+          "ch11-lo3"
+        ],
+        "misconception": "기어 이가 맞물리는 총 하중 크기만 같으면 축 처짐에 의한 치폭 편심이 생겨도 최대 응력은 같다고 여기는 오개념입니다.",
+        "refutation": "편하중이 발생하면 치폭 한쪽 끝에 단위 길이당 하중이 집중되어 하중분포계수 \\(K_m > 1\\)이 적용되므로 굽힘과 접촉 응력이 모두 커집니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch11-bogi-01",
+        "type": "bogi",
+        "stem": "스퍼기어 강도 설계와 AGMA 보정계수에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "Lewis 공식은 기어 이를 외팔보로 근사해 이뿌리 굽힘응력을 구하며, AGMA 굽힘 형상계수 \\(J\\)는 여기에 이뿌리 응력집중 효과까지 반영합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "기어 쌍의 \\(S_F = 1.90,\\ S_H = 1.30\\)이면 \\(S_H^2 = 1.69 < S_F\\)이므로 전달하중을 키워 갈 때 치면 피팅이 굽힘보다 먼저 한계에 닿습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "원동기를 전동기에서 충격이 큰 왕복 엔진으로 바꾸어도 피치선 속도가 같다면 AGMA 과부하계수 \\(K_o\\)는 변하지 않습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "기어 정밀도 등급이 낮아지고 피치선 속도가 높아질수록 동적 충격이 줄어들어 동적계수 \\(K_v\\)가 1.0보다 작아집니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ"
+        ],
+        "choices": [
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ",
+          "ㄷ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 2,
+        "explanation": "ㄱ은 참입니다: AGMA 형상계수 \\(J\\)는 Lewis \\(Y\\)에 이뿌리 응력집중과 하중분담을 반영한 확장 계수입니다. ㄴ은 참입니다: \\(S_H^2 = 1.69 < 1.90\\)이므로 피팅이 지배합니다. ㄷ은 거짓입니다: 원동기 충격이 커지면 과부하계수 \\(K_o\\)가 커집니다. ㄹ은 거짓입니다: 정밀도가 낮고 속도가 빠를수록 \\(K_v\\)는 1보다 크게 증가합니다.",
+        "objectives": [
+          "ch11-lo1",
+          "ch11-lo3",
+          "ch11-lo4"
+        ],
+        "misconception": "피팅 안전계수 \\(S_H\\)를 굽힘 안전계수 \\(S_F\\)와 선형 비교하거나 속도 및 정밀도 저하가 \\(K_v\\)에 미치는 영향을 반대로 해석하는 오개념입니다.",
+        "refutation": "접촉 하중 여유는 \\(S_H^2\\)으로 비교해야 하며, 원동기 충격이 커질수록 \\(K_o\\)가 증가하고 정밀도가 낮고 속도가 빠를수록 \\(K_v\\)는 1보다 커집니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch11-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "감속기 스퍼기어 쌍의 AGMA 강도 검토 보고서에서 세 가지 오류가 지적되었습니다: ① \\(S_F = 2.00,\\ S_H = 1.15\\) 결과를 보고 '굽힘이 피팅보다 \\(\\frac{2.00}{1.15} \\approx 1.74\\)배 여유 있다'고 직접 나눈 오류, ② 피팅 여유가 부족하다며 치면 경도는 그대로 두고 이뿌리 림두께계수 \\(K_B\\)만 낮추려 한 오류, ③ 축 처짐이 심한 외팔 배치인데도 면폭 전체에 하중이 고르다고 가정해 \\(K_m = 1.0\\)을 넣고, 피니언과 큰 기어의 반복 횟수가 같다고 보고 두 기어 경도를 동일 고경도로 지정한 오류입니다. ① 하중 기준 안전여유 비교(\\(S_F\\) 대 \\(S_H^2\\)) 교정과 올바른 배수, ② 피팅 지배 시 유효한 설계 개선 방향, ③ 편하중 계수 \\(K_m\\) 및 피니언-기어 수명 차이에 따른 경도 균형 원칙을 각각 서술하시오.",
+        "modelAnswer": "첫째, 이뿌리 굽힘응력은 하중 \\(W_t\\)에 1승 비례하지만 치면 Hertz 접촉응력은 \\(\\sqrt{W_t}\\)에 비례하므로, 하중 기준 피팅 여유는 \\(S_H^2 = 1.15^2 = 1.3225\\)입니다. 따라서 굽힘이 피팅보다 \\(\\frac{2.00}{1.3225} \\approx 1.51\\)배 여유 있는 것이며, \\(S_H\\)로 직접 나누면 격차를 과장하게 됩니다. 둘째, \\(K_B\\)는 이뿌리 굽힘에만 관여하므로 치면 피팅 지배를 개선하려면 표면 경화 열처리로 치면 경도(\\(S_c\\))를 높이거나 모듈·중심거리를 키워 Hertz 접촉응력을 낮춰야 합니다. 셋째, 축 처짐과 외팔 정렬 오차가 있으면 면폭 끝단에 선하중이 집중되어 \\(K_m > 1.0\\)을 반드시 적용해야 하며(축 강성 보강·양단 지지 권장), 피니언은 기어보다 기어비 \\(m_G\\)배 더 많이 맞물리므로 피니언을 더 단단하게 두고 기어는 수명 여유에 맞춰 경제적인 더 낮은 경도로 균형 설계할 수 있습니다.",
+        "atomicCriteria": [
+          "[1점] [하중 기준 비교 교정] \\(\\sigma \\propto W_t\\), \\(\\sigma_c \\propto \\sqrt{W_t}\\) 근거로 \\(S_H^2 = 1.15^2 = 1.32\\) 산출 → 올바른 하중 여유 배수는 \\(\\frac{2.00}{1.3225} \\approx 1.51\\)배임을 교정합니다.",
+          "[1점] [피팅 개선책 교정] \\(K_B\\)는 굽힘 전용 계수이므로 피팅 개선 불가 → 표면 경화(경도 상향)나 중심거리·치폭 확대로 Hertz 접촉응력 저감이 필요함을 밝힙니다.",
+          "[1점] [편하중 Km·경도 균형 교정] 외팔·처짐 편하중으로 \\(K_m > 1\\) 필수 → 피니언이 기어보다 \\(m_G\\)배 많이 맞물리므로 피니언 우선 경화 및 기어 경도 균형 설계를 설명합니다."
+        ],
+        "acceptedEquivalents": [
+          "1번에서 '피팅 여유 1.32 < 굽힘 2.00이므로 피팅이 지배하며 실제 배수는 약 1.51배' 서술 인정",
+          "3번에서 '양단 대칭 지지 배치로 축 처짐을 줄여 \\(K_m\\) 저감' 병기 인정"
+        ],
+        "negativeConstraints": [
+          "\\(S_F\\)와 \\(S_H\\)를 직접 나눈 1.74배가 맞다고 쓰면 1번 항목 0점 처리",
+          "림두께계수 \\(K_B\\) 조정만으로 치면 피팅 수명이 직접 늘어난다고 쓰면 2번 항목 0점 처리",
+          "외팔 처짐에서도 \\(K_m = 1.0\\)을 유지하거나 피니언과 기어의 반복 횟수가 동일하다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "제곱근 비례",
+          "1.32",
+          "1.51",
+          "표면 경화",
+          "하중분포계수",
+          "기어비 수명 차이"
+        ],
+        "objectives": [
+          "ch11-lo2",
+          "ch11-lo3",
+          "ch11-lo4"
+        ]
+      }
+    ]
+  }
+}

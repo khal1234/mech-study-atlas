@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회로 랩 — 전기전자공학기초 및 실험</title>
+<style>
+/* 글꼴·팔레트는 rc.html 과 같은 한 벌. 글자 크기는 사다리(13 · 15.5 · 19 · 24)만 쓴다(공용 「규칙/글자-사다리.md」).
+   외부 스크립트·iframe 없음 — 계산은 아래 lab-engine 블록이 이 페이지 안에서 한다. */
+@font-face{font-family:"Jeongri Sans";font-weight:400;font-display:swap;src:url("../../fonts/JeongriSans-Regular.woff2") format("woff2");}
+@font-face{font-family:"Jeongri Sans";font-weight:700;font-display:swap;src:url("../../fonts/JeongriSans-Bold.woff2") format("woff2");}
+:root{
+  --paper:#f0f3ec;--paper-raised:#f8faf5;--ink:#2b3138;--sub:#575145;
+  --copper:#2f6b63;--copper-soft:#d9e8e4;--line:#ded6c2;--line-strong:#c9bfa5;
+  --ok:#1f5c3f;--bad:#b42318;--curve:#b45309;--grid:#c9bfa5;
+  --v-lo:#2a8a84;--v-mid:#c9a24a;--v-hi:#e0702c;--v-gnd:#8d9299;--p2:#3b5ba5;
+}
+@media (prefers-color-scheme: dark){
+  :root{--paper:#151814;--paper-raised:#1c201b;--ink:#d8d3c8;--sub:#a39c8a;
+        --copper:#e2915a;--copper-soft:#332318;--line:#31363d;--line-strong:#3d444d;
+        --ok:#8fd0a8;--bad:#f08a7a;--curve:#e2b15a;--grid:#3d444d;
+        --v-lo:#4fb8ae;--v-mid:#d8b560;--v-hi:#f08a4a;--v-gnd:#7c828a;--p2:#8fb0ff;}
+}
+.shortcut-bar{position:sticky;top:0;z-index:2;background:var(--paper);padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Jeongri Sans","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15.5px;line-height:1.6}
+main{max-width:1260px;margin:0 auto;padding:24px 22px 64px}
+.eyebrow{font-size:13px;color:var(--sub)}
+.eyebrow a,a{color:var(--copper)}
+h1{font-size:24px;line-height:1.3;margin:4px 0 6px}
+h2{font-size:19px;margin:0 0 10px}
+p{margin:6px 0}
+.lead{color:var(--sub);max-width:70ch}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between;margin:10px 0 12px}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}
+label,.cap{font-size:13px;color:var(--sub)}
+select,input[type=text]{font:inherit;font-size:15.5px;padding:6px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper-raised);color:var(--ink);max-width:100%}
+button{font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper-raised);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--copper)}
+button[aria-pressed="true"]{background:var(--copper);border-color:var(--copper);color:var(--paper-raised)}
+button:disabled{opacity:.45;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .sep{flex:1}
+.readout{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.readout b{font-size:15.5px;color:var(--ink)}
+.check{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub);cursor:pointer}
+.lab{display:grid;grid-template-columns:150px minmax(0,1fr) 256px;gap:12px;margin-top:12px}
+.drawer{display:grid;gap:6px;align-content:start}
+.drawer .cap{margin:0 0 2px}
+.part-btn{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none}
+.part-btn svg{width:40px;height:26px;flex:none;overflow:visible}
+.stage{border:1px solid var(--line-strong);border-radius:12px;background:var(--paper-raised);overflow:hidden;position:relative;min-width:0}
+#cv{display:block;width:100%;height:540px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+.hint{position:absolute;left:0;right:0;top:40%;text-align:center;padding:0 24px;color:var(--sub);font-size:15.5px;pointer-events:none}
+.hint small{display:block;font-size:13px;margin-top:4px}
+.stage-foot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);min-height:40px}
+.legend{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.ramp{width:96px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--v-lo),var(--v-mid),var(--v-hi))}
+.sw{display:inline-block;width:14px;height:8px;border-radius:4px;background:var(--v-gnd);vertical-align:middle;margin-right:4px}
+#msg{color:var(--bad);font-weight:700}
+.panel{background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:14px;align-self:start}
+.panel .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.panel .kv b{font-size:15.5px;color:var(--ink)}
+.panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.panel input[type=text]{width:100%}
+.panel .err{color:var(--bad);font-size:13px;min-height:1.2em;margin:4px 0 0}
+.panel .note{font-size:13px;color:var(--sub)}
+.scope{margin-top:12px;background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.scope-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.scope-head h2{margin:0}
+.chips{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.chips b{font-size:15.5px;color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+#sc{display:block;width:100%;height:210px;margin-top:6px}
+details{margin:14px 0 0;font-size:13px;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details li{margin:3px 0}
+/* 캔버스 안 글자 — 부품 옆 값 라벨. 도선 위에서도 읽히게 종이색 테를 두른다. */
+svg text{font-family:inherit}
+.lb{font-size:13px;fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--paper-raised);stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+.rd{font-size:13px;fill:var(--sub);paint-order:stroke;stroke:var(--paper-raised);stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+.tag{font-size:13px;font-weight:700;fill:var(--paper-raised)}
+.ax{font-size:13px;fill:var(--sub);font-variant-numeric:tabular-nums}
+.bd{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ld{stroke-width:2.5;stroke-linecap:round}
+.hit{fill:transparent;stroke:none;cursor:move}
+.whit{stroke:transparent;stroke-width:14;cursor:pointer}
+.thit{fill:transparent;cursor:crosshair}
+.thit:hover{fill:var(--copper);fill-opacity:.18}
+@media(max-width:900px){
+  main{padding:18px 16px 56px}
+  .lab{grid-template-columns:minmax(0,1fr)}
+  .drawer{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .drawer .cap{grid-column:1/-1}
+  .part-btn{flex-direction:column;gap:2px;padding:6px 2px;text-align:center}
+  #cv{height:420px}
+  .panel{align-self:stretch}
+}
+/* 끼워 넣기(?embed=1) — rc.html 의 iframe 안. 머리·주차 고르기·서랍·쓰는 법을 걷고 실행 막대·회로·측정·파형만 남긴다. */
+body.embed main{max-width:none;padding:10px 12px 12px}
+body.embed .eyebrow,body.embed h1,body.embed .lead,body.embed .top>.field,body.embed #presetLink,body.embed .drawer,body.embed details{display:none}
+body.embed .top{margin:0 0 8px}
+body.embed .lab{grid-template-columns:minmax(0,1fr) 240px;margin-top:0}
+body.embed #cv{height:360px}
+@media(max-width:900px){body.embed .lab{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow"><a href="../ch04.html">← 4주차 이론으로</a> · 전기전자공학기초 및 실험</div>
+<h1>회로 랩</h1>
+<p class="lead">격자 위에 부품을 놓고 끝점끼리 이어 회로를 직접 만듭니다. 수업에서 다룬 회로는 주차를 고르면 불러오고, 불러온 회로도 그대로 고칠 수 있습니다.</p>
+
+<div class="top">
+  <div class="field">
+    <label for="preset">실험 불러오기</label>
+    <select id="preset"></select>
+  </div>
+  <a id="presetLink" href="rc.html" hidden>이 주차의 실험 페이지 →</a>
+  <div class="bar">
+    <button id="run" aria-pressed="false">▶ 실행</button>
+    <button id="pause" aria-pressed="false">❚❚ 정지</button>
+    <button id="reset">초기화</button>
+    <button id="copyPart" disabled>복사</button>
+    <button id="pastePart" disabled>붙여넣기</button>
+    <div class="field">
+      <label for="speed">속도</label>
+      <select id="speed">
+        <option value="0.001">×0.001</option>
+        <option value="0.01">×0.01</option>
+        <option value="0.1">×0.1</option>
+        <option value="1" selected>×1 실시간</option>
+        <option value="10">×10</option>
+      </select>
+    </div>
+    <label class="check"><input type="checkbox" id="dots"> 전류 점 움직이기</label>
+    <span class="readout">t = <b id="time">0 s</b></span>
+  </div>
+</div>
+
+<p class="shortcut-bar">선택한 부품·도선: Ctrl+C 복사, Ctrl+V 붙여넣기, R 회전, Delete 삭제 · 입력 칸에서는 일반 글자 편집입니다.</p>
+<div class="lab">
+  <div class="drawer" id="drawer" aria-label="부품 서랍"><div class="cap">부품 — 끌어 놓거나 눌러 고른 뒤 격자를 누릅니다</div></div>
+  <div class="stage">
+    <svg id="cv" role="application" aria-label="회로 격자"></svg>
+    <div class="hint" id="hint">부품을 격자로 끌어 놓습니다.<small>끝점에서 끝점으로 끌면 도선이 됩니다 · 접지를 한 곳에 꼭 놓습니다</small></div>
+    <div class="stage-foot">
+      <span class="legend" id="legend"></span>
+      <span id="msg" role="status"></span>
+    </div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+
+<section class="scope" aria-label="파형">
+  <div class="scope-head"><h2>파형</h2><div class="chips" id="chips"></div></div>
+  <svg id="sc" role="img" aria-label="탐침 전압 파형"></svg>
+</section>
+
+<details>
+  <summary>쓰는 법</summary>
+  <ul>
+    <li>부품을 누르면 오른쪽 판에서 값(접두사 k, m, µ, 예: <b>10k</b>, <b>100µ</b>)을 고치고, 90° 돌리거나 지웁니다. 키보드는 R 돌리기, Delete 지우기입니다.</li>
+    <li>스위치는 누를 때마다 열림과 닫힘이 바뀝니다.</li>
+    <li>도선 색은 마디 전압입니다(낮음 청록 ↔ 높음 주황, 접지 회색). 도선 굵기와 화살표는 전류의 크기와 방향입니다.</li>
+    <li>전압 탐침을 놓으면 먼저 놓은 둘이 아래 파형에 그려집니다.</li>
+    <li>계산은 이 페이지 안에서 합니다 — 수정 마디 해석(MNA)과 후진 오일러 적분입니다. 외부 사이트를 부르지 않습니다.</li>
+  </ul>
+</details>
+</main>
+
+<script id="lab-engine">
+/* 회로 엔진 — DOM 을 만지지 않는 순수 함수 묶음. tools/test_checks.py::test_circuit_lab_engine 이 이 블록만 떼어 node 로 돌린다.
+   잰다: 마디 전압·소자 전류(수정 마디 해석, C·L 은 후진 오일러 동반 모델). 스위치는 닫힘 1 mΩ · 열림 1 GΩ.
+   못 본다: 비선형 소자·교류 전원. 특이 행렬은 던지지 않고 {ok:false, error:{kind, message, parts}} 로 돌려준다. */
+(function (root) {
+  "use strict";
+  var R_ON = 1e-3, R_OFF = 1e9;
+  var TWO = { resistor: 1, vsource: 1, isource: 1, "switch": 1, capacitor: 1, inductor: 1 };
+  var GND = "\u0000gnd";
+
+  function UF() {
+    var p = {};
+    function find(x) {
+      if (!(x in p)) p[x] = x;
+      while (p[x] !== x) { p[x] = p[p[x]]; x = p[x]; }
+      return x;
+    }
+    return { find: find, union: function (a, b) {
+      var ra = find(a), rb = find(b);
+      if (ra === rb) return false;
+      p[ra] = rb; return true;
+    } };
+  }
+
+  function gauss(A, b) {
+    var n = b.length, scale = 0, i, j, k;
+    for (i = 0; i < n; i++) for (j = 0; j < n; j++) scale = Math.max(scale, Math.abs(A[i][j]));
+    var tol = Math.max(scale, 1e-300) * 1e-14;
+    for (var c = 0; c < n; c++) {
+      var piv = c, best = Math.abs(A[c][c]);
+      for (i = c + 1; i < n; i++) if (Math.abs(A[i][c]) > best) { best = Math.abs(A[i][c]); piv = i; }
+      if (!(best > tol)) return { fail: c };
+      if (piv !== c) { var tr = A[c]; A[c] = A[piv]; A[piv] = tr; var tb = b[c]; b[c] = b[piv]; b[piv] = tb; }
+      for (i = c + 1; i < n; i++) {
+        var f = A[i][c] / A[c][c];
+        if (f === 0) continue;
+        for (k = c; k < n; k++) A[i][k] -= f * A[c][k];
+        b[i] -= f * b[c];
+      }
+    }
+    var x = new Array(n);
+    for (i = n - 1; i >= 0; i--) {
+      var s = b[i];
+      for (k = i + 1; k < n; k++) s -= A[i][k] * x[k];
+      x[i] = s / A[i][i];
+    }
+    return { x: x };
+  }
+
+  function fail(out, kind, message, ids) {
+    out.ok = false;
+    out.error = { kind: kind, message: message, parts: ids };
+    return out;
+  }
+
+  // mode: "dc"(C 개방 · L 단락) | "tran"(후진 오일러 한 걸음, st 의 capV·indI 가 직전 값)
+  function analyze(circuit, mode, st, dt) {
+    var parts = (circuit && circuit.parts) || [];
+    var gnd = {}, hasGround = false;
+    parts.forEach(function (p) { if (p.type === "ground") { gnd[p.n[0]] = true; hasGround = true; } });
+    var els = parts.filter(function (p) { return TWO[p.type]; });
+    var V = {};
+    Object.keys(gnd).forEach(function (k) { V[k] = 0; });
+    var out = { ok: true, t: st ? st.t : 0, V: V, parts: {}, trivial: false };
+    parts.forEach(function (p) { out.parts[p.id] = { v: 0, i: 0 }; });
+    var ids = function (list) { return list.map(function (p) { return p.id; }); };
+
+    var bad = els.filter(function (p) {
+      if (p.type === "switch") return false;
+      var pos = p.type === "resistor" || p.type === "capacitor" || p.type === "inductor";
+      return !isFinite(Number(p.value)) || (pos && !(Number(p.value) > 0));
+    });
+    if (bad.length) return fail(out, "value", "값이 비었거나 0 이하인 부품이 있습니다 — 빨간 테두리 부품의 값을 고쳐 주세요.", ids(bad));
+
+    var live = els.some(function (p) {
+      if (p.type === "vsource" || p.type === "isource") return true;
+      if (mode !== "tran" || !st) return false;
+      if (p.type === "capacitor") return (st.capV[p.id] || 0) !== 0;
+      if (p.type === "inductor") return (st.indI[p.id] || 0) !== 0;
+      return false;
+    });
+    if (!live) {
+      parts.forEach(function (p) { p.n.forEach(function (nm) { V[nm] = 0; }); });
+      out.trivial = true;
+      return out;
+    }
+    if (!hasGround) return fail(out, "noground", "접지가 없습니다 — 접지 기호를 회로의 한 곳에 놓아 주세요.", ids(els));
+
+    // ① 떠 있는 마디: 전류가 지나는 소자(전류원·직류의 C 제외)로 접지까지 못 가는 마디
+    var uf = UF();
+    uf.find(GND);
+    Object.keys(gnd).forEach(function (k) { uf.union(k, GND); });
+    els.forEach(function (p) {
+      uf.find(p.n[0]); uf.find(p.n[1]);
+      var conduct = p.type !== "isource" && !(p.type === "capacitor" && mode === "dc");
+      if (conduct) uf.union(p.n[0], p.n[1]);
+    });
+    var g = uf.find(GND);
+    var floating = els.filter(function (p) { return uf.find(p.n[0]) !== g || uf.find(p.n[1]) !== g; });
+    if (floating.length) return fail(out, "floating", "떠 있는 마디가 있습니다 — 빨간 테두리 부품이 접지까지 이어지지 않습니다.", ids(floating));
+
+    // ② 전압원 고리: 이상 전압원(직류의 L 포함)만으로 닫히는 고리 · 도선으로 단락된 전압원
+    var uv = UF();
+    uv.find(GND);
+    Object.keys(gnd).forEach(function (k) { uv.union(k, GND); });
+    var ideal = els.filter(function (p) { return p.type === "vsource" || (p.type === "inductor" && mode === "dc"); });
+    var loopRoots = [];
+    ideal.forEach(function (p) { if (!uv.union(p.n[0], p.n[1])) loopRoots.push(p.n[0]); });
+    if (loopRoots.length) {
+      var roots = loopRoots.map(function (nm) { return uv.find(nm); });
+      var inLoop = ideal.filter(function (p) { return roots.indexOf(uv.find(p.n[0])) >= 0; });
+      return fail(out, "vloop", "전압원 고리가 있습니다 — 빨간 테두리 전압원이 서로(또는 도선으로) 맞물려 전압이 하나로 정해지지 않습니다.", ids(inLoop));
+    }
+
+    // ③ 행렬 세우기
+    var idx = {}, names = [];
+    els.forEach(function (p) { p.n.forEach(function (nm) {
+      if (!gnd[nm] && !(nm in idx)) { idx[nm] = names.length; names.push(nm); }
+    }); });
+    var nN = names.length;
+    var br = ideal;
+    var n = nN + br.length, A = [], z = [], i, j;
+    for (i = 0; i < n; i++) { A.push(new Array(n).fill(0)); z.push(0); }
+    function ix(nm) { return gnd[nm] ? -1 : idx[nm]; }
+    function addG(a, b, gv) {
+      if (a >= 0) A[a][a] += gv;
+      if (b >= 0) A[b][b] += gv;
+      if (a >= 0 && b >= 0) { A[a][b] -= gv; A[b][a] -= gv; }
+    }
+    function addI(a, b, cur) { // 소자 안에서 a → b 로 흐르는 전류원
+      if (a >= 0) z[a] -= cur;
+      if (b >= 0) z[b] += cur;
+    }
+    els.forEach(function (p) {
+      var a = ix(p.n[0]), b = ix(p.n[1]), val = Number(p.value);
+      switch (p.type) {
+        case "resistor": addG(a, b, 1 / val); break;
+        case "switch": addG(a, b, 1 / (p.closed ? R_ON : R_OFF)); break;
+        case "isource": addI(a, b, val); break;
+        case "capacitor":
+          if (mode === "dc") break;
+          var gc = val / dt;
+          addG(a, b, gc); addI(a, b, -gc * (st.capV[p.id] || 0)); break;
+        case "inductor":
+          if (mode === "dc") break;
+          addG(a, b, dt / val); addI(a, b, st.indI[p.id] || 0); break;
+      }
+    });
+    br.forEach(function (p, k) {
+      var a = ix(p.n[0]), b = ix(p.n[1]), r = nN + k;
+      if (a >= 0) { A[a][r] += 1; A[r][a] += 1; }
+      if (b >= 0) { A[b][r] -= 1; A[r][b] -= 1; }
+      z[r] = p.type === "vsource" ? Number(p.value) : 0;
+    });
+    var sol = n ? gauss(A, z) : { x: [] };
+    if (sol.fail !== undefined) {
+      var c = sol.fail, culprits;
+      if (c < nN) culprits = els.filter(function (p) { return p.n.indexOf(names[c]) >= 0; });
+      else culprits = [br[c - nN]];
+      return fail(out, "singular", "연립방정식이 한 값으로 풀리지 않습니다 — 빨간 테두리 부품 둘레의 연결을 확인해 주세요.", ids(culprits));
+    }
+    var x = sol.x;
+    for (j = 0; j < nN; j++) V[names[j]] = x[j];
+    function vv(nm) { return gnd[nm] ? 0 : x[idx[nm]]; }
+    els.forEach(function (p) {
+      var vab = vv(p.n[0]) - vv(p.n[1]), val = Number(p.value), cur = 0;
+      switch (p.type) {
+        case "resistor": cur = vab / val; break;
+        case "switch": cur = vab / (p.closed ? R_ON : R_OFF); break;
+        case "vsource": cur = x[nN + br.indexOf(p)]; break;
+        case "isource": cur = val; break;
+        case "capacitor": cur = mode === "dc" ? 0 : val / dt * (vab - (st.capV[p.id] || 0)); break;
+        case "inductor": cur = mode === "dc" ? x[nN + br.indexOf(p)] : (st.indI[p.id] || 0) + dt / val * vab; break;
+      }
+      out.parts[p.id] = { v: vab, i: cur };
+    });
+    parts.forEach(function (p) {
+      if (p.type === "probe") out.parts[p.id] = { v: (p.n[0] in V) ? V[p.n[0]] : NaN, i: 0 };
+    });
+    return out;
+  }
+
+  var PREFIX = { p: 1e-12, n: 1e-9, u: 1e-6, "µ": 1e-6, "μ": 1e-6, m: 1e-3, k: 1e3, K: 1e3, M: 1e6, G: 1e9 };
+  var SI = [["p", -12], ["n", -9], ["µ", -6], ["m", -3], ["", 0], ["k", 3], ["M", 6], ["G", 9]];
+
+  var LabEngine = {
+    R_ON: R_ON, R_OFF: R_OFF,
+    // 직류 동작점: C 개방 · L 단락
+    solveDC: function (circuit) { return analyze(circuit, "dc", null, 0); },
+    createState: function (circuit) { return { circuit: circuit, t: 0, capV: {}, indI: {} }; },
+    // 후진 오일러 한 걸음. opts.preview 면 상태를 넘기지 않고 풀기만 한다.
+    step: function (st, dt, opts) {
+      var r = analyze(st.circuit, "tran", st, dt);
+      if (r.ok && !(opts && opts.preview)) {
+        st.t += dt; r.t = st.t;
+        st.circuit.parts.forEach(function (p) {
+          if (p.type === "capacitor") st.capV[p.id] = r.parts[p.id].v;
+          if (p.type === "inductor") st.indI[p.id] = r.parts[p.id].i;
+        });
+      }
+      return r;
+    },
+    // 격자 좌표 → 마디 이름. terms:[{id, pts:[[x,y],…]}] · wires:[{a:[x,y], b:[x,y]}] — 끝점이 같은 좌표면 한 마디.
+    connect: function (terms, wires) {
+      var uf = UF();
+      var key = function (pt) { return pt[0] + "," + pt[1]; };
+      terms.forEach(function (t) { t.pts.forEach(function (pt) { uf.find(key(pt)); }); });
+      wires.forEach(function (w) { uf.union(key(w.a), key(w.b)); });
+      var partNodes = {};
+      terms.forEach(function (t) { partNodes[t.id] = t.pts.map(function (pt) { return "n" + uf.find(key(pt)); }); });
+      return { partNodes: partNodes, nodeOf: function (pt) { return "n" + uf.find(key(pt)); } };
+    },
+    // "10k" · "100µ" · "4.7 kΩ" · "1e-3" → 수. 못 읽으면 NaN.
+    parseValue: function (s) {
+      s = String(s).replace(/\s+/g, "").replace(/(ohms?|Ω|Ω|[VAFH])$/i, "");
+      var m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)([pnuµμmkKMG]?)$/.exec(s);
+      if (!m) return NaN;
+      return Number((parseFloat(m[1]) * (m[2] ? PREFIX[m[2]] : 1)).toPrecision(12));
+    },
+    // 유효숫자 3 + SI 접두사. bare 면 단위·공백 없이 짧게(입력 칸용).
+    formatSI: function (x, unit, bare) {
+      if (typeof x !== "number" || !isFinite(x)) return "—";
+      var a = Math.abs(x);
+      if (a < 1e-15) return bare ? "0" : "0 " + unit;
+      var e = Math.floor(Math.log10(a) / 3) * 3;
+      e = Math.max(-12, Math.min(9, e));
+      var m = x / Math.pow(10, e);
+      if (Math.abs(Number(m.toPrecision(3))) >= 1000 && e < 9) { e += 3; m = x / Math.pow(10, e); }
+      var pre = SI.filter(function (q) { return q[1] === e; })[0][0];
+      if (bare) return String(Number(m.toPrecision(6))) + pre;
+      return m.toPrecision(3) + " " + pre + unit;
+    }
+  };
+  root.LabEngine = LabEngine;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var E = window.LabEngine;
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("cv"), sc = $("sc");
+  var GRID = 20, SUB = 20, MAX_SAMPLES = 3000;
+  var DEFS = {
+    resistor: { name: "저항", sym: "R", unit: "Ω", def: 1000 },
+    vsource: { name: "전압원 (DC)", sym: "V", unit: "V", def: 5 },
+    isource: { name: "전류원 (DC)", sym: "I", unit: "A", def: 0.001 },
+    "switch": { name: "스위치", sym: "S", unit: "" },
+    capacitor: { name: "커패시터", sym: "C", unit: "F", def: 1e-4 },
+    inductor: { name: "인덕터", sym: "L", unit: "H", def: 1 },
+    ground: { name: "접지", sym: "G", one: true },
+    probe: { name: "전압 탐침", sym: "P", one: true }
+  };
+  var ORDER = ["resistor", "vsource", "isource", "switch", "capacitor", "inductor", "ground", "probe"];
+
+  // 주차별 실험 회로 — 이 과목의 실험은 장마다 따로 달지 않고 여기 한 목록에서 고른다(2026-11-20 사용자
+  // 「실험 회로랩가면 다 있어야지 왜 별도로 나타내게 하지」). 값의 정본은 그 장 본문이나 실험 페이지다.
+  // missing 이 있는 줄은 이 엔진에 없는 소자가 필요한 실험이라 목록에만 보이고 고를 수 없다.
+  var PRESETS = [
+    { label: "빈 회로 (기본)" },
+    { label: "3주차 · 저항 회로 실험 — 전압 분배", key: "divider",
+      note: "3주차 「직렬과 전압 분배」 본문 예: 1 kΩ, 2.2 kΩ, 4.7 kΩ 직렬에 24 V. P1 은 4.7 kΩ 위 마디, P2 는 R1 과 R2 사이 마디입니다. 분배 공식으로 먼저 계산해 적고 잰 값과 맞춰 봅니다.",
+      parts: [
+        { type: "vsource", name: "V1", x: 40, y: 180, rot: 1, value: 24 },
+        { type: "resistor", name: "R1", x: 120, y: 100, rot: 0, value: 1e3 },
+        { type: "resistor", name: "R2", x: 240, y: 100, rot: 0, value: 2.2e3 },
+        { type: "resistor", name: "R3", x: 320, y: 180, rot: 1, value: 4.7e3 },
+        { type: "ground", name: "⏚", x: 40, y: 260, rot: 0 },
+        { type: "probe", name: "P1", x: 320, y: 100, rot: 0 },
+        { type: "probe", name: "P2", x: 180, y: 100, rot: 0 }
+      ],
+      wires: [[40, 140, 40, 100], [40, 100, 80, 100], [160, 100, 180, 100], [180, 100, 200, 100],
+              [280, 100, 320, 100], [320, 100, 320, 140], [40, 220, 40, 260], [320, 220, 320, 260],
+              [40, 260, 320, 260]] },
+    { label: "4주차 · 실험 4 RC 충·방전", key: "rc", page: "rc.html",
+      note: "S1 을 닫으면 충전, S1 을 열고 S2 를 닫으면 방전입니다. 둘을 함께 닫으면 전원이 단락됩니다.",
+      parts: [
+        { type: "vsource", name: "V1", x: 40, y: 180, rot: 1, value: 5 },
+        { type: "switch", name: "S1", x: 100, y: 100, rot: 0, closed: true },
+        { type: "resistor", name: "R1", x: 220, y: 100, rot: 0, value: 1e4 },
+        { type: "switch", name: "S2", x: 140, y: 180, rot: 1, closed: false },
+        { type: "capacitor", name: "C1", x: 320, y: 180, rot: 3, value: 1e-4 },
+        { type: "ground", name: "⏚", x: 40, y: 260, rot: 0 },
+        { type: "probe", name: "P1", x: 320, y: 100, rot: 0 }
+      ],
+      wires: [[40, 140, 40, 100], [40, 100, 60, 100], [140, 100, 180, 100], [140, 100, 140, 140],
+              [260, 100, 320, 100], [320, 100, 320, 140], [40, 220, 40, 260], [140, 220, 140, 260],
+              [320, 220, 320, 260], [40, 260, 140, 260], [140, 260, 320, 260]] },
+    { label: "5주차 · LCR 미터로 부품값 측정", missing: "LCR 미터 — 교류 시험 신호로 재는 계측기" },
+    { label: "6주차 · 다이오드 특성곡선과 반파정류", missing: "다이오드 · 교류 전원" },
+    { label: "7주차 · 트랜지스터 스위칭", missing: "BJT" },
+    { label: "Lab4 · RC/RL 회로 교류 해석", missing: "교류 전원(함수발생기)" },
+    { label: "9주차 · 주파수 응답 (RC·RLC)", missing: "교류 전원(함수발생기)" },
+    { label: "9~13주차 · Pico 실습", missing: "마이크로컨트롤러" }
+  ];
+
+  var S = { parts: [], wires: [], sel: null, tool: null, drag: null, dd: null, ghost: null,
+            running: false, speed: 1, dots: false, eng: null, res: null, net: null,
+            samples: [], phase: {}, seq: 1, lastTs: 0, raf: 0, W: 800, H: 540, gnd: {},
+            vmin: 0, vmax: 0, vspan: false, justDragged: false, hover: null };
+
+  var clipboard = null;
+
+  // ── 기하 ──────────────────────────────────────────────
+  function rotPt(x, y, r) { for (var k = 0; k < r; k++) { var t = x; x = -y; y = t; } return [x, y]; }
+  function termPts(p) {
+    if (DEFS[p.type].one) return [[p.x, p.y]];
+    return [[-40, 0], [40, 0]].map(function (q) { var r = rotPt(q[0], q[1], p.rot); return [p.x + r[0], p.y + r[1]]; });
+  }
+  function key(pt) { return pt[0] + "," + pt[1]; }
+  function snap(p) { return [Math.round(p[0] / GRID) * GRID, Math.round(p[1] / GRID) * GRID]; }
+  function pt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function partById(id) { return S.parts.filter(function (p) { return p.id === id; })[0]; }
+  function nextName(sym) { for (var k = 1; ; k++) { var nm = sym + k; if (!S.parts.some(function (p) { return p.name === nm; })) return nm; } }
+  function probes() { return S.parts.filter(function (p) { return p.type === "probe"; }).slice(0, 2); }
+
+  function onSeg(p, w) {
+    var ax = w.a[0], ay = w.a[1], bx = w.b[0], by = w.b[1];
+    if (Math.abs((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) > 1e-6) return false;
+    var dot = (p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay), len2 = (bx - ax) * (bx - ax) + (by - ay) * (by - ay);
+    return dot > 0 && dot < len2;
+  }
+  // 도선 정리: 길이 0·겹침을 지우고, 끝점이 다른 도선 한가운데 닿으면 그 도선을 둘로 나눠 이어 준다.
+  function normalize() {
+    var seen = {};
+    S.wires = S.wires.filter(function (w) {
+      if (w.a[0] === w.b[0] && w.a[1] === w.b[1]) return false;
+      var k1 = key(w.a) + "|" + key(w.b), k2 = key(w.b) + "|" + key(w.a);
+      if (seen[k1] || seen[k2]) return false;
+      seen[k1] = 1; return true;
+    });
+    var pts = [];
+    S.parts.forEach(function (p) { termPts(p).forEach(function (q) { pts.push(q); }); });
+    S.wires.forEach(function (w) { pts.push(w.a, w.b); });
+    var changed = true, guard = 0;
+    while (changed && guard++ < 200) {
+      changed = false;
+      for (var i = 0; i < S.wires.length && !changed; i++) {
+        var w = S.wires[i];
+        for (var j = 0; j < pts.length; j++) {
+          if (onSeg(pts[j], w)) {
+            var m = pts[j].slice();
+            S.wires.splice(i, 1, { id: w.id, a: w.a, b: m }, { id: "w" + (S.seq++), a: m, b: w.b });
+            changed = true; break;
+          }
+        }
+      }
+    }
+  }
+
+  // ── 엔진 잇기 ──────────────────────────────────────────
+  function previewDt() { return S.speed / 60 / SUB; }
+  function rebuild() {
+    var terms = S.parts.map(function (p) { return { id: p.id, pts: termPts(p) }; });
+    S.net = E.connect(terms, S.wires.map(function (w) { return { a: w.a, b: w.b }; }));
+    var circuit = { parts: S.parts.map(function (p) {
+      return { id: p.id, type: p.type, n: S.net.partNodes[p.id], value: p.value, closed: !!p.closed };
+    }) };
+    if (!S.eng) S.eng = E.createState(circuit); else S.eng.circuit = circuit;
+    if (!S.running) { S.res = E.step(S.eng, previewDt(), { preview: true }); S.ipeak = 0; }
+    render();
+  }
+
+  // ── 색 ────────────────────────────────────────────────
+  var PAL = {};
+  function readPalette() {
+    var cs = getComputedStyle(document.documentElement);
+    ["--v-lo", "--v-mid", "--v-hi"].forEach(function (v) {
+      var c = cs.getPropertyValue(v).trim();
+      PAL[v] = /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(function (k) { return parseInt(c.slice(k, k + 2), 16); }) : [128, 128, 128];
+    });
+  }
+  function mix(a, b, t) { return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(",") + ")"; }
+  function nodeColour(nm) {
+    if (S.gnd[nm]) return "var(--v-gnd)";
+    var v = S.res && S.res.V ? S.res.V[nm] : undefined;
+    if (!S.vspan || typeof v !== "number" || !isFinite(v)) return "var(--ink)";
+    var t = Math.max(0, Math.min(1, (v - S.vmin) / (S.vmax - S.vmin)));
+    return t < 0.5 ? mix(PAL["--v-lo"], PAL["--v-mid"], t * 2) : mix(PAL["--v-mid"], PAL["--v-hi"], (t - 0.5) * 2);
+  }
+
+  // 도선 전류: 마디 안 도선 그물에서 소자 끝점 전류를 신장 트리로 나눠 흘린다(고리 도선은 0 으로 둔다).
+  function wireFlows() {
+    var flows = {};
+    S.wires.forEach(function (w) { flows[w.id] = 0; });
+    var res = S.res;
+    if (!res || !res.ok || res.trivial) return flows;
+    var inj = {};
+    function add(k, v) { inj[k] = (inj[k] || 0) + v; }
+    S.parts.forEach(function (p) {
+      if (DEFS[p.type].one) return;
+      var r = res.parts[p.id]; if (!r) return;
+      var t = termPts(p);
+      add(key(t[0]), -r.i); add(key(t[1]), r.i);
+    });
+    var adj = {};
+    S.wires.forEach(function (w) {
+      var a = key(w.a), b = key(w.b);
+      (adj[a] = adj[a] || []).push([w, b]); (adj[b] = adj[b] || []).push([w, a]);
+    });
+    var seen = {};
+    Object.keys(adj).forEach(function (rootK) {
+      if (seen[rootK]) return;
+      var order = [], parent = {}, stack = [rootK];
+      seen[rootK] = 1;
+      while (stack.length) {
+        var u = stack.pop(); order.push(u);
+        adj[u].forEach(function (e) { var v = e[1]; if (!seen[v]) { seen[v] = 1; parent[v] = [u, e[0]]; stack.push(v); } });
+      }
+      var sum = {};
+      order.forEach(function (u) { sum[u] = inj[u] || 0; });
+      for (var k = order.length - 1; k > 0; k--) {
+        var v = order[k], pu = parent[v], w = pu[1];
+        sum[pu[0]] += sum[v];
+        flows[w.id] = key(w.a) === v ? sum[v] : -sum[v];
+      }
+    });
+    return flows;
+  }
+
+  // ── 기호(가로 놓임 · 가운데가 원점 · 끝점 ±40) ─────────────
+  function lead(x1, x2, c) { return "<line class='ld' x1='" + x1 + "' y1='0' x2='" + x2 + "' y2='0' stroke='" + c + "'/>"; }
+  function sym(type, c0, c1, closed, tagFill, tagText) {
+    switch (type) {
+      case "resistor":
+        return lead(-40, -24, c0) + lead(24, 40, c1) +
+          "<polyline class='bd' points='-24,0 -20,-7 -12,7 -4,-7 4,7 12,-7 20,7 24,0'/>";
+      case "capacitor":
+        return lead(-40, -5, c0) + lead(5, 40, c1) +
+          "<line class='bd' x1='-5' y1='-13' x2='-5' y2='13'/><line class='bd' x1='5' y1='-13' x2='5' y2='13'/>";
+      case "inductor":
+        return lead(-40, -24, c0) + lead(24, 40, c1) +
+          "<path class='bd' d='M-24 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0'/>";
+      case "vsource":
+        return lead(-40, -15, c0) + lead(15, 40, c1) + "<circle class='bd' r='15'/>" +
+          "<path class='bd' d='M-10 0h7M-6.5 -3.5v7M4 0h6'/>";
+      case "isource":
+        return lead(-40, -15, c0) + lead(15, 40, c1) + "<circle class='bd' r='15'/>" +
+          "<path class='bd' d='M-8 0h14M2 -4l5 4-5 4'/>";
+      case "switch":
+        return lead(-40, -16, c0) + lead(16, 40, c1) +
+          "<circle class='bd' cx='-16' r='2.5'/><circle class='bd' cx='16' r='2.5'/>" +
+          (closed ? "<line class='bd' x1='-14' y1='0' x2='14' y2='0'/>" : "<line class='bd' x1='-14' y1='-1' x2='12' y2='-14'/>");
+      case "ground":
+        return "<line class='ld' x1='0' y1='0' x2='0' y2='12' stroke='" + c0 + "'/>" +
+          "<path class='bd' d='M-12 12h24M-7.5 17.5h15M-3 23h6'/>";
+      case "probe":
+        return "<line class='ld' x1='0' y1='0' x2='0' y2='-14' stroke='" + c0 + "'/>" +
+          "<circle r='12' cy='-26' fill='" + (tagFill || "var(--sub)") + "'/>" +
+          "<text class='tag' y='-21.5' text-anchor='middle'>" + (tagText || "P") + "</text>";
+    }
+    return "";
+  }
+  function hitBox(type) {
+    if (type === "ground") return "<rect class='hit' x='-14' y='-2' width='28' height='28'/>";
+    if (type === "probe") return "<rect class='hit' x='-14' y='-40' width='28' height='32'/>";
+    return "<rect class='hit' x='-28' y='-17' width='56' height='34'/>";
+  }
+
+  // ── 그리기 ────────────────────────────────────────────
+  function valueText(p) {
+    var d = DEFS[p.type];
+    if (p.type === "switch") return p.closed ? "닫힘" : "열림";
+    return E.formatSI(Number(p.value), d.unit);
+  }
+  // 표시용 0 — 문턱 1e-9(1 nV · 1 nA). 수업 회로의 전류·전압은 µA · mV 이상이라 이 아래는 적분 잔차뿐이다.
+  // 스위치는 문턱과 따로 0 으로 둔다: 열림 1 GΩ 은 5 V 에서 5 nA 를, 닫힘 1 mΩ 은 181 µA 에서 181 nV 를 남기는데
+  // (둘 다 문턱보다 크다) 모델의 부산물이지 이상 스위치의 값이 아니다 — 열린 스위치 전류 · 닫힌 스위치 전압은 0.
+  function tidy(x) { return Math.abs(x) < 1e-9 ? 0 : x; }
+  function shown(p) {
+    var r = S.res && S.res.ok ? S.res.parts[p.id] : null;
+    if (!r) return null;
+    var sw = p.type === "switch";
+    return { v: sw && p.closed ? 0 : tidy(r.v), i: sw && !p.closed ? 0 : tidy(r.i) };
+  }
+  function readings(p) {
+    var r = shown(p);
+    if (!r) return "—";
+    var v = E.formatSI(Math.abs(r.v), "V"), i = E.formatSI(Math.abs(r.i), "A");
+    if (p.type === "vsource") return i;
+    if (p.type === "isource") return v;
+    return v + " · " + i;
+  }
+  // 캔버스 라벨은 이름+값 한 줄만 늘 둔다. 전압·전류는 고른 부품이나 마우스를 올린 부품에만 한 줄 더 — 전부 띄우면 좁은 자리(스위치 곁)에서 겹친다.
+  function labels(p) {
+    var hot = (S.sel && S.sel.kind === "part" && S.sel.id === p.id) || S.hover === p.id;
+    var head = p.name + " " + valueText(p), s = "";
+    if (p.rot % 2 === 0) {
+      s += "<text class='lb' x='" + p.x + "' y='" + (p.y - 22) + "' text-anchor='middle'>" + head + "</text>";
+      if (hot) s += "<text class='rd' x='" + p.x + "' y='" + (p.y + 34) + "' text-anchor='middle'>" + readings(p) + "</text>";
+    } else {
+      var right = p.rot === 1, x = p.x + (right ? 22 : -22), anc = right ? "start" : "end";
+      s += "<text class='lb' x='" + x + "' y='" + (p.y + (hot ? -3 : 5)) + "' text-anchor='" + anc + "'>" + head + "</text>";
+      if (hot) s += "<text class='rd' x='" + x + "' y='" + (p.y + 15) + "' text-anchor='" + anc + "'>" + readings(p) + "</text>";
+    }
+    return s;
+  }
+
+  function render() {
+    var res = S.res, i;
+    S.gnd = {};
+    S.parts.forEach(function (p) { if (p.type === "ground") S.gnd[S.net.partNodes[p.id][0]] = true; });
+    S.vmin = 0; S.vmax = 0;
+    if (res && res.ok && !res.trivial) {
+      Object.keys(res.V).forEach(function (nm) {
+        var v = res.V[nm]; if (!isFinite(v)) return;
+        S.vmin = Math.min(S.vmin, v); S.vmax = Math.max(S.vmax, v);
+      });
+    }
+    S.vspan = !!(res && res.ok && !res.trivial && S.vmax - S.vmin > 1e-9);
+
+    var flows = wireFlows(), imax = 0;
+    Object.keys(flows).forEach(function (k) { imax = Math.max(imax, Math.abs(flows[k])); });
+    // 굵기의 기준은 이번 실행에서 본 가장 큰 전류 — 충전이 끝나 누설(nA)만 남아도 굵게 보이지 않게.
+    S.ipeak = Math.max(S.ipeak || 0, imax); imax = S.ipeak;
+    var bad = {};
+    if (res && !res.ok) res.error.parts.forEach(function (id) { bad[id] = 1; });
+
+    var s = "<defs><pattern id='g' width='20' height='20' patternUnits='userSpaceOnUse'>" +
+      "<circle cx='0' cy='0' r='1.1' fill='var(--grid)'/></pattern></defs>" +
+      "<rect width='100%' height='100%' fill='url(#g)'/>";
+
+    // 도선
+    var count = {};
+    function bump(k) { count[k] = (count[k] || 0) + 1; }
+    S.parts.forEach(function (p) { termPts(p).forEach(function (q) { bump(key(q)); }); });
+    S.wires.forEach(function (w) { bump(key(w.a)); bump(key(w.b)); });
+    S.wires.forEach(function (w) {
+      var col = nodeColour(S.net.nodeOf(w.a)), f = flows[w.id] || 0, mag = Math.abs(f);
+      var width = 2.5 + (imax > 0 ? 3.5 * mag / imax : 0);
+      var sel = S.sel && S.sel.kind === "wire" && S.sel.id === w.id;
+      s += "<line class='whit' data-hit='wire' data-id='" + w.id + "' x1='" + w.a[0] + "' y1='" + w.a[1] + "' x2='" + w.b[0] + "' y2='" + w.b[1] + "'/>";
+      if (sel) s += "<line x1='" + w.a[0] + "' y1='" + w.a[1] + "' x2='" + w.b[0] + "' y2='" + w.b[1] + "' stroke='var(--copper)' stroke-opacity='.3' stroke-width='" + (width + 8) + "' stroke-linecap='round' pointer-events='none'/>";
+      s += "<line x1='" + w.a[0] + "' y1='" + w.a[1] + "' x2='" + w.b[0] + "' y2='" + w.b[1] + "' stroke='" + col + "' stroke-width='" + width.toFixed(2) + "' stroke-linecap='round' pointer-events='none'/>";
+      var dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], len = Math.sqrt(dx * dx + dy * dy);
+      var flowing = imax > 0 && mag > imax * 0.02 && mag > 1e-12;
+      if (flowing && S.dots) {
+        s += "<line x1='" + w.a[0] + "' y1='" + w.a[1] + "' x2='" + w.b[0] + "' y2='" + w.b[1] + "' stroke='var(--paper-raised)' stroke-width='3.2' stroke-linecap='round' stroke-dasharray='0.1 16' stroke-dashoffset='" + (S.phase[w.id] || 0).toFixed(2) + "' pointer-events='none'/>";
+      }
+      if (flowing && len >= 28) {
+        var ang = Math.atan2(dy, dx) * 180 / Math.PI + (f < 0 ? 180 : 0);
+        s += "<path d='M6 0L-4.5 -5L-4.5 5Z' fill='var(--ink)' fill-opacity='.8' transform='translate(" + ((w.a[0] + w.b[0]) / 2) + "," + ((w.a[1] + w.b[1]) / 2) + ") rotate(" + ang.toFixed(1) + ")' pointer-events='none'/>";
+      }
+    });
+
+    // 부품
+    var pr = probes();
+    S.parts.forEach(function (p) {
+      var nodes = S.net.partNodes[p.id], c0 = nodeColour(nodes[0]), c1 = nodes[1] ? nodeColour(nodes[1]) : c0;
+      var sel = S.sel && S.sel.kind === "part" && S.sel.id === p.id;
+      var pi = pr.indexOf(p), tagFill = pi === 0 ? "var(--curve)" : pi === 1 ? "var(--p2)" : "var(--sub)";
+      s += "<g data-hit='part' data-id='" + p.id + "' transform='translate(" + p.x + "," + p.y + ") rotate(" + (p.rot * 90) + ")'>";
+      if (sel) s += "<rect x='-34' y='-22' width='68' height='44' rx='8' fill='var(--copper-soft)' stroke='var(--copper)' stroke-dasharray='4 3' pointer-events='none'" + (DEFS[p.type].one ? " transform='translate(0," + (p.type === "ground" ? 12 : -22) + ") scale(.6,.8)'" : "") + "/>";
+      if (bad[p.id]) s += "<rect x='-34' y='-22' width='68' height='44' rx='8' fill='none' stroke='var(--bad)' stroke-width='2' pointer-events='none'" + (DEFS[p.type].one ? " transform='translate(0," + (p.type === "ground" ? 12 : -22) + ") scale(.6,.8)'" : "") + "/>";
+      s += sym(p.type, c0, c1, p.closed, tagFill, p.name);
+      s += hitBox(p.type) + "</g>";
+    });
+    S.parts.forEach(function (p) {
+      if (p.type === "ground") return;
+      if (p.type === "probe") {
+        var r = shown(p), edge = 48; // 탐침 값(“3.16 V” ≈ 45px)의 반 폭 + 여유 — 캔버스 끝에 붙으면 안쪽으로 정렬해 잘리지 않게
+        var anc = p.x > S.W - edge ? "end" : p.x < edge ? "start" : "middle", tx = p.x + (anc === "end" ? 14 : anc === "start" ? -14 : 0);
+        s += "<text class='rd' x='" + tx + "' y='" + (p.y - 46) + "' text-anchor='" + anc + "'>" + (r ? E.formatSI(r.v, "V") : "—") + "</text>";
+        return;
+      }
+      s += labels(p);
+    });
+
+    // 이음점(셋 이상 모임)과 빈 끝(하나뿐)
+    Object.keys(count).forEach(function (k) {
+      var xy = k.split(",").map(Number);
+      if (count[k] >= 3) s += "<circle cx='" + xy[0] + "' cy='" + xy[1] + "' r='3.6' fill='" + nodeColour(S.net.nodeOf(xy)) + "' pointer-events='none'/>";
+      else if (count[k] === 1) s += "<circle cx='" + xy[0] + "' cy='" + xy[1] + "' r='3.2' fill='var(--paper-raised)' stroke='var(--ink)' stroke-width='1.4' pointer-events='none'/>";
+    });
+
+    // 그리는 중인 도선 · 놓을 부품 그림자
+    var d = S.drag;
+    if (d && d.kind === "wire" && d.to) {
+      var c = [d.to[0], d.from[1]];
+      s += "<polyline points='" + [d.from, c, d.to].map(function (q) { return q.join(","); }).join(" ") + "' fill='none' stroke='var(--copper)' stroke-width='2.5' stroke-dasharray='6 4' stroke-linecap='round' pointer-events='none'/>";
+    }
+    if (S.ghost) {
+      s += "<g opacity='.45' pointer-events='none' transform='translate(" + S.ghost.pos[0] + "," + S.ghost.pos[1] + ")'>" + sym(S.ghost.type, "var(--ink)", "var(--ink)", false) + "</g>";
+    }
+    // 끝점 잡기 자리(맨 위)
+    Object.keys(count).forEach(function (k) {
+      var xy = k.split(",");
+      s += "<circle class='thit' data-hit='term' data-x='" + xy[0] + "' data-y='" + xy[1] + "' cx='" + xy[0] + "' cy='" + xy[1] + "' r='10'/>";
+    });
+    cv.innerHTML = s;
+
+    $("hint").hidden = S.parts.length > 0;
+    $("time").textContent = E.formatSI(S.eng ? S.eng.t : 0, "s");
+    $("msg").textContent = res && !res.ok ? res.error.message : "";
+    var lg = $("legend");
+    if (S.vspan) {
+      lg.innerHTML = "<span>" + E.formatSI(S.vmin, "V") + "</span><span class='ramp'></span><span>" + E.formatSI(S.vmax, "V") +
+        "</span><span><span class='sw'></span>접지 0 V</span>";
+    } else {
+      lg.textContent = S.parts.length ? "전원과 접지를 이으면 도선 색이 마디 전압을 보여 줍니다." : "";
+    }
+    updateReadings();
+    drawScope();
+  }
+
+  // ── 오른쪽 판 ─────────────────────────────────────────
+  function panel() {
+    var el = $("panel"), sel = S.sel, h = "";
+    if (sel && sel.kind === "part" && partById(sel.id)) {
+      var p = partById(sel.id), d = DEFS[p.type];
+      h += "<h2>" + (p.type === "ground" ? "접지" : p.name + " · " + d.name) + "</h2>";
+      if (d.unit !== undefined && p.type !== "switch" && !d.one) {
+        h += "<div class='field'><label for='val'>값 (" + d.unit + ") — 접두사 k · m · µ</label>" +
+          "<input type='text' id='val' inputmode='decimal' autocomplete='off' value='" + E.formatSI(Number(p.value), "", true) + "'></div>" +
+          "<p class='err' id='valErr'></p>";
+      }
+      if (p.type === "switch") h += "<p class='note'>지금 <b id='swState'>" + (p.closed ? "닫힘" : "열림") + "</b>입니다. 격자에서 스위치를 눌러도 바뀝니다.</p>";
+      h += "<div id='reads'></div><div class='row'>";
+      if (p.type === "switch") h += "<button id='toggle'>" + (p.closed ? "열기" : "닫기") + "</button>";
+      if (p.type !== "probe") h += "<button id='rot'>90° 돌리기</button>";
+      h += "<button id='del'>지우기</button></div>";
+    } else if (sel && sel.kind === "wire") {
+      h += "<h2>도선</h2><div id='reads'></div><div class='row'><button id='del'>지우기</button></div>";
+    } else {
+      S.sel = null;
+      h += "<h2>측정</h2><div id='reads'></div><p class='note'>부품을 누르면 여기서 값을 고치고, 돌리거나 지울 수 있습니다.</p>";
+      var pre = PRESETS[+$("preset").value];
+      if (pre && pre.note) h += "<p class='note'>" + pre.note + "</p>";
+    }
+    el.innerHTML = h;
+    var val = $("val");
+    if (val) {
+      var commit = function () {
+        var p = partById(S.sel.id), x = E.parseValue(val.value);
+        var needPos = p.type === "resistor" || p.type === "capacitor" || p.type === "inductor";
+        if (!isFinite(x) || (needPos && !(x > 0))) {
+          $("valErr").textContent = needPos ? "0 보다 큰 수와 접두사(k · m · µ)로 적어 주세요." : "수와 접두사(k · m · µ)로 적어 주세요.";
+          return;
+        }
+        $("valErr").textContent = "";
+        p.value = x; val.value = E.formatSI(x, "", true);
+        rebuild();
+      };
+      val.addEventListener("change", commit);
+      val.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); commit(); } });
+    }
+    if ($("toggle")) $("toggle").addEventListener("click", function () { toggleSwitch(partById(S.sel.id)); });
+    if ($("rot")) $("rot").addEventListener("click", rotateSel);
+    if ($("del")) $("del").addEventListener("click", deleteSel);
+    updateReadings(); syncClipboard();
+  }
+  function kv(k, v) { return "<div class='kv'><span>" + k + "</span><b>" + v + "</b></div>"; }
+  function updateReadings() {
+    var el = $("reads"); if (!el) return;
+    var res = S.res, ok = res && res.ok, h = "", sel = S.sel;
+    if (sel && sel.kind === "part") {
+      var p = partById(sel.id); if (!p) return;
+      var r = ok ? shown(p) : null;
+      if (p.type === "probe") h += kv("마디 전압", r ? E.formatSI(r.v, "V") : "—");
+      else if (p.type !== "ground") {
+        h += kv("양 끝 전압", r ? E.formatSI(Math.abs(r.v), "V") : "—");
+        h += kv("흐르는 전류", r ? E.formatSI(Math.abs(r.i), "A") : "—");
+        h += kv("전력", r ? E.formatSI(Math.abs(r.v * r.i), "W") : "—");
+      }
+    } else if (sel && sel.kind === "wire") {
+      var w = S.wires.filter(function (x) { return x.id === sel.id; })[0]; if (!w) return;
+      var nm = S.net.nodeOf(w.a), v = ok ? (S.gnd[nm] ? 0 : res.V[nm]) : undefined;
+      h += kv("마디 전압", typeof v === "number" ? E.formatSI(tidy(v), "V") : "—");
+      h += kv("도선 전류", ok ? E.formatSI(Math.abs(tidy(wireFlows()[w.id] || 0)), "A") : "—");
+    } else {
+      h += kv("시간", E.formatSI(S.eng ? S.eng.t : 0, "s"));
+      var pr = probes();
+      if (!pr.length) h += kv("탐침", "없음");
+      pr.forEach(function (p) { var r = ok ? shown(p) : null; h += kv(p.name, r ? E.formatSI(r.v, "V") : "—"); });
+    }
+    el.innerHTML = h;
+  }
+
+  // ── 파형 판 ───────────────────────────────────────────
+  function ticks(lo, hi, n) {
+    var span = hi - lo; if (!(span > 0)) return [lo];
+    var step = Math.pow(10, Math.floor(Math.log10(span / n))), err = span / n / step;
+    if (err >= 7.5) step *= 10; else if (err >= 3.5) step *= 5; else if (err >= 1.5) step *= 2;
+    var out = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+    return out;
+  }
+  function axisLabel(x, unit) { return E.formatSI(x, unit).replace(/(\.\d*?)0+ /, "$1 ").replace(/\. /, " "); }
+  function sample() {
+    var pr = probes(), res = S.res;
+    if (!pr.length || !res || !res.ok) return;
+    S.samples.push([S.eng.t].concat(pr.map(function (p) { return res.parts[p.id].v; })));
+    if (S.samples.length > MAX_SAMPLES) S.samples = S.samples.filter(function (_, k) { return k % 2 === 0; });
+  }
+  function drawScope() {
+    var W = Math.max(280, sc.clientWidth || 600), H = 210, L = 64, R = 14, T = 12, B = 30;
+    sc.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var pr = probes(), res = S.res, chips = "";
+    pr.forEach(function (p, k) {
+      var r = shown(p);
+      chips += "<span><i class='dot' style='background:var(" + (k ? "--p2" : "--curve") + ")'></i>" + p.name + " <b>" + (r ? E.formatSI(r.v, "V") : "—") + "</b></span>";
+    });
+    $("chips").innerHTML = chips || "전압 탐침을 놓고 실행하면 아래에 파형이 그려집니다.";
+    var tmax = Math.max(S.eng ? S.eng.t : 0, S.speed * 2);
+    var lo = 0, hi = 0;
+    S.samples.forEach(function (s) { for (var k = 1; k < s.length; k++) if (isFinite(s[k])) { lo = Math.min(lo, s[k]); hi = Math.max(hi, s[k]); } });
+    if (hi - lo < 1e-9) { hi = lo + 1; }
+    var pad = (hi - lo) * 0.08; lo -= lo < 0 ? pad : 0; hi += pad;
+    var X = function (t) { return L + (W - L - R) * t / tmax; }, Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
+    var s = "";
+    ticks(lo, hi, 4).forEach(function (v) {
+      s += "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(v).toFixed(1) + "' y2='" + Y(v).toFixed(1) + "' stroke='var(--line)' stroke-width='1'/>";
+      s += "<text class='ax' x='" + (L - 8) + "' y='" + (Y(v) + 4.5).toFixed(1) + "' text-anchor='end'>" + axisLabel(v, "V") + "</text>";
+    });
+    ticks(0, tmax, Math.max(3, Math.floor((W - L) / 110))).forEach(function (t) {
+      s += "<line y1='" + T + "' y2='" + (H - B) + "' x1='" + X(t).toFixed(1) + "' x2='" + X(t).toFixed(1) + "' stroke='var(--line)' stroke-width='1'/>";
+      s += "<text class='ax' y='" + (H - B + 19) + "' x='" + X(t).toFixed(1) + "' text-anchor='middle'>" + axisLabel(t, "s") + "</text>";
+    });
+    s += "<line x1='" + L + "' x2='" + L + "' y1='" + T + "' y2='" + (H - B) + "' stroke='var(--line-strong)' stroke-width='1.5'/>";
+    s += "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + (H - B) + "' y2='" + (H - B) + "' stroke='var(--line-strong)' stroke-width='1.5'/>";
+    [1, 2].forEach(function (k) {
+      var pts = [];
+      S.samples.forEach(function (smp) { if (k < smp.length && isFinite(smp[k])) pts.push(X(smp[0]).toFixed(1) + "," + Y(smp[k]).toFixed(1)); });
+      if (pts.length > 1) s += "<polyline points='" + pts.join(" ") + "' fill='none' stroke='var(" + (k === 1 ? "--curve" : "--p2") + ")' stroke-width='2.2' stroke-linejoin='round'/>";
+    });
+
+    sc.innerHTML = s;
+  }
+
+  // ── 편집 동작 ─────────────────────────────────────────
+  function attachments(p) {
+    var tp = termPts(p).map(key), out = [];
+    S.wires.forEach(function (w) {
+      var ia = tp.indexOf(key(w.a)), ib = tp.indexOf(key(w.b));
+      if (ia >= 0) out.push([w, "a", ia]);
+      if (ib >= 0) out.push([w, "b", ib]);
+    });
+    return out;
+  }
+  function follow(p, att) { var tp = termPts(p); att.forEach(function (x) { x[0][x[1]] = tp[x[2]].slice(); }); }
+  function place(type, pos) {
+    var d = DEFS[type];
+    var p = { id: "p" + (S.seq++), type: type, x: pos[0], y: pos[1], rot: 0, value: d.def,
+              closed: type === "switch" ? false : undefined, name: type === "ground" ? "⏚" : nextName(d.sym) };
+    S.parts.push(p);
+    S.sel = { kind: "part", id: p.id };
+    normalize(); rebuild(); panel();
+  }
+  function toggleSwitch(p) {
+    if (!p || p.type !== "switch") return;
+    p.closed = !p.closed; rebuild(); panel();
+  }
+  function rotateSel() {
+    var p = S.sel && S.sel.kind === "part" && partById(S.sel.id);
+    if (!p || p.type === "probe") return;
+    var att = attachments(p);
+    p.rot = (p.rot + 1) % 4; follow(p, att);
+    normalize(); rebuild();
+  }
+  function deleteSel() {
+    if (!S.sel) return;
+    if (S.sel.kind === "part") S.parts = S.parts.filter(function (p) { return p.id !== S.sel.id; });
+    else S.wires = S.wires.filter(function (w) { return w.id !== S.sel.id; });
+    S.sel = null; rebuild(); panel();
+  }
+  function syncClipboard() {
+    $("copyPart").disabled = !S.sel;
+    $("pastePart").disabled = !clipboard;
+  }
+  function copySelection() {
+    if (!S.sel) return;
+    var obj = S.sel.kind === "part" ? partById(S.sel.id) : S.wires.filter(function (w) { return w.id === S.sel.id; })[0];
+    if (!obj) return;
+    clipboard = {kind:S.sel.kind, obj:JSON.parse(JSON.stringify(obj)), count:0};
+    syncClipboard();
+  }
+  function pasteSelection() {
+    if (!clipboard) return;
+    var obj = JSON.parse(JSON.stringify(clipboard.obj));
+    var off = GRID * 2 * (++clipboard.count);
+    if (clipboard.kind === "part") {
+      obj.id = "p" + (S.seq++);
+      obj.name = obj.type === "ground" ? "⏚" : nextName(DEFS[obj.type].sym);
+      obj.x = Math.max(60,Math.min(S.W-60,obj.x+off));
+      obj.y = Math.max(60,Math.min(S.H-60,obj.y+off));
+      S.parts.push(obj);
+    } else {
+      obj.id = "w" + (S.seq++);
+      var dx = Math.min(off,S.W-20-Math.max(obj.a[0],obj.b[0]));
+      var dy = Math.min(off,S.H-20-Math.max(obj.a[1],obj.b[1]));
+      obj.a = [obj.a[0]+dx,obj.a[1]+dy]; obj.b = [obj.b[0]+dx,obj.b[1]+dy];
+      S.wires.push(obj);
+    }
+    S.sel = {kind:clipboard.kind,id:obj.id};
+    normalize(); rebuild(); panel(); render(); syncClipboard();
+  }
+  function select(sel) { S.sel = sel; panel(); render(); syncClipboard(); }
+  $("copyPart").addEventListener("click",copySelection);
+  $("pastePart").addEventListener("click",pasteSelection);
+
+
+  cv.addEventListener("pointerdown", function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    var p = pt(e), t = e.target.closest ? e.target.closest("[data-hit]") : null;
+    cv.setPointerCapture(e.pointerId);
+    if (S.tool) { var ty = S.tool; S.tool = null; S.ghost = null; syncDrawer(); place(ty, snap(p)); return; }
+    if (t && t.getAttribute("data-hit") === "term") {
+      S.drag = { kind: "wire", from: [+t.getAttribute("data-x"), +t.getAttribute("data-y")], to: null };
+    } else if (t && t.getAttribute("data-hit") === "part") {
+      var part = partById(t.getAttribute("data-id"));
+      S.drag = { kind: "move", part: part, start: p, orig: [part.x, part.y], att: attachments(part), moved: false };
+      select({ kind: "part", id: part.id });
+    } else if (t && t.getAttribute("data-hit") === "wire") {
+      S.drag = null; select({ kind: "wire", id: t.getAttribute("data-id") });
+    } else {
+      S.drag = null; select(null);
+    }
+  });
+  cv.addEventListener("pointermove", function (e) {
+    var p = pt(e), d = S.drag;
+    if (!d) {
+      if (S.tool) { S.ghost = { type: S.tool, pos: snap(p) }; render(); return; }
+      var t = e.target.closest ? e.target.closest("[data-hit='part']") : null, hid = t ? t.getAttribute("data-id") : null;
+      if (hid !== S.hover) { S.hover = hid; render(); }
+      return;
+    }
+    if (d.kind === "wire") {
+      var to = snap(p);
+      if (!d.to || to[0] !== d.to[0] || to[1] !== d.to[1]) { d.to = to; render(); }
+    } else if (d.kind === "move") {
+      var dx = p[0] - d.start[0], dy = p[1] - d.start[1];
+      if (!d.moved && dx * dx + dy * dy < 25) return;
+      d.moved = true;
+      var np = snap([d.orig[0] + dx, d.orig[1] + dy]);
+      if (np[0] !== d.part.x || np[1] !== d.part.y) { d.part.x = np[0]; d.part.y = np[1]; follow(d.part, d.att); rebuild(); }
+    }
+  });
+  function endDrag() {
+    var d = S.drag; S.drag = null;
+    if (!d) return;
+    if (d.kind === "wire") {
+      if (d.to && (d.to[0] !== d.from[0] || d.to[1] !== d.from[1])) {
+        var a = d.from, b = d.to;
+        if (a[0] === b[0] || a[1] === b[1]) S.wires.push({ id: "w" + (S.seq++), a: a, b: b });
+        else {
+          var c = [b[0], a[1]];
+          S.wires.push({ id: "w" + (S.seq++), a: a, b: c }, { id: "w" + (S.seq++), a: c.slice(), b: b });
+        }
+        normalize(); rebuild();
+      } else render();
+    } else if (d.kind === "move") {
+      if (!d.moved) { if (d.part.type === "switch") toggleSwitch(d.part); }
+      else { normalize(); rebuild(); }
+    }
+  }
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", function () { S.drag = null; render(); });
+  cv.addEventListener("pointerleave", function () {
+    var again = S.hover !== null; S.hover = null;
+    if (S.tool && S.ghost && !S.dd) { S.ghost = null; again = true; }
+    if (again) render();
+  });
+
+  // 서랍: 끌어 놓기 또는 눌러 고르기
+  var drawer = $("drawer");
+  ORDER.forEach(function (type) {
+    var b = document.createElement("button");
+    b.className = "part-btn"; b.type = "button"; b.setAttribute("data-type", type); b.setAttribute("aria-pressed", "false");
+    var vb = type === "ground" ? "-22 -4 44 30" : type === "probe" ? "-22 -40 44 44" : "-44 -18 88 36";
+    b.innerHTML = "<svg viewBox='" + vb + "' aria-hidden='true'>" + sym(type, "var(--ink)", "var(--ink)", true, "var(--sub)", "P") + "</svg><span>" + DEFS[type].name + "</span>";
+    b.addEventListener("pointerdown", function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      b.setPointerCapture(e.pointerId);
+      S.justDragged = false;
+      S.dd ={ type: type, x0: e.clientX, y0: e.clientY, moved: false };
+    });
+    b.addEventListener("pointermove", function (e) {
+      var dd = S.dd; if (!dd) return;
+      var dx = e.clientX - dd.x0, dy = e.clientY - dd.y0;
+      if (!dd.moved && dx * dx + dy * dy < 36) return;
+      dd.moved = true;
+      var r = cv.getBoundingClientRect();
+      var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      S.ghost = inside ? { type: type, pos: snap(pt(e)) } : null;
+      render();
+    });
+    b.addEventListener("pointerup", function () {
+      var dd = S.dd; S.dd = null; if (!dd) return;
+      if (dd.moved) {
+        S.justDragged = true;
+        var g = S.ghost; S.ghost = null;
+        if (g) place(g.type, g.pos); else render();
+      }
+    });
+    b.addEventListener("pointercancel", function () { S.dd = null; S.ghost = null; render(); });
+    b.addEventListener("click", function () {
+      if (S.justDragged) { S.justDragged = false; return; }
+      S.tool = S.tool === type ? null : type; S.ghost = null; syncDrawer(); render();
+    });
+    drawer.appendChild(b);
+  });
+  function syncDrawer() {
+    Array.prototype.forEach.call(drawer.querySelectorAll(".part-btn"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-type") === S.tool));
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "select" || tag === "textarea") return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c" && S.sel) { e.preventDefault(); copySelection(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "v" && clipboard) { e.preventDefault(); pasteSelection(); return; }
+    if (e.key === "Delete" || e.key === "Backspace") { if (S.sel) { e.preventDefault(); deleteSel(); } }
+    else if (e.key === "r" || e.key === "R") rotateSel();
+    else if (e.key === "Escape") { S.tool = null; S.ghost = null; syncDrawer(); select(null); }
+  });
+
+  // ── 실행 ──────────────────────────────────────────────
+  function syncRun() {
+    $("run").setAttribute("aria-pressed", String(S.running));
+    $("pause").setAttribute("aria-pressed", String(!S.running && S.eng && S.eng.t > 0));
+  }
+  function frame(ts) {
+    if (!S.running) { S.raf = 0; return; }
+    var real = S.lastTs ? Math.min(0.05, (ts - S.lastTs) / 1000) : 1 / 60;
+    S.lastTs = ts;
+    var dt = S.speed * real / SUB;
+    for (var k = 0; k < SUB; k++) {
+      var r = E.step(S.eng, dt);
+      S.res = r;
+      if (!r.ok) { pause(); break; }
+      if (k % 4 === 3) sample();
+    }
+    if (S.dots) {
+      var flows = wireFlows(), imax = 0;
+      Object.keys(flows).forEach(function (id) { imax = Math.max(imax, Math.abs(flows[id])); });
+      Object.keys(flows).forEach(function (id) {
+        if (imax > 0) S.phase[id] = ((S.phase[id] || 0) - 60 * real * flows[id] / imax) % 16;
+      });
+    }
+    render();
+    if (S.running) S.raf = requestAnimationFrame(frame);
+  }
+  function run() {
+    if (S.running) return;
+    rebuild();
+    if (S.res && !S.res.ok) return;
+    S.running = true; S.lastTs = 0; syncRun();
+    S.raf = requestAnimationFrame(frame);
+  }
+  function pause() { S.running = false; if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; syncRun(); }
+  function reset() {
+    pause();
+    S.eng = null; S.samples = []; S.phase = {};
+    rebuild(); syncRun(); updateReadings();
+  }
+  $("run").addEventListener("click", run);
+  $("pause").addEventListener("click", function () { pause(); render(); });
+  $("reset").addEventListener("click", reset);
+  $("speed").addEventListener("change", function () { S.speed = +$("speed").value; if (!S.running) rebuild(); });
+  $("dots").addEventListener("change", function () { S.dots = $("dots").checked; render(); });
+
+  // ── 주차 불러오기 ─────────────────────────────────────
+  var presetSel = $("preset");
+  PRESETS.forEach(function (p, i) {
+    var o = document.createElement("option"); o.value = i;
+    o.textContent = p.missing ? p.label + " — 이 시뮬레이터에 없는 소자: " + p.missing : p.label;
+    o.disabled = !!p.missing;
+    presetSel.appendChild(o);
+  });
+  function loadPreset(i) {
+    var pre = PRESETS[i];
+    pause();
+    S.parts = []; S.wires = []; S.sel = null; S.tool = null; S.eng = null; S.samples = []; S.phase = {};
+    if (pre.parts) {
+      // 캔버스 가운데로 옮긴다(격자 칸 단위)
+      var xs = [], ys = [];
+      pre.parts.forEach(function (q) { xs.push(q.x); ys.push(q.y); });
+      var dx = Math.round(((S.W - (Math.max.apply(null, xs) - Math.min.apply(null, xs))) / 2 - Math.min.apply(null, xs)) / GRID) * GRID;
+      var dy = Math.round(((S.H - (Math.max.apply(null, ys) - Math.min.apply(null, ys))) / 2 - Math.min.apply(null, ys)) / GRID) * GRID;
+      // 좁은 화면(폰 폭 캔버스 ≈ 320)에서도 왼쪽·위 끝 부품이 한 칸(20) 안쪽에 오게 — 음수 이동도 허용한다.
+      dx = Math.max(GRID - Math.min.apply(null, xs), dx); dy = Math.max(GRID * 3 - Math.min.apply(null, ys), dy);
+      pre.parts.forEach(function (q) {
+        S.parts.push({ id: "p" + (S.seq++), type: q.type, name: q.name, x: q.x + dx, y: q.y + dy, rot: q.rot,
+                       value: q.value !== undefined ? q.value : DEFS[q.type].def, closed: q.type === "switch" ? !!q.closed : undefined });
+      });
+      pre.wires.forEach(function (w) { S.wires.push({ id: "w" + (S.seq++), a: [w[0] + dx, w[1] + dy], b: [w[2] + dx, w[3] + dy] }); });
+    }
+    var link = $("presetLink");
+    link.hidden = !pre.page; if (pre.page) link.href = pre.page;
+    normalize(); syncDrawer(); rebuild(); syncRun(); panel();
+  }
+  presetSel.addEventListener("change", function () { loadPreset(+presetSel.value); });
+
+  // ── 크기 · 테마 ───────────────────────────────────────
+  function fit() {
+    S.W = Math.max(200, Math.round(cv.clientWidth)); S.H = Math.max(200, Math.round(cv.clientHeight));
+    cv.setAttribute("viewBox", "0 0 " + S.W + " " + S.H);
+    if (S.net) render();
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(cv); else window.addEventListener("resize", fit);
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onTheme = function () { readPalette(); if (S.net) render(); };
+    if (mq.addEventListener) mq.addEventListener("change", onTheme);
+  }
+  // 주소 인자: ?preset=<key> 로 그 주차 회로를 불러오고, &embed=1 이면 iframe 용으로 머리·서랍을 걷는다.
+  var Q = new URLSearchParams(location.search), embed = Q.get("embed") === "1", start = 0;
+  if (embed) document.body.classList.add("embed");
+  PRESETS.forEach(function (p, i) { if (p.key && p.key === Q.get("preset")) start = i; });
+  readPalette();
+  fit();
+  presetSel.value = String(start);
+  loadPreset(start);
+  // 끼워 넣었을 때 높이를 부모(rc.html)에 알린다 — 부모는 보낸 창이 제 iframe 인지 확인하고 높이만 맞춘다.
+  if (embed && window.parent !== window) {
+    var tell = function () { window.parent.postMessage({ labHeight: Math.ceil(document.querySelector("main").offsetHeight) }, "*"); };
+    if (window.ResizeObserver) new ResizeObserver(tell).observe(document.querySelector("main"));
+    tell();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1763 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A2-conservation-balance",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 1학기",
+  "subject": "항공역학",
+  "chapterNumber": 5,
+  "chapterTitle": "유한날개 주위 비압축성 유동 (Incompressible Flow over Finite Wings)",
+  "summary": "유한 스팬 3차원 날개 끝에서 형성되는 날개끝 와류와 내리흐름이 유효 받음각을 줄이고 비점성(점성(흐름에 저항하는 끈적임) 무관) 압력 항력인 유도 항력을 만드는 기하를 정립합니다. 헬름홀츠 와류 정리와 비오-사바르 법칙, 프란틀 양력선 방정식으로부터 타원 양력 분포의 일정 내리흐름과 최소 유도 항력, 일반 평면형의 푸리에 급수·스팬 효율·가로세로비 양력 기울기 보정 및 환산 식, 그리고 후퇴각이 큰 삼각날개의 앞전 박리(역압력구배로 경계층 흐름이 벽면에서 떨어져 나가는 현상) 와류 양력과 고받음각 실속 지연을 통합합니다.",
+  "keywords": [
+    "날개끝 와류",
+    "내리흐름",
+    "유도 받음각",
+    "유도 항력",
+    "비오-사바르 법칙",
+    "프란틀 양력선 이론",
+    "타원 양력 분포",
+    "가로세로비",
+    "스팬 효율",
+    "삼각날개"
+  ],
+  "chapterIntro": {
+    "summary": "[[ch04:sec-airfoil-kutta|4장]]에서 2차원 무한 날개(익형)를 풀었다면, 5장에서는 실제 유한한 스팬을 가진 3차원 날개로 넘어옵니다. 날개 끝에서 아랫면 고압 공기가 윗면으로 감아 돌아가며 만드는 날개끝 와류가 내리흐름과 유도 항력을 낳고, 프란틀의 양력선 이론으로 타원 날개의 최소 유도 항력과 가로세로비 효과를 정량화합니다.",
+    "question": "점성(흐름에 저항하는 끈적임) 마찰을 무시한 비점성 유동인데도 왜 3차원 유한 날개에서는 새로운 항력(유도 항력)이 나타나고, 익형 때보다 양력 기울기가 완만해질까요?",
+    "prerequisite": "와류 유동 기초([[응용유체역학@ch06:sec-superposition|응용유체역학 6장]]), 쿠타-주콥스키 양력 정리([[ch03:sec-cylinder-kutta-joukowski|3장]]), 그리고 얇은 익형 이론 양력 기울기([[ch04:sec-thin-airfoil-sym|4장]])를 3차원 스팬 방향으로 확장합니다.",
+    "nextLink": "5장의 유한 날개 유도 항력은 [[ch06:sec-airplane-drag-polar|6장]]에서 동체와 꼬리날개의 형상 항력과 합쳐져 전체 항공기 항력 극선을 이룹니다.",
+    "misconception": "「유도 항력은 공기 마찰 때문에 생기며, 날개 가로세로비를 키워도 양력 기울기는 항상 2π 다」고 생각하기 쉽습니다. 유도 항력은 비점성 3차원 내리흐름이 양력 벡터를 뒤로 기울여 생기는 압력 항력이며, 가로세로비가 작을수록 유한 날개 양력 기울기는 크게 낮아집니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "날개끝 와류가 만드는 내리흐름, 유효 받음각 감소, 비오-사바르 유도 속도 및 유도 항력 발생 원리를 설명할 수 있습니다.",
+      "text": "날개끝 와류가 만드는 내리흐름, 유효 받음각 감소, 비오-사바르 유도 속도 및 유도 항력 발생 원리를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-downwash-horseshoe"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "프란틀 양력선 이론과 타원 양력 분포에서 일정 내리흐름과 최소 유도 항력 계수를 계산할 수 있습니다.",
+      "text": "프란틀 양력선 이론과 타원 양력 분포에서 일정 내리흐름과 최소 유도 항력 계수를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-prandtl-lifting-line"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "일반 스팬 분포 푸리에 계수, 오스왈드 스팬 효율, 유한 날개 양력 기울기 보정 식을 적용할 수 있습니다.",
+      "text": "일반 스팬 분포 푸리에 계수, 오스왈드 스팬 효율, 유한 날개 양력 기울기 보정 식을 적용할 수 있습니다.",
+      "relatedSections": [
+        "sec-general-aspect-ratio"
+      ],
+      "relatedFormulas": [
+        "aero-finite-lift-slope"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "프란틀 가로세로비 환산 공식과 콜로케이션 해법으로 다양한 평면형 날개의 양력과 항력을 비교할 수 있습니다.",
+      "text": "프란틀 가로세로비 환산 공식과 콜로케이션 해법으로 다양한 평면형 날개의 양력과 항력을 비교할 수 있습니다.",
+      "relatedSections": [
+        "sec-general-aspect-ratio"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag",
+        "aero-finite-lift-slope"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "후퇴각이 큰 삼각날개의 앞전 박리 와류가 만드는 비선형 와류 양력과 고받음각 지연 실속 특성을 설명할 수 있습니다.",
+      "text": "후퇴각이 큰 삼각날개의 앞전 박리 와류가 만드는 비선형 와류 양력과 고받음각 지연 실속 특성을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-delta-wing"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "5장 유한날개 양력선 이론 및 삼각날개 핵심 참조표",
+    "headers": [
+      "주제",
+      "핵심 식",
+      "적용 조건·의미",
+      "실수 주의점"
+    ],
+    "headersPlain": [
+      "주제",
+      "핵심 식",
+      "적용 조건·의미",
+      "실수 주의점"
+    ],
+    "rows": [
+      [
+        "유효 받음각·비오-사바르",
+        "\\(\\alpha_{\\mathrm{eff}} = \\alpha - \\alpha_i,\\ D_i \\approx L\\alpha_i\\), \\(V_{\\mathrm{semi}} = \\frac{\\Gamma}{4\\pi h}\\), \\(V_{\\mathrm{ring}}(A) = \\frac{\\Gamma R^2}{2(R^2+A^2)^{3/2}}\\)",
+        "헬름홀츠 정리: 와류선 단절 불가 → 구속 와류 + 좌우 후류 와류(말굽 와류)",
+        "유도 항력은 마찰이 아닌 3차원 비점성 압력 항력; 날개끝 와류는 양쪽 두 줄 합산"
+      ],
+      [
+        "타원 양력 분포",
+        "\\(\\Gamma(y) = \\Gamma_0\\sqrt{1 - (\\frac{2y}{b})^2}\\), \\(w = -\\frac{\\Gamma_0}{2b}\\), \\(\\alpha_i = \\frac{C_L}{\\pi AR}\\), \\(C_{D,i} = \\frac{C_L^2}{\\pi AR}\\)",
+        "가로세로비 \\(AR = \\frac{b^2}{S}\\); 스팬 전체 일정 내리흐름, 이론 최소 유도 항력(\\(\\delta=0, e=1\\))",
+        "수평 비행(\\(L=W\\))에서 \\(D_i \\propto V_\\infty^{-2}\\)이므로 저속 고양력 구간에서 유도 항력 급증"
+      ],
+      [
+        "일반 평면형 푸리에 해",
+        "\\(C_L = \\pi AR\\,A_1\\), \\(C_{D,i} = \\frac{C_L^2}{\\pi AR}(1+\\delta) = \\frac{C_L^2}{\\pi e AR}\\), \\(\\delta = \\sum_{n=2}^N n(\\frac{A_n}{A_1})^2\\)",
+        "\\(e = \\frac{1}{1+\\delta} \\le 1\\); 양력은 \\(A_1\\)만 결정, 고조파(\\(A_3, A_5\\))는 유도 항력만 증가",
+        "\\(\\delta\\)는 유도 항력 증가 인자, \\(\\tau\\)는 양력 기울기 보정 인자로 쓰임이 다름"
+      ],
+      [
+        "유한 양력 기울기·AR 환산",
+        "\\(a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1+\\tau)}\\), \\(\\alpha_2 = \\alpha_1 + \\frac{C_L}{\\pi}(\\frac{1}{AR_2} - \\frac{1}{AR_1})\\), \\(C_{D,2} = C_{D,1} + \\frac{C_L^2}{\\pi}(\\frac{1}{AR_2} - \\frac{1}{AR_1})\\)",
+        "AR 작을수록 기울기 완화, 단 무양력각 \\(\\alpha_{L=0}\\)은 AR과 무관하게 불변",
+        "\\(a\\) 공식의 \\(a_0\\)는 반드시 라디안 기준(\\(\\mathrm{rad^{-1}}\\))으로 대입해야 \\(\\pi AR\\)과 차원 일치"
+      ],
+      [
+        "삼각날개(Delta Wing)",
+        "총 양력 = 선형 포텐셜 양력 + 비선형 앞전 와류 양력; \\(AR < 3\\), 고후퇴각",
+        "앞전 박리 와류 코어 저압 흡인 → \\(\\alpha \\approx 30\\text{–}35^{\\circ}\\)까지 실속 지연",
+        "앞전 흡입력 상실로 고받음각 항력(\\(D \\approx L\\tan\\alpha\\))이 커 저속 양항비 불리; 양력선 식 적용 불가"
+      ]
+    ],
+    "footnote": "5장 실전 풀이 순서: 1단 \\(AR = \\frac{b^2}{S}\\) 및 라디안 단위 통일 → 2단 타원(e=1) 대 일반 평면형(δ, τ) 구분 → 3단 고세장비 직선 날개(양력선 이론) 대 저AR 삼각날개(앞전 와류) 구분."
+  },
+  "stageAssets": {
+    "causal-ch05-wing": {
+      "id": "causal-ch05-wing",
+      "targetSection": "sec-downwash-horseshoe",
+      "driver": "causal-board",
+      "tabLabel": "5장 말굽 와류, 양력선, 가로세로비, 삼각날개 인과 보드",
+      "title": "날개끝 와류와 내리흐름에서 프란틀 양력선, 가로세로비 보정, 삼각날개 앞전 와류까지 이어지는 3차원 날개 사슬",
+      "states": [
+        {
+          "btn": "1. 날개끝 와류 → 유도 항력",
+          "chain": "유한 스팬 아랫면 고압→윗면 감아 돌기 → 말굽 와류(헬름홀츠 연속성) → 비오-사바르 내리흐름 \\(w\\) → 상대 바람 \\(\\alpha_i\\) 하향 → 양력 벡터 뒤쪽 기울기 → 유도 항력 \\(D_i \\approx L\\alpha_i\\)",
+          "chunks": [
+            "\\alpha_{\\mathrm{eff}} = \\alpha - \\alpha_i,\\qquad V_{\\mathrm{semi}} = \\frac{\\Gamma}{4\\pi h},\\qquad D_i = L\\sin\\alpha_i \\approx L\\alpha_i"
+          ],
+          "note": "유도 항력은 마찰이 전혀 없는 이상 유체에서도 3차원 양력 생성에 필연적으로 따라오는 비점성 압력 항력입니다."
+        },
+        {
+          "btn": "2. 프란틀 양력선 → 타원 최소 항력",
+          "chain": "연속 말굽 와류 중첩(\\(\\alpha = \\alpha_{\\mathrm{eff}} + \\alpha_i\\)) → 타원 순환 \\(\\Gamma(y) = \\Gamma_0\\sqrt{1-(\\frac{2y}{b})^2}\\) → 스팬 전체 일정 내리흐름 \\(w = -\\frac{\\Gamma_0}{2b}\\) → 최소 유도 항력 \\(C_{D,i} = \\frac{C_L^2}{\\pi AR}\\)",
+          "chunks": [
+            "\\alpha_i = \\frac{C_L}{\\pi AR},\\qquad C_{D,i} = \\frac{C_L^2}{\\pi AR},\\qquad AR = \\frac{b^2}{S}"
+          ],
+          "note": "수평 등속 비행에서는 \\(D_i \\propto \\frac{1}{V_\\infty^2}\\) 이므로 이착륙 같은 저속 고양력 구간에서 유도 항력이 지배적입니다."
+        },
+        {
+          "btn": "3. 일반 평면형 → δ, τ & 기울기 완화",
+          "chain": "푸리에 급수 \\(\\Gamma(\\theta) = 2bV_\\infty\\sum A_n\\sin n\\theta\\) → \\(C_L\\)은 \\(A_1\\) 단독, 고조파는 \\(\\delta > 0\\)으로 항력 증가 → 유한 날개 기울기 \\(a < a_0\\) (\\(\\alpha_{L=0}\\)은 불변)",
+          "chunks": [
+            "C_{D,i} = \\frac{C_L^2}{\\pi e AR},\\qquad a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1+\\tau)}"
+          ],
+          "note": "양력이 0일 때는 날개끝 와류와 내리흐름도 사라지므로 가로세로비가 바뀌어도 무양력각 \\(\\alpha_{L=0}\\) 은 변하지 않습니다."
+        },
+        {
+          "btn": "4. 삼각날개 → 앞전 박리 와류 양력",
+          "chain": "고후퇴각·저가로세로비(\\(AR < 3\\)) → 날카로운 앞전 박리·말림 → 윗면 안정적 한 쌍의 앞전 와류 → 코어 저압 흡인(비선형 와류 양력) → \\(30\\text{–}35^{\\circ}\\) 실속 지연 (단 유도 항력 급증)",
+          "chunks": [
+            "C_L = C_{L,\\mathrm{pot}} + C_{L,\\mathrm{vortex}},\\qquad D \\approx L\\tan\\alpha\\ (\\text{앞전 흡인 상실})"
+          ],
+          "note": "저가로세로비·고후퇴각 삼각날개에는 1차원 프란틀 양력선 공식을 적용할 수 없으며 양력면·앞전 와류 모델이 필요합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-downwash-horseshoe",
+        "num": "5.1절",
+        "heading": "날개끝 와류, 내리흐름과 유도 항력",
+        "topicTag": "날개끝 와류, 내리흐름, 유효 받음각, 유도 항력, 비오-사바르 법칙, 헬름홀츠 정리",
+        "defaultAsset": "fig-horseshoe-downwash",
+        "assets": [
+          "fig-horseshoe-downwash",
+          "fig-05-downwash-geometry",
+          "causal-ch05-wing"
+        ],
+        "beats": [
+          {
+            "id": "sec-downwash-horseshoe-b1",
+            "anchor": "유한 스팬 날개 끝에서 아랫면 고압 공기가 윗면으로 감아 돌며 만든 날개끝 와류가 내리흐름 \\(w\\)를 유도해 유효 받음각을 \\(\\alpha_{\\mathrm{eff}} = \\alpha - \\alpha_i\\)로 줄이고 비점성 유도 항력 \\(D_i \\approx L\\alpha_i\\)을 낳습니다.",
+            "prose": "유한한 스팬 \\(b\\)를 갖는 3차원 날개에서는 아랫면의 높은 압력과 윗면의 낮은 압력이 날개 끝에서 만나며 공기가 아랫면에서 윗면으로 감아 돌아 **날개끝 와류(wing-tip vortex)**를 형성합니다. 이 와류들이 날개 주위에 하향 속도 성분인 **내리흐름(downwash)** \\(w\\)를 유도하므로, 날개 단면이 실제로 느끼는 상대 바람은 자유흐름보다 유도 받음각 \\(\\alpha_i\\)만큼 아래로 숙여집니다.\n\n\\(\\alpha_{\\mathrm{eff}} = \\alpha - \\alpha_i, \\qquad D_i = L\\sin\\alpha_i \\approx L\\alpha_i\\)\n\n단면 양력은 유효 상대 바람에 수직이므로 자유흐름 방향 기준으로 \\(\\alpha_i\\)만큼 뒤로 기울어 항력 성분인 **유도 항력(induced drag)** \\(D_i\\)을 만듭니다. 이는 마찰이 아니라 3차원 압력 재분배에서 나오는 순수 비점성 압력 항력입니다.",
+            "stageState": {
+              "assetId": "fig-05-downwash-geometry",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "날개끝 와류 형성, 유효 받음각 감소 및 유도 항력 기하",
+              "chunks": [
+                "\\alpha_{\\mathrm{eff}} = \\alpha - \\alpha_i,\\qquad \\alpha_i \\approx \\frac{|w|}{V_\\infty},\\qquad D'_i = L'_{\\mathrm{eff}}\\sin\\alpha_i \\approx L'\\alpha_i"
+              ],
+              "items": [
+                "용어 뜻풀이: 내리흐름(downwash)은 유한 날개의 양쪽 끝단에서 아랫면 고압 공기가 윗면 저압 측으로 감아 돌며 형성된 날개끝 와류가 날개 스팬 전체에 유도하는 아래 방향 속도 성분 \\(w\\)입니다.",
+                "유도 항력 발생 기하: 내리흐름이 자유흐름 \\(V_\\infty\\)와 합쳐지면 국소 상대 바람이 각도 \\(\\alpha_i\\)만큼 아래로 기울고, 이 상대 바람에 수직인 국소 양력 \\(L'_{\\mathrm{eff}}\\)도 뒤쪽으로 \\(\\alpha_i\\)만큼 기울어 자유흐름 방향 성분 \\(D'_i\\)을 낳습니다.",
+                "비점성 압력 항력 본질: 유도 항력은 점성 마찰이 전혀 없는 이상 유체에서도 유한 스팬 날개가 3차원 양력을 만들면 필연적으로 동반되는 3차원 압력 재분배 항력입니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-downwash-horseshoe-b2",
+            "anchor": "헬름홀츠 와류 정리에 따라 와류 필라멘트는 유체 내부에서 끊길 수 없으므로 날개 구속 와류는 양 날개끝에서 하류로 뻗는 말굽 와류로 이어지며, 반무한 와류의 유도 속도는 \\(V_{\\mathrm{semi}} = \\frac{\\Gamma}{4\\pi h}\\)입니다.",
+            "prose": "**헬름홀츠 와류 정리**에 따르면 비점성 유동에서 와류 필라멘트의 강도 \\(\\Gamma\\)는 길이를 따라 일정하고 유체 내부에서 갑자기 끝날 수 없어 반드시 닫힌 고리를 이루거나 무한대까지 이어져야 합니다. 따라서 날개 위의 구속 와류는 양쪽 날개끝에서 꺾여 하류 시동 와류까지 뻗는 한 쌍의 후류 와류(**말굽 와류**, horseshoe vortex)로 폐합됩니다([[응용유체역학@ch06:sec-superposition|응용유체역학 6장]]).\n\n곡선 와류 필라멘트의 미소 요소 \\(d\\boldsymbol{\\ell}\\)이 거리 벡터 \\(\\mathbf{r}\\) 지점에 유도하는 속도는 **비오-사바르 법칙**으로 주어지며, 반무한 직선 와류 한 줄이 수직 거리 \\(h\\) 떨어진 점에 유도하는 속도와 반지름 \\(R\\) 원형 와류 고리의 중심축 거리 \\(A\\) 지점 유도 속도는 다음과 같습니다.\n\n\\(d\\mathbf{V} = \\frac{\\Gamma}{4\\pi}\\frac{d\\boldsymbol{\\ell}\\times\\mathbf{r}}{|\\mathbf{r}|^3} \\;\\Longrightarrow\\; V_{\\mathrm{semi}} = \\frac{\\Gamma}{4\\pi h}, \\qquad V_{\\mathrm{ring}}(A) = \\frac{\\Gamma R^2}{2(R^2 + A^2)^{3/2}}, \\qquad V_{\\mathrm{ring}}(0) = \\frac{\\Gamma}{2R}\\)",
+            "stageState": {
+              "assetId": "fig-horseshoe-downwash",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "비오-사바르 법칙, 원형 와류 고리 해 및 헬름홀츠 와류 정리",
+              "chunks": [
+                "d\\mathbf{V} = \\frac{\\Gamma}{4\\pi}\\frac{d\\boldsymbol{\\ell}\\times\\mathbf{r}}{|\\mathbf{r}|^3},\\qquad V_{\\mathrm{semi}} = \\frac{\\Gamma}{4\\pi h},\\qquad V_{\\mathrm{ring}}(A) = \\frac{\\Gamma R^2}{2(R^2 + A^2)^{3/2}}"
+              ],
+              "items": [
+                "헬름홀츠 연속성 정리: 비점성 유동에서 와류 필라멘트의 강도 \\(\\Gamma\\)는 길이를 따라 일정하고 유체 내부에서 끊어질 수 없으므로, 날개의 구속 와류는 양 날개끝에서 후류로 뻗는 반무한 후류 와류와 닫힌 말굽 사슬을 이룹니다.",
+                "반무한 대 무한 직선 비교: 양쪽으로 무한히 뻗은 직선 와류는 거리 \\(h\\) 지점에 \\(\\frac{\\Gamma}{2\\pi h}\\)를 유도하지만, 날개끝에서 하류 한쪽으로만 뻗는 반무한 와류는 정확히 절반인 \\(\\frac{\\Gamma}{4\\pi h}\\)를 유도합니다.",
+                "원형 와류 고리 닫힌 해: 반지름 \\(R\\)인 원형 와류 고리의 중심축 거리 \\(A\\) 지점에서는 축 성분 비 \\(\\frac{R}{r}\\)을 \\(0\\)에서 \\(2\\pi\\)까지 적분해 \\(V(A) = \\frac{\\Gamma R^2}{2(R^2 + A^2)^{3/2}}\\)을 얻으며, 중심(\\(A = 0\\))에서는 \\(V(0) = \\frac{\\Gamma}{2R}\\)입니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-downwash-horseshoe-b3",
+            "anchor": "전체 유한 날개의 항력은 점성 경계층이 만드는 익형 형상 항력과 비점성 3차원 내리흐름이 만드는 유도 항력으로 분리해 합산합니다.",
+            "prose": "유도 항력을 점성 마찰이나 유동 박리와 혼동해서는 안 됩니다. 마찰이 전혀 없는 이상 유체에서도 3차원 유한 날개가 양력을 발생시키는 순간 날개끝 와류와 내리흐름이 필연적으로 생겨 유도 항력이 나타납니다.\n\n따라서 실제 3차원 날개의 총 항력 해석에서는 [[ch04:sec-viscous-airfoil|4장]]에서 다룬 2차원 익형의 점성 형상 항력(표면마찰 + 박리 압력)에, 비점성 양력선 이론으로 계산한 3차원 유도 항력을 별도로 더하는 구조로 접근합니다.",
+            "stageState": {
+              "assetId": "causal-ch05-wing",
+              "step": 0
+            },
+            "rigor": {
+              "title": "유한 날개 총 항력 분해와 2차원 대 3차원 항력 구조",
+              "chunks": [
+                "C_D = c_d + C_{D,i} = c_{d,f} + c_{d,p} + C_{D,i}"
+              ],
+              "items": [
+                "3항 항력 분해: 유한 날개의 총 항력 계수는 점성 표면마찰(\\(c_{d,f}\\)), 점성 경계층 박리 압력항력(\\(c_{d,p}\\)), 그리고 3차원 비점성 내리흐름에 따른 유도 항력(\\(C_{D,i}\\))의 세 몫으로 명확히 나뉩니다.",
+                "저감 설계 수단 분리: 표면 연마나 층류 제어는 형상 항력 \\(c_d\\)만 줄일 뿐 유도 항력 \\(C_{D,i}\\)에는 영향을 주지 못하며, 유도 항력을 줄이려면 가로세로비 \\(AR\\)을 키우거나 양력 분포를 타원에 가깝게 다듬어야 합니다.",
+                "2차원 극한 수렴: 스팬이 무한대(\\(AR \\to \\infty\\))로 길어지면 날개끝 와류의 영향이 사라져 \\(\\alpha_i \\to 0\\), \\(C_{D,i} \\to 0\\)이 되며 3차원 날개 공력이 4장의 2차원 익형 이론으로 자연스럽게 복귀합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-horseshoe-downwash",
+            "kind": "diagram",
+            "groundClass": "process",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 308.5' role='img' aria-label='헬름홀츠 와류 연속성을 만족하는 말굽 와류 평면도와 양의 받음각 단면의 내리흐름 및 유도 항력'><text x='320' y='24' font-size='17.0' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>말굽 와류(헬름홀츠 연속성)와 내리흐름 유도 항력</text><line x1='300' y1='44' x2='300' y2='280' stroke='#cbd5e1' stroke-width='1.3'/><text x='150' y='62' font-size='15.75' font-weight='700' fill='#2f6690' text-anchor='middle'>말굽 와류 (평면)</text><rect data-group='body' x='74' y='108' width='152' height='42' rx='3' fill='#dbe7f3' stroke='#2f6690' stroke-width='2.0'/><line x1='86.00' y1='129.00' x2='204.50' y2='129.00' stroke='#6b4a63' stroke-width='2.6' stroke-linecap='butt'/><path d='M214.00,129.00 L204.50,133.20 L204.50,124.80 Z' fill='#6b4a63' stroke='#6b4a63' stroke-width='0.75' stroke-linejoin='round'/><text x='150' y='94' font-size='15.75' font-weight='700' fill='#6b4a63' text-anchor='middle'>구속 와류 Γ</text><line x1='226.00' y1='150.00' x2='226.00' y2='222.50' stroke='#a8442a' stroke-width='2.3' stroke-linecap='butt'/><path d='M226.00,232.00 L221.80,222.50 L230.20,222.50 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='74.00' y1='232.00' x2='74.00' y2='159.50' stroke='#a8442a' stroke-width='2.3' stroke-linecap='butt'/><path d='M74.00,150.00 L78.20,159.50 L69.80,159.50 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><path d='M55.21,191.16 A20.00,20.00 0 0 1 88.09,183.81' fill='none' stroke='#b5651d' stroke-width='1.7' stroke-linecap='butt'/><path d='M94.34,190.01 L85.69,186.22 L90.49,181.39 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><path d='M244.79,191.16 A20.00,20.00 0 0 0 211.91,183.81' fill='none' stroke='#b5651d' stroke-width='1.7' stroke-linecap='butt'/><path d='M205.66,190.01 L209.51,181.39 L214.31,186.22 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='150' y='238' font-size='15.75' font-weight='700' fill='#2f6b63' text-anchor='middle'>중앙 내리흐름 w</text><text x='48' y='184' font-size='15.75' font-weight='700' fill='#a8442a' text-anchor='end'>끝단</text><text x='252' y='184' font-size='15.75' font-weight='700' fill='#a8442a' text-anchor='start'>끝단</text><text x='150' y='268' font-size='15.75' fill='#5a6472' text-anchor='middle'>와류 연속: 닫힌 말굽 사슬</text><text x='470' y='62' font-size='15.75' fill='#2f6690' text-anchor='middle'>내리흐름과 유도 항력 (단면)</text><path d='M 434.00,174.00 L 434.51,172.92 L 435.64,172.00 L 437.40,171.25 L 439.77,170.68 L 442.73,170.31 L 446.24,170.16 L 450.27,170.23 L 454.77,170.56 L 459.70,171.14 L 465.01,171.98 L 470.63,173.08 L 476.51,174.44 L 482.59,176.05 L 488.80,177.87 L 495.04,179.87 L 501.30,182.00 L 507.53,184.24 L 513.67,186.54 L 519.67,188.88 L 525.46,191.23 L 530.99,193.55 L 536.22,195.81 L 541.10,197.97 L 545.58,200.01 L 549.62,201.90 L 553.20,203.61 L 556.27,205.10 L 558.82,206.36 L 560.83,207.36 L 562.27,208.09 L 563.14,208.53 L 563.43,208.68 L 563.11,208.62 L 562.15,208.44 L 560.56,208.14 L 558.36,207.73 L 555.57,207.20 L 552.22,206.56 L 548.34,205.82 L 543.98,204.97 L 539.17,204.04 L 533.96,203.02 L 528.41,201.93 L 522.57,200.77 L 516.49,199.55 L 510.25,198.29 L 503.89,196.99 L 497.48,195.65 L 491.09,194.27 L 484.77,192.86 L 478.64,191.46 L 472.71,190.06 L 467.02,188.67 L 461.63,187.28 L 456.60,185.89 L 451.97,184.50 L 447.79,183.12 L 444.10,181.74 L 440.93,180.37 L 438.33,179.02 L 436.31,177.70 L 434.91,176.42 L 434.13,175.18 L 434.00,174.00 Z' fill='#dbe7f3' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><line x1='316.00' y1='170.00' x2='397.00' y2='170.00' stroke='#2f6690' stroke-width='2.0' stroke-linecap='butt'/><path d='M406.00,170.00 L397.00,173.80 L397.00,166.20 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='406.00' y1='170.00' x2='406.00' y2='188.00' stroke='#a8442a' stroke-width='2.0' stroke-linecap='butt'/><path d='M406.00,197.00 L402.20,188.00 L409.80,188.00 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='316.00' y1='170.00' x2='397.38' y2='194.41' stroke='#2f6b63' stroke-width='2.2' stroke-linecap='butt'/><path d='M406.00,197.00 L396.29,198.05 L398.47,190.77 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><text x='362' y='156' font-size='15.75' fill='#2f6690' text-anchor='middle'>V<tspan dy='2.5' font-size='13.2'>∞</tspan></text><text x='417' y='193' font-size='15.75' fill='#a8442a' text-anchor='start'>w</text><text x='352' y='212' font-size='15.75' fill='#2f6b63' text-anchor='middle'>V<tspan dy='2.5' font-size='13.2'>eff</tspan></text><line x1='474.00' y1='186.00' x2='474.00' y2='117.00' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M474.00,108.00 L478.00,117.00 L470.00,117.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.00' y1='108.00' x2='488.40' y2='108.00' stroke='#a8442a' stroke-width='2.0' stroke-linecap='butt'/><path d='M497.40,108.00 L488.40,111.80 L488.40,104.20 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.00' y1='186.00' x2='494.81' y2='116.62' stroke='#6b4a63' stroke-width='2.2' stroke-linecap='butt'/><path d='M497.40,108.00 L498.45,117.71 L491.17,115.53 Z' fill='#6b4a63' stroke='#6b4a63' stroke-width='0.75' stroke-linejoin='round'/><text x='460.0' y='148.0' font-size='15.75' fill='#2f6690' text-anchor='end'>L</text><text x='485.7' y='92.0' font-size='15.75' fill='#a8442a' text-anchor='middle'>D<tspan dy='2.5' font-size='13.2'>i</tspan></text><text x='509.0' y='152.0' font-size='15.75' fill='#6b4a63' text-anchor='start'>L<tspan dy='2.5' font-size='13.2'>eff</tspan></text><text x='470' y='266' font-size='15.75' fill='#1f2933' text-anchor='middle'>α<tspan dy='2.5' font-size='13.2'>eff</tspan><tspan dy='-2.5'> = α − α</tspan><tspan dy='2.5' font-size='13.2'>i</tspan></text><text x='320' y='306' font-size='15.75' fill='#5a6472' text-anchor='middle'>날개끝 와류의 내리흐름 w가 유효 양력 L<tspan dy='2.5' font-size='13.2'>eff</tspan><tspan dy='-2.5'>를 뒤로 기울여 D</tspan><tspan dy='2.5' font-size='13.2'>i</tspan><tspan dy='-2.5'>를 만듭니다</tspan></text></svg>",
+            "afterParagraph": 4,
+            "title": "날개끝 와류와 말굽 와류가 만드는 내리흐름",
+            "tabLabel": "말굽 와류·내리흐름"
+          },
+          {
+            "id": "fig-05-downwash-geometry",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 298.5' role='img' aria-label='유한 날개 내리흐름 w에 의한 기하, 유도, 유효 받음각 관계와 유도 항력 기하'><text x='320' y='24' font-size='17.0' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>유효 받음각 감소(α<tspan dy='2.5' font-size='13.2'>eff</tspan><tspan dy='-2.5'> = α−α</tspan><tspan dy='2.5' font-size='13.2'>i</tspan><tspan dy='-2.5'>)와 유도 항력 기하</tspan></text><path d='M 216.00,148.00 L 216.88,147.09 L 218.31,146.55 L 220.27,146.38 L 222.75,146.59 L 225.71,147.19 L 229.14,148.18 L 232.99,149.57 L 237.23,151.35 L 241.80,153.53 L 246.67,156.09 L 251.78,159.02 L 257.07,162.29 L 262.51,165.89 L 268.04,169.78 L 273.59,173.91 L 279.13,178.21 L 284.63,182.64 L 290.07,187.16 L 295.40,191.71 L 300.59,196.25 L 305.59,200.74 L 310.36,205.12 L 314.88,209.36 L 319.10,213.40 L 323.01,217.21 L 326.57,220.75 L 329.77,223.96 L 332.57,226.83 L 334.97,229.32 L 336.95,231.40 L 338.50,233.04 L 339.62,234.23 L 340.29,234.94 L 340.51,235.18 L 340.23,235.02 L 339.38,234.52 L 337.98,233.69 L 336.04,232.54 L 333.58,231.07 L 330.62,229.31 L 327.18,227.26 L 323.30,224.94 L 319.02,222.37 L 314.37,219.57 L 309.39,216.56 L 304.13,213.38 L 298.63,210.05 L 292.94,206.59 L 287.12,203.02 L 281.21,199.39 L 275.27,195.70 L 269.36,191.99 L 263.52,188.27 L 257.86,184.61 L 252.37,181.02 L 247.10,177.52 L 242.09,174.12 L 237.41,170.84 L 233.09,167.69 L 229.17,164.69 L 225.69,161.85 L 222.69,159.19 L 220.19,156.73 L 218.23,154.49 L 216.81,152.49 L 215.96,150.73 L 215.68,149.23 L 216.00,148.00 Z' fill='#dbe7f3' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><line x1='71.83' y1='47.05' x2='216.00' y2='148.00' stroke='#2f6690' stroke-width='1.5' opacity='0.8'/><line x1='40' y1='148.0' x2='214.0' y2='148.0' class='guide' stroke='#1f2933' stroke-width='1.4' stroke-dasharray='5 4'/><line x1='47.93' y1='102.97' x2='204.11' y2='144.63' stroke='#2f6b63' stroke-width='2.1' stroke-linecap='butt'/><path d='M213.00,147.00 L203.08,148.49 L205.14,140.76 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><line x1='58.00' y1='206.00' x2='163.00' y2='206.00' stroke='#1f2933' stroke-width='2.0' stroke-linecap='butt'/><path d='M172.00,206.00 L163.00,209.80 L163.00,202.20 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><line x1='172.00' y1='206.00' x2='172.00' y2='227.75' stroke='#a8442a' stroke-width='2.0' stroke-linecap='butt'/><path d='M172.00,236.55 L168.40,227.75 L175.60,227.75 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='58.00' y1='206.00' x2='163.11' y2='234.17' stroke='#2f6b63' stroke-width='2.1' stroke-linecap='butt'/><path d='M172.00,236.55 L162.08,238.03 L164.15,230.30 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><text x='106.0' y='194.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>V<tspan dy='2.5' font-size='13.2'>∞</tspan></text><text x='184.0' y='227.3' font-size='15.75' font-weight='700' fill='#a8442a' text-anchor='start'>w</text><text x='110.0' y='258.5' font-size='15.75' font-weight='700' fill='#2f6b63' text-anchor='middle'>V<tspan dy='2.5' font-size='13.2'>eff</tspan></text><path d='M120.01,146.66 A96.00,96.00 0 0 1 121.17,133.07' fill='none' stroke='#a8442a' stroke-width='1.7' stroke-linecap='butt'/><path d='M122.54,124.38 L124.53,133.60 L117.81,132.54 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><path d='M123.63,121.86 A96.00,96.00 0 0 1 131.99,101.53' fill='none' stroke='#2f6b63' stroke-width='1.7' stroke-linecap='butt'/><path d='M136.25,93.83 L134.97,103.18 L129.02,99.89 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><path d='M42.02,145.57 A174.00,174.00 0 0 1 67.33,57.60' fill='none' stroke='#b5651d' stroke-width='1.7' stroke-linecap='butt'/><path d='M71.90,50.08 L70.23,59.36 L64.42,55.83 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='72' y='136' font-size='15.75' font-weight='700' fill='#a8442a' text-anchor='middle'>α<tspan dy='2.5' font-size='13.2'>i</tspan></text><text x='86' y='96' font-size='15.75' fill='#2f6b63' text-anchor='middle'>α<tspan dy='2.5' font-size='13.2'>eff</tspan></text><text x='32' y='114' font-size='15.75' fill='#b5651d' text-anchor='end'>α</text><rect data-group='body' x='388' y='46' width='238' height='214' rx='8' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.4'/><text x='507' y='72' font-size='15.75' fill='#1f2933' text-anchor='middle'>힘 기울기와 유도 항력</text><line x1='404' y1='84' x2='610' y2='84' stroke='#cbd5e1' stroke-width='1.0'/><line x1='474.00' y1='194.00' x2='474.00' y2='121.20' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M474.00,112.00 L478.00,121.20 L470.00,121.20 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.00' y1='112.00' x2='487.47' y2='112.00' stroke='#b5651d' stroke-width='2.1' stroke-linecap='butt'/><path d='M495.97,112.00 L487.47,115.60 L487.47,108.40 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.00' y1='194.00' x2='493.59' y2='120.89' stroke='#2f6b63' stroke-width='2.2' stroke-linecap='butt'/><path d='M495.97,112.00 L497.26,121.87 L489.92,119.90 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><text x='460.0' y='158' font-size='15.75' fill='#2f6690' text-anchor='end'>L'</text><text x='520.0' y='158' font-size='15.75' fill='#2f6b63' text-anchor='start'>L'<tspan dy='2.5' font-size='13.2'>eff</tspan></text><text x='520.0' y='117.0' font-size='15.75' fill='#b5651d' text-anchor='start'>D'<tspan dy='2.5' font-size='13.2'>i</tspan></text><text x='507' y='224' font-size='15.75' fill='#1f2933' text-anchor='middle'>α<tspan dy='2.5' font-size='13.2'>eff</tspan><tspan dy='-2.5'> = α − α</tspan><tspan dy='2.5' font-size='13.2'>i</tspan></text><text x='507' y='248' font-size='15.75' fill='#1f2933' text-anchor='middle'>D'<tspan dy='2.5' font-size='13.2'>i</tspan><tspan dy='-2.5'> ≈ L' α</tspan><tspan dy='2.5' font-size='13.2'>i</tspan></text><text x='320' y='296' font-size='15.75' fill='#5a6472' text-anchor='middle'>내리흐름 w가 유효 받음각을 α<tspan dy='2.5' font-size='13.2'>i</tspan><tspan dy='-2.5'>만큼 줄이고 유도 항력 D'</tspan><tspan dy='2.5' font-size='13.2'>i</tspan><tspan dy='-2.5'>를 만듭니다</tspan></text></svg>",
+            "afterParagraph": 15,
+            "title": "내리흐름에 따른 유효 받음각 감소와 유도 항력 기하",
+            "tabLabel": "유효 받음각·유도 항력"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-induced-drag-friction",
+            "note": "유도 항력 \\(D_i\\) 는 점성 마찰이 아니라 3차원 내리흐름이 압력 분포의 합력(양력 벡터)을 뒤로 기울여 생기는 순수 비점성 압력 항력입니다. 마찰이 전혀 없는 이상 유체에서도 유한 날개는 유도 항력을 겪습니다.",
+            "belief": "유도 항력도 경계층 마찰이나 유동 박리에서 나온다는 오해",
+            "refute": "유도 항력은 3차원 날개끝 와류에 의한 압력 재분배 결과이므로 비점성 양력선 이론만으로 정확히 예측됩니다.",
+            "why": "양력 벡터가 유효 상대 바람에 수직으로 서면서 뒤로 기울어지기 때문입니다.",
+            "model": "전체 날개 항력은 익형 형상 항력(점성)과 유도 항력(비점성 3차원 효과)으로 나누어 합산합니다."
+          },
+          {
+            "id": "pit-05-helmholtz-open-vortex",
+            "note": "유한 날개 끝에서 구속 와류가 공기 중에서 갑자기 끝난다고 그리면 보존 법칙을 위반합니다. 와류선은 반드시 날개끝 뒤쪽으로 꺾여 출발 소용돌이와 닫힌 고리를 이루어야 합니다.",
+            "belief": "날개 내부의 구속 와류가 날개끝에서 사라진다고 보는 것",
+            "refute": "유체 내부에서 끊어질 수 없으므로 반드시 닫힌 경로로 이어져야 합니다.",
+            "why": "와류선 단절 금지 원리 때문입니다.",
+            "model": "유한 날개 와류 모델은 항상 말굽 와류(구속 + 좌·우 후류) 또는 닫힌 와류 고리로 그립니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-downwash-01",
+            "title": "날개끝에서 이어지는 와류",
+            "prompt": "날개 내부의 구속 와류가 날개끝에서 공기 중으로 갑자기 끝나지 않고 양쪽 날개끝 뒤쪽으로 꺾여 후류 와류를 이루는 물리 법칙은 무엇인가요?",
+            "answer": "헬름홀츠 와류 정리입니다. 비점성 유동에서 와류 필라멘트는 유체 내부에서 단절될 수 없고 반드시 닫힌 고리(구속 와류 + 좌우 후류 와류 + 시동 와류)나 무한 경계까지 이어져야 합니다."
+          },
+          {
+            "id": "wu-ch05-downwash-02",
+            "title": "비점성 유동에서 유도 항력이 발생하는 기하학적 이유",
+            "prompt": "점성 마찰을 완전히 무시한 3차원 이상 유체에서도 유한 날개에 유도 항력이 생기는 이유를 내리흐름과 양력 벡터 방향의 관계로 설명하세요.",
+            "answer": "날개끝 와류가 만드는 내리흐름 때문에 날개 단면이 맞는 유효 상대 바람이 아래로 \\(\\alpha_i\\) 만큼 기울어지고, 유효 상대 바람에 수직인 단면 양력 벡터가 자유흐름 기준 뒤쪽으로 \\(\\alpha_i\\) 만큼 기울며 항력 성분 \\(D_i \\approx L\\alpha_i\\) 를 만들기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "유도 항력의 비점성 본질과 말굽 와류 유도 속도 계산",
+          "prompt": "3차원 유한 날개의 말굽 와류 모델에서 중앙점 내리흐름과 유도 항력의 물리적 성격을 판정할 때 옳은 조합을 고르시오.",
+          "slot1Label": "① 유도 항력 \\(D_i\\) 의 물리적 기원과 항력 분해 방식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "날개끝 마찰 항력이므로 비점성 유동 모델에서는 0으로 취급"
+            },
+            {
+              "id": "b",
+              "label": "2차원 무한 익형에서도 순환이 있으면 동일하게 생기는 항력"
+            },
+            {
+              "id": "c",
+              "label": "내리흐름이 유효 양력을 뒤로 기울여 생기는 비점성 압력 항력"
+            }
+          ],
+          "slot2Label": "② 단일 말굽 와류의 날개 중앙점(양 끝에서 거리 h)에 유도되는 전체 내리흐름 크기",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "양쪽 반무한 와류가 하향 유도해 \\(\\frac{\\Gamma}{2\\pi h}\\)로 합산함"
+            },
+            {
+              "id": "y",
+              "label": "양쪽 와류 회전이 반대라 상쇄되므로 한쪽 \\(\\frac{\\Gamma}{4\\pi h}\\)만 반영"
+            },
+            {
+              "id": "z",
+              "label": "스팬 구속 와류가 중앙점에 무한대 하향 속도를 유도해 발산"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "x",
+          "okMsg": "유도 항력은 3차원 비점성 압력 재분배의 결과이며, 양쪽 날개끝 와류는 날개 중앙에서 둘 다 아래 방향 내리흐름을 만들므로 두 줄의 기여를 더해 \\(\\frac{\\Gamma}{2\\pi h}\\) 가 됩니다.",
+          "errMsg": "유도 항력은 점성 마찰이 아니며, 왼쪽·오른쪽 날개끝 와류는 회전 방향이 서로 반대여서 날개 사이 중앙에서는 둘 다 아래로 향하는 내리흐름을 보강합니다."
+        }
+      },
+      {
+        "id": "sec-prandtl-lifting-line",
+        "num": "5.2절",
+        "heading": "프란틀 양력선 이론과 타원 양력 분포",
+        "topicTag": "프란틀 양력선 방정식, 타원 양력 분포, 일정 내리흐름, 최소 유도 항력, 가로세로비",
+        "defaultAsset": "fig-elliptic-spanload",
+        "assets": [
+          "fig-elliptic-spanload",
+          "fig-05-wing-circulation-gamma",
+          "causal-ch05-wing"
+        ],
+        "beats": [
+          {
+            "id": "sec-prandtl-lifting-line-b1",
+            "anchor": "프란틀 양력선 방정식은 스팬 위치 \\(y_0\\)의 기하학적 받음각이 익형 유효 받음각과 연속 말굽 와류 시트가 만든 유도 받음각의 합임을 미적분 방정식으로 정식화합니다.",
+            "prose": "단일 말굽 와류는 스팬 방향 순환 변화를 표현하지 못하므로, 프란틀은 스팬 좌표 \\(y\\)에 따라 순환 \\(\\Gamma(y)\\)가 연속적으로 변하는 무수한 말굽 와류를 양력선 위에 중첩해 **프란틀 양력선 기본 방정식**을 세웠습니다.\n\n\\(\\alpha(y_0) = \\frac{\\Gamma(y_0)}{\\pi V_{\\infty} c(y_0)} + \\alpha_{L=0}(y_0) + \\frac{1}{4\\pi V_{\\infty}}\\int_{-\\frac{b}{2}}^{\\frac{b}{2}}\\frac{1}{y_0 - y}\\frac{d\\Gamma}{dy}\\,dy\\)\n\n좌변은 스팬 위치 \\(y_0\\)의 기하학적 받음각이고, 우변 앞 두 항은 2차원 익형 단면의 유효 받음각 \\(\\alpha_{\\mathrm{eff}}(y_0)\\), 마지막 적분 항은 후류 와류 시트 전체가 유도하는 유도 받음각 \\(\\alpha_i(y_0)\\)입니다.",
+            "stageState": {
+              "assetId": "fig-elliptic-spanload",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "프란틀 양력선 기본 적분-미분 방정식의 물리 조립",
+              "chunks": [
+                "\\alpha(y_0) = \\frac{\\Gamma(y_0)}{\\pi V_\\infty c(y_0)} + \\alpha_{L=0}(y_0) + \\frac{1}{4\\pi V_\\infty}\\int_{-b/2}^{b/2}\\frac{d\\Gamma}{dy}\\frac{dy}{y_0 - y}"
+              ],
+              "items": [
+                "용어 뜻풀이: 프란틀 양력선 이론(lifting-line theory)은 유한 날개를 스팬 방향으로 순환 \\(\\Gamma(y)\\)가 연속 변하는 수많은 말굽 와류의 중첩으로 모형화해 3차원 양력과 유도 항력을 구하는 고전 이론입니다.",
+                "세 항의 기하 대응: 방정식 좌변은 기하 받음각 \\(\\alpha(y_0)\\)이며, 우변 앞 두 항은 익형 단면의 유효 받음각 \\(\\alpha_{\\mathrm{eff}}\\), 마지막 적분 항은 후류 와류 시트 \\(\\frac{d\\Gamma}{dy}\\,dy\\) 전체가 유도하는 유도 받음각 \\(\\alpha_i(y_0)\\)입니다.",
+                "적용 조건 경계: 단일 양력선에 순환을 집중시키므로 시위가 좁고 가로세로비가 큰(\\(AR \\ge 4\\)) 직선 날개에서 매우 정확하지만, 후퇴각이 크거나 저세장비인 삼각날개에는 양력면 이론으로 확장해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-prandtl-lifting-line-b2",
+            "anchor": "순환이 타원 분포 \\(\\Gamma(y) = \\Gamma_0\\sqrt{1 - (\\frac{2y}{b})^2}\\)를 이루면 내리흐름이 스팬 전체에서 일정한 상수 \\(w = -\\frac{\\Gamma_0}{2b}\\)가 되어 이론적 최소 유도 항력 계수 \\(C_{D,i} = \\frac{C_L^2}{\\pi AR}\\)를 달성합니다.",
+            "prose": "순환 분포가 타원형 \\(\\Gamma(y) = \\Gamma_0\\sqrt{1 - \\left(\\frac{2y}{b}\\right)^2}\\)일 때, 적분 항이 놀랍게도 \\(y_0\\)에 무관한 상수로 떨어져 스팬 전체에서 내리흐름이 일정한 \\(w = -\\frac{\\Gamma_0}{2b}\\)가 됩니다. 가로세로비 \\(AR \\equiv \\frac{b^2}{S}\\)를 도입하면 타원 날개의 닫힌 해가 얻어집니다.\n\n\\(L = \\frac{\\pi}{4}\\rho_{\\infty} V_{\\infty} b\\Gamma_0, \\qquad \\alpha_i = \\frac{C_L}{\\pi AR}, \\qquad C_{D,i} = \\frac{C_L^2}{\\pi AR}\\)\n\n모든 가능한 스팬 방향 양력 분포 가운데 타원 분포가 주어진 양력과 스팬에서 유도 항력을 이론적 최소값(\\(e = 1, \\delta = 0\\))으로 만들어 줍니다.",
+            "stageState": {
+              "assetId": "fig-05-wing-circulation-gamma",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "타원 순환 분포의 일정 내리흐름과 최소 유도 항력 증명",
+              "chunks": [
+                "\\Gamma(y) = \\Gamma_0\\sqrt{1 - \\left(\\frac{2y}{b}\\right)^2},\\qquad w = -\\frac{\\Gamma_0}{2b},\\qquad \\alpha_i = \\frac{C_L}{\\pi AR},\\qquad C_{D,i} = \\frac{C_L^2}{\\pi AR}"
+              ],
+              "items": [
+                "일정 내리흐름 특이성: 타원 순환 분포를 프란틀 유도 속도 적분에 대입해 글라우어트 적분 항등식을 쓰면 좌표 \\(y_0\\)가 소거되어, 스팬 어느 위치에서나 내리흐름이 동일한 상수 \\(-\\frac{\\Gamma_0}{2b}\\)가 됩니다.",
+                "최소 유도 항력 정리: 주어진 총 양력과 스팬에서 유도 항력 적분을 변분 최소화하면 정확히 타원 순환 분포(\\(\\delta = 0, e = 1\\))가 유일한 최적해로 도출됩니다.",
+                "설계 구현 방법: 비틀림이 없는 타원 평면형 날개(예: 스핏파이어 주익)뿐 아니라, 제작이 쉬운 테이퍼 날개에 적절한 기하 비틀림(워시아웃)을 부여해도 타원 양력 분포에 매우 가깝게 근사할 수 있습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-prandtl-lifting-line-b3",
+            "anchor": "수평 등속 비행(\\(L = W\\))에서 유도 항력 \\(D_i = \\frac{W^2}{q_\\infty S\\pi AR} \\propto \\frac{1}{V_\\infty^2}\\)는 속력 제곱에 반비례하므로, 저속 이착륙 구간일수록 커지고 가로세로비가 클수록 크게 줄어듭니다.",
+            "prose": "유도 항력 계수가 \\(C_L^2\\)에 비례하고 가로세로비 \\(AR\\)에 반비례하므로, 수평 등속 비행(\\(L = W\\))의 실제 유도 항력 크기 \\(D_i\\)는 다음과 같이 전개됩니다.\n\n\\(D_i = q_{\\infty}S\\frac{C_L^2}{\\pi AR} = \\frac{W^2}{q_{\\infty}S\\pi AR} = \\frac{2W^2}{\\rho_{\\infty}V_{\\infty}^2\\pi b^2} \\propto \\frac{1}{V_{\\infty}^2}\\)\n\n속도가 느릴수록 같은 무게를 띄우기 위해 \\(C_L\\)이 커져야 하므로 유도 항력은 고속이 아니라 저속 고양력 구간에서 급증합니다. 글라이더와 장거리 정찰기가 매우 큰 가로세로비(\\(AR\\))를 채택하는 이유가 바로 이 \\(AR\\) 반비례 관계 때문입니다.",
+            "stageState": {
+              "assetId": "causal-ch05-wing",
+              "step": 1
+            },
+            "rigor": {
+              "title": "수평 비행 속도 변화에 따른 유도 항력 반비례 거동",
+              "chunks": [
+                "L = W = \\frac{1}{2}\\rho_\\infty V_\\infty^2 S C_L \\;\\Longrightarrow\\; D_i = \\frac{2W^2}{\\rho_\\infty V_\\infty^2 \\pi b^2 e} \\propto \\frac{1}{V_\\infty^2}"
+              ],
+              "items": [
+                "스팬 하중 지배 원리: 유도 항력 식에서 날개 면적 \\(S\\)가 소거되어 \\(D_i\\)는 오직 스팬 하중 \\(\\frac{W}{b}\\)의 제곱에 비례하므로, 면적보다 날개 폭 \\(b\\)를 늘리는 것이 유도 항력 저감의 직접 해법입니다.",
+                "저속 급증 이유: 수평 비행에서 속도가 절반으로 떨어지면 무게를 지탱하기 위해 \\(C_L\\)이 4배 커져야 하고 \\(C_{D,i} \\propto C_L^2\\)은 16배로 뛰므로, 동압이 4분의 1로 줄어도 실제 유도 항력 \\(D_i\\)는 4배 커집니다.",
+                "글라이더 대 곡예기 대조: 저속 장거리 활공이 목표인 글라이더는 \\(AR = 20\\text{–}30\\)의 긴 날개로 유도 항력을 극소화하고, 고속 기동성과 롤 응답이 중요한 곡예기·전투기는 \\(AR = 3\\text{–}6\\)의 짧은 날개를 택합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-elliptic-spanload",
+            "kind": "diagram",
+            "groundClass": "process",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 292.5' role='img' aria-label='타원 양력 순환 분포 Γ(y) = Γ_0 sqrt(1-(2y/b)^2)와 스팬 전체 일정 내리흐름 w = -Γ_0/(2b)'><text x='320' y='24' font-size='17.0' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>타원 순환 분포 Γ(y)와 일정 내리흐름 w</text><path d='M 96.00,176.00 L 102.20,152.44 L 108.40,142.97 L 114.60,135.90 L 120.80,130.10 L 127.00,125.15 L 133.20,120.80 L 139.40,116.93 L 145.60,113.45 L 151.80,110.30 L 158.00,107.43 L 164.20,104.80 L 170.40,102.40 L 176.60,100.20 L 182.80,98.18 L 189.00,96.33 L 195.20,94.63 L 201.40,93.09 L 207.60,91.68 L 213.80,90.41 L 220.00,89.26 L 226.20,88.24 L 232.40,87.33 L 238.60,86.54 L 244.80,85.86 L 251.00,85.29 L 257.20,84.82 L 263.40,84.46 L 269.60,84.20 L 275.80,84.05 L 282.00,84.00 L 288.20,84.05 L 294.40,84.20 L 300.60,84.46 L 306.80,84.82 L 313.00,85.29 L 319.20,85.86 L 325.40,86.54 L 331.60,87.33 L 337.80,88.24 L 344.00,89.26 L 350.20,90.41 L 356.40,91.68 L 362.60,93.09 L 368.80,94.63 L 375.00,96.33 L 381.20,98.18 L 387.40,100.20 L 393.60,102.40 L 399.80,104.80 L 406.00,107.43 L 412.20,110.30 L 418.40,113.45 L 424.60,116.93 L 430.80,120.80 L 437.00,125.15 L 443.20,130.10 L 449.40,135.90 L 455.60,142.97 L 461.80,152.44 L 468.00,176.00 Z' fill='#dbe7f3' fill-opacity='0.68' stroke='#2f6690' stroke-width='2.5' stroke-linejoin='round'/><line x1='96.0' y1='176.0' x2='468.0' y2='176.0' stroke='#1f2933' stroke-width='2.4'/><line x1='282.0' y1='84.0' x2='282.0' y2='100.0' class='guide' stroke='#6b4a63' stroke-width='1.4' stroke-dasharray='4 3'/><line x1='282.0' y1='166.0' x2='282.0' y2='176.0' class='guide' stroke='#6b4a63' stroke-width='1.4' stroke-dasharray='4 3'/><circle cx='282.0' cy='84.0' r='4.2' fill='#6b4a63'/><text x='282.0' y='70.0' font-size='15.75' font-weight='700' fill='#6b4a63' text-anchor='middle'>최대 순환 Γ<tspan dy='2.5' font-size='13.2'>0</tspan><tspan dy='-2.5'> (y = 0)</tspan></text><line x1='132.00' y1='182.00' x2='132.00' y2='215.00' stroke='#a8442a' stroke-width='1.8' stroke-linecap='butt'/><path d='M132.00,224.00 L128.20,215.00 L135.80,215.00 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='182.00' y1='182.00' x2='182.00' y2='215.00' stroke='#a8442a' stroke-width='1.8' stroke-linecap='butt'/><path d='M182.00,224.00 L178.20,215.00 L185.80,215.00 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='232.00' y1='182.00' x2='232.00' y2='215.00' stroke='#a8442a' stroke-width='1.8' stroke-linecap='butt'/><path d='M232.00,224.00 L228.20,215.00 L235.80,215.00 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='282.00' y1='182.00' x2='282.00' y2='215.00' stroke='#a8442a' stroke-width='1.8' stroke-linecap='butt'/><path d='M282.00,224.00 L278.20,215.00 L285.80,215.00 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='332.00' y1='182.00' x2='332.00' y2='215.00' stroke='#a8442a' stroke-width='1.8' stroke-linecap='butt'/><path d='M332.00,224.00 L328.20,215.00 L335.80,215.00 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='382.00' y1='182.00' x2='382.00' y2='215.00' stroke='#a8442a' stroke-width='1.8' stroke-linecap='butt'/><path d='M382.00,224.00 L378.20,215.00 L385.80,215.00 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='432.00' y1='182.00' x2='432.00' y2='215.00' stroke='#a8442a' stroke-width='1.8' stroke-linecap='butt'/><path d='M432.00,224.00 L428.20,215.00 L435.80,215.00 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><line x1='96.0' y1='224.0' x2='468.0' y2='224.0' class='guide' stroke='#a8442a' stroke-width='1.5' stroke-dasharray='5 4'/><text x='246.0' y='145.0' font-size='15.75' font-weight='700' fill='#2f6690' text-anchor='end'>Γ(y) = Γ<tspan dy='2.5' font-size='13.2'>0</tspan></text><path d='M 256.0,142.0 L 260.0,142.0 L 265.0,160.0 L 273.0,108.0 L 398.0,108.0' fill='none' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/><text x='282.0' y='145.0' font-size='15.75' font-weight='700' fill='#2f6690' text-anchor='start'>1 −</text><path d='M 325.0,117.0 Q 317.0,139.0 325.0,161.0' fill='none' stroke='#2f6690' stroke-width='1.6' stroke-linecap='round'/><g class='frac'><text x='347' y='133.42' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2f6690' font-weight='700'>2y</text><line x1='334.71' y1='139.5' x2='359.29' y2='139.5' stroke='#2f6690' stroke-width='1.02' stroke-linecap='butt'/><text x='347' y='156.76' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2f6690'>b</text></g><path d='M 369.0,117.0 Q 377.0,139.0 369.0,161.0' fill='none' stroke='#2f6690' stroke-width='1.6' stroke-linecap='round'/><text x='384.0' y='132.0' font-size='15.75' fill='#2f6690' text-anchor='start'>²</text><text x='576' y='210' font-size='15.75' fill='#a8442a' text-anchor='end'>w = −</text><text x='602.0' y='193.0' font-size='15.75' fill='#a8442a' text-anchor='middle'>Γ<tspan dy='2.5' font-size='13.2'>0</tspan></text><line x1='584.0' y1='205.0' x2='620.0' y2='205.0' stroke='#a8442a' stroke-width='1.5'/><text x='602.0' y='228.5' font-size='15.75' fill='#a8442a' text-anchor='middle'>2b</text><text x='84' y='181.0' font-size='15.75' fill='#1f2933' text-anchor='end'>−0.5b</text><text x='480' y='181.0' font-size='15.75' fill='#1f2933' text-anchor='start'>+0.5b</text><text x='320' y='254' font-size='15.75' fill='#a8442a' text-anchor='middle'>스팬 전체 일정 내리흐름 (유도 항력 최소)</text><text x='320' y='290' font-size='15.75' fill='#5a6472' text-anchor='middle'>타원 순환 분포일 때만 내리흐름 w가 일정해지며 δ = 0 최소 유도 항력을 얻습니다</text></svg>",
+            "afterParagraph": 4,
+            "title": "타원 양력 분포와 스팬 전체 일정 내리흐름",
+            "tabLabel": "타원 분포·일정 w"
+          },
+          {
+            "id": "fig-05-wing-circulation-gamma",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 320.5' role='img' aria-label='타원 날개, 테이퍼 날개(λ=0.4), 직사각형 날개의 정규화 순환 분포 Γ(η)/Γ_0 비교'><text x='320' y='24' font-size='17.0' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>날개 평면형에 따른 정규화 순환 곡선 비교</text><line x1='96.0' y1='219.0' x2='96.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='96.0' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>−1</text><line x1='217.0' y1='219.0' x2='217.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='217.0' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>−0.5</text><line x1='338.0' y1='219.0' x2='338.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='338.0' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>0</text><line x1='459.0' y1='219.0' x2='459.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='459.0' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>0.5</text><line x1='580.0' y1='219.0' x2='580.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='580.0' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>1</text><line x1='96.0' y1='224.0' x2='101.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='86.0' y='229.0' font-size='15.75' fill='#5a6472' text-anchor='end'>0</text><line x1='96.0' y1='187.5' x2='101.0' y2='187.5' stroke='#94a3b8' stroke-width='1.1'/><text x='86.0' y='192.5' font-size='15.75' fill='#5a6472' text-anchor='end'>0.25</text><line x1='96.0' y1='151.0' x2='101.0' y2='151.0' stroke='#94a3b8' stroke-width='1.1'/><text x='86.0' y='156.0' font-size='15.75' fill='#5a6472' text-anchor='end'>0.5</text><line x1='96.0' y1='114.5' x2='101.0' y2='114.5' stroke='#94a3b8' stroke-width='1.1'/><text x='86.0' y='119.5' font-size='15.75' fill='#5a6472' text-anchor='end'>0.75</text><line x1='96.0' y1='78.0' x2='101.0' y2='78.0' stroke='#94a3b8' stroke-width='1.1'/><text x='86.0' y='83.0' font-size='15.75' fill='#5a6472' text-anchor='end'>1.0</text><line x1='96.0' y1='62.0' x2='96.0' y2='224.0' stroke='#1f2933' stroke-width='1.6'/><line x1='96.0' y1='224.0' x2='580.0' y2='224.0' stroke='#1f2933' stroke-width='1.6'/><text x='384' y='282' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='end'>무차원 날개폭 좌표 η =</text><text x='408.0' y='265.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>2y</text><line x1='394.0' y1='277.0' x2='422.0' y2='277.0' stroke='#1f2933' stroke-width='1.5'/><text x='408.0' y='300.5' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>b</text><text x='24' y='148' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' transform='rotate(-90 24,148)'>정규화 순환 분포</text><text x='132.0' y='50.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>Γ(η)</text><line x1='112.0' y1='62.0' x2='152.0' y2='62.0' stroke='#1f2933' stroke-width='1.5'/><text x='132.0' y='85.5' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>Γ<tspan dy='2.5' font-size='13.2'>0</tspan></text><path d='M 96.00,224.00 L 96.05,221.13 L 96.19,218.27 L 96.42,215.40 L 96.75,212.54 L 97.17,209.69 L 97.68,206.84 L 98.28,204.00 L 98.98,201.16 L 99.77,198.33 L 100.65,195.52 L 101.62,192.71 L 102.69,189.92 L 103.84,187.14 L 105.09,184.37 L 106.42,181.62 L 107.84,178.88 L 109.36,176.17 L 110.96,173.47 L 112.65,170.79 L 114.42,168.13 L 116.28,165.49 L 118.23,162.88 L 120.26,160.28 L 122.38,157.72 L 124.58,155.18 L 126.86,152.66 L 129.22,150.17 L 131.66,147.72 L 134.18,145.29 L 136.78,142.89 L 139.46,140.52 L 142.22,138.18 L 145.05,135.88 L 147.95,133.61 L 150.93,131.38 L 153.98,129.18 L 157.10,127.02 L 160.29,124.90 L 163.55,122.81 L 166.88,120.76 L 170.27,118.76 L 173.73,116.79 L 177.25,114.86 L 180.83,112.98 L 184.48,111.14 L 188.18,109.34 L 191.94,107.59 L 195.76,105.88 L 199.63,104.22 L 203.55,102.61 L 207.53,101.04 L 211.56,99.51 L 215.63,98.04 L 219.75,96.62 L 223.92,95.24 L 228.13,93.91 L 232.39,92.64 L 236.68,91.41 L 241.02,90.24 L 245.39,89.11 L 249.80,88.04 L 254.24,87.02 L 258.71,86.06 L 263.22,85.15 L 267.75,84.29 L 272.31,83.48 L 276.90,82.73 L 281.51,82.03 L 286.14,81.39 L 290.79,80.81 L 295.46,80.27 L 300.14,79.80 L 304.84,79.38 L 309.56,79.01 L 314.28,78.70 L 319.01,78.45 L 323.75,78.25 L 328.50,78.11 L 333.25,78.03 L 338.00,78.00' data-shape='rising' data-flat-on='none' fill='none' stroke='#2f6690' stroke-width='2.5' stroke-linejoin='round'/><path d='M 338.00,78.00 L 342.75,78.03 L 347.50,78.11 L 352.25,78.25 L 356.99,78.45 L 361.72,78.70 L 366.44,79.01 L 371.16,79.38 L 375.86,79.80 L 380.54,80.27 L 385.21,80.81 L 389.86,81.39 L 394.49,82.03 L 399.10,82.73 L 403.69,83.48 L 408.25,84.29 L 412.78,85.15 L 417.29,86.06 L 421.76,87.02 L 426.20,88.04 L 430.61,89.11 L 434.98,90.24 L 439.32,91.41 L 443.61,92.64 L 447.87,93.91 L 452.08,95.24 L 456.25,96.62 L 460.37,98.04 L 464.44,99.51 L 468.47,101.04 L 472.45,102.61 L 476.37,104.22 L 480.24,105.88 L 484.06,107.59 L 487.82,109.34 L 491.52,111.14 L 495.17,112.98 L 498.75,114.86 L 502.27,116.79 L 505.73,118.76 L 509.12,120.76 L 512.45,122.81 L 515.71,124.90 L 518.90,127.02 L 522.02,129.18 L 525.07,131.38 L 528.05,133.61 L 530.95,135.88 L 533.78,138.18 L 536.54,140.52 L 539.22,142.89 L 541.82,145.29 L 544.34,147.72 L 546.78,150.17 L 549.14,152.66 L 551.42,155.18 L 553.62,157.72 L 555.74,160.28 L 557.77,162.88 L 559.72,165.49 L 561.58,168.13 L 563.35,170.79 L 565.04,173.47 L 566.64,176.17 L 568.16,178.88 L 569.58,181.62 L 570.91,184.37 L 572.16,187.14 L 573.31,189.92 L 574.38,192.71 L 575.35,195.52 L 576.23,198.33 L 577.02,201.16 L 577.72,204.00 L 578.32,206.84 L 578.83,209.69 L 579.25,212.54 L 579.58,215.40 L 579.81,218.27 L 579.95,221.13 L 580.00,224.00' data-shape='falling' data-flat-on='none' fill='none' stroke='#2f6690' stroke-width='2.5' stroke-linejoin='round'/><path d='M 96.00,224.00 L 96.05,218.79 L 96.19,213.60 L 96.42,208.42 L 96.75,203.29 L 97.17,198.21 L 97.68,193.19 L 98.28,188.24 L 98.98,183.38 L 99.77,178.61 L 100.65,173.94 L 101.62,169.39 L 102.69,164.96 L 103.84,160.67 L 105.09,156.50 L 106.42,152.49 L 107.84,148.62 L 109.36,144.90 L 110.96,141.34 L 112.65,137.93 L 114.42,134.69 L 116.28,131.61 L 118.23,128.69 L 120.26,125.92 L 122.38,123.32 L 124.58,120.87 L 126.86,118.57 L 129.22,116.42 L 131.66,114.41 L 134.18,112.54 L 136.78,110.80 L 139.46,109.19 L 142.22,107.69 L 145.05,106.31 L 147.95,105.03 L 150.93,103.84 L 153.98,102.75 L 157.10,101.73 L 160.29,100.79 L 163.55,99.91 L 166.88,99.09 L 170.27,98.32 L 173.73,97.59 L 177.25,96.90 L 180.83,96.23 L 184.48,95.59 L 188.18,94.97 L 191.94,94.36 L 195.76,93.76 L 199.63,93.17 L 203.55,92.58 L 207.53,91.98 L 211.56,91.38 L 215.63,90.78 L 219.75,90.17 L 223.92,89.55 L 228.13,88.92 L 232.39,88.29 L 236.68,87.66 L 241.02,87.02 L 245.39,86.38 L 249.80,85.73 L 254.24,85.10 L 258.71,84.47 L 263.22,83.85 L 267.75,83.24 L 272.31,82.65 L 276.90,82.07 L 281.51,81.53 L 286.14,81.01 L 290.79,80.52 L 295.46,80.07 L 300.14,79.65 L 304.84,79.28 L 309.56,78.95 L 314.28,78.66 L 319.01,78.43 L 323.75,78.24 L 328.50,78.11 L 333.25,78.03 L 338.00,78.00' data-shape='rising' data-flat-on='none' fill='none' stroke='#a8442a' stroke-width='2.1' stroke-linejoin='round' stroke-dasharray='6 4' class='guide'/><path d='M 338.00,78.00 L 342.75,78.03 L 347.50,78.11 L 352.25,78.24 L 356.99,78.43 L 361.72,78.66 L 366.44,78.95 L 371.16,79.28 L 375.86,79.65 L 380.54,80.07 L 385.21,80.52 L 389.86,81.01 L 394.49,81.53 L 399.10,82.07 L 403.69,82.65 L 408.25,83.24 L 412.78,83.85 L 417.29,84.47 L 421.76,85.10 L 426.20,85.73 L 430.61,86.38 L 434.98,87.02 L 439.32,87.66 L 443.61,88.29 L 447.87,88.92 L 452.08,89.55 L 456.25,90.17 L 460.37,90.78 L 464.44,91.38 L 468.47,91.98 L 472.45,92.58 L 476.37,93.17 L 480.24,93.76 L 484.06,94.36 L 487.82,94.97 L 491.52,95.59 L 495.17,96.23 L 498.75,96.90 L 502.27,97.59 L 505.73,98.32 L 509.12,99.09 L 512.45,99.91 L 515.71,100.79 L 518.90,101.73 L 522.02,102.75 L 525.07,103.84 L 528.05,105.03 L 530.95,106.31 L 533.78,107.69 L 536.54,109.19 L 539.22,110.80 L 541.82,112.54 L 544.34,114.41 L 546.78,116.42 L 549.14,118.57 L 551.42,120.87 L 553.62,123.32 L 555.74,125.92 L 557.77,128.69 L 559.72,131.61 L 561.58,134.69 L 563.35,137.93 L 565.04,141.34 L 566.64,144.90 L 568.16,148.62 L 569.58,152.49 L 570.91,156.50 L 572.16,160.67 L 573.31,164.96 L 574.38,169.39 L 575.35,173.94 L 576.23,178.61 L 577.02,183.38 L 577.72,188.24 L 578.32,193.19 L 578.83,198.21 L 579.25,203.29 L 579.58,208.42 L 579.81,213.60 L 579.95,218.79 L 580.00,224.00' data-shape='falling' data-flat-on='none' fill='none' stroke='#a8442a' stroke-width='2.1' stroke-linejoin='round' stroke-dasharray='6 4' class='guide'/><path d='M 96.00,224.00 L 96.05,221.46 L 96.19,218.92 L 96.42,216.39 L 96.75,213.86 L 97.17,211.33 L 97.68,208.81 L 98.28,206.30 L 98.98,203.79 L 99.77,201.29 L 100.65,198.81 L 101.62,196.33 L 102.69,193.87 L 103.84,191.42 L 105.09,188.98 L 106.42,186.55 L 107.84,184.14 L 109.36,181.74 L 110.96,179.36 L 112.65,176.99 L 114.42,174.64 L 116.28,172.31 L 118.23,169.98 L 120.26,167.68 L 122.38,165.38 L 124.58,163.11 L 126.86,160.84 L 129.22,158.59 L 131.66,156.36 L 134.18,154.14 L 136.78,151.93 L 139.46,149.74 L 142.22,147.56 L 145.05,145.39 L 147.95,143.24 L 150.93,141.10 L 153.98,138.97 L 157.10,136.86 L 160.29,134.75 L 163.55,132.67 L 166.88,130.59 L 170.27,128.54 L 173.73,126.49 L 177.25,124.47 L 180.83,122.46 L 184.48,120.47 L 188.18,118.50 L 191.94,116.55 L 195.76,114.62 L 199.63,112.71 L 203.55,110.83 L 207.53,108.98 L 211.56,107.16 L 215.63,105.37 L 219.75,103.62 L 223.92,101.90 L 228.13,100.22 L 232.39,98.58 L 236.68,96.99 L 241.02,95.44 L 245.39,93.94 L 249.80,92.49 L 254.24,91.10 L 258.71,89.76 L 263.22,88.49 L 267.75,87.27 L 272.31,86.13 L 276.90,85.04 L 281.51,84.03 L 286.14,83.09 L 290.79,82.23 L 295.46,81.44 L 300.14,80.73 L 304.84,80.09 L 309.56,79.54 L 314.28,79.07 L 319.01,78.69 L 323.75,78.39 L 328.50,78.17 L 333.25,78.04 L 338.00,78.00' data-shape='rising' data-flat-on='none' fill='none' stroke='#2f6b63' stroke-width='2.2' stroke-linejoin='round'/><path d='M 338.00,78.00 L 342.75,78.04 L 347.50,78.17 L 352.25,78.39 L 356.99,78.69 L 361.72,79.07 L 366.44,79.54 L 371.16,80.09 L 375.86,80.73 L 380.54,81.44 L 385.21,82.23 L 389.86,83.09 L 394.49,84.03 L 399.10,85.04 L 403.69,86.13 L 408.25,87.27 L 412.78,88.49 L 417.29,89.76 L 421.76,91.10 L 426.20,92.49 L 430.61,93.94 L 434.98,95.44 L 439.32,96.99 L 443.61,98.58 L 447.87,100.22 L 452.08,101.90 L 456.25,103.62 L 460.37,105.37 L 464.44,107.16 L 468.47,108.98 L 472.45,110.83 L 476.37,112.71 L 480.24,114.62 L 484.06,116.55 L 487.82,118.50 L 491.52,120.47 L 495.17,122.46 L 498.75,124.47 L 502.27,126.49 L 505.73,128.54 L 509.12,130.59 L 512.45,132.67 L 515.71,134.75 L 518.90,136.86 L 522.02,138.97 L 525.07,141.10 L 528.05,143.24 L 530.95,145.39 L 533.78,147.56 L 536.54,149.74 L 539.22,151.93 L 541.82,154.14 L 544.34,156.36 L 546.78,158.59 L 549.14,160.84 L 551.42,163.11 L 553.62,165.38 L 555.74,167.68 L 557.77,169.98 L 559.72,172.31 L 561.58,174.64 L 563.35,176.99 L 565.04,179.36 L 566.64,181.74 L 568.16,184.14 L 569.58,186.55 L 570.91,188.98 L 572.16,191.42 L 573.31,193.87 L 574.38,196.33 L 575.35,198.81 L 576.23,201.29 L 577.02,203.79 L 577.72,206.30 L 578.32,208.81 L 578.83,211.33 L 579.25,213.86 L 579.58,216.39 L 579.81,218.92 L 579.95,221.46 L 580.00,224.00' data-shape='falling' data-flat-on='none' fill='none' stroke='#2f6b63' stroke-width='2.2' stroke-linejoin='round'/><rect data-group='body' x='204' y='128' width='268' height='88' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.1'/><line x1='214' y1='150' x2='238' y2='150' stroke='#2f6690' stroke-width='2.4'/><text x='246' y='155' font-size='15.75' fill='#1f2933'>타원 날개 (δ = 0)</text><line x1='214' y1='174' x2='238' y2='174' stroke='#2f6b63' stroke-width='2.2'/><text x='246' y='179' font-size='15.75' fill='#1f2933'>테이퍼 비 λ=0.4 (c<tspan dy='2.5' font-size='13.2'>t</tspan><tspan dy='-2.5'>, c</tspan><tspan dy='2.5' font-size='13.2'>r</tspan><tspan dy='-2.5'> 비)</tspan></text><line x1='214' y1='198' x2='238' y2='198' class='guide' stroke='#a8442a' stroke-width='2.2' stroke-dasharray='5 3'/><text x='246' y='203' font-size='15.75' fill='#1f2933'>직사각형 날개 (AR = 6)</text><text x='320' y='318' font-size='15.75' fill='#5a6472' text-anchor='middle'>테이퍼 비 λ ≈ 0.4는 제작이 쉬우면서도 타원 분포에 가까워 δ가 작습니다</text></svg>",
+            "afterParagraph": 12,
+            "title": "평면형별 정규화 순환 분포와 프란틀 양력선 해",
+            "tabLabel": "평면형별 순환 분포"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-wing-vs-airfoil-cdi",
+            "note": "유도 항력 계수는 \\(C_L^2\\) 에 비례하고 가로세로비 \\(AR\\) 에 반비례합니다. 따라서 이륙·착륙처럼 저속 고양력(\\(C_L\\) 큼) 상태일수록 유도 항력이 급격히 커지므로, 장거리 순항기나 글라이더는 \\(AR\\) 을 크게 키워 \\(C_{D,i}\\) 를 낮춥니다.",
+            "belief": "유도 항력이 속도가 빠를수록 커진다고(형상 항력처럼) 생각하는 것",
+            "refute": "속도가 느릴수록 같은 무게를 띄우기 위해 양력 계수가 커지므로 유도 항력 \\(D_i\\) 는 오히려 저속에서 커집니다.",
+            "why": "양력 계수 \\(C_L\\) 이 속력 제곱에 반비례하므로 \\(D_i \\propto q S C_L^2 \\propto \\frac{W^2}{q b^2}\\) 로 속력 제곱에 반비례합니다.",
+            "model": "저속 구간은 유도 항력 지배, 고속 구간은 유해(형상) 항력 지배로 구분해 판단합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-ellip-01",
+            "title": "유도 항력을 줄이는 스팬 방향 분포",
+            "prompt": "평면 날개의 양력선 이론에서 자유흐름 조건과 날개폭, 총양력을 고정합니다. 스팬 방향 양력 분포 가운데 유도 항력을 이론적 최소값으로 만드는 분포는 무엇이며, 이때 스팬 방향 내리흐름 속도 \\(w(y)\\)는 어떤 형태를 띠나요?",
+            "answer": "타원 양력 분포(\\(\\Gamma(y) = \\Gamma_0\\sqrt{1-(\\frac{2y}{b})^2}\\))이며, 이때 내리흐름은 스팬 위치와 무관하게 일정한 상수 \\(w = -\\frac{\\Gamma_0}{2b}\\)가 됩니다."
+          },
+          {
+            "id": "wu-ch05-ellip-02",
+            "title": "수평 비행 속도 감소 시 유도 항력 변화 방향",
+            "prompt": "무게가 일정한 항공기가 수평 등속 비행 중 속도를 절반으로 줄이면, 유도 항력 \\(D_i\\)는 형상 항력처럼 줄어드나요 아니면 몇 배로 커지나요?",
+            "answer": "4배로 커집니다. \\(L = W\\) 일정 조건에서 \\(C_L \\propto V_\\infty^{-2}\\)이므로 \\(D_i \\propto q_\\infty C_L^2 \\propto V_\\infty^{-2}\\)로 속력 제곱에 반비례하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "타원 양력선 해 적용과 속도별 유도 항력 거동 판별",
+          "prompt": "타원 양력 분포를 갖는 항공기의 유도 받음각·유도 항력과 비행 속도 변화에 따른 항력 거동을 분석할 때 올바른 조합을 고르시오.",
+          "slot1Label": "① 타원 날개(b, S, \\(C_L\\) 주어짐)에서 유도 받음각 \\(\\alpha_i\\) 와 유도 항력 계수 \\(C_{D,i}\\) 의 첫 식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "가로세로비 \\(AR = \\frac{b^2}{S}\\)를 구해 \\(\\alpha_i\\)와 \\(C_{D,i} = \\frac{C_L^2}{\\pi AR}\\) 산출"
+            },
+            {
+              "id": "b",
+              "label": "평균 시위 대비 스팬 제곱 대신 \\(AR = \\frac{S}{b^2}\\)로 정의해 \\(\\alpha_i\\)와 \\(C_{D,i} = \\frac{C_L^2}{\\pi AR}\\) 산출"
+            },
+            {
+              "id": "c",
+              "label": "타원 분포에서는 내리흐름이 0으로 상쇄되므로 \\(C_{D,i} = 0\\)으로 판정"
+            }
+          ],
+          "slot2Label": "② 수평 등속 비행(L = W)에서 속도가 느려질 때 유도 항력 \\(D_i\\) 의 변화",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "저속일수록 동압 \\(q_\\infty\\)가 작아지므로 형상 항력처럼 유도 항력도 \\(D_i \\propto V^2\\)으로 감소"
+            },
+            {
+              "id": "y",
+              "label": "\\(C_L \\propto V^{-2}\\) 급증으로 유도 항력 \\(D_i \\propto V^{-2}\\)로 커짐"
+            },
+            {
+              "id": "z",
+              "label": "무게와 스팬이 고정되면 비행 속도가 바뀌어도 유도 항력은 일정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "타원 분포는 \\(AR = \\frac{b^2}{S}\\) 로 \\(\\alpha_i = \\frac{C_L}{\\pi AR}\\) 과 최소 유도 항력 \\(C_{D,i} = \\frac{C_L^2}{\\pi AR}\\) 을 주며, 수평 비행에서는 속력이 느려질수록 유도 항력이 속력 제곱에 반비례해 커집니다.",
+          "errMsg": "타원 날개는 내리흐름이 0이 아니라 스팬 전체에서 일정한 상수이며, 유도 항력 \\(D_i\\) 는 동압의 감소보다 \\(C_L^2\\) 의 증가가 더 커서 저속에서 폭증합니다."
+        }
+      },
+      {
+        "id": "sec-general-aspect-ratio",
+        "num": "5.3절",
+        "heading": "일반 평면형 날개와 가로세로비 효과",
+        "topicTag": "일반 스팬 푸리에 급수, 유도 항력 인자 δ, 스팬 효율 e, 유한 양력 기울기, AR 환산",
+        "defaultAsset": "fig-aspect-ratio-slope",
+        "assets": [
+          "fig-aspect-ratio-slope",
+          "causal-ch05-wing"
+        ],
+        "beats": [
+          {
+            "id": "sec-general-aspect-ratio-b1",
+            "anchor": "직사각형·테이퍼 등 일반 평면형 날개는 순환을 푸리에 사인 급수로 전개하며, 전체 양력은 첫째 항 \\(A_1\\)만 결정하고 고조파 항들은 양수 인자 \\(\\delta\\)를 통해 유도 항력만 키웁니다.",
+            "prose": "타원이 아닌 임의 평면형 날개(직사각형, 테이퍼 날개 등)는 좌표 치환 \\(y = -\\frac{b}{2}\\cos\\theta\\) 위에서 순환을 푸리에 사인 급수 \\(\\Gamma(\\theta) = 2b V_{\\infty}\\sum_{n=1}^N A_n\\sin n\\theta\\)로 전개합니다. 스팬 전체를 적분하면 양력과 유도 항력 계수가 간결하게 분리됩니다.\n\n\\(C_L = \\pi AR\\, A_1, \\qquad C_{D,i} = \\frac{C_L^2}{\\pi AR}(1 + \\delta) = \\frac{C_L^2}{\\pi e AR}, \\qquad \\delta = \\sum_{n=2}^N n\\left(\\frac{A_n}{A_1}\\right)^2 \\ge 0, \\qquad e = \\frac{1}{1 + \\delta} \\le 1\\)\n\n모든 고조파 항이 제곱으로 양수 기여를 하므로 어떤 일반 평면형도 타원 분포(\\(\\delta = 0, e = 1\\))보다 유도 항력을 줄일 수 없습니다. 다만 테이퍼 비 \\(\\lambda \\approx 0.3\\text{–}0.4\\)인 사다리꼴 날개는 타원 분포에 매우 가까워 \\(\\delta\\)가 1~2 % 수준에 불과합니다.",
+            "stageState": {
+              "assetId": "fig-aspect-ratio-slope",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "일반 평면형 푸리에 급수 전개와 글라우어트 단엽 방정식",
+              "chunks": [
+                "\\Gamma(\\theta) = 2bV_\\infty\\sum_{n=1}^{N} A_n\\sin n\\theta,\\qquad \\sum_{n=1}^{N} A_n\\sin(n\\theta_0)\\left[\\frac{4b}{a_0 c(\\theta_0)} + \\frac{n}{\\sin\\theta_0}\\right] = \\alpha(\\theta_0) - \\alpha_{L=0}(\\theta_0)"
+              ],
+              "items": [
+                "용어 뜻풀이: 스팬 효율 인자(span efficiency factor) \\(e = \\frac{1}{1+\\delta}\\)는 일반 평면형 날개가 이상적인 타원 양력 분포 대비 유도 항력을 얼마나 효율적으로 억제하는지 나타내는 0과 1 사이의 무차원 지수입니다.",
+                "제1고조파 유일성: 스팬 적분 시 \\(\\sin n\\theta\\sin\\theta\\)의 직교성 때문에 총 양력 계수 \\(C_L\\)에는 오직 \\(A_1\\)만 기여하며, 대칭 날개에서는 홀수 항(\\(A_3, A_5, \\cdots\\))만 살아남아 양수 인자 \\(\\delta > 0\\)를 만듭니다.",
+                "테이퍼 비 최적 구간: 비틀림 없는 직사각형 날개는 \\(\\delta\\)가 0.05–0.12 수준으로 유도 항력 손실이 크지만, 테이퍼 비 \\(\\lambda = \\frac{c_t}{c_r} \\approx 0.35\\text{–}0.45\\)를 주면 \\(\\delta < 0.015\\)로 타원 날개와 1 % 이내 효율에 도달합니다.",
+                "글라우어트 단엽 대수 방정식(콜로케이션): 프란틀 양력선 적분-미분 방정식에 푸리에 급수와 글라우어트 적분 변환 \\(\\frac{1}{\\pi}\\int_0^{\\pi}\\frac{\\cos n\\theta}{\\cos\\theta - \\cos\\theta_0}\\,d\\theta = \\frac{\\sin n\\theta_0}{\\sin\\theta_0}\\)을 대입하면 \\(\\sum_{n=1}^{N} A_n\\sin(n\\theta_0)\\left[\\frac{4b}{a_0 c(\\theta_0)} + \\frac{n}{\\sin\\theta_0}\\right] = \\alpha(\\theta_0) - \\alpha_{L=0}(\\theta_0)\\)이 됩니다. \\(N\\)개의 스팬 위치 \\(\\theta_0\\)에서 이 대수식을 연립해 \\(A_n\\)을 직접 풉니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-general-aspect-ratio-b2",
+            "anchor": "유한 날개의 3차원 양력 기울기 \\(a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1+\\tau)}\\)는 가로세로비가 작을수록 2차원 기울기 \\(a_0\\)보다 완만해지지만, 무양력 받음각 \\(\\alpha_{L=0}\\)은 변하지 않습니다.",
+            "prose": "내리흐름이 유효 받음각을 줄이기 때문에 유한 날개의 3차원 양력 기울기 \\(a\\)는 2차원 익형 기울기 \\(a_0\\)보다 항상 작아지며, 서로 다른 가로세로비 \\(AR_1, AR_2\\)를 가진 동일 익형 날개의 풍동 자료는 프란틀 환산 공식으로 상호 변환합니다.\n\n\\(a = \\frac{a_0 \\pi AR}{\\pi AR + a_0(1 + \\tau)}, \\qquad \\alpha_2 = \\alpha_1 + \\frac{C_L}{\\pi}\\left(\\frac{1}{AR_2} - \\frac{1}{AR_1}\\right), \\qquad C_{D,2} = C_{D,1} + \\frac{C_L^2}{\\pi}\\left(\\frac{1}{AR_2} - \\frac{1}{AR_1}\\right)\\)\n\n양력이 0일 때는 날개끝 와류와 내리흐름도 사라지므로 가로세로비가 아무리 바뀌어도 **무양력 받음각 \\(\\alpha_{L=0}\\)은 전혀 변하지 않습니다.** 또한 위 식에서 분모 항 \\(\\pi AR\\)이 라디안 기준 무차원이므로 \\(a_0\\)도 반드시 라디안 기준(\\(\\mathrm{rad^{-1}}\\))으로 대입해야 합니다.",
+            "stageState": {
+              "assetId": "fig-aspect-ratio-slope",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "3차원 양력 기울기 공식, α_L=0 불변성 및 AR 환산식",
+              "chunks": [
+                "a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1 + \\tau)},\\qquad \\alpha_2 = \\alpha_1 + \\frac{C_L}{\\pi}\\left(\\frac{1}{AR_2} - \\frac{1}{AR_1}\\right),\\qquad C_{D,2} = C_{D,1} + \\frac{C_L^2}{\\pi}\\left(\\frac{1}{AR_2} - \\frac{1}{AR_1}\\right)"
+              ],
+              "items": [
+                "무양력 받음각 불변 원리: 양력이 0일 때는 날개끝 와류와 내리흐름도 모두 0이므로 유도 받음각 \\(\\alpha_i = 0\\)이 되어, 가로세로비가 바뀌어도 비틀림 없는 날개의 무양력 받음각 \\(\\alpha_{L=0}\\)은 2차원 익형과 동일하게 고정됩니다.",
+                "δ와 τ의 엄격한 구분: \\(\\delta\\)는 유도 항력 증가 인자이고 \\(\\tau\\)는 비타원 내리흐름 변동이 양력 기울기에 주는 보정 인자로 서로 다른 값이므로, 양력 기울기 공식 분모에 \\(e\\) 대신 반드시 \\((1 + \\tau)\\)를 넣어야 합니다.",
+                "라디안 단위 필수 확인: 분모의 \\(\\pi AR\\)이 라디안 기준이므로 익형 기울기 \\(a_0\\)를 반드시 \\(\\mathrm{rad^{-1}}\\)로 대입해 3차원 기울기 \\(a\\,[\\mathrm{rad^{-1}}]\\)를 구한 뒤, 필요하면 마지막에 \\(\\frac{\\pi}{180}\\)을 곱해 \\(\\mathrm{deg^{-1}}\\)로 환산합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-general-aspect-ratio-b3",
+            "anchor": "고속 순항에서는 평면형 차이(\\(\\delta\\))의 영향이 작지만 저속 착륙 접근에서는 유도 항력이 전체 항력의 절반 이상을 차지하며, 후퇴각 날개는 앞전 수직 속도 감소로 양력 기울기가 더 낮아집니다.",
+            "prose": "수평 등속 비행에서 유도 항력이 \\(D_i \\propto V_{\\infty}^{-2}\\)로 변하므로, 고속 순항(\\(C_L\\) 작음)에서는 평면형 차이(\\(\\delta\\) 약 2~10 %)가 전체 항력에 주는 영향이 미미하지만 저속 착륙 접근(\\(C_L\\) 큼)에서는 유도 항력이 전체 항력의 절반 이상을 차지합니다.\n\n또한 중간 시위선 후퇴각 \\(\\Lambda\\)가 있는 후퇴 날개는 날개 단면에 수직으로 들어오는 유효 속도 성분이 코사인 배로 줄어들어 양력 기울기가 직선 날개보다 더 낮아지며(쿠체만·헬름볼트 보정), 같은 양력을 내기 위해 더 큰 기하 받음각이 필요합니다.",
+            "stageState": {
+              "assetId": "causal-ch05-wing",
+              "step": 2
+            },
+            "rigor": {
+              "title": "저·고속 유도 항력 비중과 후퇴각 날개의 쿠체만-헬름볼트 식",
+              "chunks": [
+                "a_e = a_0\\cos\\Lambda_{c/2},\\qquad a = \\frac{a_e\\pi AR}{\\sqrt{(\\pi AR)^2 + a_e^2} + a_e}"
+              ],
+              "items": [
+                "고속 대 저속 비중 전환: 고속 순항에서는 \\(C_L\\)이 작아 평면형 차이(\\(\\delta\\))가 총 항력에 미치는 영향이 미미하지만, 저속 이착륙·상승 구간에서는 유도 항력이 전체 항력의 50 % 이상을 차지합니다.",
+                "후퇴각 날개 보정: 반시위 후퇴각 \\(\\Lambda_{c/2}\\)가 있는 날개는 익형 단면에 수직으로 들어오는 유효 속도 성분이 \\(\\cos\\Lambda_{c/2}\\)배로 줄어들어 유효 2차원 양력 기울기가 \\(a_e = a_0\\cos\\Lambda_{c/2}\\)로 낮아집니다.",
+                "저세장비 통합 공식: 가로세로비가 작은 날개에서는 프란틀 선형 식이 기울기를 과대 예측하므로, 제곱근 항이 포함된 쿠체만-헬름볼트(Kuchemann-Helmbold) 식을 쓰면 저AR과 고AR 구간을 한 식으로 매끄럽게 연결할 수 있습니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-aspect-ratio-slope",
+            "kind": "diagram",
+            "groundClass": "process",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 310' role='img' aria-label='가로세로비 감소에 따른 유한날개 양력 기울기 완화와 불변 무양력 받음각 α_{L=0}'><text x='320' y='24' font-size='17.0' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>가로세로비에 따른 양력 기울기 비교 (τ = 0인 예)</text><line x1='216.00' y1='266.00' x2='216.00' y2='65.20' stroke='#1f2933' stroke-width='1.6' stroke-linecap='butt'/><path d='M216.00,56.00 L220.00,65.20 L212.00,65.20 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><line x1='104.00' y1='248.00' x2='526.80' y2='248.00' stroke='#1f2933' stroke-width='1.6' stroke-linecap='butt'/><path d='M536.00,248.00 L526.80,252.00 L526.80,244.00 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><text x='216.0' y='44.8' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' class='axis-name'>C<tspan dy='2.5' font-size='13.2'>L</tspan></text><text x='544.5' y='253.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='start' class='axis-name'>α</text><text x='228.0' y='270.0' font-size='15.75' fill='#5a6472' text-anchor='start'>0</text><circle cx='148.0' cy='248.0' r='4.4' fill='#1f2933'/><text x='148.0' y='272.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>α<tspan baseline-shift='sub' font-size='13.2'>L=0</tspan></text><line x1='148.0' y1='248.0' x2='292.0' y2='66.0' stroke='#2f6690' stroke-width='2.4'/><text x='304.0' y='71.0' font-size='15.75' font-weight='700' fill='#2f6690' text-anchor='start'>AR = ∞ (a<tspan dy='2.5' font-size='11.0'>0</tspan><tspan dy='-2.5'>=2π)</tspan></text><line x1='148.0' y1='248.0' x2='292.0' y2='92.0' stroke='#6b4a63' stroke-width='2.4'/><text x='304.0' y='97.0' font-size='15.75' fill='#6b4a63' text-anchor='start'>AR = 12 (글라이더)</text><line x1='148.0' y1='248.0' x2='285.14' y2='118.0' stroke='#a8442a' stroke-width='2.4'/><text x='304.0' y='123.0' font-size='15.75' fill='#a8442a' text-anchor='start'>AR = 6 (일반 날개)</text><rect data-group='body' x='386' y='152' width='234' height='74' rx='7' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><text x='424' y='194' font-size='15.75' fill='#1f2933' text-anchor='end'>a =</text><text x='521.0' y='176.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>a<tspan dy='2.5' font-size='11.0'>0</tspan><tspan dy='-2.5'> π AR</tspan></text><line x1='434.0' y1='188.0' x2='608.0' y2='188.0' stroke='#1f2933' stroke-width='1.5'/><text x='521.0' y='211.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>π AR + a<tspan dy='2.5' font-size='11.0'>0</tspan><tspan dy='-2.5'>(1 + τ)</tspan></text><text x='320' y='302' font-size='15.75' fill='#5a6472' text-anchor='middle'>무양력 받음각 α<tspan baseline-shift='sub' font-size='13.2'>L=0</tspan>은 불변이며 AR이 작을수록 양력 기울기 a가 완만해집니다</text></svg>",
+            "afterParagraph": 4,
+            "title": "가로세로비 감소에 따른 유한날개 양력 기울기 완화",
+            "tabLabel": "AR별 양력 기울기"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-delta-tau-confusion",
+            "note": "유도 항력 증가 계수 \\(\\delta\\) 는 \\(C_{D,i}\\) 식에 들어가고, 양력 기울기 보정 계수 \\(\\tau\\) 는 \\(a\\) 식에 들어갑니다. 또한 양력 기울기 식에서 \\(a_0\\) 를 라디안 기준(\\(2\\pi\\))으로 넣어야 \\(\\pi AR\\) 과 단위가 맞습니다.",
+            "belief": "양력 기울기 분모에 \\(a_0\\) 를 도(deg) 단위 숫자(0.11)로 그대로 넣는 실수",
+            "refute": "분모 항의 \\(\\pi AR\\) 는 무차원(라디안 기준)이므로 \\(a_0\\) 도 반드시 라디안 기준(\\(\\mathrm{rad}^{-1}\\))이어야 합니다.",
+            "why": "\\(\\alpha_i = \\frac{C_L}{\\pi AR}\\) 가 라디안 단위로 유도되었기 때문입니다.",
+            "model": "라디안 단위 \\(a\\) 를 먼저 계산한 뒤 필요할 때만 \\(\\frac{\\pi}{180}\\) 을 곱해 도 단위로 바꿉니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-ar-01",
+            "title": "가로세로비 감소 시 양력 기울기와 무양력각의 대비",
+            "prompt": "동일한 캠버 익형으로 만든 유한 날개의 가로세로비 \\(AR\\)을 10에서 5로 줄일 때, 양력 기울기 \\(a\\)와 무양력 받음각 \\(\\alpha_{L=0}\\)은 각각 어떻게 변하나요?",
+            "answer": "가로세로비가 줄어 내리흐름 영향이 커지므로 양력 기울기 \\(a\\)는 뚜렷하게 작아지지만, 양력이 0일 때는 날개끝 와류와 내리흐름도 0이므로 무양력 받음각 \\(\\alpha_{L=0}\\)은 전혀 변하지 않습니다."
+          },
+          {
+            "id": "wu-ch05-ar-02",
+            "title": "후퇴각 날개의 저속 유효 속도와 필요 받음각 변화",
+            "prompt": "후퇴각 \\(\\Lambda\\)를 갖는 날개에서 앞전 수직 속도 성분이 줄어들면, 같은 양력 계수를 내기 위한 저속 필요 기하 받음각은 직선 날개에 비해 어떻게 변하나요?",
+            "answer": "날개 단면의 유효 속도 성분이 \\(\\cos\\Lambda\\) 배로 작아져 양력 기울기가 낮아지므로, 같은 양력을 내기 위해 직선 날개보다 더 큰 기하 받음각이 필요합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "δ, τ 인자 구분과 유한 날개 양력 기울기 라디안 단위 검증",
+          "prompt": "일반 직사각형 날개(AR, δ, τ, 익형 기울기 \\(a_0\\) 주어짐)의 3차원 양력 기울기 a 와 유도 항력 계수 \\(C_{D,i}\\) 를 계산할 때 지켜야 할 두 원칙을 고르시오.",
+          "slot1Label": "① 보정 인자 δ 와 τ 의 올바른 배치 위치",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "유도 항력 \\(C_{D,i}\\)에는 \\(\\tau\\)를 넣고, 3차원 양력 기울기 \\(a\\) 식에는 \\(\\delta\\)를 대입"
+            },
+            {
+              "id": "b",
+              "label": "유도 항력 \\(C_{D,i}\\)에는 \\(\\delta\\)를, 양력 기울기 \\(a\\)에는 \\(\\tau\\)를 대입"
+            },
+            {
+              "id": "c",
+              "label": "보정 인자는 타원 날개용이므로 직사각형 날개에서는 모두 0 대입"
+            }
+          ],
+          "slot2Label": "② \\(a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1+\\tau)}\\) 공식에 \\(a_0\\) 를 넣는 단위 규칙",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "익형 기울기 \\(a_0\\)를 도 단위로 넣으면 \\(a\\)도 자동으로 도 단위 출력"
+            },
+            {
+              "id": "y",
+              "label": "분모의 \\(\\pi AR\\) 항이 무차원 수이므로 단위 환산 없이 도(\\(\\mathrm{deg^{-1}}\\))나 라디안 중 어느 쪽을 넣어도 동일"
+            },
+            {
+              "id": "z",
+              "label": "분모 \\(\\pi AR\\)이 라디안 기준이라 \\(a_0\\)를 \\(\\mathrm{rad^{-1}}\\)로 대입 후 변환"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "δ 는 유도 항력 증가 인자(\\(e = \\frac{1}{1+\\delta}\\)), τ 는 양력 기울기 보정 인자이며, \\(a_0\\) 는 반드시 라디안 기준(rad⁻¹)으로 대입해야 πAR 과 단위가 맞습니다.",
+          "errMsg": "\\(a_0\\) 에 deg⁻¹ 숫자를 그대로 넣으면 분모에서 πAR 대비 \\(a_0\\) 가 57.3배 작게 들어가 3차원 기울기가 거의 감소하지 않는 큰 오류가 생깁니다."
+        },
+        "workedExample": {
+          "id": "we-ch05-finite-wing",
+          "title": "유한 날개의 3차원 양력 기울기, 양력 계수, 유도 항력 및 총 항력 계수 연쇄 계산",
+          "given": "2차원 익형 양력 기울기 \\(a_0 = 2\\pi\\,\\mathrm{rad^{-1}}\\), 무양력 받음각 \\(\\alpha_{L=0} = -2.00^{\\circ}\\)인 익형으로 가로세로비 \\(AR = 9.00\\), \\(\\tau = 0.0400\\), \\(\\delta = 0.0300\\), 형상 항력 계수 \\(C_{D,0} = 0.01200\\)인 유한 날개를 만들어 기하 받음각 \\(\\alpha = 4.00^{\\circ}\\)로 비행합니다. 이때 3차원 양력 기울기 \\(a\\), 양력 계수 \\(C_L\\), 유도 항력 계수 \\(C_{D,i}\\), 그리고 총 항력 계수 \\(C_D\\)는 각각 얼마인가요?",
+          "objectives": [
+            "lo3",
+            "lo4"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 유한 날개 양력 기울기 식 \\(a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1+\\tau)}\\)에 라디안 기준 \\(a_0 = 2\\pi\\)를 대입하면 3차원 양력 기울기 \\(a\\)는 ___BLANK_1___ 입니다.",
+              "ans": "\\(5.10\\,\\mathrm{rad^{-1}}\\)",
+              "explain": "\\(a = \\frac{2\\pi(9\\pi)}{9\\pi + 2\\pi(1.040)} = \\frac{18\\pi}{11.08} = 5.104 \\approx 5.10\\,\\mathrm{rad^{-1}}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — \\(\\alpha - \\alpha_{L=0} = 6.00^{\\circ} = 0.10472\\,\\mathrm{rad}\\)를 대입한 양력 계수 \\(C_L = a(\\alpha - \\alpha_{L=0})\\)은 ___BLANK_2___ 입니다.",
+              "ans": "\\(0.534\\)",
+              "explain": "\\(C_L = 5.104 \\times \\frac{6.00\\pi}{180} = 0.5345 \\approx 0.534\\)입니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 유도 항력 계수 \\(C_{D,i} = \\frac{C_L^2}{\\pi AR}(1 + \\delta)\\)를 계산하면 ___BLANK_3___ 입니다.",
+              "ans": "\\(0.01041\\)",
+              "explain": "\\(C_{D,i} = \\frac{0.5345^2}{9\\pi}(1.030) = 0.01041\\)입니다."
+            },
+            {
+              "blankId": "BLANK_4",
+              "text": "4단계 — 형상 항력과 유도 항력을 합산한 총 항력 계수 \\(C_D = C_{D,0} + C_{D,i}\\)는 ___BLANK_4___ 입니다.",
+              "ans": "\\(0.0224\\)",
+              "explain": "\\(C_D = 0.01200 + 0.01041 = 0.02241 \\approx 0.0224\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-delta-wing",
+        "num": "5.4절",
+        "heading": "삼각날개(Delta Wing) 공력과 앞전 박리 와류",
+        "topicTag": "삼각날개, 앞전 박리 와류, 비선형 와류 양력, 고받음각 실속 지연, 저속 양항비",
+        "defaultAsset": "fig-05-delta-wing-vortex",
+        "assets": [
+          "fig-05-delta-wing-vortex",
+          "causal-ch05-wing"
+        ],
+        "beats": [
+          {
+            "id": "sec-delta-wing-b1",
+            "anchor": "후퇴각이 매우 크고 가로세로비가 낮은(\\(AR < 3\\)) 삼각날개는 고받음각에서 날카로운 앞전 유동이 박리해 말려 올라가며 윗면 안쪽에 안정적인 한 쌍의 앞전 박리 와류를 형성합니다.",
+            "prose": "초음속 조파 항력을 줄이기 위해 후퇴각을 크게 키운 **삼각날개(delta wing)**는 가로세로비가 매우 낮아(\\(AR < 3\\)) 아음속 저속 비행에서도 고세장비 직선 날개와 전혀 다른 공력 특성을 보입니다.\n\n아음속 받음각이 커지면 날카로운 앞전에서 유동이 박리되면서 안쪽으로 말려 올라가 날개 윗면을 따라 회전하는 안정적인 한 쌍의 **앞전 박리 와류(leading-edge vortex)**를 만듭니다.",
+            "stageState": {
+              "assetId": "fig-05-delta-wing-vortex",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "삼각날개 앞전 박리 와류 구조와 와류 붕괴 한계",
+              "chunks": [
+                "AR_{\\mathrm{delta}} = \\frac{4}{\\tan\\Lambda_{LE}} < 3"
+              ],
+              "items": [
+                "용어 뜻풀이: 앞전 박리 와류(leading-edge vortex)는 고후퇴각 삼각날개의 날카로운 앞전에서 유동이 박리한 뒤 윗면 안쪽으로 원뿔꼴로 말려 올라가며 형성되는 안정적인 한 쌍의 고속 회전 와류 코어입니다.",
+                "저압 흡인 피크 형성: 고속으로 회전하는 와류 코어 바로 아래쪽 날개 윗면에는 강력한 국소 저압 띠가 형성되어, 기존 포텐셜 부착 유동 위에 비선형 와류 양력을 추가로 얹어 줍니다.",
+                "와류 붕괴(vortex breakdown): 받음각이 30°–35°를 넘어서면 와류 코어 축방향 역압력구배가 임계에 도달해 와류가 갑자기 팽창·와해되며, 이 시점이 삼각날개의 실제 최대 양력 및 실속 한계가 됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-delta-wing-b2",
+            "anchor": "앞전 와류 코어 아래의 강한 저압 흡인 피크가 비선형 와류 양력을 더해 주므로 삼각날개는 일반 직선 날개(15° 안팎)를 넘어 받음각 30°~35°까지 실속이 지연됩니다.",
+            "prose": "이 앞전 와류의 코어 중심은 정압이 매우 낮아 삼각날개 윗면에 강력한 저압 흡인 피크를 형성합니다. 그 결과 선형 포텐셜 양력 위에 비선형 **와류 양력(vortex lift)**이 추가되어, 일반 직선 날개가 받음각 14~15° 부근에서 실속하는 것과 달리 삼각날개는 **30°~35°**의 높은 받음각까지 양력 계수가 계속 상승합니다.",
+            "stageState": {
+              "assetId": "fig-05-delta-wing-vortex",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "폴해머스 흡인 유추와 비선형 와류 양력 계수 구조",
+              "chunks": [
+                "C_L = K_p\\sin\\alpha\\cos^2\\alpha + K_v\\sin^2\\alpha\\cos\\alpha"
+              ],
+              "items": [
+                "포텐셜 항 대 와류 항: 폴해머스(Polhamus) 유추 식에서 첫째 항 \\(K_p\\sin\\alpha\\cos^2\\alpha\\)는 부착 포텐셜 양력, 둘째 항 \\(K_v\\sin^2\\alpha\\cos\\alpha\\)는 앞전 흡입력이 윗면으로 90° 회전해 만드는 비선형 와류 양력입니다.",
+                "저AR 기울기 보상: 삼각날개는 가로세로비가 작아 저받음각 선형 양력 기울기 \\(K_p\\)는 매우 완만하지만, 받음각이 커질수록 \\(\\sin^2\\alpha\\)에 비례하는 와류 양력이 급성장해 고받음각 총 양력을 크게 끌어올립니다.",
+                "착륙 접근 자세 특징: 이 때문에 초음속 여객기나 전투기 삼각날개는 저속 착륙 시 충분한 양력을 얻기 위해 기수를 12°–15° 이상 높이 치켜든 고받음각 접근 자세를 취합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-delta-wing-b3",
+            "anchor": "삼각날개는 앞전 박리로 앞전 흡입력을 잃어 높은 받음각에서 유도 항력(\\(D \\approx L\\tan\\alpha\\))이 매우 크고, 가로세로비가 낮아 1차원 프란틀 양력선 공식 대신 양력면·와류 격자 기법이 필요합니다.",
+            "prose": "높은 실속 한계 뒤에는 뚜렷한 트레이드오프가 따릅니다. 앞전 박리 때문에 [[ch01:sec-forces-moments|1장]]에서 본 앞전 흡입력이 사라져 합력이 날개 시위에 거의 수직으로 서게 되므로, 고받음각에서 큰 항력(\\(D \\approx L\\tan\\alpha\\))이 발생해 저속 양항비(\\(\\frac{L}{D}\\))가 크게 떨어집니다. 이 때문에 삼각날개 항공기는 이착륙 시 매우 높은 받음각과 큰 엔진 추력이 필요합니다.\n\n또한 프란틀 양력선 이론은 고세장비 직선 날개(\\(AR \\ge 4\\))를 전제로 한 1차원 모델이므로, 시위 방향 유동 변화와 앞전 박리 와류가 지배적인 저가로세로비 삼각날개에는 양력선 공식을 적용할 수 없고 양력면 이론이나 와류 격자 기법(VLM)·와류 양력 모델을 써야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch05-wing",
+              "step": 3
+            },
+            "rigor": {
+              "title": "삼각날개 앞전 흡입 상실 항력과 해석 모델 선택 경계",
+              "chunks": [
+                "D_i \\approx L\\tan\\alpha,\\qquad C_{D,i} \\approx C_L\\tan\\alpha"
+              ],
+              "items": [
+                "앞전 흡입 상실 대가: 날카로운 앞전에서 유동이 박리하면 둥근 앞전 익형이 누리던 전방 흡인 추력이 사라져 합공력이 시위면에 거의 수직으로 서게 되므로, 유도 항력이 \\(D_i \\approx L\\tan\\alpha\\)로 급증합니다.",
+                "저속 양항비 저하: 고받음각 착륙 접근 중에는 항력이 매우 커져 엔진 추력을 높게 유지해야 하므로, 삼각날개는 초음속 조파 항력 억제와 고받음각 실속 지연을 얻는 대신 저속 순항 효율을 양보하는 설계입니다.",
+                "양력면·와류 격자 모델: \\(AR < 4\\)와 큰 후퇴각 조건에서는 시위 방향 압력 분포 변화가 스팬 방향 못지않게 크므로, 단일 양력선 대신 날개 평면 전체를 와류 고리로 덮는 양력면·와류 격자법(VLM)을 사용합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-delta-wing-vortex",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 308.5' role='img' aria-label='삼각날개 상면의 3차원 원추형 앞전 박리 와류 쌍과 비선형 와류 양력 증가 그래프'><text x='320' y='24' font-size='17.0' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>삼각날개 앞전 박리 와류와 비선형 와류 양력</text><line x1='272' y1='42' x2='272' y2='276' stroke='#cbd5e1' stroke-width='1.3'/><text x='144' y='54' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>3D 앞전 박리 와류 쌍</text><path d='M 144,72 L 42,214 L 246,214 Z' fill='#dbe7f3' stroke='#2f6690' stroke-width='2.2' stroke-linejoin='round'/><line x1='144' y1='72' x2='144' y2='214' class='guide' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='4 3'/><path d='M 144,76 L 62,212 L 106,212 Z' fill='#f6e6d4' fill-opacity='0.82' stroke='#b5651d' stroke-width='1.5' stroke-linejoin='round'/><path d='M 144,76 L 226,212 L 182,212 Z' fill='#f6e6d4' fill-opacity='0.82' stroke='#b5651d' stroke-width='1.5' stroke-linejoin='round'/><ellipse cx='121.7' cy='123.5' rx='9.5' ry='5.3' fill='none' stroke='#a8442a' stroke-width='1.6'/><ellipse cx='105.6' cy='157.8' rx='13.2' ry='7.0' fill='none' stroke='#a8442a' stroke-width='1.6'/><ellipse cx='90.7' cy='189.5' rx='16.5' ry='8.6' fill='none' stroke='#a8442a' stroke-width='1.6'/><path d='M67.58,193.60 A17.00,17.00 0 0 1 96.09,186.05' fill='none' stroke='#a8442a' stroke-width='1.8' stroke-linecap='butt'/><path d='M102.28,192.31 L93.60,188.51 L98.58,183.59 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><ellipse cx='166.3' cy='123.5' rx='9.5' ry='5.3' fill='none' stroke='#a8442a' stroke-width='1.6'/><ellipse cx='182.4' cy='157.8' rx='13.2' ry='7.0' fill='none' stroke='#a8442a' stroke-width='1.6'/><ellipse cx='197.3' cy='189.5' rx='16.5' ry='8.6' fill='none' stroke='#a8442a' stroke-width='1.6'/><path d='M220.42,193.60 A17.00,17.00 0 0 0 191.91,186.05' fill='none' stroke='#a8442a' stroke-width='1.8' stroke-linecap='butt'/><path d='M185.72,192.31 L189.42,183.59 L194.40,188.51 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><text x='144' y='244' font-size='15.75' font-weight='700' fill='#b5651d' text-anchor='middle'>원추형 나선 와류 코어 (저압)</text><text x='484' y='52' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>비선형 C<tspan dy='2.5' font-size='13.2'>L</tspan><tspan dy='-2.5'>(α) 증가</tspan></text><path d='M 346.00,224.00 L 350.22,222.64 L 354.44,221.23 L 358.66,219.77 L 362.88,218.25 L 367.09,216.68 L 371.31,215.06 L 375.53,213.39 L 379.75,211.67 L 383.97,209.90 L 388.19,208.09 L 392.41,206.23 L 396.62,204.32 L 400.84,202.37 L 405.06,200.37 L 409.28,198.34 L 413.50,196.26 L 417.72,194.15 L 421.94,192.00 L 426.16,189.81 L 430.38,187.58 L 434.59,185.33 L 438.81,183.04 L 443.03,180.72 L 447.25,178.37 L 451.47,175.99 L 455.69,173.59 L 459.91,171.16 L 464.12,168.71 L 468.34,166.24 L 472.56,163.75 L 476.78,161.24 L 481.00,158.71 L 485.22,156.17 L 489.44,153.61 L 493.66,151.05 L 497.88,148.47 L 502.09,145.89 L 506.31,143.30 L 510.53,140.70 L 514.75,138.11 L 518.97,135.51 L 523.19,132.91 L 527.41,130.32 L 531.62,127.73 L 535.84,125.14 L 540.06,122.56 L 544.28,120.00 L 548.50,117.44 L 552.72,114.90 L 556.94,112.37 L 561.16,109.86 L 565.38,107.36 L 569.59,104.89 L 573.81,102.44 L 578.03,100.01 L 582.25,97.61 L 586.47,95.23 L 590.69,92.88 L 594.91,90.57 L 599.12,88.28 L 603.34,86.03 L 607.56,83.81 L 611.78,81.63 L 616.00,79.49 L 616.00,166.00 L 611.78,166.19 L 607.56,166.41 L 603.34,166.66 L 599.12,166.93 L 594.91,167.23 L 590.69,167.56 L 586.47,167.92 L 582.25,168.30 L 578.03,168.71 L 573.81,169.15 L 569.59,169.62 L 565.38,170.11 L 561.16,170.63 L 556.94,171.17 L 552.72,171.74 L 548.50,172.34 L 544.28,172.97 L 540.06,173.62 L 535.84,174.29 L 531.62,174.99 L 527.41,175.72 L 523.19,176.47 L 518.97,177.24 L 514.75,178.04 L 510.53,178.86 L 506.31,179.71 L 502.09,180.57 L 497.88,181.46 L 493.66,182.38 L 489.44,183.31 L 485.22,184.26 L 481.00,185.24 L 476.78,186.24 L 472.56,187.25 L 468.34,188.29 L 464.12,189.34 L 459.91,190.41 L 455.69,191.50 L 451.47,192.60 L 447.25,193.73 L 443.03,194.87 L 438.81,196.02 L 434.59,197.19 L 430.38,198.37 L 426.16,199.57 L 421.94,200.78 L 417.72,202.00 L 413.50,203.23 L 409.28,204.47 L 405.06,205.73 L 400.84,206.99 L 396.62,208.27 L 392.41,209.55 L 388.19,210.84 L 383.97,212.13 L 379.75,213.44 L 375.53,214.74 L 371.31,216.06 L 367.09,217.37 L 362.88,218.70 L 358.66,220.02 L 354.44,221.34 L 350.22,222.67 L 346.00,224.00 Z' fill='#fde68a' opacity='0.60' stroke='none'/><line x1='346.0' y1='219.0' x2='346.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='346.0' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>0</text><line x1='413.5' y1='219.0' x2='413.5' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='413.5' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>8</text><line x1='481.0' y1='219.0' x2='481.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='481.0' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>16</text><line x1='548.5' y1='219.0' x2='548.5' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='548.5' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>24</text><line x1='616.0' y1='219.0' x2='616.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='616.0' y='248.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>32</text><line x1='346.0' y1='224.0' x2='351.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1'/><text x='338.0' y='229.0' font-size='15.75' fill='#5a6472' text-anchor='end'>0.0</text><line x1='346.0' y1='174.9' x2='351.0' y2='174.9' stroke='#94a3b8' stroke-width='1.1'/><text x='338.0' y='179.9' font-size='15.75' fill='#5a6472' text-anchor='end'>0.5</text><line x1='346.0' y1='125.8' x2='351.0' y2='125.8' stroke='#94a3b8' stroke-width='1.1'/><text x='338.0' y='130.8' font-size='15.75' fill='#5a6472' text-anchor='end'>1.0</text><line x1='346.0' y1='76.7' x2='351.0' y2='76.7' stroke='#94a3b8' stroke-width='1.1'/><text x='338.0' y='81.7' font-size='15.75' fill='#5a6472' text-anchor='end'>1.5</text><line x1='346.0' y1='62.0' x2='346.0' y2='224.0' stroke='#1f2933' stroke-width='1.6'/><line x1='346.0' y1='224.0' x2='616.0' y2='224.0' stroke='#1f2933' stroke-width='1.6'/><text x='300' y='142' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' transform='rotate(-90 300,142)'>양력 계수 C<tspan dy='2.5' font-size='13.2'>L</tspan></text><text x='481.0' y='274' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>받음각 α [°]</text><path d='M 346.00,224.00 L 350.22,222.67 L 354.44,221.34 L 358.66,220.02 L 362.88,218.70 L 367.09,217.37 L 371.31,216.06 L 375.53,214.74 L 379.75,213.44 L 383.97,212.13 L 388.19,210.84 L 392.41,209.55 L 396.62,208.27 L 400.84,206.99 L 405.06,205.73 L 409.28,204.47 L 413.50,203.23 L 417.72,202.00 L 421.94,200.78 L 426.16,199.57 L 430.38,198.37 L 434.59,197.19 L 438.81,196.02 L 443.03,194.87 L 447.25,193.73 L 451.47,192.60 L 455.69,191.50 L 459.91,190.41 L 464.12,189.34 L 468.34,188.29 L 472.56,187.25 L 476.78,186.24 L 481.00,185.24 L 485.22,184.26 L 489.44,183.31 L 493.66,182.38 L 497.88,181.46 L 502.09,180.57 L 506.31,179.71 L 510.53,178.86 L 514.75,178.04 L 518.97,177.24 L 523.19,176.47 L 527.41,175.72 L 531.62,174.99 L 535.84,174.29 L 540.06,173.62 L 544.28,172.97 L 548.50,172.34 L 552.72,171.74 L 556.94,171.17 L 561.16,170.63 L 565.38,170.11 L 569.59,169.62 L 573.81,169.15 L 578.03,168.71 L 582.25,168.30 L 586.47,167.92 L 590.69,167.56 L 594.91,167.23 L 599.12,166.93 L 603.34,166.66 L 607.56,166.41 L 611.78,166.19 L 616.00,166.00' data-shape='rising' data-flat-on='none' fill='none' stroke='#2f6690' stroke-width='2.1' stroke-linejoin='round' stroke-dasharray='6 4' class='guide'/><path d='M 346.00,224.00 L 350.22,222.64 L 354.44,221.23 L 358.66,219.77 L 362.88,218.25 L 367.09,216.68 L 371.31,215.06 L 375.53,213.39 L 379.75,211.67 L 383.97,209.90 L 388.19,208.09 L 392.41,206.23 L 396.62,204.32 L 400.84,202.37 L 405.06,200.37 L 409.28,198.34 L 413.50,196.26 L 417.72,194.15 L 421.94,192.00 L 426.16,189.81 L 430.38,187.58 L 434.59,185.33 L 438.81,183.04 L 443.03,180.72 L 447.25,178.37 L 451.47,175.99 L 455.69,173.59 L 459.91,171.16 L 464.12,168.71 L 468.34,166.24 L 472.56,163.75 L 476.78,161.24 L 481.00,158.71 L 485.22,156.17 L 489.44,153.61 L 493.66,151.05 L 497.88,148.47 L 502.09,145.89 L 506.31,143.30 L 510.53,140.70 L 514.75,138.11 L 518.97,135.51 L 523.19,132.91 L 527.41,130.32 L 531.62,127.73 L 535.84,125.14 L 540.06,122.56 L 544.28,120.00 L 548.50,117.44 L 552.72,114.90 L 556.94,112.37 L 561.16,109.86 L 565.38,107.36 L 569.59,104.89 L 573.81,102.44 L 578.03,100.01 L 582.25,97.61 L 586.47,95.23 L 590.69,92.88 L 594.91,90.57 L 599.12,88.28 L 603.34,86.03 L 607.56,83.81 L 611.78,81.63 L 616.00,79.49' data-shape='rising' data-flat-on='none' fill='none' stroke='#a8442a' stroke-width='2.5' stroke-linejoin='round'/><g class='dim' data-group='dim'><line x1='607.56' y1='95.01' x2='607.56' y2='155.21' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M607.56,85.81 L604.76,95.01 L610.36,95.01 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.7' stroke-linejoin='round'/><path d='M607.56,164.41 L604.76,155.21 L610.36,155.21 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.7' stroke-linejoin='round'/><text x='595.6' y='148' font-size='15.75' font-weight='700' fill='#b5651d' text-anchor='end'>와류 양력</text></g><text x='542' y='204' font-size='15.75' font-weight='700' fill='#2f6690' text-anchor='middle'>포텐셜 양력</text><text x='470' y='96' font-size='15.75' font-weight='700' fill='#a8442a' text-anchor='end'>총 양력</text><text x='320' y='306' font-size='15.75' fill='#5a6472' text-anchor='middle'>앞전 박리 와류가 포텐셜 양력 위에 추가 와류 양력을 더해 실속을 늦춥니다</text></svg>",
+            "afterParagraph": 7,
+            "title": "삼각날개 앞전 박리 와류 쌍과 비선형 와류 양력",
+            "tabLabel": "삼각날개 와류 양력"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-delta-stall",
+            "note": "삼각날개는 선형 포텐셜 양력에 비선형 와류 양력이 더해져 높은 실속 각을 얻지만, 낮은 가로세로비와 큰 유도 항력 때문에 순항·착륙 효율이 직선 날개보다 떨어집니다.",
+            "belief": "삼각날개는 실속 각이 크니까 항력도 적고 효율적일 것이라는 생각",
+            "refute": "삼각날개는 앞전 흡입력이 와류 박리로 사라져 높은 받음각에서 큰 항력(\\(D = L\\tan\\alpha\\))이 발생합니다.",
+            "why": "앞전 박리로 합력이 시위에 수직에 가까워지면서 항력 성분이 커지기 때문입니다.",
+            "model": "삼각날개의 장점은 초음속 조파항력 감소와 높은 실속 한계, 단점은 저속 유도 항력 증가로 대비합니다."
+          },
+          {
+            "id": "pit-05-delta-lifting-line",
+            "note": "프란틀 양력선 이론은 고세장비 직선 날개(\\(AR \\ge 4\\))를 전제로 세운 1차원 근사이므로, 가로세로비가 낮은 델타 날개에 대입하면 양력 기울기와 큰 받음각의 비선형 와류 양력을 심각하게 틀립니다.",
+            "belief": "델타 날개에도 프란틀 양력선 공식만으로 양력을 계산할 수 있다고 여기는 것",
+            "refute": "낮은 AR 델타 날개는 양력면·와류 격자 기법과 앞전 와류 모델을 써야 합니다.",
+            "why": "시위 방향 유동 변화와 앞전 박리 와류의 비선형 흡인력이 지배적이기 때문입니다.",
+            "model": "가로세로비 4 미만이거나 큰 후퇴각 날개에서는 양력선 공식을 쓰지 않습니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-delta-01",
+            "title": "삼각날개의 고받음각 실속 지연 원천",
+            "prompt": "얇은 직선 날개는 받음각 14° 안팎에서 실속하지만 삼각날개가 30°~35°에서도 양력을 유지하는 물리적 원천은 무엇인가요?",
+            "answer": "날카로운 앞전에서 박리해 말려 올라간 유동이 날개 윗면 안쪽에 안정적인 한 쌍의 앞전 박리 와류를 만들고, 와류 코어 아래의 강한 저압 흡인 피크가 비선형 와류 양력을 공급하기 때문입니다."
+          },
+          {
+            "id": "wu-ch05-delta-02",
+            "title": "삼각날개에 프란틀 양력선 이론을 적용할 수 없는 이유",
+            "prompt": "가로세로비 \\(AR = 2.0\\), 후퇴각 \\(60^{\\circ}\\)인 삼각날개의 양력을 프란틀 양력선 공식으로 계산하면 왜 크게 틀리나요?",
+            "answer": "프란틀 양력선 이론은 고세장비 직선 날개(\\(AR \\ge 4\\))를 전제로 한 1차원 모델이므로, 시위 방향 유동 변화와 앞전 박리 와류의 비선형 흡인력이 지배적인 저AR 고후퇴각 삼각날개를 표현하지 못하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "삼각날개 공력 트레이드오프와 해석 모델 선택",
+          "prompt": "가로세로비 AR = 2.2, 후퇴각 62° 인 초음속 전투기 삼각날개의 저속 착륙 접근 특성을 평가할 때 옳은 판단 조합을 고르시오.",
+          "slot1Label": "① 저속 고받음각(α = 22°)에서 양력·항력을 계산하는 적합한 해석 모델",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "타원 분포 가정과 프란틀 양력선 식만으로 고받음각 양력을 산출"
+            },
+            {
+              "id": "b",
+              "label": "앞전 박리로 양력이 0이 되므로 저속 착륙 접근은 불가능하다고 판정"
+            },
+            {
+              "id": "c",
+              "label": "저AR 한계를 벗어나므로 양력면 이론과 앞전 와류 양력 모델을 적용"
+            }
+          ],
+          "slot2Label": "② 앞전 박리 와류가 저속 착륙 효율(\\(\\frac{L}{D}\\))과 추력 요구량에 주는 영향",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "실속은 지연되나 앞전 흡입 상실로 \\(D \\approx L\\tan\\alpha\\) 항력이 급증"
+            },
+            {
+              "id": "y",
+              "label": "앞전 와류가 내리흐름을 상쇄해 유도 항력이 0에 가까워 양항비 우수"
+            },
+            {
+              "id": "z",
+              "label": "비선형 와류 양력은 압력 항력 증가가 없어 최소 추력으로 수평 유지"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "x",
+          "okMsg": "저AR·고후퇴각 삼각날개에는 양력면·와류 양력 모델이 필요하며, 앞전 와류가 실속을 30°대까지 미뤄 주는 대신 앞전 흡입력 상실로 저속 유도 항력과 필요 추력이 크게 늘어납니다.",
+          "errMsg": "프란틀 양력선 식은 고세장비 직선 날개 전용이며, 삼각날개의 높은 실속각은 저속 유도 항력 급증(낮은 \\(\\frac{L}{D}\\))을 대가로 얻어집니다."
+        },
+        "legacyAnchors": [
+          "sec-summary"
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "aero-biot-savart-loop",
+        "sectionRef": "sec-downwash-horseshoe",
+        "kind": "derivation",
+        "topic": "비오-사바르 법칙",
+        "name": "원형 와류 고리의 중심축 유도 속도",
+        "latex": [
+          "V(A) = \\frac{\\Gamma R^2}{2(R^2 + A^2)^{3/2}}",
+          "V(0) = \\frac{\\Gamma}{2R}"
+        ],
+        "variables": {
+          "R": "원형 고리 반지름 (\\(\\mathrm{m}\\))",
+          "A": "축 방향 수직 거리 (\\(\\mathrm{m}\\))"
+        },
+        "figure": {
+          "id": "fig-deriv-05-biotsavart",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 640 258' role='img' aria-label='원형 와류 고리 중심축 유도 속도 유도'><rect x='0' y='0' width='640' height='260' fill='#f2f5ee' rx='10'/><text x='320' y='20' font-size='17.0' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>원형 와류 고리 중심축 유도 속도 유도</text><rect data-group=\"body\" x='26' y='38' width='588' height='38' rx='6' fill='#ffffff' stroke='#2f6690' stroke-width='1.2'/><text x='320' y='62.5' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690' aria-label='1단계 미소 요소 dl은 R d세타, 거리 크기 r은 제곱근 R제곱 더하기 A제곱'>1. 미소 요소 dl = R dθ, 거리 크기 r = (R² + A²)<tspan dy='-4.5' font-size='13.2'>0.5</tspan><tspan dy='4.5'> </tspan></text><rect data-group=\"body\" x='26' y='84' width='588' height='38' rx='6' fill='#ffffff' stroke='#2f6b63' stroke-width='1.2'/><text x='320' y='108.5' text-anchor='middle' font-size='15.75' fill='#2f6b63'>2. 외적 크기 dl × r = r dl 이므로 축성분 비는 R : r</text><rect data-group=\"body\" x='26' y='130' width='588' height='38' rx='6' fill='#ffffff' stroke='#2f6690' stroke-width='1.2'/><text x='320' y='154.5' text-anchor='middle' font-size='15.75' fill='#2f6690'>3. 0 ~ 2π 적분으로 반지름과 거리의 닫힌 식 도출</text><rect data-group=\"body\" x='56' y='192' width='528' height='38' rx='7' fill='#dbe7f3' stroke='#2f6690' stroke-width='1.6'/><text x='320' y='217' font-size='15.75' fill='#1f2933' text-anchor='middle'>중심 속도 V(0) = Γ : (2R)</text><text x='320' y='252' font-size='14.0' fill='#5a6472' text-anchor='middle'>거리 A = 0 중심에서 속도는 Γ : (2R) 입니다</text></svg>"
+        },
+        "derivationSteps": [
+          {
+            "text": "비오-사바르 법칙의 미소 속도 크기를 고리 기하로 씁니다.",
+            "equations": [
+              "dV = \\frac{\\Gamma}{4\\pi}\\frac{R\\,d\\theta}{R^2 + A^2}"
+            ]
+          },
+          {
+            "text": "반경 방향 성분은 상쇄되고 축 방향 성분(\\(= \\cos\\beta = \\frac{R}{\\sqrt{R^2 + A^2}}\\))만 남습니다.",
+            "equations": [
+              "dV_{\\mathrm{axis}} = \\frac{\\Gamma R^2\\,d\\theta}{4\\pi(R^2 + A^2)^{3/2}}"
+            ]
+          },
+          {
+            "text": "고리 한 바퀴 적분하면 닫힌 식을 얻습니다.",
+            "equations": [
+              "V(A) = \\frac{\\Gamma R^2}{2(R^2 + A^2)^{3/2}}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "일정 순환 강도 \\(\\Gamma\\)",
+          "두께가 매우 얇은 원형 와류 필라멘트"
+        ],
+        "notes": "고리 중심 \\(A = 0\\) 에서 \\(V(0) = \\frac{\\Gamma}{2R}\\) 로 단순화됩니다."
+      },
+      {
+        "id": "aero-elliptic-induced-drag",
+        "sectionRef": "sec-prandtl-lifting-line",
+        "kind": "derivation",
+        "topic": "타원 양력 분포와 최소 유도 항력",
+        "name": "타원 날개 유도 받음각 및 유도 항력 계수",
+        "latex": "C_{D,i} = \\frac{C_L^2}{\\pi AR}",
+        "variables": {
+          "C_{D,i}": "유도 항력 계수",
+          "C_L": "날개 전체 양력 계수",
+          "AR": "가로세로비 (\\(\\frac{b^2}{S}\\))"
+        },
+        "figure": {
+          "id": "fig-deriv-elliptic-cdi",
+          "groundClass": "process",
+          "numericLabels": [],
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 8 640 230' width='100%' role='img' style='max-width:640px;height:auto;display:block;margin:0 auto;'><g id='g-span'><text x='320' y='26' text-anchor='middle' font-size='17.0' font-weight='700' fill='#1c1e21' data-emph='title'>타원 분포의 유도 받음각과 유도 항력 유도</text><line x1='130' y1='148' x2='510' y2='148' stroke='#1f3a5f' stroke-width='2.4'/></g><g id='g-gamma' class='fig-note'><path d='M 130,148 A 190,64 0 0 1 510,148' fill='#e3effa' fill-opacity='0.6' stroke='#2f6690' stroke-width='2.2'/><text x='320' y='109' text-anchor='middle' font-size='15.75' fill='#2f6690'>&#915;(&#952;) = &#915;<tspan dy='2.5' font-size='84%'>0</tspan><tspan dy='-2.5'> sin&#952;</tspan></text></g><g id='g-downwash' class='fig-note'><line x1='220.00' y1='152.00' x2='220.00' y2='176.00' stroke='#9c3d3d' stroke-width='1.8' stroke-linecap='butt'/><path d='M220.00,186.00 L215.50,176.00 L224.50,176.00 Z' fill='#9c3d3d' stroke='#9c3d3d' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.00' y1='152.00' x2='320.00' y2='176.00' stroke='#9c3d3d' stroke-width='1.8' stroke-linecap='butt'/><path d='M320.00,186.00 L315.50,176.00 L324.50,176.00 Z' fill='#9c3d3d' stroke='#9c3d3d' stroke-width='0.75' stroke-linejoin='round'/><line x1='420.00' y1='152.00' x2='420.00' y2='176.00' stroke='#9c3d3d' stroke-width='1.8' stroke-linecap='butt'/><path d='M420.00,186.00 L415.50,176.00 L424.50,176.00 Z' fill='#9c3d3d' stroke='#9c3d3d' stroke-width='0.75' stroke-linejoin='round'/><text x='432' y='176' text-anchor='start' font-size='15.75' fill='#9c3d3d'>일정 w</text></g><g id='g-cdi-res' class='fig-note'><text x='320' y='230' text-anchor='middle' font-size='15.5' fill='#4b5563'>유도 각이 스팬 전체에서 일정하므로 양력 계수의 제곱에 비례하는 최소 항력이 나옵니다.</text></g></svg>"
+        },
+        "derivationSteps": [
+          {
+            "text": "타원 순환 분포를 삼각 좌표 변환으로 적분하면 스팬 전체에 걸친 내리흐름이 상수임을 얻습니다.",
+            "equations": [
+              "w = -\\frac{\\Gamma_0}{2b},\\qquad \\alpha_i = \\frac{\\Gamma_0}{2b V_\\infty}"
+            ],
+            "show": [
+              "g-span",
+              "g-gamma",
+              "g-downwash"
+            ]
+          },
+          {
+            "text": "타원 순환을 적분한 총 양력과 양력 계수 정의를 결합해 중심 순환을 소거합니다.",
+            "equations": [
+              "L = \\frac{\\pi}{4}\\rho_\\infty V_\\infty b\\Gamma_0 \\Rightarrow \\Gamma_0 = \\frac{2 V_\\infty S C_L}{\\pi b}"
+            ],
+            "show": [
+              "g-span",
+              "g-gamma",
+              "g-downwash"
+            ]
+          },
+          {
+            "text": "중심 순환을 대입하고 가로세로비를 도입하면 일정 유도 받음각 식이 나옵니다.",
+            "equations": [
+              "\\alpha_i = \\frac{C_L}{\\pi AR}"
+            ],
+            "show": [
+              "g-span",
+              "g-gamma",
+              "g-downwash"
+            ]
+          },
+          {
+            "text": "유도 항력 적분식에서 상수 유도 받음각을 빼내어 곱하면 최소 유도 항력 공식이 완성됩니다.",
+            "equations": [
+              "C_{D,i} = C_L \\alpha_i = \\frac{C_L^2}{\\pi AR}"
+            ],
+            "show": [
+              "g-span",
+              "g-gamma",
+              "g-downwash",
+              "g-cdi-res"
+            ]
+          }
+        ],
+        "assumptions": [
+          "비틀림 없는 타원 양력 분포",
+          "비점성, 비압축성, 정상 유동",
+          "작은 유도 받음각 근사"
+        ],
+        "notes": "일반 날개는 스팬 효율 \\(e\\) 를 분모에 넣어 \\(C_{D,i} = \\frac{C_L^2}{\\pi e AR}\\) 로 확장합니다."
+      },
+      {
+        "id": "aero-finite-lift-slope",
+        "sectionRef": "sec-general-aspect-ratio",
+        "kind": "derivation",
+        "topic": "유한날개 양력 기울기",
+        "name": "가로세로비에 따른 3차원 양력 기울기 보정 식",
+        "latex": "a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1 + \\tau)}",
+        "variables": {
+          "a": "유한 날개 3차원 양력 기울기 (\\(\\mathrm{rad}^{-1}\\))",
+          "a_0": "2차원 익형 양력 기울기 (\\(\\mathrm{rad}^{-1}\\))",
+          "\\tau": "비타원 평면형 보정 인자"
+        },
+        "figure": {
+          "id": "fig-deriv-finite-slope",
+          "groundClass": "process",
+          "numericLabels": [],
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 8 640 230' width='100%' role='img' style='max-width:640px;height:auto;display:block;margin:0 auto;'><g id='g-axes'><text x='320' y='26' text-anchor='middle' font-size='17.0' font-weight='700' fill='#1c1e21' data-emph='title'>유효 받음각으로 유한날개 양력 기울기 유도</text><line x1='150.00' y1='190.00' x2='150.00' y2='82.00' stroke='#68707a' stroke-width='1.5' stroke-linecap='butt'/><path d='M150.00,72.00 L154.50,82.00 L145.50,82.00 Z' fill='#68707a' stroke='#68707a' stroke-width='0.75' stroke-linejoin='round'/><line x1='150.00' y1='190.00' x2='480.00' y2='190.00' stroke='#68707a' stroke-width='1.5' stroke-linecap='butt'/><path d='M490.00,190.00 L480.00,194.50 L480.00,185.50 Z' fill='#68707a' stroke='#68707a' stroke-width='0.75' stroke-linejoin='round'/><text x='150' y='60' text-anchor='middle' font-size='15.75' font-weight='700' fill='#1c1e21'>C<tspan dy='2.5' font-size='13.2'>L</tspan></text><text x='502' y='195' text-anchor='start' font-size='15.75' font-weight='700' fill='#1c1e21'>α</text></g><g id='g-a0' class='fig-note'><line x1='150' y1='190' x2='330' y2='76' stroke='#2f6690' stroke-width='2.2'/><text x='340' y='77' text-anchor='start' font-size='15.75' fill='#2f6690'>2차원 (기울기 a<tspan dy='2.5' font-size='70%'>0</tspan><tspan dy='-2.5'>)</tspan></text></g><g id='g-a3d' class='fig-note'><line x1='150' y1='190' x2='440' y2='106' stroke='#9c3d3d' stroke-width='2.2'/><text x='448' y='112' text-anchor='start' font-size='15.75' fill='#9c3d3d'>유한 날개 (기울기 a)</text></g><g id='g-shift' class='fig-note'><line x1='270.00' y1='114.00' x2='402.38' y2='114.00' stroke='#6b4a63' stroke-width='2.0' stroke-linecap='butt'/><path d='M412.38,114.00 L402.38,118.50 L402.38,109.50 Z' fill='#6b4a63' stroke='#6b4a63' stroke-width='0.75' stroke-linejoin='round'/><text x='342' y='102' text-anchor='middle' font-size='15.75' font-weight='700' fill='#6b4a63'>α<tspan dy='2.5' font-size='13.2'>i</tspan></text><text x='320' y='230' text-anchor='middle' font-size='15.5' fill='#4b5563'>기하 받음각에서 유도 받음각을 빼면 양력 기울기 감소 식이 나옵니다.</text></g></svg>"
+        },
+        "derivationSteps": [
+          {
+            "text": "유한 날개의 단면 양력은 유효 받음각에 비례합니다.",
+            "equations": [
+              "C_L = a_0(\\alpha_{\\mathrm{eff}} - \\alpha_{L=0}) = a_0(\\alpha - \\alpha_i - \\alpha_{L=0})"
+            ],
+            "show": [
+              "g-axes",
+              "g-a0"
+            ]
+          },
+          {
+            "text": "일반 날개의 유도 받음각을 가로세로비와 보정 인자로 대입합니다.",
+            "equations": [
+              "\\alpha_i = \\frac{C_L}{\\pi AR}(1 + \\tau)"
+            ],
+            "show": [
+              "g-axes",
+              "g-a0",
+              "g-a3d"
+            ]
+          },
+          {
+            "text": "기하 받음각에 대해 미분해 3차원 양력 기울기 관계식을 얻습니다.",
+            "equations": [
+              "1 = \\frac{1}{a_0}\\frac{dC_L}{d\\alpha} + \\frac{1 + \\tau}{\\pi AR}\\frac{dC_L}{d\\alpha}"
+            ],
+            "show": [
+              "g-axes",
+              "g-a0",
+              "g-a3d",
+              "g-shift"
+            ]
+          },
+          {
+            "text": "양력 기울기에 대해 풀고 한 겹 분수로 정리합니다.",
+            "equations": [
+              "a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1 + \\tau)}"
+            ],
+            "show": [
+              "g-axes",
+              "g-a0",
+              "g-a3d",
+              "g-shift"
+            ]
+          }
+        ],
+        "assumptions": [
+          "작은 받음각 선형 구간",
+          "라디안 단위 양력 기울기"
+        ],
+        "notes": "가로세로비가 무한대로 가면 3차원 양력 기울기 a 는 2차원 값 a_0 에 수렴합니다."
+      },
+      {
+        "id": "aero-fourier-general-wing",
+        "sectionRef": "sec-general-aspect-ratio",
+        "kind": "derivation",
+        "topic": "일반 평면형 양력선 해",
+        "name": "푸리에 급수로 구한 일반 날개 양력·유도 항력 계수",
+        "latex": [
+          "\\sum_{n=1}^{N} A_n\\sin(n\\theta_0)\\left[\\frac{4b}{a_0 c(\\theta_0)} + \\frac{n}{\\sin\\theta_0}\\right] = \\alpha(\\theta_0) - \\alpha_{L=0}(\\theta_0)",
+          "C_L = \\pi AR\\,A_1",
+          "C_{D,i} = \\frac{C_L^2}{\\pi AR}(1 + \\delta)",
+          "\\delta = \\sum_{n=2}^{N} n\\left(\\frac{A_n}{A_1}\\right)^2"
+        ],
+        "variables": {
+          "A_n": "순환 푸리에 급수 계수",
+          "\\delta": "유도 항력 증가 계수"
+        },
+        "figure": {
+          "id": "fig-deriv-05-fourier",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 640 258' role='img' aria-label='일반 날개 푸리에 급수 유도 항력 계수'><rect x='0' y='2' width='640' height='258' fill='#f2f5ee' rx='10'/><text x='320' y='20' font-size='17.0' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>일반 날개 푸리에 급수 유도 항력 계수</text><rect data-group=\"body\" x='26' y='38' width='588' height='38' rx='6' fill='#ffffff' stroke='#2f6690' stroke-width='1.2'/><text x='320' y='62.5' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690'>1. 순환 전개: Γ(θ) = 2 b V∞ Σ An sin(nθ)</text><rect data-group=\"body\" x='26' y='84' width='588' height='38' rx='6' fill='#ffffff' stroke='#2f6b63' stroke-width='1.2'/><text x='320' y='108.5' text-anchor='middle' font-size='15.75' fill='#2f6b63'>2. 양력 적분은 직교성으로 첫 항 A₁ 만 남음</text><rect data-group=\"body\" x='26' y='130' width='588' height='38' rx='6' fill='#ffffff' stroke='#2f6690' stroke-width='1.2'/><text x='320' y='154.5' text-anchor='middle' font-size='15.75' fill='#2f6690'>3. 유도 항력 적분은 Σ n An² → e = 1 : (1 + δ)</text><rect data-group=\"body\" x='56' y='192' width='528' height='38' rx='7' fill='#dbe7f3' stroke='#2f6690' stroke-width='1.6'/><text x='320' y='217' font-size='15.75' fill='#1f2933' text-anchor='middle'>e = (1 + δ)⁻¹ (타원 날개 δ = 0)</text><text x='320' y='252' font-size='14.0' fill='#5a6472' text-anchor='middle'>타원 날개는 모든 고차항 An = 0 이라 δ = 0, e = 1 입니다</text></svg>"
+        },
+        "derivationSteps": [
+          {
+            "text": "날개폭 좌표 \\(y = -\\frac{b}{2}\\cos\\theta\\) 로 순환을 사인 급수 전개합니다.",
+            "equations": [
+              "\\Gamma(\\theta) = 2bV_{\\infty}\\sum_{n=1}^{N}A_n\\sin n\\theta"
+            ]
+          },
+          {
+            "text": "글라우어트 적분 변환으로 유도 받음각 적분을 풀면 각 스팬 지점 \\(\\theta_0\\)에서 푸리에 계수 \\(A_n\\)에 대한 단엽 대수 방정식(콜로케이션 식)을 얻습니다.",
+            "equations": [
+              "\\frac{1}{\\pi}\\int_0^{\\pi}\\frac{\\cos n\\theta}{\\cos\\theta - \\cos\\theta_0}\\,d\\theta = \\frac{\\sin n\\theta_0}{\\sin\\theta_0}",
+              "\\sum_{n=1}^{N} A_n\\sin(n\\theta_0)\\left[\\frac{4b}{a_0 c(\\theta_0)} + \\frac{n}{\\sin\\theta_0}\\right] = \\alpha(\\theta_0) - \\alpha_{L=0}(\\theta_0)"
+            ]
+          },
+          {
+            "text": "양력 적분을 수행하면 직교성에 의해 \\(A_1\\) 항만 살아남습니다.",
+            "equations": [
+              "C_L = \\pi AR\\,A_1"
+            ]
+          },
+          {
+            "text": "유도 항력 적분을 \\(C_L^2\\) 로 정리하면 오스왈드 효율 계수가 드러납니다.",
+            "equations": [
+              "C_{D,i} = \\frac{C_L^2}{\\pi AR}\\left[1 + \\sum_{n=2}^N n\\left(\\frac{A_n}{A_1}\\right)^2\\right] = \\frac{C_L^2}{\\pi e AR}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "고세장비 직선 날개(\\(AR \\ge 4\\))",
+          "비점성 소각 선형 이론"
+        ],
+        "notes": "일반 대칭 날개에서는 짝수 항이 0이므로 홀수 항(\\(n=1,3,5,...\\))만 남습니다."
+      },
+      {
+        "id": "aero-swept-lift-slope",
+        "sectionRef": "sec-general-aspect-ratio",
+        "kind": "derivation",
+        "topic": "후퇴 날개 양력 기울기",
+        "name": "중간 시위선 후퇴각 Λ 를 반영한 양력 기울기 보정식",
+        "latex": [
+          "a = \\frac{a_0\\cos\\Lambda}{\\sqrt{1 + k^2} + k}",
+          "k = \\frac{a_0\\cos\\Lambda}{\\pi AR}"
+        ],
+        "variables": {
+          "\\Lambda": "중간 시위선(half-chord) 후퇴각",
+          "a_0": "2차원 익형 양력 기울기 (\\(\\mathrm{rad^{-1}}\\))",
+          "k": "무차원 가로세로비 매개변수"
+        },
+        "figure": {
+          "id": "fig-deriv-05-sweep",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 640 258' role='img' aria-label='후퇴각 Λ 와 유한 날개 양력 기울기'><rect x='0' y='2' width='640' height='258' fill='#f2f5ee' rx='10'/><text x='320' y='20' font-size='17.0' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>후퇴각 Λ 와 유한 날개 양력 기울기</text><rect data-group=\"body\" x='26' y='38' width='588' height='38' rx='6' fill='#ffffff' stroke='#2f6690' stroke-width='1.2'/><text x='320' y='62.5' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690'>1. 후퇴 날개 앞전 수직 성분 속도 Vn = V∞ cosΛ</text><rect data-group=\"body\" x='26' y='84' width='588' height='38' rx='6' fill='#ffffff' stroke='#2f6b63' stroke-width='1.2'/><text x='320' y='108.5' text-anchor='middle' font-size='15.75' fill='#2f6b63'>2. 단면 유효 양력 기울기 a₀ cosΛ 로 감소</text><rect data-group=\"body\" x='26' y='130' width='588' height='38' rx='6' fill='#ffffff' stroke='#2f6690' stroke-width='1.2'/><text x='320' y='154.5' text-anchor='middle' font-size='15.75' fill='#2f6690'>3. 쿠체만, 헬름볼트 식 적용으로 저, 고 AR 통합</text><rect data-group=\"body\" x='56' y='192' width='528' height='38' rx='7' fill='#dbe7f3' stroke='#2f6690' stroke-width='1.6'/><text x='320' y='217' font-size='15.75' fill='#1f2933' text-anchor='middle'>후퇴각이 커질수록 양력 기울기 a 감소</text><text x='320' y='252' font-size='14.0' fill='#5a6472' text-anchor='middle'>고속 충격파 지연 이점 대신 저속 양력 손실을 감수합니다</text></svg>"
+        },
+        "derivationSteps": [
+          {
+            "text": "후퇴각 \\(\\Lambda\\) 때문에 날개 단면에 수직으로 들어오는 유효 속도가 \\(V_{\\infty}\\cos\\Lambda\\) 로 줄어듭니다.",
+            "equations": [
+              "a_{\\mathrm{eff}} = a_0\\cos\\Lambda"
+            ]
+          },
+          {
+            "text": "헬름볼트 저가로세로비 보정식에 대입하면 직선·후퇴 날개를 아우르는 식을 얻습니다.",
+            "equations": [
+              "k = \\frac{a_0\\cos\\Lambda}{\\pi AR}, \\qquad a = \\frac{a_0\\cos\\Lambda}{\\sqrt{1 + k^2} + k}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "비압축성 저속 유동",
+          "타원형 하중 근사"
+        ],
+        "notes": "가로세로비가 큰 날개일수록 후퇴각에 따른 양력 기울기 감소 비율이 더 커집니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "c5-pr01",
+      "section": "sec-prandtl-lifting-line",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "noDiagramReason": "가로세로비와 양력계수 수치만 대입해 유도 받음각과 유도 항력을 계산합니다.",
+      "prompt": "가로세로비 \\(AR = 8.00\\) 인 타원 날개가 \\(C_L = 0.600\\) 으로 순항할 때, 유도 받음각 \\(\\alpha_i\\) (도 단위)와 유도 항력 계수 \\(C_{D,i}\\) 를 구하시오.",
+      "solutionTemplate": "유도 받음각 \\(\\alpha_i =\\) ___BLANK_1___ \\({}^{\\circ}\\), 유도 항력 계수 \\(C_{D,i} =\\) ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "양력계수를 원주율과 가로세로비의 곱으로 나눈 뒤 도 단위로 바꿉니다.",
+          "answer": "1.368",
+          "explanation": "\\(\\alpha_i = \\frac{0.600}{8\\pi}\\,\\mathrm{rad} = 1.368^{\\circ}\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "양력계수 제곱을 pi AR 로 나눕니다.",
+          "answer": "0.01432",
+          "explanation": "\\(C_{D,i} = \\frac{0.360}{8\\pi} = 0.01432\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag"
+      ]
+    },
+    {
+      "id": "c5-pr02",
+      "section": "sec-general-aspect-ratio",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "noDiagramReason": "스팬 효율과 형상 항력 계수가 주어져 대수 덧셈만으로 총 항력 계수가 나옵니다.",
+      "prompt": "스팬 효율 \\(e = 0.850\\), 가로세로비 \\(AR = 7.00\\), 형상 항력 계수 \\(C_{D,0} = 0.0140\\) 인 직사각형 날개가 \\(C_L = 0.550\\) 을 낼 때 유도 항력 계수 \\(C_{D,i}\\) 와 총 항력 계수 \\(C_D\\) 를 구하시오.",
+      "solutionTemplate": "유도 항력 계수 \\(C_{D,i} =\\) ___BLANK_1___, 총 항력 계수 \\(C_D =\\) ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "분모에 스팬 효율 0.850 을 포함해 계산합니다.",
+          "answer": "0.01618",
+          "explanation": "\\(C_{D,i} = \\frac{0.550^2}{\\pi(0.850)(7.00)} = 0.01618\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "형상 항력 계수와 유도 항력 계수를 더합니다.",
+          "answer": "0.0302",
+          "explanation": "\\(C_D = 0.0140 + 0.01618 = 0.0302\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag"
+      ]
+    },
+    {
+      "id": "c5-pr03",
+      "section": "sec-general-aspect-ratio",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "noDiagramReason": "2차원 양력 기울기, 가로세로비, 보정 인자만 대입하는 문제입니다.",
+      "prompt": "익형 양력 기울기 \\(a_0 = 2\\pi\\,\\mathrm{rad}^{-1}\\), 가로세로비 \\(AR = 6.00\\), 보정 인자 \\(\\tau = 0.0500\\) 인 유한 날개의 3차원 양력 기울기 \\(a\\) 를 라디안당 값과 도당 값으로 각각 구하시오.",
+      "solutionTemplate": "기울기 \\(a =\\) ___BLANK_1___ \\(\\mathrm{rad}^{-1} =\\) ___BLANK_2___ \\(\\mathrm{deg}^{-1}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "라디안 단위 양력 기울기 보정 식에 대입합니다.",
+          "answer": "4.65",
+          "explanation": "\\(a = 4.65\\,\\mathrm{rad}^{-1}\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "라디안당 기울기에 180분의 파이를 곱합니다.",
+          "answer": "0.0812",
+          "explanation": "\\(a = 0.0812\\,\\mathrm{deg}^{-1}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "aero-finite-lift-slope"
+      ]
+    },
+    {
+      "id": "c5-pr04",
+      "section": "sec-downwash-horseshoe",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "noDiagramReason": "반무한 직선 와류 한 쌍과 거리만으로 중앙점 내리흐름 속도가 정해집니다.",
+      "prompt": "순환 \\(\\Gamma = 40.0\\,\\mathrm{m}^2/\\mathrm{s}\\) 인 말굽 와류의 두 날개끝 와류로부터 각각 \\(h = 0.500\\,\\mathrm{m}\\) 떨어진 날개 중앙점에서 (1) 한쪽 와류만 만든 내리흐름 크기와 (2) 양쪽 와류가 함께 만든 전체 내리흐름 크기를 구하시오.",
+      "solutionTemplate": "한쪽 유도 속도 = ___BLANK_1___ \\(\\mathrm{m/s}\\), 양쪽 합산 속도 = ___BLANK_2___ \\(\\mathrm{m/s}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "반무한 직선 와류의 비오-사바르 유도 속도 공식을 씁니다.",
+          "answer": "6.37",
+          "explanation": "\\(w_1 = \\frac{40.0}{4\\pi(0.500)} = 6.37\\,\\mathrm{m/s}\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "좌우 대칭 두 끝단 와류의 방향이 모두 아래쪽이므로 2배를 더합니다.",
+          "answer": "12.73",
+          "explanation": "\\(w = 2(6.37) = 12.73\\,\\mathrm{m/s}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "c5-pr05",
+      "section": "sec-downwash-horseshoe",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "noDiagramReason": "원형 와류 고리 중심과 축상 유도 속도 식의 직접 대입 연습입니다.",
+      "prompt": "강도 \\(\\Gamma = 25.0\\,\\mathrm{m^2/s}\\), 반지름 \\(R = 0.500\\,\\mathrm{m}\\) 인 원형 와류 고리가 (a) 고리 중심(\\(A = 0\\))과 (b) 축상 거리 \\(A = 0.500\\,\\mathrm{m}\\) 지점에 유도하는 속도를 구하시오.",
+      "solutionTemplate": "(a) 고리 중심 유도 속도 \\(V(0) =\\) ___BLANK_1___ \\(\\mathrm{m/s}\\)\n(b) 축상 거리 \\(A = R\\) 지점 유도 속도 \\(V(R) =\\) ___BLANK_2___ \\(\\mathrm{m/s}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "비오-사바르 원형 와류 고리 중심 속도식을 직접 세워 대입합니다.",
+          "answer": "25.0",
+          "explanation": "\\(V(0) = 25.0\\,\\mathrm{m/s}\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "축상 거리 A = R을 원형 와류 고리 유도 속도식에 대입해 중심 속도와의 비율을 계산합니다.",
+          "answer": "8.84",
+          "explanation": "\\(V(0.5) = 8.84\\,\\mathrm{m/s}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "aero-biot-savart-loop"
+      ]
+    },
+    {
+      "id": "c5-pr06",
+      "section": "sec-general-aspect-ratio",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "noDiagramReason": "가로세로비에 따른 후퇴 날개와 직선 날개의 양력 기울기를 비교하는 연습입니다.",
+      "prompt": "2차원 익형 양력 기울기 \\(a_0 = 6.00\\,\\mathrm{rad^{-1}}\\), 가로세로비 \\(AR = 7.00\\) 인 타원 날개에서 (a) 직선 날개(\\(\\Lambda = 0^{\\circ}\\)) 양력 기울기 \\(a\\) 와 (b) 후퇴각 \\(\\Lambda = 30.0^{\\circ}\\) 날개의 양력 기울기 \\(a\\)(\\(\\mathrm{rad^{-1}}\\))를 헬름볼트 식으로 구하시오.",
+      "solutionTemplate": "(a) 직선 날개(\\(\\Lambda = 0^{\\circ}\\))의 헬름볼트 양력 기울기 \\(a =\\) ___BLANK_1___ \\(\\mathrm{rad}^{-1}\\)\n(b) 후퇴각 \\(\\Lambda = 30.0^{\\circ}\\) 날개의 헬름볼트 양력 기울기 \\(a =\\) ___BLANK_2___ \\(\\mathrm{rad}^{-1}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "먼저 매개변수 \\(k = \\frac{a_0}{\\pi AR}\\)을 계산한 뒤 헬름볼트 식에 대입합니다.",
+          "answer": "4.58",
+          "explanation": "\\(a = 4.58\\,\\mathrm{rad^{-1}}\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "유효 단면 기울기 a_0 cos Λ로 매개변수 k를 다시 구해 헬름볼트 식에 대입합니다.",
+          "answer": "4.11",
+          "explanation": "\\(a = 4.11\\,\\mathrm{rad^{-1}}\\) 로 약 10.3 % 감소합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "aero-swept-lift-slope"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "c5-p01",
+      "section": "sec-prandtl-lifting-line",
+      "level": 3,
+      "ramp": 1,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "타원 날개 제원과 수평 비행 무게 조건만으로 유도 항력이 구해집니다.",
+      "prompt": "날개 길이 \\(b = 14.00\\,\\mathrm{m}\\), 면적 \\(S = 24.5\\,\\mathrm{m}^2\\), 무게 \\(W = 18.00\\,\\mathrm{kN}\\) 인 타원 날개 경비행기가 해수면 표준 대기(\\(\\rho_{\\infty} = 1.225\\,\\mathrm{kg/m}^3\\))에서 속도 \\(V_{\\infty} = 68.0\\,\\mathrm{m/s}\\) 로 등속 수평 비행할 때 가로세로비 \\(AR\\), 양력 계수 \\(C_L\\), 유도 항력 계수 \\(C_{D,i}\\), 유도 항력 \\(D_i\\) 를 구하시오.",
+      "answer": "\\(AR = 8.00\\), \\(C_L = 0.259\\), \\(C_{D,i} = 0.00268\\), \\(D_i = 185.8\\,\\mathrm{N}\\)",
+      "solutionOutline": [
+        "가로세로비는 \\(AR = \\frac{14.00^2}{24.5} = 8.00\\), 동압 \\(2.83\\,\\mathrm{kPa}\\) 로부터 \\(C_L = 0.259\\) 입니다.",
+        "타원 날개 최소 유도 항력 식으로 \\(C_{D,i} = 0.00268\\) 이고 유도 항력은 \\(D_i = 185.8\\,\\mathrm{N}\\) 입니다."
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag"
+      ]
+    },
+    {
+      "id": "c5-p08",
+      "section": "sec-downwash-horseshoe",
+      "level": 4,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "원형 와류 고리 유도 속도 공식의 역산 및 위치 비교 문항입니다.",
+      "prompt": "반지름 \\(R = 0.800\\,\\mathrm{m}\\), 강도 \\(\\Gamma = 40.0\\,\\mathrm{m^2/s}\\) 인 원형 와류 고리 중심축에서 (a) 중심(\\(A = 0\\)) 유도 속도, (b) \\(A = 0.600\\,\\mathrm{m}\\) 지점 유도 속도를 구하시오.",
+      "answer": "(a) \\(25.0\\,\\mathrm{m/s}\\), (b) \\(12.80\\,\\mathrm{m/s}\\)",
+      "solutionOutline": [
+        "(a) \\(V(0) = \\frac{40.0}{2(0.800)} = 25.0\\,\\mathrm{m/s}\\) 입니다.",
+        "(b) \\(R^2 + A^2 = 1.000\\) 이므로 \\(V(0.600) = \\frac{40.0(0.640)}{2(1.000)} = 12.80\\,\\mathrm{m/s}\\) 입니다."
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "aero-biot-savart-loop"
+      ]
+    },
+    {
+      "id": "c5-p09",
+      "section": "sec-general-aspect-ratio",
+      "level": 4,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "NACA 23012 유한 날개의 양력 기울기와 유도 항력 계수를 계산하는 기본 응용 문항입니다.",
+      "prompt": "익형 양력 기울기 \\(a_0 = 0.1080\\,\\mathrm{deg^{-1}}\\), \\(\\alpha_{L=0} = -1.300^{\\circ}\\) 인 유한 날개가 \\(AR = 8.00\\), \\(\\delta = \\tau = 0.01500\\) 입니다. 기하 받음각 \\(\\alpha = 7.00^{\\circ}\\) 일 때 (a) 날개 양력 기울기 \\(a\\)(\\(\\mathrm{deg^{-1}}\\)), (b) 양력 계수 \\(C_L\\), (c) 유도 항력 계수 \\(C_{D,i}\\) 를 구하시오.",
+      "answer": "(a) \\(0.0864\\,\\mathrm{deg^{-1}}\\), (b) \\(0.717\\), (c) \\(0.0208\\)",
+      "solutionOutline": [
+        "(a) 라디안 환산 \\(a_0 = 6.19\\,\\mathrm{rad^{-1}}\\), \\(k = \\frac{6.19(1.015)}{8\\pi} = 0.250\\) 이므로 \\(a = \\frac{6.19}{1 + 0.250} = 4.95\\,\\mathrm{rad^{-1}} = 0.0864\\,\\mathrm{deg^{-1}}\\) 입니다.",
+        "(b) \\(C_L = 0.0864(7.00 - (-1.300)) = 0.717\\) 입니다.",
+        "(c) \\(C_{D,i} = \\frac{0.717^2(1.015)}{8\\pi} = 0.0208\\) 입니다."
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "aero-finite-lift-slope"
+      ]
+    },
+    {
+      "id": "c5-p02",
+      "section": "sec-general-aspect-ratio",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "대칭 익형 단면의 유한 날개 파라미터만 대입하면 선형 구간 공력 계수가 결정됩니다.",
+      "prompt": "대칭 익형(\\(a_0 = 2\\pi\\,\\mathrm{rad}^{-1}\\), \\(\\alpha_{L=0} = 0^{\\circ}\\), 형상 항력 계수 \\(c_{d,0} = 0.00850\\))으로 만든 가로세로비 \\(AR = 7.50\\) 유한 날개(\\(\\tau = 0.0800\\), \\(e = 0.880\\))가 받음각 \\(\\alpha = 5.00^{\\circ}\\) 에 놓일 때 (a) 3차원 양력 기울기 \\(a\\) (라디안당)와 양력 계수 \\(C_L\\), (b) 유도 항력 계수 \\(C_{D,i}\\) 및 총 항력 계수 \\(C_D\\) 를 구하시오.",
+      "answer": "(a) \\(a = 4.88\\,\\mathrm{rad}^{-1}\\), \\(C_L = 0.426\\), (b) \\(C_{D,i} = 0.00874\\), \\(C_D = 0.01724\\)",
+      "solutionOutline": [
+        "(a) 기울기 보정 공식으로 \\(a = 4.88\\,\\mathrm{rad}^{-1}\\) 을 얻고 5.00도(0.08727 rad)를 곱해 \\(C_L = 0.426\\) 을 구합니다.",
+        "(b) \\(C_{D,i} = \\frac{C_L^2}{\\pi(0.880)(7.50)} = 0.00874\\) 에 형상 항력 계수를 더해 \\(C_D = 0.01724\\) 를 얻습니다."
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "aero-finite-lift-slope",
+        "aero-elliptic-induced-drag"
+      ]
+    },
+    {
+      "id": "c5-p03",
+      "section": "sec-general-aspect-ratio",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "프란틀 가로세로비 환산 공식에 기존 풍동 자료와 목표 가로세로비를 대입합니다.",
+      "prompt": "가로세로비 \\(AR_1 = 5.00\\) 인 직사각형 날개 모형의 풍동 시험에서 양력 계수 \\(C_L = 0.650\\) 일 때 받음각 \\(\\alpha_1 = 4.20^{\\circ}\\), 총 항력 계수 \\(C_{D,1} = 0.0320\\) 이 측정되었습니다. 같은 익형 단면으로 가로세로비 \\(AR_2 = 9.00\\) 날개를 제작할 때, 동일한 \\(C_L = 0.650\\) 조건에서 예측되는 (a) 받음각 \\(\\alpha_2\\) (도 단위)와 (b) 총 항력 계수 \\(C_{D,2}\\) 를 구하시오. 두 날개의 단면 항력과 영양력 받음각은 같고 기울기 보정은 \\(\\tau=0\\), 스팬 효율은 \\(e=1\\)로 근사합니다.",
+      "answer": "(a) \\(\\alpha_2 = 3.15^{\\circ}\\), (b) \\(C_{D,2} = 0.0200\\)",
+      "solutionOutline": [
+        "(a) 동일 양력 계수에서 유도 받음각 감소량을 빼면 \\(\\alpha_2 = 4.20 + \\frac{180}{\\pi}\\frac{0.650}{\\pi}\\left(\\frac{1}{9.00} - \\frac{1}{5.00}\\right) = 3.15^{\\circ}\\) 입니다.",
+        "(b) 유도 항력 감소량을 차감하면 \\(C_{D,2} = 0.0320 + \\frac{0.650^2}{\\pi}\\left(\\frac{1}{9.00} - \\frac{1}{5.00}\\right) = 0.0200\\) 입니다."
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag"
+      ]
+    },
+    {
+      "id": "c5-p04",
+      "section": "sec-general-aspect-ratio",
+      "level": 6,
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "주어진 푸리에 사인 급수 계수들로부터 급수 합의 공력 계수와 스팬 효율을 산출합니다.",
+      "prompt": "가로세로비 \\(AR = 8.00\\) 인 대칭 테이퍼 날개의 양력선 푸리에 계수를 계산했더니 \\(A_1 = 0.0320\\), \\(A_3 = 0.00400\\), \\(A_5 = 0.001000\\) 이고 나머지 모든 계수는 0이었습니다. (a) 양력 계수 \\(C_L\\) 과 유도 항력 인자 \\(\\delta\\), (b) 오스왈드 스팬 효율 \\(e\\) 와 유도 항력 계수 \\(C_{D,i}\\) 를 구하시오.",
+      "answer": "(a) \\(C_L = 0.804\\), \\(\\delta = 0.0518\\), (b) \\(e = 0.951\\), \\(C_{D,i} = 0.0271\\)",
+      "solutionOutline": [
+        "(a) 양력 계수는 첫 항만으로 \\(C_L = \\pi(8.00)(0.0320) = 0.804\\) 이며 \\(\\delta = 3\\left(\\frac{0.00400}{0.0320}\\right)^2 + 5\\left(\\frac{0.001000}{0.0320}\\right)^2 = 0.0518\\) 입니다.",
+        "(b) 스팬 효율 \\(e = \\frac{1}{1 + \\delta} = 0.951\\) 이므로 \\(C_{D,i} = \\frac{C_L^2(1 + \\delta)}{\\pi AR} = 0.0271\\) 입니다."
+      ],
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag"
+      ]
+    },
+    {
+      "id": "c5-p05",
+      "section": "sec-general-aspect-ratio",
+      "level": 6,
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "직사각형 날개의 두 대칭 스팬 지점에서 콜로케이션 대수 연립방정식을 풀어 계수를 구합니다.",
+      "prompt": "비틀림이 없고 익형 양력 기울기 \\(a_0 = 2\\pi\\) 인 직사각형 날개(\\(AR = 6.00\\), \\(\\alpha - \\alpha_{L=0} = 6.00^{\\circ}\\))에 대해 2항 대칭 급수(\\(n = 1, 3\\))의 프란틀 양력선 방정식을 두 스팬 점 \\(\\theta_0 = \\frac{\\pi}{4}\\) 와 \\(\\frac{\\pi}{2}\\) 에서 적용해 2원 1차 연립방정식을 세우고 (a) \\(A_1\\) 과 \\(A_3\\), (b) 이 근사로부터 얻은 \\(C_L\\) 과 \\(C_{D,i}\\) 를 구하시오.",
+      "answer": "(a) \\(A_1 = 0.0249\\), \\(A_3 = 0.00222\\), (b) \\(C_L = 0.469\\), \\(C_{D,i} = 0.01194\\)",
+      "solutionOutline": [
+        "(a) \\(n=1,3\\)에 대해 양력선 방정식의 계수는 \\(\\left(\\frac{12}{\\pi}+\\frac{n}{\\sin\\theta_0}\\right)\\sin(n\\theta_0)\\)입니다. 두 위치를 차례로 넣으면 \\(3.70095A_1+5.70095A_3=\\frac{\\pi}{30}\\), \\(4.81972A_1-6.81972A_3=\\frac{\\pi}{30}\\)입니다. 풀면 \\(A_1=0.0249,\\ A_3=0.00222\\)입니다.",
+        "(b) \\(C_L = \\pi AR\\,A_1 = 0.469\\) 이며 \\(C_{D,i} = \\pi AR(A_1^2 + 3 A_3^2) = 0.01194\\) 입니다."
+      ],
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "aero-fourier-general-wing"
+      ]
+    },
+    {
+      "id": "c5-p10",
+      "section": "sec-general-aspect-ratio",
+      "level": 6,
+      "ramp": 4,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "항공기 수평 비행 양력 계수로부터 기하 받음각과 전체 유도 항력을 역산합니다.",
+      "prompt": "총 중량 \\(W = 10{,}900\\,\\mathrm{N}\\), 날개 면적 \\(S = 15.80\\,\\mathrm{m^2}\\), 날개폭 \\(b = 9.75\\,\\mathrm{m}\\) 인 경비행기가 해수면(\\(\\rho_{\\infty} = 1.225\\,\\mathrm{kg/m^3}\\))에서 \\(V_{\\infty} = 53.6\\,\\mathrm{m/s}\\) 로 수평 등속 비행합니다. 익형 \\(a_0 = 0.1033\\,\\mathrm{deg^{-1}}\\), \\(\\alpha_{L=0} = -3.00^{\\circ}\\), \\(\\tau = 0.1200\\), 전체기 효율 \\(e = 0.640\\) 일 때 (a) \\(C_L\\), (b) 기하 받음각 \\(\\alpha\\), (c) 유도 항력 \\(D_i\\) 를 구하시오.",
+      "answer": "(a) \\(0.392\\), (b) \\(2.13^{\\circ}\\), (c) \\(353\\,\\mathrm{N}\\)",
+      "solutionOutline": [
+        "(a) 동압 \\(q_{\\infty} = 1760\\,\\mathrm{Pa}\\), \\(C_L = \\frac{10900}{1760(15.80)} = 0.392\\) 입니다.",
+        "(b) \\(AR = \\frac{9.75^2}{15.80} = 6.02\\), \\(a = 0.0765\\,\\mathrm{deg^{-1}}\\) 이므로 \\(\\alpha = -3.00 + \\frac{0.392}{0.0765} = 2.13^{\\circ}\\) 입니다.",
+        "(c) \\(C_{D,i} = \\frac{0.392^2}{\\pi(0.640)(6.02)} = 0.01271\\), \\(D_i = 1760(15.80)(0.01271) = 353\\,\\mathrm{N}\\) 입니다."
+      ],
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "aero-finite-lift-slope"
+      ]
+    },
+    {
+      "id": "c5-p06",
+      "section": "sec-prandtl-lifting-line",
+      "level": 7,
+      "ramp": 4,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "타원 날개 총 양력과 비행 속도에서 중심 순환, 내리흐름 속도, 유도 항력을 연쇄 산출합니다.",
+      "prompt": "날개 길이 \\(b = 12.00\\,\\mathrm{m}\\), 면적 \\(S = 18.00\\,\\mathrm{m}^2\\) 인 타원 분포 무인기가 해수면 대기(\\(\\rho_{\\infty} = 1.225\\,\\mathrm{kg/m}^3\\))에서 \\(V_{\\infty} = 55.0\\,\\mathrm{m/s}\\) 로 비행하며 총 양력 \\(L = 12.00\\,\\mathrm{kN}\\) 을 낼 때, (a) 날개 중앙(\\(y = 0\\)) 순환 \\(\\Gamma_0\\) 와 일정 내리흐름 속력 \\(|w|\\), (b) 유도 받음각 \\(\\alpha_i\\) (도 단위)와 최소 유도 항력 \\(D_i\\) 를 구하시오.",
+      "answer": "(a) \\(\\Gamma_0 = 18.90\\,\\mathrm{m}^2/\\mathrm{s}\\), \\(|w| = 0.787\\,\\mathrm{m/s}\\), (b) \\(\\alpha_i = 0.820^{\\circ}\\), \\(D_i = 171.8\\,\\mathrm{N}\\)",
+      "solutionOutline": [
+        "(a) 총 양력 관계 \\(\\Gamma_0 = \\frac{4L}{\\rho_\\infty V_\\infty b\\pi} = 18.90\\,\\mathrm{m}^2/\\mathrm{s}\\) 이며 일정 내리흐름 크기는 \\(|w| = \\frac{\\Gamma_0}{2b} = 0.787\\,\\mathrm{m/s}\\) 입니다.",
+        "(b) \\(AR = 8.00\\), \\(C_L = 0.360\\) 이므로 \\(\\alpha_i = \\frac{C_L}{\\pi AR} = 0.820^{\\circ}\\) 이고 최소 유도 항력 \\(D_i = 171.8\\,\\mathrm{N}\\) 입니다."
+      ],
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag"
+      ]
+    },
+    {
+      "id": "c5-p11",
+      "section": "sec-general-aspect-ratio",
+      "level": 7,
+      "ramp": 4,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "동일 익형의 두 가로세로비(3 vs 6)에서 후퇴각이 양력 기울기에 미치는 영향을 정량 비교합니다.",
+      "prompt": "익형 양력 기울기 \\(a_0 = 0.1000\\,\\mathrm{deg^{-1}}\\)(\\(5.73\\,\\mathrm{rad^{-1}}\\))를 쓰는 타원 날개에서 가로세로비 \\(AR = 6.00\\) 과 \\(AR = 3.00\\) 을 비교합니다. 헬름볼트 식으로 (a) \\(AR = 6.00\\) 직선 및 \\(45.0^{\\circ}\\) 후퇴각 양력 기울기, (b) \\(AR = 3.00\\) 직선 및 \\(45.0^{\\circ}\\) 후퇴각 양력 기울기, (c) 후퇴각에 따른 기울기 감소율을 비교하십시오.",
+      "answer": "(a) \\(4.25\\), \\(3.27\\,\\mathrm{rad^{-1}}\\), (b) \\(3.22\\), \\(2.67\\,\\mathrm{rad^{-1}}\\), (c) \\(22.9\\,\\%\\) 대 \\(17.19\\,\\%\\)",
+      "solutionOutline": [
+        "(a) \\(AR = 6.00\\): 직선 \\(4.25\\), 후퇴 \\(3.27\\,\\mathrm{rad^{-1}}\\) 입니다.",
+        "(b) \\(AR = 3.00\\): 직선 \\(3.22\\), 후퇴 \\(2.67\\,\\mathrm{rad^{-1}}\\) 입니다.",
+        "(c) 가로세로비가 클수록 후퇴각에 따른 양력 기울기 손실률이 더 큽니다(\\(22.9\\,\\% > 17.19\\,\\%\\))."
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "aero-swept-lift-slope"
+      ]
+    },
+    {
+      "id": "c5-p07",
+      "section": "sec-general-aspect-ratio",
+      "level": 8,
+      "ramp": 4,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "동일 무게와 면적 조건에서 고 가로세로비 글라이더와 저 가로세로비 곡예기의 순항 양항비를 대조합니다.",
+      "prompt": "두 항공기가 모두 무게 \\(W = 6.00\\,\\mathrm{kN}\\), 날개 면적 \\(S = 11.00\\,\\mathrm{m}^2\\), 형상 항력 계수 \\(C_{D,0} = 0.01500\\) 를 갖고 해수면(\\(\\rho_{\\infty} = 1.225\\,\\mathrm{kg/m}^3\\))에서 \\(V_{\\infty} = 38.0\\,\\mathrm{m/s}\\) 로 등속 수평 비행합니다. 글라이더 날개(\\(AR_1 = 22.0\\), \\(e_1 = 0.960\\))와 곡예기 날개(\\(AR_2 = 5.50\\), \\(e_2 = 0.860\\))에 대해 (a) 공통 양력 계수 \\(C_L\\) 과 (b) 각 날개의 총 양항비 \\(\\left(\\frac{L}{D}\\right)_1\\), \\(\\left(\\frac{L}{D}\\right)_2\\) 를 구해 가로세로비 설계 효과를 설명하시오.",
+      "answer": "(a) \\(C_L = 0.617\\), (b) 글라이더 \\(29.7\\), 곡예기 \\(15.19\\)",
+      "solutionOutline": [
+        "(a) 동압 \\(884\\,\\mathrm{Pa}\\) 와 면적 \\(11.00\\,\\mathrm{m}^2\\) 로 무게를 나누면 두 기체 모두 \\(C_L = 0.617\\) 입니다.",
+        "(b) 글라이더는 유도 항력이 작아 총 항력 계수 0.0207, 양항비 \\(29.7\\) 를 얻는 반면 곡예기는 유도 항력이 4배 이상 커져 양항비가 \\(15.19\\) 로 떨어집니다."
+      ],
+      "objectives": [
+        "lo3",
+        "lo4",
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag"
+      ]
+    },
+    {
+      "id": "c5-p12",
+      "section": "sec-prandtl-lifting-line",
+      "level": 8,
+      "ramp": 4,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "동일 타원 날개의 고속 순항 대 저속 착륙 유도 항력 계수를 정량 비교하는 종합 문항입니다.",
+      "prompt": "무게 \\(W = 25{,}900\\,\\mathrm{N}\\), 날개 면적 \\(S = 22.5\\,\\mathrm{m^2}\\), 날개폭 \\(b = 11.00\\,\\mathrm{m}\\) 인 타원 날개 항공기가 (a) 고고도 고속(\\(\\rho = 0.680\\,\\mathrm{kg/m^3}, V = 162.0\\,\\mathrm{m/s}\\)) 및 (b) 해수면 저속 착륙(\\(\\rho = 1.225\\,\\mathrm{kg/m^3}, V = 31.3\\,\\mathrm{m/s}\\)) 상태에 있습니다. 두 경우의 \\(C_L\\) 과 \\(C_{D,i}\\), 그리고 유도 항력 계수 비 \\(\\frac{C_{D,i,\\mathrm{land}}}{C_{D,i,\\mathrm{high}}}\\) 를 구하시오.",
+      "answer": "(a) \\(C_L = 0.1290, C_{D,i} = 0.000985\\), (b) \\(C_L = 1.918, C_{D,i} = 0.218\\), 비 \\(= 221\\)",
+      "solutionOutline": [
+        "(a) \\(AR = \\frac{11.00^2}{22.5} = 5.38\\), 고속 동압 \\(8923\\,\\mathrm{Pa}\\) 에서 \\(C_L = 0.1290\\), \\(C_{D,i} = 0.000985\\) 입니다.",
+        "(b) 저속 동압 \\(600\\,\\mathrm{Pa}\\) 에서 \\(C_L = 1.918\\), \\(C_{D,i} = 0.218\\) 입니다.",
+        "(c) 유도 항력 계수 비는 동압 비의 제곱인 \\(221\\) 배로 저속에서 유도 항력이 절대적입니다."
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "aero-elliptic-induced-drag"
+      ]
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch05-ox-01",
+        "type": "ox",
+        "claim": "유한 날개의 유도 항력은 경계층 점성 마찰이 아니라 날개끝 와류가 만든 3차원 내리흐름이 양력 벡터를 뒤로 기울여 생기는 순수 비점성 압력 항력입니다.",
+        "prompt": "유한 날개의 유도 항력은 경계층 점성 마찰이 아니라 날개끝 와류가 만든 3차원 내리흐름이 양력 벡터를 뒤로 기울여 생기는 순수 비점성 압력 항력입니다.",
+        "answer": "O",
+        "targetAxis": "유도 항력의 비점성 3차원 압력 본질",
+        "explanation": "마찰이 전혀 없는 이상 유체에서도 3차원 유한 날개가 양력을 내면 날개끝 와류와 내리흐름에 의해 양력 벡터가 \\(\\alpha_i\\) 만큼 뒤로 기울어 유도 항력 \\(D_i \\approx L\\alpha_i\\) 가 발생합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "날개끝 와류가 소용돌이를 일으키므로 유도 항력도 경계층 마찰처럼 점성 소산에서 비롯되는 항력이라고 오해하기 쉽습니다.",
+        "refutation": "유도 항력은 점성과 무관하게 유한 날개의 3차원 내리흐름이 국소 유입류를 아래로 꺾어 양력 벡터를 뒤로 기울이면서 생기는 비점성 압력 항력입니다."
+      },
+      {
+        "id": "ch05-ox-03",
+        "type": "ox",
+        "claim": "선형 양력선 이론에서 동일한 캠버 익형을 쓰는 무비틀림 날개의 가로세로비를 줄이면, 다른 조건과 효율계수가 같을 때 양력 기울기는 줄어도 무양력 받음각은 2차원 익형과 같습니다.",
+        "prompt": "선형 양력선 이론에서 동일한 캠버 익형을 쓰는 무비틀림 날개의 가로세로비를 줄이면, 다른 조건과 효율계수가 같을 때 양력 기울기는 줄어도 무양력 받음각은 2차원 익형과 같습니다.",
+        "answer": "O",
+        "targetAxis": "가로세로비 변화 시 양력 기울기 감소 대 \\(\\alpha_{L=0}\\) 불변",
+        "explanation": "무비틀림 날개의 각 단면이 동시에 무양력 받음각에 도달하면 순환과 날개끝 와류, 내리흐름이 모두 0이 되므로 가로세로비가 달라져도 무양력 받음각 \\(\\alpha_{L=0}\\) 은 변하지 않습니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "가로세로비가 작아져 3차원 양력 기울기가 완만해지면 양력 직선 자체가 아래로 내려가 무양력 받음각도 함께 이동한다고 착각하기 쉽습니다.",
+        "refutation": "동일 익형의 무비틀림 날개는 무양력 받음각에서 전 스팬 순환과 내리흐름이 동시에 0이 되므로 가로세로비와 무관하게 2차원 무양력각을 그대로 유지합니다."
+      },
+      {
+        "id": "ch05-ox-02",
+        "type": "ox",
+        "claim": "수평 등속 비행(\\(L = W\\)) 중인 타원 날개 항공기가 비행 속력을 절반으로 줄이면 양력 계수 \\(C_L\\)이 4배로 커지므로, 동압이 4분의 1로 줄어드는 효과를 이기고 유도 항력 \\(D_i\\)의 절대 크기가 4배로 증가합니다.",
+        "prompt": "수평 등속 비행(\\(L = W\\)) 중인 타원 날개 항공기가 비행 속력을 절반으로 줄이면 양력 계수 \\(C_L\\)이 4배로 커지므로, 동압이 4분의 1로 줄어드는 효과를 이기고 유도 항력 \\(D_i\\)의 절대 크기가 4배로 증가합니다.",
+        "answer": "O",
+        "targetAxis": "수평 비행에서 속력 감소에 따른 유도 항력의 V⁻² 급증",
+        "explanation": "일정한 무게를 받치려면 \\(C_L \\propto V^{-2}\\)이므로 속력이 절반이 되면 동압은 \\(\\frac{1}{4}\\)배, \\(C_L\\)은 4배가 되고 \\(D_i = q_\\infty S\\frac{C_L^2}{\\pi AR} \\propto V^{-2}\\)에 따라 유도 항력은 \\(\\frac{1}{4} \\times 4^2 = 4\\)배로 커집니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "일반적인 형상 항력처럼 속력이 느려질수록 동압이 줄어드니 유도 항력 역시 함께 작아질 것이라고 직관적으로 착각하기 쉽습니다.",
+        "refutation": "수평 비행(\\(L = W\\))에서는 감속을 보상하려 양력 계수가 속력 제곱에 반비례해 급증해야 하고 유도 항력은 \\(C_L^2\\)에 비례하므로 총 유도 항력은 \\(V^{-2}\\)로 커집니다."
+      },
+      {
+        "id": "ch05-ox-04",
+        "type": "ox",
+        "claim": "유한 날개 양력 기울기 공식 \\(a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1+\\tau)}\\) 에서 익형 기울기 \\(a_0\\) 를 도(deg) 단위 숫자로 직접 대입하면 3차원 기울기 a 도 별도 환산 없이 도 단위로 정확히 산출됩니다.",
+        "prompt": "유한 날개 양력 기울기 공식 \\(a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1+\\tau)}\\) 에서 익형 기울기 \\(a_0\\) 를 도(deg) 단위 숫자로 직접 대입하면 3차원 기울기 a 도 별도 환산 없이 도 단위로 정확히 산출됩니다.",
+        "answer": "X",
+        "targetAxis": "양력 기울기 공식의 라디안 단위 필수성",
+        "explanation": "분모의 πAR 항이 라디안 기준 무차원이므로 \\(a_0\\) 도 반드시 rad⁻¹ 단위로 대입해 라디안 기준 a 를 구한 뒤 필요할 때만 \\(\\frac{\\pi}{180}\\) 을 곱해 deg⁻¹ 로 환산해야 합니다.",
+        "objectives": [
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "분자 분모가 비율 형태라는 이유로 \\(a_0\\)에 도 단위 기울기를 넣어도 단위가 저절로 상쇄되어 맞을 것이라고 안일하게 대입하기 쉽습니다.",
+        "refutation": "양력선 공식의 \\(\\pi AR\\) 항은 라디안 기준 무차원 상수이므로 반드시 \\(a_0\\)를 \\(\\mathrm{rad^{-1}}\\)로 대입해 3차원 기울기를 구한 뒤 필요시 도로 환산해야 합니다."
+      },
+      {
+        "id": "ch05-ox-05",
+        "type": "ox",
+        "claim": "후퇴각이 크고 가로세로비가 낮은 삼각날개는 앞전 박리 와류가 만드는 비선형 와류 양력 덕분에 30° 대 고받음각까지 실속이 지연되지만, 앞전 흡입력 상실로 저속 유도 항력이 크게 증가합니다.",
+        "prompt": "후퇴각이 크고 가로세로비가 낮은 삼각날개는 앞전 박리 와류가 만드는 비선형 와류 양력 덕분에 30° 대 고받음각까지 실속이 지연되지만, 앞전 흡입력 상실로 저속 유도 항력이 크게 증가합니다.",
+        "answer": "O",
+        "targetAxis": "삼각날개 앞전 와류 실속 지연 대 유도 항력 트레이드오프",
+        "explanation": "앞전 박리 와류 코어의 저압 흡인이 실속각을 30~35°까지 늘려 주지만, 앞전 흡입력이 사라져 고받음각 항력 \\(D \\approx L\\tan\\alpha\\) 가 크게 커지므로 저속 양항비가 낮습니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "삼각날개가 높은 받음각까지 실속하지 않고 버틴다는 사실만 보고 저속 착륙 구간의 양항비도 직선 날개보다 우수할 것이라고 오판하기 쉽습니다.",
+        "refutation": "앞전 박리 와류는 실속각을 30도대로 늦추지만 앞전 흡입력이 사라져 고받음각 항력 \\(D \\approx L\\tan\\alpha\\)가 급증하므로 저속 양항비는 크게 불리합니다."
+      },
+      {
+        "id": "ch05-ox-06",
+        "type": "ox",
+        "claim": "헬름홀츠 와류 정리에 따르면 유한 날개의 구속 와류는 날개끝 단면에서 공기 중으로 자연스럽게 소멸하며, 후류 와류는 날개 표면의 점성 마찰이 별도로 생성하는 현상입니다.",
+        "prompt": "헬름홀츠 와류 정리에 따르면 유한 날개의 구속 와류는 날개끝 단면에서 공기 중으로 자연스럽게 소멸하며, 후류 와류는 날개 표면의 점성 마찰이 별도로 생성하는 현상입니다.",
+        "answer": "X",
+        "targetAxis": "헬름홀츠 와류선 단절 금지와 말굽 와류 폐합",
+        "explanation": "헬름홀츠 정리에 의해 와류 필라멘트는 유체 내부에서 끊길 수 없으므로 구속 와류가 양쪽 날개끝에서 꺾여 하류 시동 와류까지 닫힌 고리(말굽 와류)를 이룹니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "날개 구조물이 끝나는 날개끝에서 구속 와류선도 함께 끊어져 사라지고 후류 와류는 점성 마찰이 따로 만든다고 여기기 쉽습니다.",
+        "refutation": "헬름홀츠 와류 정리에 따라 와류 필라멘트는 유체 내부에서 끊길 수 없으므로 구속 와류가 양쪽 끝에서 뒤로 꺾여 시동 와류와 닫힌 말굽 고리를 이룹니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch05-bogi-01",
+        "type": "bogi",
+        "stem": "가로세로비 \\(AR = 8.0\\)인 1차와 3차 항만 남긴 테이퍼 직선 날개(푸리에 계수 \\(A_1 > 0, A_3 \\ne 0\\))와 동일한 익형과 면적을 가지며 타원 양력 분포를 이루는 타원 날개(\\(AR = 8.0\\))의 비점성 양력선 해석 비교로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "두 날개의 전체 양력 계수 \\(C_L = \\pi AR\\,A_1\\)은 푸리에 급수의 첫째 항 \\(A_1\\)에만 비례하며, 고조파 항 \\(A_3\\)는 양력에는 기여하지 않고 유도 항력 증가 인자 \\(\\delta > 0\\)만 키웁니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "타원 날개에서는 스팬 방향 순환이 타원 분포를 이루므로 날개끝으로 갈수록 내리흐름 속도가 0으로 줄어들고 중앙에서만 최대가 됩니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "같은 양력 계수 \\(C_L\\)을 낼 때 테이퍼 날개의 유도 항력 계수는 타원 분포의 값에 비해 상대적으로 \\(\\delta = 3(\\frac{A_3}{A_1})^2 > 0\\)의 비율로 커지므로 스팬 효율 \\(e = \\frac{1}{1+\\delta}\\)은 타원 날개(\\(e = 1\\))보다 작습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "두 날개의 가로세로비를 8.0에서 4.0으로 절반 줄이면 같은 \\(C_L\\)에서의 유도 항력 계수는 절반으로 줄어들고 양력 기울기는 2차원 익형 값 \\(2\\pi\\)에 더 가까워집니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄱ, ㄷ",
+          "ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 참입니다: \\(C_L = \\pi AR\\,A_1\\) 은 \\(A_1\\) 단독 결정이며 고조파는 \\(\\delta = \\sum_{n=2}^{\\infty} n\\left(\\frac{A_n}{A_1}\\right)^2 \\ge 0\\) 으로 유도 항력만 증가시킵니다. ㄴ은 거짓입니다: 타원 양력 분포의 핵심 특징은 내리흐름 속도가 스팬 전체에서 일정한 상수 \\(w = -\\frac{\\Gamma_0}{2b}\\) 라는 점입니다. ㄷ은 참입니다: 이 근사에서 타원 분포 대비 유도 항력 계수의 차이는 \\(\\delta C_{D,i,\\mathrm{ell}}\\)입니다. 고조파를 더 남기면 해당 항도 \\(\\delta\\)에 더합니다. ㄹ은 거짓입니다: AR 을 절반으로 줄이면 \\(C_{D,i} = \\frac{C_L^2}{\\pi e AR}\\) 는 2배로 늘어나고 양력 기울기 a 는 2π 에서 더 멀어집니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "타원 날개에서는 날개끝 순환이 0이므로 내리흐름도 끝에서 0이 된다고 추측하거나, 가로세로비가 줄면 유도 항력 계수도 비례해 줄어든다고 반대로 생각하기 쉽습니다.",
+        "refutation": "타원 양력 분포는 스팬 전 구간에 걸쳐 일정한 상수 내리흐름을 만들며, 유도 항력 계수 \\(C_{D,i} = \\frac{C_L^2}{\\pi e AR}\\)는 가로세로비에 반비례하므로 AR이 절반이면 2배로 늘어납니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch05-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "신형 장거리 정찰기와 초음속 전투기 날개 검토 보고서에 세 가지 오류가 있습니다: ① 장거리 정찰기의 유도 항력을 줄이려고 날개 표면을 극도로 매끄럽게 연마하면 마찰이 줄어 유도 항력이 0에 가까워진다는 주장, ② 가로세로비 \\(AR = 6.0\\)인 동일 익형의 무비틀림 직사각형 날개의 3차원 양력 기울기를 구할 때 \\(a_0 = 0.1097\\,\\mathrm{deg^{-1}}\\)를 그대로 \\(a = \\frac{a_0\\pi AR}{\\pi AR + a_0(1+\\tau)}\\)에 대입해 \\(0.109\\,\\mathrm{deg^{-1}}\\)로 계산했고, 가로세로비를 키워도 무양력각 \\(\\alpha_{L=0}\\)이 함께 바뀐다고 서술한 오류, ③ 초음속 전투기의 저가로세로비(\\(AR = 2.0\\)) 삼각날개는 실속각이 32°까지 커지므로 저속 착륙 효율(양항비 \\(\\frac{L}{D}\\))도 직선 날개보다 훨씬 우수하며 프란틀 양력선 공식으로 양력을 바로 예측할 수 있다는 주장입니다. ① 유도 항력의 비점성 본질과 설계 해법에 근거한 주장 ①의 교정, ② 라디안 단위 환산과 보정계수에 따른 기울기 및 무양력각에 근거한 오류 ②의 교정, ③ 삼각날개 앞전 박리 와류의 트레이드오프와 양력선 이론 적용 한계에 근거한 주장 ③의 교정을 각각 서술하시오.",
+        "modelAnswer": "첫째, 유도 항력은 표면 마찰이 아니라 유한 날개끝 와류가 만드는 3차원 내리흐름이 양력 벡터를 뒤로 기울여 생기는 순수 비점성 압력 항력입니다. 따라서 표면 연마는 점성 마찰 항력(\\(C_{D,0}\\))만 줄일 뿐 유도 항력을 없애지 못하며, 유도 항력을 낮추려면 가로세로비 \\(AR = \\frac{b^2}{S}\\) 를 크게 키우고 스팬 양력 분포를 타원 분포(e → 1)에 가깝게 설계해야 합니다. 둘째, 주어진 식에 넣기 전 \\(a_0\\)를 라디안 기준으로 바꾸면 약 \\(2\\pi\\,\\mathrm{rad^{-1}}\\)입니다. 따라서 \\(a\\approx\\frac{6\\pi}{4+\\tau}\\,\\mathrm{rad^{-1}}\\)이며 도당 기울기는 이 수치에 \\(\\frac{\\pi}{180}\\)을 곱합니다. 예컨대 \\(\\tau=0\\)이면 약 4.712, \\(\\tau=0.1\\)이면 약 4.597로 라디안당 기울기가 달라집니다. 동일 익형에 비틀림이 없는 선형 양력선 모델에서는 모든 단면이 동시에 무양력이 되어 내리흐름도 사라지므로 무양력각은 익형 값과 같습니다. 셋째, 저가로세로비 삼각날개는 앞전 박리 와류의 저압 흡인 피크로 30°대까지 실속이 지연되지만, 앞전 박리로 앞전 흡입력이 사라져 고받음각 항력(\\(D \\approx L\\tan\\alpha\\))이 급증하므로 저속 착륙 양항비(\\(\\frac{L}{D}\\))는 직선 날개보다 훨씬 불리해 큰 추력이 필요합니다. 아울러 AR < 4 의 고후퇴각 삼각날개는 시위 방향 유동 변화와 비선형 와류 양력이 지배적이므로 1차원 프란틀 양력선 공식을 쓸 수 없고 양력면·와류 격자 기법과 와류 양력 모델을 사용해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [유도 항력 본질·설계 해법 교정] 유도 항력은 표면 마찰이 아닌 3차원 내리흐름에 의한 비점성 압력 항력임 → 표면 연마가 아니라 가로세로비(AR) 확대와 타원 분포 근사(e → 1)로 유도 항력을 줄여야 함을 밝힙니다.",
+          "[1점] [단위와 무양력각] 라디안 기준으로 환산해 기울기를 \\(\\tau\\)의 함수로 구하고 동일 익형 및 무비틀림 조건에서 무양력각이 유지됨을 설명합니다.",
+          "[1점] [삼각날개 트레이드오프·모델 한계 교정] 앞전 박리 와류가 실속을 지연시키는 대신 앞전 흡입력 상실로 고받음각 항력(\\(D \\approx L\\tan\\alpha\\))이 커져 저속 \\(\\frac{L}{D}\\) 가 낮음 → AR < 4 고후퇴각 날개에는 프란틀 양력선 식 대신 양력면·와류 모델을 써야 함을 밝힙니다."
+        ],
+        "acceptedEquivalents": [
+          "유도 항력 저감 설계로 '윙렛(winglet) 또는 스팬 확대(AR 증가)' 언급 인정",
+          "보정계수를 명시한 수치 예시 또는 \\(\\tau\\)를 남긴 기호식 인정",
+          "삼각날개 해석 기법으로 '양력면 이론, 와류 격자 기법(VLM), 폴라무스(Polhamus) 흡인 유추' 언급 인정"
+        ],
+        "negativeConstraints": [
+          "표면 연마로 유도 항력이 크게 줄어든다고 쓰면 1번 항목 0점 처리",
+          "deg⁻¹ 숫자를 양력 기울기 식에 바로 넣어도 맞거나 AR 변화에 따라 \\(\\alpha_{L=0}\\) 도 변한다고 쓰면 2번 항목 0점 처리",
+          "삼각날개가 저속 양항비도 직선 날개보다 우수하거나 프란틀 양력선 공식이 정확히 적용된다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "비점성 압력 항력",
+          "가로세로비",
+          "라디안 단위",
+          "무양력각 불변",
+          "앞전 흡입력 상실",
+          "양력면 이론"
+        ],
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo5"
+        ]
+      }
+    ]
+  }
+}

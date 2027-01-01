@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실험 4 — 커패시터 충·방전 (전기전자공학기초 및 실험)</title>
+<style>
+/* 글꼴·팔레트는 뷰어와 같은 한 벌 — 경로만 다르다(이 파일은 site/<과목>/lab/ 에 있다).
+   글자 크기는 사다리(13 · 15.5 · 19 · 24)만 쓴다(공용 「규칙/글자-사다리.md」). */
+@font-face{font-family:"Jeongri Sans";font-weight:400;font-display:swap;src:url("../../fonts/JeongriSans-Regular.woff2") format("woff2");}
+@font-face{font-family:"Jeongri Sans";font-weight:600;font-display:swap;src:url("../../fonts/JeongriSans-SemiBold.woff2") format("woff2");}
+@font-face{font-family:"Jeongri Sans";font-weight:700;font-display:swap;src:url("../../fonts/JeongriSans-Bold.woff2") format("woff2");}
+:root{
+  --paper:#f0f3ec;--paper-raised:#f8faf5;--ink:#2b3138;--sub:#575145;
+  --copper:#2f6b63;--copper-soft:#d9e8e4;--line:#ded6c2;--line-strong:#c9bfa5;
+  --ok:#1f5c3f;--bad:#9a3412;--curve:#b45309;--grid:#c9bfa5;
+}
+@media (prefers-color-scheme: dark){
+  :root{--paper:#151814;--paper-raised:#1c201b;--ink:#d8d3c8;--sub:#a39c8a;
+        --copper:#e2915a;--copper-soft:#332318;--line:#31363d;--line-strong:#3d444d;
+        --ok:#8fd0a8;--bad:#f0a070;--curve:#e2b15a;--grid:#3d444d;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Jeongri Sans","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15.5px;line-height:1.65}
+main{max-width:1120px;margin:0 auto;padding:28px 22px 80px}
+.eyebrow{font-size:13px;color:var(--sub)}
+.eyebrow a{color:var(--copper);text-decoration:none}
+h1{font-size:24px;line-height:1.3;margin:6px 0 12px}
+h2{font-size:19px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+p{margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--paper-raised)}
+ol li,ul li{margin:4px 0}
+.card{background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0;box-shadow:0 10px 28px rgba(43,49,56,.05)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{font-size:13px;color:var(--sub);display:block}
+input[type=number]{font:inherit;font-size:15.5px;width:110px;padding:5px 7px;border:1px solid var(--line-strong);border-radius:6px;background:var(--paper);color:var(--ink)}
+button{font:inherit;font-size:13px;font-weight:700;padding:9px 13px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper-raised);color:var(--ink);cursor:pointer}
+button:hover,button[aria-pressed="true"]{background:var(--copper);border-color:var(--copper);color:#fff}
+.stat{font-size:13px;color:var(--sub)}
+.stat b{color:var(--ink);font-size:15.5px}
+.ok{color:var(--ok);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+.sim{display:block;width:100%;height:760px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper)}
+.note{font-size:13px;color:var(--sub)}
+svg text{font-family:inherit}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:14px 0 34px}.hero-copy{padding:14px 0}.kicker{font-size:13px;font-weight:700;color:var(--copper);letter-spacing:.06em}.hero-note{color:var(--sub);max-width:62ch}.goal-list{display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none}.goal-list li{padding-left:22px;position:relative}.goal-list li:before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--copper)}
+.studio{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:stretch}.control-card{margin:0}.control-card h2{margin:0 0 14px}.field{margin:12px 0}.field input{width:100%}.mode{display:flex;gap:8px;margin:14px 0}.mode button{flex:1}.stage{position:relative;overflow:hidden;min-height:410px;background:linear-gradient(145deg,#213b40,#2f6b63);border-radius:14px;padding:22px;color:#f8faf5;box-shadow:0 14px 34px rgba(31,62,67,.2)}.stage h2{color:#fff;border:0;margin:0 0 2px;padding:0}.stage p{color:#dbece8;margin:4px 0 18px}.circuit{width:100%;height:150px;display:block;margin:2px 0 8px}.scope{border-radius:10px;background:rgba(255,255,255,.96);padding:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}.scope svg{display:block}.readout{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;font-size:13px}.readout b{font-size:19px;color:#fff}.time{width:100%;accent-color:#f4c26b}.advanced{margin-top:14px;font-size:13px}.advanced summary{color:var(--sub)}.advanced iframe{margin-top:12px}.hc-lab{border-left:3px solid var(--copper);background:color-mix(in srgb,var(--copper-soft) 48%,transparent)}
+@media(max-width:720px){main{padding:20px 14px 56px}.hero,.studio{grid-template-columns:1fr}.stage{min-height:360px}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow"><a href="../ch04.html">← 4주차 이론으로</a> · 독립 실험실</div>
+<section class="hero">
+  <div class="hero-copy"><div class="kicker">RC TIME STUDIO — EXPERIMENT 04</div><h1>시정수를 손으로 조절하고, 파형에서 읽는다</h1><p class="hero-note">아래 스튜디오는 <b>예측</b> 자리입니다. 값을 넣고 충전 또는 방전을 고른 뒤 시간 막대로 이론 곡선을 읽습니다. <b>측정</b>은 그 아래 회로 랩에서 따로 읽고, 둘을 측정표에서 대조합니다. 근거 이론은 <a href="../ch04.html#sec-tau">4주차 「시정수와 완전응답」</a>입니다.</p><ul class="goal-list"><li>τ = RC를 먼저 예측합니다.</li><li>회로 랩 파형에서 63% 또는 37% 지점을 측정합니다.</li><li>측정값을 예측값과 대조합니다.</li></ul></div>
+  <div class="studio">
+    <section class="card control-card" aria-label="예측 조건"><h2>예측 조건</h2><div class="field"><label for="V">전원 V (V)</label><input id="V" type="number" value="5" step="0.5"></div><div class="field"><label for="R">저항 R (kΩ)</label><input id="R" type="number" value="10" step="1"></div><div class="field"><label for="C">커패시터 C (µF)</label><input id="C" type="number" value="100" step="10"></div><div class="mode"><button id="charge" aria-pressed="true">충전</button><button id="discharge" aria-pressed="false">방전</button></div><p class="stat">시정수 <b id="tau">—</b><br>63% 지점 <b id="v63">—</b><br>사실상 끝 <b id="t5">—</b></p></section>
+    <section class="stage" aria-label="RC 예측 곡선"><h2 id="modeTitle">충전 예측</h2><p>이론 곡선입니다. 시간 막대로 한 순간의 예측 전압을 읽습니다 — 측정값이 아닙니다.</p><svg class="circuit" viewBox="0 0 600 150" role="img" aria-label="RC 충방전 회로"><path d="M62 82V78H166M251 78H370M430 78H536V126H62V122" fill="none" stroke="#dbece8" stroke-width="4" stroke-linecap="round"/><path d="M166 78l10-14 13 28 13-28 13 28 13-28 13 28 10-14" fill="none" stroke="#f4c26b" stroke-width="4"/><path d="M370 54v48M430 54v48" stroke="#f4c26b" stroke-width="5"/><circle cx="62" cy="102" r="20" fill="none" stroke="#f4c26b" stroke-width="4"/><text x="62" y="108" fill="#fff" text-anchor="middle" font-size="21">V</text><text x="208" y="49" fill="#dbece8" text-anchor="middle" font-size="16">R</text><text x="400" y="49" fill="#dbece8" text-anchor="middle" font-size="16">C</text><text x="300" y="145" fill="#dbece8" text-anchor="middle" font-size="14">색은 전류의 방향이 아니라, 지금 읽고 있는 RC 상태를 나타냅니다</text></svg><div class="scope"><svg id="plot" viewBox="0 0 640 280" width="100%" role="img" aria-label="RC 파형"></svg></div><div class="readout"><span>선택 시각 <b id="timeRead">—</b></span><span>예측 전압 <b id="scopeValue">—</b></span></div><input class="time" id="time" type="range" min="0" max="500" value="100" aria-label="시간 선택"></section>
+  </div>
+</section>
+
+<h2>1. 측정 — 회로 랩</h2>
+<p>전원 5 V, R = 10 kΩ, C = 100 µF. 아래 회로 랩이 이 페이지 안에서 직접 계산합니다(외부 사이트를 부르지 않습니다).
+<b>▶ 실행</b>을 누르면 시간이 흐르고, 처음에는 S1 이 닫혀 있어 곧바로 충전이 시작됩니다. 스위치는 격자에서 누를 때마다 열림과 닫힘이 바뀝니다 —
+방전은 <b>S1 을 먼저 열고</b> S2 를 닫습니다(둘을 함께 닫으면 전원이 단락됩니다). 커패시터 전압은 탐침 <b>P1</b> 이 재고, 아래 파형 판에 P1 곡선이 그려집니다.
+읽을 자리 근처에서 <b>❚❚ 정지</b>를 누르면 시각 t 와 P1 값이 멈춰 읽기 쉽고, 속도를 ×0.1 로 낮추면 더 촘촘히 읽힙니다. 예측 스튜디오의 값도 이 회로와 같게(5 V, 10 kΩ, 100 µF) 둡니다.</p>
+<iframe class="sim" id="sim" title="RC 충방전 회로 (회로 랩)" src="index.html?preset=rc&amp;embed=1"></iframe>
+<p class="note">회로를 크게 펴 놓고 고쳐 보려면 <a href="index.html?preset=rc" target="_blank" rel="noopener">회로 랩을 새 창에서 열기</a>.</p>
+
+<h2>2. 실험 절차</h2>
+<ol>
+  <li>스튜디오에서 τ 를 <b>먼저</b> 예측해 표의 이론값 칸을 확인합니다(측정 전에 정해야 뜻이 있습니다).</li>
+  <li>회로 랩에서 S1 이 닫힌 채 <b>▶ 실행</b>하고, P1 이 63% 지점 전압에 닿는 시각 t 를 읽습니다(그 근처에서 ❚❚ 정지).</li>
+  <li>5τ 뒤 P1 전압을 읽어 전원 전압과 견줍니다(99% 이상이면 「끝」으로 봅니다).</li>
+  <li>S1 을 눌러 열고 S2 를 눌러 닫아 <b>방전</b>으로 넘깁니다. 넘긴 순간의 t 를 적어 두고, P1 이 처음 값의 37%(= 100% − 63%)로 떨어지는 시각에서 뺍니다.</li>
+  <li>회로 랩에서 읽은 값을 아래 표에 적고 「대조」를 누릅니다. 스튜디오의 예측 전압을 옮겨 적으면 대조가 항상 맞으므로 뜻이 없습니다.</li>
+</ol>
+
+<h2>3. 측정표 — 예측과 대조</h2>
+<div class="card">
+  <table>
+    <tr><th>항목</th><th>이론값</th><th>측정값</th><th>판정</th></tr>
+    <tr><td>충전 63% 도달 시각 (s)</td><td id="th1">—</td><td><input id="m1" type="number" step="0.01"></td><td id="j1">—</td></tr>
+    <tr><td>5τ 에서의 전압 (V)</td><td id="th2">—</td><td><input id="m2" type="number" step="0.01"></td><td id="j2">—</td></tr>
+    <tr><td>방전 37% 도달 시각 (s)</td><td id="th3">—</td><td><input id="m3" type="number" step="0.01"></td><td id="j3">—</td></tr>
+  </table>
+  <div class="row"><button id="judge">대조</button><span class="note">허용 오차 ±10% — 회로 랩에서 정지해 읽는 오차와 실제 부품 공차(저항 5%·전해 커패시터 20%)를 감안한 값입니다.</span></div>
+</div>
+
+<h2>4. 확인 문항 — 왜 그 값이 나오나</h2>
+<details><summary>① R 을 두 배로 하면 63% 도달 시각은 어떻게 되나요?</summary>
+<p>두 배가 됩니다. τ = RC 라 R 에 비례합니다. 저항이 크면 전류가 적게 흘러 전하가 천천히 모입니다.</p></details>
+<details><summary>② 방전 곡선의 시정수가 충전과 같은 이유는?</summary>
+<p>시정수는 회로의 성질입니다. 커패시터가 보는 등가저항이 충전·방전 둘 다 같은 R 이라 τ 도 같습니다. 스위치가 움직여 <b>회로가 달라지면</b> 그때는 다시 구해야 합니다.</p></details>
+<details><summary>③ 측정한 τ 가 계산값보다 20% 크게 나왔습니다. 무엇부터 의심하나요?</summary>
+<p>부품의 실제 값입니다. 전해 커패시터는 표시값보다 ±20% 벗어나는 것이 흔합니다. 그다음이 누설(3절)과 계측기 입력저항입니다.</p></details>
+
+<script>
+(function(){
+  // 측정원은 회로 랩(index.html 의 자체 엔진 · 독립 수치 적분)이다. 스튜디오 곡선은 이론식이라 측정원으로 쓰면 대조가 순환한다.
+  var $ = function(id){ return document.getElementById(id); };
+  // 끼운 랩이 알려 준 높이로 iframe 을 맞춘다 — 보낸 창이 제 iframe 일 때만, 200~4000 px 밖은 버린다.
+  window.addEventListener("message", function(e){
+    var f = $("sim"), h = e.data && +e.data.labHeight;
+    if (e.source !== f.contentWindow || !(h > 200 && h < 4000)) return;
+    f.style.height = (h + 2) + "px";
+  });
+  var mode = "charge";
+  function vals(){
+    var V = +$("V").value || 0, R = (+$("R").value || 0) * 1e3, C = (+$("C").value || 0) * 1e-6;
+    return {V:V, R:R, C:C, tau:R*C};
+  }
+  function fmt(x, unit){ return (Math.abs(x) >= 100 ? x.toFixed(0) : x.toPrecision(3)) + " " + unit; }
+  function draw(){
+    var p = vals(), tau = p.tau, V = p.V;
+    $("tau").textContent = tau ? fmt(tau, "s") : "—";
+    $("v63").textContent = fmt(V*(1-Math.exp(-1)), "V");
+    $("t5").textContent = fmt(5*tau, "s");
+    $("th1").textContent = tau ? tau.toFixed(2) : "—";
+    $("th2").textContent = (V*(1-Math.exp(-5))).toFixed(2);
+    $("th3").textContent = tau ? tau.toFixed(2) : "—";
+    var slider = $("time"), maxT = Math.max(0.01, 5*tau);
+    slider.max = Math.round(maxT * 1000);
+    if (+slider.value > +slider.max) slider.value = slider.max;
+    var chosen = (+slider.value / +slider.max) * maxT;
+    // 그림: x 0..5τ, y 0..V
+    var L=60, T=20, W=560, H=240, s=[];
+    function X(t){ return L + W * t / (5*tau); }
+    function Y(v){ return T + H - H * v / V; }
+    s.push("<line x1='"+L+"' y1='"+(T+H)+"' x2='"+(L+W)+"' y2='"+(T+H)+"' stroke='var(--grid)' stroke-width='1.5'/>");
+    s.push("<line x1='"+L+"' y1='"+T+"' x2='"+L+"' y2='"+(T+H)+"' stroke='var(--grid)' stroke-width='1.5'/>");
+    s.push("<line x1='"+L+"' y1='"+Y(V)+"' x2='"+(L+W)+"' y2='"+Y(V)+"' stroke='var(--grid)' stroke-width='1' stroke-dasharray='5 4'/>");
+    s.push("<text x='"+(L-8)+"' y='"+(Y(V)+5)+"' font-size='13' text-anchor='end' fill='var(--sub)'>"+V+" V</text>");
+    for (var k=1;k<=5;k++){
+      s.push("<text x='"+X(k*tau)+"' y='"+(T+H+18)+"' font-size='13' text-anchor='middle' fill='var(--sub)'>"+k+"τ</text>");
+    }
+    if (tau > 0 && V > 0){
+      function vc(t){ return mode === "charge" ? V*(1-Math.exp(-t/tau)) : V*Math.exp(-t/tau); }
+      var pts=[]; for (var i=0;i<=200;i++){ var t=5*tau*i/200; pts.push(X(t).toFixed(1)+","+Y(vc(t)).toFixed(1)); }
+      s.push("<polyline points='"+pts.join(" ")+"' fill='none' stroke='var(--curve)' stroke-width='2.5'/>");
+      var v63=mode === "charge" ? V*(1-Math.exp(-1)) : V*Math.exp(-1);
+      s.push("<line x1='"+X(tau)+"' y1='"+Y(v63)+"' x2='"+X(tau)+"' y2='"+(T+H)+"' stroke='var(--copper)' stroke-width='1.2' stroke-dasharray='3 3'/>");
+      s.push("<line x1='"+L+"' y1='"+Y(v63)+"' x2='"+X(tau)+"' y2='"+Y(v63)+"' stroke='var(--copper)' stroke-width='1.2' stroke-dasharray='3 3'/>");
+      s.push("<circle cx='"+X(tau)+"' cy='"+Y(v63)+"' r='4.5' fill='var(--copper)'/>");
+      s.push("<text x='"+(X(tau)+8)+"' y='"+(Y(v63)+18)+"' font-size='13' fill='var(--ink)'>"+(mode === "charge" ? "63%" : "37%")+" · "+v63.toFixed(2)+" V</text>");
+      s.push("<line x1='"+X(chosen)+"' y1='"+T+"' x2='"+X(chosen)+"' y2='"+(T+H)+"' stroke='var(--ink)' stroke-width='1.2' stroke-dasharray='3 3'/>");
+      s.push("<circle cx='"+X(chosen)+"' cy='"+Y(vc(chosen))+"' r='5' fill='var(--ink)'/>");
+      $("timeRead").textContent = fmt(chosen, "s");
+      $("scopeValue").textContent = fmt(vc(chosen), "V");
+    }
+    $("plot").innerHTML = s.join("");
+  }
+  ["V","R","C"].forEach(function(id){ $(id).addEventListener("input", draw); });
+  $("time").addEventListener("input", draw);
+  ["charge", "discharge"].forEach(function(id){ $(id).addEventListener("click", function(){
+    mode = id; $("charge").setAttribute("aria-pressed", String(mode === "charge"));
+    $("discharge").setAttribute("aria-pressed", String(mode === "discharge"));
+    $("modeTitle").textContent = mode === "charge" ? "충전 예측" : "방전 예측"; draw();
+  }); });
+  draw();
+
+  $("judge").addEventListener("click", function(){
+    var p = vals(), th = [p.tau, p.V*(1-Math.exp(-5)), p.tau];
+    [1,2,3].forEach(function(i){
+      var m = parseFloat($("m"+i).value), cell = $("j"+i);
+      if (isNaN(m)) { cell.textContent = "측정값 없음"; cell.className=""; return; }
+      var err = th[i-1] ? Math.abs(m - th[i-1]) / th[i-1] : 1;
+      cell.textContent = (err <= 0.10 ? "맞음" : "어긋남") + " (" + (err*100).toFixed(1) + "%)";
+      cell.className = err <= 0.10 ? "ok" : "bad";
+    });
+  });
+})();
+</script>
+</main>
+</body>
+</html>

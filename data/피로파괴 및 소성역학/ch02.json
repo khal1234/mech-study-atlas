@@ -1,0 +1,1905 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 1학기",
+  "subject": "피로파괴 및 소성역학",
+  "chapterNumber": 2,
+  "chapterTitle": "다축 응력·변형률과 항복·파괴 조건 (Multiaxial Stress & Yield/Fracture Criteria)",
+  "summary": "일반화 평면응력과 3차원 주응력, 절대 최대 전단응력, 팔면체 응력에서 출발해 연성 금속의 최대전단응력(Tresca)과 팔면체 전단응력(von Mises, \\(J_2\\)) 항복기준 및 Lamé 압력용기·원형축 설계식을 정립하고, 취성 재료의 최대수직응력, Coulomb-Mohr 마찰 포락선, 수정 Mohr(M-M) 파손기준까지 통합합니다.",
+  "keywords": [
+    "3차원주응력",
+    "응력불변량",
+    "팔면체전단응력",
+    "Tresca항복조건",
+    "vonMises항복조건",
+    "편차응력",
+    "최대수직응력기준",
+    "Coulomb-Mohr",
+    "수정Mohr",
+    "유효응력",
+    "안전계수"
+  ],
+  "chapterIntro": {
+    "summary": "실제 기계 부품에는 축력, 굽힘, 비틀림, 내압이 동시에 걸려 3차원 다축 응력 상태가 만들어집니다. 이 장에서는 3차원 주응력과 절대 최대 전단응력, 팔면체 응력을 구하는 절차를 세운 뒤, 연성 금속의 항복 조건(Tresca, von Mises)과 취성 재료의 파손 조건(최대수직응력, Coulomb-Mohr, 수정 Mohr)을 단축 시험 물성으로 판정하는 체계를 통합합니다.",
+    "question": "평면응력에서 면내 두 주응력이 모두 인장(\\(\\sigma_a > 0,\\ \\sigma_b > 0\\))일 때 왜 제3주응력 \\(\\sigma_3 = 0\\)을 빠뜨리면 최대 전단응력을 놓치게 되나요? 또 연성 항복과 취성 파손은 정수압에 어떻게 다르게 반응하나요?",
+    "prerequisite": "[[ch01:sec-constitutive-elastic|1장]]의 3차원 일반화 후크 법칙과 평면응력 변환([[응용고체역학@ch11:sec-mohr|응용고체역학 11장]]), 압력용기 조합응력([[응용고체역학@ch12:sec-cylinder|응용고체역학 12장]]), 정적 파손설계 기초([[기계요소설계@ch03:sec-de-theory|기계요소설계 3장]])를 이어받아 3차원 응력 불변량과 취성 마찰 포락선까지 확장합니다.",
+    "nextLink": "[[ch03:sec-lefm-modes-griffith|3장]]에서는 매끈한 부재의 항복·파손 판정에서 나아가, 날카로운 균열이 존재할 때 응력확대계수 \\(K_I\\)로 취성 파괴를 막는 선형탄성 파괴역학(LEFM)을 다룹니다.",
+    "misconception": "「von Mises 유효응력은 항상 세 주응력을 먼저 구해야 계산할 수 있다」고 생각하기 쉽습니다. 실제로는 직교 응력 성분 여섯 개를 직접 넣는 등가식과 편차응력 불변량 \\(J_2\\)를 쓰면 고유값 3차 방정식을 풀지 않고도 바로 산출할 수 있습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "일반화 평면응력 및 3차원 응력 상태에서 주응력, 절대 최대 전단응력, 팔면체 수직·전단응력과 면외 변형률을 계산할 수 있습니다.",
+      "text": "일반화 평면응력 및 3차원 응력 상태에서 주응력, 절대 최대 전단응력, 팔면체 수직·전단응력과 면외 변형률을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-3d-stress-strain"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "최대전단응력 항복기준(Tresca)의 유효응력 \\(\\bar{\\sigma}_S\\) 와 안전계수 \\(X\\) 를 구하고 평면응력 육각형 경계를 판정할 수 있습니다.",
+      "text": "최대전단응력 항복기준(Tresca)의 유효응력 \\(\\bar{\\sigma}_S\\) 와 안전계수 \\(X\\) 를 구하고 평면응력 육각형 경계를 판정할 수 있습니다.",
+      "relatedSections": [
+        "sec-tresca-mss"
+      ],
+      "relatedFormulas": [
+        "df-02-tresca"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "팔면체 전단응력(von Mises) 유효응력 \\(\\bar{\\sigma}_H\\) 를 유도·적용하고, 편차응력 불변량 \\(J_2\\) 의 정수압 독립성과 Tresca 대비 순수전단 차이를 설명할 수 있습니다.",
+      "text": "팔면체 전단응력(von Mises) 유효응력 \\(\\bar{\\sigma}_H\\) 를 유도·적용하고, 편차응력 불변량 \\(J_2\\) 의 정수압 독립성과 Tresca 대비 순수전단 차이를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-vonmises-oct"
+      ],
+      "relatedFormulas": [
+        "df-02-vonmises"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "취성 재료의 최대수직응력 기준과 Coulomb-Mohr(C-M) 마찰 파손기준의 매개변수(\\(m, \\theta_c, \\bar{\\sigma}_{CM}\\))를 구해 파괴 안전계수를 산정할 수 있습니다.",
+      "text": "취성 재료의 최대수직응력 기준과 Coulomb-Mohr(C-M) 마찰 파손기준의 매개변수(\\(m, \\theta_c, \\bar{\\sigma}_{CM}\\))를 구해 파괴 안전계수를 산정할 수 있습니다.",
+      "relatedSections": [
+        "sec-brittle-normal-cm"
+      ],
+      "relatedFormulas": [
+        "df-02-coulomb-mohr"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "수정 Mohr(M-M) 기준의 인장 절단 교점 \\(\\sigma_i\\) 와 지배 안전계수 \\(X_{MM} = \\min(X_{CM}, X_{NP})\\) 를 계산하고 재료 특성에 맞는 파손기준을 고를 수 있습니다.",
+      "text": "수정 Mohr(M-M) 기준의 인장 절단 교점 \\(\\sigma_i\\) 와 지배 안전계수 \\(X_{MM} = \\min(X_{CM}, X_{NP})\\) 를 계산하고 재료 특성에 맞는 파손기준을 고를 수 있습니다.",
+      "relatedSections": [
+        "sec-modified-mohr"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "2장 3차원 응력, 연성 항복기준, 취성 파손기준 핵심 참조표",
+    "headers": [
+      "구분·이론",
+      "핵심 식·정의",
+      "물리 기제·적용 대상",
+      "설계 경계·주의점"
+    ],
+    "headersPlain": [
+      "구분·이론",
+      "핵심 식·정의",
+      "물리 기제·적용 대상",
+      "설계 경계·주의점"
+    ],
+    "rows": [
+      [
+        "3차원 모어원·팔면체 응력",
+        "\\(\\tau_{\\max} = \\frac{\\sigma_1 - \\sigma_3}{2},\\ \\sigma_h = \\frac{I_1}{3},\\ \\tau_h = \\frac{\\sqrt{2}}{3}\\bar{\\sigma}_H\\)",
+        "세 주응력 정렬(\\(\\sigma_1 \\ge \\sigma_2 \\ge \\sigma_3\\)) 최외곽 외원",
+        "평면응력에서도 \\(\\sigma_c = 0\\) 포함; 내압 용기 내벽은 \\(\\sigma_r = -p\\)"
+      ],
+      [
+        "Tresca (MSS) 항복",
+        "\\(\\bar{\\sigma}_S = \\sigma_1 - \\sigma_3,\\ \\tau_o = 0.500\\sigma_o,\\ X_S = \\frac{\\sigma_o}{\\bar{\\sigma}_S}\\)",
+        "최대 전단응력 전위 슬립; 평면응력 육각형",
+        "중간 주응력 무관; 순수전단·원통관에서 Tresca 유효응력이 von Mises보다 15.5 % 큼"
+      ],
+      [
+        "von Mises (\\(J_2\\)) 항복",
+        "\\(\\bar{\\sigma}_H = \\sqrt{\\sigma_1^2 - \\sigma_1\\sigma_2 + \\sigma_2^2}\\ (\\sigma_3=0),\\ \\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\)",
+        "편차응력 \\(J_2\\)·왜곡에너지 지배; 정수압 완전 독립",
+        "연성 다결정 금속 표준; 두꺼운 관 \\(\\sigma_o \\le \\sqrt{3}pX\\) 시 두께 증대 한계"
+      ],
+      [
+        "Coulomb-Mohr (C-M)",
+        "\\(m = \\sin\\phi = \\cos(2\\theta_c),\\ C_{ij} = \\frac{|\\sigma_i - \\sigma_j| + m(\\sigma_i + \\sigma_j)}{1 - m}\\)",
+        "압축 강도 우세 취성 재료(\\(|\\sigma_{uc}| \\gg \\sigma_{ut}\\))",
+        "\\(m = 0\\)이면 Tresca 환원; 인장·비틀림 영역 강도 과대평가 위험"
+      ],
+      [
+        "수정 Mohr (M-M)",
+        "\\(\\sigma_i = -|\\sigma'_{uc}| + \\sigma_{ut}\\frac{1+m}{1-m},\\ X_{MM} = \\min(X_{CM}, X_{NP})\\)",
+        "압축 C-M + 인장 실측 \\(\\sigma_{ut}\\) 절단 결합",
+        "취성 재료는 반드시 \\(X_{CM}\\)과 \\(X_{NP}\\) 둘 다 구해 최솟값 채택"
+      ]
+    ],
+    "footnote": "2장 파손 기준 선택: 연성 금속(정밀 von Mises / 보수 Tresca) · 취성 대칭(최대수직응력) · 취성 압축 우세(수정 Mohr)."
+  },
+  "stageAssets": {
+    "causal-ch02-criteria": {
+      "id": "causal-ch02-criteria",
+      "targetSection": "sec-3d-stress-strain",
+      "driver": "causal-board",
+      "tabLabel": "② 3차원 응력, 연성 항복, 취성 파손 인과 보드",
+      "title": "3차원 주응력 정렬에서 연성 편차응력 항복과 취성 정수압 마찰 파손으로 갈라지는 판정 사슬",
+      "states": [
+        {
+          "btn": "1. 3차원 정렬과 내벽 함정",
+          "chain": "평면응력이라도 면외 \\(\\sigma_z = 0\\) 또는 내압 \\(\\sigma_r = -p\\) 포함 정렬 → 3개 모어원 중 최외곽 반지름이 \\(\\tau_{\\max}\\) 결정 → 압력용기는 항상 내벽 선항복",
+          "chunks": [
+            "\\tau_{\\max} = \\frac{\\sigma_1 - \\sigma_3}{2},\\quad \\varepsilon_z = -\\frac{\\nu}{1-\\nu}(\\varepsilon_x + \\varepsilon_y)"
+          ],
+          "note": "면내 두 주응력이 같은 부호일 때 \\(\\sigma_3 = 0\\)을 빠뜨리면 최대 전단응력을 크게 과소평가합니다."
+        },
+        {
+          "btn": "2. Tresca vs von Mises",
+          "chain": "전위 슬립은 정수압 무관(편차응력 \\(J_2\\) 구동) → Tresca(\\(\\sigma_1 - \\sigma_3\\))는 육각형 내접, von Mises(\\(\\tau_h\\))는 타원 외접 → 순수전단·원통관(\\(\\lambda = -1, +0.5\\))에서 최대 \\(\\frac{2}{\\sqrt{3}} \\approx 1.155\\)배 차이",
+          "chunks": [
+            "\\bar{\\sigma}_S = \\sigma_1 - \\sigma_3,\\quad \\bar{\\sigma}_H = \\sqrt{\\frac{(\\sigma_1-\\sigma_2)^2+(\\sigma_2-\\sigma_3)^2+(\\sigma_3-\\sigma_1)^2}{2}}"
+          ],
+          "note": "단축(\\(\\lambda=0\\))과 등이축(\\(\\lambda=+1\\))에서는 두 기준이 정확히 일치합니다."
+        },
+        {
+          "btn": "3. 취성 마찰 포락선 (C-M)",
+          "chain": "균열면 수직압축이 마찰 전단저항 증가 → 모어원 직선 포락선 \\(|\\tau'| + \\mu\\sigma' = \\tau_i\\) → 압축 파단각 \\(\\theta_c = 45^\\circ - \\frac{\\phi}{2} < 45^\\circ\\)",
+          "chunks": [
+            "m = \\sin\\phi = \\cos(2\\theta_c),\\quad C_{ij} = \\frac{|\\sigma_i - \\sigma_j| + m(\\sigma_i + \\sigma_j)}{1 - m}"
+          ],
+          "note": "연성 금속과 달리 취성 재료는 정수압 압축이 커질수록 파손 저항이 뚜렷하게 상승합니다."
+        },
+        {
+          "btn": "4. 수정 Mohr 인장 절단",
+          "chain": "C-M 외삽 \\(\\sigma'_{ut}\\)이 실측 인장강도 \\(\\sigma_{ut}\\) 과대평가 → 1, 4사분면 인장 지배 영역을 \\(\\sigma_1 = \\sigma_{ut}\\)으로 절단 → \\(X_{MM} = \\min(X_{CM}, X_{NP})\\)",
+          "chunks": [
+            "\\sigma_i = -|\\sigma'_{uc}| + \\sigma_{ut}\\frac{1+m}{1-m},\\quad X_{MM} = \\min(X_{CM}, X_{NP})"
+          ],
+          "note": "순수 비틀림에서는 \\(X_{NP}\\)가, 큰 축압축이 더해지면 \\(X_{CM}\\)이 지배 안전계수가 됩니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-3d-stress-strain",
+        "num": "2.1절",
+        "heading": "3차원 응력·변형률 상태와 팔면체 응력",
+        "topicTag": "3차원 주응력, 응력 불변량, 절대 최대 전단응력, 팔면체 응력, 면외 변형률",
+        "defaultAsset": "fig-02-mohr-3d",
+        "assets": [
+          "fig-02-mohr-3d",
+          "causal-ch02-criteria"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-mohr-3d",
+            "kind": "structural",
+            "groundClass": "other",
+            "anchorText": "세 주응력 정렬",
+            "rationale": "두꺼운 압력용기(Lamé 해)에서 내벽(σ_1,in, σ_2, σ_3=σ_r=−p)과 외벽(σ_1,out=σ_1,in−p, σ_3=0)의 3차원 모어원을 동심 비교해, 외벽보다 큰 내벽 원주응력과 반경 압축응력 −p가 결합해 최대 전단응력 외원이 커지는 구조를 시각화합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 326.0' role='img' aria-label='내압 용기 내벽(σ_3=σ_r=−p, σ_1,in)과 외벽(σ_3=0, σ_1,out &lt; σ_1,in)의 3차원 모어원 및 최대전단응력 τ_max 비교'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>3차원 모어원과 내압 용기 내벽·외벽 비교</text><path d='M298.0 204.0 L297.6 213.1 L296.4 222.1 L294.5 230.9 L291.7 239.6 L288.3 248.0 L284.1 256.0 L279.2 263.7 L273.7 270.8 L267.5 277.5 L260.8 283.7 L253.7 289.2 L246.0 294.1 L238.0 298.3 L229.6 301.7 L220.9 304.5 L212.1 306.4 L203.1 307.6 L194.0 308.0 L184.9 307.6 L175.9 306.4 L167.1 304.5 L158.4 301.7 L150.0 298.3 L142.0 294.1 L134.3 289.2 L127.2 283.7 L120.5 277.5 L114.3 270.8 L108.8 263.7 L103.9 256.0 L99.7 248.0 L96.3 239.6 L93.5 230.9 L91.6 222.1 L90.4 213.1 L90.0 204.0 L90.4 194.9 L91.6 185.9 L93.5 177.1 L96.3 168.4 L99.7 160.0 L103.9 152.0 L108.8 144.3 L114.3 137.2 L120.5 130.5 L127.2 124.3 L134.3 118.8 L142.0 113.9 L150.0 109.7 L158.4 106.3 L167.1 103.5 L175.9 101.6 L184.9 100.4 L194.0 100.0 L203.1 100.4 L212.1 101.6 L220.9 103.5 L229.6 106.3 L238.0 109.7 L246.0 113.9 L253.7 118.8 L260.8 124.3 L267.5 130.5 L273.7 137.2 L279.2 144.3 L284.1 152.0 L288.3 160.0 L291.7 168.4 L294.5 177.1 L296.4 185.9 L297.6 194.9 Z' fill='#dbeafe' fill-opacity='0.34' stroke='#1d4ed8' stroke-width='2.6'/><path d='M298.0 204.0 L297.8 208.5 L297.2 213.0 L296.2 217.5 L294.9 221.8 L293.1 226.0 L291.0 230.0 L288.6 233.8 L285.8 237.4 L282.8 240.8 L279.4 243.8 L275.8 246.6 L272.0 249.0 L268.0 251.1 L263.8 252.9 L259.5 254.2 L255.0 255.2 L250.5 255.8 L246.0 256.0 L241.5 255.8 L237.0 255.2 L232.5 254.2 L228.2 252.9 L224.0 251.1 L220.0 249.0 L216.2 246.6 L212.6 243.8 L209.2 240.8 L206.2 237.4 L203.4 233.8 L201.0 230.0 L198.9 226.0 L197.1 221.8 L195.8 217.5 L194.8 213.0 L194.2 208.5 L194.0 204.0 L194.2 199.5 L194.8 195.0 L195.8 190.5 L197.1 186.2 L198.9 182.0 L201.0 178.0 L203.4 174.2 L206.2 170.6 L209.2 167.2 L212.6 164.2 L216.2 161.4 L220.0 159.0 L224.0 156.9 L228.2 155.1 L232.5 153.8 L237.0 152.8 L241.5 152.2 L246.0 152.0 L250.5 152.2 L255.0 152.8 L259.5 153.8 L263.8 155.1 L268.0 156.9 L272.0 159.0 L275.8 161.4 L279.4 164.2 L282.8 167.2 L285.8 170.6 L288.6 174.2 L291.0 178.0 L293.1 182.0 L294.9 186.2 L296.2 190.5 L297.2 195.0 L297.8 199.5 Z' fill='#ffffff' stroke='#64748b' stroke-width='1.8'/><path d='M194.0 204.0 L193.8 208.5 L193.2 213.0 L192.2 217.5 L190.9 221.8 L189.1 226.0 L187.0 230.0 L184.6 233.8 L181.8 237.4 L178.8 240.8 L175.4 243.8 L171.8 246.6 L168.0 249.0 L164.0 251.1 L159.8 252.9 L155.5 254.2 L151.0 255.2 L146.5 255.8 L142.0 256.0 L137.5 255.8 L133.0 255.2 L128.5 254.2 L124.2 252.9 L120.0 251.1 L116.0 249.0 L112.2 246.6 L108.6 243.8 L105.2 240.8 L102.2 237.4 L99.4 233.8 L97.0 230.0 L94.9 226.0 L93.1 221.8 L91.8 217.5 L90.8 213.0 L90.2 208.5 L90.0 204.0 L90.2 199.5 L90.8 195.0 L91.8 190.5 L93.1 186.2 L94.9 182.0 L97.0 178.0 L99.4 174.2 L102.2 170.6 L105.2 167.2 L108.6 164.2 L112.2 161.4 L116.0 159.0 L120.0 156.9 L124.2 155.1 L128.5 153.8 L133.0 152.8 L137.5 152.2 L142.0 152.0 L146.5 152.2 L151.0 152.8 L155.5 153.8 L159.8 155.1 L164.0 156.9 L168.0 159.0 L171.8 161.4 L175.4 164.2 L178.8 167.2 L181.8 170.6 L184.6 174.2 L187.0 178.0 L189.1 182.0 L190.9 186.2 L192.2 190.5 L193.2 195.0 L193.8 199.5 Z' fill='#ffffff' stroke='#c2410c' stroke-width='1.8'/><path class='guide' d='M262.0 204.0 L261.7 209.9 L261.0 215.8 L259.7 221.6 L257.9 227.3 L255.6 232.7 L252.9 238.0 L249.7 243.0 L246.1 247.7 L242.1 252.1 L237.7 256.1 L233.0 259.7 L228.0 262.9 L222.7 265.6 L217.3 267.9 L211.6 269.7 L205.8 271.0 L199.9 271.7 L194.0 272.0 L188.1 271.7 L182.2 271.0 L176.4 269.7 L170.7 267.9 L165.3 265.6 L160.0 262.9 L155.0 259.7 L150.3 256.1 L145.9 252.1 L141.9 247.7 L138.3 243.0 L135.1 238.0 L132.4 232.7 L130.1 227.3 L128.3 221.6 L127.0 215.8 L126.3 209.9 L126.0 204.0 L126.3 198.1 L127.0 192.2 L128.3 186.4 L130.1 180.7 L132.4 175.3 L135.1 170.0 L138.3 165.0 L141.9 160.3 L145.9 155.9 L150.3 151.9 L155.0 148.3 L160.0 145.1 L165.3 142.4 L170.7 140.1 L176.4 138.3 L182.2 137.0 L188.1 136.3 L194.0 136.0 L199.9 136.3 L205.8 137.0 L211.6 138.3 L217.3 140.1 L222.7 142.4 L228.0 145.1 L233.0 148.3 L237.7 151.9 L242.1 155.9 L246.1 160.3 L249.7 165.0 L252.9 170.0 L255.6 175.3 L257.9 180.7 L259.7 186.4 L261.0 192.2 L261.7 198.1 Z' fill='none' stroke='#0f766e' stroke-width='2.3' stroke-dasharray='7 4'/><g class='axis'><line x1='46.0' y1='204.0' x2='333.5' y2='204.0' stroke='#3a4252' stroke-width='1.6'/><path d='M344.00 204.00 L333.50 208.40 L333.50 199.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='126.0' y1='320.0' x2='126.0' y2='70.5' stroke='#3a4252' stroke-width='1.6'/><path d='M126.00 60.00 L130.40 70.50 L121.60 70.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='350.0' y='209.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ</text><text class='axis-name svg-math' x='137.0' y='59.0' font-size='15.5' text-anchor='start' fill='#1f2933'>τ</text><line class='guide' x1='194.0' y1='204.0' x2='194.0' y2='100.0' stroke='#b91c1c' stroke-width='1.8' stroke-dasharray='5 4'/><circle cx='194.0' cy='136.0' r='4.0' fill='#0f766e' stroke='#ffffff' stroke-width='1.1'/><circle cx='90.0' cy='204.0' r='4.2' fill='#c2410c' stroke='#ffffff' stroke-width='1.2'/><circle cx='126.0' cy='204.0' r='4.0' fill='#0f766e' stroke='#ffffff' stroke-width='1.2'/><circle cx='194.0' cy='204.0' r='4.2' fill='#64748b' stroke='#ffffff' stroke-width='1.2'/><circle cx='262.0' cy='204.0' r='4.2' fill='#0f766e' stroke='#ffffff' stroke-width='1.2'/><circle cx='298.0' cy='204.0' r='4.2' fill='#1d4ed8' stroke='#ffffff' stroke-width='1.2'/><circle cx='194.0' cy='100.0' r='4.6' fill='#b91c1c' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='80.0' y='230.0' font-size='15.5' font-weight='700' text-anchor='end' fill='#c2410c' paint-order='stroke fill' stroke='#ffffff' stroke-width='4.0' stroke-linejoin='round'>−p</text><text class='svg-math' x='308.0' y='230.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1d4ed8' paint-order='stroke fill' stroke='#ffffff' stroke-width='4.0' stroke-linejoin='round'>σ<tspan dy='2.5' font-size='85%'>1,in</tspan></text><g class='leader'><path d='M356.0 132.0 L300.0 132.0 L262.0 204.0' fill='none' stroke='#0f766e' stroke-width='1.15'/><circle cx='262.0' cy='204.0' r='2.6' fill='#0f766e'/></g><text class='svg-math' x='328.0' y='118.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#0f766e'>σ<tspan dy='2.5' font-size='85%'>1,out</tspan></text><g class='leader'><path d='M330.0 314.0 L280.0 314.0 L194.0 204.0' fill='none' stroke='#475569' stroke-width='1.15'/><circle cx='194.0' cy='204.0' r='2.6' fill='#475569'/></g><text class='svg-math' x='309.0' y='300.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#334155'>σ<tspan dy='2.5' font-size='70%'>2</tspan></text><text class='svg-math' x='194.0' y='84.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#b91c1c'>τ<tspan dy='2.5' font-size='85%'>max</tspan></text><rect x='372.0' y='56.0' width='252.0' height='244.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><text x='384.0' y='82.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1f2933'>3차원 모어원 비교</text><line x1='384.0' y1='110.0' x2='404.0' y2='110.0' stroke='#1d4ed8' stroke-width='2.6'/><text x='412.0' y='115.0' font-size='15.5' text-anchor='start' fill='#1d4ed8'>내벽 최외곽 (σ<tspan dy='2.5' font-size='70%'>3</tspan><tspan dy='-2.5' font-size='100%'>=σ</tspan><tspan dy='2.5' font-size='85%'>r</tspan><tspan dy='-2.5' font-size='100%'>=−p)</tspan></text><line x1='384.0' y1='144.0' x2='404.0' y2='144.0' stroke='#0f766e' stroke-width='2.3' stroke-dasharray='7 4'/><text x='412.0' y='149.0' font-size='15.5' text-anchor='start' fill='#0f766e'>외벽 최외곽 (σ<tspan dy='2.5' font-size='70%'>3</tspan><tspan dy='-2.5' font-size='100%'>=0)</tspan></text><line x1='384.0' y1='178.0' x2='404.0' y2='178.0' stroke='#64748b' stroke-width='1.8'/><line x1='384.0' y1='184.0' x2='404.0' y2='184.0' stroke='#c2410c' stroke-width='1.8'/><text x='412.0' y='186.0' font-size='15.5' text-anchor='start' fill='#475569'>내벽 내부 소원 2개</text><line x1='384.0' y1='218.0' x2='404.0' y2='218.0' stroke='#b91c1c' stroke-width='1.8' stroke-dasharray='5 4'/><text x='412.0' y='223.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#b91c1c'>내벽 반지름 τ<tspan dy='2.5' font-size='85%'>max</tspan></text><text x='384.0' y='258.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>1,out</tspan><tspan dy='-2.5' font-size='100%'> &lt; σ</tspan><tspan dy='2.5' font-size='85%'>1,in</tspan><tspan dy='-2.5' font-size='100%'> (Lamé)</tspan></text><text x='384.0' y='286.0' font-size='15.5' text-anchor='start' fill='#475569'>내벽 반지름 &gt; 외벽</text></svg>",
+            "afterParagraph": 4,
+            "title": "3차원 모어원과 내압 용기 내벽·외벽 비교",
+            "caption": "내압만 받는 이 예에서는 두께 방향을 z축으로 잡습니다. 반경응력 σ_r은 내벽에서 −p, 외벽에서 0입니다. 내벽은 원주응력도 더 커서 가장 큰 모어원의 반지름이 더 큽니다.",
+            "tabLabel": "① 3차원 모어원"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-3d-stress-strain-b1",
+            "anchor": "3차원 주응력 \\(\\sigma_1 \\ge \\sigma_2 \\ge \\sigma_3\\)은 회전 불변량 \\(I_1, I_2, I_3\\)으로 구성된 3차 특성방정식의 세 실근이며, 절대 최대 전단응력은 최외곽 모어원 반지름 \\(\\frac{\\sigma_1 - \\sigma_3}{2}\\)입니다.",
+            "prose": "단순 평면응력([[응용고체역학@ch11:sec-mohr|응용고체역학 11장]])을 넘어 두꺼운 압력용기 내벽처럼 면외 법선응력 \\(\\sigma_z = -p\\)(원통 좌표의 반경응력 \\(\\sigma_r = -p\\), 비틀림을 함께 받으면 이 값이 정렬 후 둘째일 수도 있습니다)가 함께 걸리는 **일반화 평면응력**이나 일반 3차원 응력에서는 여섯 성분을 모두 다루어야 합니다([[응용고체역학@ch12:sec-cylinder|응용고체역학 12장]]). 단위 법선 \\(\\mathbf{n}\\)인 임의 절단면의 응력벡터는 \\(\\mathbf{t} = \\mathbf{S}\\mathbf{n}\\)이며, 전단응력이 0인 주면에서는 \\(\\mathbf{t}\\)가 법선 \\(\\mathbf{n}\\)과 평행해야 하므로 고유값 방정식 \\(\\mathbf{S}\\mathbf{n} = \\lambda\\mathbf{n}\\)이 됩니다. 응력 텐서 \\(\\mathbf{S}\\)는 전단 상반성으로 실대칭행렬이므로 [[공학수학 1@ch08:sec-quadratic-forms|공학수학 1 8장 5절]]의 직교대각화 정리로 서로 직교하는 세 주방향 \\(\\mathbf{n}_1, \\mathbf{n}_2, \\mathbf{n}_3\\)과 세 실수 주응력 \\(\\lambda = \\sigma_1 \\ge \\sigma_2 \\ge \\sigma_3\\)을 얻습니다(3차원에서는 중간 주응력 \\(\\sigma_2\\)가 극대·극소가 아닌 안장점이므로 '전단응력이 0인 면의 수직응력'이 일반 정의입니다).\n\n\\(\\det(\\mathbf{S} - \\lambda\\mathbf{I}) = 0 \\quad\\Longrightarrow\\quad \\lambda^3 - I_1\\lambda^2 + I_2\\lambda - I_3 = 0, \\qquad I_1 = \\sigma_x + \\sigma_y + \\sigma_z\\)\n\n세 주응력을 크기 순으로 정렬하면 세 주전단원 중 최외곽 원이 **절대 최대 전단응력**을 결정합니다.\n\n\\(\\tau_{\\max} = \\max\\left(\\frac{|\\sigma_1 - \\sigma_2|}{2},\\ \\frac{|\\sigma_2 - \\sigma_3|}{2},\\ \\frac{|\\sigma_3 - \\sigma_1|}{2}\\right) = \\frac{\\sigma_1 - \\sigma_3}{2}\\)\n\n3차원 응력 텐서 \\(\\mathbf{S}\\)의 특성방정식 \\(\\det(\\mathbf{S} - \\lambda\\mathbf{I}) = 0\\)을 전개하면 세 응력 불변량이 명시적으로 나타납니다. 제1불변량 \\(I_1 = \\sigma_x + \\sigma_y + \\sigma_z\\)는 대각합(정수압의 3배), 제2불변량 \\(I_2 = \\sigma_x\\sigma_y + \\sigma_y\\sigma_z + \\sigma_z\\sigma_x - \\tau_{xy}^2 - \\tau_{yz}^2 - \\tau_{zx}^2\\), 제3불변량 \\(I_3 = \\det(\\mathbf{S})\\)이며 좌표축을 아무리 회전해도 값이 바뀌지 않습니다. 세 주응력이 정렬되면 좌표축 평면에 수직인 세 개의 주전단응력원 반지름 \\(\\tau_1 = \\frac{|\\sigma_2-\\sigma_3|}{2},\\ \\tau_2 = \\frac{|\\sigma_3-\\sigma_1|}{2},\\ \\tau_3 = \\frac{|\\sigma_1-\\sigma_2|}{2}\\) 가운데 최외곽 원이 절대 최대 전단응력 \\(\\tau_{\\max} = \\frac{\\sigma_1 - \\sigma_3}{2}\\)을 결정합니다.",
+            "stageState": {
+              "assetId": "fig-02-mohr-3d",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "3차원 응력 불변량과 주전단 모어원 정렬 규칙",
+              "chunks": [
+                "\\sigma^3 - I_1\\sigma^2 + I_2\\sigma - I_3 = 0, \\qquad \\tau_{\\max} = \\frac{\\sigma_1 - \\sigma_3}{2} \\quad (\\sigma_1 \\ge \\sigma_2 \\ge \\sigma_3)"
+              ],
+              "items": [
+                "좌표 불변성: 응력 성분 여섯 개는 기준 좌표계 회전마다 달라지지만, \\(I_1, I_2, I_3\\)와 세 실근 주응력 \\(\\sigma_1, \\sigma_2, \\sigma_3\\)은 부재 내부 한 점의 고유한 물리량입니다.",
+                "정렬 필수 원칙: 절대 최대 전단응력을 계산하기 전에는 반드시 세 주응력(평면응력의 \\(0\\) 포함)을 부호까지 고려해 \\(\\sigma_1 \\ge \\sigma_2 \\ge \\sigma_3\\) 순서로 정렬해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-3d-stress-strain-b2",
+            "anchor": "세 주축과 \\(54.7^\\circ\\)를 이루는 팔면체면에는 평균 정수압 \\(\\sigma_h\\)과 팔면체 전단응력 \\(\\tau_h\\)가 작용하며, 평면응력 게이지 해석에서도 면외 변형률 \\(\\varepsilon_z\\)이 3차원 최대 전단변형률에 관여합니다.",
+            "prose": "세 주축과 똑같은 각도(\\(\\alpha = \\cos^{-1}\\frac{1}{\\sqrt{3}} \\approx 54.7^\\circ\\))를 이루는 여덟 개의 **팔면체면(octahedral planes)** 위에는 부피 변화에 관여하는 평균 **정수압 응력** \\(\\sigma_h\\)과 형상 왜곡을 일으키는 **팔면체 전단응력** \\(\\tau_h\\)가 작용합니다.\n\n\\(\\sigma_h = \\frac{\\sigma_1 + \\sigma_2 + \\sigma_3}{3}, \\qquad \\tau_h = \\frac{1}{3}\\sqrt{(\\sigma_1 - \\sigma_2)^2 + (\\sigma_2 - \\sigma_3)^2 + (\\sigma_3 - \\sigma_1)^2}\\)\n\n변형률 역시 공학 전단변형률의 절반 \\(\\frac{\\gamma_{xy}}{2}\\)을 세로축에 놓으면 응력과 똑같은 3차원 모어원 구조를 따릅니다. 자유 표면(\\(\\sigma_z = 0\\))에서 스트레인 게이지로 면내 \\(\\varepsilon_x, \\varepsilon_y, \\gamma_{xy}\\)만 재더라도 [[ch01:sec-constitutive-elastic|1장]]의 포아송 수축 \\(\\varepsilon_z = -\\frac{\\nu}{1 - \\nu}(\\varepsilon_x + \\varepsilon_y)\\)이 제3주변형률이 되어 3차원 최대 전단변형률 \\(\\gamma_{\\max}\\)을 키울 수 있습니다.\n\n팔면체면은 주응력 좌표계에서 법선 벡터 방향코사인이 \\(\\left(\\pm\\frac{1}{\\sqrt{3}},\\ \\pm\\frac{1}{\\sqrt{3}},\\ \\pm\\frac{1}{\\sqrt{3}}\\right)\\)인 여덟 개의 대칭 경사면으로, 정수압 수직응력 \\(\\sigma_h = \\frac{I_1}{3}\\)와 팔면체 전단응력 \\(\\tau_h\\)가 모든 팔면체면에서 동일하게 작용합니다. 이 기하학적 분해는 부피만 바꾸는 정수압 성분과 형상을 찌그러뜨리는 전단 왜곡 성분을 정확히 갈라 놓아 곧바로 von Mises 항복이론의 토대가 됩니다. 마찬가지로 변형률 로제트 측정에서는 \\(\\varepsilon_x, \\varepsilon_y, \\gamma_{xy}\\)로부터 면내 주변형률만 보고 멈추면 안 되며, \\(\\varepsilon_1, \\varepsilon_2\\)가 같은 부호일 때는 면외 수축 \\(\\varepsilon_z\\)이 반대 부호의 제3주변형률이 되어 3차원 최대 전단변형률 \\(\\gamma_{\\max} = \\varepsilon_{\\max} - \\varepsilon_{\\min}\\)을 지배합니다.",
+            "stageState": {
+              "assetId": "causal-ch02-criteria",
+              "step": 0
+            },
+            "rigor": {
+              "title": "팔면체 응력 분해와 평면응력 변형률 모어원의 3차원 함정",
+              "chunks": [
+                "\\sigma_h = \\frac{\\sigma_1+\\sigma_2+\\sigma_3}{3}, \\qquad \\tau_h = \\frac{1}{3}\\sqrt{(\\sigma_1-\\sigma_2)^2+(\\sigma_2-\\sigma_3)^2+(\\sigma_3-\\sigma_1)^2}"
+              ],
+              "items": [
+                "변형률 모어원 축 규칙: 텐서 전단변형률은 공학 전단변형률의 절반인 \\(\\frac{\\gamma_{xy}}{2}\\)이므로, 변형률 모어원의 지름이 곧 최대 공학 전단변형률 \\(\\gamma_{\\max}\\)이 됩니다.",
+                "게이지 해석 주의: 자유 표면에서 두 면내 주변형률이 모두 인장일 때 푸아송 수축 \\(\\varepsilon_z < 0\\)을 빠뜨리면 3차원 최대 전단변형률을 과소평가하게 됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-3d-stress-strain-b3",
+            "anchor": "내압 원통 압력용기 내벽에는 반경 압축응력 \\(\\sigma_r = -p\\)가 제3주응력으로 작용해 외벽(\\(\\sigma_3 = 0\\))보다 최외곽 모어원 지름을 키우므로 항상 내벽이 먼저 항복합니다.",
+            "prose": "3차원 모어원 정렬을 생략할 때 가장 자주 빠지는 실수가 두 가지입니다. 첫째, 일반 평면응력에서 면내 주응력 두 개가 모두 양수(\\(\\sigma_a > \\sigma_b > 0\\))일 때 면외 제3주응력 \\(\\sigma_c = 0\\)을 빼고 \\(\\frac{\\sigma_a - \\sigma_b}{2}\\)만 구하면 두께 방향 \\(45^\\circ\\) 경사면의 더 큰 전단응력 \\(\\frac{\\sigma_a - 0}{2}\\)을 놓칩니다.\n\n둘째, 내압 \\(p\\)를 받는 원통 압력용기 내벽에서는 원주응력 \\(\\sigma_t\\)와 축응력 \\(\\sigma_a\\) 외에도 내압에 의한 반경 압축응력 \\(\\sigma_r = -p\\)가 직접 작용합니다. 외벽은 면외 응력이 \\(\\sigma_3 = 0\\)이고 원주응력도 내벽보다 작아(외벽 \\(\\sigma_{1,\\text{out}} = \\sigma_{1,\\text{in}} - p < \\sigma_{1,\\text{in}}\\)) \\(\\tau_{\\max,\\text{out}} = \\frac{\\sigma_{1,\\text{out}}}{2}\\)에 머물지만, 내벽은 더 큰 원주응력 \\(\\sigma_{1,\\text{in}}\\)에 면외 반경 압축응력 \\(\\sigma_3 = \\sigma_z = \\sigma_r = -p\\)까지 더해져 최외곽 모어원 지름이 \\(\\sigma_{1,\\text{in}} + p\\)로 커지므로 항상 내벽에서 항복이 먼저 시작됩니다.\n\n구체적인 압력용기 내벽 수치로 3차원 정렬의 차이를 확인해 봅니다. 내벽 원주응력 \\(\\sigma_t = 320\\,\\mathrm{MPa}\\), 축응력 \\(\\sigma_x = 160\\,\\mathrm{MPa}\\), 내압 반경응력 \\(\\sigma_r = -25\\,\\mathrm{MPa}\\)이 작용할 때 면내 두 값만 보면 최대 전단응력을 \\(\\frac{320-160}{2} = 80\\,\\mathrm{MPa}\\)로 착각하거나, 외벽처럼 \\(\\sigma_3 = 0\\)으로 두어 \\(160\\,\\mathrm{MPa}\\)로 계산하기 쉽습니다. 그러나 실제 내벽에서는 \\(\\sigma_3 = -25\\,\\mathrm{MPa}\\)가 음의 방향으로 모어원을 넓혀 \\(\\tau_{\\max} = \\frac{320 - (-25)}{2} = 172.5\\,\\mathrm{MPa}\\), 정수압 응력 \\(\\sigma_h = 151.7\\,\\mathrm{MPa}\\)이 되므로 내압 용기는 반드시 내벽부터 항복을 검토해야 합니다.",
+            "stageState": {
+              "assetId": "fig-02-mohr-3d",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "압력용기 내벽 선항복 원인과 3차원 모어원 점검",
+              "chunks": [
+                "\\tau_{\\max,\\text{inner}} = \\frac{\\sigma_t - (-p)}{2} = \\frac{\\sigma_t + p}{2} > \\frac{\\sigma_t}{2}"
+              ],
+              "items": [
+                "평면응력 1사분면 함정: 면내 주응력이 모두 인장(\\(\\sigma_a > \\sigma_b > 0\\))인 얇은 판에서는 면외 주응력 \\(\\sigma_c = 0\\)을 포함한 최외곽 원이 지배하므로 \\(\\tau_{\\max} = \\frac{\\sigma_a}{2}\\)입니다.",
+                "내벽 3축 효과: 내압 \\(p\\)가 직접 누르는 내벽은 원주응력 \\(\\sigma_t\\) 자체도 외벽보다 크고 반경응력 \\(\\sigma_r = -p\\)까지 더해지므로 모든 단층 압력용기는 예외 없이 내벽에서 최초 항복이 일어납니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-3d-01",
+            "title": "팔면체면 수직응력의 물리적 정체",
+            "prompt": "세 주축과 각각 약 \\(54.7^\\circ\\)를 이루는 팔면체면 위에 작용하는 수직응력은 세 주응력의 어떤 통계량과 같나요?",
+            "answer": "세 주응력의 산술 평균인 정수압 응력 \\(\\sigma_h = \\frac{\\sigma_1 + \\sigma_2 + \\sigma_3}{3}\\)과 같습니다."
+          },
+          {
+            "id": "wu-ch02-3d-02",
+            "title": "면내 이축 인장 평면응력에서 최대 전단응력 판정",
+            "prompt": "평면응력 상태의 면내 주응력이 \\(\\sigma_a = 200\\,\\mathrm{MPa}\\), \\(\\sigma_b = 120\\,\\mathrm{MPa}\\)일 때, 3차원 절대 최대 전단응력 \\(\\tau_{\\max}\\)는 \\(40\\,\\mathrm{MPa}\\)인가요, \\(100\\,\\mathrm{MPa}\\)인가요?",
+            "answer": "\\(100\\,\\mathrm{MPa}\\)입니다 — 면외 제3주응력 \\(\\sigma_3 = 0\\)을 포함해 \\((200, 120, 0)\\)으로 정렬하면 \\(\\tau_{\\max} = \\frac{200 - 0}{2} = 100\\,\\mathrm{MPa}\\)가 됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "3차원 주응력 정렬과 압력용기 내벽 전단 판별",
+          "prompt": "평면응력 부재와 내압 압력용기 내벽에서 절대 최대 전단응력 \\(\\tau_{\\max}\\)를 구하기 전 가장 먼저 수행해야 할 단계를 고르시오.",
+          "slot1Label": "① 면내 두 주응력이 모두 인장(\\(\\sigma_a > \\sigma_b > 0\\))인 평면응력 판재의 \\(\\tau_{\\max}\\) 계산",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "면내 모어원 반지름 \\(\\frac{\\sigma_a - \\sigma_b}{2}\\)를 곧바로 \\(\\tau_{\\max}\\)로 채택"
+            },
+            {
+              "id": "b",
+              "label": "면외 주응력 \\(\\sigma_3 = 0\\)을 포함해 정렬한 뒤 \\(\\frac{\\sigma_a - 0}{2}\\) 산출"
+            },
+            {
+              "id": "c",
+              "label": "두 주응력의 평균 \\(\\frac{\\sigma_a + \\sigma_b}{2}\\)를 \\(\\tau_{\\max}\\)로 채택"
+            }
+          ],
+          "slot2Label": "② 내압만 받는 폐단 원통의 안팎 비교 (외압 0, 두 면의 원주·축 인장응력을 같게 보는 근사)",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "면내 인장응력에 외벽 \\(\\sigma_r=0\\), 내벽 \\(\\sigma_r=-p\\)를 각각 더해 정렬하면 내벽의 최대 전단응력이 더 큼"
+            },
+            {
+              "id": "y",
+              "label": "얇은 관 근사에서는 반경 방향 응력을 완전히 무시하므로 내벽과 외벽 모두 \\(\\sigma_r = 0\\)으로 계산해 전단응력이 동일함"
+            },
+            {
+              "id": "z",
+              "label": "내벽에 작용하는 \\(-p\\)는 음의 압축 응력이므로 3차원 모어원 반지름이 줄어들어 외벽이 내벽보다 먼저 항복에 도달함"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "x",
+          "okMsg": "면외 성분도 포함해 세 주응력을 정렬합니다. 양의 면내 응력이 같다면 내벽 반경 압축 때문에 최대·최소 차이가 커집니다.",
+          "errMsg": "정렬하기 전에는 면외 응력이 최솟값인지 알 수 없습니다. 면외 성분까지 후보에 넣어 최댓값과 최솟값의 차이를 구하세요.",
+          "objectives": [
+            "lo1"
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-02-missing-zero-principal",
+            "belief": "평면응력 문제에서 면내 주응력 두 개가 \\(\\sigma_a = 200\\,\\mathrm{MPa},\\ \\sigma_b = 120\\,\\mathrm{MPa}\\) 로 구해졌으면 최대 전단응력이 곧장 \\(\\frac{200 - 120}{2} = 40\\,\\mathrm{MPa}\\) 라고 단정합니다.",
+            "refute": "평면응력이라도 면외 방향에 제3주응력 \\(\\sigma_c = 0\\) 이 존재하므로, 반드시 세 값 \\((200, 120, 0)\\) 을 크기 순으로 정렬해 \\(\\tau_{\\max} = \\frac{200 - 0}{2} = 100\\,\\mathrm{MPa}\\) 를 구해야 합니다.",
+            "why": "면내 모어원 하나만 그려 보고 면외 평면(\\(45^\\circ\\) 두께 방향)에서 형성되는 더 큰 모어원을 보지 못하기 때문입니다.",
+            "model": "모든 평면응력 계산 직후 반드시 \\(\\sigma_c = 0\\) 을 포함해 \\(\\sigma_1 \\ge \\sigma_2 \\ge \\sigma_3\\) 를 재정렬한 뒤 \\(\\tau_{\\max}\\) 와 항복기준에 대입합니다.",
+            "note": "평면응력에서 면내 두 주응력이 같은 부호일 때는 반드시 \\(\\sigma_3 = 0\\) 을 포함해 3차원 최대 전단응력을 재야 합니다."
+          },
+          {
+            "id": "pit-02-inner-wall-radial",
+            "belief": "얇은 압력용기는 면내 응력만 중요하므로 내벽에서도 \\(\\sigma_3 = 0\\) 으로 두고 2차원 모어원만 그립니다.",
+            "refute": "내벽에는 내압 때문에 \\(\\sigma_r = -p\\) 가 작용해 3차원 최대 전단응력이 \\(\\frac{\\sigma_1 + p}{2}\\) 로 커집니다.",
+            "why": "2차원 평면응력 공식을 압력용기 내벽에 관성적으로 적용하기 때문입니다.",
+            "model": "내압 용기의 항복·전단 평가는 반경응력 \\(\\sigma_r = -p\\)를 포함한 3차원 내벽 상태로 검산합니다.",
+            "note": "압력용기 내벽에서는 반드시 σ₃ = −p 를 포함해 τ_max 를 구합니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-tresca-mss",
+        "num": "2.2절",
+        "heading": "최대전단응력 항복기준 (Tresca / MSS)",
+        "topicTag": "유효응력, Tresca 항복기준, 이축응력비, 원형축 최소 직경 설계식",
+        "defaultAsset": "fig-02-yield-3d-ratio",
+        "assets": [
+          "fig-02-yield-3d-ratio",
+          "causal-ch02-criteria"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-yield-3d-ratio",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "결정성 금속의 항복은",
+            "rationale": "평면응력 이축응력비에 따른 Tresca 와 von Mises 유효응력 비를 정밀 계산해, 순수전단과 밀폐 원통관에서 최대 15.5 % 차이가 나는 구조를 한눈에 보였습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 296.0' role='img' aria-label='이축응력비 λ=σ_2/σ_1에 따른 Tresca 대 von Mises 유효응력 비 σ̄_S/σ̄_H 곡선'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>이축응력비 λ에 따른 Tresca 대 von Mises 유효응력 비</text><g class='axis'><line x1='80.0' y1='260.0' x2='413.5' y2='260.0' stroke='#3a4252' stroke-width='1.6'/><path d='M424.00 260.00 L413.50 264.40 L413.50 255.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='86.0' y1='266.0' x2='86.0' y2='70.5' stroke='#3a4252' stroke-width='1.6'/><path d='M86.00 60.00 L90.40 70.50 L81.60 70.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='frac'><text x='464.17' y='264' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='end' fill='#1f2933' font-weight='700'>λ=</text><g class='frac'><text x='478.26' y='254.27' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>σ₂</text><line x1='466.17' y1='260.25' x2='490.35' y2='260.25' stroke='#1f2933' stroke-width='1.01' stroke-linecap='butt'/><text x='478.26' y='277.24' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>σ₁</text></g></g><g class='frac'><text x='118' y='52.27' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>σ̄<tspan dy='2.5' font-size='84%'>S</tspan></text><line x1='102.1' y1='58.25' x2='133.9' y2='58.25' stroke='#1f2933' stroke-width='1.01' stroke-linecap='butt'/><text x='118' y='75.24' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>σ̄<tspan dy='2.5' font-size='84%'>H</tspan></text></g><line x1='86.0' y1='260.0' x2='86.0' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='86.0' y='288.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>−1</text><line x1='246.0' y1='260.0' x2='246.0' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='246.0' y='288.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>0</text><line x1='326.0' y1='260.0' x2='326.0' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='326.0' y='288.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>0.5</text><line x1='406.0' y1='260.0' x2='406.0' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='406.0' y='288.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>1</text><line x1='80.0' y1='229.5' x2='86.0' y2='229.5' stroke='#3a4252' stroke-width='1.4'/><text x='74.0' y='234.5' font-size='15.5' text-anchor='end' fill='#1f2933'>1.00</text><line x1='80.0' y1='111.3' x2='86.0' y2='111.3' stroke='#b91c1c' stroke-width='1.4'/><text x='74.0' y='116.3' font-size='15.5' font-weight='700' text-anchor='end' fill='#b91c1c'>1.155</text><line class='guide' x1='86.0' y1='229.5' x2='406.0' y2='229.5' stroke='#8b929c' stroke-width='1.3' stroke-dasharray='6 4'/><line class='guide' x1='86.0' y1='111.3' x2='326.0' y2='111.3' stroke='#b91c1c' stroke-width='1.3' stroke-dasharray='6 4'/><path d='M86.0 111.3 L88.7 111.3 L91.3 111.4 L94.0 111.4 L96.7 111.5 L99.3 111.6 L102.0 111.7 L104.7 111.9 L107.3 112.1 L110.0 112.3 L112.7 112.5 L115.3 112.8 L118.0 113.1 L120.7 113.5 L123.3 113.9 L126.0 114.3 L128.7 114.8 L131.3 115.3 L134.0 115.9 L136.7 116.5 L139.3 117.1 L142.0 117.9 L144.7 118.6 L147.3 119.5 L150.0 120.4 L152.7 121.3 L155.3 122.4 L158.0 123.5 L160.7 124.6 L163.3 125.9 L166.0 127.2 L168.7 128.6 L171.3 130.1 L174.0 131.7 L176.7 133.4 L179.3 135.2 L182.0 137.1 L184.7 139.1 L187.3 141.3 L190.0 143.5 L192.7 145.9 L195.3 148.4 L198.0 151.1 L200.7 153.9 L203.3 156.8 L206.0 159.9 L208.7 163.2 L211.3 166.6 L214.0 170.2 L216.7 174.0 L219.3 177.9 L222.0 182.1 L224.7 186.4 L227.3 191.0 L230.0 195.8 L232.7 200.8 L235.3 206.0 L238.0 211.5 L240.7 217.2 L243.3 223.2 L246.0 229.5 L248.7 223.1 L251.3 216.8 L254.0 210.6 L256.7 204.5 L259.3 198.5 L262.0 192.6 L264.7 186.8 L267.3 181.1 L270.0 175.6 L272.7 170.2 L275.3 164.9 L278.0 159.9 L280.7 155.0 L283.3 150.4 L286.0 145.9 L288.7 141.7 L291.3 137.7 L294.0 133.9 L296.7 130.4 L299.3 127.2 L302.0 124.3 L304.7 121.6 L307.3 119.2 L310.0 117.1 L312.7 115.4 L315.3 113.9 L318.0 112.8 L320.7 112.0 L323.3 111.5 L326.0 111.3 L328.7 111.5 L331.3 112.0 L334.0 112.8 L336.7 113.9 L339.3 115.4 L342.0 117.1 L344.7 119.2 L347.3 121.6 L350.0 124.3 L352.7 127.2 L355.3 130.4 L358.0 133.9 L360.7 137.7 L363.3 141.7 L366.0 145.9 L368.7 150.4 L371.3 155.0 L374.0 159.9 L376.7 164.9 L379.3 170.2 L382.0 175.6 L384.7 181.1 L387.3 186.8 L390.0 192.6 L392.7 198.5 L395.3 204.5 L398.0 210.6 L400.7 216.8 L403.3 223.1 L406.0 229.5' fill='none' stroke='#1d4ed8' stroke-width='2.6' stroke-linejoin='round'/><circle cx='86.0' cy='111.3' r='4.4' fill='#b91c1c' stroke='#ffffff' stroke-width='1.2'/><circle cx='246.0' cy='229.5' r='4.4' fill='#0f766e' stroke='#ffffff' stroke-width='1.2'/><circle cx='326.0' cy='111.3' r='4.4' fill='#b91c1c' stroke='#ffffff' stroke-width='1.2'/><circle cx='406.0' cy='229.5' r='4.4' fill='#0f766e' stroke='#ffffff' stroke-width='1.2'/><rect x='452.0' y='52.0' width='170.0' height='166.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><text x='537.0' y='78.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#b91c1c'>최대 차 15.5%</text><text x='537.0' y='118.0' font-size='15.5' text-anchor='middle' fill='#475569'>λ = −1 순수전단</text><text x='537.0' y='142.0' font-size='15.5' text-anchor='middle' fill='#475569'>λ = 0.5 원통관</text><text x='537.0' y='166.0' font-size='15.5' text-anchor='middle' fill='#475569'>λ = 0, 1 일치</text><text x='537.0' y='206.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#1f2933'>Tresca 보수적</text></svg>",
+            "afterParagraph": 3,
+            "title": "이축응력비에 따른 Tresca와 von Mises 비교",
+            "caption": "단축과 등이축에서는 두 기준이 일치하고 순수전단과 원통관 조건에서 Tresca 유효응력이 von Mises보다 약 15.5 % 큽니다.",
+            "tabLabel": "① Tresca/von Mises 비"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-tresca-mss-b1",
+            "anchor": "최대전단응력 항복기준(Tresca)은 3차원 절대 최대 전단응력이 단축 인장 항복 임계값 \\(\\tau_o = \\frac{\\sigma_o}{2}\\)에 도달할 때 항복을 판정하며, 유효응력 \\(\\bar{\\sigma}_S = \\sigma_1 - \\sigma_3\\)을 씁니다.",
+            "prose": "다축 응력 상태의 연성 금속이 언제 소성 항복을 시작하는지 단축 인장 항복강도 \\(\\sigma_o\\) 하나로 판정하려면, 모든 응력 성분을 하나의 스칼라 **유효응력(effective stress)** \\(\\bar{\\sigma}\\)으로 요약해 안전계수 \\(X = \\frac{\\sigma_o}{\\bar{\\sigma}}\\)로 비교합니다([[기계요소설계@ch03:sec-mss-theory|기계요소설계 3장]]).\n\n결정성 금속의 항복은 전위 슬립으로 일어나므로 **최대전단응력 항복기준(Tresca / MSS)**은 절대 최대 전단응력 \\(\\tau_{\\max}\\)가 단축 인장 항복 시 임계 전단응력 \\(\\tau_o = \\frac{\\sigma_o}{2}\\)에 도달할 때 항복한다고 봅니다.\n\n\\(\\bar{\\sigma}_S = \\max(|\\sigma_1 - \\sigma_2|,\\ |\\sigma_2 - \\sigma_3|,\\ |\\sigma_3 - \\sigma_1|) = \\sigma_1 - \\sigma_3, \\qquad X_S = \\frac{\\sigma_o}{\\bar{\\sigma}_S}\\)\n\n평면응력(\\(\\sigma_3 = 0\\)) 궤적은 제1, 3사분면 정사각형과 제2, 4사분면 \\(45^\\circ\\) 경사선이 결합된 **찌그러진 육각형**이며, 순수전단에서는 \\(\\tau_o = 0.5\\sigma_o\\)를 예측합니다. 중간 주응력 \\(\\sigma_2\\)가 빠지므로 식이 간결하고 실험보다 보수적(안전 측)입니다.\n\n단축 인장시험에서 시편 축과 \\(45^\\circ\\) 경사진 면에 걸리는 최대 전단응력이 \\(\\tau = \\frac{\\sigma}{2}\\)이므로, 항복강도 \\(\\sigma_o\\) 도달 순간의 임계 전단응력은 \\(\\tau_o = \\frac{\\sigma_o}{2}\\)로 고정됩니다. Tresca 기준은 다축 상태의 절대 최대 전단응력 \\(\\tau_{\\max} = \\frac{\\sigma_1 - \\sigma_3}{2}\\)가 이 임계값 \\(\\frac{\\sigma_o}{2}\\)에 닿는 조건을 양변 2배해 유효응력 \\(\\bar{\\sigma}_S = \\sigma_1 - \\sigma_3\\)로 정리한 것입니다. 예를 들어 \\(\\sigma_o = 340\\,\\mathrm{MPa}\\) 강재 블록에 \\(\\sigma_1 = 210,\\ \\sigma_2 = 90,\\ \\sigma_3 = -45\\,\\mathrm{MPa}\\)가 걸리면 중간 주응력 \\(90\\,\\mathrm{MPa}\\)는 계산에서 빠져 \\(\\bar{\\sigma}_S = 255\\,\\mathrm{MPa}\\), 안전계수 \\(X_S = 1.333\\)이 됩니다.",
+            "stageState": {
+              "assetId": "causal-ch02-criteria",
+              "step": 1
+            },
+            "rigor": {
+              "title": "Tresca 유효응력 유도 전제와 평면응력 육각형 경계",
+              "chunks": [
+                "\\tau_{\\max} = \\frac{\\sigma_1 - \\sigma_3}{2} = \\frac{\\sigma_o}{2} \\;\\Longleftrightarrow\\; \\bar{\\sigma}_S = \\sigma_1 - \\sigma_3 = \\sigma_o"
+              ],
+              "items": [
+                "중간 주응력 독립성: Tresca 식에는 \\(\\sigma_2\\)가 나타나지 않아 손계산이 빠르고 항상 안전 측이지만, \\(\\sigma_2\\)가 전위 슬립 구속에 미치는 미세 영향을 무시하는 단순화가 들어 있습니다.",
+                "정수압 무관성: 모든 주응력에 동일한 정수압 \\(p\\)를 더해도 차이 \\((\\sigma_1+p)-(\\sigma_3+p) = \\sigma_1 - \\sigma_3\\)가 변하지 않으므로, 연성 금속의 정수압 독립 항복 거동과 부합합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-tresca-mss-b2",
+            "anchor": "평면응력 이축응력비 \\(\\lambda = \\frac{\\sigma_2}{\\sigma_1}\\)에 대해 Tresca 유효응력은 단축(\\(\\lambda = 0\\))과 등이축(\\(\\lambda = 1\\))에서 von Mises와 일치하고, 순수전단(\\(\\lambda = -1\\))과 밀폐 원통관(\\(\\lambda = 0.5\\))에서 약 15.5 % 큽니다.",
+            "prose": "평면응력(\\(\\sigma_3 = 0\\))에서 이축응력비 \\(\\lambda = \\frac{\\sigma_2}{\\sigma_1}\\)를 정의하면 Tresca와 von Mises 유효응력의 비가 닫힌 함수로 비교됩니다.\n\n\\(\\frac{\\bar{\\sigma}_S}{\\bar{\\sigma}_H} = \\frac{\\max(|1 - \\lambda|,\\ 1,\\ |\\lambda|)}{\\sqrt{1 - \\lambda + \\lambda^2}}\\)\n\n- **\\(\\lambda = 0\\)(단축 인장) 또는 \\(\\lambda = +1\\)(등이축 인장):** 비율이 정확히 \\(1.000\\)으로 두 항복기준이 완전히 일치합니다.\n- **\\(\\lambda = -1\\)(순수 전단) 또는 \\(\\lambda = +0.5\\)(밀폐 원통관):** 비율이 최댓값 \\(\\frac{2}{\\sqrt{3}} \\approx 1.155\\)에 도달해 같은 하중에서 Tresca 유효응력이 von Mises보다 **약 15.5 % 큽니다**. 하중을 비례해서 늘릴 때 항복 하중의 비는 그 역수입니다.\n\n이축응력비 \\(\\lambda = \\frac{\\sigma_2}{\\sigma_1}\\)에 따른 유효응력 비 곡선은 두 항복기준의 차이를 한눈에 가늠하게 해 줍니다. 평면응력 1사분면(\\(0 \\le \\lambda \\le 1\\))에서는 \\(\\bar{\\sigma}_S = \\sigma_1\\)로 일정하지만 \\(\\bar{\\sigma}_H = \\sigma_1\\sqrt{1 - \\lambda + \\lambda^2}\\)은 \\(\\lambda = 0.5\\)(양단 밀폐 원통 압력용기 상태)에서 최솟값 \\(\\frac{\\sqrt{3}}{2}\\sigma_1\\)을 찍습니다. 마찬가지로 2, 4사분면 순수전단(\\(\\lambda = -1\\))에서도 \\(\\bar{\\sigma}_S = 2\\sigma_1\\) 대 \\(\\bar{\\sigma}_H = \\sqrt{3}\\sigma_1\\)이 되어 두 지점에서 정확히 최대 격차 \\(\\frac{2}{\\sqrt{3}} \\approx 1.155\\)(15.5 %)가 발생합니다.",
+            "stageState": {
+              "assetId": "fig-02-yield-3d-ratio",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "이축응력비별 Tresca 대 von Mises 보수성 비교",
+              "chunks": [
+                "1.000 \\le \\frac{\\bar{\\sigma}_S}{\\bar{\\sigma}_H} = \\frac{\\max(|1-\\lambda|, 1, |\\lambda|)}{\\sqrt{1-\\lambda+\\lambda^2}} \\le \\frac{2}{\\sqrt{3}} \\approx 1.155"
+              ],
+              "items": [
+                "일치점(\\(\\lambda = 0, +1\\)): 단축 인장·압축과 등이축 인장·압축에서는 육각형 꼭짓점과 타원이 정확히 맞닿아 두 기준의 안전계수가 100 % 일치합니다.",
+                "최대 격차점(\\(\\lambda = -1, +0.5\\)): 비틀림 축(\\(\\lambda=-1\\))과 밀폐 압력용기(\\(\\lambda=+0.5\\))에서는 Tresca가 von Mises보다 안전계수를 약 13.4 % 낮게(더 보수적으로) 산정합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-tresca-mss-b3",
+            "anchor": "정적 굽힘 \\(M\\)과 비틀림 \\(T\\)을 동시에 받는 중실 원형축의 최소 안전 직경은 Tresca가 \\(M^2 + T^2\\), von Mises가 \\(4M^2 + 3T^2\\) 조합으로 산정됩니다.",
+            "prose": "중실 원형축 단면 외곽 위험점의 굽힘 수직응력 \\(\\sigma_x = \\frac{32M}{\\pi d^3}\\)과 비틀림 전단응력 \\(\\tau_{xy} = \\frac{16T}{\\pi d^3}\\)을 각 항복기준에 대입하면 목표 안전계수 \\(X\\)를 만족하는 최소 축 직경 공식이 곧바로 얻어집니다.\n\n\\(d_S = \\left[\\frac{32 X}{\\pi\\sigma_o}\\sqrt{M^2 + T^2}\\right]^{\\frac{1}{3}}, \\qquad d_H = \\left[\\frac{16 X}{\\pi\\sigma_o}\\sqrt{4M^2 + 3T^2}\\right]^{\\frac{1}{3}}\\)\n\n순수 비틀림(\\(M = 0\\)) 극한에서 직경비는 \\(\\frac{d_S}{d_H} = \\left(\\frac{2}{\\sqrt{3}}\\right)^{1/3} \\approx 1.049\\)로, 유효응력의 15.5 % 차이가 직경에서는 세제곱근을 거쳐 약 4.9 % 차이로 나타납니다.\n\n원형 동력 전달축의 외곽 위험점에는 굽힘 수직응력 \\(\\sigma_x = \\frac{32M}{\\pi d^3}\\)과 비틀림 전단응력 \\(\\tau_{xy} = \\frac{16T}{\\pi d^3}\\)이 평면응력 상태로 공존합니다. 주응력이 \\(\\sigma_{1,3} = \\frac{\\sigma_x}{2} \\pm \\sqrt{\\left(\\frac{\\sigma_x}{2}\\right)^2 + \\tau_{xy}^2}\\)이므로 Tresca 유효응력은 \\(\\sqrt{\\sigma_x^2 + 4\\tau_{xy}^2}\\), von Mises 유효응력은 \\(\\sqrt{\\sigma_x^2 + 3\\tau_{xy}^2}\\)로 정리됩니다. 두 식을 허용응력 \\(\\frac{\\sigma_o}{X}\\)에 등치해 직경 \\(d\\)로 풀면 굽힘 모멘트 앞 계수 4 대 4는 같고 비틀림 토크 앞 계수만 4(Tresca) 대 3(von Mises)으로 갈라져, 순수 굽힘(\\(T=0\\))에서는 두 직경이 같아지고 순수 비틀림(\\(M=0\\))에서 최대 4.9 % 차이가 납니다.",
+            "stageState": {
+              "assetId": "causal-ch02-criteria",
+              "step": 1
+            },
+            "rigor": {
+              "title": "굽힘-비틀림 조합 원형축 설계식의 유도 맥락",
+              "chunks": [
+                "\\bar{\\sigma}_S = \\sqrt{\\sigma_x^2 + 4\\tau_{xy}^2}, \\qquad \\bar{\\sigma}_H = \\sqrt{\\sigma_x^2 + 3\\tau_{xy}^2}"
+              ],
+              "items": [
+                "적용 전제: 축이 정적 하중을 받으며 단면 급변(노치)이나 축방향 압축 좌굴, 반복 피로가 지배하지 않는 연성 금속 중실 원형축 초기 사이징에 성립합니다.",
+                "실무 체감 차이: 순수 비틀림에서 유효응력 격차는 15.5 %이지만 단면계수가 \\(d^3\\)에 비례하므로 실제 축 직경 증가분은 \\(\\left(\\frac{2}{\\sqrt{3}}\\right)^{1/3} - 1 \\approx 4.9\\,\\%\\)에 그칩니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-tresca-01",
+            "title": "정수압 상태에서 Tresca 유효응력이 0인 이유",
+            "prompt": "세 주응력이 모두 같은 크기인 정수압 상태(\\(\\sigma_1 = \\sigma_2 = \\sigma_3 = p\\))에서 Tresca 기준이 항복을 예측하지 않는 물리적 이유는 무엇인가요?",
+            "answer": "세 주응력이 모두 같으면 \\(\\bar{\\sigma}_S = \\max(|\\sigma_i - \\sigma_j|) = 0\\)이 되어 어느 경사면에도 전단응력이 생기지 않고 전위 슬립을 일으킬 수 없기 때문입니다."
+          },
+          {
+            "id": "wu-ch02-tresca-02",
+            "title": "순수 비틀림 원형축에서 Tresca 대 von Mises 직경 차이",
+            "prompt": "순수 비틀림만 받는 중실 원형축에서 Tresca 유효응력은 von Mises보다 15.5 % 크지만, 필요한 최소 직경 차이는 왜 약 4.9 %에 그치나요?",
+            "answer": "원형축 비틀림 전단응력이 직경의 세제곱(\\(d^3\\))에 반비례하므로, 직경비는 유효응력비 \\(\\frac{2}{\\sqrt{3}}\\)의 세제곱근 \\(\\left(\\frac{2}{\\sqrt{3}}\\right)^{1/3} \\approx 1.049\\)로 줄어들기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "이축응력비별 Tresca와 von Mises 괴리 판별",
+          "prompt": "평면응력 상태의 이축응력비 \\(\\lambda = \\frac{\\sigma_2}{\\sigma_1}\\)에 따라 Tresca와 von Mises 예측이 일치하거나 최대로 벌어지는 지점을 고르시오.",
+          "slot1Label": "① 두 항복기준이 정확히 1:1로 일치하는 이축응력비 \\(\\lambda\\) 조합",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "단축 인장(\\(\\lambda = 0\\))과 등이축 인장(\\(\\lambda = +1\\))"
+            },
+            {
+              "id": "b",
+              "label": "순수 전단(\\(\\lambda = -1\\))과 밀폐 원통관(\\(\\lambda = +0.5\\))"
+            },
+            {
+              "id": "c",
+              "label": "모든 \\(\\lambda > 0\\) 영역에서 항상 15.5 % 차이 유지"
+            }
+          ],
+          "slot2Label": "② 순수 전단(\\(\\lambda = -1\\))에서 더 보수적(더 큰 축 직경 요구)인 기준과 전단 항복강도",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "von Mises가 더 보수적이며 \\(\\tau_o = 0.500\\sigma_o\\)"
+            },
+            {
+              "id": "y",
+              "label": "Tresca가 더 보수적이며 \\(\\tau_o = 0.500\\sigma_o\\)"
+            },
+            {
+              "id": "z",
+              "label": "두 기준 모두 순수 전단에서 \\(\\tau_o = 0.577\\sigma_o\\)로 동일"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "Tresca 육각형과 von Mises 타원은 \\(\\lambda = 0, +1\\) 꼭짓점에서 만나고, 순수전단(\\(\\lambda = -1\\))과 원통관(\\(\\lambda = 0.5\\))에서 같은 하중에 대한 Tresca 유효응력이 von Mises보다 약 15.5 % 큽니다.",
+          "errMsg": "두 기준은 단축과 등이축에서 일치하고 순수전단에서 Tresca(\\(\\tau_o = 0.5\\sigma_o\\))가 von Mises(\\(\\tau_o = 0.577\\sigma_o\\))보다 보수적입니다.",
+          "objectives": [
+            "lo2"
+          ]
+        },
+        "pitfalls": []
+      },
+      {
+        "id": "sec-vonmises-oct",
+        "num": "2.3절",
+        "heading": "팔면체 전단응력(von Mises) 항복기준과 편차응력 불변량",
+        "topicTag": "von Mises 유효응력, J2 편차응력 불변량, Lamé 두꺼운 원통 압력용기",
+        "defaultAsset": "fig-02-tresca-vs-vonmises",
+        "assets": [
+          "fig-02-tresca-vs-vonmises",
+          "causal-ch02-criteria"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-tresca-vs-vonmises",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "평면응력에서 두 항복 궤적을 비교하면",
+            "rationale": "평면응력 주응력 평면에 Tresca 육각형과 von Mises 타원의 정확한 기하 방정식 좌표를 그려 내접·외접 관계와 순수전단 15.5 % 차이를 직접 비교합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 314.5' role='img' aria-label='평면응력 주응력 평면에서 Tresca 육각형과 von Mises 타원 항복 궤적 및 순수전단 교점 비교'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>Tresca 육각형과 von Mises 타원 항복 궤적 비교</text><g class='axis'><line x1='92.0' y1='184.0' x2='343.5' y2='184.0' stroke='#3a4252' stroke-width='1.6'/><path d='M354.00 184.00 L343.50 188.40 L343.50 179.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='216.0' y1='310.0' x2='216.0' y2='60.5' stroke='#3a4252' stroke-width='1.6'/><path d='M216.00 50.00 L220.40 60.50 L211.60 60.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='362.0' y='189.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='70%'>1</tspan></text><text class='axis-name svg-math' x='227.2' y='49.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='70%'>2</tspan></text><line class='guide' x1='144.0' y1='112.0' x2='292.0' y2='260.0' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><path d='M304.0 96.0 L306.5 98.8 L308.8 101.8 L310.9 105.0 L312.6 108.5 L314.2 112.1 L315.4 116.0 L316.4 120.1 L317.1 124.3 L317.5 128.7 L317.6 133.2 L317.5 137.9 L317.1 142.7 L316.4 147.6 L315.4 152.6 L314.2 157.7 L312.6 162.9 L310.9 168.1 L308.8 173.4 L306.5 178.7 L304.0 184.0 L301.2 189.3 L298.2 194.6 L295.0 199.9 L291.5 205.1 L287.9 210.3 L284.0 215.4 L279.9 220.4 L275.7 225.3 L271.3 230.1 L266.8 234.8 L262.1 239.3 L257.3 243.7 L252.4 247.9 L247.4 252.0 L242.3 255.9 L237.1 259.5 L231.9 263.0 L226.6 266.2 L221.3 269.2 L216.0 272.0 L210.7 274.5 L205.4 276.8 L200.1 278.9 L194.9 280.6 L189.7 282.2 L184.6 283.4 L179.6 284.4 L174.7 285.1 L169.9 285.5 L165.2 285.6 L160.7 285.5 L156.3 285.1 L152.1 284.4 L148.0 283.4 L144.1 282.2 L140.5 280.6 L137.0 278.9 L133.8 276.8 L130.8 274.5 L128.0 272.0 L125.5 269.2 L123.2 266.2 L121.1 263.0 L119.4 259.5 L117.8 255.9 L116.6 252.0 L115.6 247.9 L114.9 243.7 L114.5 239.3 L114.4 234.8 L114.5 230.1 L114.9 225.3 L115.6 220.4 L116.6 215.4 L117.8 210.3 L119.4 205.1 L121.1 199.9 L123.2 194.6 L125.5 189.3 L128.0 184.0 L130.8 178.7 L133.8 173.4 L137.0 168.1 L140.5 162.9 L144.1 157.7 L148.0 152.6 L152.1 147.6 L156.3 142.7 L160.7 137.9 L165.2 133.2 L169.9 128.7 L174.7 124.3 L179.6 120.1 L184.6 116.0 L189.7 112.1 L194.9 108.5 L200.1 105.0 L205.4 101.8 L210.7 98.8 L216.0 96.0 L221.3 93.5 L226.6 91.2 L231.9 89.1 L237.1 87.4 L242.3 85.8 L247.4 84.6 L252.4 83.6 L257.3 82.9 L262.1 82.5 L266.8 82.4 L271.3 82.5 L275.7 82.9 L279.9 83.6 L284.0 84.6 L287.9 85.8 L291.5 87.4 L295.0 89.1 L298.2 91.2 L301.2 93.5 L304.0 96.0 Z' fill='none' stroke='#0072B2' stroke-width='2.8' stroke-linejoin='round'/><path d='M304.0 184.0 L304.0 96.0 L216.0 96.0 L128.0 184.0 L128.0 272.0 L216.0 272.0 Z' fill='none' stroke='#D55E00' stroke-width='2.6' stroke-linejoin='round'/><circle cx='304.0' cy='184.0' r='4.0' fill='#3a4252' stroke='#ffffff' stroke-width='1.2'/><circle cx='304.0' cy='96.0' r='4.0' fill='#3a4252' stroke='#ffffff' stroke-width='1.2'/><circle cx='260.0' cy='228.0' r='4.6' fill='#D55E00' stroke='#ffffff' stroke-width='1.2'/><circle cx='266.8' cy='234.8' r='4.6' fill='#0072B2' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='318.0' y='206.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>o</tspan></text><text class='svg-math' x='202.0' y='86.0' font-size='15.5' text-anchor='end' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>o</tspan></text><text class='svg-math' x='116.0' y='172.0' font-size='15.5' text-anchor='end' fill='#1f2933'>−σ<tspan dy='2.5' font-size='85%'>o</tspan></text><rect x='392.0' y='64.0' width='230.0' height='216.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line x1='402.0' y1='88.0' x2='426.0' y2='88.0' stroke='#0072B2' stroke-width='2.8'/><text x='434.0' y='93.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#0072B2'>von Mises 타원</text><line x1='402.0' y1='120.0' x2='426.0' y2='120.0' stroke='#D55E00' stroke-width='2.6'/><text x='434.0' y='125.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#D55E00'>Tresca 육각형</text><line class='guide' x1='402.0' y1='156.0' x2='426.0' y2='156.0' stroke='#8b929c' stroke-width='1.6' stroke-dasharray='5 3'/><text x='434.0' y='161.0' font-size='15.5' text-anchor='start' fill='#1f2933'>순수전단 (σ<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5' font-size='100%'> = −σ</tspan><tspan dy='2.5' font-size='70%'>2</tspan><tspan dy='-2.5' font-size='100%'>)</tspan></text><circle cx='414.0' cy='204.0' r='4.6' fill='#D55E00' stroke='#ffffff' stroke-width='1.2'/><text x='434.0' y='209.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#D55E00'>순수전단 τ<tspan dy='2.5' font-size='85%'>o</tspan><tspan dy='-2.5' font-size='100%'> = 0.500 σ</tspan><tspan dy='2.5' font-size='85%'>o</tspan></text><circle cx='414.0' cy='244.0' r='4.6' fill='#0072B2' stroke='#ffffff' stroke-width='1.2'/><text x='434.0' y='249.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#0072B2'>순수전단 τ<tspan dy='2.5' font-size='85%'>o</tspan><tspan dy='-2.5' font-size='100%'> = 0.577 σ</tspan><tspan dy='2.5' font-size='85%'>o</tspan></text></svg>",
+            "afterParagraph": 7,
+            "title": "평면응력 Tresca 육각형과 von Mises 타원",
+            "caption": "von Mises 타원이 Tresca 육각형 여섯 꼭짓점에 외접하며 전단 영역에서 여유를 줍니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-vonmises-oct-b1",
+            "anchor": "von Mises 항복기준은 팔면체 전단응력 \\(\\tau_h\\)이 단축 항복 임계값 \\(\\frac{\\sqrt{2}}{3}\\sigma_o\\)에 도달할 때 항복을 판정하며, 주응력을 풀지 않고도 직교 6성분으로 직접 계산합니다.",
+            "prose": "다결정 연성 금속에서 모든 결정 방향의 슬립 기여를 고르게 반영하는 표준이 **팔면체 전단응력 항복기준(von Mises / 왜곡에너지 기준)**입니다([[기계요소설계@ch03:sec-de-theory|기계요소설계 3장]]). 팔면체 전단응력 \\(\\tau_h\\)이 단축 인장 항복 시 임계값 \\(\\tau_{ho} = \\frac{\\sqrt{2}}{3}\\sigma_o\\)에 도달할 때를 단축 등가 응력으로 정리하면 **von Mises 유효응력** \\(\\bar{\\sigma}_H\\)가 얻어집니다.\n\n\\(\\bar{\\sigma}_H = \\frac{1}{\\sqrt{2}}\\sqrt{(\\sigma_1 - \\sigma_2)^2 + (\\sigma_2 - \\sigma_3)^2 + (\\sigma_3 - \\sigma_1)^2}\\)\n\n유한요소해석 후처리에서는 주응력을 따로 구하지 않고 일반 직교 좌표 성분 여섯 개를 그대로 넣는 제곱 등가식 \\(\\bar{\\sigma}_H^2 = \\frac{1}{2}\\left[(\\sigma_x - \\sigma_y)^2 + (\\sigma_y - \\sigma_z)^2 + (\\sigma_z - \\sigma_x)^2\\right] + 3(\\tau_{xy}^2 + \\tau_{yz}^2 + \\tau_{zx}^2)\\)으로 바로 계산합니다.\n\n팔면체 전단응력 기준이 **왜곡에너지 기준(distortion energy theory)**과 완전히 동치라는 사실은 선형 탄성 변형에너지 밀도 분해에서 드러납니다. 전체 단위 체적당 변형에너지 \\(u\\)에서 부피 변화 에너지 \\(u_v = \\frac{1-2\\nu}{6E}(\\sigma_1+\\sigma_2+\\sigma_3)^2\\)를 빼면 순수 형상 왜곡 에너지 \\(u_d = \\frac{1+\\nu}{6E}[(\\sigma_1-\\sigma_2)^2 + (\\sigma_2-\\sigma_3)^2 + (\\sigma_3-\\sigma_1)^2] = \\frac{1+\\nu}{3E}\\bar{\\sigma}_H^2\\)가 남습니다. 이 값이 단축 인장 항복 순간의 왜곡에너지 \\(\\frac{1+\\nu}{3E}\\sigma_o^2\\)에 도달한다는 조건이 곧 \\(\\bar{\\sigma}_H = \\sigma_o\\)이며, 6성분 직교식은 주응력 고유값 분해 없이 요소 적분점에서 바로 평가할 수 있어 모든 상용 FEA의 기본 등가응력으로 쓰입니다.",
+            "stageState": {
+              "assetId": "fig-02-tresca-vs-vonmises",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "왜곡에너지 밀도와 팔면체 전단응력의 수학적 동치성",
+              "chunks": [
+                "u_d = \\frac{1+\\nu}{3E}\\bar{\\sigma}_H^2, \\qquad \\tau_h = \\frac{\\sqrt{2}}{3}\\bar{\\sigma}_H"
+              ],
+              "items": [
+                "세 가지 이름의 통일: 팔면체 전단응력 기준, 최대 왜곡에너지 기준(DE), \\(J_2\\) 항복조건, von Mises 기준은 모두 동일한 스칼라 유효응력 \\(\\bar{\\sigma}_H\\)를 판정하는 완전히 같은 이론입니다.",
+                "순수전단 수치 확인: \\(\\tau_{xy} = 150\\,\\mathrm{MPa}\\), \\(\\sigma_o = 300\\,\\mathrm{MPa}\\) 비틀림 축에서 Tresca는 \\(X_S = 1.000\\)이지만 von Mises는 \\(\\bar{\\sigma}_H = \\sqrt{3}(150) = 260\\,\\mathrm{MPa}\\)로 \\(X_H = 1.155\\)를 줍니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-vonmises-oct-b2",
+            "anchor": "편차응력 제2불변량 \\(J_2 = \\frac{1}{3}\\bar{\\sigma}_H^2 = \\frac{\\sigma_o^2}{3}\\) 형태는 연성 항복의 정수압 완전 독립성을 드러내며, 평면응력 타원이 Tresca 육각형에 외접해 순수전단에서 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\)을 줍니다.",
+            "prose": "소성역학 관점에서 응력 텐서를 부피만 바꾸는 정수압과 형상을 찌그러뜨리는 **편차응력(deviatoric stress)** \\(s_{ij} = \\sigma_{ij} - \\sigma_h \\delta_{ij}\\)로 분해하면, von Mises 기준은 편차응력 제2불변량 \\(J_2 = \\frac{1}{2} s_{ij}s_{ij} = \\frac{1}{3}\\bar{\\sigma}_H^2\\)이 임계값 \\(k^2 = \\frac{\\sigma_o^2}{3}\\)에 도달하는 조건(\\(J_2\\) 항복조건)과 완전히 같습니다.\n\n따라서 정수압이 아무리 커져도 \\(\\bar{\\sigma}_H\\)는 변하지 않습니다. 평면응력(\\(\\sigma_3 = 0\\))에서 \\(\\bar{\\sigma}_H = \\sqrt{\\sigma_1^2 - \\sigma_1\\sigma_2 + \\sigma_2^2} = \\sigma_o\\)은 장축이 \\(\\sigma_1 = \\sigma_2\\) 방향인 타원을 이루어 Tresca 육각형 여섯 꼭짓점에 외접하며, 순수전단에서 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}} \\approx 0.577\\sigma_o\\)로 연성 금속 실험값에 가장 잘 맞습니다.\n\n편차응력 텐서 \\(s_{ij} = \\sigma_{ij} - \\sigma_h\\delta_{ij}\\)는 응력 텐서에서 대각 평균 정수압을 빼낸 순수 형상 변형 성분이며 대각합이 항상 0(\\(s_{kk} = 0\\))입니다. 주응력 공간(\\(\\sigma_1, \\sigma_2, \\sigma_3\\))에서 \\(J_2 = k^2\\) 항복 곡면은 정수압 축 \\(\\sigma_1 = \\sigma_2 = \\sigma_3\\)을 중심축으로 갖는 반지름 \\(\\sqrt{\\frac{2}{3}}\\sigma_o\\)의 **무한 원기둥**을 이루고, Tresca 항복 곡면은 이 원기둥에 내접하는 정육각기둥입니다. 이 원기둥을 평면응력 단면 \\(\\sigma_3 = 0\\)으로 비스듬히 자르면 장축이 \\(\\sigma_1 = \\sigma_2\\)인 von Mises 타원과 내접 Tresca 육각형이 나타나며, 수많은 연성 금속의 이축·비틀림 시험 데이터가 von Mises 타원 위에 가장 밀집합니다.",
+            "stageState": {
+              "assetId": "causal-ch02-criteria",
+              "step": 1
+            },
+            "rigor": {
+              "title": "J2 편차응력 불변량과 3차원 주응력 공간 원기둥 기하",
+              "chunks": [
+                "s_{ij} = \\sigma_{ij} - \\sigma_h\\delta_{ij}, \\qquad J_2 = \\frac{1}{2}s_{ij}s_{ij} = \\frac{1}{3}\\bar{\\sigma}_H^2 = k^2 = \\frac{\\sigma_o^2}{3}"
+              ],
+              "items": [
+                "정수압 축 대칭성: 원기둥 축 방향(\\(\\sigma_1 = \\sigma_2 = \\sigma_3\\))으로 아무리 큰 등방 인장·압축을 가해도 원기둥 표면까지의 반경 거리가 변하지 않으므로 순수 정수압만으로는 연성 금속이 항복하지 않습니다.",
+                "실험 적합도 경계: 다결정 등방 연성 금속은 von Mises가 정밀하지만, 강한 압연 집합조직이 있는 박판은 6장의 Hill 1948 이방성 항복조건으로 확장해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-vonmises-oct-b3",
+            "anchor": "양단 밀폐 두꺼운 원통 압력용기의 요구 안전율 \\(X\\)에 따른 최소 외반경은 \\(r_{2H} = r_1\\sqrt{\\frac{\\sigma_o}{\\sigma_o - \\sqrt{3}pX}}\\)이며, 분모가 0 이하이면 어떤 유한한 두께로도 요구 안전율을 만족할 수 없습니다.",
+            "prose": "내반경 \\(r_1\\), 외반경 \\(r_2\\)인 양단 밀폐 두꺼운 원통 압력용기에 내압 \\(p\\)가 걸리면 내벽의 Lamé 주응력은 \\(\\sigma_t = p\\frac{r_2^2 + r_1^2}{r_2^2 - r_1^2}\\), \\(\\sigma_r = -p\\), \\(\\sigma_a = p\\frac{r_1^2}{r_2^2 - r_1^2} = \\frac{\\sigma_t + \\sigma_r}{2}\\)입니다. 축응력이 정확히 평균 주응력이므로 내벽의 3차원 항복 안전계수와 최소 외반경이 간결하게 정리됩니다.\n\n\\(X_S = \\frac{\\sigma_o(r_2^2 - r_1^2)}{2 p r_2^2}, \\qquad X_H = \\frac{\\sigma_o(r_2^2 - r_1^2)}{\\sqrt{3}\\,p r_2^2}\\)\n\n\\(r_{2S} = r_1\\sqrt{\\frac{\\sigma_o}{\\sigma_o - 2pX}}, \\qquad r_{2H} = r_1\\sqrt{\\frac{\\sigma_o}{\\sigma_o - \\sqrt{3}\\,pX}}\\)\n\n근호 분모(\\(\\sigma_o - 2pX\\) 또는 \\(\\sigma_o - \\sqrt{3}pX\\))가 0 이하에 이르면 유한한 두께의 단층 원통으로는 요구 안전율 \\(X\\)를 확보할 수 없습니다. 실제 항복은 내벽 유효응력이 항복강도에 도달했을 때 시작됩니다.\n\n두꺼운 압력용기 내벽의 Lamé 응력에서 \\(\\sigma_a = \\frac{\\sigma_t + \\sigma_r}{2}\\)가 성립하는 덕분에, 세 주응력 간격이 정확히 등간격이 되어 \\(\\bar{\\sigma}_S = \\sigma_t - \\sigma_r = \\frac{2pr_2^2}{r_2^2 - r_1^2}\\)이고 \\(\\bar{\\sigma}_H = \\frac{\\sqrt{3}}{2}(\\sigma_t - \\sigma_r) = \\frac{\\sqrt{3}pr_2^2}{r_2^2 - r_1^2}\\)로 단순화됩니다. 여기서 외반경 \\(r_2 \\to \\infty\\) 극한을 취해 보면 내벽 유효응력은 0으로 줄어드는 것이 아니라 각각 \\(2p\\)(Tresca)와 \\(\\sqrt{3}p\\)(von Mises)라는 유한 하한에 수렴합니다. 따라서 내압이 \\(p \\ge \\frac{\\sigma_o}{\\sqrt{3}X}\\)에 달하면 두께 증가만으로 요구 안전율을 확보할 수 없어 내압, 재질이나 구조를 재검토합니다.",
+            "stageState": {
+              "assetId": "fig-02-tresca-vs-vonmises",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "Lamé 두꺼운 원통의 무한 두께 한계와 자긴가공 원리",
+              "chunks": [
+                "\\lim_{r_2 \\to \\infty}\\bar{\\sigma}_{H,\\text{inner}} = \\sqrt{3}\\,p, \\qquad \\sigma_o - \\sqrt{3}\\,pX > 0"
+              ],
+              "items": [
+                "설계 불가능 판정선: 목표 안전계수 \\(X\\)에 대해 \\(\\sigma_o \\le \\sqrt{3}pX\\)(von Mises) 또는 \\(\\sigma_o \\le 2pX\\)(Tresca)이면 어떤 단층 두께로도 목표 안전계수를 충족하지 못합니다.",
+                "초고압 해결책: 고압 반응기, 포신, 수소 초고압 배관에서는 자긴가공으로 내벽에 원주 압축 잔류응력을 부여해 운전 시 실제 원주 인장응력을 상쇄합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-vm-01",
+            "title": "축응력과 비틀림 조합 시 전단항 계수 차이",
+            "prompt": "축방향 수직응력 \\(\\sigma_x\\)와 비틀림 전단응력 \\(\\tau_{xy}\\)가 동시에 걸릴 때 Tresca와 von Mises 유효응력의 대수식 차이는 무엇인가요?",
+            "answer": "Tresca는 \\(\\bar{\\sigma}_S = \\sqrt{\\sigma_x^2 + 4\\tau_{xy}^2}\\), von Mises는 \\(\\bar{\\sigma}_H = \\sqrt{\\sigma_x^2 + 3\\tau_{xy}^2}\\)로 전단항 계수가 4 대 3으로 갈립니다."
+          },
+          {
+            "id": "wu-ch02-vm-02",
+            "title": "두꺼운 원통 압력용기의 단층 두께 증대 한계",
+            "prompt": "양단 밀폐 두꺼운 원통에서 내압 p와 목표 안전계수 X의 곱이 \\(\\frac{\\sigma_o}{\\sqrt{3}}\\) 이상이면 von Mises 기준으로 두께만 늘려 목표를 달성할 수 없는 이유는 무엇인가요? 실제 항복도 뜻하나요?",
+            "answer": "유한한 두께에서 내벽의 유효응력은 \\(\\sqrt{3}p\\)보다 크고, 외반경을 무한히 키우면 그 값에 접근합니다. 허용응력 \\(\\frac{\\sigma_o}{X}\\)이 이 하한 이하라면 목표에 미달합니다. 실제 항복은 유효응력을 항복강도 \\(\\sigma_o\\)와 비교해 따로 판단합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "편차응력 J2 불변성과 Lamé 두꺼운 원통 한계 판정",
+          "prompt": "높은 외수압을 받는 심해 금속 구조물과 초고압 원통 용기 설계에서 항복 가능성을 가르는 첫 판단을 고르시오.",
+          "slot1Label": "① 심해 균일 정수압(\\(\\sigma_1 = \\sigma_2 = \\sigma_3 = -p\\))이 항복강도를 넘을 때 연성 금속의 거동",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "편차응력과 \\(J_2\\)가 0이므로 전위 슬립에 의한 항복이 일어나지 않음"
+            },
+            {
+              "id": "b",
+              "label": "수직압축 크기가 항복강도를 넘었으므로 즉시 전면 소성 항복 발생"
+            },
+            {
+              "id": "c",
+              "label": "Tresca 기준으로는 항복하지 않지만 von Mises 기준으로는 항복함"
+            }
+          ],
+          "slot2Label": "② 양단 밀폐 두꺼운 원통용기에서 \\(\\sigma_o - \\sqrt{3}pX \\le 0\\)일 때 설계 해법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "단층 외반경 \\(r_2\\)를 현재의 3배로 늘리면 탄성 조건이 회복됨"
+            },
+            {
+              "id": "y",
+              "label": "단층 두께 증대로는 해결 불가하므로 자긴가공, 다층 열박음, 고강도강으로 전환"
+            },
+            {
+              "id": "z",
+              "label": "Tresca 기준으로 바꾸면 허용 내압이 높아져 해결됨"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "연성 금속의 전위 슬립은 편차응력(\\(J_2\\))이 구동해 순수 정수압에 둔감하며, 두꺼운 원통은 \\(\\sqrt{3}pX \\ge \\sigma_o\\)에서 단층 탄성 설계 한계에 도달합니다.",
+          "errMsg": "정수압은 편차응력이 0이라 연성 항복을 일으키지 않으며, 두꺼운 원통은 외반경을 무한대로 키워도 내벽 유효응력 하한 \\(\\sqrt{3}p\\)이 남습니다.",
+          "objectives": [
+            "lo3"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch02-lame-cylinder",
+          "title": "양단 밀폐 두꺼운 원통 압력용기의 내벽 안전계수와 최소 외반경",
+          "given": "항복강도 \\(\\sigma_o = 600\\,\\mathrm{MPa}\\), 내반경 \\(r_1 = 50.0\\,\\mathrm{mm}\\)인 양단 밀폐 강제 원통 압력용기에 내압 \\(p = 120\\,\\mathrm{MPa}\\)이 작용합니다. 목표 항복 안전계수 \\(X = 2.00\\)을 만족하도록 설계합니다.",
+          "objectives": [
+            "lo2",
+            "lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 먼저 단층 탄성 한계를 확인하면 \\(\\sqrt{3}pX = \\sqrt{3}(120)(2.00) = 415.7\\,\\mathrm{MPa} < 600\\,\\mathrm{MPa}\\)이므로 von Mises 기준 최소 외반경은 \\(r_{2H} = 50.0\\sqrt{\\frac{600}{600 - 415.7}} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(90.2\\,\\mathrm{mm}\\)",
+              "explain": "\\(\\frac{600}{184.31} = 3.255\\)의 제곱근 \\(1.804\\)를 내반경 \\(50.0\\,\\mathrm{mm}\\)에 곱하면 \\(90.2\\,\\mathrm{mm}\\)입니다."
+            },
+            {
+              "text": "2단계: 같은 조건에 더 보수적인 Tresca 기준(\\(2pX = 480\\,\\mathrm{MPa}\\))을 적용하면 최소 외반경은 \\(r_{2S} = 50.0\\sqrt{\\frac{600}{600 - 480}} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(111.8\\,\\mathrm{mm}\\)",
+              "explain": "\\(50.0\\sqrt{5} = 111.8\\,\\mathrm{mm}\\)로 von Mises 기준보다 두꺼운 벽을 요구합니다."
+            },
+            {
+              "text": "3단계: 실제 외반경을 \\(r_2 = 100.0\\,\\mathrm{mm}\\)로 제작했을 때 내벽의 von Mises 안전계수는 \\(X_H = \\frac{600(100^2 - 50^2)}{\\sqrt{3}(120)(100^2)} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(2.165\\)",
+              "explain": "\\(\\frac{600 \\times 7500}{207.85 \\times 10000} = 2.165\\)로 목표 안전계수 2.00을 충족합니다."
+            }
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-02-hydrostatic-yield",
+            "belief": "깊은 바다나 유압 챔버에서 모든 방향 압축응력이 항복강도를 넘으면 금속도 즉시 소성 항복합니다.",
+            "refute": "등방성 금속의 전위 슬립은 편차응력이 구동하므로 순수 정수압(\\(\\sigma_1 = \\sigma_2 = \\sigma_3\\))은 von Mises 유효응력을 0 으로 유지합니다.",
+            "why": "수직응력 크기 자체와 전단 왜곡 에너지를 혼동하기 때문입니다.",
+            "model": "압축 구속 문제에서는 평균 수직응력 \\(\\sigma_h\\) 를 뺀 편차응력 성분으로 항복 여부를 판정합니다.",
+            "note": "연성 금속의 항복은 정수압이 아닌 편차응력(팔면체 전단응력)에 지배됩니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-brittle-normal-cm",
+        "num": "2.4절",
+        "heading": "취성 파손기준 — 최대수직응력과 Coulomb-Mohr",
+        "topicTag": "최대수직응력 기준, Coulomb-Mohr 마찰 포락선, 내부마찰각, 파괴면 각도",
+        "defaultAsset": "fig-02-brittle-mohr-envelope",
+        "assets": [
+          "fig-02-brittle-mohr-envelope",
+          "causal-ch02-criteria"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-brittle-mohr-envelope",
+            "kind": "structural",
+            "groundClass": "other",
+            "anchorText": "단축 인장강도",
+            "rationale": "주철 계열 모델(σ_ut=200 MPa, σ_uc=650 MPa)의 단축 인장 모어원과 압축 모어원에 동시에 접하는 Coulomb-Mohr 직선 포락선과 경사 파단각 θ_c 기하를 정확히 작도했습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 282.0' role='img' aria-label='Coulomb-Mohr 직선 마찰 포락선, 마찰각 φ(기울기 -μ), 압축원 접점 반지름과 파괴각 2θ_c 도식'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>직선 마찰 포락선과 압축 파괴각 (2θ<tspan dy='2.5' font-size='85%'>c</tspan><tspan dy='-2.5' font-size='100%'>, φ)</tspan></text><path d='M472.0 248.0 L471.9 245.8 L471.7 243.6 L471.3 241.4 L470.8 239.2 L470.2 237.1 L469.4 235.0 L468.5 233.0 L467.4 231.0 L466.3 229.1 L465.0 227.3 L463.6 225.6 L462.0 224.0 L460.4 222.4 L458.7 221.0 L456.9 219.7 L455.0 218.6 L453.0 217.5 L451.0 216.6 L448.9 215.8 L446.8 215.2 L444.6 214.7 L442.4 214.3 L440.2 214.1 L438.0 214.0 L435.8 214.1 L433.6 214.3 L431.4 214.7 L429.2 215.2 L427.1 215.8 L425.0 216.6 L423.0 217.5 L421.0 218.6 L419.1 219.7 L417.3 221.0 L415.6 222.4 L414.0 224.0 L412.4 225.6 L411.0 227.3 L409.7 229.1 L408.6 231.0 L407.5 233.0 L406.6 235.0 L405.8 237.1 L405.2 239.2 L404.7 241.4 L404.3 243.6 L404.1 245.8 L404.0 248.0' fill='#ccfbf1' stroke='#0f766e' stroke-width='2.2' fill-opacity='0.55'/><path d='M404.0 248.0 L403.8 240.5 L403.0 233.1 L401.8 225.8 L400.1 218.5 L398.0 211.4 L395.3 204.4 L392.2 197.6 L388.7 191.0 L384.8 184.7 L380.4 178.6 L375.7 172.8 L370.6 167.4 L365.2 162.3 L359.4 157.6 L353.3 153.2 L347.0 149.3 L340.4 145.8 L333.6 142.7 L326.6 140.0 L319.5 137.9 L312.2 136.2 L304.9 135.0 L297.5 134.2 L290.0 134.0 L282.5 134.2 L275.1 135.0 L267.8 136.2 L260.5 137.9 L253.4 140.0 L246.4 142.7 L239.6 145.8 L233.0 149.3 L226.7 153.2 L220.6 157.6 L214.8 162.3 L209.4 167.4 L204.3 172.8 L199.6 178.6 L195.2 184.7 L191.3 191.0 L187.8 197.6 L184.7 204.4 L182.0 211.4 L179.9 218.5 L178.2 225.8 L177.0 233.1 L176.2 240.5 L176.0 248.0' fill='#fee2e2' stroke='#b91c1c' stroke-width='2.2' fill-opacity='0.40'/><g class='axis'><line x1='136.0' y1='248.0' x2='537.5' y2='248.0' stroke='#3a4252' stroke-width='1.6'/><path d='M548.00 248.00 L537.50 252.40 L537.50 243.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='404.0' y1='256.0' x2='404.0' y2='106.5' stroke='#3a4252' stroke-width='1.6'/><path d='M404.00 96.00 L408.40 106.50 L399.60 106.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='556.0' y='253.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ</text><text class='axis-name svg-math' x='415.2' y='95.0' font-size='15.5' text-anchor='start' fill='#1f2933'>τ</text><line data-role='envelope-line' x1='222.0' y1='68.8' x2='494.0' y2='243.6' stroke='#1d4ed8' stroke-width='2.5'/><line x1='290.0' y1='248.0' x2='351.6' y2='152.1' stroke='#b91c1c' stroke-width='2.0'/><line x1='346.8' y1='159.7' x2='339.2' y2='154.8' stroke='#b91c1c' stroke-width='1.3'/><line x1='339.2' y1='154.8' x2='344.0' y2='147.2' stroke='#b91c1c' stroke-width='1.3'/><path d='M326.0 248.0 L326.0 246.2 L325.8 244.4 L325.6 242.6 L325.3 240.8 L324.9 239.1 L324.4 237.4 L323.8 235.7 L323.2 234.0 L322.4 232.3 L321.6 230.7 L320.7 229.2 L319.7 227.7 L318.7 226.2 L317.5 224.8 L316.3 223.5 L315.1 222.2 L313.8 221.0 L312.4 219.8 L310.9 218.7 L309.5 217.7' fill='none' stroke='#b91c1c' stroke-width='1.8'/><text class='svg-math' x='334.0' y='230.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#b91c1c' paint-order='stroke fill' stroke='#ffffff' stroke-width='4.0' stroke-linejoin='round'>2θ<tspan dy='2.5' font-size='85%'>c</tspan></text><line class='guide' x1='404.0' y1='185.7' x2='466.0' y2='185.7' stroke='#6d28d9' stroke-width='1.4' stroke-dasharray='4 3'/><path d='M448.0 185.7 L448.0 187.3 L447.9 188.9 L447.7 190.4 L447.6 192.0 L447.3 193.6 L447.0 195.1 L446.6 196.6 L446.2 198.1 L445.7 199.6 L445.2 201.1 L444.7 202.6 L444.0 204.0 L443.3 205.4 L442.6 206.8 L441.8 208.2 L441.0 209.5' fill='none' stroke='#6d28d9' stroke-width='1.8'/><text class='svg-math' x='470.0' y='209.7' font-size='15.5' font-weight='700' text-anchor='start' fill='#6d28d9'>φ</text><circle cx='290.0' cy='248.0' r='3.5' fill='#b91c1c'/><circle cx='351.6' cy='152.1' r='4.4' fill='#1d4ed8' stroke='#ffffff' stroke-width='1.2'/><circle cx='456.4' cy='219.4' r='4.2' fill='#1d4ed8' stroke='#ffffff' stroke-width='1.2'/><circle cx='404.0' cy='185.7' r='4.2' fill='#6d28d9' stroke='#ffffff' stroke-width='1.2'/><line x1='176.0' y1='248.0' x2='176.0' y2='254.0' stroke='#3a4252' stroke-width='1.4'/><line x1='472.0' y1='248.0' x2='472.0' y2='254.0' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='176.0' y='274.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>−|σ<tspan dy='2.5' font-size='85%'>uc</tspan><tspan dy='-2.5' font-size='100%'>|</tspan></text><text class='svg-math' x='472.0' y='274.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>ut</tspan></text><text class='svg-math' x='418.0' y='171.7' font-size='15.5' font-weight='700' text-anchor='start' fill='#6d28d9'>τ<tspan dy='2.5' font-size='85%'>i</tspan></text><text x='236.0' y='52.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1d4ed8'>마찰 포락선 (기울기 −μ = −tan φ)</text><text class='svg-math' x='450.0' y='118.0' font-size='15.5' text-anchor='start' fill='#b91c1c'>2θ<tspan dy='2.5' font-size='85%'>c</tspan><tspan dy='-2.5' font-size='100%'> = 90° − φ</tspan></text><text class='svg-math' x='450.0' y='146.0' font-size='15.5' text-anchor='start' fill='#475569'>m = sin φ = cos(2θ<tspan dy='2.5' font-size='85%'>c</tspan><tspan dy='-2.5' font-size='100%'>)</tspan></text><text x='230.0' y='198.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#b91c1c'>압축원</text><text x='496.0' y='224.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#0f766e'>인장원</text></svg>",
+            "afterParagraph": 10,
+            "title": "Coulomb-Mohr 직선 마찰 포락선과 파괴각",
+            "caption": "압축 수직응력이 커질수록 전단 마찰 저항이 늘어 모어원 파괴 한계가 확대됩니다.",
+            "tabLabel": "Coulomb-Mohr 포락선과 파괴각"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-brittle-normal-cm-b1",
+            "anchor": "주철, 세라믹, 암석 같은 취성 재료는 압축 수직응력이 균열면 마찰을 높여 전단 저항을 키우므로, 직선 포락선 \\(|\\tau'| + \\mu\\sigma' = \\tau_i\\) 기반의 Coulomb-Mohr 기준을 적용합니다.",
+            "prose": "소성 슬립 없이 벽개나 균열 개구로 곧바로 갈라지는 취성 재료는 항복이 아니라 파손을 기준으로 삼으며, 연성 금속과 달리 정수압에 따라 파손 강도가 크게 달라집니다. 인장강도와 압축강도가 비슷한 재료에는 가장 단순한 **최대수직응력 기준**(\\(\\bar{\\sigma}_N = \\max(|\\sigma_1|, |\\sigma_2|, |\\sigma_3|)\\))을 씁니다.\n\n그러나 주철, 콘크리트, 암석, 세라믹은 압축강도 \\(|\\sigma_{uc}|\\)가 인장강도 \\(\\sigma_{ut}\\)보다 몇 배나 큽니다. **Coulomb-Mohr(C-M) 마찰 파손기준**은 모어원 접선 포락선을 직선 \\(|\\tau'| + \\mu\\sigma' = \\tau_i\\)로 근사해 압축 수직응력이 전단 마찰 저항을 키우는 효과를 반영하며, 마찰각 \\(\\phi = \\tan^{-1}\\mu\\)가 단축 압축 파단면 각도 \\(\\theta_c\\)와 기울기 매개변수 \\(m\\)을 한 줄로 연결합니다.\n\n\\(\\theta_c = 45^\\circ - \\frac{\\phi}{2}, \\qquad m = \\sin\\phi = \\cos(2\\theta_c) = \\frac{\\mu}{\\sqrt{1 + \\mu^2}}\\)\n\n연성 금속의 전위 슬립은 전단응력에만 반응해 정수압의 영향을 거의 받지 않지만, 취성 재료 내부에는 무수한 미세 균열과 흑연 편상, 기공이 분포해 있습니다. 수직 인장응력이 걸리면 미세 균열이 열려 응력 집중으로 급속 벽개 파단이 일어나는 반면, 수직 압축응력이 걸리면 균열면이 닫히고 접촉면 사이의 내부 마찰력이 미끄럼을 강하게 가로막습니다. Coulomb-Mohr 이론은 이 물리 현상을 모어 평면의 직선 접선 포락선 \\(|\\tau'| = \\tau_i - \\mu\\sigma'\\)으로 이상화하며, 마찰각 \\(\\phi = \\tan^{-1}\\mu\\)만큼 포락선이 기울어져 있으므로 모어원과의 접점 각도 \\(2\\theta_c = 90^\\circ - \\phi\\)에서 실제 압축 파단면 각도 \\(\\theta_c = 45^\\circ - \\frac{\\phi}{2}\\)가 유도됩니다.",
+            "stageState": {
+              "assetId": "fig-02-brittle-mohr-envelope",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "취성 재료의 정수압 의존성과 내부마찰각 기하",
+              "chunks": [
+                "|\\tau'| + \\mu\\sigma' = \\tau_i, \\qquad \\phi = \\tan^{-1}\\mu, \\qquad \\theta_c = 45^\\circ - \\frac{\\phi}{2}"
+              ],
+              "items": [
+                "최대수직응력 기준 한계: \\(\\bar{\\sigma}_N = \\max(|\\sigma_1|,|\\sigma_2|,|\\sigma_3|)\\)은 인장·압축 강도가 비슷한 특수 재료에만 근사되며, 압축이 훨씬 강한 회주철, 콘크리트, 암석의 압축 파괴를 과도하게 보수적으로 왜곡합니다.",
+                "파단면 각도 검증: 단축 압축 암석 시편의 파단각이 하중축 대비 \\(\\theta_c = 32^\\circ\\)이면 \\(\\phi = 90^\\circ - 2(32^\\circ) = 26^\\circ\\), \\(\\mu = \\tan 26^\\circ = 0.488\\), \\(m = \\sin 26^\\circ = 0.438\\)로 즉시 역산됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-brittle-normal-cm-b2",
+            "anchor": "세 주응력 쌍에 대한 C-M 유효응력 \\(C_{ij} = \\frac{|\\sigma_i - \\sigma_j| + m(\\sigma_i + \\sigma_j)}{1 - m}\\)의 최댓값을 압축강도 \\(|\\sigma'_{uc}|\\)와 비교하며, \\(m = 0\\) 극한에서는 Tresca 식으로 환원됩니다.",
+            "prose": "임의 3축 응력 상태에서는 세 주응력 쌍마다 C-M 유효응력 후보를 계산해 최댓값 \\(\\bar{\\sigma}_{CM}\\)을 외삽 압축강도 \\(|\\sigma'_{uc}|\\)와 비교합니다.\n\n\\(C_{12} = \\frac{|\\sigma_1 - \\sigma_2| + m(\\sigma_1 + \\sigma_2)}{1 - m}, \\quad C_{23} = \\frac{|\\sigma_2 - \\sigma_3| + m(\\sigma_2 + \\sigma_3)}{1 - m}, \\quad C_{31} = \\frac{|\\sigma_3 - \\sigma_1| + m(\\sigma_3 + \\sigma_1)}{1 - m}\\)\n\n\\(\\bar{\\sigma}_{CM} = \\max(C_{12}, C_{23}, C_{31}), \\qquad X_{CM} = \\frac{|\\sigma'_{uc}|}{\\bar{\\sigma}_{CM}}\\)\n\n내부마찰이 없는 \\(m = 0\\) 극한에서는 위 식이 곧바로 Tresca 유효응력 \\(|\\sigma_i - \\sigma_j|\\)로 환원됩니다. 반대로 \\(m > 0\\)이면 압축(\\(\\sigma_1 + \\sigma_3 < 0\\))이 커질수록 분자가 작아져 파괴 안전계수 \\(X_{CM}\\)가 높아집니다.\n\n세 주응력 쌍에 대해 \\(C_{12}, C_{23}, C_{31}\\)을 모두 계산하는 이유는 3차원 응력 상태에서 가장 큰 모어원 하나가 포락선에 접할 때 파손이 결정되기 때문입니다. 정렬된 주응력 \\(\\sigma_1 \\ge \\sigma_2 \\ge \\sigma_3\\)에서는 항상 최외곽 원 쌍인 \\(C_{31} = \\frac{(\\sigma_1 - \\sigma_3) + m(\\sigma_1 + \\sigma_3)}{1 - m}\\)이 최댓값을 지배합니다. 여기서 \\(\\sigma_1 + \\sigma_3\\) 항은 최외곽 모어원의 중심 좌표를 뜻하므로, 압축이 커져 모어원 중심이 왼쪽(\\(\\sigma_1 + \\sigma_3 < 0\\))으로 이동할수록 분자가 줄어들어 동일한 전단 지름에서도 재료가 더 안전하게 버팁니다. 특히 단축 압축(\\(\\sigma_1 = \\sigma_2 = 0,\\ \\sigma_3 = -|\\sigma'_{uc}|\\))을 넣으면 \\(C_{31} = |\\sigma'_{uc}|\\)로 정확히 환원되어 안전계수 정의 \\(X_{CM} = \\frac{|\\sigma'_{uc}|}{\\bar{\\sigma}_{CM}}\\)가 정합됩니다.",
+            "stageState": {
+              "assetId": "causal-ch02-criteria",
+              "step": 2
+            },
+            "rigor": {
+              "title": "C-M 3축 유효응력 구조와 Tresca 환원 성질",
+              "chunks": [
+                "C_{31} = \\frac{(\\sigma_1 - \\sigma_3) + m(\\sigma_1 + \\sigma_3)}{1 - m} \\quad (\\sigma_1 \\ge \\sigma_2 \\ge \\sigma_3), \\qquad X_{CM} = \\frac{|\\sigma'_{uc}|}{\\bar{\\sigma}_{CM}}"
+              ],
+              "items": [
+                "\\(m = 0\\) 극한 환원: 내부마찰이 0(\\(\\mu = 0,\\ \\phi = 0\\))이면 포락선이 수평 직선이 되고 \\(C_{31} = \\sigma_1 - \\sigma_3\\)으로 바뀌어 연성 금속의 Tresca 식과 정확히 일치합니다.",
+                "부호 주의: C-M 식의 \\(\\sigma_i\\)에는 인장 양수(+), 압축 음수(-) 부호를 반드시 유지해 대입해야 압축 구속 강화 효과가 올바르게 반영됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-brittle-normal-cm-b3",
+            "anchor": "단축 인장강도 \\(\\sigma_{ut}\\)와 압축강도 \\(\\sigma_{uc}\\) 두 시험값만으로 접선 포락선 매개변수 \\(m = \\frac{\\sigma_{uc} - \\sigma_{ut}}{\\sigma_{uc} + \\sigma_{ut}}\\), 파단각 \\(\\theta_c\\), 전단 절편 \\(\\tau_i\\)가 결정됩니다.",
+            "prose": "단축 인장 모어원과 단축 압축 모어원에 동시에 접하는 직선 포락선 \\(|\\tau| = \\tau_i - \\mu\\sigma\\)을 세우면 기울기 매개변수 \\(m\\)과 순수 전단 절편 \\(\\tau_i\\)가 두 강도만으로 닫힌 꼴로 정해집니다.\n\n\\(m = \\frac{\\sigma_{uc} - \\sigma_{ut}}{\\sigma_{uc} + \\sigma_{ut}}, \\qquad \\sin\\phi = m, \\qquad \\mu = \\tan\\phi, \\qquad \\tau_i = \\frac{\\sigma_{ut}(1 + m)}{2\\cos\\phi}\\)\n\n예를 들어 \\(\\sigma_{uc} \\approx 3.4\\sigma_{ut}\\)인 회주철에서는 \\(m \\approx 0.55\\), \\(\\phi \\approx 33^\\circ\\)가 얻어져, 단축 압축 시편이 \\(45^\\circ\\)가 아니라 하중축 기준 약 \\(28^\\circ\\sim 35^\\circ\\) 경사면으로 갈라지는 실험 사실을 정량적으로 설명합니다.\n\n단축 인장 모어원(중심 \\(\\frac{\\sigma_{ut}}{2}\\), 반지름 \\(\\frac{\\sigma_{ut}}{2}\\))과 단축 압축 모어원(중심 \\(-\\frac{\\sigma_{uc}}{2}\\), 반지름 \\(\\frac{\\sigma_{uc}}{2}\\))에 동시에 접하는 공통 외접선의 기하학으로부터 두 원의 반지름 차 \\(\\frac{\\sigma_{uc} - \\sigma_{ut}}{2}\\)를 중심 거리 \\(\\frac{\\sigma_{uc} + \\sigma_{ut}}{2}\\)로 나누어 \\(\\sin\\phi = \\frac{\\sigma_{uc} - \\sigma_{ut}}{\\sigma_{uc} + \\sigma_{ut}} = m\\)이 한 줄로 도출됩니다. 이처럼 별도의 삼축 압축 시험 없이도 표준 단축 인장·압축 강도 두 값만으로 내부마찰각 \\(\\phi\\), 마찰계수 \\(\\mu = \\tan\\phi\\), 순수 전단 응집력 절편 \\(\\tau_i = \\frac{\\sigma_{ut}(1+m)}{2\\cos\\phi}\\)이 모두 고정됩니다. 다만 회주철처럼 인장에서 취성 균열이 조기 개구하는 재료는 단축 인장값 대신 다축 압축 시험 데이터로 포락선을 맞추어 외삽 압축강도 \\(|\\sigma'_{uc}|\\)와 \\(m\\)을 정밀 보정하기도 합니다.",
+            "stageState": {
+              "assetId": "fig-02-brittle-mohr-envelope",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "공통 외접선 매개변수 보정과 회주철 파단각 설명",
+              "chunks": [
+                "m = \\sin\\phi = \\frac{\\sigma_{uc} - \\sigma_{ut}}{\\sigma_{uc} + \\sigma_{ut}}, \\qquad \\tau_i = \\frac{\\sigma_{ut}(1+m)}{2\\cos\\phi}"
+              ],
+              "items": [
+                "기하 해석: 두 모어원의 반지름 차를 중심 거리로 나눈 값이 곧 \\(\\sin\\phi = m\\)이므로, 압축강도 대 인장강도 비가 클수록 포락선 기울기가 가파르고 압축 파단각 \\(\\theta_c\\)는 \\(45^\\circ\\)보다 훨씬 작아집니다.",
+                "실측 부합성: \\(\\sigma_{uc} \\approx 3.4\\sigma_{ut}\\)인 회주철은 \\(m \\approx 0.55\\), \\(\\phi \\approx 33^\\circ\\)로 계산되어 압축 시편이 \\(28^\\circ\\sim 35^\\circ\\) 경사면으로 깨지는 실험 관측과 잘 일치합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-cm-01",
+            "title": "마찰 매개변수 m = 0 극한의 물리적 환원",
+            "prompt": "Coulomb-Mohr 파손기준에서 내부마찰이 전혀 없는 극한(\\(m = 0\\))을 대입하면 유효응력 \\(\\bar{\\sigma}_{CM}\\)은 어떤 연성 항복기준과 같아지나요?",
+            "answer": "Tresca(최대전단응력) 항복기준입니다 — \\(m = 0\\)일 때 \\(C_{ij} = |\\sigma_i - \\sigma_j|\\)가 되어 정수압 무관 전단 지배 식으로 환원됩니다."
+          },
+          {
+            "id": "wu-ch02-cm-02",
+            "title": "취성 재료 단축 압축 파단각이 45도보다 작은 이유",
+            "prompt": "암석이나 주철 시편을 단축 압축할 때 파단면이 최대 전단면인 \\(45^\\circ\\)가 아니라 하중축 기준 \\(28^\\circ\\sim 35^\\circ\\)로 더 가파르게 갈라지는 이유는 무엇인가요?",
+            "answer": "파단면 위 수직압축이 내부마찰각 \\(\\phi > 0\\)만큼 전단 저항을 높이므로, 모어원이 포락선에 접하는 각도가 \\(\\theta_c = 45^\\circ - \\frac{\\phi}{2} < 45^\\circ\\)로 기울어지기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "취성 재료의 기준 선택과 정수압 압축 효과 판별",
+          "prompt": "압축강도가 인장강도의 3.5배인 회주철 부재에 조합응력이 걸릴 때 올바른 기준 선택과 정수압 압축 추가 시 거동을 고르시오.",
+          "slot1Label": "① 연신율 1 % 미만 회주철에 von Mises 기준을 적용하면 안 되는 이유",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "von Mises는 인장·압축 강도가 대칭이고 정수압에 무관하다고 가정해 취성 파단을 크게 왜곡함"
+            },
+            {
+              "id": "b",
+              "label": "von Mises 기준은 회주철처럼 탄성계수가 작은 재료의 항복 곡면이 닫히지 않아 수치해석이 불가"
+            },
+            {
+              "id": "c",
+              "label": "von Mises 기준은 취성 재료에 과도하게 보수적인 안전계수를 산출해 실제 기계 부품 설계가 곤란"
+            }
+          ],
+          "slot2Label": "② Coulomb-Mohr 기준(\\(m > 0\\))에서 모든 방향에 균일한 압축 정수압을 추가했을 때 안전계수 변화",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "주응력 차가 변하지 않으므로 안전계수 \\(X_{CM}\\)도 전혀 변하지 않음"
+            },
+            {
+              "id": "y",
+              "label": "분자의 \\(m(\\sigma_i + \\sigma_j)\\) 항이 감소해 유효응력이 낮아지고 안전계수 \\(X_{CM}\\)가 상승함"
+            },
+            {
+              "id": "z",
+              "label": "압축 응력 크기가 커지므로 안전계수 \\(X_{CM}\\)가 반드시 감소함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "취성 재료는 인장·압축 비대칭성과 마찰에 의한 정수압 의존성이 크므로 von Mises가 아니라 C-M 또는 수정 Mohr 기준을 적용합니다.",
+          "errMsg": "von Mises는 인장-압축 대칭·정수압 무관 연성 항복 기준이며, C-M 기준에서는 압축 정수압이 커질수록 \\(\\bar{\\sigma}_{CM}\\)이 줄어 파괴 저항이 높아집니다.",
+          "objectives": [
+            "lo4"
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-02-brittle-vonmises",
+            "belief": "안전계수를 크게 잡으면 주철이나 세라믹에도 일반 대칭 항복기준을 써도 무방합니다.",
+            "refute": "von Mises 는 인장과 압축 강도를 같다고 가정하므로, 인장보다 압축이 훨씬 강한 취성 재료의 인장 파괴를 크게 과대평가해 위험합니다.",
+            "why": "취성 재료는 전단 유동이 아니라 인장 균열 개구와 마찰 저항으로 파괴되기 때문입니다.",
+            "model": "연신율 \\(5\\,\\%\\) 미만 취성 재료는 반드시 최대수직응력, Coulomb-Mohr 또는 수정 Mohr 기준을 선택합니다.",
+            "note": "취성 재료에는 인장-압축 대칭 항복기준을 적용하면 안 됩니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-modified-mohr",
+        "num": "2.5절",
+        "heading": "수정 Mohr(Modified Mohr) 기준과 파손이론 선택",
+        "topicTag": "수정 Mohr 파손기준, 인장 절단 교점, 지배 안전계수, 평면변형률 구속",
+        "defaultAsset": "fig-02-brittle-cm-mm",
+        "assets": [
+          "fig-02-brittle-cm-mm",
+          "causal-ch02-criteria"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-brittle-cm-mm",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "이를 보완한 **수정 Mohr(Modified Mohr, M-M) 파손기준**",
+            "rationale": "회주철 실물 상수(σut=214 MPa, |σ'uc|=770 MPa, m=0.2756)로 Coulomb-Mohr 점선과 수정 Mohr 실선(인장 측 절단점 σi=-393 MPa 포함)을 정확히 그려 두 취성 파손기준의 차이를 시각화했습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 320.0' role='img' aria-label='취성 재료 평면응력 파손 경계: Coulomb-Mohr(σ′_ut)와 수정 Mohr(σ_ut 절단) 비교'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>취성 파괴 경계 비교 (C-M 대 Modified Mohr)</text><g class='axis'><line x1='76.0' y1='152.0' x2='357.5' y2='152.0' stroke='#3a4252' stroke-width='1.6'/><path d='M368.00 152.00 L357.50 156.40 L357.50 147.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='236.0' y1='312.0' x2='236.0' y2='52.5' stroke='#3a4252' stroke-width='1.6'/><path d='M236.00 42.00 L240.40 52.50 L231.60 52.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='376.0' y='157.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='70%'>1</tspan></text><text class='axis-name svg-math' x='247.2' y='41.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='70%'>2</tspan></text><path class='guide' d='M163.7 112.7 L236.0 71.5 L316.5 71.5 L316.5 152.0 L275.3 224.3' fill='none' stroke='#8b929c' stroke-width='2.1' stroke-dasharray='7 4' stroke-linejoin='round'/><path d='M94.3 152.0 L163.7 112.7 L275.3 112.7 L275.3 224.3 L236.0 293.7 L94.3 293.7 Z' fill='none' stroke='#0072B2' stroke-width='2.8' stroke-linejoin='round'/><circle cx='275.3' cy='152.0' r='4.2' fill='#0072B2' stroke='#ffffff' stroke-width='1.2'/><circle cx='316.5' cy='152.0' r='3.8' fill='#64748b' stroke='#ffffff' stroke-width='1.1'/><circle cx='236.0' cy='112.7' r='4.2' fill='#0072B2' stroke='#ffffff' stroke-width='1.2'/><circle cx='236.0' cy='71.5' r='3.8' fill='#64748b' stroke='#ffffff' stroke-width='1.1'/><circle cx='275.3' cy='224.3' r='4.4' fill='#0072B2' stroke='#ffffff' stroke-width='1.2'/><circle cx='236.0' cy='293.7' r='4.2' fill='#3a4252' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='295.9' y='138.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#0072B2'>σ<tspan dy='2.5' font-size='85%'>ut</tspan></text><text class='svg-math' x='326.0' y='178.0' font-size='15.5' text-anchor='start' fill='#64748b'>σ<tspan dy='-3.5' font-size='85%'>′</tspan><tspan dy='6.0' dx='-3.8' font-size='85%'>ut</tspan></text><text class='svg-math' x='224.0' y='138.0' font-size='15.5' font-weight='700' text-anchor='end' fill='#0072B2'>σ<tspan dy='2.5' font-size='85%'>ut</tspan></text><text class='svg-math' x='222.0' y='63.0' font-size='15.5' text-anchor='end' fill='#64748b'>σ<tspan dy='-3.5' font-size='85%'>′</tspan><tspan dy='6.0' dx='-3.8' font-size='85%'>ut</tspan></text><text x='291.3' y='236.3' font-size='15.5' text-anchor='start' fill='#1f2933'>절단 (σ<tspan dy='2.5' font-size='85%'>ut</tspan><tspan dy='-2.5' font-size='100%'>, σ</tspan><tspan dy='2.5' font-size='85%'>i</tspan><tspan dy='-2.5' font-size='100%'>)</tspan></text><text class='svg-math' x='252.0' y='306.0' font-size='15.5' text-anchor='start' fill='#1f2933'>−|σ<tspan dy='-3.5' font-size='85%'>′</tspan><tspan dy='6.0' dx='-3.8' font-size='85%'>uc</tspan><tspan dy='-2.5' font-size='100%'>|</tspan></text><rect x='408.0' y='64.0' width='214.0' height='158.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line x1='418.0' y1='88.0' x2='444.0' y2='88.0' stroke='#0072B2' stroke-width='2.8'/><text x='452.0' y='93.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#0072B2'>수정 Mohr (M-M)</text><line class='guide' x1='418.0' y1='122.0' x2='444.0' y2='122.0' stroke='#8b929c' stroke-width='2.1' stroke-dasharray='7 4'/><text x='452.0' y='127.0' font-size='15.5' text-anchor='start' fill='#64748b'>Coulomb-Mohr</text><text x='418.0' y='166.0' font-size='15.5' text-anchor='start' fill='#0072B2'>σ<tspan dy='2.5' font-size='85%'>ut</tspan><tspan dy='-2.5' font-size='100%'>: 실측 인장 절단</tspan></text><text x='418.0' y='198.0' font-size='15.5' text-anchor='start' fill='#64748b'>σ<tspan dy='-3.5' font-size='85%'>′</tspan><tspan dy='6.0' dx='-3.8' font-size='85%'>ut</tspan><tspan dy='-2.5' font-size='100%'>: C-M 외삽 한계</tspan></text></svg>",
+            "afterParagraph": 3,
+            "title": "평면응력 Coulomb-Mohr와 수정 Mohr 경계 비교",
+            "caption": "수정 Mohr 기준은 인장 지배 영역을 실측 인장강도 상한으로 절단해 안전 측을 지킵니다.",
+            "tabLabel": "평면응력 Coulomb-Mohr vs 수정 Mohr"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-modified-mohr-b1",
+            "anchor": "수정 Mohr 기준은 C-M 직선 외삽이 인장·비틀림 강도를 과대평가하는 결함을 막기 위해 인장 지배 영역을 실측 \\(\\sigma_{ut}\\)으로 절단하고, \\(X_{MM} = \\min(X_{CM}, X_{NP})\\)를 채택합니다.",
+            "prose": "단일 직선 Coulomb-Mohr 포락선은 압축 영역 파괴각과 강도 증가는 잘 맞추지만, 실제 회주철 등의 인장 및 순수 비틀림 파단에서는 포락선 외삽 인장강도 \\(\\sigma'_{ut} = |\\sigma'_{uc}|\\frac{1 - m}{1 + m}\\)이 실측 인장강도 \\(\\sigma_{ut}\\)보다 과대평가됩니다. 인장과 비틀림에서 취성 재료는 경사 마찰면이 아니라 **최대 인장응력에 수직한 면**(\\(45^\\circ\\) 나선면 등)으로 갈라지기 때문입니다.\n\n**수정 Mohr(Modified Mohr, M-M) 기준**은 압축 지배 영역은 C-M을 유지하되 인장 지배 영역은 실측 \\(\\sigma_{ut}\\) 수직 절단선으로 자릅니다. 평면응력 4사분면에서 두 경계가 만나는 절단 교점 \\(\\sigma_i\\)와 3축 지배 안전계수는 다음과 같습니다.\n\n\\(\\sigma_i = -|\\sigma'_{uc}| + \\sigma_{ut}\\frac{1 + m}{1 - m}, \\qquad \\bar{\\sigma}_{NP} = \\max(\\sigma_1, \\sigma_2, \\sigma_3, 0), \\qquad X_{MM} = \\min\\left(X_{CM},\\ \\frac{\\sigma_{ut}}{\\bar{\\sigma}_{NP}}\\right)\\)\n\n회주철 원형 봉을 순수 비틀림으로 비틀면 연성 강재처럼 축에 수직한 전단면으로 끊어지지 않고 축과 \\(45^\\circ\\) 각도를 이루는 나선형 인장 벽개면으로 갈라집니다. 이때 단일 직선 Coulomb-Mohr 포락선을 인장 영역까지 그대로 연장하면 외삽 인장강도 \\(\\sigma'_{ut} = |\\sigma'_{uc}|\\frac{1-m}{1+m}\\)이 실제 단축 인장시험 강도 \\(\\sigma_{ut}\\)보다 크게 나와 순수 비틀림과 인장 지배 영역에서 비보수적(위험 측) 오차를 일으킵니다. 수정 Mohr 기준은 1사분면과 2, 4사분면 인장 쪽 경계를 \\(\\sigma_1 = \\sigma_{ut}\\) 수직·수평선으로 잘라내어 두 기제를 깔끔히 통합합니다. 예를 들어 \\(\\sigma_{ut} = 214\\,\\mathrm{MPa},\\ |\\sigma'_{uc}| = 770\\,\\mathrm{MPa},\\ m = 0.2756\\)인 회주철에서 4사분면 절단 교점은 \\(\\sigma_i = -770 + 214\\frac{1.2756}{0.7244} = -393\\,\\mathrm{MPa}\\)이 됩니다.",
+            "stageState": {
+              "assetId": "fig-02-brittle-cm-mm",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "수정 Mohr 절단 교점과 이중 안전계수 판정 규칙",
+              "chunks": [
+                "\\sigma_i = -|\\sigma'_{uc}| + \\sigma_{ut}\\frac{1+m}{1-m}, \\qquad X_{MM} = \\min(X_{CM}, X_{NP})"
+              ],
+              "items": [
+                "적용 전제: 절단선 보정은 포락선 외삽 인장강도가 실측 인장강도보다 큰 경우(\\(\\sigma_{ut} \\le \\sigma'_{ut}\\))에 성립하며, 순수 압축 응력 상태(\\(\\sigma_1 \\le 0\\))에서는 \\(\\bar{\\sigma}_{NP} = 0\\)이므로 \\(X_{CM}\\)이 자동으로 지배합니다.",
+                "오해 반박: 4사분면(\\(\\sigma_1 > 0,\\ \\sigma_2 < 0\\))이라고 해서 무조건 C-M만 쓰면 안 되며, \\(\\sigma_2 > \\sigma_i\\)인 약한 압축-강한 인장 구간에서는 여전히 수직 절단선 \\(X_{NP}\\)가 파손을 지배합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-modified-mohr-b2",
+            "anchor": "면내 인장을 받는 금속의 두께 변형을 막으면 면외 응력이 생깁니다. 구속이 항복 하중에 미치는 영향은 응력 조합과 파손기준에 따라 달라집니다.",
+            "prose": "항복 직전까지 등방 선형탄성이고 \\(0<\\nu<0.5\\)인 금속을 생각합니다. 평면변형률 구속으로 \\(\\sigma_z=\\nu(\\sigma_x+\\sigma_y)\\)가 생기면, 평면응력일 때보다 폰 미제스 등가응력의 제곱이 \\(\\nu(1-\\nu)(\\sigma_x+\\sigma_y)^2\\)만큼 작아집니다. 면내 응력의 합이 0이면 이 효과도 사라집니다.\n\n실전 설계에서 재료 거동별 1차 권장 파손기준은 아래 표와 같이 정리합니다.\n\n| 재료 거동 | 1차 권장 파손기준 | 특징 및 주의사항 |\n|---|---|---|\n| **연성 금속** | von Mises (또는 보수적 Tresca) | 정수압 무관, 순수전단 \\(\\tau_o = 0.577\\sigma_o\\) 대 \\(0.500\\sigma_o\\) |\n| **취성 (인장·압축 대칭)** | 최대수직응력 기준 | 인장강도와 압축강도 크기가 비슷할 때 근사 |\n| **취성 (압축 강도 우세)** | 수정 Mohr (M-M) | 압축 지배 C-M + 인장·비틀림 \\(\\sigma_{ut}\\) 절단 |\n\n취성 부재에서는 반드시 \\(X_{CM}\\)과 \\(X_{NP}\\) 두 값을 나란히 산출한 뒤 더 작은 값을 최종 안전계수로 확정해야 안전 측을 지킵니다.\n\n평면변형률 구속(\\(\\varepsilon_z = 0\\))이 연성 항복 하중을 크게 끌어올리는 물리적 이유는 일반화 후크 법칙으로 바로 증명됩니다. \\(\\varepsilon_z = \\frac{1}{E}[\\sigma_z - \\nu(\\sigma_x + \\sigma_y)] = 0\\)에서 면외 응력 \\(\\sigma_z = \\nu(\\sigma_x + \\sigma_y)\\)가 자동 유발되어 세 주응력이 모두 같은 부호로 모이게 됩니다. 그러면 평균 정수압 \\(\\sigma_h\\)가 커지는 대신 주응력 간의 차이(편차응력)가 줄어들어 von Mises 유효응력이 낮아지므로, 항복을 일으키려면 훨씬 큰 면내 하중이 필요합니다. 이 원리는 3장의 두꺼운 균열 판재에서 소성역이 3분의 1로 줄어드는 평면변형률 구속 효과와 6장의 금형 압입 하중 상승으로 그대로 이어집니다.",
+            "stageState": {
+              "assetId": "causal-ch02-criteria",
+              "step": 3
+            },
+            "rigor": {
+              "title": "구속 상태에 따른 항복 상승과 파손이론 선택 지침",
+              "chunks": [
+                "\\varepsilon_z = 0 \\;\\Longrightarrow\\; \\sigma_z = \\nu(\\sigma_x + \\sigma_y)"
+              ],
+              "items": [
+                "연성 금속 선택: 정밀 피로·강도 해석과 FEA 검증에는 실험 일치도가 가장 높은 von Mises를, 빠른 수계산과 보수적 안전 여유가 필요할 때는 Tresca를 고릅니다.",
+                "취성 재료 선택: 인장·비틀림 지배 영역은 최대수직응력 또는 수정 Mohr를 적용하고, 강한 다축 압축 지배 영역(암반, 콘크리트, 압축 주철)에는 Coulomb-Mohr를 적용해 두 안전계수 중 최솟값으로 확정합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-mm-01",
+            "title": "순수 비틀림에서 축압축 추가 시 M-M 지배 안전계수 전이",
+            "prompt": "회주철 축에 순수 비틀림만 걸릴 때와 큰 축방향 압축이 함께 걸릴 때 M-M 지배 안전계수가 \\(X_{NP}\\)에서 \\(X_{CM}\\)으로 바뀌는 이유는 무엇인가요?",
+            "answer": "순수 비틀림에서는 최대 인장응력 \\(\\sigma_1 = \\tau\\)가 커서 \\(X_{NP}\\)가 먼저 1에 닿지만, 축압축이 더해지면 \\(\\sigma_1\\)이 줄고 압축-전단 조합이 커져 \\(X_{CM}\\)이 더 작아지기 때문입니다."
+          },
+          {
+            "id": "wu-ch02-mm-02",
+            "title": "평면변형률 구속이 연성 항복 하중을 높이는 메커니즘",
+            "prompt": "등방 탄성 금속에 두 방향 인장을 같은 비로 키웁니다. \\(0<\\nu<0.5\\)일 때 두께 방향 변형을 막으면 평면응력보다 폰 미제스 항복에 큰 면내 하중이 필요한 이유는 무엇인가요?",
+            "answer": "두께 방향 인장응력 \\(\\sigma_z=\\nu(\\sigma_x+\\sigma_y)\\)이 생기면 같은 면내 하중에서 폰 미제스 등가응력이 작아집니다. 주응력 차 세 개가 각각 줄어야 하는 것은 아닙니다."
+          }
+        ],
+        "firstMove": {
+          "title": "수정 Mohr 안전계수 판정과 절단 교점 해석",
+          "prompt": "회주철 부재에 인장, 비틀림, 압축이 조합된 3차원 응력이 주어졌을 때 수정 Mohr 안전계수를 산출하는 올바른 절차를 고르시오.",
+          "slot1Label": "① 수정 Mohr 최종 안전계수 \\(X_{MM}\\) 결정 규칙",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "두 안전계수의 산술평균 \\(\\frac{X_{CM} + X_{NP}}{2}\\) 채택"
+            },
+            {
+              "id": "b",
+              "label": "더 큰 값 \\(\\max(X_{CM}, X_{NP})\\) 채택"
+            },
+            {
+              "id": "c",
+              "label": "더 작은 값 \\(\\min(X_{CM}, X_{NP})\\) 채택"
+            }
+          ],
+          "slot2Label": "② 세 주응력이 모두 압축(\\(\\sigma_1 < 0\\))일 때 \\(X_{NP}\\)와 최종 지배 기준",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "인장 주응력이 없으므로 최대인장 절단은 작동하지 않고 C-M 안전계수 \\(X_{CM}\\)이 단독 지배"
+            },
+            {
+              "id": "y",
+              "label": "\\(\\bar{\\sigma}_{NP} = |\\sigma_3|\\)로 계산해 \\(\\sigma_{ut}\\)과 비교"
+            },
+            {
+              "id": "z",
+              "label": "모든 압축 상태는 파손이 불가능하므로 안전계수가 무한대"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "x",
+          "okMsg": "수정 Mohr는 \\(X_{CM}\\)과 최대인장 \\(X_{NP}\\) 중 작은 값을 취하며, 전 방향 압축에서는 \\(\\bar{\\sigma}_{NP} = 0\\)이므로 C-M이 단독 지배합니다.",
+          "errMsg": "파손은 먼저 도달하는 경계가 지배하므로 \\(\\min(X_{CM}, X_{NP})\\)를 취하고, 인장 성분이 없을 때는 C-M 경계만 적용합니다.",
+          "objectives": [
+            "lo5"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch02-mm-torsion",
+          "title": "회주철 평면응력 수정 Mohr 절단 교점과 순수 비틀림 안전계수",
+          "given": "회주철의 실측 인장강도가 \\(\\sigma_{ut} = 214\\,\\mathrm{MPa}\\), 외삽 압축강도가 \\(|\\sigma'_{uc}| = 770\\,\\mathrm{MPa}\\), 마찰 기울기 매개변수가 \\(m = 0.2756\\)입니다. 이 재료 축 표면에 순수 비틀림 전단응력 \\(\\tau_{xy} = 110\\,\\mathrm{MPa}\\)이 작용합니다.",
+          "objectives": [
+            "lo4",
+            "lo5"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 평면응력 4사분면에서 C-M 직선과 인장 절단선 \\(\\sigma_1 = \\sigma_{ut}\\)이 만나는 교점은 \\(\\sigma_i = -770 + 214\\frac{1 + 0.2756}{1 - 0.2756} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(-393\\,\\mathrm{MPa}\\)",
+              "explain": "\\(-770 + 214 \\times 1.7609 = -770 + 376.8 = -393.2 \\approx -393\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: 순수 비틀림의 주응력은 \\(\\sigma_1 = 110,\\ \\sigma_2 = 0,\\ \\sigma_3 = -110\\,\\mathrm{MPa}\\)이므로 C-M 유효응력 \\(\\bar{\\sigma}_{CM} = \\frac{220 + 0}{1 - 0.2756} = 303.7\\,\\mathrm{MPa}\\)에서 \\(X_{CM} = \\frac{770}{303.7} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(2.54\\)",
+              "explain": "순수 비틀림에서는 \\(\\sigma_1 + \\sigma_3 = 0\\)이라 \\(C_{31} = \\frac{220}{0.7244} = 303.7\\,\\mathrm{MPa}\\), \\(X_{CM} = 2.535 \\approx 2.54\\)입니다."
+            },
+            {
+              "text": "3단계: 최대인장 안전계수는 \\(X_{NP} = \\frac{214}{110} = 1.945\\)이므로 수정 Mohr 최종 지배 안전계수는 \\(X_{MM} = \\min(2.54, 1.945) =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(1.95\\)",
+              "explain": "순수 비틀림에서는 C-M만 보면 \\(2.54\\)로 과대평가되지만 인장 절단 \\(X_{NP} = 1.945 \\approx 1.95\\)가 먼저 지배합니다."
+            }
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-02-cm-tension-overpredict",
+            "belief": "회주철이나 세라믹도 압축 파괴 데이터에서 얻은 C-M 계수 \\(m, \\sigma'_{uc}\\) 만 있으면 비틀림이나 인장 안전계수 \\(X_{CM}\\) 을 그대로 믿어도 된다고 생각합니다.",
+            "refute": "C-M 외삽 인장강도 \\(\\sigma'_{ut}\\) 가 실제 인장강도 \\(\\sigma_{ut}\\) 보다 훨씬 크게 나오는 경우가 많으므로, 반드시 최대인장응력 안전계수 \\(X_{NP} = \\frac{\\sigma_{ut}}{\\bar{\\sigma}_{NP}}\\) 를 함께 구해 \\(\\min(X_{CM}, X_{NP})\\) 를 취해야 합니다.",
+            "why": "압축 마찰에 의한 파괴면 거동을 인장 지배 영역까지 그대로 외삽해 버리기 때문입니다.",
+            "model": "취성 재료 문제에서는 항상 \\(X_{CM}\\) 과 \\(X_{NP}\\) 두 줄을 나란히 계산한 뒤 작은 값을 최종 안전계수로 채택합니다.",
+            "note": "취성 재료의 인장·비틀림 안전계수는 \\(X_{CM}\\) 단독이 아니라 \\(\\min(X_{CM}, X_{NP})\\) 로 판정합니다."
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "df-02-tresca",
+        "kind": "derivation",
+        "sectionRef": "sec-tresca-mss",
+        "topic": "연성 항복기준",
+        "name": "최대전단응력 항복기준 (Tresca / MSS) 유효응력",
+        "latex": [
+          "\\tau_o = \\frac{\\sigma_o}{2}",
+          "\\bar{\\sigma}_S = \\max\\left(|\\sigma_1 - \\sigma_2|,\\ |\\sigma_2 - \\sigma_3|,\\ |\\sigma_3 - \\sigma_1|\\right)"
+        ],
+        "appliesTo": "연성 금속에서 보수적 항복 판정을 수행할 때 쓰며, 반드시 세 주응력 \\(\\sigma_1, \\sigma_2, \\sigma_3\\) 를 모두 포함해(평면응력에서도 \\(0\\) 포함) 최댓값을 찾습니다.",
+        "variables": {
+          "\\bar{\\sigma}_S": "Tresca 유효응력 (MPa)",
+          "\\sigma_o": "단축 인장 항복강도 (MPa)",
+          "\\tau_o": "순수전단 항복강도 (MPa)",
+          "\\sigma_1, \\sigma_2, \\sigma_3": "정렬된 3차원 주응력 (MPa)"
+        },
+        "derivationSteps": [
+          {
+            "text": "단축 인장시험(\\(\\sigma_1 = \\sigma_o,\\ \\sigma_2 = \\sigma_3 = 0\\))의 항복 순간에 작용하는 절대 최대 전단응력을 구합니다.",
+            "equations": [
+              "\\tau_{\\max} = \\frac{\\sigma_1 - \\sigma_3}{2} = \\frac{\\sigma_o - 0}{2} = \\frac{\\sigma_o}{2} = \\tau_o"
+            ]
+          },
+          {
+            "text": "일반 3축 상태의 절대 최대 전단응력이 위 임계값 \\(\\tau_o\\) 에 도달할 때 항복한다고 놓고 양변에 2를 곱해 유효응력 \\(\\bar{\\sigma}_S\\) 를 정의합니다.",
+            "equations": [
+              "\\max\\left(\\frac{|\\sigma_1 - \\sigma_2|}{2},\\ \\frac{|\\sigma_2 - \\sigma_3|}{2},\\ \\frac{|\\sigma_3 - \\sigma_1|}{2}\\right) = \\frac{\\sigma_o}{2}",
+              "\\bar{\\sigma}_S = \\max\\left(|\\sigma_1 - \\sigma_2|,\\ |\\sigma_2 - \\sigma_3|,\\ |\\sigma_3 - \\sigma_1|\\right) = \\sigma_o"
+            ]
+          }
+        ],
+        "assumptions": [
+          "항복이 결정면 전위 슬립(최대 전단응력)에 의해서만 지배되며 정수압 영향을 받지 않는다고 둡니다.",
+          "인장 항복강도와 압축 항복강도의 크기가 같습니다."
+        ],
+        "notes": "평면응력에서 \\(\\sigma_1, \\sigma_2\\) 가 같은 부호이면 \\(|\\sigma_1 - 0|\\) 또는 \\(|\\sigma_2 - 0|\\) 이 지배합니다."
+      },
+      {
+        "id": "df-02-shaft-mt",
+        "kind": "derivation",
+        "sectionRef": "sec-tresca-mss",
+        "topic": "연성 항복기준",
+        "name": "굽힘-비틀림 조합하중 원형축 최소 직경 설계식",
+        "latex": [
+          "d_S = \\left[\\frac{32 X}{\\pi\\sigma_o}\\sqrt{M^2 + T^2}\\right]^{\\frac{1}{3}}",
+          "d_H = \\left[\\frac{16 X}{\\pi\\sigma_o}\\sqrt{4 M^2 + 3 T^2}\\right]^{\\frac{1}{3}}"
+        ],
+        "appliesTo": "중실 원형축이 정적 굽힘 모멘트 \\(M\\) 과 비틀림 모멘트 \\(T\\) 를 동시에 받을 때 항복을 방지하는 최소 직경을 구할 때 적용합니다.",
+        "variables": {
+          "d_S, d_H": "Tresca 및 von Mises 기준 최소 축 직경",
+          "M, T": "굽힘 모멘트 및 비틀림 모멘트",
+          "\\sigma_o, X": "재료 항복강도 및 목표 안전계수"
+        },
+        "derivationSteps": [
+          {
+            "text": "원형축 표면 위험점의 응력 성분은 \\(\\sigma_x = \\frac{32M}{\\pi d^3},\\ \\tau_{xy} = \\frac{16T}{\\pi d^3}\\) 입니다.",
+            "equations": [
+              "\\bar{\\sigma}_S = \\sqrt{\\sigma_x^2 + 4\\tau_{xy}^2} = \\frac{32}{\\pi d^3}\\sqrt{M^2 + T^2}"
+            ]
+          },
+          {
+            "text": "von Mises 유효응력은 \\(4\\tau_{xy}^2\\) 대신 \\(3\\tau_{xy}^2\\) 를 쓰므로 직경비 \\(\\frac{d_H}{d_S} \\le 1\\) 입니다.",
+            "equations": [
+              "\\bar{\\sigma}_H = \\sqrt{\\sigma_x^2 + 3\\tau_{xy}^2} = \\frac{16}{\\pi d^3}\\sqrt{4M^2 + 3T^2} = \\frac{\\sigma_o}{X}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "중실 원형 단면, 노치 응력집중 없음",
+          "정적 하중(피로 설계는 4장 적용)"
+        ],
+        "notes": "\\(M = 0\\)(순수 비틀림)일 때 \\(\\frac{d_S}{d_H} = (\\frac{2}{\\sqrt{3}})^{1/3} \\approx 1.049\\) 로 약 4.9 % 직경 차이가 납니다."
+      },
+      {
+        "id": "df-02-vonmises",
+        "kind": "derivation",
+        "sectionRef": "sec-vonmises-oct",
+        "topic": "연성 항복기준",
+        "name": "팔면체 전단응력 (von Mises) 유효응력",
+        "latex": [
+          "\\tau_{ho} = \\frac{\\sqrt{2}}{3}\\sigma_o",
+          "\\bar{\\sigma}_H = \\frac{1}{\\sqrt{2}}\\sqrt{(\\sigma_1 - \\sigma_2)^2 + (\\sigma_2 - \\sigma_3)^2 + (\\sigma_3 - \\sigma_1)^2}"
+        ],
+        "appliesTo": "연성 다결정 금속의 정적 항복 및 다축 소성 유동 시작을 예측할 때 가장 널리 쓰이는 표준 유효응력입니다.",
+        "variables": {
+          "\\bar{\\sigma}_H": "von Mises(팔면체 전단응력) 유효응력 (MPa)",
+          "\\tau_{ho}": "단축 인장 항복 시 팔면체 전단응력 (MPa)",
+          "\\sigma_o": "단축 인장 항복강도 (MPa)"
+        },
+        "derivationSteps": [
+          {
+            "text": "일반 3축 상태의 팔면체 전단응력 \\(\\tau_h\\) 식에 단축 인장 항복 상태(\\(\\sigma_1 = \\sigma_o,\\ \\sigma_2 = \\sigma_3 = 0\\))를 대입해 임계값 \\(\\tau_{ho}\\) 를 구합니다.",
+            "equations": [
+              "\\tau_h = \\frac{1}{3}\\sqrt{(\\sigma_1 - \\sigma_2)^2 + (\\sigma_2 - \\sigma_3)^2 + (\\sigma_3 - \\sigma_1)^2}",
+              "\\tau_{ho} = \\frac{1}{3}\\sqrt{\\sigma_o^2 + 0 + \\sigma_o^2} = \\frac{\\sqrt{2}}{3}\\sigma_o"
+            ]
+          },
+          {
+            "text": "\\(\\tau_h = \\tau_{ho}\\) 를 단축 등가 응력 \\(\\sigma_o\\) 꼴로 정리하면 유효응력 \\(\\bar{\\sigma}_H\\) 가 얻어지고, 순수전단(\\(\\sigma_1 = -\\sigma_2 = \\tau,\\ \\sigma_3 = 0\\))을 대입하면 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\) 이 나옵니다.",
+            "equations": [
+              "\\bar{\\sigma}_H = \\frac{3}{\\sqrt{2}}\\tau_h = \\frac{1}{\\sqrt{2}}\\sqrt{(\\sigma_1 - \\sigma_2)^2 + (\\sigma_2 - \\sigma_3)^2 + (\\sigma_3 - \\sigma_1)^2}",
+              "\\sqrt{3}\\tau_o = \\sigma_o \\Rightarrow \\tau_o = \\frac{\\sigma_o}{\\sqrt{3}} \\approx 0.577\\sigma_o"
+            ]
+          }
+        ],
+        "assumptions": [
+          "등방성 연성 재료이며 정수압 응력이 항복에 영향을 주지 않는다고 가정합니다."
+        ],
+        "notes": "왜곡 변형 에너지 밀도 기준(\\(u_d = \\frac{1+\\nu}{3E}\\bar{\\sigma}_H^2 = \\frac{1}{6G}\\bar{\\sigma}_H^2 = \\frac{1+\\nu}{6E}[(\\sigma_1-\\sigma_2)^2 + (\\sigma_2-\\sigma_3)^2 + (\\sigma_3-\\sigma_1)^2]\\))과 수학적으로 완전히 동일합니다."
+      },
+      {
+        "id": "df-02-lame-yield",
+        "kind": "derivation",
+        "sectionRef": "sec-vonmises-oct",
+        "topic": "연성 항복기준",
+        "name": "Lamé 두꺼운 원통용기 내벽 항복 외반경 설계식",
+        "latex": [
+          "r_{2S} = r_1\\sqrt{\\frac{\\sigma_o}{\\sigma_o - 2pX}}",
+          "r_{2H} = r_1\\sqrt{\\frac{\\sigma_o}{\\sigma_o - \\sqrt{3}\\,p X}}"
+        ],
+        "appliesTo": "양단이 밀폐되고 내압 \\(p\\) 만 받는 연성 금속 두꺼운 원통 압력용기에서 내벽 첫 항복을 안전계수 \\(X\\) 로 막을 때 씁니다.",
+        "variables": {
+          "r_1, r_2": "원통 내반경 및 외반경",
+          "p": "내압 (MPa)",
+          "\\sigma_o": "재료 항복강도 (MPa)",
+          "X": "항복 안전계수"
+        },
+        "derivationSteps": [
+          {
+            "text": "내벽(\\(r = r_1\\)) Lamé 주응력을 \\(K = \\frac{r_2}{r_1}\\) 로 적습니다.",
+            "equations": [
+              "\\sigma_1 = p\\frac{K^2 + 1}{K^2 - 1}, \\quad \\sigma_2 = p\\frac{1}{K^2 - 1}, \\quad \\sigma_3 = -p"
+            ]
+          },
+          {
+            "text": "Tresca 유효응력 \\(\\sigma_1 - \\sigma_3 = p\\frac{2K^2}{K^2 - 1}\\) 와 von Mises 유효응력 \\(\\frac{\\sqrt{3}}{2}(\\sigma_1 - \\sigma_3)\\) 를 \\(\\frac{\\sigma_o}{X}\\) 에 등치해 \\(K\\) 로 풉니다.",
+            "equations": [
+              "\\frac{2 p K^2}{K^2 - 1} = \\frac{\\sigma_o}{X} \\Rightarrow K = \\sqrt{\\frac{\\sigma_o}{\\sigma_o - 2pX}}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "양단 밀폐(축응력이 평균 주응력)",
+          "탄성 범위 내 첫 항복 기준"
+        ],
+        "notes": "분모가 0 에 가까워지면 단순 두께 증가로는 설계가 불가능하며, 다층 열박음이나 고강도강으로 전환해야 합니다."
+      },
+      {
+        "id": "df-02-coulomb-mohr",
+        "kind": "derivation",
+        "sectionRef": "sec-brittle-normal-cm",
+        "topic": "취성 파손기준",
+        "name": "Coulomb-Mohr 마찰 포락선과 주응력 유효응력",
+        "latex": [
+          "m = \\sin\\phi = \\cos(2\\theta_c)",
+          "C_{ij} = \\frac{|\\sigma_i - \\sigma_j| + m(\\sigma_i + \\sigma_j)}{1 - m}"
+        ],
+        "appliesTo": "압축 강도가 인장 강도보다 훨씬 큰 취성 재료가 압축 지배 조합하중에서 전단-마찰 파괴를 일으킬 때 사용합니다.",
+        "variables": {
+          "m": "마찰 포락선 기울기 파라미터 (\\(\\sin\\phi\\))",
+          "\\theta_c": "단축 압축 파괴면이 하중축과 이루는 각도",
+          "\\sigma'_{uc}": "포락선에서 산정된 단축 압축강도 (음수, MPa)",
+          "C_{ij}": "각 주응력 쌍에 대한 Coulomb-Mohr 유효응력 후보 (MPa)"
+        },
+        "derivationSteps": [
+          {
+            "text": "파괴면 법선이 최대 주응력 \\(\\sigma_1\\) 축과 각도 \\(\\theta\\) 를 이룰 때 모어원이 직선 포락선 \\(|\\tau'| + \\mu\\sigma' = \\tau_i\\) 에 접하는 조건(\\(2\\theta = 90^\\circ - \\phi,\\ \\mu = \\tan\\phi\\), 최소 주응력 \\(\\sigma_3\\) 축 기준으로는 \\(2\\theta_3 = 90^\\circ + \\phi\\))을 모어원 반지름과 중심에 대입합니다.",
+            "equations": [
+              "\\frac{|\\sigma_1 - \\sigma_3|}{2}\\cos\\phi + \\mu\\left(\\frac{\\sigma_1 + \\sigma_3}{2} + \\frac{\\sigma_1 - \\sigma_3}{2}\\sin\\phi\\right) = \\tau_i",
+              "|\\sigma_1 - \\sigma_3| + m(\\sigma_1 + \\sigma_3) = 2\\tau_i\\sqrt{1 - m^2}"
+            ]
+          },
+          {
+            "text": "단축 압축 상태(\\(\\sigma_3 = \\sigma'_{uc} < 0,\\ \\sigma_1 = \\sigma_2 = 0\\))를 위 식에 대입해 우변 상수를 \\(|\\sigma'_{uc}|(1 - m)\\) 으로 치환한 뒤, 세 주응력 쌍으로 일반화합니다.",
+            "equations": [
+              "|\\sigma'_{uc}|(1 - m) = 2\\tau_i\\sqrt{1 - m^2}",
+              "C_{ij} = \\frac{|\\sigma_i - \\sigma_j| + m(\\sigma_i + \\sigma_j)}{1 - m},\\qquad \\bar{\\sigma}_{CM} = \\max(C_{12}, C_{23}, C_{31})"
+            ]
+          }
+        ],
+        "assumptions": [
+          "모어원 파손 포락선이 직선이며, 중간 주응력 \\(\\sigma_2\\) 가 직접 파손면에 영향을 주지 않는다고 둡니다."
+        ],
+        "notes": "인장·비틀림 영역에서는 수정 Mohr 기준에 따라 \\(X_{NP}\\) 와 비교해야 안전 측이 됩니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch02-p01",
+      "section": "sec-vonmises-oct",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-02-tresca",
+        "df-02-vonmises"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 평면응력 주응력 변환과 Tresca, von Mises 유효응력 계산이라 배치 형상이 없습니다.",
+      "prompt": "항복강도 \\(\\sigma_o = 360\\,\\mathrm{MPa}\\) 인 연성 강판의 한 지점에 평면응력 \\(\\sigma_x = 140\\,\\mathrm{MPa},\\ \\sigma_y = 40\\,\\mathrm{MPa},\\ \\tau_{xy} = 65\\,\\mathrm{MPa}\\) 가 걸립니다. 세 주응력을 정렬한 뒤 Tresca 유효응력 \\(\\bar{\\sigma}_S\\) 와 von Mises 유효응력 \\(\\bar{\\sigma}_H\\) 를 각각 구하세요.",
+      "solutionTemplate": "구할 것: 정렬된 주응력, \\(\\bar{\\sigma}_S, \\bar{\\sigma}_H\\) · 조건: \\(\\sigma_x = 140,\\ \\sigma_y = 40,\\ \\tau_{xy} = 65\\,\\mathrm{MPa},\\ \\sigma_z = 0\\)\n\n1. 면내 주응력을 구하면 \\(\\frac{140+40}{2} \\pm \\sqrt{50^2 + 65^2} = 90 \\pm 82.01\\) 이므로 세 주응력을 크기 순으로 정렬하면 \\(\\sigma_1 =\\) ___BLANK_1___, \\(\\sigma_2 = 7.99\\), \\(\\sigma_3 = 0\\,\\mathrm{MPa}\\) 입니다.\n2. 면외 주응력 \\(\\sigma_3 = 0\\) 이 가장 작으므로 Tresca 유효응력은 \\(\\bar{\\sigma}_S = \\sigma_1 - \\sigma_3 =\\) ___BLANK_2___ \\(\\mathrm{MPa}\\) 입니다.\n3. 세 주응력을 von Mises 식에 대입하면 \\(\\bar{\\sigma}_H = \\frac{1}{\\sqrt{2}}\\sqrt{(172.0 - 7.99)^2 + 7.99^2 + (-172.0)^2} =\\) ___BLANK_3___ \\(\\mathrm{MPa}\\) 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "90 + 82.01 을 유효숫자에 맞춰 적습니다.",
+          "answer": "172.0",
+          "explanation": "면내 두 주응력이 모두 양수이므로 면외 응력 0 이 최소 주응력 \\(\\sigma_3\\) 이 됩니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "최대 주응력과 최소 주응력의 차이를 구합니다.",
+          "answer": "172.0",
+          "explanation": "둘 다 인장이므로 Tresca 유효응력은 \\(\\sigma_1\\) 과 같습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(\\sqrt{172^2 - 172(7.99) + 7.99^2}\\) 로도 검산할 수 있습니다.",
+          "answer": "168.2",
+          "explanation": "약한 이축 인장(\\(\\sigma_2 > 0\\)) 때문에 von Mises 유효응력이 Tresca 보다 약간 작게 나옵니다."
+        }
+      ],
+      "expectedOutput": "σ_1 = 172.0 MPa, Tresca = 172.0 MPa, von Mises = 168.2 MPa"
+    },
+    {
+      "id": "ch02-p02",
+      "section": "sec-modified-mohr",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4",
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "df-02-coulomb-mohr"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 원형 회주철 축의 순수 비틀림 응력과 M-M 안전계수 판정으로 배치 형상이 불필요합니다.",
+      "prompt": "회주철(\\(\\sigma_{ut} = 240\\,\\mathrm{MPa},\\ |\\sigma'_{uc}| = 820\\,\\mathrm{MPa}\\), 압축 파괴각 \\(\\theta_c = 35^\\circ\\))로 만든 직경 \\(d = 32\\,\\mathrm{mm}\\) 중실축에 비틀림 토크 \\(T = 650\\,\\mathrm{N \\cdot m}\\) 가 가해집니다. 수정 Mohr(M-M) 기준으로 (1) 파라미터 \\(m\\), (2) C-M 안전계수 \\(X_{CM}\\), (3) 지배 안전계수 \\(X_{MM}\\) 을 구하세요.",
+      "solutionTemplate": "구할 것: \\(m, X_{CM}, X_{MM}\\) · 조건: \\(\\sigma_{ut} = 240,\\ |\\sigma'_{uc}| = 820\\,\\mathrm{MPa},\\ \\theta_c = 35^\\circ,\\ r = 16\\,\\mathrm{mm},\\ T = 650\\,\\mathrm{N \\cdot m}\\)\n적용식: \\(m = \\sin(90^\\circ - 2\\theta_c),\\ X_{CM} = \\frac{|\\sigma'_{uc}|}{C_{31}},\\ X_{MM} = \\min(X_{CM}, X_{NP})\\)\n\n1. 마찰각 \\(90^\\circ - 2(35^\\circ) = 20^\\circ\\) 에서 \\(\\sin 20^\\circ =\\) ___BLANK_1___ 입니다.\n2. 표면 전단응력 \\(101.0\\,\\mathrm{MPa}\\) 와 주응력 \\((101.0, 0, -101.0)\\,\\mathrm{MPa}\\) 에서 유효응력은 \\(307\\,\\mathrm{MPa}\\) 이므로 \\(\\frac{820}{307} =\\) ___BLANK_2___ 입니다.\n3. 순수 비틀림의 최대인장응력은 \\(\\sigma_1 = 101.0\\,\\mathrm{MPa}\\) 이므로 최대인장응력 기준 안전계수 \\(X_{NP} = \\frac{240}{101.0}\\) 을 구해 2단계의 \\(X_{CM}\\) 과 비교하면 지배 안전계수 \\(X_{MM} = \\min(X_{CM}, X_{NP}) =\\) ___BLANK_3___ 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "sin(20°) 값을 계산합니다.",
+          "answer": "0.342",
+          "explanation": "파괴면 각도가 45° 보다 작아질수록 m 값이 커집니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "820 을 307 로 나눕니다.",
+          "answer": "2.67",
+          "explanation": "순수전단에서는 \\(\\sigma_1 + \\sigma_3 = 0\\) 이므로 분자에 마찰항이 0 이 됩니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(X_{NP} = \\frac{240}{101.0}\\) 을 계산해 2단계에서 구한 \\(X_{CM}\\) 과 비교한 뒤 더 작은 값을 구합니다.",
+          "answer": "2.38",
+          "explanation": "순수 비틀림은 인장 지배 영역이라 최대인장응력 기준 \\(X_{NP}\\) 가 먼저 파괴를 지배합니다."
+        }
+      ],
+      "expectedOutput": "m = 0.342, X_CM = 2.67, X_MM = 2.38"
+    },
+    {
+      "id": "ch02-p03",
+      "section": "sec-vonmises-oct",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-02-tresca",
+        "df-02-vonmises"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 굽힘-비틀림 조합하중 원형축의 Tresca/von Mises 안전계수 비교 대입입니다.",
+      "prompt": "지름 \\(d = 50.0\\,\\mathrm{mm}\\) 인 연성강 축(\\(\\sigma_o = 350\\,\\mathrm{MPa}\\))에 정적 굽힘 모멘트 \\(M = 2.40\\,\\mathrm{kN\\cdot m}\\) 와 비틀림 모멘트 \\(T = 3.20\\,\\mathrm{kN\\cdot m}\\) 가 동시에 작용합니다. 위험점의 \\(\\sigma_x, \\tau_{xy}\\) 와 안전계수 \\(X_S, X_H\\) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(\\sigma_x, \\tau_{xy}, X_S, X_H\\) · 조건: \\(d = 50\\,\\mathrm{mm},\\ \\sigma_o = 350\\,\\mathrm{MPa}\\)\n\n1. \\(\\sigma_x = \\frac{32(2.40 \\times 10^6)}{\\pi(50)^3} =\\) ___BLANK_1___ MPa, \\(\\tau_{xy} = 130.4\\,\\mathrm{MPa}\\)\n2. \\(\\bar{\\sigma}_S = 325.9493\\,\\mathrm{MPa}\\) 이므로 Tresca 안전계수 \\(X_S =\\) ___BLANK_2___\n3. \\(\\bar{\\sigma}_H = 298.7375\\,\\mathrm{MPa}\\) 이므로 von Mises 안전계수 \\(X_H =\\) ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "answer": "195.6",
+          "hint": "M 을 N·mm 로 환산해 굽힘응력 공식에 대입합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "answer": "1.074",
+          "hint": "전단항 계수가 4 입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "answer": "1.172",
+          "hint": "전단항 계수가 3 이어서 Tresca 보다 약 9 % 큽니다."
+        }
+      ]
+    },
+    {
+      "id": "ch02-p04",
+      "section": "sec-brittle-normal-cm",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-02-coulomb-mohr"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 단축 강도에서 Coulomb-Mohr 포락선 상수 환산 계산입니다.",
+      "prompt": "취성 주철의 단축 인장강도 \\(\\sigma_{ut} = 220\\,\\mathrm{MPa}\\), 압축강도 \\(\\sigma_{uc} = 740\\,\\mathrm{MPa}\\) 로부터 Coulomb-Mohr 기울기 매개변수 \\(m\\), 내부마찰각 \\(\\phi\\), 그리고 압축 파단각 \\(\\theta_c\\) 와 절편 \\(\\tau_i\\) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(m, \\phi, \\theta_c, \\tau_i\\) · 조건: \\(\\sigma_{ut} = 220\\,\\mathrm{MPa},\\ \\sigma_{uc} = 740\\,\\mathrm{MPa}\\)\n\n1. \\(m = \\frac{740 - 220}{740 + 220} =\\) ___BLANK_1___\n2. \\(\\phi = \\arcsin(m) =\\) ___BLANK_2___ \\(^\\circ\\), 파단각 \\(\\theta_c = 45^\\circ - \\frac{\\phi}{2} =\\) ___BLANK_3___ \\(^\\circ\\)\n3. 전단 절편 \\(\\tau_i = \\frac{\\sigma_{ut}(1+m)}{2\\cos\\phi} =\\) ___BLANK_4___ MPa",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "answer": "0.5417",
+          "hint": "분자 520 을 분모 960 으로 나눕니다."
+        },
+        {
+          "id": "BLANK_2",
+          "answer": "32.8",
+          "hint": "도(degree) 단위로 적습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "answer": "28.6",
+          "hint": "45도에서 마찰각의 절반을 뺍니다."
+        },
+        {
+          "id": "BLANK_4",
+          "answer": "201.7",
+          "hint": "cos(32.8°) ≈ 0.8406 입니다."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch02-q01",
+      "section": "sec-3d-stress-strain",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [],
+      "noDiagramReason": "불필요(기준 ⑷) — 압력용기 내벽 응력 성분으로 3차원 주응력과 절대 최대 전단응력을 산정하는 문제입니다.",
+      "prompt": "내압 \\(p = 18.00\\,\\mathrm{MPa}\\) 을 받는 두꺼운 배관 내벽의 한 지점에 원주응력 \\(\\sigma_t = 280\\,\\mathrm{MPa}\\), 축응력 \\(\\sigma_x = 140\\,\\mathrm{MPa}\\), 비틀림 전단응력 \\(\\tau_{tx} = 95.0\\,\\mathrm{MPa}\\) 가 작용하고 반경응력은 \\(\\sigma_r = -18.00\\,\\mathrm{MPa}\\) 입니다. 세 주응력 \\(\\sigma_1, \\sigma_2, \\sigma_3\\) 와 절대 최대 전단응력 \\(\\tau_{\\max}\\) 를 구하세요.",
+      "answer": "\\(\\sigma_1 = 328\\,\\mathrm{MPa},\\ \\sigma_2 = 92.0\\,\\mathrm{MPa},\\ \\sigma_3 = -18.00\\,\\mathrm{MPa},\\ \\tau_{\\max} = 173.0\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "접선-축 평면(\\(t\\text{–}x\\))에서 면내 두 주응력을 계산합니다.",
+          "equations": [
+            "\\sigma_{1,2} = \\frac{280 + 140}{2} \\pm \\sqrt{\\left(\\frac{280 - 140}{2}\\right)^2 + 95^2} = 210 \\pm 118.0",
+            "\\sigma_1 = 328\\,\\mathrm{MPa},\\quad \\sigma_2 = 92.0\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "반경 방향은 전단이 없으므로 \\(\\sigma_3 = \\sigma_r = -18.0\\,\\mathrm{MPa}\\) 이며, 세 주응력의 최대-최소 차이로 \\(\\tau_{\\max}\\) 를 구합니다.",
+          "equations": [
+            "\\tau_{\\max} = \\frac{\\sigma_1 - \\sigma_3}{2} = \\frac{328 - (-18.0)}{2} = 173.0\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "parTimeSec": 150
+    },
+    {
+      "id": "ch02-q02",
+      "section": "sec-3d-stress-strain",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [],
+      "noDiagramReason": "불필요(기준 ⑷) — 평면응력 표면 로제트 변형률로부터 면외 변형률과 3차원 최대 전단변형률을 계산하는 대수 문제입니다.",
+      "prompt": "알루미늄 합금 외판(\\(\\nu = 0.33\\), 자유 표면 \\(\\sigma_z = 0\\))에 붙인 스트레인 게이지로 \\(\\varepsilon_x = 920\\,\\mu\\varepsilon,\\ \\varepsilon_y = -260\\,\\mu\\varepsilon,\\ \\gamma_{xy} = 640\\,\\mu\\varepsilon\\) 를 쟀습니다. (a) 면내 주변형률 \\(\\varepsilon_1, \\varepsilon_2\\), (b) 면외 수직변형률 \\(\\varepsilon_z\\), (c) 3차원 절대 최대 전단변형률 \\(\\gamma_{\\max}\\) 를 구하세요.",
+      "answer": "(a) \\(\\varepsilon_1 = 1001\\,\\mu\\varepsilon,\\ \\varepsilon_2 = -341\\,\\mu\\varepsilon\\), (b) \\(\\varepsilon_z = -325\\,\\mu\\varepsilon\\), (c) \\(\\gamma_{\\max} = 1342\\,\\mu\\varepsilon\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 면내 변형률 변환식으로 두 면내 주변형률을 구합니다.",
+          "equations": [
+            "\\varepsilon_{1,2} = \\frac{920 - 260}{2} \\pm \\sqrt{\\left(\\frac{920 + 260}{2}\\right)^2 + \\left(\\frac{640}{2}\\right)^2} = 330 \\pm 671.2",
+            "\\varepsilon_1 = 1001\\,\\mu\\varepsilon,\\quad \\varepsilon_2 = -341\\,\\mu\\varepsilon"
+          ]
+        },
+        {
+          "text": "(b) 자유 표면(\\(\\sigma_z = 0\\)) 후크 법칙으로부터 면외 제3주변형률 \\(\\varepsilon_z\\) 를 계산합니다.",
+          "equations": [
+            "\\varepsilon_z = -\\frac{\\nu}{1 - \\nu}(\\varepsilon_x + \\varepsilon_y) = -\\frac{0.33}{0.67}(920 - 260) = -325\\,\\mu\\varepsilon"
+          ]
+        },
+        {
+          "text": "(c) 세 주변형률 \\((1001, -341, -325)\\,\\mu\\varepsilon\\) 중 최대·최소 차로 3차원 최대 전단변형률을 구합니다.",
+          "equations": [
+            "\\gamma_{\\max} = \\varepsilon_1 - \\varepsilon_2 = 1001 - (-341) = 1342\\,\\mu\\varepsilon"
+          ]
+        }
+      ],
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch02-q03",
+      "section": "sec-vonmises-oct",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-02-tresca",
+        "df-02-vonmises"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 3축 주응력이 주어진 상태에서 팔면체 응력과 두 항복기준 안전계수를 비교하는 수치 계산입니다.",
+      "prompt": "항복강도 \\(\\sigma_o = 380\\,\\mathrm{MPa}\\) 인 단조강 밸브 블록의 임계점 세 주응력이 \\(\\sigma_1 = 260\\,\\mathrm{MPa},\\ \\sigma_2 = 110\\,\\mathrm{MPa},\\ \\sigma_3 = -80.0\\,\\mathrm{MPa}\\) 입니다. (a) 팔면체 수직응력 \\(\\sigma_h\\) 와 팔면체 전단응력 \\(\\tau_h\\), (b) von Mises 안전계수 \\(X_H\\) 와 Tresca 안전계수 \\(X_S\\) 를 구하세요.",
+      "answer": "(a) \\(\\sigma_h = 96.7\\,\\mathrm{MPa},\\ \\tau_h = 139.1\\,\\mathrm{MPa}\\), (b) \\(X_H = 1.288,\\ X_S = 1.118\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 팔면체면 위의 평균 정수압 응력과 전단응력을 계산합니다.",
+          "equations": [
+            "\\sigma_h = \\frac{260 + 110 - 80}{3} = 96.7\\,\\mathrm{MPa}",
+            "\\tau_h = \\frac{1}{3}\\sqrt{150^2 + 190^2 + (-340)^2} = 139.1\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 두 항복기준의 유효응력과 안전계수를 계산해 비교합니다.",
+          "equations": [
+            "\\bar{\\sigma}_H = \\frac{3}{\\sqrt{2}}\\tau_h = 295\\,\\mathrm{MPa} \\Rightarrow X_H = \\frac{380}{295} = 1.288",
+            "\\bar{\\sigma}_S = 260 - (-80) = 340\\,\\mathrm{MPa} \\Rightarrow X_S = \\frac{380}{340} = 1.118"
+          ]
+        }
+      ],
+      "parTimeSec": 210
+    },
+    {
+      "id": "ch02-q04",
+      "section": "sec-vonmises-oct",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-02-tresca",
+        "df-02-vonmises"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 원형 동력전달축의 축력·비틀림 조합응력을 Tresca와 von Mises 안전계수로 평가하는 문제입니다.",
+      "prompt": "항복강도 \\(\\sigma_o = 320\\,\\mathrm{MPa}\\) 인 직경 \\(d = 50.0\\,\\mathrm{mm}\\) 중실 동력전달축에 인장 축력 \\(P = 180\\,\\mathrm{kN}\\) 과 비틀림 토크 \\(T = 1.80\\,\\mathrm{kN \\cdot m}\\) 이 동시에 걸립니다. (a) 표면의 축응력 \\(\\sigma_x\\) 와 전단응력 \\(\\tau_{xy}\\), (b) Tresca 안전계수 \\(X_S\\), (c) von Mises 안전계수 \\(X_H\\) 를 구하세요.",
+      "answer": "(a) \\(\\sigma_x = 91.7\\,\\mathrm{MPa},\\ \\tau_{xy} = 73.3\\,\\mathrm{MPa}\\), (b) \\(X_S = 1.850\\), (c) \\(X_H = 2.04\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 단면 반경 \\(r = 25.0\\,\\mathrm{mm}\\) 에서 축응력과 표면 최대 비틀림 전단응력을 구합니다.",
+          "equations": [
+            "\\sigma_x = \\frac{180000}{\\pi(25.0)^2} = 91.7\\,\\mathrm{MPa},\\quad \\tau_{xy} = \\frac{2(1.80\\times 10^6)}{\\pi(25.0)^3} = 73.3\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 축력-비틀림 평면응력은 주응력 부호가 반대(\\(\\sigma_1 > 0 > \\sigma_2,\\ \\sigma_3 = 0\\))이므로 Tresca 유효응력 \\(\\bar{\\sigma}_S = \\sqrt{\\sigma_x^2 + 4\\tau_{xy}^2}\\) 를 적용합니다.",
+          "equations": [
+            "\\bar{\\sigma}_S = \\sqrt{91.67^2 + 4(73.34)^2} = 173.0\\,\\mathrm{MPa},\\quad X_S = \\frac{320}{173.0} = 1.850"
+          ]
+        },
+        {
+          "text": "(c) von Mises 식에 직교 성분을 직접 대입해 안전계수를 구합니다.",
+          "equations": [
+            "\\bar{\\sigma}_H = \\sqrt{91.67^2 + 3(73.34)^2} = 156.7\\,\\mathrm{MPa},\\quad X_H = \\frac{320}{156.7} = 2.04"
+          ]
+        }
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch02-q05",
+      "section": "sec-vonmises-oct",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-02-tresca",
+        "df-02-vonmises"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 3차원 응력 텐서 고유값 계산과 직교좌표 von Mises 직접식의 일치를 검증하는 문제입니다.",
+      "prompt": "기계 프레임 용접부 인근 한 점의 3차원 응력 상태가 \\(\\sigma_x = 120,\\ \\sigma_y = -40,\\ \\sigma_z = 80,\\ \\tau_{xy} = 50,\\ \\tau_{yz} = \\tau_{zx} = 0\\,\\mathrm{MPa}\\) 입니다. (a) 정렬된 세 주응력, (b) 직교 성분식과 주응력식으로 각각 구한 \\(\\bar{\\sigma}_H\\), (c) Tresca 유효응력 \\(\\bar{\\sigma}_S\\) 를 구하세요.",
+      "answer": "(a) \\(\\sigma_1 = 134.3,\\ \\sigma_2 = 80.0,\\ \\sigma_3 = -54.3\\,\\mathrm{MPa}\\), (b) \\(\\bar{\\sigma}_H = 168.2\\,\\mathrm{MPa}\\), (c) \\(\\bar{\\sigma}_S = 188.7\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) \\(\\tau_{yz} = \\tau_{zx} = 0\\) 이므로 \\(\\sigma_z = 80\\,\\mathrm{MPa}\\) 자체가 하나의 주응력이고, \\(x\\text{–}y\\) 면내 주응력과 합쳐 정렬합니다.",
+          "equations": [
+            "\\sigma_{xy} = \\frac{120 - 40}{2} \\pm \\sqrt{80^2 + 50^2} = 40 \\pm 94.34 \\Rightarrow 134.3,\\ -54.34\\,\\mathrm{MPa}",
+            "\\sigma_1 = 134.3,\\quad \\sigma_2 = 80.0,\\quad \\sigma_3 = -54.3\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 직교 성분식과 주응력식 양쪽 모두 동일한 \\(\\bar{\\sigma}_H\\) 를 줌을 확인합니다.",
+          "equations": [
+            "\\bar{\\sigma}_H = \\frac{1}{\\sqrt{2}}\\sqrt{160^2 + (-120)^2 + (-40)^2 + 6(50^2)} = 168.2\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 정렬된 최대·최소 주응력 차로 Tresca 유효응력을 구합니다.",
+          "equations": [
+            "\\bar{\\sigma}_S = 134.34 - (-54.34) = 188.7\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch02-q06",
+      "section": "sec-modified-mohr",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4",
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "df-02-coulomb-mohr"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 압축+비틀림을 받는 회주철 원형 부재의 수정 Mohr 안전계수 연쇄 해석입니다.",
+      "prompt": "회주철(\\(\\sigma_{ut} = 190\\,\\mathrm{MPa},\\ |\\sigma'_{uc}| = 680\\,\\mathrm{MPa},\\ \\theta_c = 36^\\circ\\))로 만든 직경 \\(d = 34.0\\,\\mathrm{mm}\\) 중실축에 축방향 압축 \\(P = -110\\,\\mathrm{kN}\\) 과 비틀림 토크 \\(T = 420\\,\\mathrm{N \\cdot m}\\) 이 동시에 걸립니다. (a) \\(m\\) 과 M-M 절단점 \\(\\sigma_i\\), (b) 주응력, (c) \\(X_{CM}, X_{NP}\\) 와 지배 안전계수 \\(X_{MM}\\) 을 구하세요.",
+      "answer": "(a) \\(m = 0.309,\\ \\sigma_i = -320\\,\\mathrm{MPa}\\), (b) \\(\\sigma_1 = 20.9,\\ \\sigma_2 = 0,\\ \\sigma_3 = -142.0\\,\\mathrm{MPa}\\), (c) \\(X_{CM} = 3.75,\\ X_{NP} = 9.11,\\ X_{MM} = 3.75\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 압축 파괴각 \\(\\theta_c = 36^\\circ\\) 로부터 기울기 파라미터 \\(m\\) 과 인장 절단 교점 \\(\\sigma_i\\) 를 구합니다.",
+          "equations": [
+            "\\phi = 90^\\circ - 2(36^\\circ) = 18^\\circ,\\quad m = \\sin 18^\\circ = 0.309",
+            "\\sigma_i = -680 + 190\\frac{1 + 0.3090}{1 - 0.3090} = -320\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 축압축 응력 \\(\\sigma_x\\) 와 비틀림 전단응력 \\(\\tau_{xy}\\) 를 합쳐 주응력을 정렬합니다.",
+          "equations": [
+            "\\sigma_x = \\frac{-110000}{\\pi(17.0)^2} = -121.16\\,\\mathrm{MPa},\\quad \\tau_{xy} = \\frac{2(420000)}{\\pi(17.0)^3} = 54.42\\,\\mathrm{MPa}",
+            "\\sigma_1 = 20.9,\\quad \\sigma_2 = 0,\\quad \\sigma_3 = -142.0\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 세 주응력 쌍에 대한 C-M 후보 최댓값과 최대인장응력을 각각 평가해 작은 안전계수를 고릅니다.",
+          "equations": [
+            "\\bar{\\sigma}_{CM} = \\max(181.5,\\ 142.0,\\ 39.5) = 181.5\\,\\mathrm{MPa} \\Rightarrow X_{CM} = \\frac{680}{181.5} = 3.75",
+            "X_{NP} = \\frac{190}{20.86} = 9.11 \\Rightarrow X_{MM} = \\min(3.75, 9.11) = 3.75"
+          ]
+        }
+      ],
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch02-q07",
+      "section": "sec-brittle-normal-cm",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-02-vonmises",
+        "df-02-coulomb-mohr"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 3축 응력에 등방 정수압이 중첩될 때 편차응력(von Mises)과 마찰 파괴(C-M)의 반응 차이를 정량 증명하는 문제입니다.",
+      "prompt": "세 주응력이 \\(\\sigma_1 = 80.0,\\ \\sigma_2 = -120,\\ \\sigma_3 = -240\\,\\mathrm{MPa}\\) 인 상태에 외부 유압에 의한 등방 정수압 \\(p = -150\\,\\mathrm{MPa}\\) 이 모든 주응력에 추가로 중첩되었습니다. (a) 중첩 전후 von Mises 유효응력 \\(\\bar{\\sigma}_H\\) 변화, (b) \\(m = 0.35\\) 인 암석 재료의 C-M 유효응력 \\(\\bar{\\sigma}_{CM}\\) 변화를 계산하고 물리적 원인을 설명하세요.",
+      "answer": "(a) \\(\\bar{\\sigma}_H = 280\\,\\mathrm{MPa}\\) 로 변화 없음, (b) \\(\\bar{\\sigma}_{CM}\\) 이 \\(406\\,\\mathrm{MPa}\\) 에서 \\(245\\,\\mathrm{MPa}\\) 로 감소해 파괴 저항이 높아짐",
+      "solutionOutline": [
+        {
+          "text": "(a) 정수압 \\(-150\\,\\mathrm{MPa}\\) 이 세 주응력에 똑같이 더해지면 주응력 차이 \\(\\sigma_i - \\sigma_j\\) 가 그대로 유지되므로 \\(J_2\\) 및 \\(\\bar{\\sigma}_H\\) 는 전혀 변하지 않습니다.",
+          "equations": [
+            "\\bar{\\sigma}_H = \\frac{1}{\\sqrt{2}}\\sqrt{200^2 + 120^2 + (-320)^2} = 280\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 반면 Coulomb-Mohr 식에는 수직응력 합 \\(m(\\sigma_1 + \\sigma_3)\\) 항이 포함되어 있어, 정수압 압축이 더해지면 유효응력 \\(\\bar{\\sigma}_{CM}\\) 이 크게 낮아집니다.",
+          "equations": [
+            "\\text{중첩 전: }\\bar{\\sigma}_{CM} = \\frac{|80 - (-240)| + 0.35(80 - 240)}{1 - 0.35} = 406\\,\\mathrm{MPa}",
+            "\\text{중첩 후: }\\bar{\\sigma}_{CM} = \\frac{| -70 - (-390)| + 0.35(-70 - 390)}{1 - 0.35} = 245\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 물리적으로 등방 압축이 균열면을 꽉 눌러 마찰 저항을 키우기 때문에 취성 암석은 구속압이 높을수록 전단 파괴에 강해집니다."
+        }
+      ],
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch02-q08",
+      "section": "sec-vonmises-oct",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-02-lame-yield"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 양단 밀폐 두꺼운 원통의 내벽 항복 기준 최소 외반경 계산입니다.",
+      "prompt": "내반경 \\(r_1 = 45.0\\,\\mathrm{mm}\\), 내압 \\(p = 85.0\\,\\mathrm{MPa}\\) 를 받는 양단 밀폐 두꺼운 원통 압력용기(\\(\\sigma_o = 920\\,\\mathrm{MPa}\\))에 항복 안전계수 \\(X = 2.5\\) 를 적용합니다. Tresca 와 von Mises 기준의 최소 외반경 \\(r_{2S}, r_{2H}\\) 를 구하세요.",
+      "answer": "\\(r_{2S} = 61.3\\,\\mathrm{mm},\\ r_{2H} = 58.1\\,\\mathrm{mm}\\)",
+      "solutionOutline": [
+        {
+          "text": "Tresca 기준 최소 외반경 공식을 적용합니다.",
+          "equations": [
+            "r_{2S} = 45.0\\sqrt{\\frac{920}{920 - 2(85)(2.5)}} = 61.34\\,\\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "von Mises 기준 최소 외반경 공식을 적용합니다.",
+          "equations": [
+            "r_{2H} = 45.0\\sqrt{\\frac{920}{920 - \\sqrt{3}(85)(2.5)}} = 58.11\\,\\mathrm{mm}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 210
+    },
+    {
+      "id": "ch02-q09",
+      "section": "sec-modified-mohr",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-02-vonmises"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 강체 다이 구속 평면변형률 블록의 항복 응력 계산입니다.",
+      "prompt": "강체 다이로 \\(z\\) 방향 변형이 완전히 막힌(\\(\\varepsilon_z = 0\\)) 등방성 금속 블록(\\(\\nu = 0.30,\\ \\sigma_o = 420\\,\\mathrm{MPa}\\))에 \\(\\sigma_x = 0.5\\,\\sigma_y\\) 비율로 인장 응력을 키웁니다. von Mises 기준으로 항복이 시작되는 \\(\\sigma_y\\) 와 그때 발생하는 구속응력 \\(\\sigma_z\\) 를 구하세요.",
+      "answer": "\\(\\sigma_y = 797\\,\\mathrm{MPa},\\ \\sigma_z = 359\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "평면변형률 구속 조건으로 \\(\\sigma_z\\) 를 \\(\\sigma_y\\) 로 나타냅니다.",
+          "equations": [
+            "\\sigma_z = \\nu(\\sigma_x + \\sigma_y) = 0.30(1.5\\,\\sigma_y) = 0.45\\,\\sigma_y"
+          ]
+        },
+        {
+          "text": "세 주응력 \\((0.5, 1.0, 0.45)\\sigma_y\\) 를 von Mises 유효응력식에 대입합니다.",
+          "equations": [
+            "\\bar{\\sigma}_H = \\sigma_y\\sqrt{\\frac{(1 - 0.5)^2 + (0.5 - 0.45)^2 + (0.45 - 1)^2}{2}} = 0.5268\\,\\sigma_y = 420",
+            "\\sigma_y = 797.3\\,\\mathrm{MPa}, \\qquad \\sigma_z = 0.45(797.3) = 358.8\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch02-q10",
+      "section": "sec-modified-mohr",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-02-coulomb-mohr"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 내압과 비틀림을 동시에 받는 취성 관 내벽의 수정 Mohr 안전계수 평가입니다.",
+      "prompt": "취성 주철관(외반경 \\(r_o = 32.0\\,\\mathrm{mm}\\), 두께 \\(t = 3.0\\,\\mathrm{mm}\\), \\(\\sigma_{ut} = 260\\,\\mathrm{MPa},\\ \\sigma_{uc} = 900\\,\\mathrm{MPa}\\))에 내압 \\(p = 12.0\\,\\mathrm{MPa}\\) 와 비틀림 토크 \\(T = 2.20\\,\\mathrm{kN\\cdot m}\\) 가 작용합니다. 양끝은 닫혀 있고 외압은 0입니다. 얇은 관 근사로 내반경을 써서 원주응력과 축응력을 구하고 비틀림 전단에는 두께 중앙선 반경을 쓰세요. 내벽 반경응력은 \\(\\sigma_r=-p\\)로 둡니다.\n\n세 주응력을 큰 순서로 정렬하세요. 최대수직응력 안전계수 \\(X_{NP}\\), 두 단축강도를 그대로 잇는 직선형 Coulomb–Mohr 안전계수 \\(X_{CM}\\) 및 두 값 중 작은 값을 택하는 인장 절단형 수정 Mohr 안전계수 \\(X_{MM}\\)를 구하세요.",
+      "answer": "\\(\\sigma_1 = 216\\,\\mathrm{MPa},\\ \\sigma_2 = -12.00\\,\\mathrm{MPa},\\ \\sigma_3 = -41.8\\,\\mathrm{MPa},\\ X_{NP} = 1.205,\\ X_{CM} = X_{MM} = 1.141\\)입니다. 내벽 반경응력은 이 하중에서 크기순 둘째입니다.",
+      "solutionOutline": [
+        {
+          "text": "내반경은 29 mm, 두께 중앙선 반경은 30.5 mm입니다. 폐단 막응력과 얇은 폐단면의 전단흐름으로 근사한 뒤 원주·축 평면의 두 주응력 사이에 반경응력이 들어가는지 봅니다.",
+          "equations": [
+            "\\sigma_t=\\frac{12\\times29}{3}=116,\\quad \\sigma_x=\\frac{\\sigma_t}{2}=58,\\quad \\tau=\\frac{2.20\\times10^6}{2\\pi(30.5)^2(3)}\\approx125.5\\ \\mathrm{MPa}",
+            "\\sigma_1 = 215.8 \\ge \\sigma_2 = -12.0 \\ge \\sigma_3 = -41.8\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "정렬된 최대·최소 주응력 쌍 \\((\\sigma_1, \\sigma_3) = (215.8, -41.8)\\,\\mathrm{MPa}\\) 으로 \\(\\bar{\\sigma}_{CM} = \\max(C_{12}, C_{23}, C_{31})\\) 을 구하고 \\(X_{NP}\\) 와 비교합니다.",
+          "equations": [
+            "X_{NP} = \\frac{260}{215.8} = 1.205,\\qquad m = \\frac{900 - 260}{900 + 260} = 0.5517",
+            "\\frac{1}{X_{CM}}=\\frac{\\sigma_1}{260}-\\frac{\\sigma_3}{900},\\qquad X_{CM}\\approx1.141"
+          ]
+        },
+        {
+          "text": "이 모형에서는 사선이 이미 인장강도에서 만나므로 인장 절단을 더해도 이 하중에서 X_MM과 X_CM은 같습니다. 압축 시험으로 사선의 기울기를 따로 맞추는 경우에는 두 단축강도만으로 수정 Mohr 선도를 정할 수 없습니다.",
+          "equations": [
+            "X_{MM}=\\min(X_{NP},X_{CM})=1.141"
+          ]
+        },
+        {
+          "text": "얇은 관 근사와 내벽의 정확한 응력 분포를 구별합니다. 같은 폐단 원통의 두꺼운 관 해와 원형 단면 비틀림 식을 쓰면 내벽 주응력의 최댓값과 최솟값은 약 212.37, −34.93 MPa로 달라집니다.",
+          "equations": [
+            "J=\\frac{\\pi}{2}(r_o^4-r_i^4),\\quad\\tau_i=\\frac{Tr_i}{J}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch02-q11",
+      "section": "sec-tresca-mss",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-02-shaft-mt"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 조합하중 원형축 최소 직경 설계와 질량 절감률 계산입니다.",
+      "prompt": "정적 굽힘 \\(M = 5.50\\,\\mathrm{kN\\cdot m}\\) 와 비틀림 \\(T = 8.20\\,\\mathrm{kN\\cdot m}\\) 를 받는 강축(\\(\\sigma_o = 480\\,\\mathrm{MPa}\\))을 안전계수 \\(X = 2.0\\) 으로 설계합니다. Tresca 기준 최소 직경 \\(d_S\\), von Mises 기준 최소 직경 \\(d_H\\), 그리고 von Mises 채택 시 축 질량 절감률(%)을 구하세요.",
+      "answer": "\\(d_S = 74.8\\,\\mathrm{mm},\\ d_H = 72.5\\,\\mathrm{mm}\\), 질량 절감 약 \\(6.11\\,\\%\\)",
+      "solutionOutline": [
+        {
+          "text": "조합하중 축 직경 공식을 각각 적용합니다.",
+          "equations": [
+            "d_S = \\left[\\frac{32(2.0)}{\\pi(480)}\\sqrt{(5.5\\times 10^6)^2 + (8.2\\times 10^6)^2}\\right]^{1/3} = 74.83\\,\\mathrm{mm}",
+            "d_H = \\left[\\frac{16(2.0)}{\\pi(480)}\\sqrt{4(5.5\\times 10^6)^2 + 3(8.2\\times 10^6)^2}\\right]^{1/3} = 72.51\\,\\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "같은 길이의 중실축 질량은 단면적(\\(d^2\\))에 비례합니다.",
+          "equations": [
+            "\\text{절감률} = \\left(1 - \\frac{72.51^2}{74.83^2}\\right)\\times 100 = 6.11\\,\\%"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 240
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch02-ox-01",
+        "type": "ox",
+        "claim": "외압이 0이고 내압 \\(p\\)만 작용하는 원통의 내벽에서 면내 두 주응력이 모두 인장일 때, 반경 방향 압축응력 \\(\\sigma_r = -p\\)를 포함하면 3차원 모어원의 지름이 줄어들어 외벽(\\(\\sigma_r = 0\\))보다 내벽의 최대 전단응력이 작아집니다.",
+        "prompt": "외압이 0이고 내압 \\(p\\)만 작용하는 원통의 내벽에서 면내 두 주응력이 모두 인장일 때, 반경 방향 압축응력 \\(\\sigma_r = -p\\)를 포함하면 3차원 모어원의 지름이 줄어들어 외벽(\\(\\sigma_r = 0\\))보다 내벽의 최대 전단응력이 작아집니다.",
+        "answer": "X",
+        "targetAxis": "압력용기 내벽 반경 압축과 3차원 모어원 최외곽 확대",
+        "explanation": "내벽에서는 음의 반경응력 \\(\\sigma_3 = -p\\)가 최솟값이 되어 \\(\\tau_{\\max} = \\frac{\\sigma_1 - (-p)}{2} = \\frac{\\sigma_1 + p}{2}\\)가 되므로, \\(\\sigma_3 = 0\\)인 외벽(\\(\\frac{\\sigma_1}{2}\\))보다 최대 전단응력이 더 큽니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "내압에 의한 반경 방향 응력 \\(-p\\)가 압축 성분이라는 이유만으로 3차원 모어원의 크기를 줄여 내벽이 외벽보다 덜 위험하다고 착각하기 쉽습니다.",
+        "refutation": "면내 응력이 인장일 때 음의 반경응력 \\(-p\\)는 가장 왼쪽 주응력을 더 낮추어 최대와 최소 주응력 차이를 키우므로 모어원 반지름과 최대 전단응력이 외벽보다 커집니다."
+      },
+      {
+        "id": "ch02-ox-02",
+        "type": "ox",
+        "claim": "등방성 연성 금속에 세 주응력이 모두 같은 크기의 초고압 정수압 압축을 가하더라도 편차응력이 0이므로 von Mises와 Tresca 기준 모두 항복을 예측하지 않습니다.",
+        "prompt": "등방성 연성 금속에 세 주응력이 모두 같은 크기의 초고압 정수압 압축을 가하더라도 편차응력이 0이므로 von Mises와 Tresca 기준 모두 항복을 예측하지 않습니다.",
+        "answer": "O",
+        "targetAxis": "연성 항복기준의 정수압 불변성",
+        "explanation": "세 주응력이 같으면 주응력 차이와 편차응력 불변량 \\(J_2\\)가 모두 0이 되어 전위 슬립 구동력이 없으므로 항복이 일어나지 않습니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "수직 압축응력의 절댓값이 항복강도를 넘으면 압력 크기 자체 때문에 재료가 소성 항복을 시작할 것이라고 직관적으로 오해하기 쉽습니다.",
+        "refutation": "등방성 연성 금속의 전위 슬립은 평균 정수압이 아니라 주응력 사이의 차이인 편차응력이 구동하므로 세 주응력이 모두 같으면 항복 조건에 도달하지 않습니다."
+      },
+      {
+        "id": "ch02-ox-03",
+        "type": "ox",
+        "claim": "평면응력에서 면내 두 주응력이 모두 양수(\\(\\sigma_a = 180\\,\\mathrm{MPa},\\ \\sigma_b = 100\\,\\mathrm{MPa}\\))이면, 최대 전단응력은 면내 주응력 차의 절반인 \\(40\\,\\mathrm{MPa}\\)로 결정됩니다.",
+        "prompt": "평면응력에서 면내 두 주응력이 모두 양수(\\(\\sigma_a = 180\\,\\mathrm{MPa},\\ \\sigma_b = 100\\,\\mathrm{MPa}\\))이면, 최대 전단응력은 면내 주응력 차의 절반인 \\(40\\,\\mathrm{MPa}\\)로 결정됩니다.",
+        "answer": "X",
+        "targetAxis": "평면응력에서 면외 제3주응력 0 누락 함정",
+        "explanation": "평면응력에서도 면외 제3주응력 \\(\\sigma_3 = 0\\)을 반드시 포함해 정렬해야 하므로 \\(\\tau_{\\max} = \\frac{180 - 0}{2} = 90\\,\\mathrm{MPa}\\)입니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "평면응력 문제에서 면내 두 주응력 \\(\\sigma_a, \\sigma_b\\)만 주어지면 면외 주응력 \\(\\sigma_3 = 0\\)을 잊고 면내 모어원 반지름만으로 최대 전단응력을 끝내기 쉽습니다.",
+        "refutation": "두 면내 주응력의 부호가 같을 때는 0인 면외 주응력이 가장 바깥 경계를 형성하므로 세 주응력을 모두 크기순으로 정렬해 최대 전단응력을 구해야 합니다."
+      },
+      {
+        "id": "ch02-ox-04",
+        "type": "ox",
+        "claim": "평면응력 상태에서 Tresca 기준은 단축 인장과 순수 전단 모두에서 von Mises 기준보다 15.5 % 보수적인 항복 한계를 제시합니다.",
+        "prompt": "평면응력 상태에서 Tresca 기준은 단축 인장과 순수 전단 모두에서 von Mises 기준보다 15.5 % 보수적인 항복 한계를 제시합니다.",
+        "answer": "X",
+        "targetAxis": "이축응력비에 따른 Tresca와 von Mises 일치점과 최대 괴리점",
+        "explanation": "단축 인장과 등이축 인장에서는 두 기준이 일치합니다. 순수 전단에서 같은 하중에 대한 Tresca 유효응력은 von Mises의 \\(\\frac{2}{\\sqrt{3}}\\)배로 약 15.5 % 큽니다. 반대로 항복에 이르는 전단응력은 \\(\\frac{\\sqrt{3}}{2}\\)배로 약 13.4 % 작습니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "Tresca 기준이 von Mises 기준보다 보수적이라는 말만 기억해 단축 인장을 포함한 모든 응력 상태에서 15.5 % 차이를 보인다고 일반화하기 쉽습니다.",
+        "refutation": "단축 인장과 등이축 인장에서는 두 항복 곡면이 정확히 만나 일치하며, 순수 전단과 밀폐 원통관 조건에서만 보수성 차이가 최대로 벌어집니다."
+      },
+      {
+        "id": "ch02-ox-05",
+        "type": "ox",
+        "claim": "푸아송비가 양수인 등방 연성 금속에 면내 단축 인장응력을 가합니다. 나머지 면내 응력이 0일 때 두께 방향 변형을 구속하면 평면응력일 때보다 von Mises 기준의 인장 항복 하중이 커집니다.",
+        "prompt": "푸아송비가 양수인 등방 연성 금속에 면내 단축 인장응력을 가합니다. 나머지 면내 응력이 0일 때 두께 방향 변형을 구속하면 평면응력일 때보다 von Mises 기준의 인장 항복 하중이 커집니다.",
+        "answer": "O",
+        "targetAxis": "면내 단축 인장에서 두께 구속과 von Mises 항복 조건",
+        "explanation": "두께 방향 변형을 구속하면 \\(\\sigma_z=\\nu\\sigma_x\\)입니다. 따라서 등가응력은 \\(\\sigma_x\\sqrt{1-\\nu+\\nu^2}\\)로 평면응력의 \\(\\sigma_x\\)보다 작습니다. 면내 응력 합이 0인 경우에는 이 증가가 나타나지 않습니다.",
+        "objectives": [
+          "lo3",
+          "lo5"
+        ],
+        "misconception": "평면변형 구속이 가해지면 추가 응력이 발생하므로 항상 재료가 더 쉽게 항복할 것이라고 단편적으로 오해하기 쉽습니다.",
+        "refutation": "면내 단축 인장에서 두께 수축을 막으면 양의 구속 응력 \\(\\sigma_z = \\nu\\sigma_x\\)가 생겨 주응력 사이의 차이를 줄이므로 von Mises 유효응력이 낮아져 항복 하중이 커집니다."
+      },
+      {
+        "id": "ch02-ox-06",
+        "type": "ox",
+        "claim": "회주철 축의 순수 비틀림에서 마찰계수로 외삽한 Coulomb-Mohr 경계가 실측 인장강도를 과대평가합니다. 이때 외삽 기준은 그 경계를 실측 인장강도로 절단한 수정 Mohr 기준보다 작은 안전계수를 줍니다.",
+        "prompt": "회주철 축의 순수 비틀림에서 마찰계수로 외삽한 Coulomb-Mohr 경계가 실측 인장강도를 과대평가합니다. 이때 외삽 기준은 그 경계를 실측 인장강도로 절단한 수정 Mohr 기준보다 작은 안전계수를 줍니다.",
+        "answer": "X",
+        "targetAxis": "순수 비틀림에서 C-M 외삽 과대평가와 수정 Mohr 인장 절단",
+        "explanation": "원래 허용 영역을 인장강도에서 절단하면 영역은 넓어질 수 없습니다. 따라서 \\(X_{MM}=\\min(X_{CM},X_{NP})\\)이고 외삽 기준의 안전계수가 더 작을 수 없습니다. 실측 인장강도와 압축강도를 잇는 다른 정의의 직선과 구분해야 합니다.",
+        "objectives": [
+          "lo4",
+          "lo5"
+        ],
+        "misconception": "수정 Mohr 기준이 Coulomb-Mohr 기준을 보완한 공식이므로 어떤 하중에서도 더 느슨하거나 더 큰 안전계수를 줄 것이라고 혼동하기 쉽습니다.",
+        "refutation": "수정 Mohr는 인장 영역에서 Coulomb-Mohr 경계를 실측 인장강도 \\(\\sigma_{ut}\\)으로 잘라내어 허용 영역을 좁히므로 안전계수는 절대 더 커질 수 없습니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch02-bogi-01",
+        "type": "bogi",
+        "stem": "연성 금속의 항복기준(Tresca, von Mises)과 취성 재료의 파손기준(Coulomb-Mohr, 수정 Mohr)에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "양단 밀폐 두꺼운 원통 압력용기에서 \\(\\sqrt{3}pX \\ge \\sigma_o\\)이면 어떤 유한한 외반경으로도 단층 원통 내벽에서 von Mises 기준의 요구 안전율 \\(X\\)를 만족할 수 없습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "Coulomb-Mohr 파손기준에서 내부마찰 매개변수 \\(m\\)이 0보다 커지면 단축 압축 시편의 파단면은 하중축과 \\(45^\\circ\\)보다 큰 각도(\\(\\theta_c > 45^\\circ\\))를 이룹니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "내부마찰이 없는 극한(\\(m = 0\\))을 Coulomb-Mohr 유효응력식 \\(C_{ij} = \\frac{|\\sigma_i - \\sigma_j| + m(\\sigma_i + \\sigma_j)}{1 - m}\\)에 대입하면 Tresca 유효응력식과 동일해집니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "축응력 \\(\\sigma_x\\)와 비틀림 \\(\\tau_{xy}\\)이 조합된 연성 원형축에서 von Mises 유효응력은 \\(\\sqrt{\\sigma_x^2 + 4\\tau_{xy}^2}\\), Tresca 유효응력은 \\(\\sqrt{\\sigma_x^2 + 3\\tau_{xy}^2}\\)으로 계산됩니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄷ",
+          "ㄱ, ㄷ",
+          "ㄹ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 참입니다: \\(r_{2H} = r_1\\sqrt{\\frac{\\sigma_o}{\\sigma_o - \\sqrt{3}pX}}\\)에서 분모가 0 이하이면 요구 안전율을 만족하는 유한한 외반경이 없습니다. 예를 들어 \\(\\sqrt{3}p=0.6\\sigma_o,\\ X=2,\\ r_2=2r_1\\)이면 내벽 등가응력은 \\(0.8\\sigma_o\\)이므로 항복 전이지만 허용치 \\(0.5\\sigma_o\\)를 넘습니다. ㄴ은 거짓입니다: \\(\\theta_c = 45^\\circ - \\frac{\\phi}{2} < 45^\\circ\\)로 하중축에 더 가파르게 깨집니다. ㄷ은 참입니다: \\(m = 0\\)이면 \\(C_{ij} = |\\sigma_i - \\sigma_j|\\)가 됩니다. ㄹ은 거짓입니다: 전단항 계수가 뒤바뀌었으며 Tresca가 4, von Mises가 3입니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "두꺼운 원통 압력용기의 외반경 증대 한계, 내부마찰이 압축 파괴각에 미치는 방향, 그리고 축응력과 비틀림 조합식의 전단항 계수를 서로 뒤바꾸기 쉽습니다.",
+        "refutation": "내부마찰 \\(m > 0\\)이면 마찰이 수직항력과 얽혀 파괴면이 하중축에 더 가파른 \\(45^\\circ - \\frac{\\phi}{2} < 45^\\circ\\)로 기울고, 축응력과 비틀림 조합 등가응력의 전단항 계수는 Tresca가 4, von Mises가 3입니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch02-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "기계 설계 검토에서 담당자가 ① '두꺼운 고압 원통 용기 내벽에서 원주응력과 축응력이 모두 인장이므로 면외 방향 응력은 무시하고 2차원 평면응력 모어원으로 최대 전단응력을 구했다', ② '회주철 동력축의 비틀림 파손 평가에 연성 금속용 von Mises 유효응력을 적용하고, 압축강도가 크므로 C-M 기준을 쓰더라도 \\(X_{CM}\\) 하나만 보면 충분하다'고 제안했습니다. ① 압력용기 내벽 3차원 모어원과 반경압축 응력의 영향, ② 회주철에 von Mises 기준이 부적합한 물리적 이유, ③ 순수 비틀림에서 이 장의 인장 절단형 수정 Mohr(\\(X_{MM} = \\min(X_{CM}, X_{NP})\\))를 적용해야 하는 이유를 각각 진단·교정하시오.",
+        "modelAnswer": "첫째, 압력용기 내벽에는 내압에 의한 반경 압축응력 \\(\\sigma_r = -p\\)가 제3주응력으로 작용하므로, 이를 빠뜨린 2차원 모어원은 최외곽 원 지름을 크게 과소평가합니다. 내벽의 절대 최대 전단응력은 반드시 \\(\\tau_{\\max} = \\frac{\\sigma_t - (-p)}{2} = \\frac{\\sigma_t + p}{2}\\)로 산출해야 합니다. 둘째, 회주철은 소성 전위 슬립 대신 균열 개구와 마찰로 파단하며 압축강도가 인장강도보다 3~4배 큰 비대칭 취성 재료이므로, 인장-압축 대칭과 정수압 무관성을 전제하는 von Mises 기준은 이 강도 차이를 반영하지 못합니다. 셋째, 순수 비틀림의 최대 및 최소 주응력은 \\(\\pm|\\tau|\\)입니다. 이 장의 정의에서 \\(X_{CM}=\\frac{|\\sigma_{uc}|(1-m)}{2|\\tau|}\\), \\(X_{NP}=\\frac{\\sigma_{ut}}{|\\tau|}\\)입니다. 인장 절단이 더 엄격한 조건은 \\(|\\sigma_{uc}|(1-m)>2\\sigma_{ut}\\)입니다. 예를 들어 압축강도와 인장강도가 각각 900 MPa와 260 MPa이고 \\(m=0.5517\\), \\(|\\tau|=100\\,\\mathrm{MPa}\\)이면 \\(X_{CM}\\approx2.017<X_{NP}=2.60\\)이므로 여기서는 C-M이 지배합니다. 두 값을 구해 \\(X_{MM}=\\min(X_{CM},X_{NP})\\)을 택합니다.",
+        "atomicCriteria": [
+          "[1점] [내벽 3차원 모어원 교정] 압력용기 내벽에 반경 압축응력 \\(\\sigma_r = -p\\)가 작용함을 지목 → 2차원 모어원의 과소평가를 교정하고 \\(\\tau_{\\max} = \\frac{\\sigma_t + p}{2}\\) 산출 필요성을 설명합니다.",
+          "[1점] [취성 von Mises 부적합성] von Mises가 인장-압축 대칭 및 정수압 독립(전위 슬립)을 전제함을 지목 → 인장보다 압축이 훨씬 강한 비대칭 취성 회주철에 부적합함을 설명합니다.",
+          "[1점] [수정 Mohr의 지배 조건] 순수 비틀림에서 두 안전계수를 비교하고 재료 상수에 따라 더 작은 값이 지배함을 설명합니다."
+        ],
+        "acceptedEquivalents": [
+          "내벽 응력: \\(\\sigma_3 = -p\\) 포함 3차원 주응력 정렬 및 외원 지름 증가 설명 인정",
+          "취성 부적합성: 연신율 5 % 미만 취성 재료의 균열 개구·정수압 의존성 설명 인정",
+          "인장 절단이 지배하는 조건을 \\(\\frac{|\\sigma_{uc}|(1-m)}{2}>\\sigma_{ut}\\)로 제시해도 인정"
+        ],
+        "negativeConstraints": [
+          "압력용기 내벽에서 \\(\\sigma_r = -p\\)가 압축이므로 모어원을 줄여 외벽이 더 위험하다고 쓰면 1번 항목 0점",
+          "von Mises가 취성 재료에 더 보수적이라 안전하다고 쓰면 2번 항목 0점",
+          "수정 Mohr 최종 안전계수를 \\(\\max(X_{CM}, X_{NP})\\) 또는 평균으로 적으면 3번 항목 0점"
+        ],
+        "gradingKeywords": [
+          "내벽 반경압축 -p",
+          "취성 비대칭성",
+          "수정 Mohr 최솟값"
+        ],
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4",
+          "lo5"
+        ]
+      }
+    ]
+  }
+}

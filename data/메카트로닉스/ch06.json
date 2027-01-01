@@ -1,0 +1,1651 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A4-circuit-signal",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 2학기",
+  "subject": "메카트로닉스",
+  "chapterNumber": 6,
+  "chapterTitle": "디지털 논리회로 — 논리게이트, 조합과 순차회로 (Digital Circuits)",
+  "summary": "2진수와 16진수, 2의 보수 표현에서 출발해 불 대수와 드 모르간 법칙, 카르노 맵과 Don't-Care로 조합 논리회로를 최소화하고, SR 래치 스위치 디바운서, 에지 트리거 플립플롭과 비동기 분주 카운터, TTL 대 CMOS 잡음 여유 및 팬아웃, 슈미트 트리거와 555 타이머 IC 설계까지 통합합니다.",
+  "keywords": [
+    "이진수",
+    "16진수",
+    "불 대수",
+    "드 모르간 법칙",
+    "곱의 합(SOP)",
+    "카르노 맵",
+    "플립플롭",
+    "디바운싱",
+    "잡음 여유",
+    "팬아웃",
+    "슈미트 트리거",
+    "555 타이머"
+  ],
+  "chapterIntro": {
+    "summary": "6장은 이진수 및 16진수 표현과 기본 논리게이트에서 출발해 불 대수, 카르노 맵으로 조합 논리회로를 최소화하고, 상태를 기억하는 플립플롭과 카운터, TTL/CMOS 전기 규격, 슈미트 트리거 및 555 타이머 IC 설계까지 다룹니다.",
+    "question": "복잡한 진리표를 가장 적은 수의 게이트로 줄이려면 어떻게 묶어야 하며, 기계식 스위치의 채터링(바운스)과 잡음을 디지털 회로에서 어떻게 없애나요?",
+    "prerequisite": "선수과목 [[계측공학@ch07:sec-bits-binary|계측공학 7장]]의 이진 비트 표현과 본 과목 [[메카트로닉스@ch03:sec-mosfet-switching|메카트로닉스 3장]]의 트랜지스터·CMOS 스위칭 동작을 전제로 합니다.",
+    "nextLink": "6장에서 다룬 디지털 논리 신호와 카운터·타이머 회로는 7장(센서와 액추에이터)에서 다룰 광학 엔코더 펄스 계수 및 스텝 모터 구동 펄스 생성으로 직접 이어집니다.",
+    "misconception": "드 모르간 법칙에서 연산자 반전을 빠뜨리거나, NAND SR 래치의 유지 상태를 (0,0)으로 착각하고 555 비안정 R1=R2를 50 % 듀티비로 오해하기 쉽습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "2진과 16진 변환과 기본 논리게이트 동작을 이해하고, 불 대수 법칙과 곱의 합(SOP)과 카르노 맵으로 조합 논리식을 최소화할 수 있습니다.",
+      "text": "2진과 16진 변환과 기본 논리게이트 동작을 이해하고, 불 대수 법칙과 곱의 합(SOP)과 카르노 맵으로 조합 논리식을 최소화할 수 있습니다.",
+      "relatedSections": [
+        "sec-digital-boolean-sop"
+      ],
+      "relatedFormulas": [
+        "f-mech06-demorgan"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "SR 래치, D, JK 플립플롭의 상태 전이와 스위치 디바운싱 원리를 설명하고, 직렬 분주 비동기 카운터의 출력 주파수를 계산할 수 있습니다.",
+      "text": "SR 래치, D, JK 플립플롭의 상태 전이와 스위치 디바운싱 원리를 설명하고, 직렬 분주 비동기 카운터의 출력 주파수를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-sequential-flipflops"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "TTL과 CMOS 데이터시트 규격으로 High, Low 잡음 여유와 최대 팬아웃을 산정하고, 오픈-컬렉터 출력의 풀업 저항을 설계할 수 있습니다.",
+      "text": "TTL과 CMOS 데이터시트 규격으로 High, Low 잡음 여유와 최대 팬아웃을 산정하고, 오픈-컬렉터 출력의 풀업 저항을 설계할 수 있습니다.",
+      "relatedSections": [
+        "sec-ttl-cmos-levels"
+      ],
+      "relatedFormulas": [
+        "f-mech06-noise-margin"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "슈미트 트리거 히스테리시스 스위칭 시점과 555 타이머 단안정과 비안정 회로의 주기, 주파수, 듀티비를 계산하고 설계할 수 있습니다.",
+      "text": "슈미트 트리거 히스테리시스 스위칭 시점과 555 타이머 단안정과 비안정 회로의 주기, 주파수, 듀티비를 계산하고 설계할 수 있습니다.",
+      "relatedSections": [
+        "sec-schmitt-555-ic"
+      ],
+      "relatedFormulas": [
+        "f-mech06-555-astable"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "6장 불 대수, 순차 카운터, TTL과 CMOS 규격, 슈미트 트리거와 555 타이머 참조표",
+    "headers": [
+      "영역",
+      "핵심 식과 규칙",
+      "판정 기준과 규모",
+      "설계 경계와 주의점"
+    ],
+    "headersPlain": [
+      "영역",
+      "핵심 식과 규칙",
+      "판정 기준과 규모",
+      "설계 경계와 주의점"
+    ],
+    "rows": [
+      [
+        "조합 논리와 카르노 맵",
+        "\\(\\overline{A+B}=\\bar{A}\\bar{B},\\ \\overline{AB}=\\bar{A}+\\bar{B}\\)",
+        "그레이 코드(00, 01, 11, 10) 배열, \\(2^k\\) 최대 묶음 + 순환 인접",
+        "2단 NAND-NAND(74LS00) 통일로 IC 패키지 수와 전파 지연 동시 절감"
+      ],
+      [
+        "플립플롭과 분주 카운터",
+        "\\(f_{\\mathrm{out}}=\\frac{f_{\\mathrm{clk}}}{2^N},\\ N_{\\mathrm{states}}=2^N\\)",
+        "Active-Low NAND 래치: \\((\\bar{S},\\bar{R})=(1,1)\\) 유지, \\((0,0)\\) 금지",
+        "7490 10진 카운터는 10분주; 비동기 리플 총 지연 \\(N t_{pd}\\)"
+      ],
+      [
+        "TTL과 CMOS 인터페이스",
+        "\\(\\mathrm{NM}_H=V_{OH,\\min}-V_{IH,\\min},\\ \\mathrm{NM}_L=V_{IL,\\max}-V_{OL,\\max}\\)",
+        "74LS00: 0.7 V, 0.4 V / 4011B: 1.45 V, 1.45 V",
+        "74LS→4011B는 풀업 필수(2.7 V < 3.5 V); 토템폴 출력 단락 금지"
+      ],
+      [
+        "슈미트와 555 타이머",
+        "단안정 \\(\\Delta T = R_a C \\ln 3\\), 비안정 \\(f=\\frac{1}{\\ln(2)(R_1+2R_2)C}\\)",
+        "히스테리시스 폭 \\(\\Delta V_H = V_U - V_L\\), 비안정 \\(D = \\frac{R_1+R_2}{R_1+2R_2} > 50\\ \\%\\)",
+        "555 내부 분압기로 \\(V_{cc}\\) 독립; \\(R_1 \\ge 1\\ \\mathrm{k}\\Omega\\), 유도성 부하는 플라이백 다이오드"
+      ]
+    ],
+    "footnote": "6장 설계 사다리: 1단 진리표와 카르노 맵 2단 NAND 최소화 → 2단 디바운싱과 에지 트리거 분주 설계 → 3단 전압 여유, 팬아웃, 풀업 저항, 555 발진기 사양 확정."
+  },
+  "stageAssets": {
+    "causal-ch06-digital": {
+      "id": "causal-ch06-digital",
+      "targetSection": "sec-digital-boolean-sop",
+      "driver": "causal-board",
+      "tabLabel": "6장 디지털, 순차, 타이머 인과 보드",
+      "title": "조합 논리 최소화에서 순차 분주, 패밀리 호환, 555 파형 생성까지의 인과 사슬",
+      "states": [
+        {
+          "btn": "1. 조합 논리 최소화",
+          "chain": "진리표 1과 0 개수 비교 → 그레이 코드 카르노 맵 최대 \\(2^k\\) 묶음 → 드 모르간 이중 부정 2단 NAND-NAND 통일",
+          "chunks": [
+            "\\overline{A+B}=\\bar{A}\\bar{B},\\qquad AB+CD=\\overline{\\overline{AB}\\,\\overline{CD}}"
+          ],
+          "note": "74LS00 단일 패키지로 여러 게이트 종류를 대체하면 보드 면적과 전파 지연이 함께 줄어듭니다."
+        },
+        {
+          "btn": "2. 디바운싱과 분주 카운터",
+          "chain": "SPDT 스위치 탄성 바운스 → Active-Low NAND SR 래치 (1,1) 유지 특성으로 1회만 래치 → 토글 JK와 7490 직렬 분주",
+          "chunks": [
+            "f_{\\mathrm{out}}=\\frac{f_{\\mathrm{clk}}}{2^N\\times 10^M}"
+          ],
+          "note": "비대칭 클록도 토글 플립플롭 1단을 통과하면 정확히 50 % 대칭 구형파로 정돈됩니다."
+        },
+        {
+          "btn": "3. TTL-CMOS 호환과 풀업",
+          "chain": "전압 문턱(\\(\\mathrm{NM}_H, \\mathrm{NM}_L\\))과 전류 팬아웃 분리 검증 → 오픈-컬렉터는 싱크 하한 \\(R_{p,\\min}\\)과 하이 상한 \\(R_{p,\\max}\\) 사이 선정",
+          "chunks": [
+            "R_{p,\\min}=\\frac{V_{cc}-V_{OL}}{I_{OL,\\max}-N|I_{IL}|},\\qquad R_{p,\\max}=\\frac{V_{cc}-V_{IH,\\min}}{N I_{IH}}"
+          ],
+          "note": "토템폴 출력 핀끼리 묶으면 전원-접지 단락으로 파손되므로 공유 버스에는 오픈-컬렉터나 3상태 버퍼를 씁니다."
+        },
+        {
+          "btn": "4. 슈미트와 555 타이머",
+          "chain": "상한 \\(V_U\\)와 하한 \\(V_L\\) 분리 히스테리시스로 잡음 제거 → 555 내부 \\(\\frac{1}{3}V_{cc},\\ \\frac{2}{3}V_{cc}\\) 분압기로 전원 독립 정밀 발진",
+          "chunks": [
+            "T_1=(R_1+R_2)C\\ln 2,\\qquad T_2=R_2 C\\ln 2,\\qquad D=\\frac{R_1+R_2}{R_1+2R_2}"
+          ],
+          "note": "표준 555 비안정은 충전 저항이 항상 크므로 D > 50 %이며, D ≤ 50 %는 다이오드 우회나 2분주 플립플롭을 씁니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-digital-boolean-sop",
+        "num": "6.1절",
+        "heading": "수체계, 논리게이트와 불 대수, 카르노 맵",
+        "topicTag": "이진수, 16진수, 2의 보수, 드 모르간 법칙, SOP와 POS, 카르노 맵, Don't-Care, 74LS 게이트 IC",
+        "defaultAsset": "fig-06-binary-nibbles",
+        "assets": [
+          "fig-06-binary-nibbles",
+          "fig-06-kmap-sop",
+          "causal-ch06-digital"
+        ],
+        "beats": [
+          {
+            "id": "sec-digital-boolean-sop-b1",
+            "anchor": "\\(N\\)비트 부호 없는 이진 정수의 최댓값은 \\(2^N - 1\\)이고 4비트 니블 단위로 16진수와 1대1 대응하며, 음수는 최상위 비트를 부호 비트로 쓰는 2의 보수(8비트 \\(-128\\)~\\(+127\\))로 표현합니다.",
+            "prose": "디지털 제어기는 전압이 HIGH(\\(1\\))와 LOW(\\(0\\)) 두 상태만 갖는 **이진 비트(bit)**로 수와 명령을 표현합니다([[계측공학@ch07:sec-bits-binary|계측공학 7장]]). \\(N\\)비트 부호 없는 이진 정수의 최댓값은 \\(2^N - 1\\)이며(8비트 \\(255\\), 12비트 \\(4095\\), 16비트 \\(65535\\)), 4비트(니블)씩 묶어 \\(0\\)–\\(9\\)와 \\(\\mathrm{A}\\)–\\(\\mathrm{F}\\)로 적는 **16진수(hexadecimal)**를 쓰면 긴 2진 열을 실수 없이 읽을 수 있습니다(예: \\(\\mathrm{B6}_{16} = 1011\\,0110_2 = 182_{10}\\)).\n\n| 10진수 | 4비트 2진수 | 16진수 | 10진수 | 4비트 2진수 | 16진수 |\n|---|---|---|---|---|---|\n| 0–3 | `0000`–`0011` | `0`–`3` | 8–11 | `1000`–`1011` | `8`–`B` |\n| 4–7 | `0100`–`0111` | `4`–`7` | 12–15 | `1100`–`1111` | `C`–`F` |\n\n마이크로컨트롤러에서 음수를 다룰 때는 양수 비트를 반전한 뒤 1을 더하는 **2의 보수(two's complement)**가 표준이며, 8비트 범위는 \\(-128\\)부터 \\(+127\\)까지입니다. 두 양수를 더했는데 MSB가 \\(1\\)이 되거나 두 음수를 더했는데 MSB가 \\(0\\)이 되면 부호 오버플로이므로 제어기 비트 폭을 16비트 이상으로 넉넉히 잡습니다.",
+            "stageState": {
+              "assetId": "fig-06-binary-nibbles"
+            }
+          },
+          {
+            "id": "sec-digital-boolean-sop-b2",
+            "anchor": "드 모르간 법칙(\\(\\overline{A+B}=\\bar{A}\\bar{B}\\), \\(\\overline{AB}=\\bar{A}+\\bar{B}\\))과 그레이 코드 카르노 맵의 \\(2^k\\) 최대 묶음(순환 인접과 Don't-Care 포함)으로 조합 회로를 2단 NAND-NAND 최소 패키지로 줄입니다.",
+            "prose": "조합 논리회로는 출력이 현재 입력만으로 결정되며 AND, OR, NOT, NAND, NOR, XOR 게이트로 구현합니다. NAND(74LS00)와 NOR(74LS02)은 어떤 논리식이든 단독 구현 가능한 **범용 게이트(universal gate)**입니다.\n\n| 법칙 이름 | 논리합(OR) 형태 | 논리곱(AND) 형태 |\n|---|---|---|\n| 보수 법칙 | \\(A + \\bar{A} = 1\\) | \\(A\\bar{A} = 0\\) |\n| 항등과 영원 법칙 | \\(A + 0 = A,\\; A + 1 = 1\\) | \\(A 1 = A,\\; A 0 = 0\\) |\n| 흡수 법칙 | \\(A + A B = A\\) | \\(A(A + B) = A\\) |\n| 분배 간소화 | \\(A + \\bar{A} B = A + B\\) | \\(A(\\bar{A} + B) = A B\\) |\n| **드 모르간 법칙** | \\(\\overline{A + B} = \\bar{A}\\bar{B}\\) | \\(\\overline{A B} = \\bar{A} + \\bar{B}\\) |\n\n진리표에서 출력 1 행을 모은 곱의 합(SOP)이나 출력 0 행을 모은 합의 곱(POS)을 뽑은 뒤, 인접 칸이 1비트만 변하는 **그레이 코드(\\(00, 01, 11, 10\\))** 카르노 맵에서 순환 인접(양 끝 행과 열, 네 꼭짓점)과 물리적 불가 상태 **Don't-Care(\\(X\\))**를 활용해 \\(2^k\\) 최대 직사각형으로 묶어 변수를 소거합니다.\n\n| 묶음 크기(칸 수) | 소거되는 변수 수 | 4변수 맵 남는 문자 수 | 대표 기하 배치 |\n|---|---|---|---|\n| 1칸 | 0개 | 4개 | 단독 최소항 |\n| 2칸 | 1개 | 3개 | 인접 가로 또는 세로 쌍, 순환 끝 쌍 |\n| 4칸 | 2개 | 2개 | \\(2\\times 2\\) 사각형, 한 행 또는 열 전체, 네 꼭짓점 |\n| 8칸 | 3개 | 1개 | 반쪽 평면 전체 |\n\n| 74LS 표준 IC | 내장 게이트 종류 | 패키지당 개수 | 대표 활용 |\n|---|---|---|---|\n| 74LS00 | 2입력 NAND | 4개 | 범용 게이트, SR 래치 디바운서 |\n| 74LS02 | 2입력 NOR | 4개 | Active-High 래치, 범용 게이트 |\n| 74LS04 | 인버터(NOT) | 6개 | 극성 반전, 버퍼링 |\n| 74LS08, 74LS32 | 2입력 AND, OR | 각 4개 | 조합 논리 직관 구현 |\n| 74LS86 | 2입력 XOR | 4개 | 반가산기 합, 패리티 검사, 비교 |\n\n동일한 논리식이라도 AND, OR, NOT 세 종류 칩 대신 드 모르간 이중 부정으로 2단 NAND-NAND 형태를 만들면 74LS00 단일 칩으로 줄어들고 전파 지연과 글리치 위험도 절반 수준으로 감소합니다.",
+            "stageState": {
+              "assetId": "fig-06-kmap-sop"
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch06-s1-nand-interlock",
+          "title": "합의 정리 간소화와 안전 인터록 2단 NAND 구현",
+          "given": "(a) 세 변수 불 식 \\(X_1 = AB + AC + \\bar{B}C\\)를 최소화해 74LS00 2단 NAND 식으로 바꾸고, (b) 문 닫힘 \\(A\\), 안전벨트 \\(B\\), 시동 \\(C\\)에서 시동 ON(\\(C=1\\)) 중 문 열림(\\(\\bar{A}\\)) 또는 벨트 미착용(\\(\\bar{B}\\)) 시 울리는 부저 식 \\(X_2\\)를 간소화합니다.",
+          "steps": [
+            {
+              "text": "**1. 합의 정리로 중복 항 소거:** \\(AC = AC(B + \\bar{B}) = ABC + A\\bar{B}C\\)이므로 \\(X_1 = AB(1+C) + \\bar{B}C(1+A) = AB + \\bar{B}C\\)",
+              "note": "\\(AC\\)는 이미 \\(AB\\)와 \\(\\bar{B}C\\)에 덮이는 중복 항이므로 8행 진리표가 완전히 동일합니다."
+            },
+            {
+              "text": "**2. 드 모르간 이중 부정 2단 NAND 변환:** \\(X_1 = \\overline{\\overline{AB + \\bar{B}C}} = \\overline{\\overline{AB}\\,\\overline{\\bar{B}C}}\\)",
+              "note": "74LS00 쿼드 2입력 NAND 1개 패키지(인버터 포함 4게이트)만으로 완결됩니다."
+            },
+            {
+              "text": "**3. 안전 인터록 부저 간소화:** \\(X_2 = C(\\bar{A} + \\bar{B}) = C\\,\\overline{AB} = \\overline{\\bar{C} + AB}\\)",
+              "note": "드 모르간 법칙으로 \\(\\bar{A} + \\bar{B} = \\overline{AB}\\)를 적용해 게이트 수를 크게 줄입니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-06-kmap-sop",
+            "kind": "concept",
+            "title": "3변수 카르노 맵(그레이 코드 배열)과 인접 1 묶음 예시",
+            "svg": "<svg viewBox='0 -16 612 228' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='3변수 카르노 맵에서 그레이 코드 열 순서 00, 01, 11, 10에 따라 인접한 네 칸 C 묶음과 두 칸 AB 묶음을 형성해 최소 논리식 X = C + AB를 얻는 그림'><g data-layer='kmap-grid'><text class='svg-math' x='306' y='2' text-anchor='middle' data-emph='title' fill='#0f172a' font-size='17.5' font-weight='700'>3변수 카르노 맵 인접 묶음 (최소 식 <tspan font-style='italic'>X</tspan> = <tspan font-style='italic'>C</tspan> + <tspan font-style='italic'>AB</tspan>)</text><text class='svg-math' x='318' y='47' text-anchor='middle' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>BC</tspan> (그레이 코드 순서)</text><text x='204.0' y='69' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>00</text><text x='280.0' y='69' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>01</text><text x='356.0' y='69' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>11</text><text x='432.0' y='69' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>10</text><line x1='166' y1='84' x2='130' y2='62' stroke='#475569' stroke-width='1.3'/><text class='svg-math' x='128' y='82' text-anchor='end' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>A</tspan></text><text x='155' y='113.0' text-anchor='end' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><text x='155' y='161.0' text-anchor='end' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1</text><line x1='166' y1='84' x2='470' y2='84' stroke='#475569' stroke-width='1.3'/><line x1='166' y1='132' x2='470' y2='132' stroke='#475569' stroke-width='1.3'/><line x1='166' y1='180' x2='470' y2='180' stroke='#475569' stroke-width='1.3'/><line x1='166' y1='84' x2='166' y2='180' stroke='#475569' stroke-width='1.3'/><line x1='242' y1='84' x2='242' y2='180' stroke='#475569' stroke-width='1.3'/><line x1='318' y1='84' x2='318' y2='180' stroke='#475569' stroke-width='1.3'/><line x1='394' y1='84' x2='394' y2='180' stroke='#475569' stroke-width='1.3'/><line x1='470' y1='84' x2='470' y2='180' stroke='#475569' stroke-width='1.3'/><text x='204.0' y='113.0' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><text x='280.0' y='113.0' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1</text><text x='356.0' y='113.0' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1</text><text x='432.0' y='113.0' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><text x='204.0' y='161.0' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><text x='280.0' y='161.0' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1</text><text x='356.0' y='161.0' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1</text><text x='432.0' y='161.0' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1</text></g><g data-layer='kmap-groups'><rect data-group=\"body\" x='248' y='88' width='140' height='88' rx='10' fill='none' stroke='#c62828' stroke-width='2.2'/><rect data-group=\"body\" x='326' y='136' width='138' height='40' rx='8' fill='none' stroke='#2563eb' stroke-width='2.2'/><text class='svg-math' x='306' y='204' text-anchor='middle' fill='#1e293b' font-size='15.06'>4칸 묶음(<tspan font-style='italic'>C</tspan>) + 2칸 묶음(<tspan font-style='italic'>AB</tspan>) → <tspan font-style='italic'>X</tspan> = <tspan font-style='italic'>C</tspan> + <tspan font-style='italic'>AB</tspan></text></g></svg>",
+            "groundClass": "other",
+            "tabLabel": "3변수 카르노 맵(그레이 코드)"
+          },
+          {
+            "id": "fig-06-binary-nibbles",
+            "kind": "concept",
+            "groundClass": "other",
+            "title": "8비트 B6의 두 가지 해석",
+            "tabLabel": "B6의 두 니블",
+            "svg": "<svg viewBox='0 7 700 316' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='8비트 B6를 두 니블로 나누고 같은 비트열을 부호 없는 수와 2의 보수로 읽는 방법'><g data-layer='binary-nibbles'><line x1='350' y1='12' x2='350' y2='150' stroke='#b8c4cd' stroke-width='1.4' stroke-linecap='round'/><text x='178' y='34' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>상위 니블   B = 11</text><rect data-group='body' x='28' y='56' width='66' height='55' rx='8' fill='#eef3f8' stroke='#2c4a66' stroke-width='1.7'/><text x='61' y='90' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>1</text><text x='61' y='143' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>128</text><rect data-group='body' x='106' y='56' width='66' height='55' rx='8' fill='#eef3f8' stroke='#2c4a66' stroke-width='1.7'/><text x='139' y='90' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>0</text><text x='139' y='143' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>64</text><rect data-group='body' x='184' y='56' width='66' height='55' rx='8' fill='#eef3f8' stroke='#2c4a66' stroke-width='1.7'/><text x='217' y='90' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>1</text><text x='217' y='143' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>32</text><rect data-group='body' x='262' y='56' width='66' height='55' rx='8' fill='#eef3f8' stroke='#2c4a66' stroke-width='1.7'/><text x='295' y='90' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>1</text><text x='295' y='143' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>16</text><text x='522' y='34' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>하위 니블   6</text><rect data-group='body' x='372' y='56' width='66' height='55' rx='8' fill='#f7ece2' stroke='#b85f28' stroke-width='1.7'/><text x='405' y='90' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>0</text><text x='405' y='143' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>8</text><rect data-group='body' x='450' y='56' width='66' height='55' rx='8' fill='#f7ece2' stroke='#b85f28' stroke-width='1.7'/><text x='483' y='90' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>1</text><text x='483' y='143' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>4</text><rect data-group='body' x='528' y='56' width='66' height='55' rx='8' fill='#f7ece2' stroke='#b85f28' stroke-width='1.7'/><text x='561' y='90' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>1</text><text x='561' y='143' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>2</text><rect data-group='body' x='606' y='56' width='66' height='55' rx='8' fill='#f7ece2' stroke='#b85f28' stroke-width='1.7'/><text x='639' y='90' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>0</text><text x='639' y='143' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>1</text></g><g data-layer='binary-reading'><text x='350' y='180' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>숫자 아래는 부호가 없을 때의 자릿값입니다.</text><line x1='28' y1='203' x2='672' y2='203' stroke='#b8c4cd' stroke-width='1.4' stroke-linecap='round'/><text x='40' y='239' text-anchor='start' font-size='17.22' font-weight='700' fill='#2c4a66'>부호 없음</text><text x='235' y='239' text-anchor='start' font-size='17.22' font-weight='700' fill='#20242b'>128 + 32 + 16 + 4 + 2 = 182</text><text x='40' y='274' text-anchor='start' font-size='17.22' font-weight='700' fill='#b85f28'>8비트 2의 보수</text><text x='235' y='274' text-anchor='start' font-size='17.22' font-weight='700' fill='#20242b'>−128 + 32 + 16 + 4 + 2 = −74</text><text x='350' y='314' text-anchor='middle' font-size='17.22' font-weight='400' fill='#6b6558'>2의 보수에서는 맨 왼쪽 자릿값만 −128입니다.</text></g></svg>",
+            "numericLabels": "intentional"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech06-demorgan-order",
+            "note": "「\\(\\overline{A B} = \\bar{A} \\bar{B}\\)처럼 윗줄(NOT)을 각각의 문자 위로 그냥 나누어 씌워도 같다」고 오해하기 쉽습니다. 그렇지 않습니다 — 전체 부정 바를 쪼개면 반드시 내부 연산자까지 AND는 OR로, OR는 AND로 함께 뒤집어 \\(\\overline{A B} = \\bar{A} + \\bar{B}\\)가 되어야 합니다. 이렇게 믿기 쉬운 까닭은 대수학의 지수 분배법칙처럼 연산자 보존 성질을 무의식중에 떠올리기 때문입니다. 드 모르간 법칙은 보수 분배와 연산자 반전이 동시에 일어납니다.",
+            "belief": "「전체 부정 바를 쪼갤 때 AND와 OR 연산자는 그대로 두고 개별 변수만 반전하면 된다」",
+            "refute": "\\(A=1, B=0\\)일 때 \\(\\overline{(1)(0)} = 1\\)이지만 \\(\\bar{1}\\,\\bar{0} = 0\\)으로 서로 다릅니다.",
+            "why": "부정 연산자의 분배와 논리 연산자 쌍대 반전을 분리해 기억하기 때문입니다.",
+            "model": "부정 바를 끊을 때마다 AND는 OR로, OR는 AND로 반드시 맞바꿉니다."
+          },
+          {
+            "id": "pit-mech06-sop-pos-mix",
+            "note": "「진리표에서 출력이 \\(1\\)인 행이 많을 때도 무조건 SOP 형태만 써야 최소 회로가 된다」고 생각하기 쉽습니다. 그렇지 않습니다 — 출력이 \\(0\\)인 행이 1–2개뿐이라면 합의 곱(POS)으로 표현하거나 \\(\\bar{X}\\)를 묶은 뒤 반전하는 편이 게이트 수를 훨씬 줄일 수 있습니다. 이렇게 믿기 쉬운 까닭은 출력 1 행을 모으는 절차부터 반복해 연습하기 때문입니다. 항상 진리표에서 \\(1\\)의 개수와 \\(0\\)의 개수를 먼저 비교해 적은 쪽을 묶는 습관을 들이세요.",
+            "belief": "「진리표 합성 시 어떤 진리표든 SOP가 POS보다 항상 게이트 수가 적다」",
+            "refute": "또 하나 자주 오해하는 점으로, 출력 0인 행이 극소수인 진리표에서는 POS나 보수 간소화가 항 수와 게이트 수를 크게 줄입니다.",
+            "why": "최소항 기반 SOP 절차만 익히고 최대항 POS 쌍대 접근을 생략하기 때문입니다.",
+            "model": "진리표 작성 직후 1의 개수와 0의 개수를 세어 더 간결한 표현(SOP 또는 POS)을 선택합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-s1-01",
+            "title": "불 대수 항등식을 이용한 조합 식 최소화",
+            "prompt": "부울 식 \\(X = A B C + B C + \\bar{A} B\\)를 불 대수 항등식으로 최소화하면 어떻게 되나요?",
+            "answer": "앞 두 항에서 \\(B C\\)를 묶어 \\((A + 1) B C = B C\\)가 되고, 다시 \\(B\\)를 묶으면 \\(X = B(C + \\bar{A})\\)로 줄어듭니다."
+          }
+        ],
+        "firstMove": {
+          "title": "드 모르간 연산자 반전과 SOP 대 POS 선택 기준",
+          "prompt": "부정 바를 쪼갤 때 드 모르간 법칙의 핵심 규칙과, 출력 1이 7개이고 출력 0이 1개뿐인 3변수 진리표의 최소 회로 전략을 고르시오.",
+          "slot1Label": "① 전체 부정 \\(\\overline{AB}\\)에 드 모르간 법칙을 적용할 때의 변환 규칙",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(\\bar{A}\\bar{B}\\)"
+            },
+            {
+              "id": "b",
+              "label": "\\(\\bar{A}+\\bar{B}\\)"
+            },
+            {
+              "id": "c",
+              "label": "\\(A+\\bar{B}\\)"
+            }
+          ],
+          "slot2Label": "② 진리표에서 한 항으로 출력을 직접 표현하는 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "출력이 0인 한 행의 최소항을 그대로 사용"
+            },
+            {
+              "id": "y",
+              "label": "출력이 0인 한 행에서 최대항 작성"
+            },
+            {
+              "id": "z",
+              "label": "출력이 1인 일곱 행의 최대항을 곱함"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "y",
+          "okMsg": "드 모르간 연산자 쌍대 반전과 1과 0 개수 비교에 따른 SOP, POS 선택 전략을 정확히 잡았습니다.",
+          "errMsg": "부정 바를 끊을 때마다 AND와 OR이 뒤집히며, 0이 극소수인 진리표는 POS가 훨씬 간결합니다."
+        }
+      },
+      {
+        "id": "sec-sequential-flipflops",
+        "num": "6.2절",
+        "heading": "순차 논리회로 — 플립플롭, 디바운싱과 카운터",
+        "topicTag": "SR 래치, 스위치 디바운싱, D와 JK 플립플롭, 비동기 이진 카운터, 74LS90 10진 카운터, 시프트 레지스터",
+        "defaultAsset": "fig-06-ff-timing",
+        "assets": [
+          "fig-06-ff-timing",
+          "causal-ch06-digital"
+        ],
+        "beats": [
+          {
+            "id": "sec-sequential-flipflops-b1",
+            "anchor": "Active-Low NAND SR 래치는 \\((\\bar{S},\\bar{R})=(1,1)\\)이 유지 상태이므로 SPDT 스위치 접점의 탄성 바운스(채터링)를 첫 접촉 순간 한 번만 래치하고 이후 떨림을 완벽히 차단합니다.",
+            "prose": "현재 입력뿐 아니라 과거 상태까지 기억하는 회로를 **순차 논리회로(sequential logic)**라 하며 기본 기억 소자가 플립플롭입니다. Active-High NOR 래치는 \\(S=1\\) 세트, \\(R=1\\) 리셋, \\((0,0)\\) 유지, \\((1,1)\\) 금지인 반면, 스위치 디바운서에 널리 쓰는 **Active-Low NAND 래치**는 \\(\\bar{S}=\\bar{R}=1\\)이 유지(hold), \\(\\bar{S}=0\\)이 세트(\\(Q=1\\)), \\(\\bar{R}=0\\)이 리셋(\\(Q=0\\)), \\((0,0)\\)이 금지 상태입니다.\n\n| 경과 단계 | SPDT 스위치 위치 | 래치 입력 \\((\\bar{S}, \\bar{R})\\) | 출력 \\(Q\\) | 상태 설명 |\n|---|---|---|---|---|\n| 초기 정지 | 하단 접점 접촉 | \\((1, 0)\\) | \\(0\\) | 리셋 안정 |\n| 이동 중 공중 | 중간 이탈 | \\((1, 1)\\) | \\(0\\) | 직전 상태 유지 |\n| 첫 상단 접촉 | 상단 첫 충돌 | \\((0, 1)\\) | \\(1\\) | 세트 전환(1회만!) |\n| 접점 바운스 | 상단 이탈과 재충돌 | \\((1, 1) \\leftrightarrow (0, 1)\\) | \\(1\\) | 바운스 완벽 차단 |\n\n클록 에지(\\(\\uparrow\\) 상승 또는 \\(\\downarrow\\) 하강) 순간에만 상태를 바꾸는 에지 트리거 플립플롭은 에지 직전의 입력만 판독해 다음 에지까지 수평 유지하므로 에지 사이 글리치에 강합니다.\n\n| 플립플롭 | 입력 조합 | 다음 상태 \\(Q_{n+1}\\) | 동작 이름과 대표 용도 |\n|---|---|---|---|\n| **D** | \\(D = 0\\) 또는 \\(D = 1\\) | \\(0\\) 또는 \\(1\\) | 데이터 저장(레지스터, 시프트 레지스터) |\n| **JK** | \\(J=0, K=0\\) | \\(Q_n\\) | 직전 상태 유지(Hold) |\n| **JK** | \\(J=0, K=1\\) 또는 \\(J=1, K=0\\) | \\(0\\) 또는 \\(1\\) | 리셋(Reset) 또는 세트(Set) |\n| **JK** | \\(J=1, K=1\\) | \\(\\bar{Q}_n\\) | **토글(Toggle, 2분주)** |\n| **T** | \\(T = 0\\) 또는 \\(T = 1\\) | \\(Q_n\\) 또는 \\(\\bar{Q}_n\\) | 유지 또는 토글(카운터 전용) |",
+            "stageState": {
+              "assetId": "fig-06-ff-timing",
+              "focusLayers": [
+                "clk-d-ff"
+              ],
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-sequential-flipflops-b2",
+            "anchor": "토글 플립플롭 \\(N\\)단 비동기 카운터는 입력 클록을 \\(2^N\\) 분주(\\(f_{\\mathrm{out}} = \\frac{f_{\\mathrm{clk}}}{2^N}\\))하고 74LS90은 \\(10\\)분주하며, 비동기 리플 지연 \\(N t_{pd}\\)과 시프트 레지스터, 비동기 프리셋 및 클리어 초기화를 함께 관리합니다.",
+            "prose": "토글 상태(\\(J=K=1\\) 또는 \\(T=1\\)) 플립플롭 \\(N\\)개를 **하강 에지 트리거** 소자에서 앞 단 \\(Q\\) 출력이(또는 **상승 에지 트리거** 소자에서 앞 단 반전 출력 \\(\\bar{Q}\\)가) 다음 단 클록으로 들어가게 종속 연결하면 \\(0\\)부터 \\(2^N - 1\\)까지 상향 계수(up-counting)하는 **비동기(ripple) 이진 카운터**이자 \\(2^N\\) 주파수 분주기가 됩니다. 반대로 상승 에지 트리거 플립플롭에서 앞 단 \\(Q\\)를 다음 단 클록에 직결하면 \\(2^N - 1 \\to 0\\)으로 감소하는 하향(down) 카운터가 됩니다. 또한 비대칭 듀티비의 클록이라도 토글 플립플롭 1단을 통과하면 정확히 **50 % 대칭 구형파**로 정돈됩니다.\n\n\\(f_{\\mathrm{out}} = \\frac{f_{\\mathrm{clk}}}{2^N}, \\qquad N_{\\mathrm{states}} = 2^N\\)\n\n**74LS90 10진(BCD) 카운터**는 내부 2분주 단(\\(Q_A\\))을 5분주 단(\\(\\mathrm{CK}_B\\))에 연결해 \\(0\\)–\\(9\\) 계수(\\(\\frac{1}{10}\\) 분주)를 수행하며, 정상 계수 시 리셋 핀 \\(R_{0(1)}, R_{0(2)}\\)을 접지(Low)에 묶어 두어야 합니다. 다만 비동기 카운터는 각 단의 전파 지연 \\(t_{pd}\\)이 누적되어 총 지연 \\(N t_{pd}\\)(예: 4비트 \\(15\\ \\mathrm{ns}\\) → \\(60\\ \\mathrm{ns}\\), 약 \\(16.7\\ \\mathrm{MHz}\\) 한계)이 생기므로 고속에서는 모든 단이 공통 클록을 받는 **동기 카운터**가 유리합니다.\n\nD 플립플롭 4개를 \\(Q \\to D\\)로 직렬 연결하고 공통 클록을 주면 1클록당 1비트씩 이동하는 **4비트 시프트 레지스터**가 되어 직렬-병렬(SIPO) 및 병렬-직렬(PISO) 변환을 수행합니다. 전원 투입 직후 플립플롭 상태는 무작위이므로 74LS74, 74LS76의 Active-Low 비동기 **프리셋(\\(\\overline{\\mathrm{PRE}}\\))**과 **클리어(\\(\\overline{\\mathrm{CLR}}\\))** 핀으로 전 단을 \\(0\\) 초기화한 뒤 기동합니다.",
+            "stageState": {
+              "assetId": "causal-ch06-digital",
+              "step": 1
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch06-s2-divider-chain",
+          "title": "토글 JK와 7490 혼합 분주 체인의 출력 주파수 및 주기 산정",
+          "given": "주파수 \\(128.0\\ \\mathrm{kHz}\\)의 비대칭 펄스를 토글 모드 JK 플립플롭 3단과 7490 10진 카운터 1단에 직렬 통과시킬 때 총 분주비, 최종 출력 주파수, 주기를 구합니다.",
+          "steps": [
+            {
+              "text": "**1. 각 단 분주비 산정:** 토글 JK 3단의 분주비는 \\(2^3 = 8\\), 7490 1단의 분주비는 \\(10\\)입니다.",
+              "note": "직렬 종속 연결된 분주 체인의 총 분주비는 각 단 분주비의 곱입니다."
+            },
+            {
+              "text": "**2. 총 분주비와 출력 주파수:** 총 분주비 \\(N_{\\mathrm{tot}} = 8 \\times 10 = 80\\)이므로 \\(f_{\\mathrm{out}} = \\frac{128.0\\ \\mathrm{kHz}}{80} = 1.60\\ \\mathrm{kHz}\\)",
+              "note": "첫 토글 JK 단을 통과하면서 비대칭 듀티비도 50 % 대칭 구형파로 정돈됩니다."
+            },
+            {
+              "text": "**3. 출력 주기 환산:** \\(T_{\\mathrm{out}} = \\frac{1}{1600\\ \\mathrm{Hz}} = 0.625\\ \\mathrm{ms}\\)",
+              "note": "카운터 출력 주기는 주파수의 역수로 바로 검증합니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-06-ff-timing",
+            "kind": "plot",
+            "title": "상승 에지 D, 토글 JK 플립플롭 타이밍도와 상향 2분주, 4분주",
+            "svg": "<svg viewBox='0 4 612 304' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='상승 에지 클록 CLK에 맞추어 D 플립플롭 출력 QD가 입력 D를 샘플링하고, 토글 JK 플립플롭 첫 단 Q0가 CLK 상승 에지에서 2분주되며 둘째 단 Q1이 Q0의 하강 에지(또는 Q0 반전 출력의 상승 에지)에서 전환되어 00→01→10→11 상향 계수 4분주하는 타이밍도'><g data-layer='clk-d-ff'><text x='306.0' y='22.0' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>플립플롭 타이밍도와 상향 2분주, 4분주</text><line x1='182.0' y1='28.0' x2='182.0' y2='42.4' stroke='#64748b' stroke-width='1.3'/><path d='M182.0,51.0 L178.3,42.4 L185.7,42.4 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='290.0' y1='28.0' x2='290.0' y2='42.4' stroke='#64748b' stroke-width='1.3'/><path d='M290.0,51.0 L286.3,42.4 L293.7,42.4 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='398.0' y1='28.0' x2='398.0' y2='42.4' stroke='#64748b' stroke-width='1.3'/><path d='M398.0,51.0 L394.3,42.4 L401.7,42.4 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='506.0' y1='28.0' x2='506.0' y2='42.4' stroke='#64748b' stroke-width='1.3'/><path d='M506.0,51.0 L502.3,42.4 L509.7,42.4 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text x='119.0' y='77.0' text-anchor='end' fill='#1e293b' font-size='15.06'>CLK</text><polyline fill='none' stroke='#1e293b' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round' points='128.0,84.0 182.0,84.0 182.0,56.0 236.0,56.0 236.0,84.0 290.0,84.0 290.0,56.0 344.0,56.0 344.0,84.0 398.0,84.0 398.0,56.0 452.0,56.0 452.0,84.0 506.0,84.0 506.0,56.0 560.0,56.0'/><text x='119.0' y='123.0' text-anchor='end' fill='#2563eb' font-size='15.06'><tspan font-style='italic'>D</tspan> 입력</text><polyline fill='none' stroke='#2563eb' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round' points='128.0,102.0 250.0,102.0 250.0,130.0 360.0,130.0 360.0,102.0 560.0,102.0'/><text class='svg-math' x='119.0' y='169.0' text-anchor='end' fill='#15803d' font-size='15.06'><tspan font-style='italic'>Q</tspan><tspan dy='2.5' font-size='85%'>D</tspan></text><polyline fill='none' stroke='#15803d' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round' points='128.0,176.0 182.0,176.0 182.0,148.0 290.0,148.0 290.0,176.0 398.0,176.0 398.0,148.0 560.0,148.0'/></g><g data-layer='jk-divider'><text x='119.0' y='215.0' text-anchor='end' fill='#b45309' font-size='15.06'><tspan font-style='italic'>Q</tspan><tspan dy='2.5' font-size='85%'>0</tspan><tspan dy='-2.5'> (2분주)</tspan></text><polyline fill='none' stroke='#b45309' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round' points='128.0,222.0 182.0,222.0 182.0,194.0 290.0,194.0 290.0,222.0 398.0,222.0 398.0,194.0 506.0,194.0 506.0,222.0 560.0,222.0'/><line data-group=\"dim\" class='dim' x1='290.0' y1='222.0' x2='290.0' y2='240.0' stroke='#c62828' stroke-width='1.2' stroke-dasharray='3 3'/><line data-group=\"dim\" class='dim' x1='506.0' y1='222.0' x2='506.0' y2='240.0' stroke='#c62828' stroke-width='1.2' stroke-dasharray='3 3'/><text x='119.0' y='261.0' text-anchor='end' fill='#c62828' font-size='15.06'><tspan font-style='italic'>Q</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'> (4분주)</tspan></text><polyline fill='none' stroke='#c62828' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round' points='128.0,268.0 290.0,268.0 290.0,240.0 506.0,240.0 506.0,268.0 560.0,268.0'/><text x='324.0' y='296.0' text-anchor='middle' fill='#475569' font-size='15.06'>Q<tspan dy='2.5' font-size='85%'>0</tspan><tspan dy='-2.5'> 하강 에지(또는 반전 출력 상승 에지)→Q</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'>: 00→01→10→11</tspan></text></g></svg>",
+            "groundClass": "other",
+            "tabLabel": "플립플롭(상향 2분주·4분주)"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech06-active-low-sr",
+            "note": "「NAND 게이트로 만든 Active-Low SR 래치도 NOR 래치처럼 입력 \\((0, 0)\\)이 유지 상태이고 \\((1, 1)\\)이 금지 상태다」고 생각하기 쉽습니다. 그렇지 않습니다 — Active-Low NAND 래치는 반전 입력이므로 \\(\\bar{S}=\\bar{R}=1\\)이 **유지(Hold)**이고, \\(\\bar{S}=\\bar{R}=0\\)이 금지 상태입니다. 이렇게 믿기 쉬운 까닭은 NOR 기반 SR 래치 진리표를 기호 모양만 보고 그대로 적용하기 때문입니다. 스위치 풀업 회로와 함께 볼 때는 반드시 입력 단자의 반전 버블(active-low)을 먼저 확인하세요.",
+            "belief": "「모든 SR 래치는 입력 (0, 0)이 유지이고 (1, 1)이 금지 상태다」",
+            "refute": "NAND 교차결합 래치에서는 (1, 1)이 유지이고 (0, 0)이 출력 Q=Q̄=1로 충돌하는 금지 상태입니다.",
+            "why": "Active-High(NOR) 래치와 Active-Low(NAND) 래치의 활성 극성을 구분하지 않기 때문입니다.",
+            "model": "디바운서나 래치를 해석할 때 게이트 종류(NAND/NOR)와 입력 바(active-low) 표기를 가장 먼저 적습니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-s2-01",
+            "title": "4비트 이진 카운터 최상위 비트 출력 주파수",
+            "prompt": "토글 모드(\\(J = K = 1\\)) JK 플립플롭 4개를 직렬 연결한 4비트 이진 카운터에 \\(64.0\\ \\mathrm{kHz}\\) 클록을 넣으면 최상위 비트 \\(Q_3\\)의 출력 주파수는 몇 Hz인가요?",
+            "answer": "4단 분주비는 \\(2^4 = 16\\)이므로 \\(f_{Q_3} = \\frac{64000}{16} = 4000\\ \\mathrm{Hz} = 4.00\\ \\mathrm{kHz}\\)입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "NAND SR 래치 극성과 비동기 카운터 지연 판별",
+          "prompt": "Active-Low NAND SR 래치 디바운서의 유지 상태 입력 조합과, 비동기 리플 카운터에서 단수 \\(N\\)이 늘어날 때 생기는 속도 한계 원인을 고르시오.",
+          "slot1Label": "① Active-Low NAND SR 래치에서 직전 출력을 유지(Hold)하는 입력 \\((\\bar{S}, \\bar{R})\\)",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\((0,0)\\)"
+            },
+            {
+              "id": "b",
+              "label": "\\((0,1)\\)"
+            },
+            {
+              "id": "c",
+              "label": "\\((1,1)\\)"
+            }
+          ],
+          "slot2Label": "② \\(N\\)비트 비동기(리플) 이진 카운터의 최고 클록 주파수 제한 원인",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "모든 단이 동시에 바뀌어 한 단의 지연만 반영"
+            },
+            {
+              "id": "y",
+              "label": "단수에 따라 주파수가 나뉘어 누적 지연도 감소"
+            },
+            {
+              "id": "z",
+              "label": "각 단 출력이 다음 클록이어서 지연이 누적"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "z",
+          "okMsg": "풀업으로 두 입력이 모두 1이면 설정과 해제가 모두 비활성입니다. 리플 카운터는 최악의 경우 모든 단의 변화가 전파되어 정착까지 약 \\(Nt_{pd}\\)가 걸립니다.",
+          "errMsg": "NAND 래치는 (0,0)이 금지이고 (1,1)이 유지이며, 비동기 카운터는 단수만큼 전파 지연이 누적됩니다."
+        }
+      },
+      {
+        "id": "sec-ttl-cmos-levels",
+        "num": "6.3절",
+        "heading": "TTL, CMOS 논리 규격, 잡음 여유와 오픈-컬렉터",
+        "topicTag": "잡음 여유, 팬아웃, TTL과 CMOS 호환성, 토템폴, 오픈-컬렉터, 풀업 저항, 트라이스테이트",
+        "defaultAsset": "fig-06-logic-levels",
+        "assets": [
+          "fig-06-logic-levels",
+          "causal-ch06-digital"
+        ],
+        "beats": [
+          {
+            "id": "sec-ttl-cmos-levels-b1",
+            "anchor": "디지털 패밀리 인터페이스에서는 High, Low 잡음 여유(\\(\\mathrm{NM}_H = V_{OH,\\min}-V_{IH,\\min}\\), \\(\\mathrm{NM}_L = V_{IL,\\max}-V_{OL,\\max}\\))와 전류 팬아웃 한계를 분리 판정해야 하며, 74LS00→4011B는 외부 풀업이, 4011B→74LS00은 최대 팬아웃 2개 제한이 필요합니다.",
+            "prose": "서로 다른 논리 패밀리를 연결할 때는 **잡음 여유(noise margin)**와 **팬아웃(fan-out)**을 데이터시트에서 반드시 분리해 확인합니다(기준 \\(V_{cc} = V_{DD} = 5\\ \\mathrm{V}\\)).\n\n| 파라미터 (\\(V_{cc}=V_{DD}=5\\ \\mathrm{V}\\)) | 74LS00 (Low-Power Schottky TTL) | 4011B (표준 CMOS) |\n|---|---|---|\n| \\(V_{OH,\\min}\\)과 \\(V_{IH,\\min}\\) | \\(2.7\\ \\mathrm{V}\\)과 \\(2.0\\ \\mathrm{V}\\) | \\(4.95\\ \\mathrm{V}\\)과 \\(3.5\\ \\mathrm{V}\\) |\n| \\(V_{IL,\\max}\\)과 \\(V_{OL,\\max}\\) | \\(0.8\\ \\mathrm{V}\\)과 \\(0.4\\ \\mathrm{V}\\) | \\(1.5\\ \\mathrm{V}\\)과 \\(0.05\\ \\mathrm{V}\\) |\n| 잡음 여유 (\\(\\mathrm{NM}_H\\), \\(\\mathrm{NM}_L\\)) | \\(0.7\\ \\mathrm{V}\\), \\(0.4\\ \\mathrm{V}\\) | \\(1.45\\ \\mathrm{V}\\), \\(1.45\\ \\mathrm{V}\\) |\n| 출력 전류 (\\(I_{OH,\\max}\\), \\(I_{OL,\\max}\\)) | \\(-0.4\\ \\mathrm{mA}\\), \\(8.0\\ \\mathrm{mA}\\) | \\(\\approx -1.0\\ \\mathrm{mA}\\), \\(1.0\\ \\mathrm{mA}\\) |\n| 입력 전류 (\\(I_{IH}\\), \\(I_{IL}\\)) | \\(20\\ \\mu\\mathrm{A}\\), \\(-0.4\\ \\mathrm{mA}\\) | \\(\\approx 1\\ \\mu\\mathrm{A}\\) 이하 (매우 작음) |\n\n\\(\\mathrm{NM}_H = V_{OH,\\min} - V_{IH,\\min}, \\qquad \\mathrm{NM}_L = V_{IL,\\max} - V_{OL,\\max}\\)\n\n팬아웃은 High 소싱 비 \\(\\left|\\frac{I_{OH,\\max}}{I_{IH}}\\right|\\)와 Low 싱킹 비 \\(\\left|\\frac{I_{OL,\\max}}{I_{IL}}\\right|\\) 중 작은 정수(내림)로 결정됩니다.\n\n| 접속 방향 | 전압 호환성 | 전류 팬아웃 한계 | 필수 조치 |\n|---|---|---|---|\n| 74LS00 → 4011B | **부적합** (\\(2.7\\ \\mathrm{V} < 3.5\\ \\mathrm{V}\\)) | 매우 큼(50개 이상) | 출력에 5 V 외부 풀업 저항(\\(4.7\\)–\\(10\\ \\mathrm{k}\\Omega\\)) 추가 |\n| 4011B → 74LS00 | 적합 (\\(\\mathrm{NM}_H=2.95\\ \\mathrm{V}\\)) | **최대 2개** (싱크 \\(1\\ \\mathrm{mA}\\)) | 3개 이상 구동 시 74LS 버퍼 IC 삽입 |\n| 74HCT CMOS → 74LS | 완전 적합 (TTL 문턱 설계) | 10개 이상 양호 | 별도 변환 소자 불필요 |",
+            "stageState": {
+              "assetId": "fig-06-logic-levels",
+              "focusLayers": [
+                "ttl-bars",
+                "cmos-bars"
+              ],
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-ttl-cmos-levels-b2",
+            "anchor": "오픈-컬렉터 출력의 풀업 저항은 Low 싱크 전류 하한 \\(R_{p,\\min} = \\frac{V_{cc}-V_{OL}}{I_{OL,\\max}-N|I_{IL}|}\\)과 High 전압 유지 상한 \\(R_{p,\\max} = \\frac{V_{cc}-V_{IH,\\min}}{N I_{IH}}\\) 사이로 선정하며, 토템폴 출력 단락과 미사용 CMOS 핀 플로팅을 엄격히 금지합니다.",
+            "prose": "Low 출력 시 오픈-컬렉터 트랜지스터는 풀업 저항 전류와 TTL 입력 \\(N\\)개에서 흘러나오는 전류를 모두 흡수하므로, 풀업에 배정 가능한 잔여 전류 \\(I_p = I_{OL,\\max} - N|I_{IL}| > 0\\)에서 하한과 상한이 결정됩니다.\n\n\\(R_{p,\\min} = \\frac{V_{cc} - V_{OL}}{I_p}, \\qquad R_{p,\\max} = \\frac{V_{cc} - V_{IH,\\min}}{N I_{IH}}\\)\n\n| 출력 구조 | 내부 스위치 구성 | 외부 풀업 저항 | 특징과 대표 용도 |\n|---|---|---|---|\n| **토템폴 또는 풀 CMOS** | 상단과 하단 상보 구동 | 불필요 | High, Low 능동 구동, 출력끼리 직접 묶으면 단락 파손 |\n| **오픈-컬렉터 또는 오픈-드레인** | 하단 풀다운 트랜지스터만 | **필수** | High 전압 자유 변환(5 V→24 V), 와이어드-AND 가능 |\n| **트라이스테이트(3상태)** | High, Low 외 고임피던스(Hi-Z) | 불필요 | Enable 핀으로 분리해 다수 장치가 데이터 버스 공유 |\n\n실무 배선에서는 ⑴ 미사용 CMOS 입력 핀은 \\(10^{12}\\ \\Omega\\) 이상이므로 플로팅 시 정전기 오동작과 상·하단 동시 도통 과열을 막기 위해 전원이나 접지에 고정하고, ⑵ 각 IC 전원 핀 직근에 \\(0.1\\ \\mu\\mathrm{F}\\) 세라믹 디커플링 커패시터를 배치하며, ⑶ TTL LED 구동은 Low 싱킹(\\(8.0\\ \\mathrm{mA}\\))이 High 소싱(\\(0.4\\ \\mathrm{mA}\\))의 20배이므로 Active-Low 싱킹 결선을 권장합니다. 실험실 디버깅에서 전압이 불정 영역(\\(0.8\\)–\\(2.0\\ \\mathrm{V}\\))에 머물면 멀티미터 평균값 대신 오실로스코프로 상승 시간, 링잉, 버스 충돌을 점검합니다.",
+            "stageState": {
+              "assetId": "causal-ch06-digital",
+              "step": 2
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch06-s3-pullup",
+          "title": "오픈-컬렉터 출력 풀업 저항의 허용 상·하한 범위 설계",
+          "given": "5.0 V 오픈-컬렉터 출력(\\(V_{OL} = 0.40\\ \\mathrm{V},\\ I_{OL,\\max} = 8.0\\ \\mathrm{mA}\\))으로 74LS 입력 4개(\\(V_{IH,\\min} = 2.0\\ \\mathrm{V},\\ I_{IH} = 20\\ \\mu\\mathrm{A},\\ I_{IL} = -0.40\\ \\mathrm{mA}\\))를 구동할 때 풀업 저항 \\(R_p\\)의 하한과 상한을 구합니다.",
+          "steps": [
+            {
+              "text": "**1. Low 상태 잔여 싱크 전류와 하한 계산:** 입력 4개가 내보내는 전류가 \\(4 \\times 0.40 = 1.60\\ \\mathrm{mA}\\)이므로 \\(I_p = 8.0 - 1.60 = 6.4\\ \\mathrm{mA}\\), \\(R_{p,\\min} = \\frac{5.0 - 0.40}{6.4\\times 10^{-3}} = 719\\ \\Omega\\)",
+              "note": "입력 전류를 빼먹으면 \\(575\\ \\Omega\\)으로 과소 계산되어 출력 트랜지스터 싱크 한계를 넘게 됩니다."
+            },
+            {
+              "text": "**2. High 상태 허용 전압 강하와 상한 계산:** \\(R_{p,\\max} = \\frac{5.0 - 2.0}{4 \\times 20\\times 10^{-6}} = 37.5\\ \\mathrm{k}\\Omega\\)",
+              "note": "\\(37.5\\ \\mathrm{k}\\Omega\\)보다 크면 입력 4개 누설 전류 강하로 High 전압이 \\(2.0\\ \\mathrm{V}\\) 아래로 떨어집니다."
+            },
+            {
+              "text": "**3. 실무 표준 저항 선정:** 소비전력과 스위칭 상승 속도 균형을 고려해 허용 구간(\\(719\\ \\Omega\\)–\\(37.5\\ \\mathrm{k}\\Omega\\)) 안의 \\(2.2\\)–\\(4.7\\ \\mathrm{k}\\Omega\\) 표준 저항을 채택합니다.",
+              "note": "너무 작은 저항은 Low 소비전력을 키우고, 너무 큰 저항은 부유 용량 충전이 느려져 상승 에지가 뭉개집니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-06-logic-levels",
+            "kind": "plot",
+            "title": "74LS00 TTL 대 4011B CMOS 논리 전압 규격과 잡음 여유",
+            "svg": "<svg viewBox='0 -22 612 342' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='5 V 전원 기준 74LS00 TTL은 NMH=0.7 V, NML=0.4 V이고 4011B CMOS는 NMH=1.45 V, NML=1.45 V의 넓은 잡음 여유를 갖는 논리 전압 규격 비교도'><g data-layer='ttl-bars'><text x='306.0' y='-4.0' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>74LS00 TTL 대 4011B CMOS 논리 전압 규격</text><line x1='74.0' y1='58.0' x2='74.0' y2='278.0' stroke='#1e293b' stroke-width='1.5' stroke-linecap='round'/><line x1='68.0' y1='278.0' x2='74.0' y2='278.0' stroke='#1e293b' stroke-width='1.2'/><text x='62.0' y='283.0' text-anchor='end' fill='#475569' font-size='15.06'>0 V</text><line x1='68.0' y1='234.0' x2='74.0' y2='234.0' stroke='#1e293b' stroke-width='1.2'/><text x='62.0' y='239.0' text-anchor='end' fill='#475569' font-size='15.06'>1 V</text><line x1='68.0' y1='190.0' x2='74.0' y2='190.0' stroke='#1e293b' stroke-width='1.2'/><text x='62.0' y='195.0' text-anchor='end' fill='#475569' font-size='15.06'>2 V</text><line x1='68.0' y1='146.0' x2='74.0' y2='146.0' stroke='#1e293b' stroke-width='1.2'/><text x='62.0' y='151.0' text-anchor='end' fill='#475569' font-size='15.06'>3 V</text><line x1='68.0' y1='102.0' x2='74.0' y2='102.0' stroke='#1e293b' stroke-width='1.2'/><text x='62.0' y='107.0' text-anchor='end' fill='#475569' font-size='15.06'>4 V</text><line x1='68.0' y1='58.0' x2='74.0' y2='58.0' stroke='#1e293b' stroke-width='1.2'/><text x='62.0' y='63.0' text-anchor='end' fill='#475569' font-size='15.06'>5 V</text><text x='113.0' y='39.0' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'>TTL 출력</text><rect data-group=\"body\" x='88.0' y='58.0' width='50.0' height='101.2' fill='#dcfce7' stroke='#15803d' stroke-width='1.4' rx='2'/><text x='113.0' y='113.6' text-anchor='middle' fill='#0f172a' font-size='15.06'>HIGH</text><rect data-group=\"body\" x='88.0' y='159.2' width='50.0' height='101.2' fill='#f1f5f9' stroke='#cbd5e1' stroke-width='1.4' rx='2'/><rect data-group=\"body\" x='88.0' y='260.4' width='50.0' height='17.6' fill='#dbeafe' stroke='#2563eb' stroke-width='1.4' rx='2'/><text x='179.0' y='39.0' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'>TTL 입력</text><rect data-group=\"body\" x='154.0' y='58.0' width='50.0' height='132.0' fill='#bbf7d0' stroke='#15803d' stroke-width='1.4' rx='2'/><text x='179.0' y='129.0' text-anchor='middle' fill='#0f172a' font-size='15.06'>HIGH</text><rect data-group=\"body\" x='154.0' y='190.0' width='50.0' height='52.8' fill='#fee2e2' stroke='#c62828' stroke-width='1.4' rx='2'/><text x='179.0' y='221.4' text-anchor='middle' fill='#0f172a' font-size='15.06'>불정</text><rect data-group=\"body\" x='154.0' y='242.8' width='50.0' height='35.2' fill='#bfdbfe' stroke='#2563eb' stroke-width='1.4' rx='2'/><text x='179.0' y='265.4' text-anchor='middle' fill='#0f172a' font-size='15.06'>LOW</text><line class='guide' x1='138.0' y1='159.2' x2='320.0' y2='159.2' stroke='#b45309' stroke-width='1.0' stroke-dasharray='3 3'/><line class='guide' x1='204.0' y1='190.0' x2='320.0' y2='190.0' stroke='#b45309' stroke-width='1.0' stroke-dasharray='3 3'/><line x1='316.0' y1='159.2' x2='316.0' y2='190.0' stroke='#b45309' stroke-width='2.2'/><line x1='311.0' y1='159.2' x2='321.0' y2='159.2' stroke='#b45309' stroke-width='1.6'/><line x1='311.0' y1='190.0' x2='321.0' y2='190.0' stroke='#b45309' stroke-width='1.6'/><text class='svg-math' x='304.0' y='148.0' text-anchor='end' fill='#b45309' font-size='15.06' font-weight='700'><tspan font-style='italic'>NM</tspan><tspan dy='2.5' font-size='85%'>H</tspan><tspan dy='-2.5'>=0.7V</tspan></text><line class='guide' x1='204.0' y1='242.8' x2='320.0' y2='242.8' stroke='#2563eb' stroke-width='1.0' stroke-dasharray='3 3'/><line class='guide' x1='138.0' y1='260.4' x2='154.0' y2='260.4' stroke='#2563eb' stroke-width='1.0' stroke-dasharray='3 3'/><line class='guide' x1='204.0' y1='260.4' x2='320.0' y2='260.4' stroke='#2563eb' stroke-width='1.0' stroke-dasharray='3 3'/><line x1='316.0' y1='242.8' x2='316.0' y2='260.4' stroke='#2563eb' stroke-width='2.2'/><line x1='311.0' y1='242.8' x2='321.0' y2='242.8' stroke='#2563eb' stroke-width='1.6'/><line x1='311.0' y1='260.4' x2='321.0' y2='260.4' stroke='#2563eb' stroke-width='1.6'/><text class='svg-math' x='304.0' y='228.0' text-anchor='end' fill='#2563eb' font-size='15.06' font-weight='700'><tspan font-style='italic'>NM</tspan><tspan dy='2.5' font-size='85%'>L</tspan><tspan dy='-2.5'>=0.4V</tspan></text></g><g data-layer='cmos-bars'><text x='370.0' y='39.0' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'>CMOS 출력</text><rect x='344.0' y='58.0' width='52.0' height='2.2' fill='#dcfce7' stroke='#15803d' stroke-width='1.4' rx='1'/><rect data-group=\"body\" x='344.0' y='60.2' width='52.0' height='215.6' fill='#f1f5f9' stroke='#cbd5e1' stroke-width='1.4' rx='2'/><rect x='344.0' y='275.8' width='52.0' height='2.2' fill='#dbeafe' stroke='#2563eb' stroke-width='1.4' rx='1'/><text x='458.0' y='39.0' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'>CMOS 입력</text><rect data-group=\"body\" x='432.0' y='58.0' width='52.0' height='66.0' fill='#bbf7d0' stroke='#15803d' stroke-width='1.4' rx='2'/><text x='458.0' y='96.0' text-anchor='middle' fill='#0f172a' font-size='15.06'>HIGH</text><rect data-group=\"body\" x='432.0' y='124.0' width='52.0' height='88.0' fill='#fee2e2' stroke='#c62828' stroke-width='1.4' rx='2'/><text x='458.0' y='173.0' text-anchor='middle' fill='#0f172a' font-size='15.06'>불정</text><rect data-group=\"body\" x='432.0' y='212.0' width='52.0' height='66.0' fill='#bfdbfe' stroke='#2563eb' stroke-width='1.4' rx='2'/><text x='458.0' y='250.0' text-anchor='middle' fill='#0f172a' font-size='15.06'>LOW</text><line class='guide' x1='396.0' y1='60.2' x2='602.0' y2='60.2' stroke='#15803d' stroke-width='1.0' stroke-dasharray='3 3'/><line class='guide' x1='484.0' y1='124.0' x2='602.0' y2='124.0' stroke='#15803d' stroke-width='1.0' stroke-dasharray='3 3'/><g class='dim'><line x1='596.00' y1='70.20' x2='596.00' y2='114.00' stroke='#15803d' stroke-width='1.4'/><path d='M593.20 70.20 L598.80 70.20 L596.00 61.00 Z' fill='#15803d' stroke='#15803d' stroke-width='0.75' stroke-linejoin='round'/><path d='M593.20 114.00 L598.80 114.00 L596.00 123.20 Z' fill='#15803d' stroke='#15803d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='586.0' y='97.0' text-anchor='end' fill='#15803d' font-size='15.06' font-weight='700'><tspan font-style='italic'>NM</tspan><tspan dy='2.5' font-size='85%'>H</tspan><tspan dy='-2.5'>=1.45V</tspan></text></g><line class='guide' x1='484.0' y1='212.0' x2='602.0' y2='212.0' stroke='#2563eb' stroke-width='1.0' stroke-dasharray='3 3'/><line class='guide' x1='396.0' y1='275.8' x2='602.0' y2='275.8' stroke='#2563eb' stroke-width='1.0' stroke-dasharray='3 3'/><g class='dim'><line x1='596.00' y1='222.00' x2='596.00' y2='265.80' stroke='#2563eb' stroke-width='1.4'/><path d='M593.20 222.00 L598.80 222.00 L596.00 212.80 Z' fill='#2563eb' stroke='#2563eb' stroke-width='0.75' stroke-linejoin='round'/><path d='M593.20 265.80 L598.80 265.80 L596.00 275.00 Z' fill='#2563eb' stroke='#2563eb' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='586.0' y='249.0' text-anchor='end' fill='#2563eb' font-size='15.06' font-weight='700'><tspan font-style='italic'>NM</tspan><tspan dy='2.5' font-size='85%'>L</tspan><tspan dy='-2.5'>=1.45V</tspan></text></g><text class='svg-math' x='166.0' y='308.0' text-anchor='middle' fill='#475569' font-size='15.06'>74LS: <tspan font-style='italic'>NM</tspan><tspan dy='2.5' font-size='85%'>H</tspan><tspan dy='-2.5'>=0.7 V, </tspan><tspan font-style='italic'>NM</tspan><tspan dy='2.5' font-size='85%'>L</tspan><tspan dy='-2.5'>=0.4 V</tspan></text><text class='svg-math' x='464.0' y='308.0' text-anchor='middle' fill='#475569' font-size='15.06'>4011B: <tspan font-style='italic'>NM</tspan><tspan dy='2.5' font-size='85%'>H</tspan><tspan dy='-2.5'>=1.45 V, </tspan><tspan font-style='italic'>NM</tspan><tspan dy='2.5' font-size='85%'>L</tspan><tspan dy='-2.5'>=1.45 V</tspan></text></g></svg>",
+            "groundClass": "other",
+            "tabLabel": "TTL, CMOS 논리 전압·잡음 여유"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech06-totem-short",
+            "note": "「오픈-컬렉터 출력처럼 표준 토템폴(또는 일반 CMOS) 게이트 두 개의 출력 핀을 전선 하나로 바로 묶으면 자연스럽게 AND나 OR이 된다」고 생각하기 쉽습니다. 그렇지 않습니다 — 한 게이트가 High(상단 스위치 ON)를 내고 다른 게이트가 Low(하단 스위치 ON)를 내면 전원 \\(V_{cc}\\)와 접지가 저임피던스로 직결되는 버스 충돌 단락이 발생해 IC가 파손됩니다. 이렇게 믿기 쉬운 까닭은 와이어드-AND 도식을 모든 논리 게이트에 일반화하기 때문입니다. 여러 출력을 공유 라인에 묶을 때는 반드시 오픈-컬렉터(+풀업)나 Enable 핀으로 고임피던스 분리되는 3상태 출력 구조를 써야 합니다.",
+            "belief": "「토템폴 출력 핀 두 개를 직접 전선으로 묶어도 오픈-컬렉터처럼 충돌 없이 동작한다」",
+            "refute": "한쪽이 High, 다른 쪽이 Low일 때 전원-접지 직결 단락 전류가 흘러 게이트가 즉시 과열·파손됩니다.",
+            "why": "하단 스위치만 있는 오픈-컬렉터와 상·하단 상보 스위치인 토템폴 출력 구조를 구분하지 않기 때문입니다.",
+            "model": "출력을 공유 선에 묶는 회로가 필요하면 오픈-컬렉터 + 풀업 저항 또는 Enable 제어 3상태 버스를 선택합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-s3-01",
+            "title": "오픈-컬렉터 풀업 저항 과소 선정 시 고장 원인",
+            "prompt": "5 V 오픈-컬렉터(\\(V_{OL} = 0.40\\ \\mathrm{V},\\ I_{OL,\\max} = 8.0\\ \\mathrm{mA}\\))의 풀업 저항이 너무 작아지면 어떤 문제가 생기나요?",
+            "answer": "Low 출력 시 풀업 전류 \\(\\frac{V_{cc} - V_{OL}}{R_p}\\)가 싱크 한계 \\(8.0\\ \\mathrm{mA}\\)를 넘어 출력 트랜지스터가 과열되거나 \\(V_{OL}\\)이 규격 이상으로 들뜹니다."
+          }
+        ],
+        "firstMove": {
+          "title": "TTL-CMOS 혼합 접속 진단과 공유 버스 출력 구조 선택",
+          "prompt": "5 V 회로에서 74LS00의 High 출력 보장 하한은 2.7 V, 4011B의 High 입력 요구 하한은 3.5 V로 주어집니다. 직결 시 전압 여유와 공유 신호선의 출력 구조를 판정하시오.",
+          "slot1Label": "① High 측 잡음 여유와 논리 레벨 호환성",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "High 측 여유 \\(+0.8\\,\\mathrm{V}\\), 직결 보장됨"
+            },
+            {
+              "id": "b",
+              "label": "High 측 여유 \\(+1.5\\,\\mathrm{V}\\), 직결 보장됨"
+            },
+            {
+              "id": "c",
+              "label": "High 측 여유 \\(-0.8\\,\\mathrm{V}\\), 직결 불가"
+            }
+          ],
+          "slot2Label": "② 여러 디지털 출력을 하나의 신호선에 안전하게 묶는 출력 구조",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "외부 풀업을 둔 오픈 컬렉터 출력"
+            },
+            {
+              "id": "y",
+              "label": "상시 활성 토템폴 출력을 병렬 연결"
+            },
+            {
+              "id": "z",
+              "label": "동시에 활성화되는 3상태 출력 여러 개"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "x",
+          "okMsg": "수신 요구값을 송신 보장값에서 빼면 \\(2.7-3.5=-0.8\\) V입니다. 풀업을 둔 오픈 컬렉터끼리는 Low만 능동 구동합니다. 3상태 출력은 한 번에 한 개만 활성화해야 합니다.",
+          "errMsg": "전원 전압은 송신기 High 출력 보장값이 아닙니다. 논리 레벨 변환을 검토하고, 공유선에서는 서로 반대인 전압을 두 소자가 동시에 강제하지 않게 합니다."
+        }
+      },
+      {
+        "id": "sec-schmitt-555-ic",
+        "num": "6.4절",
+        "heading": "슈미트 트리거와 555 타이머 IC 회로",
+        "topicTag": "슈미트 트리거, 히스테리시스, 555 단안정, 555 비안정 발진기, 듀티비, 플라이백 다이오드",
+        "defaultAsset": "fig-06-555-astable",
+        "assets": [
+          "fig-06-555-astable",
+          "fig-06-schmitt-hysteresis",
+          "causal-ch06-digital"
+        ],
+        "beats": [
+          {
+            "id": "sec-schmitt-555-ic-b1",
+            "anchor": "슈미트 트리거는 상승 문턱 \\(V_U\\)와 하강 문턱 \\(V_L\\)을 분리하는 히스테리시스(이력 현상, \\(\\Delta V_H = V_U - V_L\\))로 아날로그 잡음에 의한 다중 스위칭을 원천 차단합니다.",
+            "prose": "느리게 변하는 센서 아날로그 신호에 전기 잡음이 섞이면 일반 비교기는 단일 문턱 부근에서 출력이 여러 번 떨립니다. **슈미트 트리거(Schmitt trigger)**는 입력이 올라갈 때 전환하는 상한 문턱전압 \\(V_U\\)(예: \\(4.0\\ \\mathrm{V}\\))와 내려갈 때 전환하는 하한 문턱전압 \\(V_L\\)(예: \\(1.0\\ \\mathrm{V}\\))을 분리하는 **히스테리시스(hysteresis, 입력 이력에 따라 전환점이 달라지는 현상)** 특성으로 잡음성 다중 트리거링을 막습니다.\n\n히스테리시스 폭(잡음 불감대)은 \\(\\Delta V_H = V_U - V_L\\)이며, 진폭이 두 문턱 사이(\\(V_L < V_{\\mathrm{in}} < V_U\\))에만 머무는 입력은 출력 상태를 전혀 바꾸지 못합니다. 현장에서는 포토 인터럽터나 회전 타코미터 사인파 뒤에 74LS14 또는 40106B 슈미트 인버터를 배치해 깨끗한 직각파로 정형하고, RC 적분 회로와 직렬로 연결해 10 ms 이하 버튼 채터링을 여과하는 하드웨어 디바운서로 활용합니다.",
+            "stageState": {
+              "assetId": "fig-06-schmitt-hysteresis",
+              "focusLayers": [
+                "axes-band",
+                "hysteresis-loop"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-schmitt-555-ic-b2",
+            "anchor": "555 타이머는 내부 \\(\\frac{1}{3}V_{cc},\\ \\frac{2}{3}V_{cc}\\) 분압기 덕분에 전원 변동에 독립적이며, 단안정 \\(\\Delta T = R_a C\\ln 3\\)과 비안정 \\(f = \\frac{1}{\\ln(2)(R_1+2R_2)C}\\)(표준 \\(D = \\frac{R_1+R_2}{R_1+2R_2} > 50\\ \\%\\))로 정밀 펄스를 생성합니다.",
+            "prose": "**555 타이머 IC**는 내부 \\(5\\ \\mathrm{k}\\Omega\\) 저항 3개 분압기(\\(\\frac{1}{3}V_{cc},\\ \\frac{2}{3}V_{cc}\\))와 비교기 2개, SR 플립플롭, 방전 트랜지스터를 집적해 공급전압 \\(V_{cc}\\) 변동에 둔감한 정밀 펄스와 클록을 만듭니다.\n\n| 555 동작 모드 | 외부 부품 | 출력 파형 | 주기와 펄스폭 공식 | 듀티비 특성 |\n|---|---|---|---|---|\n| **단안정(One-Shot)** | \\(R_a, C\\) | 트리거당 1회 High 펄스 | \\(\\Delta T = R_a C \\ln(3) \\approx 1.1 R_a C\\) | 트리거 시점에만 1회 출력 |\n| **비안정(Astable)** | \\(R_1, R_2, C\\) | 연속 구형파 발진 | \\(T = \\ln(2)(R_1 + 2 R_2) C\\) | \\(D = \\frac{R_1 + R_2}{R_1 + 2 R_2} > 50\\ \\%\\) |\n\n비안정 모드에서는 커패시터가 \\(R_1 + R_2\\)로 충전(\\(\\frac{1}{3}V_{cc} \\to \\frac{2}{3}V_{cc}\\))되고 \\(R_2\\)만으로 방전(\\(\\frac{2}{3}V_{cc} \\to \\frac{1}{3}V_{cc}\\))되므로 \\(T_1 > T_2\\)가 되어 표준 듀티비는 항상 \\(50\\ \\%\\)를 넘습니다.\n\n\\(T_1 = (R_1 + R_2) C \\ln(2), \\qquad T_2 = R_2 C \\ln(2), \\qquad f = \\frac{1}{\\ln(2)(R_1 + 2 R_2) C}\\)\n\n| 555 대표 핀 번호 | 기능 이름 | 비안정 발진기 연결 대상 | 핵심 역할 |\n|---|---|---|---|\n| 1번, 8번 | GND, \\(V_{cc}\\) | 접지, \\(4.5\\)–\\(16\\ \\mathrm{V}\\) 전원 | IC 전원 공급 |\n| 2번, 6번 | TRIG, THRES | 둘을 묶어 커패시터 \\(C\\) 상단 | \\(\\frac{1}{3}V_{cc}\\), \\(\\frac{2}{3}V_{cc}\\) 문턱 감시 |\n| 3번 | OUT | 부하 또는 다음 단 카운터 클록 | 최대 약 \\(200\\ \\mathrm{mA}\\) 구형파 출력 |\n| 4번 | RESET | \\(V_{cc}\\) 직결(미사용 시) | Low 인가 시 강제 출력 0 리셋 |\n| 7번 | DISCH | \\(R_1\\)과 \\(R_2\\) 사이 노드 | 방전 구간에서 \\(R_2\\) 통해 접지 방전 |\n\n실무에서는 ⑴ 7번 방전 핀 과전류를 막기 위해 \\(R_1 \\ge 1\\ \\mathrm{k}\\Omega\\)을 유지하고, ⑵ 5번 Control 핀에 \\(0.01\\ \\mu\\mathrm{F}\\) 바이패스 커패시터를 달며, ⑶ \\(D \\le 50\\ \\%\\)가 필요하면 \\(R_2\\) 병렬 신호 다이오드(1N4148) 우회 또는 후단 2분주 플립플롭을 쓰고, ⑷ 릴레이 같은 유도성 부하에는 반드시 역병렬 **플라이백 다이오드**를 병설합니다.",
+            "stageState": {
+              "assetId": "fig-06-555-astable",
+              "focusLayers": [
+                "vc-curve",
+                "q-output"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch06-s4-555-1hz",
+          "title": "1.00 Hz LED 점멸용 555 비안정 발진기 설계",
+          "given": "표준 커패시터 \\(C = 10.0\\ \\mu\\mathrm{F}\\)와 하한 보호 저항 \\(R_1 = 1.00\\ \\mathrm{k}\\Omega\\)을 사용해 발진 주파수 \\(f = 1.00\\ \\mathrm{Hz}\\)인 555 비안정 발진기의 \\(R_2\\)와 듀티비 \\(D\\)를 설계합니다.",
+          "steps": [
+            {
+              "text": "**1. 총 저항 합 \\(R_1 + 2 R_2\\) 산출:** \\(R_1 + 2 R_2 = \\frac{1}{f C \\ln 2} = \\frac{1}{(1.00)(10.0\\times 10^{-6})\\ln 2} = 144.3\\ \\mathrm{k}\\Omega\\)",
+              "note": "주파수 식에서 커패시터와 \\(\\ln 2\\)를 먼저 나눠 총 저항 항을 구합니다."
+            },
+            {
+              "text": "**2. 방전 저항 \\(R_2\\) 확정:** \\(R_2 = \\frac{144.3 - 1.00}{2} = 71.6\\ \\mathrm{k}\\Omega\\)",
+              "note": "\\(R_1 = 1.00\\ \\mathrm{k}\\Omega \\ge 1\\ \\mathrm{k}\\Omega\\) 조건을 만족해 7번 방전 핀 과전류를 방지합니다."
+            },
+            {
+              "text": "**3. 듀티비 검증:** \\(D = \\frac{R_1 + R_2}{R_1 + 2 R_2} = \\frac{72.6}{144.3} = 50.3\\ \\%\\)",
+              "note": "\\(R_2 \\gg R_1\\) 조건 덕분에 별도 다이오드 없이도 거의 대칭(50.3 %) 구형파를 얻습니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-06-555-astable",
+            "kind": "plot",
+            "title": "555 비안정 발진기의 임계 충전, 방전 전압과 구형파 출력",
+            "svg": "<svg viewBox='0 -5 612 338' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='555 비안정 발진기에서 선형 전압 눈금(0, 1/3 Vcc, 2/3 Vcc, Vcc) 위 커패시터 전압 Vc가 초기 기동(Tinit = ln3/ln2 × T1 ≈ 1.585 T1) 후 정상상태 1/3 Vcc와 2/3 Vcc 사이를 충전(T1)·방전(T2)하며 구형파 Q(t)를 출력하는 파형'><g data-layer='vc-curve'><text x='306' y='13' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>555 비안정 발진기 충전·방전 전압과 구형파 출력</text><line x1='116.0' y1='40.0' x2='116.0' y2='188.0' stroke='#1e293b' stroke-width='1.3'/><line x1='116.0' y1='188.0' x2='574.0' y2='188.0' stroke='#1e293b' stroke-width='1.3'/><line data-group=\"dim\" class='dim' x1='116.0' y1='44.0' x2='574.0' y2='44.0' stroke='#cbd5e1' stroke-width='1.0' stroke-dasharray='4 4'/><line data-group=\"dim\" class='dim' x1='116.0' y1='92.0' x2='574.0' y2='92.0' stroke='#94a3b8' stroke-width='1.0' stroke-dasharray='5 4'/><line data-group=\"dim\" class='dim' x1='116.0' y1='140.0' x2='574.0' y2='140.0' stroke='#94a3b8' stroke-width='1.0' stroke-dasharray='5 4'/><text class='svg-math' x='106' y='49.0' text-anchor='end' fill='#475569' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>CC</tspan></text><g class='frac'><text x='48' y='86.19' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.06' text-anchor='middle' fill='#1e293b' font-weight='700'>2</text><line x1='40.67' y1='92' x2='55.33' y2='92' stroke='#1e293b' stroke-width='1' stroke-linecap='butt'/><text x='48' y='108.51' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.06' text-anchor='middle' fill='#1e293b' font-weight='700'>3</text></g><text class='svg-math' x='64' y='97' text-anchor='start' fill='#c62828' font-size='15.06' font-weight='700'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>CC</tspan></text><g class='frac'><text x='48' y='134.19' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.06' text-anchor='middle' fill='#1e293b' font-weight='700'>1</text><line x1='40.67' y1='140' x2='55.33' y2='140' stroke='#1e293b' stroke-width='1' stroke-linecap='butt'/><text x='48' y='156.51' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.06' text-anchor='middle' fill='#1e293b' font-weight='700'>3</text></g><text class='svg-math' x='64' y='145' text-anchor='start' fill='#2563eb' font-size='15.06' font-weight='700'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>CC</tspan></text><text x='106' y='193.0' text-anchor='end' fill='#475569' font-size='15.06'>0 V</text><line data-group=\"dim\" class='dim' x1='306.2' y1='44.0' x2='306.2' y2='188.0' stroke='#cbd5e1' stroke-width='1.0' stroke-dasharray='4 4'/><line data-group=\"dim\" class='dim' x1='386.2' y1='44.0' x2='386.2' y2='188.0' stroke='#cbd5e1' stroke-width='1.0' stroke-dasharray='4 4'/><line data-group=\"dim\" class='dim' x1='506.2' y1='44.0' x2='506.2' y2='188.0' stroke='#cbd5e1' stroke-width='1.0' stroke-dasharray='4 4'/><polyline fill='none' stroke='#b45309' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round' points='116.0,188.0 123.9,181.6 131.8,175.4 139.8,169.5 147.7,163.9 155.6,158.5 163.5,153.4 171.5,148.5 179.4,143.8 187.3,139.4 195.2,135.1 203.2,131.0 211.1,127.1 219.0,123.4 226.9,119.9 234.9,116.5 242.8,113.2 250.7,110.1 258.6,107.2 266.6,104.3 274.5,101.6 282.4,99.1 290.3,96.6 298.3,94.2 306.2,92.0 310.6,95.6 315.1,99.1 319.5,102.5 324.0,105.7 328.4,108.8 332.9,111.8 337.3,114.7 341.8,117.5 346.2,120.1 350.6,122.7 355.1,125.1 359.5,127.5 364.0,129.8 368.4,132.0 372.9,134.1 377.3,136.2 381.8,138.1 386.2,140.0 391.7,137.0 397.1,134.1 402.6,131.3 408.0,128.6 413.5,126.0 418.9,123.5 424.4,121.0 429.8,118.6 435.3,116.3 440.7,114.1 446.2,111.9 451.7,109.8 457.1,107.7 462.6,105.8 468.0,103.8 473.5,102.0 478.9,100.2 484.4,98.4 489.8,96.8 495.3,95.1 500.7,93.5 506.2,92.0 511.0,95.9 515.9,99.7 520.7,103.4 525.6,106.8 530.4,110.2 535.3,113.4 540.1,116.4 544.9,119.4 549.8,122.2 554.6,124.9 559.5,127.5 564.3,130.0 569.2,132.4 574.0,134.7'/><text class='svg-math' x='128' y='68' text-anchor='start' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>c</tspan><tspan dy='-2.5'>(</tspan><tspan font-style='italic'>t</tspan><tspan>)</tspan></text></g><g data-layer='q-output'><line x1='116.0' y1='210.0' x2='116.0' y2='272.0' stroke='#1e293b' stroke-width='1.3'/><line x1='116.0' y1='272.0' x2='574.0' y2='272.0' stroke='#1e293b' stroke-width='1.3'/><text class='svg-math' x='106' y='225.0' text-anchor='end' fill='#2563eb' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>CC</tspan></text><text x='106' y='277.0' text-anchor='end' fill='#475569' font-size='15.06'>0 V</text><text class='svg-math' x='128' y='244.0' text-anchor='start' fill='#2563eb' font-size='15.06'><tspan font-style='italic'>Q</tspan>(<tspan font-style='italic'>t</tspan>)</text><polyline fill='none' stroke='#2563eb' stroke-width='2.3' points='116.0,272.0 116.0,220.0 306.2,220.0 306.2,272.0 386.2,272.0 386.2,220.0 506.2,220.0 506.2,272.0 574.0,272.0'/><text class='svg-math' x='211.1' y='294.0' text-anchor='middle' fill='#b45309' font-size='15.06' font-weight='700'><tspan font-style='italic'>T</tspan><tspan dy='2.5' font-size='85%'>init</tspan><tspan dy='-2.5'> (기동)</tspan></text><text class='svg-math' x='346.2' y='294.0' text-anchor='middle' fill='#475569' font-size='15.06'><tspan font-style='italic'>T</tspan><tspan dy='2.5' font-size='85%'>2</tspan></text><text class='svg-math' x='446.2' y='294.0' text-anchor='middle' fill='#2563eb' font-size='15.06' font-weight='700'><tspan font-style='italic'>T</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'> (정상)</tspan></text><text x='336.0' y='322.0' text-anchor='middle' fill='#475569' font-size='15.06'>T<tspan dy='2.5' font-size='85%'>init</tspan><tspan dy='-2.5'> = (R</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'>+R</tspan><tspan dy='2.5' font-size='85%'>2</tspan><tspan dy='-2.5'>)C ln 3 ≈ 1.585 T</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'>,  T</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'> = (R</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'>+R</tspan><tspan dy='2.5' font-size='85%'>2</tspan><tspan dy='-2.5'>)C ln 2</tspan></text></g></svg>",
+            "groundClass": "device",
+            "tabLabel": "555 비안정 충전·방전 파형"
+          },
+          {
+            "id": "fig-06-schmitt-hysteresis",
+            "kind": "plot",
+            "title": "비반전 슈미트 트리거 히스테리시스 전달 곡선(1 V, 4 V)",
+            "svg": "<svg viewBox='0 -24 612 324' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='비반전 슈미트 트리거는 입력이 상승할 때 4 V 상한 문턱에서 5 V로 전환하고 하강할 때 1 V 하한 문턱에서 0 V로 전환해 3 V 히스테리시스 잡음 불감대를 형성한다'><g data-layer='axes-band'><text x='306.0' y='-6.0' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>비반전 슈미트 트리거 히스테리시스 루프</text><rect data-group=\"body\" x='198.0' y='56.0' width='258.0' height='164.0' fill='#fef3c7' opacity='0.5'/><line x1='112.0' y1='50.0' x2='112.0' y2='220.0' stroke='#1e293b' stroke-width='1.5' stroke-linecap='round'/><line x1='112.0' y1='220.0' x2='550.0' y2='220.0' stroke='#1e293b' stroke-width='1.5' stroke-linecap='round'/><line x1='112.0' y1='220.0' x2='112.0' y2='225.0' stroke='#1e293b' stroke-width='1.2' stroke-linecap='round'/><text x='112.0' y='246.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><line x1='198.0' y1='220.0' x2='198.0' y2='225.0' stroke='#1e293b' stroke-width='1.2' stroke-linecap='round'/><text x='198.0' y='244.0' text-anchor='middle' fill='#2563eb' font-size='15.06' font-weight='700'>1 V</text><text class='svg-math' x='198.0' y='265.0' text-anchor='middle' fill='#2563eb' font-size='15.06'>(<tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>L</tspan><tspan dy='-2.5'>)</tspan></text><line x1='327.0' y1='220.0' x2='327.0' y2='225.0' stroke='#1e293b' stroke-width='1.2' stroke-linecap='round'/><text x='327.0' y='244.0' text-anchor='middle' fill='#475569' font-size='15.06'>2.5 V</text><text class='svg-math' x='327.0' y='265.0' text-anchor='middle' fill='#475569' font-size='15.06'>(<tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>ref</tspan><tspan dy='-2.5'>)</tspan></text><line x1='456.0' y1='220.0' x2='456.0' y2='225.0' stroke='#1e293b' stroke-width='1.2' stroke-linecap='round'/><text x='456.0' y='244.0' text-anchor='middle' fill='#c62828' font-size='15.06' font-weight='700'>4 V</text><text class='svg-math' x='456.0' y='265.0' text-anchor='middle' fill='#c62828' font-size='15.06'>(<tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>U</tspan><tspan dy='-2.5'>)</tspan></text><line x1='542.0' y1='220.0' x2='542.0' y2='225.0' stroke='#1e293b' stroke-width='1.2' stroke-linecap='round'/><text x='542.0' y='246.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>5 V</text><text x='100.0' y='61.0' text-anchor='end' fill='#15803d' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>5 V</text><text x='100.0' y='225.0' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0 V</text><text x='112.0' y='38.0' text-anchor='start' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>출력 전압</text><text class='svg-math' x='327.0' y='292.0' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'>입력 전압 <tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>in</tspan><tspan dy='-2.5'> (V)</tspan></text></g><g data-layer='hysteresis-loop'><polyline fill='none' stroke='#c62828' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' points='112.0,220.0 456.0,220.0 456.0,56.0 542.0,56.0'/><polyline fill='none' stroke='#2563eb' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' points='542.0,56.0 198.0,56.0 198.0,220.0 112.0,220.0'/><line x1='470.0' y1='167.5' x2='470.0' y2='117.5' stroke='#c62828' stroke-width='1.8'/><path d='M470.0,108.5 L473.8,117.5 L466.2,117.5 Z' fill='#c62828' stroke='#c62828' stroke-width='0.75' stroke-linejoin='round'/><line x1='184.0' y1='108.5' x2='184.0' y2='158.5' stroke='#2563eb' stroke-width='1.8'/><path d='M184.0,167.5 L180.2,158.5 L187.8,158.5 Z' fill='#2563eb' stroke='#2563eb' stroke-width='0.75' stroke-linejoin='round'/><line x1='284.0' y1='208.0' x2='378.2' y2='208.0' stroke='#c62828' stroke-width='1.8'/><path d='M387.2,208.0 L378.2,211.8 L378.2,204.2 Z' fill='#c62828' stroke='#c62828' stroke-width='0.75' stroke-linejoin='round'/><line x1='387.2' y1='68.0' x2='293.0' y2='68.0' stroke='#2563eb' stroke-width='1.8'/><path d='M284.0,68.0 L293.0,64.2 L293.0,71.8 Z' fill='#2563eb' stroke='#2563eb' stroke-width='0.75' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'><line x1='204.0' y1='128.0' x2='204.0' y2='148.0' stroke='#b45309' stroke-width='1.0'/><line x1='450.0' y1='128.0' x2='450.0' y2='148.0' stroke='#b45309' stroke-width='1.0'/><line x1='213.0' y1='138.0' x2='441.0' y2='138.0' stroke='#b45309' stroke-width='1.0'/><path d='M450.0,138.0 L441.0,140.7 L441.0,135.3 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><path d='M204.0,138.0 L213.0,135.3 L213.0,140.7 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='327.0' y='126.0' text-anchor='middle' fill='#b45309' font-size='15.06' font-weight='700'>폭 Δ<tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>H</tspan><tspan dy='-2.5'> = 3.0 V</tspan></text></g><text x='327.0' y='160.0' text-anchor='middle' fill='#78350f' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>(잡음 불감대)</text></g></svg>",
+            "groundClass": "other",
+            "tabLabel": "슈미트 이력 전달 루프"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech06-555-duty50",
+            "note": "「표준 555 비안정 발진기에서 \\(R_1 = R_2\\)로 같게 두면 High 시간과 Low 시간이 같아 듀티비 50 %가 나온다」고 오해하기 쉽습니다. 그렇지 않습니다 — 충전은 \\(R_1 + R_2\\)를 지나고 방전은 \\(R_2\\)만 지나므로 \\(R_1 = R_2\\)일 때 \\(D = \\frac{R_1 + R_2}{R_1 + 2 R_2} = \\frac{2}{3} = 66.7\\ \\%\\)가 됩니다. 이렇게 믿기 쉬운 까닭은 충·방전 경로에 똑같은 저항이 걸린다고 가정하기 때문입니다. 대칭에 가까운 구형파는 \\(R_2 \\gg R_1\\)으로 선정하거나 출력단에 2분주 토글 플립플롭을 붙여 얻습니다.",
+            "belief": "「555 비안정 발진기에서 \\(R_1 = R_2\\)로 놓으면 50 % 대칭 구형파가 출력된다」",
+            "refute": "충전 저항(\\(R_1 + R_2\\))이 방전 저항(\\(R_2\\))보다 항상 크므로 \\(R_1 = R_2\\)이면 듀티비가 66.7 %가 되며 표준 회로에서는 50 % 이하가 불가능합니다.",
+            "why": "방전 트랜지스터가 \\(R_1\\)을 단락시켜 충전과 방전 경로가 비대칭이 되는 구조를 놓치기 때문입니다.",
+            "model": "\\(R_2 \\gg R_1\\)을 택하거나 충전 다이오드 우회 경로 또는 후단 2분주 플립플롭으로 50 %를 구현합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-s4-01",
+            "title": "555 비안정 발진기 주파수와 듀티비 계산",
+            "prompt": "\\(R_1 = 2.00\\ \\mathrm{k}\\Omega\\), \\(R_2 = 10.0\\ \\mathrm{k}\\Omega\\), \\(C = 0.100\\ \\mu\\mathrm{F}\\)인 555 비안정 발진기의 발진 주파수 \\(f\\)와 듀티비 \\(D\\) (%)는 얼마인가요?",
+            "answer": "\\(T = \\ln(2)(2.00 + 20.0)(10^3)(0.100\\times 10^{-6}) = 1.525\\ \\mathrm{ms}\\)이므로 \\(f = 656\\ \\mathrm{Hz}\\), \\(D = \\frac{12.0}{22.0} = 54.5\\ \\%\\)입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "555 비안정 듀티비 구조와 전원 독립성 판별",
+          "prompt": "표준 555 비안정 회로에서 \\(R_1=R_2\\)일 때 High 듀티비를 고르시오. 이상화한 회로에서 전원 전압을 바꿔도 주파수가 일정한 이유도 판정하시오.",
+          "slot1Label": "① 표준 555 비안정 발진기에서 \\(R_1 = R_2\\)일 때의 듀티비와 원인",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "High가 Low의 두 배, 듀티비 \\(\\frac{2}{3}\\)"
+            },
+            {
+              "id": "b",
+              "label": "High와 Low 시간이 같아 듀티비 \\(\\frac{1}{2}\\)"
+            },
+            {
+              "id": "c",
+              "label": "Low가 High의 두 배, 듀티비 \\(\\frac{1}{3}\\)"
+            }
+          ],
+          "slot2Label": "② 공급전압 \\(V_{cc}\\) 변화에도 555 주파수가 이론상 변하지 않는 근거",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "비교기 문턱이 절대전압으로 일정하게 유지됨"
+            },
+            {
+              "id": "y",
+              "label": "충·방전 문턱이 전원과 같은 비율로 변함"
+            },
+            {
+              "id": "z",
+              "label": "전원 증가에 따라 저항과 커패시턴스가 반비례"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "충전 경로는 \\(R_1+R_2\\), 방전 경로는 \\(R_2\\)입니다. 문턱이 전원 전압의 \\(\\frac{1}{3}\\)과 \\(\\frac{2}{3}\\)이어서 충·방전 시간식에서 전원 전압이 약분됩니다.",
+          "errMsg": "충전은 \\(R_1+R_2\\), 방전은 \\(R_2\\) 단독 경로이므로 \\(R_1=R_2\\)이면 \\(D = \\frac{2}{3}\\)(66.7 %)이며, 문턱이 \\(V_{cc}\\)에 비례해 충전식에서 \\(V_{cc}\\)가 약분됩니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-mech06-demorgan",
+        "sectionRef": "sec-digital-boolean-sop",
+        "anchorText": "**2. 조합 논리 게이트와 불 대수 법칙**",
+        "kind": "derivation",
+        "topic": "드 모르간 법칙",
+        "name": "드 모르간 법칙을 이용한 NAND-OR 쌍대 변환",
+        "latex": "\\overline{A B} = \\bar{A} + \\bar{B}",
+        "appliesTo": "하나의 게이트 종류(모두 NAND 또는 모두 NOR)만으로 조합 논리 회로를 구현해 IC 개수를 줄일 때 씁니다.",
+        "assumptions": [
+          "두 논리 변수 A, B는 이상적인 이진 값 0 또는 1만 가집니다."
+        ],
+        "variables": {
+          "A": "첫 번째 이진 논리 입력",
+          "B": "두 번째 이진 논리 입력"
+        },
+        "derivationSteps": [
+          {
+            "text": "두 입력 \\(A, B\\)가 모두 \\(1\\)일 때만 \\(A B = 1\\)이므로 그 부정 \\(\\overline{A B}\\)는 \\(A = 1, B = 1\\)일 때만 \\(0\\), 나머지 세 조합에서는 모두 \\(1\\)입니다.",
+            "equations": [
+              "A = 1,\\; B = 1 \\to \\overline{A B} = 0"
+            ]
+          },
+          {
+            "text": "반전 입력의 논리합 \\(\\bar{A} + \\bar{B}\\) 역시 \\(\\bar{A} = 0, \\bar{B} = 0\\) (즉 \\(A = 1, B = 1\\))일 때만 \\(0\\)이고 나머지는 \\(1\\)이므로 모든 4개 진리표 행에서 일치합니다.",
+            "equations": [
+              "\\overline{A B} = \\bar{A} + \\bar{B}"
+            ]
+          }
+        ],
+        "notes": "양변에 다시 부정을 취하고 이중 부정 법칙을 쓰면 곱의 합(SOP) 식을 2단 NAND-NAND 회로로 곧장 바꿀 수 있습니다."
+      },
+      {
+        "id": "f-mech06-kmap-sop-nand",
+        "sectionRef": "sec-digital-boolean-sop",
+        "anchorText": "**3. SOP/POS와 카르노 맵 최소화**",
+        "kind": "derivation",
+        "topic": "SOP NAND-NAND 변환",
+        "name": "드 모르간 이중 부정을 이용한 SOP의 2단 NAND 구현 유도",
+        "latex": "A B + C D = \\overline{\\overline{A B}\\,\\overline{C D}}",
+        "appliesTo": "AND-OR 2단 회로를 단일 종류 74LS00 NAND 게이트 IC만으로 구현해 부품 종류와 개수를 줄일 때 씁니다.",
+        "assumptions": [
+          "논리식 X가 곱의 합(SOP) 정규형 또는 최소화 형태로 주어집니다."
+        ],
+        "variables": {
+          "A, B, C, D": "이진 논리 입력 변수",
+          "X": "조합 논리 출력"
+        },
+        "derivationSteps": [
+          {
+            "text": "SOP 논리식 전체에 이중 부정(\\(\\overline{\\overline{X}} = X\\))을 적용해도 논리값은 바뀌지 않습니다.",
+            "equations": [
+              "X = A B + C D = \\overline{\\overline{A B + C D}}"
+            ]
+          },
+          {
+            "text": "안쪽 부정 바에 드 모르간 법칙 \\(\\overline{P + Q} = \\bar{P}\\bar{Q}\\)를 적용해 합(OR)을 곱(AND)으로 바꿉니다.",
+            "equations": [
+              "X = \\overline{\\overline{A B}\\,\\overline{C D}}"
+            ]
+          }
+        ],
+        "notes": "결과식은 1단 NAND 두 개(\\(\\overline{AB}, \\overline{CD}\\))의 출력을 2단 NAND 하나에 넣은 구조와 정확히 같습니다."
+      },
+      {
+        "id": "f-mech06-noise-margin",
+        "sectionRef": "sec-ttl-cmos-levels",
+        "anchorText": "**2. 팬아웃 한계와 혼합 구동**",
+        "kind": "derivation",
+        "topic": "잡음 여유",
+        "name": "TTL 및 CMOS 게이트의 High, Low 잡음 여유 산정식",
+        "latex": "\\mathrm{NM}_H = V_{OH,\\min} - V_{IH,\\min}",
+        "appliesTo": "송신 게이트 출력에 외부 전자기 잡음이 실려도 수신 게이트가 논리 상태를 오인하지 않는 최대 잡음 폭을 구할 때 씁니다.",
+        "assumptions": [
+          "송신단 출력 전류가 허용 팬아웃 범위 안에 있어 V_OH(min)과 V_OL(max) 보장이 성립합니다."
+        ],
+        "variables": {
+          "V_{OH,\\min}": "구동 게이트 High 출력 최솟값",
+          "V_{IH,\\min}": "수신 게이트 High 인식 문턱 최솟값",
+          "V_{OL,\\max}": "구동 게이트 Low 출력 최댓값",
+          "V_{IL,\\max}": "수신 게이트 Low 인식 문턱 최댓값"
+        },
+        "derivationSteps": [
+          {
+            "text": "High 신호가 음(-)의 잡음 스파이크로 전압이 떨어져도 수신단이 High로 읽으려면 \\(V_{IH,\\min}\\) 이상을 유지해야 하므로 여유 폭을 뺄셈으로 구합니다.",
+            "equations": [
+              "\\mathrm{NM}_H = V_{OH,\\min} - V_{IH,\\min}"
+            ]
+          },
+          {
+            "text": "Low 신호가 양(+)의 잡음 스파이크로 들떠도 수신단이 Low로 읽으려면 \\(V_{IL,\\max}\\) 이하에 머물러야 합니다.",
+            "equations": [
+              "\\mathrm{NM}_L = V_{IL,\\max} - V_{OL,\\max}"
+            ]
+          }
+        ],
+        "notes": "표준 5 V CMOS가 74LS TTL보다 문턱 중간 폭이 넓어 잡음 여유가 훨씬 큽니다."
+      },
+      {
+        "id": "f-mech06-555-astable",
+        "sectionRef": "sec-schmitt-555-ic",
+        "anchorText": "**2. 555 타이머 IC 기본 구조와 모드**",
+        "kind": "derivation",
+        "topic": "555 비안정 발진기",
+        "name": "555 비안정 발진기 충전과 방전 주기 및 주파수 유도",
+        "latex": "f = \\frac{1}{\\ln(2)(R_1 + 2 R_2) C}",
+        "appliesTo": "555 타이머 비안정 발진기의 발진 주파수와 듀티비를 저항 R_1, R_2 및 커패시터 C로 설계할 때 씁니다.",
+        "assumptions": [
+          "초기 기동 이후 커패시터 전압이 정상주기 안에서 \\(\\frac{1}{3}V_{cc}\\)와 \\(\\frac{2}{3}V_{cc}\\) 사이를 왕복합니다."
+        ],
+        "variables": {
+          "R_1": "전원과 방전 핀(7번) 사이 저항",
+          "R_2": "방전 핀(7번)과 문턱 핀(6번) 사이 저항",
+          "C": "타이밍 커패시터",
+          "f": "발진 주파수"
+        },
+        "derivationSteps": [
+          {
+            "text": "1차 RC 충전식 \\(V_C(t) = V_{cc}(1 - e^{-\\frac{t}{(R_1+R_2)C}})\\)에서 \\(\\frac{1}{3}V_{cc}\\) 도달 시각 \\(t_a\\)와 \\(\\frac{2}{3}V_{cc}\\) 도달 시각 \\(t_b\\)를 빼서 High 시간 \\(T_1\\)을 구합니다.",
+            "equations": [
+              "t_b = -(R_1 + R_2)C \\ln\\!\\left(\\frac{1}{3}\\right), \\qquad t_a = -(R_1 + R_2)C \\ln\\!\\left(\\frac{2}{3}\\right)",
+              "T_1 = t_b - t_a = (R_1 + R_2) C \\ln(2)"
+            ]
+          },
+          {
+            "text": "방전 구간에서는 방전 트랜지스터가 켜져 \\(C\\)가 \\(R_2\\)만 통해 \\(\\frac{2}{3}V_{cc}\\)에서 \\(\\frac{1}{3}V_{cc}\\)로 절반까지 떨어지므로 반감기 \\(T_2 = R_2 C \\ln(2)\\)를 더합니다.",
+            "equations": [
+              "T = T_1 + T_2 = \\ln(2)(R_1 + 2 R_2) C",
+              "f = \\frac{1}{\\ln(2)(R_1 + 2 R_2) C}"
+            ]
+          }
+        ],
+        "notes": "첫 0 V에서 \\(\\frac{2}{3}V_{cc}\\)까지 충전하는 맨 처음 기동 펄스만 정상 주기 \\(T_1\\)보다 조금 더 깁니다."
+      },
+      {
+        "id": "f-mech06-555-oneshot",
+        "sectionRef": "sec-schmitt-555-ic",
+        "anchorText": "| 555 동작 모드 |",
+        "kind": "derivation",
+        "topic": "555 단안정 펄스폭",
+        "name": "555 타이머 단안정(One-Shot) 정확한 펄스폭 유도",
+        "latex": "\\Delta T = R_a C \\ln(3) \\approx 1.099\\,R_a C",
+        "appliesTo": "555 단안정 타이머의 저항 R_a와 커패시터 C로부터 출력 High 유지 시간의 정확한 값을 구할 때 씁니다.",
+        "assumptions": [
+          "트리거 직전 커패시터는 방전되어 \\(0\\ \\mathrm{V}\\)이고, 상한 문턱전압은 정확히 \\(\\frac{2}{3}V_{cc}\\)입니다."
+        ],
+        "variables": {
+          "R_a": "외부 타이밍 저항",
+          "C": "외부 타이밍 커패시터",
+          "\\Delta T": "출력 High 유지 펄스폭"
+        },
+        "derivationSteps": [
+          {
+            "text": "트리거 직후 커패시터는 0 V에서 \\(V_{cc}\\)를 향해 1차 RC 지수 충전됩니다.",
+            "equations": [
+              "V_C(t) = V_{cc}\\left(1 - e^{-\\frac{t}{R_a C}}\\right)"
+            ]
+          },
+          {
+            "text": "상한 비교기 문턱 \\(V_C(\\Delta T) = \\frac{2}{3}V_{cc}\\)을 대입하면 \\(V_{cc}\\)가 양변에서 약분됩니다.",
+            "equations": [
+              "1 - e^{-\\frac{\\Delta T}{R_a C}} = \\frac{2}{3}",
+              "e^{-\\frac{\\Delta T}{R_a C}} = \\frac{1}{3}"
+            ]
+          },
+          {
+            "text": "양변에 자연로그를 취해 펄스폭을 정리합니다.",
+            "equations": [
+              "\\Delta T = R_a C \\ln(3) \\approx 1.099\\,R_a C"
+            ]
+          }
+        ],
+        "notes": "데이터시트 근사식 1.1 R_a C는 ln(3) = 1.09861…을 반올림한 값입니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch06-p01",
+      "section": "sec-digital-boolean-sop",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "12비트 부호 없는 이진수로 나타낼 수 있는 가장 큰 10진 정수(a)와, 8비트 이진수 \\(10110110_2\\)에 대응하는 10진수(b) 및 16진수(c)를 구하시오.",
+      "solutionTemplate": "(a) 12비트 최댓값: \\(2^{12} - 1 = ___BLANK_1___\\)\n(b) \\(10110110_2\\) 10진수: \\(128 + 32 + 16 + 4 + 2 = ___BLANK_2___\\)\n(c) 상위 4비트(\\(1011_2 = 11\\))와 하위 4비트(\\(0110_2 = 6\\))를 16진수로 묶으면 ___BLANK_3___ 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(4096 - 1\\)",
+          "answer": "4095",
+          "explanation": "\\(2^{12} - 1 = 4096 - 1 = 4095\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "각 자리 가중치 합산",
+          "answer": "182",
+          "explanation": "\\(128 + 32 + 16 + 4 + 2 = 182\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "11은 16진수 B",
+          "answer": "B6",
+          "explanation": "상위 니블 \\(1011_2 = \\mathrm{B}_{16}\\), 하위 니블 \\(0110_2 = 6_{16}\\)이므로 \\(\\mathrm{B6}_{16}\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "noDiagramReason": "이진 비트 최댓값과 16진 변환 기초 연습입니다."
+    },
+    {
+      "id": "ch06-p02",
+      "section": "sec-sequential-flipflops",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "10개의 토글 플립플롭이 직렬 연결된 10비트 이진 카운터에 \\(51.2\\ \\mathrm{kHz}\\) 클록을 넣을 때 (a) 전체 계수 가능 상태 수와 (b) 최상위 비트 \\(Q_9\\)의 출력 주파수(Hz)를 구하시오.",
+      "solutionTemplate": "조건: 단수 \\(N = 10\\), 입력 클록 \\(f_{\\mathrm{clk}} = 51200\\ \\mathrm{Hz}\\)\n(a) 총 상태 수: \\(2^{10} = ___BLANK_1___\\)\n(b) 출력 주파수: \\(f_{Q_9} = \\frac{51200}{2^{10}} = ___BLANK_2___\\ \\mathrm{Hz}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "2의 10제곱",
+          "answer": "1024",
+          "explanation": "10비트 이진 카운터는 \\(0\\)–\\(1023\\)까지 총 \\(2^{10} = 1024\\)개 상태를 셉니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{51200}{1024}\\)",
+          "answer": "50.0",
+          "explanation": "\\(\\frac{51200}{1024} = 50.0\\ \\mathrm{Hz}\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "noDiagramReason": "다단 이진 카운터 상태 수와 분주 주파수 기본 연습입니다."
+    },
+    {
+      "id": "ch06-p03",
+      "section": "sec-ttl-cmos-levels",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "74LS00 TTL 게이트의 전압 규격이 \\(V_{OH,\\min} = 2.70\\ \\mathrm{V}\\), \\(V_{IH,\\min} = 2.00\\ \\mathrm{V}\\), \\(V_{IL,\\max} = 0.800\\ \\mathrm{V}\\), \\(V_{OL,\\max} = 0.400\\ \\mathrm{V}\\)일 때 (a) High 잡음 여유 \\(\\mathrm{NM}_H\\) (V)와 (b) Low 잡음 여유 \\(\\mathrm{NM}_L\\) (V)를 구하시오.",
+      "solutionTemplate": "(a) High 잡음 여유: \\(\\mathrm{NM}_H = V_{OH,\\min} - V_{IH,\\min} = ___BLANK_1___\\ \\mathrm{V}\\)\n(b) Low 잡음 여유: \\(\\mathrm{NM}_L = V_{IL,\\max} - V_{OL,\\max} = ___BLANK_2___\\ \\mathrm{V}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(2.70 - 2.00\\)",
+          "answer": "0.700",
+          "explanation": "\\(\\mathrm{NM}_H = 2.70 - 2.00 = 0.700\\ \\mathrm{V}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(0.800 - 0.400\\)",
+          "answer": "0.400",
+          "explanation": "\\(\\mathrm{NM}_L = 0.800 - 0.400 = 0.400\\ \\mathrm{V}\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "noDiagramReason": "TTL 데이터시트 전압 규격으로부터 잡음 여유 계산 연습입니다."
+    },
+    {
+      "id": "ch06-p04",
+      "section": "sec-schmitt-555-ic",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "555 타이머를 단안정(one-shot) 모드로 결선하고 외부 저항 \\(R_a = 100\\ \\mathrm{k}\\Omega\\), 커패시터 \\(C = 22.0\\ \\mu\\mathrm{F}\\)를 달았을 때 트리거 입력 후 출력이 High를 유지하는 펄스폭 \\(\\Delta T\\) (s)를 구하시오.",
+      "solutionTemplate": "조건: \\(R_a = 100\\ \\mathrm{k}\\Omega\\), \\(C = 22.0\\ \\mu\\mathrm{F}\\)\n단안정 펄스폭: \\(\\Delta T \\approx 1.1 R_a C = ___BLANK_1___\\ \\mathrm{s}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(1.1 \\times 100\\times 10^3 \\times 22.0\\times 10^{-6}\\)",
+          "answer": "2.42",
+          "explanation": "\\(\\Delta T = 1.1 \\times 100000 \\times 22.0 \\times 10^{-6} = 2.42\\ \\mathrm{s}\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "noDiagramReason": "555 단안정 타이머 펄스폭 계산 연습입니다."
+    },
+    {
+      "id": "ch06-p05",
+      "section": "sec-digital-boolean-sop",
+      "ramp": 2,
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "3변수 진리표에서 출력 \\(X = 1\\)인 최소항이 \\(m_0(000), m_2(010), m_4(100), m_6(110), m_7(111)\\)일 때 (a) 양 끝 열 순환 인접 4칸 묶음이 남기는 단일 문자, (b) \\(m_6, m_7\\) 2칸 묶음이 남기는 항, (c) 최소 SOP 식을 구하시오.",
+      "solutionTemplate": "(a) \\(m_0(000), m_2(010), m_4(100), m_6(110)\\) 네 칸에서 공통으로 고정된 비트는 \\(C = ___BLANK_1___\\) 입니다.\n(b) \\(m_6(110), m_7(111)\\) 두 칸에서 \\(C\\)만 변하고 공통 고정된 곱항은 ___BLANK_2___ 입니다.\n(c) 따라서 최소 SOP 식은 \\(X = ___BLANK_3___\\) 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "네 최소항의 마지막 비트",
+          "answer": "0",
+          "explanation": "네 칸 모두 \\(C = 0\\)이므로 \\(A, B\\)가 모두 소거되어 \\(\\bar{C}\\)만 남습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "A=1, B=1 공통",
+          "answer": "AB",
+          "explanation": "\\(A = 1, B = 1\\)이 공통이므로 항은 \\(AB\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "두 묶음의 OR 합",
+          "answer": "\\bar{C}+AB",
+          "explanation": "최소 SOP 식은 \\(X = \\bar{C} + AB\\)이며, 드 모르간 변환으로 \\(\\overline{C\\,\\overline{AB}}\\)로도 구현됩니다."
+        }
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "noDiagramReason": "카르노 맵 순환 인접 묶음과 드 모르간 NAND 변환을 단계별로 채우는 연습입니다."
+    },
+    {
+      "id": "ch06-p06",
+      "section": "sec-schmitt-555-ic",
+      "ramp": 2,
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "\\(C = 0.470\\ \\mu\\mathrm{F}\\)를 사용해 발진 주파수 \\(f = 200\\ \\mathrm{Hz}\\), 듀티비 \\(D = 60.0\\ \\%\\)인 555 비안정 발진기를 설계합니다. (a) High 시간 \\(T_1\\) (ms)과 Low 시간 \\(T_2\\) (ms), (b) 필요한 \\(R_2\\) (\\(\\mathrm{k}\\Omega\\))와 \\(R_1\\) (\\(\\mathrm{k}\\Omega\\))을 구하시오.",
+      "solutionTemplate": "전체 주기: \\(T = \\frac{1}{200} = 5.00\\ \\mathrm{ms}\\)\n(a) \\(T_1 = 0.600 T = ___BLANK_1___\\ \\mathrm{ms}\\), \\(T_2 = 0.400 T = ___BLANK_2___\\ \\mathrm{ms}\\)\n(b) \\(R_2 = \\frac{T_2}{C\\ln(2)} = ___BLANK_3___\\ \\mathrm{k}\\Omega\\)\n\\(R_1 = \\frac{T_1}{C\\ln(2)} - R_2 = ___BLANK_4___\\ \\mathrm{k}\\Omega\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(0.600 \\times 5.00\\)",
+          "answer": "3.00",
+          "explanation": "High 유지 시간은 \\(T_1 = 3.00\\ \\mathrm{ms}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(0.400 \\times 5.00\\)",
+          "answer": "2.00",
+          "explanation": "Low 유지 시간은 \\(T_2 = 2.00\\ \\mathrm{ms}\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(\\frac{0.00200}{0.470\\times 10^{-6}\\times 0.6931}\\)",
+          "answer": "6.14",
+          "explanation": "방전식에서 먼저 \\(R_2 = 6.14\\ \\mathrm{k}\\Omega\\)을 유일하게 결정합니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "\\(\\frac{T_1}{C\\ln(2)} - R_2\\)",
+          "answer": "3.07",
+          "explanation": "\\(R_1 + R_2 = 9.21\\ \\mathrm{k}\\Omega\\)에서 \\(R_2 = 6.14\\ \\mathrm{k}\\Omega\\)을 빼면 \\(R_1 = 3.07\\ \\mathrm{k}\\Omega\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "noDiagramReason": "555 비안정 발진기 목표 주파수와 듀티비로부터 R1, R2를 역산하는 병목 연습입니다."
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch06-q01",
+      "level": 4,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "(a) 8비트 부호 없는 이진 정수의 최댓값을 구하고, (b) 10진수 \\(219\\)를 16진수로 변환하시오. (c) 불 식 \\(X = A B C + \\bar{A} B C + B\\bar{C}\\)를 불 대수 법칙으로 가장 간단히 줄이시오.",
+      "answer": "(a) 255, (b) 16진수 DB, (c) \\(X = B\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 8비트 부호 없는 정수의 최댓값은 \\(2^8 - 1\\)입니다.",
+          "equations": [
+            "N_{\\max} = 2^8 - 1 = 255"
+          ]
+        },
+        {
+          "text": "(b) \\(219 = 128 + 64 + 16 + 8 + 2 + 1\\)이므로 8비트 이진수 \\(1101\\,1011_2\\)를 4비트씩 끊어 16진수로 적습니다.",
+          "equations": [
+            "219_{10} = 1101\\,1011_2 = \\mathrm{DB}_{16}"
+          ]
+        },
+        {
+          "text": "(c) 앞 두 항에서 \\(B C\\)를 묶어 \\(A + \\bar{A} = 1\\)을 쓰고, 남은 식에서 \\(B\\)를 묶어 \\(C + \\bar{C} = 1\\)을 씁니다.",
+          "equations": [
+            "X = (A + \\bar{A})B C + B\\bar{C} = B(C + \\bar{C}) = B"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech06-demorgan"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-digital-boolean-sop",
+      "parTimeSec": 240,
+      "noDiagramReason": "이진·16진 변환과 불 대수 간소화를 묻는 기초 문제입니다."
+    },
+    {
+      "id": "ch06-q02",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "안전 인터록 회로의 3개 입력 \\((A, B, C)\\)에 대해 출력 \\(X = 1\\)이 되는 최소항 번호가 \\(m_1(001),\\ m_3(011),\\ m_5(101),\\ m_6(110),\\ m_7(111)\\)이고 나머지는 \\(0\\)입니다. (a) 정규 곱의 합(SOP) 논리식을 쓰고, (b) 카르노 맵으로 간소화한 최소 식과 그 식의 곱항 수를 구하고 드 모르간 법칙으로 NAND 등가식을 쓰시오.",
+      "answer": "(a) \\(X = \\bar{A}\\bar{B}C + \\bar{A}BC + A\\bar{B}C + AB\\bar{C} + ABC\\), (b) 최소 식 \\(X = C + A B\\) (2항), NAND 등가식은 \\(X=\\overline{\\bar C\\,\\overline{AB}}\\)입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 출력이 1인 5개 최소항을 OR로 연결해 정규 SOP 식을 적습니다.",
+          "equations": [
+            "X = \\bar{A}\\bar{B}C + \\bar{A}BC + A\\bar{B}C + AB\\bar{C} + ABC"
+          ]
+        },
+        {
+          "text": "(b) 카르노 맵에서 \\(C = 1\\)인 네 칸(\\(m_1, m_3, m_5, m_7\\))을 묶으면 \\(C\\)가 남고, \\(m_6(110)\\)과 \\(m_7(111)\\) 두 칸을 묶으면 \\(A B\\)가 남아 2항의 최소 식이 됩니다.",
+          "equations": [
+            "X = C + A B = \\overline{\\bar{C}\\,\\overline{A B}}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech06-demorgan"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-digital-boolean-sop",
+      "parTimeSec": 300,
+      "noDiagramReason": "3입력 진리표의 곱의 합(SOP)과 카르노 맵 최소화를 다루는 문제입니다."
+    },
+    {
+      "id": "ch06-q03",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "\\(160.0\\ \\mathrm{kHz}\\) 구형파 클록 뒤에 7490 10진 카운터 1단과 토글 JK 플립플롭 3단을 직렬 연결했습니다. (a) 총 분주비, (b) 최종 출력 주파수(kHz)와 주기(ms), (c) 8비트 이진 카운터를 따로 연결할 때의 최대 계수 상태 수를 구하시오.",
+      "answer": "(a) 분주비 80, (b) 주파수 \\(2.00\\ \\mathrm{kHz}\\), 주기 \\(0.500\\ \\mathrm{ms}\\), (c) 256개 상태",
+      "solutionOutline": [
+        {
+          "text": "(a) 10진 카운터(10분주)와 3단 이진 카운터(\\(2^3 = 8\\)분주)의 직렬 곱으로 총 분주비를 구합니다.",
+          "equations": [
+            "N_{\\mathrm{div}} = 10 \\times 2^3 = 80"
+          ]
+        },
+        {
+          "text": "(b) 입력 주파수를 80으로 나누어 출력 주파수와 주기를 계산합니다.",
+          "equations": [
+            "f_{\\mathrm{out}} = \\frac{160.0\\ \\mathrm{kHz}}{80} = 2.00\\ \\mathrm{kHz}, \\qquad T_{\\mathrm{out}} = \\frac{1}{2000} = 0.500\\ \\mathrm{ms}"
+          ]
+        },
+        {
+          "text": "(c) 8단 이진 카운터는 \\(2^8 = 256\\)개 상태(\\(0\\)–\\(255\\))를 순환 계수합니다.",
+          "equations": []
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-sequential-flipflops",
+      "parTimeSec": 360,
+      "noDiagramReason": "10진 카운터와 이진 플립플롭 분주기 직렬 체인의 출력 주파수 계산 문제입니다."
+    },
+    {
+      "id": "ch06-q04",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "74LS TTL 규격이 \\(I_{OH,\\max}=-0.400\\ \\mathrm{mA}\\), \\(I_{IH}=20.0\\ \\mu\\mathrm{A}\\), \\(I_{OL,\\max}=8.00\\ \\mathrm{mA}\\), \\(I_{IL}=-0.400\\ \\mathrm{mA}\\)입니다. (a) 최대 팬아웃을 구하시오. (b) \\(5.00\\ \\mathrm{V}\\) 오픈-컬렉터(\\(V_{OL}=0.400\\ \\mathrm{V}\\))로 입력 3개(\\(V_{IH,\\min}=2.00\\ \\mathrm{V}\\))를 구동할 때 출력의 차단 누설은 무시하고 Low 입력 전류는 포함하여 \\(R_{p,\\min}\\) (\\(\\Omega\\))과 \\(R_{p,\\max}\\) (\\(\\mathrm{k}\\Omega\\))을 구하시오.",
+      "answer": "(a) 팬아웃은 20개입니다. (b) \\(R_{p,\\min}\\approx676\\,\\Omega\\), \\(R_{p,\\max}=50.0\\,\\mathrm{k}\\Omega\\)입니다. 하한을 정수로 올려 잡으면 \\(677\\,\\Omega\\)부터입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) High 소싱 한계와 Low 싱킹 한계 중 작은 값을 팬아웃으로 취합니다.",
+          "equations": [
+            "N_H = \\frac{0.400\\ \\mathrm{mA}}{0.0200\\ \\mathrm{mA}} = 20, \\qquad N_L = \\frac{8.00\\ \\mathrm{mA}}{0.400\\ \\mathrm{mA}} = 20 \\to N_{\\mathrm{fan}} = 20"
+          ]
+        },
+        {
+          "text": "(b) Low 입력 세 개가 출력으로 내보내는 전류만큼 풀업 전류의 한도가 줄어듭니다.",
+          "equations": [
+            "I_p=8.00-3\\times0.400=6.80\\ \\mathrm{mA}",
+            "R_{p,\\min}=\\frac{5.00-0.400}{6.80\\times10^{-3}}\\approx676.47\\ \\Omega"
+          ]
+        },
+        {
+          "text": "(b) High에서는 입력 세 개에 필요한 전류로 전압 강하의 상한을 나눕니다.",
+          "equations": [
+            "R_{p,\\max} = \\frac{5.00 - 2.00}{3 \\times 20.0\\times 10^{-6}} = 50.0\\ \\mathrm{k}\\Omega"
+          ]
+        },
+        {
+          "text": "검산하면 575 Ω에서는 저항만으로 8 mA가 흐릅니다. 입력 전류까지 합치면 9.2 mA로 한도를 넘습니다."
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech06-noise-margin"
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-ttl-cmos-levels",
+      "parTimeSec": 360,
+      "noDiagramReason": "74LS TTL 팬아웃 계산 및 오픈-컬렉터 풀업 저항 상·하한 설계 문제입니다."
+    },
+    {
+      "id": "ch06-q05",
+      "level": 7,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "\\(0\\)–\\(5.00\\ \\mathrm{V}\\)로 동작하는 비반전 슈미트 트리거의 하한 문턱전압이 \\(V_L = 1.00\\ \\mathrm{V}\\), 상한 문턱전압이 \\(V_U = 4.00\\ \\mathrm{V}\\)입니다. 초기 출력 \\(0\\ \\mathrm{V}\\) 상태에서 \\(V_{\\mathrm{in}}(t) = 2.50 + 2.00\\sin(200\\pi t)\\ \\mathrm{V}\\)(\\(f = 100.0\\ \\mathrm{Hz}\\))를 인가할 때 한 주기 \\(10.00\\ \\mathrm{ms}\\) 안에서 (a) 출력이 High로 켜지는 첫 시각 \\(t_{\\mathrm{on}}\\) (ms), (b) Low로 꺼지는 첫 시각 \\(t_{\\mathrm{off}}\\) (ms), (c) 출력 펄스의 듀티비(%)를 구하시오.",
+      "answer": "(a) \\(t_{\\mathrm{on}} = 1.350\\ \\mathrm{ms}\\), (b) \\(t_{\\mathrm{off}} = 6.35\\ \\mathrm{ms}\\), (c) 듀티비 \\(50.0\\ \\%\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 입력이 상승하며 \\(V_U = 4.00\\ \\mathrm{V}\\)를 넘는 첫 위상각 \\(\\theta_1\\)을 구해 시각으로 바꿉니다.",
+          "equations": [
+            "2.50 + 2.00\\sin(\\theta_1) = 4.00 \\to \\sin(\\theta_1) = 0.750 \\to \\theta_1 = 0.8481\\ \\mathrm{rad}",
+            "t_{\\mathrm{on}} = \\frac{0.8481}{200\\pi} = 1.350\\ \\mathrm{ms}"
+          ]
+        },
+        {
+          "text": "(b) 입력이 하강하며 \\(V_L = 1.00\\ \\mathrm{V}\\) 아래로 내려가는 시각은 \\(\\sin(\\theta_2) = -0.750\\)인 제3사분면 위상 \\(\\theta_2 = \\pi + 0.8481\\ \\mathrm{rad}\\)입니다.",
+          "equations": [
+            "t_{\\mathrm{off}} = \\frac{\\pi + 0.8481}{200\\pi} = 5.00 + 1.350 = 6.35\\ \\mathrm{ms}"
+          ]
+        },
+        {
+          "text": "(c) High 유지 시간이 \\(6.350 - 1.350 = 5.00\\ \\mathrm{ms}\\)이므로 주기 \\(10.00\\ \\mathrm{ms}\\) 대비 듀티비는 \\(50.0\\ \\%\\)입니다.",
+          "equations": [
+            "D = \\frac{5.00}{10.00} \\times 100 = 50.0\\ %"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo4"
+      ],
+      "section": "sec-schmitt-555-ic",
+      "parTimeSec": 420,
+      "noDiagramReason": "슈미트 트리거의 상한·하한 문턱전압에 따른 히스테리시스 스위칭 시각 계산 문제입니다."
+    },
+    {
+      "id": "ch06-q06",
+      "level": 7,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "555 타이머 비안정 발진기에 \\(R_1 = 10.0\\ \\mathrm{k}\\Omega\\), \\(R_2 = 47.0\\ \\mathrm{k}\\Omega\\), \\(C = 1.00\\ \\mu\\mathrm{F}\\)를 연결했습니다. (a) 출력 High 시간 \\(T_1\\) (ms)과 Low 시간 \\(T_2\\) (ms), (b) 전체 주기 \\(T\\) (ms)와 발진 주파수 \\(f\\) (Hz), (c) 출력 듀티비 \\(D\\) (%)를 구하시오.",
+      "answer": "(a) \\(T_1 = 39.5\\ \\mathrm{ms}\\), \\(T_2 = 32.6\\ \\mathrm{ms}\\), (b) \\(T = 72.1\\ \\mathrm{ms}\\), \\(f = 13.87\\ \\mathrm{Hz}\\), (c) 듀티비 \\(54.8\\ \\%\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 555 충전 및 방전 주기 공식을 적용합니다.",
+          "equations": [
+            "T_1 = (10.0 + 47.0)(10^3)(1.00\\times 10^{-6})\\ln(2) = 39.5\\ \\mathrm{ms}",
+            "T_2 = (47.0\\times 10^3)(1.00\\times 10^{-6})\\ln(2) = 32.6\\ \\mathrm{ms}"
+          ]
+        },
+        {
+          "text": "(b) 전체 주기와 역수인 발진 주파수를 계산합니다.",
+          "equations": [
+            "T = 39.51 + 32.58 = 72.1\\ \\mathrm{ms}, \\qquad f = \\frac{1}{0.07209} = 13.87\\ \\mathrm{Hz}"
+          ]
+        },
+        {
+          "text": "(c) 전체 주기 중 High 시간이 차지하는 비율을 구합니다.",
+          "equations": [
+            "D = \\frac{39.51}{72.09} \\times 100 = 54.8\\ %"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech06-555-astable"
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "section": "sec-schmitt-555-ic",
+      "parTimeSec": 420,
+      "noDiagramReason": "555 비안정 멀티바이브레이터의 충·방전 시간, 발진 주파수 및 듀티비 계산 문제입니다."
+    },
+    {
+      "id": "ch06-q07",
+      "level": 8,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "\\(1.000\\ \\mathrm{kHz}\\) 클록을 555 비안정 회로(\\(R_1 = 1.00\\ \\mathrm{k}\\Omega\\), \\(C = 0.100\\ \\mu\\mathrm{F}\\))로 만든 뒤 7490 10진 카운터 2단을 거쳐 분주 펄스를 만듭니다. 이를 \\(V_{cc} = 5.00\\ \\mathrm{V}\\) 오픈-컬렉터(\\(V_{OL} = 0.300\\ \\mathrm{V}\\))로 LED(\\(V_{\\mathrm{LED}} = 2.00\\ \\mathrm{V}\\), \\(I_{\\mathrm{LED}} = 10.00\\ \\mathrm{mA}\\))에 연결할 때 (a) \\(R_2\\) (\\(\\mathrm{k}\\Omega\\)), (b) 최종 분주 주파수(Hz), (c) 전류제한 저항 \\(R_{\\mathrm{LED}}\\) (\\(\\Omega\\))을 구하시오.",
+      "answer": "(a) \\(R_2 = 6.71\\ \\mathrm{k}\\Omega\\), (b) 최종 주파수 \\(10.00\\ \\mathrm{Hz}\\), (c) \\(R_{\\mathrm{LED}} = 270\\ \\Omega\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 목표 주파수 \\(f = 1000\\ \\mathrm{Hz}\\)를 555 발진 주파수 식에 넣어 \\(R_2\\)를 역산합니다.",
+          "equations": [
+            "R_1 + 2 R_2 = \\frac{1}{1000 \\times 0.100\\times 10^{-6}\\ln(2)} = 14.427\\ \\mathrm{k}\\Omega \\to R_2 = \\frac{14.427 - 1.00}{2} = 6.71\\ \\mathrm{k}\\Omega"
+          ]
+        },
+        {
+          "text": "(b) 7490 10진 카운터 2단은 \\(10 \\times 10 = 100\\)분주하므로 최종 주파수는 \\(10.00\\ \\mathrm{Hz}\\)입니다.",
+          "equations": [
+            "f_{\\mathrm{final}} = \\frac{1000}{100} = 10.00\\ \\mathrm{Hz}"
+          ]
+        },
+        {
+          "text": "(c) 오픈-컬렉터가 ON일 때 \\(V_{cc}\\)에서 LED와 직렬 저항 \\(R_{\\mathrm{LED}}\\)를 거쳐 \\(V_{OL}\\)로 전류가 흐르므로 KVL로 저항값을 구합니다.",
+          "equations": [
+            "R_{\\mathrm{LED}} = \\frac{5.00 - 2.00 - 0.300}{0.01000} = 270\\ \\Omega"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech06-555-astable"
+      ],
+      "objectives": [
+        "lo2",
+        "lo3",
+        "lo4"
+      ],
+      "section": "sec-schmitt-555-ic",
+      "parTimeSec": 480,
+      "noDiagramReason": "555 클록, 10진 카운터 2단 분주, 오픈-컬렉터 LED 구동을 묶은 종합 디지털 시스템 설계 문제입니다."
+    },
+    {
+      "id": "ch06-q08",
+      "level": 3,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "두 4비트 이진수 \\(A = 1101_2\\)(13)와 \\(B = 1001_2\\)(9)에 대해 (a) \\(A + B\\), (b) \\(A - B\\), (c) \\(A \\times B\\)를 이진수와 10진수로 구하고, (c)의 곱을 16진수로 적으시오.",
+      "answer": "(a) \\(10110_2\\) (22), (b) \\(100_2\\) (4), (c) \\(1110101_2\\) (117), 16진수 \\(\\mathrm{75}_{16}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a), (b) \\(A = 13_{10}, B = 9_{10}\\)이므로 덧셈과 뺄셈 결과를 이진수로 검산합니다.",
+          "equations": [
+            "1101_2 + 1001_2 = 10110_2 = 22_{10}, \\qquad 1101_2 - 1001_2 = 0100_2 = 4_{10}"
+          ]
+        },
+        {
+          "text": "(c) 곱셈 \\(13 \\times 9 = 117\\)을 4비트씩 묶어 16진수로 바꿉니다.",
+          "equations": [
+            "1101_2 \\times 1001_2 = 1110101_2 = 0111\\,0101_2 = \\mathrm{75}_{16}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-digital-boolean-sop",
+      "parTimeSec": 180,
+      "noDiagramReason": "이진수 덧셈, 뺄셈, 곱셈과 16진수 검산을 묻는 기초 문제입니다."
+    },
+    {
+      "id": "ch06-q09",
+      "level": 4,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "문 닫힘 센서 \\(A\\)(닫힘=1), 안전벨트 \\(B\\)(착용=1), 시동 \\(C\\)(ON=1)일 때 시동이 켜진 상태에서 문 열림과 벨트 미착용 중 하나라도 해당하면 부저 \\(X = 1\\)이 울립니다. (a) 정규 최소항 번호 목록과 SOP 식, (b) 간소화 식과 NAND 활용 등가식을 구하시오.",
+      "answer": "(a) \\(m_1, m_3, m_5\\), \\(X = \\bar{A}\\bar{B}C + \\bar{A}BC + A\\bar{B}C\\), (b) \\(X = C(\\bar{A} + \\bar{B}) = C\\,\\overline{A B}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) \\(C = 1\\)이면서 \\((A, B) ∈ \\{(0,0), (0,1), (1,0)\\}\\)인 세 행에서 출력이 1입니다.",
+          "equations": [
+            "X = m_1(001) + m_3(011) + m_5(101) = \\bar{A}\\bar{B}C + \\bar{A}BC + A\\bar{B}C"
+          ]
+        },
+        {
+          "text": "(b) \\(C\\)로 묶고 드 모르간 법칙 \\(\\bar{A} + \\bar{B} = \\overline{AB}\\)를 적용합니다.",
+          "equations": [
+            "X=C\\left[\\bar A(\\bar B+B)+A\\bar B\\right]=C(\\bar A+A\\bar B)",
+            "X = C(\\bar{A} + \\bar{B}) = C\\,\\overline{A B}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech06-demorgan"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-digital-boolean-sop",
+      "parTimeSec": 240,
+      "noDiagramReason": "자동차 도어, 안전벨트, 시동 부저 조합 논리식 합성 및 간소화 문제입니다."
+    },
+    {
+      "id": "ch06-q10",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "5 V 4011B CMOS(\\(V_{OH}=4.95\\ \\mathrm{V}, V_{OL}=0.05\\ \\mathrm{V}, |I_{OH}|=I_{OL}=1.00\\ \\mathrm{mA}\\))가 74LS00 TTL 입력(\\(V_{IH}=2.00\\ \\mathrm{V}, V_{IL}=0.80\\ \\mathrm{V}, I_{IH}=20.0\\ \\mu\\mathrm{A}, |I_{IL}|=0.400\\ \\mathrm{mA}\\)) 여러 개를 구동합니다. (a) High/Low 잡음 여유(V)와 (b) 최대 팬아웃을 구하시오.",
+      "answer": "(a) \\(\\mathrm{NM}_H = 2.95\\ \\mathrm{V},\\ \\mathrm{NM}_L = 0.750\\ \\mathrm{V}\\), (b) 최대 팬아웃 \\(2\\)개",
+      "solutionOutline": [
+        {
+          "text": "(a) 송신단 CMOS 출력과 수신단 TTL 문턱전압으로 잡음 여유를 계산합니다.",
+          "equations": [
+            "\\mathrm{NM}_H = 4.95 - 2.00 = 2.95\\ \\mathrm{V}, \\qquad \\mathrm{NM}_L = 0.80 - 0.05 = 0.750\\ \\mathrm{V}"
+          ]
+        },
+        {
+          "text": "(b) High 소싱과 Low 싱킹 전류 비율 중 작은 값을 내림해 팬아웃으로 결정합니다.",
+          "equations": [
+            "N_H = \\frac{1.00\\ \\mathrm{mA}}{0.0200\\ \\mathrm{mA}} = 50, \\qquad N_L = \\frac{1.00\\ \\mathrm{mA}}{0.400\\ \\mathrm{mA}} = 2.50 \\to N_{\\mathrm{fan}} = 2"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech06-noise-margin"
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-ttl-cmos-levels",
+      "parTimeSec": 300,
+      "noDiagramReason": "4011B CMOS 출력으로 74LS00 TTL 입력을 직접 구동할 때 잡음 여유와 최대 팬아웃을 구하는 문제입니다."
+    },
+    {
+      "id": "ch06-q11",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "\\(V_L = 1.00\\ \\mathrm{V}, V_U = 4.00\\ \\mathrm{V}\\)인 비반전 슈미트 트리거(초기 출력 Low)에 \\(V_{\\mathrm{in}}(t) = 3.00 + 2.50\\sin(100\\pi t)\\ \\mathrm{V}\\)(\\(f = 50.0\\ \\mathrm{Hz}\\))를 인가합니다. 한 주기(\\(20.0\\ \\mathrm{ms}\\)) 안에서 (a) 켜지는 시각 \\(t_{\\mathrm{on}}\\) (ms), (b) 꺼지는 시각 \\(t_{\\mathrm{off}}\\) (ms), (c) 듀티비(%)를 구하시오.",
+      "answer": "(a) \\(t_{\\mathrm{on}} = 1.310\\ \\mathrm{ms}\\), (b) \\(t_{\\mathrm{off}} = 12.95\\ \\mathrm{ms}\\), (c) 듀티비 \\(58.2\\ \\%\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 상승 중 \\(V_U = 4.00\\ \\mathrm{V}\\) 돌파 위상과 시각을 구합니다.",
+          "equations": [
+            "\\sin\\theta_{\\mathrm{on}} = \\frac{4.00 - 3.00}{2.50} = 0.400",
+            "\\theta_{\\mathrm{on}} = 0.4115\\ \\mathrm{rad}",
+            "t_{\\mathrm{on}} = \\frac{0.4115}{100\\pi} = 1.310\\ \\mathrm{ms}"
+          ]
+        },
+        {
+          "text": "(b) 하강 중 \\(V_L = 1.00\\ \\mathrm{V}\\) 돌파 위상은 \\(\\sin\\theta_{\\mathrm{off}} = -0.800\\)인 제3사분면 각입니다.",
+          "equations": [
+            "\\theta_{\\mathrm{off}} = \\pi + \\arcsin(0.800) = 4.0689\\ \\mathrm{rad}",
+            "t_{\\mathrm{off}} = \\frac{4.0689}{100\\pi} = 12.95\\ \\mathrm{ms}"
+          ]
+        },
+        {
+          "text": "(c) High 유지 시간 \\(12.95 - 1.310 = 11.64\\ \\mathrm{ms}\\)를 주기로 나눕니다.",
+          "equations": [
+            "D = \\frac{11.64}{20.0} \\times 100 = 58.2\\ %"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo4"
+      ],
+      "section": "sec-schmitt-555-ic",
+      "parTimeSec": 360,
+      "noDiagramReason": "비대칭 직류 오프셋 정현파 입력에 대한 슈미트 트리거 스위칭 시각 및 듀티비 계산 문제입니다."
+    },
+    {
+      "id": "ch06-q12",
+      "level": 8,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "555 단안정(\\(R_a=50.0\\ \\mathrm{k}\\Omega, C=1.00\\ \\mu\\mathrm{F}\\))으로 트리거 펄스를 만들고, 555 비안정(\\(R_1=4.70\\ \\mathrm{k}\\Omega, R_2=10.0\\ \\mathrm{k}\\Omega, C=0.100\\ \\mu\\mathrm{F}\\)) 클록을 4비트 이진 카운터에 넣어 12 V 오픈-컬렉터(\\(V_{OL}=0.400\\ \\mathrm{V}\\)) LED(\\(V_F=2.20\\ \\mathrm{V}, I=15.0\\ \\mathrm{mA}\\))를 깜빡입니다. (a) 단안정 펄스폭(ms), (b) 비안정 주파수(Hz) 및 듀티비(%), (c) 분주 후 LED 주파수(Hz)와 전류제한 저항(\\(\\Omega\\))을 구하시오.",
+      "answer": "(a) \\(54.9\\ \\mathrm{ms}\\), (b) \\(584\\ \\mathrm{Hz}\\), \\(59.5\\ \\%\\), (c) \\(36.5\\ \\mathrm{Hz}\\), \\(R_{\\mathrm{LED}} = 627\\ \\Omega\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 정확한 단안정 펄스폭 공식을 적용합니다.",
+          "equations": [
+            "\\Delta T = R_a C \\ln(3) = (50.0\\times 10^3)(1.00\\times 10^{-6})(1.0986) = 54.9\\ \\mathrm{ms}"
+          ]
+        },
+        {
+          "text": "(b) 비안정 발진 주파수와 듀티비를 구합니다.",
+          "equations": [
+            "f_{\\mathrm{ast}} = \\frac{1}{\\ln(2)(4.70 + 20.0)(10^3)(0.100\\times 10^{-6})} = 584\\ \\mathrm{Hz}, \\qquad D = \\frac{14.7}{24.7} \\times 100 = 59.5\\ %"
+          ]
+        },
+        {
+          "text": "(c) 4비트 카운터(16분주) 출력 주파수와 오픈-컬렉터 KVL 저항값을 계산합니다.",
+          "equations": [
+            "f_{\\mathrm{LED}} = \\frac{584.1}{16} = 36.5\\ \\mathrm{Hz}",
+            "R_{\\mathrm{LED}} = \\frac{12.0 - 2.20 - 0.400}{0.0150} = 627\\ \\Omega"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech06-555-astable",
+        "f-mech06-555-oneshot"
+      ],
+      "objectives": [
+        "lo2",
+        "lo3",
+        "lo4"
+      ],
+      "section": "sec-schmitt-555-ic",
+      "parTimeSec": 480,
+      "noDiagramReason": "555 단안정, 555 비안정, 4비트 이진 카운터, 오픈-컬렉터 LED 구동을 결합한 종합 디지털 설계 문제입니다."
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch06-ox-01",
+        "type": "ox",
+        "claim": "카르노 맵의 열 순서를 이진 오름차순 대신 그레이 코드(00, 01, 11, 10)로 배열해야 인접 칸 묶음에서 정확히 한 변수가 보수 소거됩니다.",
+        "prompt": "카르노 맵의 열 순서를 이진 오름차순 대신 그레이 코드(00, 01, 11, 10)로 배열해야 인접 칸 묶음에서 정확히 한 변수가 보수 소거됩니다.",
+        "answer": "O",
+        "targetAxis": "카르노 맵 그레이 코드 배열과 인접 1비트 소거 원리",
+        "explanation": "01과 10은 2비트가 동시에 바뀌어 소거가 안 되지만, 그레이 코드는 인접 칸마다 1비트만 달라져 \\(X + \\bar{X} = 1\\) 소거가 성립합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "카르노 맵의 열 순서를 자연스러운 이진수 크기 순서(00, 01, 10, 11)로 나열해도 인접 항 간소화가 똑같이 된다고 착각하기 쉽습니다.",
+        "refutation": "이진 오름차순에서는 01과 10 사이에 2비트가 동시에 바뀌어 \\(X + \\bar{X} = 1\\) 소거 규칙이 깨지므로 반드시 1비트만 변하는 그레이 코드 배치를 써야 합니다."
+      },
+      {
+        "id": "ch06-ox-02",
+        "type": "ox",
+        "claim": "드 모르간 법칙을 적용해 전체 부정 바를 각각의 변수 위로 쪼개어 씌우면 내부 AND와 OR 연산자는 바뀌지 않고 그대로 유지되므로 \\(\\overline{AB} = \\bar{A}\\bar{B}\\)가 성립합니다.",
+        "prompt": "드 모르간 법칙을 적용해 전체 부정 바를 각각의 변수 위로 쪼개어 씌우면 내부 AND와 OR 연산자는 바뀌지 않고 그대로 유지되므로 \\(\\overline{AB} = \\bar{A}\\bar{B}\\)가 성립합니다.",
+        "answer": "X",
+        "targetAxis": "드 모르간 법칙의 보수 분배와 연산자 쌍대 반전",
+        "explanation": "부정 바를 끊을 때마다 AND는 OR로, OR는 AND로 바뀌므로 \\(\\overline{AB} = \\bar{A} + \\bar{B}\\)입니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "대수 분배처럼 전체 부정 바를 각 변수 위로 나누어 씌우면 가운데 AND나 OR 기호는 그대로 두고 변수만 반전시키면 된다고 실수하기 쉽습니다.",
+        "refutation": "드 모르간 법칙에 따라 부정 바를 분리할 때는 각 변수의 보수화와 동시에 내부 논리 연산자(AND와 OR)를 반드시 서로 뒤바꾸어야 동치가 유지됩니다."
+      },
+      {
+        "id": "ch06-ox-03",
+        "type": "ox",
+        "claim": "Active-Low NAND SR 래치 디바운서는 SPDT 스위치 접점이 첫 접촉 뒤 공중으로 이탈해 두 입력이 \\((1, 1)\\)이 되어도 직전 출력을 유지해 바운스를 차단합니다.",
+        "prompt": "Active-Low NAND SR 래치 디바운서는 SPDT 스위치 접점이 첫 접촉 뒤 공중으로 이탈해 두 입력이 \\((1, 1)\\)이 되어도 직전 출력을 유지해 바운스를 차단합니다.",
+        "answer": "O",
+        "targetAxis": "Active-Low NAND SR 래치의 유지 상태와 디바운싱 원리",
+        "explanation": "NAND 교차결합 래치에서 \\(\\bar{S} = \\bar{R} = 1\\)은 유지(Hold) 상태이므로 첫 접촉 이후 발생하는 접점 이탈과 재충돌이 출력에 전달되지 않습니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "스위치가 접점에서 떨어져 두 입력이 모두 High(\\(1, 1\\))가 되면 NAND 래치 출력이 0으로 초기화되거나 불확정 상태가 된다고 혼동하기 쉽습니다.",
+        "refutation": "Active-Low NAND SR 래치에서는 \\((0, 0)\\)이 금지 상태이고 \\((1, 1)\\)이 직전 상태를 유지하는 Hold 상태이므로 접점 바운스 동안 출력이 흔들리지 않습니다."
+      },
+      {
+        "id": "ch06-ox-05",
+        "type": "ox",
+        "claim": "555 타이머의 상·하한 문턱전압은 모두 \\(V_{cc}\\)에 비례하므로 발진 주파수와 단안정 펄스폭은 이론상 \\(V_{cc}\\)에 독립적입니다.",
+        "prompt": "555 타이머의 상·하한 문턱전압은 모두 \\(V_{cc}\\)에 비례하므로 발진 주파수와 단안정 펄스폭은 이론상 \\(V_{cc}\\)에 독립적입니다.",
+        "answer": "O",
+        "targetAxis": "555 내부 저항 분압기와 공급전압 독립 타이밍 원리",
+        "explanation": "1차 지수 충·방전 방정식 양변에서 \\(V_{cc}\\)가 완전히 약분되므로 타이밍은 외부 \\(R, C\\)와 자연로그 상수에만 의존합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "555 타이머의 전원 전압 \\(V_{cc}\\)을 높이면 커패시터가 더 높은 문턱전압까지 충전해야 하므로 발진 주기와 펄스폭이 길어진다고 직관적으로 오해하기 쉽습니다.",
+        "refutation": "충전 목표 전압(\\(V_{cc}\\))과 문턱전압(\\(\\frac{1}{3}V_{cc}, \\frac{2}{3}V_{cc}\\))이 모두 \\(V_{cc}\\)에 비례하므로 충방전 시간 방정식에서 전원 전압이 완전히 약분됩니다."
+      },
+      {
+        "id": "ch06-ox-04",
+        "type": "ox",
+        "claim": "표준 토템폴 출력 게이트 두 개의 출력 핀을 한 전선에 바로 묶어 연결해도 오픈-컬렉터 출력과 똑같이 전원 단락 없이 안전한 와이어드-AND 논리로 동작합니다.",
+        "prompt": "표준 토템폴 출력 게이트 두 개의 출력 핀을 한 전선에 바로 묶어 연결해도 오픈-컬렉터 출력과 똑같이 전원 단락 없이 안전한 와이어드-AND 논리로 동작합니다.",
+        "answer": "X",
+        "targetAxis": "토템폴 출력 충돌 단락 위험과 오픈-컬렉터 출력의 차이",
+        "explanation": "한 게이트가 High(상단 ON), 다른 게이트가 Low(하단 ON)를 내면 \\(V_{cc}\\)와 접지가 저임피던스로 직결되어 과전류 파손이 일어납니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "출력 핀을 물리적으로 묶는 와이어드-AND 연결은 모든 표준 TTL 논리게이트 출력에 그대로 쓸 수 있다고 여기기 쉽습니다.",
+        "refutation": "토템폴 출력은 High 상태에서 상단 트랜지스터가 전원에 직접 연결되므로 서로 다른 출력이 만날 때 전원-접지 단락이 생기며, 오픈-컬렉터 출력만 묶을 수 있습니다."
+      },
+      {
+        "id": "ch06-ox-06",
+        "type": "ox",
+        "claim": "표준 555 비안정 발진기에서 \\(R_1 = R_2\\)로 두면 충·방전 시간이 같아져 \\(50\\ \\%\\) 대칭 구형파가 출력됩니다.",
+        "prompt": "표준 555 비안정 발진기에서 \\(R_1 = R_2\\)로 두면 충·방전 시간이 같아져 \\(50\\ \\%\\) 대칭 구형파가 출력됩니다.",
+        "answer": "X",
+        "targetAxis": "555 비안정 발진기의 충·방전 비대칭 경로와 듀티비 하한",
+        "explanation": "충전은 \\(R_1 + R_2\\), 방전은 \\(R_2\\)만 지나므로 \\(R_1 = R_2\\)일 때 \\(D = \\frac{2}{3} = 66.7\\ \\%\\)가 되며 표준 회로에서는 항상 \\(D > 50\\ \\%\\)입니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "표준 555 비안정 발진기에서 두 저항 \\(R_1\\)과 \\(R_2\\)를 같은 값으로 맞추면 충전과 방전이 대칭이 되어 50 % 듀티비가 나온다고 착각하기 쉽습니다.",
+        "refutation": "충전 경로에는 \\(R_1 + R_2\\)가 직렬로 걸리고 방전 경로에는 \\(R_2\\)만 걸리므로, 다이오드 우회 없이 표준 회로에서는 충전 시간이 항상 방전 시간보다 깁니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch06-bogi-01",
+        "type": "bogi",
+        "stem": "5 V 디지털 논리회로의 인터페이스 규격, 순차 분주, 슈미트 트리거 동작에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "74LS00 TTL 출력(\\(V_{OH,\\min}=2.7\\ \\mathrm{V}\\))으로 4011B CMOS 입력(\\(V_{IH,\\min}=3.5\\ \\mathrm{V}\\))을 직접 구동하면 High 잡음 여유가 음수여서 논리 High가 보장되지 않습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "비대칭 듀티비를 가진 555 비안정 발진기 출력이라도 토글 모드 JK 플립플롭 1단을 통과시키면 주파수가 절반으로 줄면서 정확히 \\(50\\ \\%\\) 대칭 구형파로 정돈됩니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "상한 문턱 \\(4.0\\ \\mathrm{V}\\), 하한 문턱 \\(1.0\\ \\mathrm{V}\\)인 비반전 슈미트 트리거에 \\(1.5\\ \\mathrm{V}\\)와 \\(3.5\\ \\mathrm{V}\\) 사이만 진동하는 정현파를 넣으면 출력 상태는 바뀌지 않습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "4011B CMOS(\\(I_{OL,\\max}=1.0\\ \\mathrm{mA}\\))는 74LS00 TTL 입력(\\(I_{IL}=-0.40\\ \\mathrm{mA}\\))을 High 잡음 여유가 크다는 이유만으로 10개 이상 직접 구동할 수 있습니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄹ",
+          "ㄱ, ㄴ, ㄷ",
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 참입니다: \\(2.7-3.5=-0.8\\,\\mathrm{V}\\)입니다. TTL 호환 입력과 적합한 출력 전압을 갖춘 버퍼로 두 단을 연결하는 방법이 있습니다. ㄴ은 참입니다: 매 클록 에지마다 토글하므로 주기가 2배가 되고 High, Low 구간이 정확히 1주기씩 같아집니다. ㄷ은 참입니다: 입력이 두 문턱 \\(1.0\\ \\mathrm{V}, 4.0\\ \\mathrm{V}\\) 어느 쪽도 넘지 못해 초기 출력이 유지됩니다. ㄹ은 거짓입니다: Low에서 전류 비가 \\(\\frac{1.0}{0.40}=2.5\\)라 이 조건만으로도 최대 2개입니다. 실제 팬아웃을 확정하려면 High에서도 전류와 전압 조건을 확인합니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "논리 전압 레벨의 잡음 여유가 충분하면 전류 사양을 확인하지 않아도 다수의 게이트를 구동할 수 있다고 오해하기 쉽습니다.",
+        "refutation": "팬아웃은 전압 호환성뿐 아니라 High 출력 시 누설 전류 공급과 Low 출력 시 입력 싱크 전류 흡수 한도를 모두 만족해야 확정됩니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch06-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "공장 컨베이어 계수 보드를 설계할 때 다음 세 가지 현장 문제를 해결해야 합니다: ① 기계식 리미트 스위치를 카운터 클록에 직결했더니 버튼 1회 누름이 수십 회로 오계수되는 문제, ② 5 V 전원 기준 6.3절 규격표(74LS00: \\(V_{OH,\\min}=2.7\\ \\mathrm{V}\\), \\(V_{IH,\\min}=2.0\\ \\mathrm{V}\\), \\(V_{IL,\\max}=0.8\\ \\mathrm{V}\\), \\(V_{OL,\\max}=0.4\\ \\mathrm{V}\\), \\(I_{OH,\\max}=-0.40\\ \\mathrm{mA}\\), \\(I_{OL,\\max}=8.0\\ \\mathrm{mA}\\), \\(I_{IH}=20\\ \\mu\\mathrm{A}\\), \\(I_{IL}=-0.40\\ \\mathrm{mA}\\); 4011B: \\(V_{OH,\\min}=4.95\\ \\mathrm{V}\\), \\(V_{IH,\\min}=3.5\\ \\mathrm{V}\\), \\(I_{OH,\\max}=-1.0\\ \\mathrm{mA}\\), \\(I_{OL,\\max}=1.0\\ \\mathrm{mA}\\))를 따를 때 74LS00 출력으로 4011B 입력을 구동할 때와 반대로 4011B 출력으로 74LS00 입력 4개를 구동할 때 발생하는 인터페이스 문제, ③ 표준 555 비안정 발진기로 정확히 50 % 대칭 클록을 얻지 못하는 문제입니다. ① SR 래치 디바운싱 원리, ② 양방향 TTL-CMOS 전압 여유와 전류 팬아웃 대책, ③ 555 비안정 50 % 듀티비 구현 방안을 각각 서술하시오.",
+        "modelAnswer": "첫째, 기계식 스위치 접점은 닫힐 때 수 ms 동안 탄성 반발로 열림과 닫힘을 반복(채터링)해 다중 펄스를 만듭니다. Active-Low NAND SR 래치에 SPDT 스위치를 물려 두면 첫 접촉 순간 출력이 1회 전환된 뒤 접점이 공중으로 떨어져도 풀업 저항에 의해 \\((\\bar{S},\\bar{R})=(1,1)\\) 유지 상태가 되어 이후 바운스 펄스를 완벽히 차단합니다. 둘째, 74LS00→4011B 방향은 High 잡음 여유가 \\(\\mathrm{NM}_H = 2.7 - 3.5 = -0.8\\ \\mathrm{V} < 0\\)이어서 논리 High가 보장되지 않으므로 출력에 5 V 외부 풀업 저항(\\(4.7\\)–\\(10\\ \\mathrm{k}\\Omega\\))을 추가하거나 TTL 입력 문턱 호환 버퍼(예: 74HCT)를 삽입합니다. 반대로 4011B→74LS00 방향은 \\(\\mathrm{NM}_H = 4.95 - 2.0 = 2.95\\ \\mathrm{V}\\)로 전압 여유는 충분하지만 Low 싱크 전류 비가 \\(N_L = \\frac{1.0}{0.40} = 2.5\\)(High 비 \\(N_H = \\frac{1.0}{0.020} = 50\\))이므로 최대 팬아웃이 2개입니다. 74LS00 입력 4개는 \\(4 \\times 0.40 = 1.60\\ \\mathrm{mA} > 1.0\\ \\mathrm{mA}\\)를 요구해 직접 구동이 불가능하므로 전류 여유가 충분한 버퍼 IC(예: 74LS 또는 74HCT 버퍼)를 삽입합니다. 셋째, 표준 555 비안정 회로는 충전 저항 \\(R_1+R_2\\)가 방전 저항 \\(R_2\\)보다 커서 듀티비가 50 %를 넘습니다. \\(R_2\\gg R_1\\)로 하면 50 %에 접근할 뿐입니다. 목표 클록의 두 배 주파수로 발진시키고 토글 플립플롭으로 2분주하면 이상적인 대칭 출력을 얻습니다.",
+        "atomicCriteria": [
+          "[1점] [SR 래치 디바운싱 원리] 접점 탄성 반발(채터링)로 다중 펄스 발생 → Active-Low NAND SR 래치가 첫 접촉 후 공중 이탈 시 \\((\\bar{S},\\bar{R})=(1,1)\\) 유지 상태로 바운스를 차단함을 명시합니다.",
+          "[1점] [양방향 TTL-CMOS 인터페이스] 74LS00→4011B는 \\(\\mathrm{NM}_H = 2.7 - 3.5 = -0.8\\ \\mathrm{V} < 0\\)이므로 5 V 외부 풀업 저항 추가(또는 74HCT 버퍼 삽입)가 필요하고, 4011B→74LS00은 Low 싱크 전류 기준 팬아웃 \\(N_L = \\frac{1.0}{0.40} = 2.5\\)에서 내림한 2개(4개 입력 \\(1.60\\ \\mathrm{mA}\\) 초과)이므로 버퍼 IC를 삽입해야 함을 구분해 제시합니다.",
+          "[1점] 충전 저항이 더 큰 표준 회로의 듀티비는 50 %를 넘습니다. 두 저항의 비만으로는 근사 대칭을 얻고, 토글 플립플롭 2분주 등으로 대칭 클록을 구현할 수 있음을 설명합니다."
+        ],
+        "acceptedEquivalents": [
+          "디바운싱 대안으로 RC 저역통과 필터 + 슈미트 트리거(74LS14) 정형 회로를 함께 제시한 서술 인정",
+          "4011B 대신 TTL 문턱 호환 74HCT CMOS 패밀리로 교체해 전압 및 전류 호환을 해결하는 방안 인정",
+          "개별 데이터시트 25 °C 보장 최솟값(\\(V_{OH,\\min}=2.5\\ \\mathrm{V},\\ I_{OL,\\min}=0.51\\ \\mathrm{mA}\\), 보장 팬아웃 1개)을 근거로 명시하여 4개 입력 구동 불가 및 버퍼 필수 결론을 도출한 서술도 인정",
+          "555에서 \\(R_2 \\gg R_1\\)(예: 100배)을 택해 50.5 % 이내의 근사 대칭을 얻고, 엄밀한 50.0 %는 2분주 플립플롭으로 보강하는 서술 인정"
+        ],
+        "negativeConstraints": [
+          "NAND SR 래치에서 (0, 0)이 유지 상태라고 극성을 뒤집어 서술하면 1번 항목 0점 처리",
+          "74LS→4011B와 4011B→74LS 두 방향의 결함 원인(전압 부족 대 전류 팬아웃 부족)을 서로 바꾸어 쓰면 2번 항목 0점 처리",
+          "표준 555 비안정에서 \\(R_1 = R_2\\)로 두면 50 % 듀티비가 나온다고 서술하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "채터링",
+          "NAND SR 래치 유지",
+          "외부 풀업 저항",
+          "최대 팬아웃 2개와 버퍼",
+          "충방전 비대칭",
+          "2분주 토글 플립플롭"
+        ],
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

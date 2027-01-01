@@ -1,0 +1,700 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A4-circuit-signal",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "2학년 2학기",
+  "subject": "전기전자공학기초 및 실험",
+  "chapterNumber": 90,
+  "chapterTitle": "과목 요약 – 두 단계를 한자리에 놓고 봅니다",
+  "summary": "1단계 수동 및 반도체 아날로그 회로에서 2단계 Raspberry Pi Pico 디지털 계측과 통신, 통합 검증까지 한 학기 전체를 두 축(장 순서 가정 확장 지도와 과목 관통 통합 원리 지도)으로 압축한 총정리 장입니다.",
+  "noTheoryDiagramReason": "이번 통합판 2축 총정리 장의 4대 마스터 벡터 SVG 도판과 인과 보드는 stageAssets 단일 정본에서 렌더링하므로 구판 section.diagrams 에 중복 배치하지 않습니다.",
+  "keywords": [
+    "2축 총정리",
+    "KCL과 KVL",
+    "등가 회로",
+    "과도응답",
+    "페이저와 임피던스",
+    "주파수 응답",
+    "반도체 스위칭",
+    "Pico 계측과 통신"
+  ],
+  "chapterIntro": {
+    "summary": "열다섯 주의 전 과정을 마친 뒤 두 가지 시야로 한 번에 꿰어 보는 총정리 장입니다. 첫째 축에서는 [[ch01:sec-node|1장 마디와 소자 절]]부터 [[ch15:sec-report-content|15장 보고서 절]]까지(실제 강의 순서인 `ch04 → ch03 → ch05`와 `ch16 → ch09` 포함) 장이 넘어갈 때마다 **어떤 가정이 새로 추가되거나 완화되는지** 추적합니다. 둘째 축에서는 해석 영역의 확장, 보존 법칙의 재사용, 선형 대 비선형 경계, 문제 단서별 의사결정표를 네 장의 벡터 도판으로 통합합니다.",
+    "question": "각 주차 계산은 따로 풀리는데, 왜 2단계 Pico 회로 문제에서 1단계 법칙이 다시 나오고 어떤 상황에서 등가화나 중첩을 쓰면 안 되는지 한눈에 구분하기 어렵습니다.",
+    "prerequisite": "[[ch01:sec-kcl|1장 전류 법칙 절]]부터 [[ch14:sec-deviation|14장 편차율 절]]까지 핵심 개념을 한 번씩 훑은 상태를 기준으로 정리했습니다. 중간고사 범위 핵심만 빠르게 되짚을 때는 [[ch08:sec-review-resistive|8장 2~3주차 총정리 절]]을, 기말 발표와 보고서 기준은 [[ch15:sec-eval-criteria|15장 평가 기준 절]]을 함께 확인합니다.",
+    "nextLink": "이 장은 과목 맨 뒤에 놓인 참고용 2축 지도입니다. 세부 수치 풀이와 실습 절차가 필요하면 본문 안의 각 장 링크로 되돌아가 해당 절을 확인합니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "1단계 아날로그 회로에서 2단계 Pico 디지털 계측으로 넘어가는 장별 가정 확장과 추가 도구를 순서대로 연결해 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis1-analog",
+        "sec-axis1-digital"
+      ],
+      "relatedFormulas": [],
+      "text": "1단계 아날로그 회로에서 2단계 Pico 디지털 계측으로 넘어가는 장별 가정 확장과 추가 도구를 순서대로 연결해 설명할 수 있습니다."
+    },
+    {
+      "id": "lo2",
+      "statement": "KCL, KVL, 소자 i-v 모델이 직류, 과도, 교류 페이저, 주파수 응답, 비선형 스위치, Pico 전류 예산에서 어떻게 불변으로 유지되고 확장되는지 구분할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-domains",
+        "sec-axis2-laws",
+        "sec-axis2-boundaries"
+      ],
+      "relatedFormulas": [],
+      "text": "KCL, KVL, 소자 i-v 모델이 직류, 과도, 교류 페이저, 주파수 응답, 비선형 스위치, Pico 전류 예산에서 어떻게 불변으로 유지되고 확장되는지 구분할 수 있습니다."
+    },
+    {
+      "id": "lo3",
+      "statement": "문제 지문이나 실습 과제의 단서를 읽고 적용 가능한 장, 해법 절차, 금지되는 가정 오류를 판별할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-decision"
+      ],
+      "relatedFormulas": [],
+      "text": "문제 지문이나 실습 과제의 단서를 읽고 적용 가능한 장, 해법 절차, 금지되는 가정 오류를 판별할 수 있습니다."
+    }
+  ],
+  "stageAssets": {
+    "causal-ee-progression": {
+      "id": "causal-ee-progression",
+      "targetSection": "sec-axis1-analog",
+      "driver": "causal-board",
+      "tabLabel": "장 순서 확장 인과 보드",
+      "title": "1주차 직류 기본 법칙에서 15주차 Pico 통합 프로젝트까지 5단계 확장 흐름",
+      "states": [
+        {
+          "btn": "1. 직류 선형 (ch01~02)",
+          "chain": "마디, 전류, 전압 정의 → 옴의 법칙과 KCL, KVL → 마디, 메시 연립식 → 직렬, 병렬, Y–Δ, 중첩, 테브난/노턴 압축",
+          "chunks": [
+            "v = iR, \\qquad \\sum i = 0, \\qquad \\sum v = 0, \\qquad P_{o,\\max} = \\frac{v_T^2}{4R_T}"
+          ],
+          "note": "시간 변화가 없고 모든 소자가 선형 저항인 가장 단순한 출발점입니다. 이후 모든 장이 이 틀에 시간, 비선형, 디지털을 한 겹씩 더합니다."
+        },
+        {
+          "btn": "2. 저장, 교류, 실측 (ch04, 03, 05)",
+          "chain": "C, L 저장 소자 진입(시간 미분) → 고정 각주파수 정현 입력(페이저 복소 대수) → LCR 미터 실측(허용오차와 기생 성분)",
+          "chunks": [
+            "\\tau = RC \\;\\text{또는}\\; \\frac{L}{R}, \\qquad Z_L = j\\omega L, \\qquad Z_C = \\frac{1}{j\\omega C}"
+          ],
+          "note": "강의 진도에서는 시간영역 저장 소자(ch04)를 먼저 다룬 뒤 교류 정상상태(ch03)와 부품 실측(ch05)으로 이어집니다."
+        },
+        {
+          "btn": "3. 비선형, 중간, 필터 (ch06~08, 16)",
+          "chain": "pn 접합 다이오드(지수, 오프셋, 정류) → BJT 3단자 스위치(부하선, 포화 판정) → 중간 범위 압축 → 가변 ω 전달함수와 공진",
+          "chunks": [
+            "i_D \\approx I_S\\left(e^{\\frac{v_D}{V_T}}-1\\right), \\qquad G(j\\omega) = \\frac{V_{\\mathrm{out}}(j\\omega)}{V_{\\mathrm{in}}(j\\omega)}"
+          ],
+          "note": "비선형 소자에서는 중첩원리가 깨지므로 가정-검증과 부하선으로 동작점을 먼저 가릅니다. ch16은 ch03의 고정 주파수를 전 대역으로 넓힌 다리입니다."
+        },
+        {
+          "btn": "4. Pico 입출력 (ch09~10)",
+          "chain": "RP2040 프로그램 제어(3.3 V GPIO, LED 저항) → 연속 전압을 이산 코드로(ADC) → 이산 두 준위로 평균 전압 생성(PWM)",
+          "chunks": [
+            "R = \\frac{V_{OH} - V_\\gamma}{i_D}, \\qquad \\Delta V = \\frac{V_{\\mathrm{ref}}}{2^n}, \\qquad V_{\\mathrm{avg}} = D V_{OH}"
+          ],
+          "note": "GPIO 바깥쪽의 저항과 다이오드는 여전히 1단계 KVL과 오프셋 모델을 그대로 씁니다. 5 V 신호 입력 전에는 전압 분배가 필수입니다."
+        },
+        {
+          "btn": "5. 통신, 통합, 발표 (ch11~15)",
+          "chain": "비동기 UART 프레임과 보율 → micro-ROS 노드, 토픽 대역폭 → 전원 마디 KCL 전류 예산 → 단계적 검증과 편차율, 최종 보고서",
+          "chunks": [
+            "t_{\\mathrm{frame}} = \\frac{N_{\\mathrm{bits}}}{\\text{baud}}, \\qquad I_{\\mathrm{supply}} = k \\sum_{j=1}^{n} I_j, \\qquad \\%\\text{dev} = \\frac{V_{\\mathrm{meas}} - V_{\\mathrm{nom}}}{V_{\\mathrm{nom}}}\\times 100"
+          ],
+          "note": "시스템이 커져도 전원 마디 전류 합산은 KCL이고, 실측 오차 진단은 ch05의 이상-실제 간극 감각을 전체 프로젝트로 넓힌 것입니다."
+        }
+      ]
+    },
+    "svg-ee-domain-map": {
+      "id": "svg-ee-domain-map",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "해석 영역 4단 확장 지도",
+      "title": "직류에서 과도, 페이저, 주파수 응답으로 이어지는 해석 영역 지도",
+      "caption": "소자 모델과 입력 파형의 가정이 추가될 때 방정식이 실수 대수에서 미분방정식, 복소 대수, 가변 주파수 전달함수로 확장되는 구조입니다.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\" stroke=\"none\"/>\n  <g data-layer=\"title\">\n    <text x=\"320\" y=\"42\" text-anchor=\"middle\" data-emph=\"title\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"17.5\" font-weight=\"700\" fill=\"#1c2430\">해석 영역의 4단 확장 지도</text>\n  </g>\n  <g data-layer=\"dc-domain\">\n    <rect x=\"20\" y=\"66\" width=\"256\" height=\"34\" rx=\"6\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <text x=\"148\" y=\"88.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">1. 직류 저항 (ch01, 02)</text>\n    <rect x=\"20\" y=\"102\" width=\"256\" height=\"72\" rx=\"6\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/>\n    <text x=\"148\" y=\"130\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">v = iR (실수 대수)</text>\n    <text x=\"148\" y=\"156\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#5a6577\">등가화, 중첩 성립</text>\n  </g>\n  <g data-layer=\"time-domain\">\n    <rect x=\"364\" y=\"66\" width=\"256\" height=\"34\" rx=\"6\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <text x=\"492\" y=\"88.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">2. 시간 과도 (ch04)</text>\n    <rect x=\"364\" y=\"102\" width=\"256\" height=\"72\" rx=\"6\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/>\n    <text x=\"492\" y=\"130\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">C, L (1계 미분식)</text>\n    <text x=\"492\" y=\"156\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#5a6577\">연속성, 시정수 τ</text>\n  </g>\n  <g data-layer=\"phasor-domain\">\n    <rect x=\"20\" y=\"224\" width=\"256\" height=\"34\" rx=\"6\" fill=\"#2d6a4f\" stroke=\"none\"/>\n    <text x=\"148\" y=\"246.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">3. 교류 페이저 (ch03)</text>\n    <rect x=\"20\" y=\"260\" width=\"256\" height=\"72\" rx=\"6\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/>\n    <text x=\"148\" y=\"288\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">고정 ω 복소 대수</text>\n    <text x=\"148\" y=\"314\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#5a6577\">실효값, 위상, 역률</text>\n  </g>\n  <g data-layer=\"freq-domain\">\n    <rect x=\"364\" y=\"224\" width=\"256\" height=\"34\" rx=\"6\" fill=\"#5c4033\" stroke=\"none\"/>\n    <text x=\"492\" y=\"246.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">4. 주파수 응답 (ch16)</text>\n    <rect x=\"364\" y=\"260\" width=\"256\" height=\"72\" rx=\"6\" fill=\"#ffffff\" stroke=\"#5c4033\" stroke-width=\"1.8\"/>\n    <text x=\"492\" y=\"288\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">가변 ω 전달함수 G</text>\n    <text x=\"492\" y=\"314\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#5a6577\">차단 주파수, 공진</text>\n  </g>\n  <g data-layer=\"transitions\">\n    <line x1=\"280\" y1=\"138\" x2=\"351\" y2=\"138\" stroke=\"#9c4a1a\" stroke-width=\"2\"/><path d=\"M 360,138 L 351,133.5 L 351,142.5 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <text x=\"320\" y=\"120\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#9c4a1a\">C, L 추가</text>\n    <line x1=\"148\" y1=\"178\" x2=\"148\" y2=\"211\" stroke=\"#2d6a4f\" stroke-width=\"2\"/><path d=\"M 148,220 L 143.5,211 L 152.5,211 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n    <text x=\"162\" y=\"204\" text-anchor=\"start\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#2d6a4f\">정현 입력</text>\n    <line x1=\"492\" y1=\"178\" x2=\"492\" y2=\"211\" stroke=\"#5c4033\" stroke-width=\"2\"/><path d=\"M 492,220 L 487.5,211 L 496.5,211 Z\" fill=\"#5c4033\" stroke=\"none\"/>\n    <text x=\"506\" y=\"204\" text-anchor=\"start\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#5c4033\">미분 → jω</text>\n    <line x1=\"280\" y1=\"296\" x2=\"351\" y2=\"296\" stroke=\"#5c4033\" stroke-width=\"2\"/><path d=\"M 360,296 L 351,291.5 L 351,300.5 Z\" fill=\"#5c4033\" stroke=\"none\"/>\n    <text x=\"320\" y=\"278\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#5c4033\">ω 변수화</text>\n  </g>\n</svg>"
+    },
+    "svg-ee-conservation-matrix": {
+      "id": "svg-ee-conservation-matrix",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "KCL, KVL, 소자 행렬",
+      "title": "1단계와 2단계를 관통하는 보존 법칙과 소자 모델 행렬",
+      "caption": "KCL과 KVL은 회로 종류가 바뀌어도 유지되며, 소자 i-v 관계만 선형 저항에서 복소 임피던스와 비선형 스위치로 갈립니다.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\" stroke=\"none\"/>\n  <g data-layer=\"title\">\n    <text x=\"320\" y=\"42\" text-anchor=\"middle\" data-emph=\"title\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"17.5\" font-weight=\"700\" fill=\"#1c2430\">KCL, KVL, 소자 모델 관통 행렬</text>\n  </g>\n  <g data-layer=\"kcl-pillar\">\n    <rect x=\"18\" y=\"58\" width=\"192\" height=\"40\" rx=\"7\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <text x=\"114\" y=\"83.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">KCL (Σi = 0)</text>\n    <line x1=\"114\" y1=\"100\" x2=\"114\" y2=\"109\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><path d=\"M 114,118 L 109.5,109 L 118.5,109 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <rect x=\"18\" y=\"120\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/>\n    <text x=\"114\" y=\"146.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">ch01 마디 전류</text>\n    <line x1=\"114\" y1=\"164\" x2=\"114\" y2=\"171\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><path d=\"M 114,180 L 109.5,171 L 118.5,171 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <rect x=\"18\" y=\"182\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/>\n    <text x=\"114\" y=\"208.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">ch04 C 병렬 합</text>\n    <line x1=\"114\" y1=\"226\" x2=\"114\" y2=\"233\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><path d=\"M 114,242 L 109.5,233 L 118.5,233 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <rect x=\"18\" y=\"244\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/>\n    <text x=\"114\" y=\"270.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">ch13 전류 예산</text>\n  </g>\n  <g data-layer=\"kvl-pillar\">\n    <rect x=\"224\" y=\"58\" width=\"192\" height=\"40\" rx=\"7\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <text x=\"320\" y=\"83.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">KVL (Σv = 0)</text>\n    <line x1=\"320\" y1=\"100\" x2=\"320\" y2=\"109\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><path d=\"M 320,118 L 315.5,109 L 324.5,109 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <rect x=\"224\" y=\"120\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/>\n    <text x=\"320\" y=\"146.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">ch01 메시 분압</text>\n    <line x1=\"320\" y1=\"164\" x2=\"320\" y2=\"171\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><path d=\"M 320,180 L 315.5,171 L 324.5,171 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <rect x=\"224\" y=\"182\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/>\n    <text x=\"320\" y=\"208.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">ch07 BJT 부하선</text>\n    <line x1=\"320\" y1=\"226\" x2=\"320\" y2=\"233\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><path d=\"M 320,242 L 315.5,233 L 324.5,233 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <rect x=\"224\" y=\"244\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/>\n    <text x=\"320\" y=\"270.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">ch09 LED 저항</text>\n  </g>\n  <g data-layer=\"iv-pillar\">\n    <rect x=\"430\" y=\"58\" width=\"192\" height=\"40\" rx=\"7\" fill=\"#2d6a4f\" stroke=\"none\"/>\n    <text x=\"526\" y=\"83.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">소자 i-v 모델</text>\n    <line x1=\"526\" y1=\"100\" x2=\"526\" y2=\"109\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><path d=\"M 526,118 L 521.5,109 L 530.5,109 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n    <rect x=\"430\" y=\"120\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/>\n    <text x=\"526\" y=\"146.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">ch01 선형 저항</text>\n    <line x1=\"526\" y1=\"164\" x2=\"526\" y2=\"171\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><path d=\"M 526,180 L 521.5,171 L 530.5,171 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n    <rect x=\"430\" y=\"182\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/>\n    <text x=\"526\" y=\"208.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">ch03 임피던스</text>\n    <line x1=\"526\" y1=\"226\" x2=\"526\" y2=\"233\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><path d=\"M 526,242 L 521.5,233 L 530.5,233 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n    <rect x=\"430\" y=\"244\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/>\n    <text x=\"526\" y=\"270.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">ch06, 07 스위치</text>\n  </g>\n  <g data-layer=\"synthesis-bar\">\n    <rect x=\"18\" y=\"305\" width=\"604\" height=\"36\" rx=\"8\" fill=\"#1c2430\" stroke=\"none\"/>\n    <text x=\"320\" y=\"328.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#f7f4ec\">불변 KCL, KVL 위에 1단계와 2단계 Pico 회로가 공통으로 섭니다</text>\n  </g>\n</svg>"
+    },
+    "svg-ee-linear-nonlinear-map": {
+      "id": "svg-ee-linear-nonlinear-map",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "선형, 비선형 경계 지도",
+      "title": "선형 등가화 가능 영역과 비선형, 실측 검증 경계 판별도",
+      "caption": "선형 여부로 중첩과 등가화 가능성을 먼저 가르고, 이상 모델과 실제 부품의 차이를 LCR 실측과 편차율로 닫습니다.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\" stroke=\"none\"/>\n  <g data-layer=\"title\">\n    <text x=\"320\" y=\"36\" text-anchor=\"middle\" data-emph=\"title\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"17.5\" font-weight=\"700\" fill=\"#1c2430\">선형 대 비선형과 실측 경계 지도</text>\n  </g>\n  <g data-layer=\"root-gate\">\n    <rect x=\"148\" y=\"56\" width=\"344\" height=\"36\" rx=\"8\" fill=\"#1c2430\" stroke=\"none\"/>\n    <text x=\"320\" y=\"79.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">소자 i-v 특성이 직선 비례인가?</text>\n  </g>\n  <g data-layer=\"linear-branch\">\n    <path d=\"M 240,92 L 240,108 L 164,108 L 164,120\" fill=\"none\" stroke=\"#2c4a6e\" stroke-width=\"2\"/>\n    <path d=\"M 164,128 L 159.5,119 L 168.5,119 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <text x=\"142\" y=\"118\" text-anchor=\"end\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#2c4a6e\">예 (선형)</text>\n    <rect x=\"20\" y=\"130\" width=\"288\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"2\"/>\n    <text x=\"164\" y=\"156\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#2c4a6e\">선형 R, L, C 회로</text>\n    <text x=\"164\" y=\"179\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">중첩, 테브난 등가 성립</text>\n    <line x1=\"164\" y1=\"194\" x2=\"164\" y2=\"201\" stroke=\"#2c4a6e\" stroke-width=\"2\"/><path d=\"M 164,210 L 159.5,201 L 168.5,201 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <rect x=\"20\" y=\"212\" width=\"288\" height=\"62\" rx=\"8\" fill=\"#eef4fa\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/>\n    <text x=\"164\" y=\"238\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#1c2430\">페이저, G(jω) (ch03, 16)</text>\n    <text x=\"164\" y=\"261\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#5a6577\">주파수별 분해 합산 가능</text>\n  </g>\n  <g data-layer=\"nonlinear-branch\">\n    <path d=\"M 400,92 L 400,108 L 476,108 L 476,120\" fill=\"none\" stroke=\"#9c4a1a\" stroke-width=\"2\"/>\n    <path d=\"M 476,128 L 471.5,119 L 480.5,119 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <text x=\"498\" y=\"118\" text-anchor=\"start\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#9c4a1a\">아니오 (비선형)</text>\n    <rect x=\"332\" y=\"130\" width=\"288\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"2\"/>\n    <text x=\"476\" y=\"156\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#9c4a1a\">반도체 D, BJT, GPIO</text>\n    <text x=\"476\" y=\"179\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">가정 후 부등호 검증</text>\n    <line x1=\"476\" y1=\"194\" x2=\"476\" y2=\"201\" stroke=\"#9c4a1a\" stroke-width=\"2\"/><path d=\"M 476,210 L 471.5,201 L 480.5,201 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <rect x=\"332\" y=\"212\" width=\"288\" height=\"62\" rx=\"8\" fill=\"#fbf1ea\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/>\n    <text x=\"476\" y=\"238\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#1c2430\">오프셋, 부하선 (ch06~10)</text>\n    <text x=\"476\" y=\"261\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#5a6577\">포화 판정, 3.3 V 내압</text>\n  </g>\n  <g data-layer=\"validation-layer\">\n    <rect x=\"20\" y=\"282\" width=\"600\" height=\"58\" rx=\"8\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"2\"/>\n    <text x=\"320\" y=\"305\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#2d6a4f\">실측 검증 계층 (ch05 LCR, ch14 편차율)</text>\n    <text x=\"320\" y=\"327\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">허용오차, 기생 성분, 단계적 격리 검증</text>\n  </g>\n</svg>"
+    },
+    "svg-ee-decision-flow": {
+      "id": "svg-ee-decision-flow",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "문제 단서 의사결정 지도",
+      "title": "주어진 단서로부터 원리와 장을 고르는 의사결정 흐름도",
+      "caption": "시험 문항이나 실습 과제를 받았을 때 전원 파형, 소자 종류, Pico 입출력 여부를 기준으로 첫 수와 해당 장을 결정합니다.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\" stroke=\"none\"/>\n  <g data-layer=\"title\">\n    <text x=\"320\" y=\"36\" text-anchor=\"middle\" data-emph=\"title\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"17.5\" font-weight=\"700\" fill=\"#1c2430\">문제 단서에서 장으로 가는 지도</text>\n    <text x=\"128\" y=\"69\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#5a6577\">1. 주어진 단서</text>\n    <text x=\"360\" y=\"69\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#5a6577\">2. 꺼낼 원리</text>\n    <text x=\"552\" y=\"69\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#5a6577\">3. 해당 장</text>\n  </g>\n  <g data-layer=\"analog-rows\">\n    <rect x=\"18\" y=\"84\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.7\"/>\n    <text x=\"128\" y=\"109.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#1c2430\">직류와 저항만</text>\n    <line x1=\"240\" y1=\"104\" x2=\"255\" y2=\"104\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><path d=\"M 264,104 L 255,99.5 L 255,108.5 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <rect x=\"266\" y=\"84\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.7\"/>\n    <text x=\"360\" y=\"109.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">마디, 등가, 중첩</text>\n    <line x1=\"456\" y1=\"104\" x2=\"471\" y2=\"104\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><path d=\"M 480,104 L 471,99.5 L 471,108.5 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <rect x=\"482\" y=\"84\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#2c4a6e\" stroke=\"none\"/>\n    <text x=\"552\" y=\"109.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">ch01, 02</text>\n  </g>\n  <g data-layer=\"analog-rows\">\n    <rect x=\"18\" y=\"136\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.7\"/>\n    <text x=\"128\" y=\"161.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#1c2430\">스위치, C, L</text>\n    <line x1=\"240\" y1=\"156\" x2=\"255\" y2=\"156\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><path d=\"M 264,156 L 255,151.5 L 255,160.5 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <rect x=\"266\" y=\"136\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.7\"/>\n    <text x=\"360\" y=\"161.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">연속성, 시정수</text>\n    <line x1=\"456\" y1=\"156\" x2=\"471\" y2=\"156\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><path d=\"M 480,156 L 471,151.5 L 471,160.5 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <rect x=\"482\" y=\"136\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#9c4a1a\" stroke=\"none\"/>\n    <text x=\"552\" y=\"161.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">ch04</text>\n  </g>\n  <g data-layer=\"analog-rows\">\n    <rect x=\"18\" y=\"188\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.7\"/>\n    <text x=\"128\" y=\"213.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#1c2430\">정현파, 가변 ω</text>\n    <line x1=\"240\" y1=\"208\" x2=\"255\" y2=\"208\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><path d=\"M 264,208 L 255,203.5 L 255,212.5 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n    <rect x=\"266\" y=\"188\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.7\"/>\n    <text x=\"360\" y=\"213.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">페이저, G(jω)</text>\n    <line x1=\"456\" y1=\"208\" x2=\"471\" y2=\"208\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><path d=\"M 480,208 L 471,203.5 L 471,212.5 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n    <rect x=\"482\" y=\"188\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#2d6a4f\" stroke=\"none\"/>\n    <text x=\"552\" y=\"213.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">ch03, 16</text>\n  </g>\n  <g data-layer=\"semiconductor-row\">\n    <rect x=\"18\" y=\"240\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#8b3a62\" stroke-width=\"1.7\"/>\n    <text x=\"128\" y=\"265.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#1c2430\">다이오드, BJT</text>\n    <line x1=\"240\" y1=\"260\" x2=\"255\" y2=\"260\" stroke=\"#8b3a62\" stroke-width=\"1.8\"/><path d=\"M 264,260 L 255,255.5 L 255,264.5 Z\" fill=\"#8b3a62\" stroke=\"none\"/>\n    <rect x=\"266\" y=\"240\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#8b3a62\" stroke-width=\"1.7\"/>\n    <text x=\"360\" y=\"265.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">가정, 포화 판정</text>\n    <line x1=\"456\" y1=\"260\" x2=\"471\" y2=\"260\" stroke=\"#8b3a62\" stroke-width=\"1.8\"/><path d=\"M 480,260 L 471,255.5 L 471,264.5 Z\" fill=\"#8b3a62\" stroke=\"none\"/>\n    <rect x=\"482\" y=\"240\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#8b3a62\" stroke=\"none\"/>\n    <text x=\"552\" y=\"265.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">ch06, 07</text>\n  </g>\n  <g data-layer=\"digital-row\">\n    <rect x=\"18\" y=\"292\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#3d4f5f\" stroke-width=\"1.7\"/>\n    <text x=\"128\" y=\"317.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#1c2430\">Pico 측정, 통신</text>\n    <line x1=\"240\" y1=\"312\" x2=\"255\" y2=\"312\" stroke=\"#3d4f5f\" stroke-width=\"1.8\"/><path d=\"M 264,312 L 255,307.5 L 255,316.5 Z\" fill=\"#3d4f5f\" stroke=\"none\"/>\n    <rect x=\"266\" y=\"292\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#3d4f5f\" stroke-width=\"1.7\"/>\n    <text x=\"360\" y=\"317.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" fill=\"#1c2430\">분해능, 보율, KCL</text>\n    <line x1=\"456\" y1=\"312\" x2=\"471\" y2=\"312\" stroke=\"#3d4f5f\" stroke-width=\"1.8\"/><path d=\"M 480,312 L 471,307.5 L 471,316.5 Z\" fill=\"#3d4f5f\" stroke=\"none\"/>\n    <rect x=\"482\" y=\"292\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#3d4f5f\" stroke=\"none\"/>\n    <text x=\"552\" y=\"317.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.7\" font-weight=\"700\" fill=\"#ffffff\">ch09~14</text>\n  </g>\n</svg>"
+    }
+  },
+  "theoryLabel": "2축 총정리",
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-axis1-analog",
+        "num": 1,
+        "heading": "축 1-1: 1단계 아날로그 회로의 장 순서 확장 지도",
+        "topicTag": "축 1 · 장 순서 전개",
+        "defaultAsset": "causal-ee-progression",
+        "assets": [
+          "causal-ee-progression"
+        ],
+        "summary": "2주차 직류 저항 회로에서 9주차 주파수 응답까지, 각 장이 이전 장에 어떤 가정 하나를 추가하거나 완화하며 쌓아 올리는지 실제 강의 순서대로 짚습니다.",
+        "beats": [
+          {
+            "id": "a1-b1",
+            "anchor": "[[ch01:sec-node|1장 마디와 소자 절]]의 직류 해석 체계는 [[ch02:sec-thevenin-norton|2장 테브난, 노턴 등가 절]]에서 외부 두 단자 기준의 등가 회로망과 중첩으로 압축됩니다.",
+            "prose": "출발점인 [[ch01:sec-node|1장 마디와 소자 절]]은 연결 위상을 읽는 최소 단위를 정합니다. 이어서 [[ch01:sec-charge-current-voltage|전하와 전류와 전압 절]], [[ch01:sec-iv|i-v 특성과 이상 전원 절]], [[ch01:sec-power|극성 표시와 전력의 부호 절]]이 수동 부호 규약과 전력 보존의 틀을 세우고, [[ch01:sec-resistance|저항 절]]과 [[ch01:sec-ohm|옴의 법칙 절]]이 가장 단순한 선형 소자를 정의합니다. 그 위에 전하 보존인 [[ch01:sec-kcl|전류 법칙(KCL) 절]]과 에너지 보존인 [[ch01:sec-kvl|전압 법칙(KVL) 절]]을 올리면 [[ch01:sec-node-voltage|마디 전압법 절]]과 [[ch01:sec-mesh-current|메시 전류법 절]]으로 어떤 저항 회로든 풀 수 있는 완전한 연립방정식 체계가 닫힙니다.\n\n**1장에서 2장으로 넘어가는 전환**은 새 물리 법칙의 추가가 아니라 **선형성 활용과 외부 단자 관점의 도입**입니다. [[ch02:sec-series|직렬과 전압 분배 절]]과 [[ch02:sec-parallel|병렬과 전류 분배 절]]은 한 번의 비례식으로 저항을 줄이고, [[ch02:sec-two-node|Y–Δ 변환 절]]은 직렬과 병렬만으로 안 풀리는 다리 회로를 풉니다. 전원이 여러 개면 [[ch02:sec-superposition|중첩원리 절]]로 나누어 풀고, 부하만 바꾸어 가며 해석할 때는 [[ch02:sec-source-transform|소스 변환 절]]과 [[ch02:sec-thevenin-norton|테브난, 노턴 등가 절]]로 선형 전원 쪽 전체를 두 값으로 압축해 [[ch02:sec-max-power|최대 전력 전달 절]] 조건 \\(R_o = R_T\\)를 바로 얻습니다.",
+            "stageState": {
+              "assetId": "causal-ee-progression",
+              "step": 0
+            }
+          },
+          {
+            "id": "a1-b2",
+            "anchor": "실제 강의 순서는 저장 소자의 시간영역(ch04)을 먼저 연 뒤 고정 주파수 교류 페이저(ch03)와 부품 실측(ch05)으로 확장됩니다.",
+            "prose": "[[ch04:sec-time|4장 시간이 들어온다 절]]은 1~2장의 «기억이 없는 저항» 가정을 완화합니다. [[ch04:sec-capacitor|커패시터 절]]은 전기장에, [[ch04:sec-inductor|인덕터 절]]은 자기장에 에너지를 저장하며, 두 소자의 관계식은 [[ch04:sec-combine|묶기와 저장 에너지 절]]을 거쳐 [[ch04:sec-duality|듀얼리티 절]](전압과 전류의 맞바꿈)로 1:1 대응합니다. 스위치가 움직일 때는 [[ch04:sec-initial|연속성과 초기조건 절]](\\((v_C, i_L)\\)의 순간 불연속 금지)으로 \\(t=0^-\\) 직류 정상상태에서 초기값을 가져오고, [[ch04:sec-tau|시정수와 완전응답 절]] \\(\\tau = R_{th}C\\)와 [[ch04:sec-rl|RL 회로 절]] \\(\\tau = \\frac{L}{R}\\)로 완전응답을 세웁니다.\n\n**4장에서 3장으로 넘어가는 전환**은 «스위치 직후 임의 과도 파형»에서 **«단일 각주파수 \\(\\omega\\) 정현 입력이 오래 유지된 정상상태»**로 대상을 좁히는 것입니다. [[ch03:sec-sine-rms|정현파와 실효값 절]]으로 교류 크기를 발열 등가값으로 요약하고, [[ch03:sec-phasor|페이저 절]]로 공통 시간항을 잠시 분리한 뒤 [[ch03:sec-impedance|임피던스 절]](\\(Z_L = j\\omega L\\), \\(Z_C = \\frac{1}{j\\omega C}\\))을 정의하면 미분방정식이 복소 대수로 바뀝니다. 따라서 [[ch03:sec-ac-analysis|교류 정상상태 해석 절]]은 1~2장 법칙을 복소수로 재사용하고, 전력 계산만 [[ch03:sec-ac-power|순간 전력과 평균 전력 절]], [[ch03:sec-power-triangle|전력 삼각형 절]], [[ch03:sec-pf-correction|역률 보정 절]]으로 넓힙니다. 이어서 [[ch05:sec-lcr-meter|5장 LCR 미터 절]]은 1~4장의 «이상 부품» 가정을 걷어내고 허용오차, 기생 성분, 측정 조건 때문에 생기는 실측 오차를 확인합니다.",
+            "stageState": {
+              "assetId": "causal-ee-progression",
+              "step": 1
+            }
+          },
+          {
+            "id": "a1-b3",
+            "anchor": "6~7장 반도체 스위치는 선형 가정을 깨뜨리고, 8장 총복습 뒤 16장 주파수 응답은 고정 주파수 가정을 전 대역으로 풉니다.",
+            "prose": "[[ch06:sec-pn-junction|6장 pn 접합 절]]부터는 비례 직선 가정이 깨집니다. 지수 곡선 전체를 매번 풀지 않기 위해 [[ch06:sec-diode-models|이상 다이오드와 오프셋 모델 절]]로 단순화해 도통과 차단을 가정한 뒤 검증합니다. 이를 응용해 [[ch06:sec-rectifiers|정류회로 절]]이 교류를 직류 평균으로 바꾸며, [[ch06:sec-diode-experiment|다이오드 특성곡선 측정 실습 절]]에서는 직렬 전류 제한 저항 없이 전압원에 직결하면 소손된다는 물리 경계를 확인합니다.\n\n[[ch07:sec-bjt-structure|7장 BJT 구조와 동작모드 절]]은 2단자 다이오드를 3단자 제어 소자로 확장합니다. [[ch07:sec-current-relations|전류이득 β 관계 절]] \\(i_C = \\beta i_B\\)는 활성모드에만 성립하며, [[ch07:sec-bjt-switch|스위치로서의 BJT와 부하선 절]]에서 차단과 포화 두 끝점을 쓰려면 [[ch07:sec-switch-design|베이스 저항 설계 절]]로 실제 \\(i_B\\)가 포화 경계를 넘는지 반드시 판정해야 합니다. [[ch08:sec-review-resistive|8장 2~3주차 총정리 절]]([[ch08:sec-review-storage|4주차 저장 소자 총정리 절]] 및 [[ch08:sec-review-ac|4~5주차 교류 총정리 절]] 포함)은 중간 필기 범위를 새 개념 없이 압축합니다.\n\n마지막 아날로그 장인 [[ch16:sec-fr-transfer|16장 전달함수 절]]은 3장의 «고정된 \\(\\omega\\) 하나» 가정을 풀어 주파수 전체의 응답 함수를 봅니다. [[ch16:sec-fr-lowpass|저역통과 필터 절]]은 차단 각주파수 \\(\\omega_0 = \\frac{1}{RC}\\)로 통과와 감쇠를 가르고, [[ch16:sec-fr-filtering|여러 주파수가 섞인 입력 절]]은 중첩원리로 성분별 이득을 곱해 합칩니다. 2차계인 [[ch16:sec-fr-rlc|RLC 회로의 전달함수 절]]은 [[ch16:sec-fr-resonance|질량–스프링–댐퍼와 공진 절]]과 수학적으로 같은 꼴이어서 [[ch16:sec-fr-rlc-analogy|고유진동수와 감쇠비 절]] \\(\\omega_n = \\frac{1}{\\sqrt{LC}}\\), \\(\\zeta = \\frac{R}{2}\\sqrt{\\frac{C}{L}}\\)로 공진 특성을 읽습니다.\n\n| 장 전환 | 새로 추가되거나 완화된 가정 | 핵심 도구 |\n|---|---|---|\n| ch01 → ch02 | 단일 법칙 계산에서 선형 1포트 압축으로 | 직렬, 병렬, Y–Δ, 중첩, 테브난/노턴 |\n| ch02 → ch04 | 무시간 저항에서 에너지 저장 소자로 | 연속성, 시정수 \\(\\tau\\), 듀얼리티 |\n| ch04 → ch03 → ch05 | 임의 과도에서 정현 정상상태, 이상에서 실측으로 | 실효값, 페이저, 임피던스, LCR 허용오차 |\n| ch03 → ch06 → ch07 | 선형 2단자에서 비선형 2단자, 3단자 스위치로 | 오프셋 모델, 가정-검증, 부하선, 포화 판정 |\n| ch03 → ch16 | 고정 단일 \\(\\omega\\)에서 가변 전 대역 \\(\\omega\\)로 | \\(G(j\\omega)\\), 차단 주파수, \\(\\omega_n\\)과 \\(\\zeta\\) |",
+            "stageState": {
+              "assetId": "causal-ee-progression",
+              "step": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis1-digital",
+        "num": 2,
+        "heading": "축 1-2: 2단계 Pico 디지털 계측과 통합의 장 순서 지도",
+        "topicTag": "축 1 · 장 순서 전개",
+        "defaultAsset": "causal-ee-progression",
+        "assets": [
+          "causal-ee-progression"
+        ],
+        "summary": "9주차 Raspberry Pi Pico 제어에서 15주차 기말 발표까지, 아날로그 회로를 프로그램으로 재고 보내고 전원 예산과 편차율로 검증하는 흐름을 정리합니다.",
+        "beats": [
+          {
+            "id": "a1-b4",
+            "anchor": "9~10장은 수동 소자 제어를 프로그램 가능한 3.3 V 이산 입출력으로 옮기며 ADC와 PWM으로 아날로그와 다리를 놓습니다.",
+            "prose": "2단계의 출발점인 [[ch09:sec-pico-overview|9장 Raspberry Pi Pico 소개 절]]은 고정 법칙만 따르는 수동 회로에 프로그램 실행 주체(RP2040)를 붙입니다. 핵심 물리 제약은 [[ch09:sec-gpio-logic|GPIO 디지털 논리 레벨 절]]입니다. 이상 전원과 달리 HIGH(약 3.3 V)와 LOW(약 0 V) 두 준위만 다루며 **5 V 입력 내압이 없어** 외부 5 V 센서 출력을 그대로 연결하면 핀이 손상됩니다. 반대로 [[ch09:sec-led-drive|GPIO LED 구동 절]]은 1장의 KVL과 6장의 오프셋 다이오드 모델을 그대로 재사용해 전류 제한 저항 \\(R = \\frac{V_{OH} - V_\\gamma}{i_D}\\)를 구합니다.\n\n**9장에서 10장으로 넘어가는 전환**은 «켜짐과 꺼짐 2상태»의 한계를 넘어 **연속 아날로그 물리량과 디지털 숫자 사이를 번역**하는 것입니다. [[ch10:sec-adc-intro|10장 ADC 절]]은 \\(0 \\sim V_{\\mathrm{ref}}\\) 범위를 \\(2^n\\)칸으로 나누어 양자화 간격 \\(\\Delta V = \\frac{V_{\\mathrm{ref}}}{2^n}\\)로 연속 전압을 정수로 읽고, [[ch10:sec-pwm-intro|10장 PWM 절]]은 두 준위만 빠르게 교번하면서 듀티 사이클 \\(D\\)로 평균 전압 \\(V_{\\mathrm{avg}} = D V_{OH}\\)를 흉내 냅니다. 이 평균 출력은 16장의 저역통과 필터 개념과 만나면 리플을 줄인 아날로그 전압 근사로 이어집니다.",
+            "stageState": {
+              "assetId": "causal-ee-progression",
+              "step": 3
+            }
+          },
+          {
+            "id": "a1-b5",
+            "anchor": "11~15장은 센서 숫자를 시간과 대역폭 제약 아래 전송하고, KCL 전류 예산과 단계적 검증, 편차율로 전체 프로젝트를 닫습니다.",
+            "prose": "숫자를 읽은 다음 과제는 다른 장치로 옮기는 일입니다. [[ch11:sec-uart-intro|11장 UART 소개 절]]은 클럭선 없이 송수신 교차(TX↔RX)만으로 타이밍을 맞추기 위해 양쪽이 같은 보율을 약속합니다. [[ch11:sec-uart-framing|UART 프레임 구조와 전송 시간 절]]에서 8N1은 시작 1, 데이터 8, 정지 1의 총 10비트이므로 프레임 전송 시간은 \\(t_{\\mathrm{frame}} = \\frac{10}{\\text{baud}}\\)가 됩니다. 이 점대점 전송을 여러 센서와 제어 노드로 확장한 것이 [[ch12:sec-microros-intro|12장 micro-ROS 절]]의 노드–토픽 발행/구독 구조이며, [[ch12:sec-microros-bandwidth|발행 주기가 요구하는 최소 보율 절]]은 메시지 한 건 전송 시간이 발행 주기 \\(T_{\\mathrm{pub}} = \\frac{1}{f_{\\mathrm{pub}}}\\) 안에 들어오도록 대역폭 병목을 미리 막습니다.\n\n**12장에서 13~15장으로 넘어가는 전환**은 개별 모듈 동작에서 **시스템 통합 신뢰성과 공학적 증빙**으로의 이동입니다. [[ch13:sec-current-budget|13장 전류 예산 절]]은 전원 마디 KCL로 모든 가지 전류를 합산한 뒤 여유 계수 \\(k\\)(보통 1.2~1.5배)를 곱해 전원 정격을 정합니다. [[ch14:sec-integration-testing|14장 단계적 검증 절]]은 전원 레일 → 단품 추가 → 전체 통합 순으로 결함 범위를 좁히고, [[ch14:sec-deviation|편차율 절]] \\(\\%\\text{dev} = \\frac{V_{\\mathrm{measured}} - V_{\\mathrm{nominal}}}{V_{\\mathrm{nominal}}}\\times 100\\)로 설계 예측과 실측 차이를 부호와 함께 판정합니다. 마지막으로 [[ch15:sec-eval-criteria|15장 기말 발표의 평가 기준 절]]과 [[ch15:sec-report-content|보고서 내용 절]]은 1단계 회로 해석, 2단계 코드 적절성, 실측 편차 분석 세 축을 하나의 증빙으로 묶습니다.\n\n| 장 전환 | 새로 추가된 시스템 요구 | 핵심 정량 식 |\n|---|---|---|\n| ch09 → ch10 | 이산 2상태 제어에서 연속량 양방향 변환으로 | \\(\\Delta V = \\frac{V_{\\mathrm{ref}}}{2^n}\\), \\(V_{\\mathrm{avg}} = D V_{OH}\\) |\n| ch10 → ch11 | 로컬 입출력에서 비동기 직렬 전송으로 | \\(t_{\\mathrm{bit}} = \\frac{1}{\\text{baud}}\\), \\(t_{\\mathrm{frame}} = N_{\\mathrm{bits}} t_{\\mathrm{bit}}\\) |\n| ch11 → ch12 | 1:1 바이트 스트림에서 다중 노드 토픽망으로 | \\(\\text{baud}_{\\min} = N_{\\mathrm{bits}} B f_{\\mathrm{pub}}\\) |\n| ch12 → ch13 → ch14 → ch15 | 개별 기능 확인에서 전원 안전, 격리 검증, 논증 보고서로 | \\(I_{\\mathrm{supply}} = k\\sum I_j\\), \\(\\%\\text{dev}\\) |",
+            "stageState": {
+              "assetId": "causal-ee-progression",
+              "step": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-domains",
+        "num": 3,
+        "heading": "축 2-1: 통합 원리 1 — 해석 영역의 4단 확장과 변환 연산자",
+        "topicTag": "축 2 · 통합 원리",
+        "defaultAsset": "svg-ee-domain-map",
+        "assets": [
+          "svg-ee-domain-map"
+        ],
+        "summary": "직류, 과도응답, 교류 페이저, 주파수 응답 네 영역이 각각 어떤 수학 공간과 입력 조건을 전제하는지 한 장의 지도로 대조합니다.",
+        "beats": [
+          {
+            "id": "a2-dom-b1",
+            "anchor": "회로 방정식의 난이도는 연결 법칙이 아니라 시간 도함수와 입력 주파수 가정의 조합이 결정합니다.",
+            "prose": "왼쪽 도판의 위쪽 두 칸(직류와 시간영역 과도응답)은 모두 시간 변수에 대한 방정식입니다. [[ch01:sec-ohm|1장 옴의 법칙 절]]과 [[ch02:sec-series|2장 직렬과 전압 분배 절]]의 직류 저항 회로는 에너지 저장 소자가 없거나 DC 정상상태가 끝난 뒤라서 도함수 항이 0으로 소거(사라짐)되므로 실수 대수식으로 곧바로 풀립니다. 반면 [[ch04:sec-time|4장 시간이 들어온다 절]]에서 스위치 직후의 과도 구간을 물으면 커패시터 \\(i_C = C\\frac{dv_C}{dt}\\)와 인덕터 \\(v_L = L\\frac{di_L}{dt}\\)가 시간 미분을 들여오므로 초기조건 \\((v_C(0^-), i_L(0^-))\\)과 시정수 \\(\\tau\\)가 반드시 필요합니다.\n\n**흔한 혼동 지점**은 «스위치를 닫은 뒤 아주 오래 지난 시점»과 «정현 교류 정상상태»를 섞는 것입니다. DC 정상상태에서는 각주파수 \\(\\omega = 0\\)이므로 커패시터 임피던스가 무한대로 발산해 개방되고, 인덕터 임피던스 \\(Z_L = j\\omega L = 0\\)으로 단락되어 [[ch04:sec-initial|초기조건 절]] 회로가 곧바로 1~2장 저항 회로가 됩니다. 그러나 과도 구간이 진행 중일 때 임피던스 공식을 그대로 넣으면 초기 지수항을 통째로 잃게 됩니다.",
+            "stageState": {
+              "assetId": "svg-ee-domain-map",
+              "focusLayers": [
+                "dc-domain",
+                "time-domain"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "a2-dom-b2",
+            "anchor": "시간 미분을 jω 곱셈으로 바꾸는 순간 고정 주파수 페이저(ch03)와 가변 주파수 전달함수(ch16)가 같은 임피던스 위에 섭니다.",
+            "prose": "도판의 아래쪽 두 칸은 모두 정현 정상상태라는 공통 발판 위에 있습니다. [[ch03:sec-phasor|3장 페이저 절]]은 모든 전원이 **같은 각주파수 \\(\\omega\\)**일 때 시간항 \\(e^{j\\omega t}\\)을 떼어 내어 복소수 대수로 바꾸므로, [[ch03:sec-impedance|임피던스 절]] 분압과 마디/메시 해석이 직류와 똑같은 모양으로 돌아옵니다. [[ch16:sec-fr-transfer|16장 전달함수 절]]은 그 식에서 \\(\\omega\\)에 숫자를 미리 넣지 않고 **변수 그대로** 남겨 출력과 입력의 비 \\(G(j\\omega)\\)의 크기 \\(|G(j\\omega)|\\)와 위상 ∠\\(G(j\\omega)\\)를 그립니다.\n\n| 해석 영역 | 입력 조건 | 소자 표현 | 수학 도구 | 대표 함정 |\n|---|---|---|---|---|\n| 직류 정상상태 (ch01, ch02) | 직류 일정값 | \\(R\\) (C 개방, L 단락) | 실수 대수 연립식 | 병렬 가지가 섞였는데 직렬 분압 적용 |\n| 시간영역 과도 (ch04) | 스위치 계단 입력 | \\(i=C\\dot{v}\\), \\(v=L\\dot{i}\\) | 1계 미분방정식, \\(\\tau\\) | \\(t<0\\) 저항으로 시정수 \\(\\tau\\) 계산 |\n| 교류 페이저 (ch03) | 단일 고정 \\(\\omega\\) 정현파 | \\(R, j\\omega L, \\frac{1}{j\\omega C}\\) | 복소 대수, 실효값 | 최대값 \\(V_m\\)과 실효값 \\(V_{\\mathrm{rms}}\\) 혼용 |\n| 주파수 응답 (ch16) | 다중 또는 가변 \\(\\omega\\) | \\(\\omega\\) 함수 임피던스 | \\(G(j\\omega)\\)의 크기와 위상 | 서로 다른 \\(\\omega\\) 페이저를 바로 덧셈 |",
+            "stageState": {
+              "assetId": "svg-ee-domain-map",
+              "focusLayers": [
+                "phasor-domain",
+                "freq-domain",
+                "transitions"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-laws",
+        "num": 4,
+        "heading": "축 2-2: 통합 원리 2 — KCL, KVL, 소자 모델 관통 행렬",
+        "topicTag": "축 2 · 통합 원리",
+        "defaultAsset": "svg-ee-conservation-matrix",
+        "assets": [
+          "svg-ee-conservation-matrix"
+        ],
+        "summary": "전하 보존(KCL)과 에너지 보존(KVL)이 아날로그 회로와 Pico 디지털 프로젝트 전반에서 이름만 바꾸어 반복 등장하는 구조를 행렬로 묶습니다.",
+        "beats": [
+          {
+            "id": "a2-law-b1",
+            "anchor": "마디의 전하 보존(KCL)과 고리의 에너지 보존(KVL)은 소자 종류나 주파수가 바뀌어도 단 한 번도 깨지지 않습니다.",
+            "prose": "왼쪽 행렬의 첫째 기둥(KCL)은 «전하가 마디에 쌓이거나 사라지지 않는다»는 보존 법칙입니다. [[ch01:sec-kcl|1장 전류 법칙 절]]에서는 유출입 가지 전류 합으로 나타나고, [[ch04:sec-combine|4장 커패시터 묶기와 저장 에너지 절]]에서는 같은 전압이 걸린 여러 판에 흘러드는 전류가 합쳐져 \\(C_p = C_1 + C_2\\)를 낳습니다. 그리고 2단계 [[ch13:sec-current-budget|13장 전류 예산 절]]에서는 같은 3.3 V 또는 5 V 전원 마디에 병렬로 매달린 센서, LED, 구동기의 전류를 합치는 \\(I_{\\mathrm{total}} = \\sum I_j\\)로 이름만 바꾸어 돌아옵니다.\n\n둘째 기둥(KVL)은 «한 바퀴 돌아오면 전위차가 제자리»라는 에너지 보존입니다. [[ch01:sec-kvl|1장 전압 법칙 절]]과 [[ch02:sec-series|2장 직렬과 전압 분배 절]]에서 출발한 이 식은 비선형 [[ch07:sec-bjt-switch|7장 BJT 스위치 부하선 절]] \\(V_{CC} = i_C R_C + v_{CE}\\)을 만들고, [[ch09:sec-led-drive|9장 GPIO LED 구동 절]]에서 \\(V_{OH} = i_D R + V_\\gamma\\)로 직결됩니다. 결국 2단계 회로 설계에서 막히는 문제는 대부분 새로운 MCU 규격이 아니라 1장 KCL과 KVL 식을 마디와 고리에 다시 쓰는 일에서 풀립니다.",
+            "stageState": {
+              "assetId": "svg-ee-conservation-matrix",
+              "focusLayers": [
+                "kcl-pillar",
+                "kvl-pillar"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "a2-law-b2",
+            "anchor": "실제 회로 변화는 연결 법칙이 아니라 셋째 기둥인 소자 i-v 관계의 교체에서 일어나므로 부호 규약을 먼저 고정해야 합니다.",
+            "prose": "셋째 기둥은 각 가지가 전압과 전류를 묶는 규칙, 즉 소자 모델입니다. [[ch01:sec-ohm|1장 옴의 법칙 절]]의 비례 직선이 [[ch03:sec-impedance|3장 임피던스 절]]을 거쳐 [[ch06:sec-diode-models|6장 다이오드 오프셋 모델 절]]과 [[ch07:sec-current-relations|7장 BJT 전류이득 β 관계 절]]로 바뀌어도 **[[ch01:sec-power|1장 극성 표시와 전력의 부호 절]](전류가 `+` 단자로 들어갈 때 \\(p = vi > 0\\) 소비, `< 0` 공급)**은 동일합니다.\n\n| 불변 원리 | 1단계 아날로그 적용 | 2단계 Pico 프로젝트 적용 | 놓치기 쉬운 확인점 |\n|---|---|---|---|\n| KCL (\\(\\sum i = 0\\)) | 마디 전압법, 병렬 분배, C 병렬 합 | 전원 마디 전류 예산 합산 | 여유 계수 \\(k\\)는 개별 값이 아닌 총합에 적용 |\n| KVL (\\(\\sum v = 0\\)) | 메시 전류법, 직렬 분압, BJT 부하선 | LED 저항 설계, 5 V 분압기 | 비선형 오프셋 \\(V_\\gamma\\)와 \\(V_{CE(\\mathrm{sat})}\\) 누락 주의 |\n| 소자 i-v 모델 | \\(R\\), \\(j\\omega L\\), \\(\\frac{1}{j\\omega C}\\), 지수 \\(i_D\\) | GPIO 3.3 V 내압 한계, 출력 전류 상한 | 가정한 동작 모드를 계산 끝에서 부등호로 재확인 |",
+            "stageState": {
+              "assetId": "svg-ee-conservation-matrix",
+              "focusLayers": [
+                "iv-pillar",
+                "synthesis-bar"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-boundaries",
+        "num": 5,
+        "heading": "축 2-3: 통합 원리 3 — 선형 대 비선형과 이상 대 실제의 경계",
+        "topicTag": "축 2 · 통합 원리",
+        "defaultAsset": "svg-ee-linear-nonlinear-map",
+        "assets": [
+          "svg-ee-linear-nonlinear-map"
+        ],
+        "summary": "중첩, 테브난, 페이저가 성립하는 선형 경계와 가정-검증이 필요한 비선형 영역, 그리고 이상 식과 실측 값을 잇는 검증 계층을 분리합니다.",
+        "beats": [
+          {
+            "id": "a2-bnd-b1",
+            "anchor": "중첩원리, 테브난 등가, 페이저, 전달함수는 모두 선형성 위에서만 작동하며 다이오드나 BJT가 섞인 고리에서는 즉시 무효가 됩니다.",
+            "prose": "왼쪽 도판의 첫째 관문은 **선형성**입니다. [[ch02:sec-superposition|2장 중첩원리 절]]과 [[ch02:sec-thevenin-norton|2장 테브난, 노턴 등가 절]]은 선형 소자 \\((R, L, C)\\)로 이루어진 회로망에서만 성립합니다. 특히 [[ch16:sec-fr-filtering|16장 여러 주파수가 섞인 입력 절]]도 각 주파수 응답을 따로 구해 더할 수 있는 이유가 선형성 때문입니다.\n\n반면 [[ch06:sec-diode-models|6장 다이오드 모델 절]]이나 [[ch07:sec-bjt-structure|7장 BJT 구조와 동작모드 절]]이 들어오면 지수 특성과 문턱 전압 때문에 비례와 덧셈 보존이 무너집니다. 전원을 하나씩 켜서 더한 전류로는 다이오드가 켜질지 꺼질지조차 알 수 없습니다. 대신 **다이오드는 도통과 차단을 가정한 뒤 \\(i_D \\ge 0\\) 또는 \\(v_D < V_\\gamma\\)로 검증**하고, **BJT는 포화를 가정한 뒤 실제 \\(\\beta i_B > I_{C(\\mathrm{sat})}\\)인지 확인**해야 합니다. 단, 비선형 소자 **바깥에 있는** 선형 전원망은 테브난 등가로 먼저 압축한 뒤 비선형 소자 하나에 붙여 풀 수 있습니다.",
+            "stageState": {
+              "assetId": "svg-ee-linear-nonlinear-map",
+              "focusLayers": [
+                "root-gate",
+                "linear-branch",
+                "nonlinear-branch"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "a2-bnd-b2",
+            "anchor": "이상 모델로 푼 설계값은 반드시 ch05의 허용오차, 기생 성분 감각과 ch14의 단계적 검증, 편차율로 실물에서 닫아야 합니다.",
+            "prose": "둘째 관문은 **이상 모델과 실제 부품의 간극**입니다. [[ch05:sec-lcr-meter|5장 LCR 미터 절]]에서 저항과 커패시터, 인덕터는 공칭값과 다른 허용오차를 갖고, 주파수가 높아지면 도선 인덕턴스와 권선 저항 같은 기생 성분이 드러나며, 측정 조건에 따라 값 자체가 달라집니다. [[ch09:sec-gpio-logic|9장 GPIO 디지털 논리 레벨 절]] 역시 이상 정전압원이 아니므로 출력 전압 강하와 전류 상한, 3.3 V 입력 내압 경계를 지켜야 합니다.\n\n실제 프로젝트에서 계산값과 계측값이 어긋날 때 «회로 법칙이 틀렸다»고 단정하기 전에 [[ch14:sec-integration-testing|14장 단계적 검증 절]]의 순서(전원 레일 → 단품 추가 → 전체 통합)로 배선과 부품 허용오차, 전원 전압 강하, [[ch10:sec-adc-intro|10장 ADC 절]] 양자화 간격을 먼저 분리해 [[ch14:sec-deviation|14장 편차율 절]]의 부호와 크기로 원인을 추적하는 것이 공학적 태도입니다.",
+            "stageState": {
+              "assetId": "svg-ee-linear-nonlinear-map",
+              "focusLayers": [
+                "validation-layer"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-decision",
+        "num": 6,
+        "heading": "축 2-4: 문제와 실습 단서별 장 선택 의사결정 지도",
+        "topicTag": "축 2 · 의사결정표",
+        "defaultAsset": "svg-ee-decision-flow",
+        "assets": [
+          "svg-ee-decision-flow"
+        ],
+        "summary": "시험 문항이나 실습 과제를 처음 읽었을 때 주어진 단서만으로 꺼낼 원리, 대표 함정, 돌아갈 장을 즉시 결정하는 통합 표입니다.",
+        "beats": [
+          {
+            "id": "a2-dec-b1",
+            "anchor": "아날로그 문제는 전원 파형(직류/계단/정현/가변 주파수)과 소자 선형성 두 질문만으로 1차 해법 갈래가 확정됩니다.",
+            "prose": "문제를 받으면 수식을 먼저 떠올리지 말고 **① 직류인가, 스위치 과도인가, 정현파인가, 가변 주파수인가 ② 선형 R, L, C만 있는가, 다이오드나 BJT가 있는가**를 순서대로 확인합니다. 이 두 질문만 답해도 1단계 여덟 개 장 가운데 어느 장의 첫 수를 꺼내야 하는지 바로 정해집니다.\n\n| 지문 및 실습 단서 | 먼저 꺼낼 원리와 식 | 이동할 장 |\n|---|---|---|\n| 저항과 직류 전원만 있고 마디 전압이나 가지 전류를 묻습니다 | \\(\\sum i = 0\\), \\(\\sum v = 0\\), 마디 전압법과 메시 전류법 | [[ch01:sec-node-voltage|1장 마디 전압법 절]] |\n| 직렬, 병렬, 브리지 저항 축약이나 다중 전원, 부하 최대 전력을 묻습니다 | Y–Δ, 중첩, 테브난 등가(\\(R_o = R_T\\)) | [[ch02:sec-thevenin-norton|2장 테브난 등가 절]] |\n| 스위치를 움직인 직후나 시간 \\(t\\)에 따른 전압, 전류를 묻습니다 | \\(t=0^-\\) 정상상태 연속성, 시정수 \\(\\tau = R_{th}C\\) 또는 \\(\\frac{L}{R}\\) | [[ch04:sec-tau|4장 시정수 절]] |\n| 고정 주파수 정현파의 진폭, 위상, 실효값, 평균 전력, 역률을 묻습니다 | 페이저, \\(Z\\), \\(P = V_{\\mathrm{rms}}I_{\\mathrm{rms}}\\cos\\theta_Z\\), 병렬 C 보정 | [[ch03:sec-ac-analysis|3장 교류 해석 절]] |\n| 주파수에 따른 출력 크기 비, 차단 주파수, RLC 공진을 묻습니다 | \\(G(j\\omega)\\), \\(\\omega_0 = \\frac{1}{RC}\\), \\(\\omega_n\\)과 \\(\\zeta\\) | [[ch16:sec-fr-transfer|16장 전달함수 절]] |\n| 부품 공칭값과 계측기 실측값의 차이를 묻습니다 | 허용오차, 기생 성분, 측정 조건 세 축 분해 | [[ch05:sec-lcr-meter|5장 LCR 미터 절]] |\n| 다이오드 정류 파형이나 도통 여부를 묻습니다 | 오프셋 모델 가정 후 부등호 검증, \\(V_{dc}\\) 평균 | [[ch06:sec-diode-models|6장 다이오드 모델 절]] |\n| 트랜지스터 스위치의 베이스 저항과 포화 여부를 묻습니다 | 부하선과 \\(\\beta i_B > I_{C(\\mathrm{sat})}\\) 비교 | [[ch07:sec-switch-design|7장 베이스 저항 설계 절]] |",
+            "stageState": {
+              "assetId": "svg-ee-decision-flow",
+              "focusLayers": [
+                "analog-rows",
+                "semiconductor-row"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "a2-dec-b2",
+            "anchor": "2단계 과제는 Pico가 전압을 내보내는지, 읽는지, 숫자를 보내는지로 장을 가른 뒤 외부 회로는 1단계 법칙으로 계산합니다.",
+            "prose": "1단계와 2단계가 섞인 통합 과제에서는 **«Pico 핀이 지금 어떤 역할을 맡는가»**만 확인하면 장이 헷갈리지 않습니다. 핀 바깥의 저항, 분압기, LED, 트랜지스터는 언제나 1단계 아날로그 법칙으로 계산합니다.\n\n| 지문 및 실습 단서 | 먼저 꺼낼 원리와 식 | 이동할 장 |\n|---|---|---|\n| Pico 핀으로 LED나 부하를 켜기 위한 저항을 묻습니다 | 3.3 V 논리 제약과 \\(R = \\frac{V_{OH} - V_\\gamma}{i_D}\\) | [[ch09:sec-led-drive|9장 LED 구동 절]] |\n| 비트 수, 기준 전압, 양자화 한 칸 크기를 묻습니다 | \\(\\Delta V = \\frac{V_{\\mathrm{ref}}}{2^n}\\) 및 5 V 입력 전 분압 보호 | [[ch10:sec-adc-intro|10장 ADC 절]] |\n| 듀티비로 평균 전압을 만들거나 파형 비율을 묻습니다 | \\(V_{\\mathrm{avg}} = D V_{OH}\\) | [[ch10:sec-pwm-intro|10장 PWM 절]] |\n| 클럭선 없는 통신의 비트시간, 프레임 전송 시간을 묻습니다 | 8N1 총 10비트, \\(t_{\\mathrm{frame}} = \\frac{N_{\\mathrm{bits}}}{\\text{baud}}\\) | [[ch11:sec-uart-framing|11장 UART 프레임 절]] |\n| 발행 주기와 바이트 크기로 최소 보율을 묻습니다 | \\(\\text{baud}_{\\min} = N_{\\mathrm{bits}} B f_{\\mathrm{pub}}\\) | [[ch12:sec-microros-bandwidth|12장 최소 보율 절]] |\n| 여러 부품의 소비 전류와 전원 정격을 묻습니다 | 전원 마디 KCL 합산과 여유 계수 \\(k\\) 적용 | [[ch13:sec-current-budget|13장 전류 예산 절]] |\n| 제작 회로 디버깅 순서나 설계값 대 실측값 오차를 묻습니다 | 3단계 격리 검증과 부호 있는 편차율(%) | [[ch14:sec-deviation|14장 편차율 절]] |\n| 최종 발표 평가 항목과 보고서 논증 구성을 묻습니다 | 이론 해석, 실측 편차 분석, 제어 코드 통합 증빙 | [[ch15:sec-report-content|15장 보고서 절]] |",
+            "stageState": {
+              "assetId": "svg-ee-decision-flow",
+              "focusLayers": [
+                "digital-row"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-senior-field-lens",
+        "heading": "시니어 시선 — 힘 줄 핵심 20 %와 현장 경계",
+        "summary": "임베디드 하드웨어 실습과 현업 디버깅에서 평생 쓰는 KCL 전류 예산, 테브난 등가 감각과 내압 초과, 공통 접지 누락, 기생 성분의 현장 경계를 정리합니다.",
+        "assets": [
+          "svg-ee-decision-flow"
+        ],
+        "defaultAsset": "svg-ee-decision-flow",
+        "beats": [
+          {
+            "id": "b-senior-core20",
+            "anchor": "회로와 임베디드 실무의 핵심 20 %는 마디 KCL 전류 예산, 테브난 입출력 등가 저항, 시정수와 주파수 필터 감각입니다.",
+            "prose": "아날로그 센서 보드든 마이크로컨트롤러 제어 보드든 결국 모든 디버깅은 전원 마디의 KCL 전류 예산 합산과 신호 연결점의 테브난 등가 전압 분배로 귀결됩니다. 커패시터와 인덕터가 직류 정상상태와 고주파 극한에서 각각 개방과 단락 중 어느 쪽으로 행동하는지, 그리고 \\(\\tau = RC\\) 시정수가 차단 주파수 \\(\\omega_0 = \\frac{1}{RC}\\) 및 신호 상승 시간과 어떻게 맞물리는지 직관적으로 어림하는 능력이 핵심입니다. 여기에 제어기 핀의 \\(3.3\\,\\mathrm{V}\\) 논리 내압, 싱크 및 소스 전류 한계, 통신 보율 대비 발행 주기 대역폭 예산을 먼저 잠그는 습관이 회로를 태우지 않는 기본기입니다.",
+            "stageState": {
+              "assetId": "svg-ee-decision-flow",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-senior-skip80",
+            "anchor": "복잡한 브리지 저항망의 수기 Y–Δ 변환과 3루프 이상의 복소 페이저 행렬식 풀이는 회로 시뮬레이터에 맡겨도 됩니다.",
+            "prose": "시험용으로 꼬아 놓은 비대칭 다리 저항망의 Y–Δ 공식 암기나 루프 서너 개짜리 교류 회로의 수기 복소수 나눗셈은 현업에서 SPICE 시뮬레이터가 1초 만에 해결합니다. BJT 소신호 등가회로의 세밀한 내부 기생 파라미터 수식이나 UART 제어 레지스터 비트 위치 역시 데이터시트와 공식 드라이버를 참조하면 충분합니다. 공학자에게 필요한 것은 복잡한 연립식 손풀이가 아니라 시뮬레이션과 오실로스코프 실측 사이의 편차율이 부품 허용오차 때문인지 배선 결함 때문인지 단계적으로 격리해 찾아내는 검증 절차입니다.",
+            "stageState": {
+              "assetId": "svg-ee-linear-nonlinear-map",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-senior-field-breaks",
+            "anchor": "실제 보드와 브레드보드에서는 공통 접지 누락, 디커플링 부재와 접촉 저항, 오실로스코프 프로브 접지 단락이 먼저 터집니다.",
+            "prose": "첫째, 외부 전원 모듈과 Pico 보드의 접지 기준선을 하나로 묶지 않거나 \\(5\\,\\mathrm{V}\\) 센서 출력을 분압 보호 없이 \\(3.3\\,\\mathrm{V}\\) 핀에 직결하면 UART 프레임이 깨지고 내부 보호 다이오드를 통해 칩이 영구 손상됩니다. 둘째, 브레드보드 접점의 수 \\(\\Omega\\) 접촉 저항과 수 \\(\\mathrm{pF}\\) 기생 용량, 그리고 IC 전원 핀 바로 옆 \\(0.1\\,\\mathrm{\\mu F}\\) 바이패스 커패시터 누락은 고속 PWM과 디지털 스위칭 순간 심각한 전원 리플과 발진을 일으킵니다. 셋째, 오실로스코프 프로브의 접지 클립이 건물 대지 접지에 묶여 있다는 사실을 잊고 회로 중간 마디에 클립을 물리는 순간 전원 단락 사고가 일어나므로 차동 측정과 단계별 전원 투입 규율을 반드시 지켜야 합니다.",
+            "stageState": {
+              "assetId": "svg-ee-decision-flow",
+              "dimOthers": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch90-ox-01",
+        "type": "ox",
+        "claim": "다이오드와 직류 전원 두 개가 포함된 비선형 회로에서도 전원을 하나씩만 켜서 구한 각 가지 전류를 대수합하면 전체 응답을 정확히 얻을 수 있습니다.",
+        "prompt": "다이오드와 직류 전원 두 개가 포함된 비선형 회로에서도 전원을 하나씩만 켜서 구한 각 가지 전류를 대수합하면 전체 응답을 정확히 얻을 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "중첩원리의 선형성 성립 경계 (ch02 대 ch06)",
+        "explanation": "중첩원리는 선형 소자로만 이루어진 회로에 성립합니다. 다이오드는 문턱 전압을 기준으로 도통 상태가 바뀌는 비선형 소자이므로 전원별 부분 응답을 더할 수 없으며, 전체 전원을 동시에 둔 상태에서 동작 상태를 가정해 검증해야 합니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "전원이 독립 직류 전원이기만 하면 소자 종류와 관계없이 중첩원리를 쓸 수 있다고 오해합니다.",
+        "refutation": "독립 전원의 존재는 필요조건일 뿐이며, 다이오드의 지수 특성과 문턱 전환 때문에 덧셈 보존이 깨져 부분 응답의 합이 실제 전류와 어긋납니다."
+      },
+      {
+        "id": "ch90-ox-02",
+        "type": "ox",
+        "claim": "스위치가 닫힌 직후 과도 구간이 진행 중이더라도 커패시터 전압과 인덕터 전류의 연속성은 유지되므로, 직전 정상상태 값이 그대로 초기조건이 됩니다.",
+        "prompt": "스위치가 닫힌 직후 과도 구간이 진행 중이더라도 커패시터 전압과 인덕터 전류의 연속성은 유지되므로, 직전 정상상태 값이 그대로 초기조건이 됩니다.",
+        "answer": "O",
+        "targetAxis": "에너지 저장 소자 연속성 조건 (ch04)",
+        "explanation": "유한한 전류 아래에서 커패시터 전압은, 유한한 전압 아래에서 인덕터 전류는 순간적으로 점프할 수 없습니다. 따라서 스위치가 움직이기 직전(0-) DC 정상상태에서 구한 값이 직후(0+) 초기조건으로 이어집니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "스위치를 닫아 회로 구조가 바뀌면 커패시터 전압과 인덕터 전류도 0이나 최종값으로 즉시 바뀐다고 착각하기 쉽습니다.",
+        "refutation": "저항과 달리 에너지 저장 소자는 순간 변화에 무한대의 전류 또는 전압이 필요하므로, 유한 전력 회로에서 상태변수 \\((v_C, i_L)\\)은 연속으로 변합니다."
+      },
+      {
+        "id": "ch90-ox-03",
+        "type": "ox",
+        "claim": "각주파수가 서로 다른 두 정현파 전원이 함께 연결된 선형 RC 회로에서는 두 전원의 페이저를 복소 평면에서 한 번에 더해 출력 진폭을 계산합니다.",
+        "prompt": "각주파수가 서로 다른 두 정현파 전원이 함께 연결된 선형 RC 회로에서는 두 전원의 페이저를 복소 평면에서 한 번에 더해 출력 진폭을 계산합니다.",
+        "answer": "X",
+        "targetAxis": "페이저 중첩과 다중 주파수 필터링 경계 (ch03 대 ch16)",
+        "explanation": "페이저 변환은 모든 정현파가 동일한 각주파수 시간항을 공유할 때만 유효합니다. 주파수가 다르면 임피던스 자체가 서로 다르므로 중첩원리에 따라 각 주파수별로 따로 해석해 시간영역 함수로 되돌린 뒤 합산해야 합니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "선형 회로이므로 주파수가 달라도 복소수 페이저 덧셈으로 합성 진폭을 바로 구할 수 있다고 혼동합니다.",
+        "refutation": "공통 시간항 \\(e^{j\\omega t}\\)이 사라지지 않으면 복소 평면의 상대 회전 속도가 달라지므로, 서로 다른 주파수 페이저를 직접 더하는 연산은 정의되지 않습니다."
+      },
+      {
+        "id": "ch90-ox-04",
+        "type": "ox",
+        "claim": "BJT 스위치의 베이스 전류를 구한 뒤 컬렉터 전류 공식을 그대로 대입하면, 포화 영역에서도 이득 β배 비례 관계가 동일하게 유지되어 값이 맞습니다.",
+        "prompt": "BJT 스위치의 베이스 전류를 구한 뒤 컬렉터 전류 공식을 그대로 대입하면, 포화 영역에서도 이득 β배 비례 관계가 동일하게 유지되어 값이 맞습니다.",
+        "answer": "X",
+        "targetAxis": "BJT 활성 대 포화 경계 판정 (ch07)",
+        "explanation": "컬렉터 전류가 베이스 전류의 β배가 되는 관계는 활성모드에서만 성립합니다. 포화 영역에서는 컬렉터 전류가 외부 부하선 한계값인 포화 전류로 제한되므로, 포화 판정 부등식을 통과하면 실제 컬렉터 전류는 \\(\\beta i_B\\)보다 작아집니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "트랜지스터는 모든 도통 구간에서 전류 증폭기이므로 \\(i_C = \\beta i_B\\)가 항상 성립한다고 생각합니다.",
+        "refutation": "부하선 \\(V_{CC} = i_C R_C + v_{CE}\\) 제약 때문에 컬렉터 전류는 \\(\\frac{V_{CC}}{R_C}\\) 부근을 넘을 수 없으며, 과잉 베이스 전류는 포화 유지에만 쓰입니다."
+      },
+      {
+        "id": "ch90-ox-05",
+        "type": "ox",
+        "claim": "GPIO 핀에 직렬 저항과 적색 LED를 연결한 회로는 디지털 제어 장치이지만, 저항 크기 산정은 여전히 1장 KVL과 6장 오프셋 모델의 결합으로 결정됩니다.",
+        "prompt": "GPIO 핀에 직렬 저항과 적색 LED를 연결한 회로는 디지털 제어 장치이지만, 저항 크기 산정은 여전히 1장 KVL과 6장 오프셋 모델의 결합으로 결정됩니다.",
+        "answer": "O",
+        "targetAxis": "1단계 법칙의 2단계 GPIO 재사용 (ch01, ch06, ch09)",
+        "explanation": "프로그램이 핀의 출력 상태를 HIGH(약 3.3 V)로 고정한 순간, 핀 외부의 저항–LED 직렬 고리는 1단계 아날로그 회로와 완전히 동일합니다. 따라서 KVL과 다이오드 오프셋 전압을 결합한 \\(R = \\frac{V_{OH} - V_\\gamma}{i_D}\\)로 저항을 계산합니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "마이크로컨트롤러 핀을 사용하면 아날로그 회로 법칙 대신 디지털 전용 저항 표만 사용해야 한다고 여깁니다.",
+        "refutation": "마이크로컨트롤러는 논리 상태를 정할 뿐이며, 핀 바깥의 물리적 전류와 전압 분배는 언제나 KVL과 소자 i-v 관계를 그대로 따릅니다."
+      },
+      {
+        "id": "ch90-ox-06",
+        "type": "ox",
+        "claim": "12비트 ADC의 기준 전압이 3.3 V인 보드에 5 V 센서 출력을 그대로 연결하면, 초과 전압은 최대 코드 4095로 안전하게 포화 처리되어 핀이 보호됩니다.",
+        "prompt": "12비트 ADC의 기준 전압이 3.3 V인 보드에 5 V 센서 출력을 그대로 연결하면, 초과 전압은 최대 코드 4095로 안전하게 포화 처리되어 핀이 보호됩니다.",
+        "answer": "X",
+        "targetAxis": "Pico GPIO 3.3 V 입력 내압 경계 (ch02, ch09, ch10)",
+        "explanation": "Raspberry Pi Pico의 GPIO 및 ADC 핀은 5 V 입력 내압을 갖지 않습니다. 3.3 V를 넘는 전압을 직접 넣으면 소프트웨어상 코드 포화 이전에 하드웨어 보호 다이오드와 내부 회로가 손상되므로 반드시 전압 분배기 등으로 3.3 V 이하로 낮추어야 합니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "ADC가 0~3.3 V만 읽는다면 그보다 높은 전압은 단순히 최댓값으로 잘려 표시될 뿐 전기적으로 안전하다고 오해합니다.",
+        "refutation": "변환 코드의 상한(4095)은 표현 범위의 한계일 뿐 물리적 과전압 내구 한계가 아니며, 초과 전압은 영구적인 칩 손상을 유발합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch90-bogi-01",
+        "type": "bogi",
+        "stem": "직류 과도응답(\\(R = 1\\,\\mathrm{k\\Omega}\\), \\(C = 100\\,\\mathrm{\\mu F}\\)), 직렬 RLC 주파수 응답(\\(L = 10\\,\\mathrm{mH}\\), \\(C = 100\\,\\mathrm{\\mu F}\\)), 그리고 비선형 소자 해석을 한데 비교한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "직렬 RLC 회로에서 저항 \\(R = 20\\,\\mathrm{\\Omega}\\)일 때 감쇠비는 \\(\\zeta = 0.5\\)이므로 고유진동수 \\(\\omega_n = 1000\\,\\mathrm{rad/s}\\) 근처에서 날카로운 공진 솟음이 발생합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "직렬 RC 회로의 시정수는 \\(\\tau = RC = 0.1\\,\\mathrm{s}\\)이며, 스위치가 오래 유지된 뒤에는 \\(t = 0^+\\) 직전과 같은 개방 상태로 해석해 초기 전압을 구합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "같은 정현 입력에서 교류 전원망의 테브난 등가는 복소 임피던스로 성립하지만, 비선형 다이오드가 붙은 고리에서는 도통 가정을 먼저 세워 부등호로 검증해야 합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "LCR 미터로 측정한 커패시터 실측값이 공칭값과 다를 때는 허용오차만 확인하면 되며, 시험 주파수나 기생 성분은 임피던스 측정값에 영향을 주지 않습니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄷ"
+        ],
+        "hardBogi": [
+          "ㄴ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄴ",
+          "ㄴ, ㄷ",
+          "ㄷ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 거짓입니다: \\(\\omega_n = \\frac{1}{\\sqrt{LC}} = \\frac{1}{\\sqrt{10^{-6}}} = 1000\\,\\mathrm{rad/s}\\)는 맞지만, 감쇠비 \\(\\zeta = \\frac{R}{2}\\sqrt{\\frac{C}{L}} = \\frac{20}{2}\\sqrt{0.01} = 1.0\\)이므로 임계 감쇠이며 날카로운 공진 솟음이 없습니다. ㄴ은 참입니다: \\(\\tau = (10^3)(10^{-4}) = 0.1\\,\\mathrm{s}\\)이고 DC 정상상태에서 커패시터는 개방이며 연속성으로 \\(v_C(0^+) = v_C(0^-)\\)를 얻습니다. ㄷ은 참입니다: 선형 전원망은 복소 테브난 등가로 줄일 수 있으나 다이오드는 비선형이므로 가정-검증이 필수입니다. ㄹ은 거짓입니다: LCR 실측 차이는 허용오차, 기생 성분, 측정 조건 세 원인으로 함께 발생합니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "RLC 감쇠비 식에서 제곱근 비율과 계수 2를 빠뜨리거나 LCR 미터의 측정 조건 영향을 무시하기 쉽습니다.",
+        "refutation": "직렬 RLC 표준형에서 \\(\\zeta = \\frac{R}{2}\\sqrt{\\frac{C}{L}}\\)이므로 \\(R = 20\\,\\mathrm{\\Omega}\\)은 임계 감쇠(\\(\\zeta = 1.0\\))이며, 실제 부품 측정값은 기생 성분과 시험 주파수 조건에 따라 달라집니다."
+      },
+      {
+        "id": "ch90-bogi-02",
+        "type": "bogi",
+        "stem": "Raspberry Pi Pico(3.3 V 논리, 12비트 ADC) 기반 센서 노드의 GPIO 구동, UART 8N1 전송(\\(B = 10\\,\\text{bytes}\\), 발행 주기 \\(50\\,\\mathrm{Hz}\\)), 편차율 검증에 관한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "\\(V_{OH} = 3.3\\,\\mathrm{V}\\), 오프셋 \\(V_\\gamma = 1.8\\,\\mathrm{V}\\)인 LED에 \\(150\\,\\mathrm{\\Omega}\\) 직렬 저항을 달면 목표 순방향 전류는 \\(10\\,\\mathrm{mA}\\)로 제한됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "UART 8N1 프레임은 데이터 8비트만 세어 전송 시간을 구하므로, 보율 \\(4800\\,\\mathrm{bps}\\)로도 \\(10\\,\\text{bytes}\\)를 \\(50\\,\\mathrm{Hz}\\)로 여유 있게 발행할 수 있습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "전원 정격 전류 예산은 각 병렬 부품 전류의 합에 여유 계수를 곱하지 않고 최댓값 부품 하나만 기준으로 잡아도 KCL에 따라 안전합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "설계 공칭 전압이 \\(3.00\\,\\mathrm{V}\\)이고 실측 전압이 \\(2.85\\,\\mathrm{V}\\)라면 부호 있는 편차율은 \\(-5.0\\,\\%\\)이며, 기준 전압 \\(3.3\\,\\mathrm{V}\\)의 12비트 ADC 분해능은 약 \\(0.806\\,\\mathrm{mV}\\)입니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄹ"
+        ],
+        "hardBogi": [
+          "ㄱ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄹ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ은 참입니다: \\(i_D = \\frac{3.3 - 1.8}{150} = 0.010\\,\\mathrm{A} = 10\\,\\mathrm{mA}\\)입니다. ㄴ은 거짓입니다: 8N1은 시작비트 1개와 정지비트 1개를 더해 총 10비트이므로 최소 보율은 \\(10 \\times 10 \\times 50 = 5000\\,\\mathrm{bps}\\)입니다. 따라서 \\(4800\\,\\mathrm{bps}\\)로는 발행 주기를 맞출 수 없습니다. ㄷ은 거짓입니다: 병렬 전원 마디의 KCL에 따라 모든 부품 전류를 합산하고 여유 계수 \\(k\\)(보통 1.2~1.5)를 곱해야 합니다. ㄹ은 참입니다: \\(\\%\\text{dev} = \\frac{2.85 - 3.00}{3.00}\\times 100 = -5.0\\,\\%\\)이고 \\(\\Delta V = \\frac{3.3}{4096} \\approx 0.806\\,\\mathrm{mV}\\)입니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "UART 8N1에서 시작비트와 정지비트를 빼먹거나 병렬 부하 전류 합산 대신 최대 부하 하나만 보면 된다고 착각하기 쉽습니다.",
+        "refutation": "비동기 직렬통신은 바이트당 오버헤드 2비트가 필수이므로 \\(10\\,\\text{bits/byte}\\)로 계산해야 하며, 병렬 전류는 KCL에 의해 합으로 누적됩니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch90-essay-01",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "한 학생이 작성한 1단계 아날로그 회로 설계 노트에 다음 세 가지 판단이 적혀 있습니다. ① 다이오드와 직류 전원 2개가 함께 있는 정류 회로를 중첩원리로 각각 풀어 전류를 더했다는 판단, ② \\(t = 0\\)에서 스위치가 닫히며 저항이 바뀐 RC 회로의 시정수를 스위치 이전(\\(t < 0\\))의 등가저항으로 계산하고 커패시터 전압이 \\(t = 0^+\\)에서 즉시 0으로 떨어진다고 적은 판단, ③ 포화 영역에서 동작하는 BJT 스위치의 실제 컬렉터 전류를 포화 부등식 검증 없이 \\(i_C = \\beta i_B\\)로 확정한 판단입니다. ① 선형성 경계, ② 연속성과 시정수 기준 회로, ③ 부하선 제약과 포화 판정 세 축 각각에 대해 오류 원인을 진단하고 바른 풀이 절차로 교정하시오(각 판단별 2~3문장).",
+        "modelAnswer": "첫째, 중첩원리는 선형 소자 회로에만 성립하지만 다이오드는 문턱 전압을 기준으로 상태가 전환되는 비선형 소자입니다. 따라서 전원을 하나씩 꺼서 부분 전류를 더하면 오답이 나며, 모든 전원을 동시에 둔 채 다이오드의 도통 또는 차단 상태를 가정하고 계산 뒤 부등호로 검증해야 합니다. 둘째, RC 회로의 시정수 \\(\\tau = R_{th}C\\)는 응답이 실제로 전개되는 \\(t > 0\\) 회로에서 커패시터 단자가 바라보는 테브난 등가저항으로 구해야 하며, 유한 전력 아래 커패시터 전압은 순간 점프할 수 없으므로 \\(t = 0^-\\) 정상상태 전압이 \\(v_C(0^+) = v_C(0^-)\\)로 이어집니다. 셋째, \\(i_C = \\beta i_B\\) 비례식은 BJT 활성모드에만 성립합니다. 스위치 포화 영역에서는 컬렉터 고리 KVL 부하선 한계 \\(I_{C(\\mathrm{sat})} = \\frac{V_{CC} - V_{CE(\\mathrm{sat})}}{R_C}\\)가 실제 전류를 제한하므로, 실제 베이스 전류로 계산한 \\(\\beta i_B\\)가 \\(I_{C(\\mathrm{sat})}\\)보다 큰지 먼저 판정한 뒤 포화 시에는 부하선 전류를 채택해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [선형성 경계와 다이오드 해석 교정] 다이오드의 비선형성 때문에 중첩원리가 불성립함 → 전체 전원을 유지한 상태에서 도통과 차단 상태를 가정한 뒤 부등호로 검증하는 절차로 교정합니다.",
+          "[1점] [시정수 기준 회로와 연속성 교정] 시정수는 스위치 전(\\(t < 0\\))이 아니라 동작 후(\\(t > 0\\)) 커패시터가 보는 테브난 저항 \\(R_{th}\\)로 계산함 → 커패시터 전압은 연속이므로 \\(v_C(0^+) = v_C(0^-)\\)로 초기조건을 승계함을 밝힙니다.",
+          "[1점] [BJT 포화 판정과 부하선 제한 교정] \\(i_C = \\beta i_B\\)는 활성모드 전용이므로 포화 영역에서는 성립하지 않음 → \\(\\beta i_B\\)와 부하선 포화 전류를 비교해 포화 판정 후 실제 전류를 부하선 한계값으로 확정합니다."
+        ],
+        "acceptedEquivalents": [
+          "다이오드 해석에서 구간선형 모델 또는 오프셋 모델 기반 가정-검증 절차 언급 인정",
+          "포화 판정식을 \\(i_B > \\frac{I_{C(\\mathrm{sat})}}{\\beta}\\) 형태로 동치 표기한 답안 인정"
+        ],
+        "negativeConstraints": [
+          "독립 직류 전원이기만 하면 다이오드 회로에도 중첩원리가 성립한다고 쓰면 1번 항목 0점 처리",
+          "시정수를 스위치 직전 저항으로 구하거나 \\(t=0^+\\)에서 커패시터 전압이 항상 0으로 초기화된다고 쓰면 2번 항목 0점 처리",
+          "포화 영역에서도 컬렉터 전류가 \\(\\beta i_B\\)와 정확히 같다고 유지하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "중첩원리",
+          "비선형",
+          "가정-검증",
+          "시정수",
+          "연속성",
+          "포화",
+          "부하선"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ]
+      },
+      {
+        "id": "ch90-essay-02",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "Raspberry Pi Pico(3.3 V 논리, 12비트 ADC, 기준 전압 \\(3.3\\,\\mathrm{V}\\))로 최대 \\(5.0\\,\\mathrm{V}\\) 센서 출력을 읽고, 적색 LED(\\(V_\\gamma = 2.0\\,\\mathrm{V}\\), 목표 전류 \\(10\\,\\mathrm{mA}\\))를 켜며, 12바이트 측정값을 8N1 UART로 \\(100\\,\\mathrm{Hz}\\) 발행하는 전체 회로를 설계합니다. 병렬 총 소비 전류는 Pico \\(50\\,\\mathrm{mA}\\), 센서 \\(20\\,\\mathrm{mA}\\), LED 2개 \\(20\\,\\mathrm{mA}\\), 구동기 \\(110\\,\\mathrm{mA}\\)이고 여유 계수는 \\(k = 1.5\\)입니다. ① 센서 보호용 전압 분배비(\\(R_1 = 10\\,\\mathrm{k\\Omega}, R_2 = 15\\,\\mathrm{k\\Omega}\\) 예시)와 ADC 한 칸 분해능, ② KVL 기반 LED 전류 제한 저항값, ③ UART 최소 보율과 \\(9600\\,\\mathrm{bps}\\)의 가능 여부, 그리고 KCL 기반 전원 정격 전류 세 축을 수식 근거와 함께 판정하고 정당화하시오.",
+        "modelAnswer": "첫째, Pico ADC 핀은 5 V 입력 내압이 없으므로 전압 분배기를 거쳐야 합니다. 직렬 \\(R_1 = 10\\,\\mathrm{k\\Omega}\\), 하단 \\(R_2 = 15\\,\\mathrm{k\\Omega}\\)을 쓰면 최대 입력 전압이 \\(V_{\\mathrm{adc}} = 5.0\\times\\frac{15}{10+15} = 3.00\\,\\mathrm{V}\\)로 3.3 V 아래에 안전하게 들어옵니다. 이때 12비트 ADC 한 칸 크기는 \\(\\Delta V = \\frac{3.3}{4096} \\approx 0.806\\,\\mathrm{mV}\\)입니다. 둘째, GPIO HIGH 출력 \\(3.3\\,\\mathrm{V}\\)에서 KVL과 다이오드 오프셋 모델을 결합하면 제한 저항은 \\(R = \\frac{V_{OH}-V_\\gamma}{i_D} = \\frac{3.3-2.0}{0.010} = 130\\,\\mathrm{\\Omega}\\)입니다. 셋째, 8N1은 바이트당 10비트이므로 최소 보율은 \\(10\\times 12\\times 100 = 12000\\,\\mathrm{bps}\\)입니다. 따라서 \\(9600\\,\\mathrm{bps}\\)에서는 프레임 전송 시간(\\(12.5\\,\\mathrm{ms}\\))이 발행 주기(\\(10\\,\\mathrm{ms}\\))를 넘어 병목이 생기므로 불가합니다. 전원 마디 KCL 총 전류는 \\(50+20+20+110 = 200\\,\\mathrm{mA}\\)이며 여유 계수 1.5배를 곱한 전원 정격은 최소 \\(300\\,\\mathrm{mA}\\) 이상이어야 합니다.",
+        "atomicCriteria": [
+          "[1점] [ADC 보호 분압과 분해능 판정] 5 V 직결 불가로 10 kΩ, 15 kΩ 분압기에서 \\(V_{\\mathrm{adc}} = 3.00\\,\\mathrm{V} \\le 3.3\\,\\mathrm{V}\\)임을 보임 → 12비트 분해능 \\(\\Delta V = \\frac{3.3}{4096} \\approx 0.806\\,\\mathrm{mV}\\)를 산출합니다.",
+          "[1점] [KVL 기반 LED 제한 저항 산출] 오프셋 전압 2.0 V를 차감한 KVL 식 \\(R = \\frac{3.3 - 2.0}{0.010}\\) → 제한 저항 130 Ω을 정확히 도출합니다.",
+          "[1점] [UART 최소 보율과 KCL 전류 예산 판정] 8N1 10비트 기준 최소 보율 12000 bps를 구해 9600 bps 불가 판정 → KCL 합산 200 mA에 여유 계수 1.5를 곱해 최소 300 mA 정격을 도출합니다."
+        ],
+        "acceptedEquivalents": [
+          "분압 저항 조합으로 \\(R_1 = 10\\,\\mathrm{k\\Omega}\\), \\(R_2 = 15\\,\\mathrm{k\\Omega}\\) 외에 분배비가 0.66 이하인 다른 정당 저항비 제시 인정",
+          "UART 전송 시간 12.5 ms와 발행 주기 10 ms를 직접 비교해 9600 bps 불가 판정 인정"
+        ],
+        "negativeConstraints": [
+          "5 V 센서를 ADC에 직결해도 소프트웨어 포화로 보호된다고 쓰면 1번 항목 0점 처리",
+          "LED 오프셋 전압 \\(V_\\gamma\\)를 빼지 않고 \\(\\frac{3.3\\,\\mathrm{V}}{10\\,\\mathrm{mA}} = 330\\,\\mathrm{\\Omega}\\)으로 계산하면 2번 항목 0점 처리",
+          "8N1을 8비트만 세어 9600 bps가 가능하다고 판정하거나 전류 합산 200 mA에 여유 계수 \\(k\\)를 누락하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "전압 분배",
+          "분해능",
+          "KVL",
+          "오프셋 전압",
+          "8N1",
+          "최소 보율",
+          "전류 예산",
+          "여유 계수"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ]
+      }
+    ]
+  },
+  "restore": {
+    "title": "시험 및 프로젝트 직전 2축 백지 복원 단서",
+    "cues": [
+      "축 1(1단계): ch01(KCL, KVL, 옴, 마디, 메시) → ch02(등가, Y–Δ, 중첩, 테브난/노턴, 최대 전력) → ch04(C, L 연속성, 시정수) → ch03(실효값, 페이저, 임피던스, 역률) → ch05(LCR 허용오차, 기생 성분) → ch06(다이오드 오프셋, 정류) → ch07(BJT 부하선, 포화) → ch08(중간 총복습) → ch16(전달함수, 차단 주파수, 공진)",
+      "축 1(2단계): ch09(3.3 V GPIO, LED 저항) → ch10(ADC 분해능, PWM 듀티비) → ch11(UART 8N1 10비트) → ch12(micro-ROS 최소 보율) → ch13(KCL 전류 예산과 여유 계수) → ch14(단계적 검증, 편차율) → ch15(평가 기준, 보고서)",
+      "축 2(불변 원리): KCL과 KVL은 전 단원 불변이며, 소자 i-v 관계와 입력 파형 조건(DC, 계단, 고정 ω, 가변 ω)에 따라 해석 공간만 바뀝니다."
+    ],
+    "corePropositions": [
+      "중첩원리, 테브난/노턴 등가, 페이저, 전달함수는 모두 선형 R, L, C 회로망에서만 성립합니다.",
+      "비선형 반도체(다이오드, BJT)는 가정-검증과 부하선 포화 판정으로 동작 영역을 먼저 확정해야 합니다.",
+      "스위칭 과도응답의 시정수는 반드시 t > 0 회로에서 저장 소자가 바라보는 테브난 등가저항으로 계산합니다.",
+      "서로 다른 각주파수의 정현파는 페이저로 직접 더하지 않고 주파수별로 응답을 구해 시간영역에서 합칩니다.",
+      "Pico GPIO 핀은 5 V 입력 내압이 없으며, LED 저항 계산과 전원 전류 예산은 각각 1장 KVL과 KCL을 그대로 재사용합니다."
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [],
+  "problems": []
+}

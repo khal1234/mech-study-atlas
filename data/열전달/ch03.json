@@ -1,0 +1,1698 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A2-conservation-balance",
+  "stageLayout": "twin-chalkboard",
+  "semesterLabel": "3학년 1학기",
+  "promptLanguage": "ko",
+  "subject": "열전달",
+  "chapterNumber": 3,
+  "chapterTitle": "1차원 정상상태 전도 (One-Dimensional, Steady-State Conduction)",
+  "chapterIntro": {
+    "summary": "[[ch02:sec-2-3b|2장]]에서 유도한 열확산방정식을 정상상태, 1차원, 무생성 조건으로 좁혀 평면벽, 원통, 구의 온도 분포와 열저항 회로를 정립합니다. 이어서 내부 발열이 만드는 포물선 온도 분포와, 대류 면적을 확장하는 핀(확장표면)의 지배방정식·성능 지표를 다룹니다.",
+    "misconception": "가장 두꺼운 층이 온도를 가장 많이 떨어뜨리는 것이 아닙니다. 같은 열이 모든 층을 지나므로 낙차는 두께가 아니라 저항 \\(\\frac{L}{kA}\\)의 몫대로 나뉩니다.",
+    "question": "평면벽과 원통, 구의 열저항 식은 왜 서로 다른 형태를 갖나요? 그리고 원통에는 있고 평면벽에는 없는 임계 절연 반경은 왜 생기나요?",
+    "prerequisite": "[[ch02:sec-2-3b|2장]]의 정상 1차원 열확산방정식과 [[ch02:sec-2-4b|2장]]의 세 가지 경계조건(등온, 등열유속, 대류)을 전제합니다.",
+    "nextLink": "[[ch04:sec-4-1|4장]](2차원 정상상태 전도)으로 이어집니다. 1차원 가정이 깨지는 모서리·매설 배관 문제를 분리변수법, 형상계수, 유한차분법으로 확장합니다."
+  },
+  "keywords": [
+    "평면벽",
+    "열저항",
+    "복합벽",
+    "원통좌표 전도",
+    "구좌표 전도",
+    "임계 절연 반경",
+    "발열이 있는 전도",
+    "확장표면",
+    "핀 효율",
+    "종합열전달계수"
+  ],
+  "learningObjectives": [
+    {
+      "id": "ch03-lo1",
+      "statement": "평면벽의 온도 분포와 열저항 식을 유도하고, 여러 층으로 이루어진 복합벽을 전기회로처럼 직렬 저항으로 표현할 수 있습니다.",
+      "relatedSections": [
+        "sec-3-1"
+      ],
+      "relatedFormulas": [],
+      "text": "평면벽의 온도 분포와 열저항 식을 유도하고, 여러 층으로 이루어진 복합벽을 전기회로처럼 직렬 저항으로 표현할 수 있습니다."
+    },
+    {
+      "id": "ch03-lo2",
+      "statement": "원통과 구의 열저항 식을 쓰고, 임계 절연 반경이 왜 원통과 구에서만 나타나는지 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-3-3"
+      ],
+      "relatedFormulas": [],
+      "text": "원통과 구의 열저항 식을 쓰고, 임계 절연 반경이 왜 원통과 구에서만 나타나는지 설명할 수 있습니다."
+    },
+    {
+      "id": "ch03-lo3",
+      "statement": "내부 발열이 있는 평면벽의 온도 분포를 구하고, 발열이 있으면 열유속이 더 이상 위치에 무관하지 않다는 것을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-3-5"
+      ],
+      "relatedFormulas": [],
+      "text": "내부 발열이 있는 평면벽의 온도 분포를 구하고, 발열이 있으면 열유속이 더 이상 위치에 무관하지 않다는 것을 설명할 수 있습니다."
+    },
+    {
+      "id": "ch03-lo4",
+      "statement": "균일 단면 핀의 지배방정식을 미분 요소 에너지수지로 유도하고, 단열 끝단 조건에서 핀의 온도 분포와 열전달률을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-3-6"
+      ],
+      "relatedFormulas": [
+        "fin-governing-equation"
+      ],
+      "text": "균일 단면 핀의 지배방정식을 미분 요소 에너지수지로 유도하고, 단열 끝단 조건에서 핀의 온도 분포와 열전달률을 구할 수 있습니다."
+    }
+  ],
+  "summary": "정상 1차원 무발열 조건에서 평면벽(선형), 원통(로그), 구(반비례)의 전도 열저항과 직렬 복합벽 열회로(\\(UA = \\frac{1}{R_{tot}}\\)), 계면 접촉 저항을 정립하고, 원통(\\(r_{cr}=\\frac{k}{h}\\))과 구(\\(r_{cr}=\\frac{2k}{h}\\))의 임계 절연 반경을 전도·대류 저항 경쟁으로 해석합니다. 이어서 균일 내부 발열 고체의 포물선 온도 분포와 전체 에너지수지를 풀고, 균일 단면 핀 방정식(\\(\\frac{d^2\\theta}{dx^2} - m^2\\theta = 0\\))과 단열 끝단 해, 핀 효율·유효도를 통합합니다.",
+  "referenceVault": {
+    "title": "3장 1차원 정상 전도, 열저항, 임계 반경, 발열, 핀 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 식·정의",
+      "물리 의미",
+      "적용 경계·주의점"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식·정의",
+      "물리 의미",
+      "적용 경계·주의점"
+    ],
+    "rows": [
+      [
+        "평면, 원통, 구 저항",
+        "\\(\\frac{L}{kA}\\), \\(\\frac{1}{2\\pi kL}\\ln\\frac{r_2}{r_1}\\), \\(\\frac{r_2-r_1}{4\\pi k r_1 r_2}\\)",
+        "온도차를 열전달률로 연결하는 직렬 저항",
+        "정상, 1차원, 무발열, 상수 \\(k\\)에서만 성립"
+      ],
+      [
+        "임계 절연 반경",
+        "원통 \\(r_{cr} = \\frac{k}{h}\\), 구 \\(r_{cr} = \\frac{2k}{h}\\)",
+        "전도 저항 증가와 대류 면적 확대의 경쟁점",
+        "\\(r_o < r_{cr}\\)이면 단열 추가 시 열손실 증가"
+      ],
+      [
+        "균일 발열 포물선",
+        "평판 \\(T_0 - T_s = \\frac{\\dot{q}L^2}{2k}\\), 원통 \\(\\frac{\\dot{q}r_o^2}{4k}\\)",
+        "누적 발열로 열유속이 선형 증가해 포물선 형성",
+        "내부 저항 회로 불가; 전체 수지로 \\(T_s\\) 먼저 산출"
+      ],
+      [
+        "단열 끝단 핀",
+        "\\(m=\\sqrt{\\frac{hP}{kA_c}}\\), \\(q_f = M\\tanh(mL)\\)",
+        "얇은 확장표면의 전도–대류 균형 방열",
+        "저-\\(h\\) 기체 쪽 배치, \\(\\varepsilon_f > 2\\) 권장"
+      ]
+    ]
+  },
+  "stageAssets": {
+    "causal-ch03-1d-steady": {
+      "id": "causal-ch03-1d-steady",
+      "targetSection": "sec-3-1",
+      "driver": "causal-board",
+      "tabLabel": "1차원 정상 전도 결정 보드",
+      "title": "평면 복합벽 열회로, 원통·구 임계 반경, 내부 발열 포물선, 핀 확장표면의 결정 사슬",
+      "states": [
+        {
+          "btn": "1. 평면벽과 직렬 열회로",
+          "chain": "정상, 1차원, 무생성(\\(\\frac{d^2T}{dx^2}=0\\)) → 선형 온도 분포 → 전도, 대류, 접촉저항 직렬 합산 \\(q_x = \\frac{\\Delta T}{R_{tot}} = UA\\Delta T\\)",
+          "chunks": [
+            "R_{cond} = \\frac{L}{kA},\\quad R_{conv} = \\frac{1}{hA},\\quad UA = \\frac{1}{R_{tot}}"
+          ],
+          "note": "같은 열전달률이 모든 직렬 층을 지나므로 가장 큰 저항을 가진 층(주로 단열재 또는 기체 대류층)에서 온도 강하가 가장 크게 일어납니다."
+        },
+        {
+          "btn": "2. 원통·구와 임계 반경",
+          "chain": "반지름 증가로 면적 확대 → 전도 저항(로그/반비례) 증가 vs 외부 대류 저항 감소 경쟁 → \\(r_o < r_{cr}\\) 구간에서 단열 추가 시 열손실 증가",
+          "chunks": [
+            "R_{cyl} = \\frac{1}{2\\pi k L}\\ln\\frac{r_2}{r_1},\\quad r_{cr,cyl} = \\frac{k}{h},\\quad r_{cr,sph} = \\frac{2k}{h}"
+          ],
+          "note": "평면벽은 두께가 늘어도 대류 면적이 그대로라 임계 반경이 없지만, 가는 관이나 전선에서는 반드시 \\(r_{cr}\\)을 먼저 비교합니다."
+        },
+        {
+          "btn": "3. 내부 발열 전도",
+          "chain": "균일 발열 \\(\\dot{q} > 0\\) 잔류 → \\(k\\frac{d^2T}{dx^2} + \\dot{q} = 0\\) → 열유속이 위치에 따라 선형 증가, 온도 분포는 중심 최고인 포물선",
+          "chunks": [
+            "T(x) = \\frac{\\dot{q}L^2}{2k}\\left(1 - \\frac{x^2}{L^2}\\right) + T_s,\\quad q_s'' = \\dot{q}L"
+          ],
+          "note": "내부 발열이 있으면 단면마다 열전달률이 달라지므로 단순 직렬 열저항 회로를 벽 내부에 적용할 수 없습니다."
+        },
+        {
+          "btn": "4. 확장표면(핀) 해석",
+          "chain": "길이 방향 전도 + 옆면 대류 에너지수지 → \\(\\frac{d^2\\theta}{dx^2} - m^2\\theta = 0\\) → \\(mL\\) 증가 시 끝단 온도차 소멸로 방열량 포화",
+          "chunks": [
+            "m = \\sqrt{\\frac{hP}{kA_c}},\\quad q_f = \\sqrt{hPkA_c}\\,\\theta_b\\tanh(mL),\\quad \\varepsilon_f \\approx \\sqrt{\\frac{kP}{hA_c}}"
+          ],
+          "note": "핀은 대류계수 \\(h\\)가 작은 기체 쪽에 열전도도 \\(k\\)가 큰 금속으로 가늘고 촘촘히 붙일 때 유효도 \\(\\varepsilon_f > 2\\) 이득이 큽니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-3-1",
+        "num": "3.1절",
+        "heading": "평면벽 — 온도 분포와 열저항",
+        "topicTag": "복합벽 열회로",
+        "legacyAnchors": [
+          "sec-3-1"
+        ],
+        "defaultAsset": "fig-ch03-composite-wall-circuit",
+        "assets": [
+          "fig-ch03-composite-wall-circuit",
+          "fig-ch03-wall-drop-by-resistance",
+          "fig-ch03-contact-drop",
+          "causal-ch03-1d-steady"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch03-composite-wall-circuit",
+            "kind": "conceptual",
+            "title": "복합벽과 등가 열회로",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 34.0 640 351.2' role='img' data-gen='svg_tbfig' aria-label='2층 복합벽(k₁, L₁ / k₂, L₂)과 양측 대류 유체(T_∞,1, h₁ / T_∞,2, h₂)의 온도 분포, 그리고 1:1 정렬된 등가 직렬 열회로(중간 절점 T_s,1, T₂, T_s,2 와 각 열저항 식, 열전달률 q_x)'><rect x='42.0' y='44.0' width='154.0' height='142.0' fill='#fae8dc' stroke='none' stroke-width='0'/><rect x='196.0' y='44.0' width='124.0' height='142.0' fill='#e8d8c8' stroke='#3a4252' stroke-width='1.5'/><rect x='320.0' y='44.0' width='124.0' height='142.0' fill='#d6dfe8' stroke='#3a4252' stroke-width='1.5'/><rect x='444.0' y='44.0' width='154.0' height='142.0' fill='#dceaf6' stroke='none' stroke-width='0'/><text x='114.0' y='74.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>∞,1</tspan><tspan dy='-2.5'>, </tspan>h<tspan dy='3.8' font-size='70%'>1</tspan></text><text x='258.0' y='74.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>k<tspan dy='3.8' font-size='70%'>1</tspan><tspan dy='-3.8'>, </tspan>L<tspan dy='2.5' font-size='84%'>1</tspan></text><text x='382.0' y='74.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>k<tspan dy='3.8' font-size='70%'>2</tspan><tspan dy='-3.8'>, </tspan>L<tspan dy='2.5' font-size='84%'>2</tspan></text><text x='522.0' y='74.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>∞,2</tspan><tspan dy='-2.5'>, </tspan>h<tspan dy='3.8' font-size='70%'>2</tspan></text><polyline points='76.0,96.0 82.0,96.0 88.0,96.1 94.0,96.3 100.0,96.5 106.0,96.9 112.0,97.3 118.0,97.8 124.0,98.4 130.0,99.1 136.0,99.9 142.0,100.8 148.0,101.9 154.0,103.0 160.0,104.2 166.0,105.6 172.0,107.0 178.0,108.6 184.0,110.3 190.0,112.1 196.0,114.0' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-linejoin='round'/><polyline points='196.0,114.0 320.0,134.0 444.0,160.0' fill='none' stroke='#D55E00' stroke-width='2.6' stroke-linejoin='round'/><polyline points='444.0,160.0 450.0,161.5 456.0,162.9 462.0,164.2 468.0,165.4 474.0,166.6 480.0,167.6 486.0,168.6 492.0,169.4 498.0,170.2 504.0,171.0 510.0,171.6 516.0,172.1 522.0,172.6 528.0,173.0 534.0,173.3 540.0,173.6 546.0,173.8 552.0,173.9 558.0,174.0 564.0,174.0' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-linejoin='round'/><circle cx='196.0' cy='114.0' r='4.0' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><circle cx='320.0' cy='134.0' r='4.0' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><circle cx='444.0' cy='160.0' r='4.0' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><line class='hidden-edge' x1='196.0' y1='190.0' x2='196.0' y2='232.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='12.0 3.0'/><line class='hidden-edge' x1='320.0' y1='190.0' x2='320.0' y2='232.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='12.0 3.0'/><line class='hidden-edge' x1='444.0' y1='190.0' x2='444.0' y2='232.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='12.0 3.0'/><line x1='236.0' y1='208.0' x2='374.0' y2='208.0' stroke='#D55E00' stroke-width='2.6'/><path d='M386.00 208.00 L374.00 214.00 L374.00 202.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='398.0' y='214.0' font-size='15.75' fill='#D55E00' text-anchor='start'>q<tspan dy='2.5' font-size='84%'>x</tspan></text><polyline points='81.0,282.0 91.0,282.0 95.5,275.0 104.5,289.0 113.5,275.0 122.5,289.0 131.5,275.0 140.5,289.0 149.5,275.0 158.5,289.0 167.5,275.0 176.5,289.0 181.0,282.0 191.0,282.0' fill='none' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><polyline points='201.0,282.0 211.0,282.0 215.7,275.0 225.1,289.0 234.5,275.0 243.9,289.0 253.3,275.0 262.7,289.0 272.1,275.0 281.5,289.0 290.9,275.0 300.3,289.0 305.0,282.0 315.0,282.0' fill='none' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><polyline points='325.0,282.0 335.0,282.0 339.7,275.0 349.1,289.0 358.5,275.0 367.9,289.0 377.3,275.0 386.7,289.0 396.1,275.0 405.5,289.0 414.9,275.0 424.3,289.0 429.0,282.0 439.0,282.0' fill='none' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><polyline points='449.0,282.0 459.0,282.0 463.5,275.0 472.5,289.0 481.5,275.0 490.5,289.0 499.5,275.0 508.5,289.0 517.5,275.0 526.5,289.0 535.5,275.0 544.5,289.0 549.0,282.0 559.0,282.0' fill='none' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><circle cx='76.0' cy='282.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><text x='76.0' y='258.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>∞,1</tspan></text><circle cx='196.0' cy='282.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><text x='196.0' y='258.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>s,1</tspan></text><circle cx='320.0' cy='282.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><text x='320.0' y='258.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>2</tspan></text><circle cx='444.0' cy='282.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><text x='444.0' y='258.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>s,2</tspan></text><circle cx='564.0' cy='282.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><text x='564.0' y='258.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>∞,2</tspan></text><g class='frac'><g class='frac'><text x='136' y='318.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#3a4252'>1</text><line x1='119.1' y1='324.19' x2='152.9' y2='324.19' stroke='#3a4252' stroke-width='1.02' stroke-linecap='butt'/><text x='136' y='341.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#3a4252'>h₁A</text></g></g><g class='frac'><g class='frac'><text x='258' y='318.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#3a4252'>L₁</text><line x1='241.1' y1='324.19' x2='274.9' y2='324.19' stroke='#3a4252' stroke-width='1.02' stroke-linecap='butt'/><text x='258' y='341.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#3a4252'>k₁A</text></g></g><g class='frac'><g class='frac'><text x='382' y='318.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#3a4252'>L₂</text><line x1='365.1' y1='324.19' x2='398.9' y2='324.19' stroke='#3a4252' stroke-width='1.02' stroke-linecap='butt'/><text x='382' y='341.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#3a4252'>k₂A</text></g></g><g class='frac'><g class='frac'><text x='504' y='318.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#3a4252'>1</text><line x1='487.1' y1='324.19' x2='520.9' y2='324.19' stroke='#3a4252' stroke-width='1.02' stroke-linecap='butt'/><text x='504' y='341.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#3a4252'>h₂A</text></g></g><text x='320.0' y='372.0' font-size='13.40' fill='#5b6470' text-anchor='middle'>정상 1차원 직렬 회로: 같은 열전달률 qx 가 네 저항을 순서대로 지납니다</text></svg>",
+            "rationale": "전도·대류 저항을 옴 법칙에 빗댄 문장만으로는 '직렬로 더한다'는 절차가 손에 안 잡힌다. 두 유체 온도 사이에 저항 네 개가 한 줄로 이어진 회로를 보이면 R_tot을 어떻게 더하는지 눈으로 확인된다.",
+            "afterParagraph": 10,
+            "groundClass": "device"
+          },
+          {
+            "id": "fig-ch03-wall-drop-by-resistance",
+            "kind": "conceptual",
+            "title": "복합벽 — 온도는 저항 몫대로 떨어진다",
+            "anchorText": "**3. 복합벽과 종합열전달계수**",
+            "groundClass": "other",
+            "svg": "<svg data-gen='열전달/theory-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -29.3 640 426.5' role='img' aria-label='위: 단열재 3 cm, 벽돌 10 cm, 단열재 3 cm 가 두께대로 놓인 벽과 그 위의 온도 분포. 150, 90, 70, 10 도로 꺾이며 내려가 얇은 단열재 층에서 기울기가 가파르다. 아래: 같은 전체 폭을 저항 몫대로 나눈 막대, 단열재 칸이 넓고 벽돌 칸이 좁으며 칸마다 온도 낙차 60, 20, 60 K 가 적혀 있다'><text x='320.0' y='-6.0' font-size='17.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>어느 층에서 온도가 가장 많이 떨어질까요</text><path d='M100.0 50.0 L190.0 50.0 L190.0 210.0 L100.0 210.0 Z' fill='#f1dfc0' stroke='#1f2933' stroke-width='1.5'/><text x='145.0' y='232.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>3 cm</text><text x='145.0' y='252.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>k 0.07</text><path d='M190.0 50.0 L490.0 50.0 L490.0 210.0 L190.0 210.0 Z' fill='#e7c3b0' stroke='#1f2933' stroke-width='1.5'/><text x='340.0' y='232.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>10 cm</text><text x='340.0' y='252.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>k 0.7</text><path d='M490.0 50.0 L580.0 50.0 L580.0 210.0 L490.0 210.0 Z' fill='#f1dfc0' stroke='#1f2933' stroke-width='1.5'/><text x='535.0' y='232.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>3 cm</text><text x='535.0' y='252.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>k 0.07</text><text x='145.0' y='36.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>단열재</text><text x='340.0' y='36.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>벽돌</text><text x='535.0' y='36.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>단열재</text><line x1='292.0' y1='186.0' x2='375.0' y2='186.0' stroke='#b45309' stroke-width='2.4'/><path d='M388.00 186.00 L375.00 192.50 L375.00 179.50 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='340.0' y='172.0' font-size='15.75' fill='#b45309' text-anchor='middle'>q″</text><path d='M100.0 60.0 L190.0 120.0 L490.0 140.0 L580.0 200.0' fill='none' stroke='#b45309' stroke-width='2.6' stroke-linejoin='round'/><circle cx='100.0' cy='60.0' r='4.0' fill='#b45309' stroke='#b45309' stroke-width='1'/><circle cx='190.0' cy='120.0' r='4.0' fill='#b45309' stroke='#b45309' stroke-width='1'/><circle cx='490.0' cy='140.0' r='4.0' fill='#b45309' stroke='#b45309' stroke-width='1'/><circle cx='580.0' cy='200.0' r='4.0' fill='#b45309' stroke='#b45309' stroke-width='1'/><text x='92.0' y='65.0' font-size='15.75' fill='#b45309' text-anchor='end'>150 °C</text><text x='198.0' y='144.0' font-size='15.75' fill='#b45309' text-anchor='start'>90 °C</text><text x='482.0' y='124.0' font-size='15.75' fill='#b45309' text-anchor='end'>70 °C</text><text x='588.0' y='205.0' font-size='15.75' fill='#b45309' text-anchor='start'>10 °C</text><text x='320.0' y='284.0' font-size='13.4' fill='#1f2933' text-anchor='middle'>같은 열유속 q″ = 140 W/m² 가 세 층을 모두 지나갑니다 → 낙차 = q″ × R″</text><rect data-group=\"body\" x='100.0' y='298.0' width='205.7' height='36.0' fill='#f1dfc0' stroke='#1f2933' stroke-width='1.5'/><text x='202.9' y='321.0' font-size='15.75' fill='#b45309' text-anchor='middle'>60 K</text><text x='202.9' y='356.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>R″ 0.43</text><rect data-group=\"body\" x='305.7' y='298.0' width='68.6' height='36.0' fill='#e7c3b0' stroke='#1f2933' stroke-width='1.5'/><text x='340.0' y='321.0' font-size='15.75' fill='#b45309' text-anchor='middle'>20 K</text><text x='340.0' y='356.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>R″ 0.14</text><rect data-group=\"body\" x='374.3' y='298.0' width='205.7' height='36.0' fill='#f1dfc0' stroke='#1f2933' stroke-width='1.5'/><text x='477.1' y='321.0' font-size='15.75' fill='#b45309' text-anchor='middle'>60 K</text><text x='477.1' y='356.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>R″ 0.43</text><text x='92.0' y='321.0' font-size='15.75' fill='#1f2933' text-anchor='end'>낙차</text><text x='320.0' y='384.0' font-size='13.4' fill='#5b6470' text-anchor='middle'>막대 폭 = 저항 R″(m²·K/W). 3 cm 단열재가 10 cm 벽돌보다 세 배 더 떨어뜨립니다</text></svg>",
+            "rationale": "회로도(fig-ch03-composite-wall-circuit)는 저항을 더하는 절차를 보이지만, 온도 분포와 저항이 한 화면에 없어 「두꺼운 층이 더 많이 떨어뜨린다」는 오개념이 남는다(조사 sr_thermal 33 · 시도 2). 같은 폭의 R″ 막대를 벽 아래 두어 낙차가 두께가 아니라 두께를 열전도도로 나눈 몫이라는 것을 숫자로 보인다. 값은 시도 2 기본값(q″ = 140, 150 · 90 · 70 · 10 °C)을 theory-figures.py 가 다시 계산했다.",
+            "numericLabels": "intentional",
+            "afterParagraph": 9
+          },
+          {
+            "id": "fig-ch03-contact-drop",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "접촉 저항 — 계면의 온도 뜀",
+            "anchorText": "**4. 추가 저항 요소**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 50.0 640 445.7' role='img' data-gen='svg_tbfig' aria-label='접촉 저항에 의한 계면 온도 강하. 두 고체 A, B 를 맞대면 표면 거칠기 때문에 실제로 닿는 점이 적어 계면에 틈이 생기고, 열유속 q″ 가 지날 때 계면에서 온도가 ΔT 만큼 뚝 떨어진다. 접촉 저항은 R″ = ΔT/q″ 이다'><rect x='120.0' y='60.0' width='196.0' height='140.0' fill='#f3c9b5' stroke='#3a4252' stroke-width='1.6'/><rect x='324.0' y='60.0' width='196.0' height='140.0' fill='#cfe0ef' stroke='#3a4252' stroke-width='1.6'/><polyline points='316.0,60.0 321.0,70.0 316.0,80.0 321.0,90.0 316.0,100.0 321.0,110.0 316.0,120.0 321.0,130.0 316.0,140.0 321.0,150.0 316.0,160.0 321.0,170.0 316.0,180.0 321.0,190.0 316.0,200.0' fill='none' stroke='#3a4252' stroke-width='1.2' stroke-linejoin='round'/><text x='220.0' y='84.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>A</text><text x='420.0' y='84.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>B</text><line x1='150.0' y1='230.0' x2='238.0' y2='230.0' stroke='#D55E00' stroke-width='2.4'/><path d='M250.00 230.00 L238.00 236.00 L238.00 224.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='120.0' y1='420.0' x2='530.0' y2='420.0' stroke='#3a4252' stroke-width='1.4'/><path d='M540.00 420.00 L530.00 425.00 L530.00 415.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='120.0' y1='420.0' x2='120.0' y2='260.0' stroke='#3a4252' stroke-width='1.4'/><path d='M120.00 250.00 L125.00 260.00 L115.00 260.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><g class='mathline'><text x='552' y='425' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='start' fill='#1f2933'>x</text></g><g class='mathline'><text x='115.39' y='234' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='start' fill='#1f2933'>T</text></g><polyline points='120.0,268.0 320.0,296.8' fill='none' stroke='#0072B2' stroke-width='2.6' stroke-linejoin='round'/><polyline points='320.0,356.0 520.0,384.8' fill='none' stroke='#0072B2' stroke-width='2.6' stroke-linejoin='round'/><line class='guide' x1='320.0' y1='420.0' x2='320.0' y2='200.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='4 3'/><g class='dim'>\n  <line x1='332.55' y1='296.80' x2='564.46' y2='296.80' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='332.55' y1='356.00' x2='564.46' y2='356.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='554.00' y1='280.59' x2='554.00' y2='372.21' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='554.00' y1='280.59' x2='554.00' y2='264.38' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='554.00' y1='372.21' x2='554.00' y2='388.42' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M554.00 296.80 L549.62 280.59 L558.38 280.59 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M554.00 356.00 L558.38 372.21 L549.62 372.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='548.33' y='326.40' font-size='15.8' fill='#2c3a44' text-anchor='middle' transform='rotate(-90 548.33 326.40)'>ΔT</text>\n</g><text x='312.0' y='470.0' font-size='15.75' fill='#5b6470' text-anchor='end'>접촉 저항</text><text x='358.0' y='470.0' font-size='15.75' fill='#1f2933' text-anchor='end'>R″ =</text><g class='frac'><text x='382' y='458.57' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933'>ΔT</text><line x1='369.71' y1='464.64' x2='394.29' y2='464.64' stroke='#1f2933' stroke-width='1.02' stroke-linecap='butt'/><text x='382' y='481.91' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933'>q″</text></g><text x='265.5' y='234.3' font-size='15.8' fill='#D55E00' text-anchor='middle'>q″</text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 3.4 의 생각을 우리 그림으로 다시 그림(fa_tbH6). 본문의 「접촉 저항」을 거친 계면과 T(x) 의 계단으로 보였다. 기울기는 꼴이다.",
+            "afterParagraph": 13,
+            "curveWaiver": "고체 계면 미시 거칠기(돌기) 톱니 형상(물리적 꺾임점)"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-3-1-b1",
+            "anchor": "정상, 1차원, 무생성 평면벽은 직선 온도 분포를 가지며, 전도와 대류를 전기회로의 직렬 저항처럼 결합해 열전달률을 구합니다.",
+            "prose": "[[ch02:sec-2-3b|2장]]의 열확산방정식에 정상상태, 1차원, 무생성, 상수 \\(k\\) 조건을 걸면 \\(\\frac{d^2T}{dx^2} = 0\\)이 되어 온도는 벽 두께를 따라 직선 \\(T(x) = C_1 x + C_2\\)으로 변합니다. 양면 온도가 \\(T_{s,1}, T_{s,2}\\)일 때 Fourier 법칙을 적용하면 \\(q_x = \\frac{kA(T_{s,1} - T_{s,2})}{L}\\)이 되며, 옴의 법칙과 같은「구동력(온도차) / 열저항」구조로 정리할 수 있습니다.\n\n- 평면벽 전도 열저항: \\(R_{cond} = \\frac{L}{kA}\\)\n- 표면 대류 열저항: \\(R_{conv} = \\frac{1}{hA}\\)\n- 양쪽 유체에 접한 벽은 대류–전도–대류의 직렬 열회로로 해석합니다.",
+            "stageState": {
+              "assetId": "fig-ch03-composite-wall-circuit"
+            }
+          },
+          {
+            "id": "sec-3-1-b2",
+            "anchor": "여러 층을 겹친 복합벽에서는 총 열저항으로 열전달률을 구하며, 각 층의 온도 강하는 두께가 아니라 열저항 크기에 비례합니다.",
+            "prose": "여러 재료가 겹친 복합벽에서는 모든 직렬 층에 같은 열전달률 \\(q_x\\)가 흐르므로 각 층의 전도 저항과 양 끝 대류 저항을 모두 더한 총 열저항 \\(R_{tot}\\)으로 전체 열전달률을 계산합니다. 종합열전달계수 \\(U\\)는 \\(q_x = UA\\,\\Delta T\\)로 정의하며 \\(UA = \\frac{1}{R_{tot}}\\) 관계가 성립합니다.\n\n두께가 같더라도 열전도도 \\(k\\)가 훨씬 작은 단열재 층은 전도 저항이 압도적으로 크므로, 전체 온도차의 대부분이 단열재 층에서 가파르게 떨어집니다.",
+            "stageState": {
+              "assetId": "fig-ch03-wall-drop-by-resistance"
+            }
+          },
+          {
+            "id": "sec-3-1-b3",
+            "anchor": "두 고체 맞댐면의 미시적 거칠기는 접촉 저항을 만들어 계면에서 불연속적인 온도 강하를 유발합니다.",
+            "prose": "실제 두 고체 판을 볼트로 조여 맞대더라도 미시적으로는 표면 돌기만 닿고 나머지 틈에는 공기나 진공이 채워집니다. 이 때문에 계면에서 온도 분포가 \\(\\Delta T_c\\)만큼 뚝 떨어지는 **열접촉 저항** \\(R_{t,c}'' = \\frac{\\Delta T_c}{q_x''}\\)이 직렬로 추가됩니다. 분말이나 단열재 같은 다공성 매질은 고체와 유체 기공을 묶은 유효 열전도도 \\(k_{eff}\\)를 써서 같은 저항 회로를 적용합니다.",
+            "stageState": {
+              "assetId": "fig-ch03-contact-drop"
+            }
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-ch03-01",
+            "belief": "복합벽에서 가장 두꺼운 층이 온도를 가장 많이 떨어뜨린다고 생각하기 쉽습니다.",
+            "refute": "직렬 복합벽에서는 모든 층에 같은 열이 흐르므로 온도 낙차는 두께 \\(L\\) 단독이 아니라 열저항 \\(\\frac{L}{kA}\\)의 몫대로 나뉩니다.",
+            "why": "열전도도 \\(k\\)가 층마다 수십~수백 배 차이날 수 있다는 점을 놓치고 기하 두께만 보기 때문입니다.",
+            "model": "먼저 각 층의 저항 \\(\\frac{L_i}{k_i A}\\)를 계산해 지배 저항을 찾으면 온도 강하 분포와 단열 개선 지점이 바로 보입니다.",
+            "note": "복합벽에서 가장 두꺼운 층이 온도를 가장 많이 떨어뜨린다고 생각하기 쉽습니다. 그렇지 않습니다 — 직렬 복합벽에서는 모든 층에 같은 열이 흐르므로 온도 낙차는 두께 \\(L\\) 단독이 아니라 열저항 \\(\\frac{L}{kA}\\)의 몫대로 나뉩니다. 열전도도 \\(k\\)가 층마다 수십~수백 배 차이날 수 있다는 점을 놓치고 기하 두께만 보기 때문입니다. 바르게 보면 먼저 각 층의 저항 \\(\\frac{L_i}{k_i A}\\)를 계산해 지배 저항을 찾으면 온도 강하 분포와 단열 개선 지점이 바로 보입니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-s1-01",
+            "title": "나란히 붙인 동일 벽의 열유속 비교",
+            "prompt": "양쪽 표면 온도가 일정하게 유지되는 평면벽 옆에 똑같은 벽을 나란히 붙여 전체 단면적을 2배로 늘렸습니다. 벽 전체의 열전달률과 기존 벽 중앙의 열유속은 각각 어떻게 변하나요?",
+            "answer": "전체 열전달률은 면적이 2배가 되어 2배로 커지지만, 기존 벽 내부의 온도 기울기는 그대로이므로 중앙의 열유속 \\(q''\\)은 변하지 않고 유지됩니다."
+          },
+          {
+            "id": "wu-ch03-s1-02",
+            "title": "직렬 벽돌과 단열재 층의 온도 기울기 비교",
+            "prompt": "두께가 같은 벽돌 층과 단열재 층이 직렬로 붙은 정상 평면벽에서 온도 분포의 기울기가 훨씬 가파른 층은 어느 쪽이며 왜 그런가요?",
+            "answer": "단열재 층입니다. 직렬 벽에서 열유속 \\(q'' = -k\\frac{dT}{dx}\\)이 두 층에서 같으므로 열전도도 \\(k\\)가 훨씬 작은 단열재 층의 온도 기울기가 그만큼 가파릅니다."
+          }
+        ],
+        "firstMove": {
+          "title": "직렬 복합벽 지배 저항 파악과 접촉 저항 반영",
+          "prompt": "실내 대류, 벽돌, 단열재, 실외 대류가 직렬로 놓인 외벽에서 (1) 열손실을 가장 크게 줄이는 수정과 (2) 두 고체 판 사이의 접촉 저항 반영 방식을 고르시오.",
+          "slot1Label": "① 열손실 저감 효율이 가장 큰 조치",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "총 저항의 대부분을 차지하는 지배 저항(단열재 전도 저항)을 키우는 것이 가장 효과적"
+            },
+            {
+              "id": "b",
+              "label": "저항이 이미 매우 작은 바깥쪽 강제대류 저항을 약간 줄이는 것이 가장 효과적"
+            },
+            {
+              "id": "c",
+              "label": "모든 층의 두께를 같은 비율로 줄여야 종합열전달계수 \\(U\\)가 감소"
+            }
+          ],
+          "slot2Label": "② 맞댐 계면 접촉 저항 \\(R_{t,c}''\\)의 회로 반영",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "면적 \\(A\\)로 나눈 저항 \\(\\frac{R_{t,c}''}{A}\\)을 두 고체 전도 저항 사이에 직렬로 추가"
+            },
+            {
+              "id": "y",
+              "label": "접촉 저항 \\(\\frac{R_{t,c}''}{A}\\)은 두 고체 층의 전도 저항과 병렬 회로로 연결되어 전체 열저항을 낮추는 역할을 함"
+            },
+            {
+              "id": "z",
+              "label": "정상상태에서는 맞댐 계면 양쪽 표면의 온도가 연속으로 유지되므로 계면 접촉 저항은 0으로 두고 계산"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "직렬 열회로에서는 지배 저항을 키울 때 총 저항이 가장 크게 늘며, 접촉 저항은 계면에서 직렬 온도 강하를 만듭니다.",
+          "errMsg": "직렬 저항은 합산되므로 가장 큰 항이 전체 열전달률을 지배하며, 접촉 저항 \\(\\frac{R_{t,c}''}{A}\\)은 계면에 직렬 추가됩니다."
+        },
+        "workedExample": {
+          "id": "we-ch03-s1-plane-u",
+          "title": "평면벽 전도·대류 직렬 저항 비교와 총 열전달률 산출",
+          "given": "두께 \\(L = 0.12\\,\\mathrm{m}\\), 열전도도 \\(k = 1.5\\,\\mathrm{W/(m\\cdot K)}\\), 단면적 \\(A = 4.0\\,\\mathrm{m^2}\\)인 평면벽의 한 면은 \\(40\\,^\\circ\\mathrm{C}\\)로 유지되고 반대면은 \\(h = 20\\,\\mathrm{W/(m^2\\cdot K)}\\), \\(T_\\infty = 10\\,^\\circ\\mathrm{C}\\)인 공기에 접해 있습니다.",
+          "objectives": [
+            "ch03-lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 벽의 전도 열저항은 \\(R_{cond} = \\frac{L}{kA} = \\frac{0.12}{1.5 \\times 4.0} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(0.0200\\,\\mathrm{K/W}\\)",
+              "explain": "평면벽 전도 저항 \\(\\frac{L}{kA}\\)에 수치를 대입하면 \\(0.0200\\,\\mathrm{K/W}\\)입니다."
+            },
+            {
+              "text": "2단계: 공기 쪽 대류 저항 \\(R_{conv} = \\frac{1}{hA} = 0.0125\\,\\mathrm{K/W}\\)을 직렬로 더한 총 저항은 \\(R_{tot} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(0.0325\\,\\mathrm{K/W}\\)",
+              "explain": "두 저항을 직렬 합산하면 \\(0.0200 + 0.0125 = 0.0325\\,\\mathrm{K/W}\\)입니다."
+            },
+            {
+              "text": "3단계: 전체 열전달률은 \\(q_x = \\frac{40 - 10}{0.0325} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(923\\,\\mathrm{W}\\)",
+              "explain": "\\(\\frac{30}{0.0325} \\approx 923.1\\,\\mathrm{W}\\)이며 전도 저항 몫(\\(\\frac{0.0200}{0.0325}\\))이 대류 저항 몫보다 큽니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-3-3",
+        "num": "3.3절",
+        "heading": "원통과 구 — 임계 절연 반경",
+        "topicTag": "곡면 열저항과 임계 반경",
+        "legacyAnchors": [
+          "sec-3-3"
+        ],
+        "defaultAsset": "fig-heat-critical-radius",
+        "assets": [
+          "fig-heat-critical-radius",
+          "causal-ch03-1d-steady"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-heat-critical-radius",
+            "title": "원통 절연재 두께와 열손실",
+            "anchorText": "**2. 임계 단열 반지름**",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "rationale": "원통 예제의 전도 저항과 대류 저항을 합해 열손실을 계산하고, 임계 반지름과 맨관보다 유리해지는 반지름을 분리한다.",
+            "numericLabels": "intentional",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 4 640 362' role='img' aria-label='원통 절연재 반지름에 따른 열손실 변화. 맨관 r_i 에서 임계 반지름 r_cr 까지 열손실이 늘어나다 이후 변곡점을 지나 아래로 볼록하게 점근 감소하며, 교차 반지름을 넘어야 맨관보다 열손실이 줄어든다'><defs><linearGradient id='ht-sleeve' x1='0' x2='0' y1='0' y2='1'><stop offset='0%' stop-color='#b8e4ff'/><stop offset='100%' stop-color='#6696e2'/></linearGradient><linearGradient id='ht-core' x1='0' x2='0' y1='0' y2='1'><stop offset='0%' stop-color='#ffd69f'/><stop offset='100%' stop-color='#ee783d'/></linearGradient></defs><g id='ht-geometry'><text x='320.0' y='24.0' fill='#122f54' font-size='16.5' font-weight='700' text-anchor='middle' data-emph='title'>원통 절연재 반지름과 단위 길이당 열손실 q′</text><circle data-group='body' cx='104.0' cy='86.0' r='8.0' fill='url(#ht-core)' stroke='#bd4800' stroke-width='1.5'/><circle data-group='body' cx='104.0' cy='86.0' r='4.8' fill='#fff9ed' stroke='#bd4800' stroke-width='1.1'/><text x='104.0' y='148.0' fill='#122f54' font-size='15.75' font-weight='700' text-anchor='middle'>맨관</text><circle data-group='body' cx='172.6' cy='86.0' r='16.0' fill='url(#ht-sleeve)' stroke='#174cc7' stroke-width='1.6'/><circle data-group='body' cx='172.6' cy='86.0' r='8.0' fill='url(#ht-core)' stroke='#bd4800' stroke-width='1.5'/><circle data-group='body' cx='172.6' cy='86.0' r='4.8' fill='#fff9ed' stroke='#bd4800' stroke-width='1.1'/><text x='172.6' y='148.0' fill='#bd4800' font-size='15.75' font-weight='700' text-anchor='middle'>임계 반지름</text><circle data-group='body' cx='542.9' cy='86.0' r='44.0' fill='url(#ht-sleeve)' stroke='#174cc7' stroke-width='1.8'/><circle data-group='body' cx='542.9' cy='86.0' r='8.0' fill='url(#ht-core)' stroke='#bd4800' stroke-width='1.5'/><circle data-group='body' cx='542.9' cy='86.0' r='4.8' fill='#fff9ed' stroke='#bd4800' stroke-width='1.1'/><text x='542.9' y='148.0' fill='#174cc7' font-size='15.75' font-weight='700' text-anchor='middle'>절연 효과 구간</text><line x1='80.0' y1='324.0' x2='80.0' y2='182.0' stroke='#34537a' stroke-width='1.8'/><path d='M80.0 169.0 L86.0 182.0 L74.0 182.0 Z' fill='#34537a' stroke='#34537a' stroke-width='0.75' stroke-linejoin='round'/><line x1='80.0' y1='324.0' x2='592.0' y2='324.0' stroke='#34537a' stroke-width='1.8'/><path d='M605.0 324.0 L592.0 330.0 L592.0 318.0 Z' fill='#34537a' stroke='#34537a' stroke-width='0.75' stroke-linejoin='round'/><text x='50.0' y='246.0' fill='#122f54' font-size='15.75' font-weight='700' text-anchor='middle'>q′</text><text x='584.0' y='354.0' fill='#122f54' font-size='15.75' font-weight='700' text-anchor='middle'>r<tspan dy='2.5' font-size='84%'>o</tspan></text><line class='datum' x1='104.0' y1='246.9' x2='584.0' y2='246.9' stroke='#899db7' stroke-width='1.4' stroke-dasharray='7 5'/><line class='datum' x1='172.6' y1='196.9' x2='172.6' y2='324.0' stroke='#b77647' stroke-width='1.4' stroke-dasharray='6 5'/><line class='datum' x1='372.9' y1='246.9' x2='372.9' y2='324.0' stroke='#64748b' stroke-width='1.2' stroke-dasharray='5 4'/><text x='104.0' y='352.0' fill='#34537a' font-size='15.75' font-weight='700' text-anchor='middle'>r<tspan dy='2.5' font-size='84%'>i</tspan></text><text x='172.6' y='352.0' fill='#bd4800' font-size='15.75' font-weight='700' text-anchor='middle'>r<tspan dy='2.5' font-size='84%'>cr</tspan></text><text x='372.9' y='352.0' fill='#34537a' font-size='15.75' font-weight='700' text-anchor='middle'>교차 반지름</text><text x='578.0' y='232.9' fill='#5b6470' font-size='15.75' text-anchor='end'>맨관 기준</text><text x='298.6' y='188.9' font-size='15.75' fill='#bd4800' text-anchor='end'>r<tspan dy='2.5' font-size='84%'>cr</tspan><tspan dy='-2.5'> =</tspan></text><g class='frac'><g class='frac'><text x='320.27' y='179.05' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#bd4800'>k</text><line x1='312.6' y1='185.13' x2='327.94' y2='185.13' stroke='#bd4800' stroke-width='1.02' stroke-linecap='butt'/><text x='320.27' y='202.39' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#bd4800'>h</text></g></g></g><g id='ht-grow'><path d='M104.0 246.9 L105.4 244.2 L106.7 241.6 L108.1 239.1 L109.5 236.7 L110.9 234.4 L112.2 232.2 L113.6 230.1 L115.0 228.1 L116.3 226.2 L117.7 224.4 L119.1 222.6 L120.5 221.0 L121.8 219.4 L123.2 217.8 L124.6 216.4 L125.9 215.0 L127.3 213.7 L128.7 212.5 L130.1 211.3 L131.4 210.2 L132.8 209.1 L134.2 208.1 L135.5 207.2 L136.9 206.3 L138.3 205.5 L139.7 204.7 L141.0 204.0 L142.4 203.3 L143.8 202.6 L145.1 202.0 L146.5 201.5 L147.9 200.9 L149.3 200.5 L150.6 200.0 L152.0 199.6 L153.4 199.2 L154.7 198.9 L156.1 198.6 L157.5 198.3 L158.9 198.0 L160.2 197.8 L161.6 197.6 L163.0 197.5 L164.3 197.3 L165.7 197.2 L167.1 197.1 L168.5 197.0 L169.8 197.0 L171.2 197.0 L172.6 196.9' fill='none' stroke='#bd4800' stroke-width='3.2' stroke-linejoin='round'/><circle cx='104.0' cy='246.9' r='5.0' fill='white' stroke='#bd4800' stroke-width='2.6'/></g><g id='ht-fall'><path d='M172.6 196.9 L177.1 197.0 L181.7 197.3 L186.3 197.8 L190.9 198.4 L195.4 199.1 L200.0 199.9 L204.6 200.8 L209.1 201.8 L213.7 202.9 L218.3 204.0 L222.9 205.2 L227.4 206.4 L232.0 207.7 L236.6 208.9 L241.1 210.2 L245.7 211.6 L250.3 212.9 L254.9 214.2 L259.4 215.6 L264.0 216.9 L268.6 218.3 L273.1 219.6 L277.7 221.0 L282.3 222.3 L286.9 223.7 L291.4 225.0 L296.0 226.3 L300.6 227.7 L305.1 229.0 L309.7 230.3 L314.3 231.5 L318.9 232.8 L323.4 234.1 L328.0 235.3 L332.6 236.6 L337.1 237.8 L341.7 239.0 L346.3 240.2 L350.9 241.4 L355.4 242.5 L360.0 243.7 L364.6 244.8 L369.1 246.0 L373.7 247.1 L378.3 248.2 L382.9 249.2 L387.4 250.3 L392.0 251.4 L396.6 252.4 L401.1 253.5 L405.7 254.5 L410.3 255.5 L414.9 256.5 L419.4 257.5 L424.0 258.4 L428.6 259.4 L433.1 260.3 L437.7 261.3 L442.3 262.2 L446.9 263.1 L451.4 264.0 L456.0 264.9 L460.6 265.7 L465.1 266.6 L469.7 267.5 L474.3 268.3 L478.9 269.1 L483.4 270.0 L488.0 270.8 L492.6 271.6 L497.1 272.4 L501.7 273.2 L506.3 273.9 L510.9 274.7 L515.4 275.5 L520.0 276.2 L524.6 276.9 L529.1 277.7 L533.7 278.4 L538.3 279.1 L542.9 279.8 L547.4 280.5 L552.0 281.2 L556.6 281.9 L561.1 282.6 L565.7 283.2 L570.3 283.9 L574.9 284.5 L579.4 285.2 L584.0 285.8' fill='none' stroke='#174cc7' stroke-width='3.2' stroke-linejoin='round'/><circle cx='372.9' cy='246.9' r='4.8' fill='white' stroke='#34537a' stroke-width='2.4'/><circle cx='584.0' cy='285.8' r='5.0' fill='white' stroke='#174cc7' stroke-width='2.6'/></g><g id='ht-geometry-point'><circle cx='172.6' cy='196.9' r='5.2' fill='white' stroke='#bd4800' stroke-width='2.7'/></g></svg>",
+            "afterParagraph": 7
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-3-3-b1",
+            "anchor": "원통과 구는 반지름이 커질수록 열이 통과하는 단면적이 넓어지므로 온도 분포가 비선형(로그·반비례)이 되며 전도 열저항 식도 달라집니다.",
+            "prose": "정상상태, 1차원 반지름 방향, 무생성 조건에서는 반지름이 커져도 총 열전달률 \\(q_r\\)은 일정하지만 통과 면적이 원통은 \\(2\\pi r L\\), 구는 \\(4\\pi r^2\\)로 커집니다. 따라서 열유속이 바깥으로 갈수록 줄어들어 원통의 온도 분포는 로그 함수 \\(T(r) = C_1 \\ln r + C_2\\), 구의 온도 분포는 반비례 함수 \\(T(r) = \\frac{C_1}{r} + C_2\\)가 됩니다.\n\n- 원통 전도 열저항: \\(R_{cond,cyl} = \\frac{1}{2\\pi k L}\\ln\\frac{r_2}{r_1}\\)\n- 구 전도 열저항: \\(R_{cond,sph} = \\frac{1}{4\\pi k}\\left(\\frac{1}{r_1} - \\frac{1}{r_2}\\right)\\)",
+            "stageState": {
+              "assetId": "causal-ch03-1d-steady",
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-3-3-b2",
+            "anchor": "원통과 구에 절연재를 두르면 전도 저항은 커지지만 바깥 대류 면적도 커져 대류 저항이 줄어들므로, 임계 반경 아래에서는 단열재 추가가 열손실을 오히려 키웁니다.",
+            "prose": "가는 원통 관이나 전선에 단열재를 감으면 두 가지 효과가 맞붙습니다. 두께가 늘어 전도 저항 \\(\\frac{1}{2\\pi k L}\\ln\\frac{r_o}{r_i}\\)은 커지지만, 바깥 반지름 \\(r_o\\)가 커지면서 대류 면적 \\(2\\pi r_o L\\)이 넓어져 외부 대류 저항 \\(\\frac{1}{2\\pi r_o L h}\\)은 줄어듭니다. 총 저항을 \\(r_o\\)로 미분해 최솟값(열손실 최댓값)이 되는 반지름이 **임계 절연 반경**입니다.\n\n- 원통 임계 반경: \\(r_{cr} = \\frac{k}{h}\\), 구 임계 반경: \\(r_{cr} = \\frac{2k}{h}\\)\n- 평면벽은 두께가 늘어도 대류 면적이 일정하므로 임계 반경이 존재하지 않습니다.\n\n그림은 관 표면과 주위 공기의 온도, \\(k\\)와 \\(h\\)를 일정하게 두고 열손실의 변화를 세로로 확대한 예입니다. 바깥 반지름이 임계 반지름 \\(\\frac{k}{h} = 30\\,\\mathrm{mm}\\)에 이를 때까지는 대류 저항이 줄어드는 효과가 더 큽니다. 그 뒤로 열손실이 감소해도 파란 곡선이 맨관 기준 점선 아래로 내려가는 **교차 반지름**을 넘어야 맨관보다 열손실이 작아집니다.",
+            "stageState": {
+              "assetId": "fig-heat-critical-radius"
+            }
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-ch03-02",
+            "belief": "바깥 반지름이 임계 반경 \\(r_{cr}\\)보다 조금이라도 크면 맨관보다 열손실이 줄어든다고 오해하기 쉽습니다.",
+            "refute": "곡선이 최댓값(\\(r_{cr}\\))을 막 지나 내려가기 시작했더라도, 맨관의 열손실 기준선 아래로 내려가기 전까지는 여전히 맨관보다 열손실이 큽니다.",
+            "why": "증감 방향(감소 시작점 \\(r_{cr}\\))과 기준값 대조(맨관 대비 손익분기 반지름)를 같은 점으로 착각하기 때문입니다.",
+            "model": "맨관 대비 실제 단열 효과를 보려면 피복 전후의 총 저항 \\(R_{bare}\\)과 \\(R_{ins}\\)을 직접 비교해야 합니다.",
+            "note": "바깥 반지름이 임계 반경 \\(r_{cr}\\)보다 조금이라도 크면 맨관보다 열손실이 줄어든다고 오해하기 쉽습니다. 그렇지 않습니다 — 곡선이 최댓값(\\(r_{cr}\\))을 막 지나 내려가기 시작했더라도, 맨관의 열손실 기준선 아래로 내려가기 전까지는 여전히 맨관보다 열손실이 큽니다. 증감 방향(감소 시작점 \\(r_{cr}\\))과 기준값 대조(맨관 대비 손익분기 반지름)를 같은 점으로 착각하기 때문입니다. 바르게 보면 맨관 대비 실제 단열 효과를 보려면 피복 전후의 총 저항 \\(R_{bare}\\)과 \\(R_{ins}\\)을 직접 비교해야 합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-s3-01",
+            "title": "원통 반지름 비 변화와 로그 저항 배수",
+            "prompt": "같은 재료와 길이의 원통 단열층에서 반지름 비 \\(\\frac{r_2}{r_1}\\)을 2에서 4로 키우면 전도 열저항은 몇 배가 되나요?",
+            "answer": "2배입니다. 원통 전도 저항은 \\(\\ln\\frac{r_2}{r_1}\\)에 비례하므로 \\(\\frac{\\ln 4}{\\ln 2} = 2\\)배가 됩니다."
+          },
+          {
+            "id": "wu-ch03-s3-02",
+            "title": "임계 반경 직후에도 맨관보다 열손실이 큰 이유",
+            "prompt": "가는 관에 단열재를 감아 바깥 반지름을 임계 반경 \\(r_{cr}\\)보다 아주 조금 크게 만들었습니다. 열손실이 감소 구간에 들었는데도 맨관보다 열이 더 많이 빠질 수 있는 까닭을 답하시오.",
+            "answer": "임계 반경은 열손실이 최대인 꼭짓점일 뿐이므로, 그 직후에는 열손실이 줄기 시작하더라도 아직 맨관의 열손실 수준(가로 기준선)보다 높은 구간에 놓여 있기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "원통·구 임계 반경 판정과 평면벽 대조",
+          "prompt": "가는 전선(원통)에 피복을 입힐 때 (1) 열방출을 늘리고 싶을 때의 피복 반지름 조건과 (2) 평면벽에 임계 반경이 없는 까닭을 고르시오.",
+          "slot1Label": "① 전선 냉각(열방출 증가)을 위한 피복 조건",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "바깥 반지름이 \\(r_{cr} = \\frac{k}{h}\\)에 도달할 때까지 피복을 키우면 총 저항이 줄어 방열량이 최대가 됨"
+            },
+            {
+              "id": "b",
+              "label": "단열재는 전도 저항을 추가하므로 전선 반지름과 임계 반경 크기를 따지지 않아도 피복을 감으면 방열량이 줄어듦"
+            },
+            {
+              "id": "c",
+              "label": "표면 곡률 효과를 반영하려면 구의 임계 반경 식 \\(r_{cr} = \\frac{2k}{h}\\)까지 피복 두께를 키워야 방열량이 최대가 됨"
+            }
+          ],
+          "slot2Label": "② 평면벽에 임계 반경이 없는 물리적 까닭",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "단열재 두께를 늘려도 바깥 대류 면적 \\(A\\)가 변하지 않아 대류 저항 감소 효과가 없음"
+            },
+            {
+              "id": "y",
+              "label": "평면벽은 원통이나 구보다 재료의 열전도도 \\(k\\)가 작아 대류 저항보다 전도 저항이 작게 계산되기 때문"
+            },
+            {
+              "id": "z",
+              "label": "평면벽 표면에서는 곡률이 0이어서 유체 경계층이 두꺼워지고 대류 열전달이 거의 일어나지 않기 때문"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "원통은 \\(r_{cr} = \\frac{k}{h}\\)에서 총 저항이 최소(열방출 최대)이며, 평면벽은 두께 증가로 대류 면적이 늘지 않으므로 임계 반경이 없습니다.",
+          "errMsg": "원통 임계 반경은 \\(\\frac{k}{h}\\)이고(구는 \\(\\frac{2k}{h}\\)), 평면벽은 대류 면적 일정 때문에 전도 저항만 단조 증가합니다."
+        }
+      },
+      {
+        "id": "sec-3-5",
+        "num": "3.5절",
+        "heading": "내부 발열이 있는 전도",
+        "topicTag": "균일 발열 포물선 분포",
+        "legacyAnchors": [
+          "sec-3-5"
+        ],
+        "defaultAsset": "causal-ch03-1d-steady",
+        "assets": [
+          "causal-ch03-1d-steady"
+        ],
+        "diagrams": [],
+        "beats": [
+          {
+            "id": "sec-3-5-b1",
+            "anchor": "내부 발열이 있는 정상 1차원 평면벽은 열유속이 위치에 따라 변하므로 단순 열저항 회로를 벽 내부에 쓸 수 없고 온도 분포가 포물선이 됩니다.",
+            "prose": "전기저항 발열이나 핵연료봉처럼 고체 내부에서 단위 부피당 \\(\\dot{q}\\)로 열이 생길 때는 열확산방정식에 \\(\\dot{q}\\) 항이 남습니다. 두께 \\(2L\\)인 대칭 평면벽(중심 \\(x = 0\\), 양면 온도 \\(T_s\\))에 대해 \\(k\\frac{d^2T}{dx^2} + \\dot{q} = 0\\)을 두 번 적분하면 중심에서 최고 온도를 갖는 포물선 분포가 나옵니다.\n\n\\(T(x) = \\frac{\\dot{q}L^2}{2k}\\left(1 - \\frac{x^2}{L^2}\\right) + T_s\\)\n\n무발열 벽과의 결정적 차이는 열유속 \\(q''(x) = \\dot{q}x\\)가 중심(\\(0\\))에서 표면(\\(\\dot{q}L\\))으로 갈수록 선형으로 커진다는 점입니다.",
+            "stageState": {
+              "assetId": "causal-ch03-1d-steady",
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-3-5-b2",
+            "anchor": "평면벽, 원통, 구 어느 형상이든 정상상태에서는 내부 총 발열량이 표면 총 방출 열량과 정확히 같아 표면 온도를 에너지수지로 바로 구할 수 있습니다.",
+            "prose": "발열 벽의 표면이 유체(\\(T_\\infty, h\\))로 냉각될 때 표면 온도 \\(T_s\\)를 구하려고 미분방정식을 끝까지 풀 필요는 없습니다. 고체 전체에 에너지 보존을 적용하면「내부 생성 열량 총합 = 표면 대류 방출 열량 총합」이 항상 성립합니다.\n\n- 대칭 평면벽(반두께 \\(L\\)): \\(\\dot{q}L = h(T_s - T_\\infty)\\)\n- 원통 봉(반지름 \\(r_o\\)): \\(\\dot{q}(\\pi r_o^2) = h(2\\pi r_o)(T_s - T_\\infty)\\)에서 \\(q_s'' = \\frac{\\dot{q}r_o}{2}\\)\n- 먼저 전체 에너지수지로 \\(T_s\\)를 확정한 뒤, 포물선 식의 온도차 \\(\\frac{\\dot{q}L^2}{2k}\\) 또는 \\(\\frac{\\dot{q}r_o^2}{4k}\\)를 더해 중심 최고 온도를 얻습니다.",
+            "stageState": {
+              "assetId": "causal-ch03-1d-steady",
+              "step": 2
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch03-s5-01",
+            "title": "대칭 발열 평면벽의 최고 온도 위치",
+            "prompt": "양면이 같은 온도로 유지되고 내부에서 고르게 열이 발생하는 평면벽에서 온도가 가장 높은 자리와 그 자리의 열유속 값을 답하시오.",
+            "answer": "벽 정중앙(대칭면)에서 온도가 가장 높고, 대칭 때문에 그 자리의 온도 기울기와 열유속은 0입니다."
+          },
+          {
+            "id": "wu-ch03-s5-02",
+            "title": "발열 벽 내부에 직렬 열저항식을 못 쓰는 이유",
+            "prompt": "균일 내부 발열이 있는 평면벽 내부의 중심과 표면 사이 온도차를 구할 때 \\(\\Delta T = q R_{cond}\\) 식을 그대로 쓰면 틀리는 까닭을 답하시오.",
+            "answer": "벽 내부에서 위치 \\(x\\)가 커질수록 누적 발열량이 더해져 열전달률 \\(q(x)\\)가 일정하게 보존되지 않고 계속 커지기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "발열 고체 해석의 2단계 절차 선택",
+          "prompt": "반지름 \\(r_o\\)인 긴 원통 연료봉에서 균일 발열 \\(\\dot{q}\\)가 일어나고 바깥 표면이 유체(\\(T_\\infty, h\\))로 냉각될 때 (1) 표면 온도 \\(T_s\\) 계산 경로와 (2) 중심 온도 \\(T_0\\) 계산 경로를 고르시오.",
+          "slot1Label": "① 표면 온도 \\(T_s\\) 결정 식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "전체 에너지수지 \\(\\dot{q}\\pi r_o^2 = h(2\\pi r_o)(T_s - T_\\infty)\\)에서 \\(T_s = T_\\infty + \\frac{\\dot{q}r_o}{2h}\\)"
+            },
+            {
+              "id": "b",
+              "label": "무발열 중공 원통의 전도 저항식 \\(\\frac{1}{2\\pi k L}\\ln\\left(\\frac{r_o}{r_i}\\right)\\)에서 내경 \\(r_i \\to 0\\)으로 극한을 취해 중심 발열 조건의 표면 온도 \\(T_s\\)를 먼저 계산함"
+            },
+            {
+              "id": "c",
+              "label": "바깥 표면이 유체와 직접 맞닿아 있으므로 내부 발열량 \\(\\dot{q}\\)의 크기와 무관하게 경계면 온도를 \\(T_s = T_\\infty\\)로 가정함"
+            }
+          ],
+          "slot2Label": "② 중심 최고 온도 \\(T_0\\)와 \\(T_s\\)의 관계",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "원통 발열 포물선 해에 따라 \\(T_0 = T_s + \\frac{\\dot{q}r_o^2}{4k}\\)"
+            },
+            {
+              "id": "y",
+              "label": "평면벽 식과 같은 \\(T_0 = T_s + \\frac{\\dot{q}r_o^2}{2k}\\)"
+            },
+            {
+              "id": "z",
+              "label": "정상상태이므로 중심과 표면 온도가 같아 \\(T_0 = T_s\\)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "전체 에너지수지로 표면 온도를 먼저 풀고, 원통 포물선 낙차 \\(\\frac{\\dot{q}r_o^2}{4k}\\)를 더해 중심 온도를 구합니다.",
+          "errMsg": "표면 온도는 외부 대류 수지(\\(\\dot{q}V = hA_s(T_s - T_\\infty)\\))로, 원통 내부 중심-표면 낙차는 \\(\\frac{\\dot{q}r_o^2}{4k}\\)로 구합니다."
+        },
+        "workedExample": {
+          "id": "we-ch03-s5-rod-gen",
+          "title": "균일 발열 원통 봉의 단위 길이당 방열률과 표면 온도 산출",
+          "given": "반지름 \\(r_o = 5.0\\,\\mathrm{mm}\\), 열전도도 \\(k = 20\\,\\mathrm{W/(m\\cdot K)}\\)인 긴 원통 발열 봉에서 \\(\\dot{q} = 2.0 \\times 10^7\\,\\mathrm{W/m^3}\\)로 열이 발생하고, 바깥 표면은 \\(T_\\infty = 30\\,^\\circ\\mathrm{C}\\), \\(h = 1000\\,\\mathrm{W/(m^2\\cdot K)}\\)인 냉각수로 식혀집니다.",
+          "objectives": [
+            "ch03-lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 단위 길이당 총 방열률은 \\(q' = \\dot{q}\\pi r_o^2 = (2.0 \\times 10^7)\\pi (0.005)^2 =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(1571\\,\\mathrm{W/m}\\)",
+              "explain": "정상상태에서 내부 총 발열량이 그대로 표면으로 빠져나가므로 \\(500\\pi \\approx 1571\\,\\mathrm{W/m}\\)입니다."
+            },
+            {
+              "text": "2단계: 표면 에너지수지 \\(q' = h(2\\pi r_o)(T_s - T_\\infty)\\)에서 표면 온도는 \\(T_s = 30 + \\frac{\\dot{q}r_o}{2h} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(80.0\\,^\\circ\\mathrm{C}\\)",
+              "explain": "\\(\\frac{(2.0\\times 10^7)(0.005)}{2(1000)} = 50.0\\,\\mathrm{K}\\)이므로 \\(T_s = 80.0\\,^\\circ\\mathrm{C}\\)입니다."
+            },
+            {
+              "text": "3단계: 중심 온도는 \\(T_0 = T_s + \\frac{\\dot{q}r_o^2}{4k} = 80.0 + \\frac{(2.0\\times 10^7)(0.005)^2}{4(20)} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(86.3\\,^\\circ\\mathrm{C}\\)",
+              "explain": "내부 포물선 온도 상승은 \\(6.25\\,\\mathrm{K}\\)이므로 중심 최고 온도는 \\(86.25 \\approx 86.3\\,^\\circ\\mathrm{C}\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-3-6",
+        "num": "3.6절",
+        "heading": "확장표면(핀)의 지배방정식",
+        "topicTag": "핀 방정식과 성능 지표",
+        "legacyAnchors": [
+          "sec-3-6"
+        ],
+        "defaultAsset": "fig-ch03-fin-profile-mL",
+        "assets": [
+          "fig-ch03-fin-profile-mL",
+          "fig-ch03-strut",
+          "fig-ch03-fin-vs-bare",
+          "fig-ch03-fin-tip-balance",
+          "causal-ch03-1d-steady"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch03-fin-profile-mL",
+            "kind": "conceptual",
+            "title": "핀 초과온도 — mL 효과",
+            "anchorText": "**3. 단열 끝단 조건",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -17.3 640 356.6' role='img' aria-label='가로축은 밑동에서 끝까지의 위치, 세로축은 초과온도. mL 이 0.5, 1, 2, 4 인 네 곡선이 모두 밑동에서 θ_b 로 출발한다. mL 0.5 는 거의 평평해 끝에서도 0.89 배, mL 4 는 금방 떨어져 끝 쪽 절반이 거의 0 에 붙는다'><text x='320.0' y='6.0' font-size='17.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>단열 끝단 핀의 초과온도 — mL 이 모양을 정한다</text><line x1='100.0' y1='250.0' x2='527.0' y2='250.0' stroke='#1f2933' stroke-width='1.6'/><path d='M540.00 250.00 L527.00 256.50 L527.00 243.50 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><line x1='100.0' y1='250.0' x2='100.0' y2='69.0' stroke='#1f2933' stroke-width='1.6'/><path d='M100.00 56.00 L106.50 69.00 L93.50 69.00 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><text x='100.0' y='46.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>초과온도 θ</text><text x='84.0' y='85.0' font-size='15.75' fill='#1f2933' text-anchor='end'>θ<tspan dy='2.5' font-size='84%'>b</tspan></text><text x='92.0' y='255.0' font-size='15.75' fill='#1f2933' text-anchor='end'>0</text><line x1='470.0' y1='250.0' x2='470.0' y2='256.0' stroke='#1f2933' stroke-width='1.4'/><text x='100.0' y='274.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>밑동</text><text x='470.0' y='274.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>끝 x = L</text><text x='556.0' y='255.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><path d='M100.0 80.0 L104.6 80.5 L109.2 81.0 L113.9 81.4 L118.5 81.9 L123.1 82.4 L127.8 82.8 L132.4 83.3 L137.0 83.7 L141.6 84.2 L146.2 84.6 L150.9 85.0 L155.5 85.4 L160.1 85.8 L164.8 86.2 L169.4 86.6 L174.0 87.0 L178.6 87.4 L183.2 87.8 L187.9 88.2 L192.5 88.5 L197.1 88.9 L201.8 89.2 L206.4 89.6 L211.0 89.9 L215.6 90.2 L220.2 90.6 L224.9 90.9 L229.5 91.2 L234.1 91.5 L238.8 91.8 L243.4 92.1 L248.0 92.4 L252.6 92.7 L257.2 93.0 L261.9 93.2 L266.5 93.5 L271.1 93.8 L275.8 94.0 L280.4 94.3 L285.0 94.5 L289.6 94.7 L294.2 95.0 L298.9 95.2 L303.5 95.4 L308.1 95.6 L312.8 95.8 L317.4 96.0 L322.0 96.2 L326.6 96.4 L331.2 96.6 L335.9 96.8 L340.5 96.9 L345.1 97.1 L349.8 97.2 L354.4 97.4 L359.0 97.5 L363.6 97.7 L368.2 97.8 L372.9 97.9 L377.5 98.1 L382.1 98.2 L386.8 98.3 L391.4 98.4 L396.0 98.5 L400.6 98.6 L405.2 98.7 L409.9 98.7 L414.5 98.8 L419.1 98.9 L423.8 98.9 L428.4 99.0 L433.0 99.1 L437.6 99.1 L442.2 99.1 L446.9 99.2 L451.5 99.2 L456.1 99.2 L460.8 99.2 L465.4 99.2 L470.0 99.2' fill='none' stroke='#0072B2' stroke-width='2.4' stroke-linejoin='round'/><path d='M100.0 80.0 L104.6 81.6 L109.2 83.2 L113.9 84.7 L118.5 86.3 L123.1 87.8 L127.8 89.2 L132.4 90.7 L137.0 92.1 L141.6 93.5 L146.2 94.9 L150.9 96.2 L155.5 97.6 L160.1 98.9 L164.8 100.2 L169.4 101.4 L174.0 102.7 L178.6 103.9 L183.2 105.1 L187.9 106.2 L192.5 107.4 L197.1 108.5 L201.8 109.6 L206.4 110.7 L211.0 111.7 L215.6 112.8 L220.2 113.8 L224.9 114.8 L229.5 115.7 L234.1 116.7 L238.8 117.6 L243.4 118.5 L248.0 119.4 L252.6 120.3 L257.2 121.1 L261.9 121.9 L266.5 122.7 L271.1 123.5 L275.8 124.3 L280.4 125.0 L285.0 125.8 L289.6 126.5 L294.2 127.2 L298.9 127.8 L303.5 128.5 L308.1 129.1 L312.8 129.7 L317.4 130.3 L322.0 130.9 L326.6 131.5 L331.2 132.0 L335.9 132.5 L340.5 133.0 L345.1 133.5 L349.8 134.0 L354.4 134.4 L359.0 134.8 L363.6 135.2 L368.2 135.6 L372.9 136.0 L377.5 136.4 L382.1 136.7 L386.8 137.0 L391.4 137.3 L396.0 137.6 L400.6 137.9 L405.2 138.1 L409.9 138.4 L414.5 138.6 L419.1 138.8 L423.8 139.0 L428.4 139.1 L433.0 139.3 L437.6 139.4 L442.2 139.5 L446.9 139.6 L451.5 139.7 L456.1 139.8 L460.8 139.8 L465.4 139.8 L470.0 139.8' fill='none' stroke='#009E73' stroke-width='2.4' stroke-linejoin='round'/><path d='M100.0 80.0 L104.6 84.0 L109.2 88.0 L113.9 91.8 L118.5 95.6 L123.1 99.2 L127.8 102.8 L132.4 106.2 L137.0 109.6 L141.6 112.9 L146.2 116.1 L150.9 119.2 L155.5 122.2 L160.1 125.1 L164.8 128.0 L169.4 130.8 L174.0 133.5 L178.6 136.2 L183.2 138.8 L187.9 141.3 L192.5 143.7 L197.1 146.1 L201.8 148.4 L206.4 150.6 L211.0 152.8 L215.6 154.9 L220.2 157.0 L224.9 159.0 L229.5 160.9 L234.1 162.8 L238.8 164.7 L243.4 166.5 L248.0 168.2 L252.6 169.9 L257.2 171.5 L261.9 173.1 L266.5 174.6 L271.1 176.1 L275.8 177.5 L280.4 178.9 L285.0 180.3 L289.6 181.6 L294.2 182.8 L298.9 184.1 L303.5 185.2 L308.1 186.4 L312.8 187.5 L317.4 188.5 L322.0 189.6 L326.6 190.6 L331.2 191.5 L335.9 192.4 L340.5 193.3 L345.1 194.1 L349.8 194.9 L354.4 195.7 L359.0 196.4 L363.6 197.1 L368.2 197.8 L372.9 198.4 L377.5 199.0 L382.1 199.6 L386.8 200.2 L391.4 200.7 L396.0 201.2 L400.6 201.6 L405.2 202.0 L409.9 202.4 L414.5 202.8 L419.1 203.1 L423.8 203.4 L428.4 203.7 L433.0 203.9 L437.6 204.1 L442.2 204.3 L446.9 204.5 L451.5 204.6 L456.1 204.7 L460.8 204.8 L465.4 204.8 L470.0 204.8' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-linejoin='round'/><path d='M100.0 80.0 L104.6 88.3 L109.2 96.2 L113.9 103.7 L118.5 110.8 L123.1 117.6 L127.8 124.0 L132.4 130.2 L137.0 136.0 L141.6 141.6 L146.2 146.8 L150.9 151.9 L155.5 156.6 L160.1 161.2 L164.8 165.5 L169.4 169.6 L174.0 173.5 L178.6 177.2 L183.2 180.8 L187.9 184.1 L192.5 187.3 L197.1 190.4 L201.8 193.3 L206.4 196.0 L211.0 198.6 L215.6 201.1 L220.2 203.5 L224.9 205.7 L229.5 207.9 L234.1 209.9 L238.8 211.8 L243.4 213.7 L248.0 215.4 L252.6 217.1 L257.2 218.6 L261.9 220.1 L266.5 221.6 L271.1 222.9 L275.8 224.2 L280.4 225.4 L285.0 226.6 L289.6 227.7 L294.2 228.7 L298.9 229.7 L303.5 230.7 L308.1 231.5 L312.8 232.4 L317.4 233.2 L322.0 234.0 L326.6 234.7 L331.2 235.4 L335.9 236.0 L340.5 236.6 L345.1 237.2 L349.8 237.7 L354.4 238.2 L359.0 238.7 L363.6 239.2 L368.2 239.6 L372.9 240.0 L377.5 240.4 L382.1 240.7 L386.8 241.1 L391.4 241.4 L396.0 241.7 L400.6 241.9 L405.2 242.2 L409.9 242.4 L414.5 242.6 L419.1 242.8 L423.8 243.0 L428.4 243.1 L433.0 243.3 L437.6 243.4 L442.2 243.5 L446.9 243.6 L451.5 243.6 L456.1 243.7 L460.8 243.7 L465.4 243.8 L470.0 243.8' fill='none' stroke='#8a3b8f' stroke-width='2.4' stroke-linejoin='round'/><text x='480.0' y='104.2' font-size='15.75' fill='#0072B2' text-anchor='start'>mL = 0.5</text><text x='480.0' y='144.8' font-size='15.75' fill='#009E73' text-anchor='start'>mL = 1</text><text x='480.0' y='209.8' font-size='15.75' fill='#D55E00' text-anchor='start'>mL = 2</text><text x='480.0' y='231.8' font-size='15.75' fill='#8a3b8f' text-anchor='start'>mL = 4</text><text x='320.0' y='306.0' font-size='13.4' fill='#5b6470' text-anchor='middle'>mL 이 커지는 쪽: 핀이 길수록, h 가 클수록, k 가 작을수록, 핀이 가늘수록</text><text x='320.0' y='326.0' font-size='14.0' fill='#5b6470' text-anchor='middle'>mL 이 크면 끝 쪽은 거의 T<tspan dy='2.2' font-size='13.20'>∞</tspan><tspan dy='-2.2'> 라 그 길이는 열을 거의 안 나릅니다</tspan></text></svg>",
+            "rationale": "단열 끝단 분포식은 식만으로는 길이 · h · k 가 모양을 어떻게 바꾸는지 안 보인다(조사 sr_thermal 28 · 상위 8). mL 네 값을 한 축에 겹쳐 mL 이 크면 끝 쪽 길이가 열을 거의 안 나른다는 것을 보인다. 슬라이더 위젯이 생기기 전의 정지 판이다.",
+            "afterParagraph": 8
+          },
+          {
+            "id": "fig-ch03-strut",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "구조 부재 — 전도와 대류가 함께",
+            "anchorText": "**1. 핀(fin)의 목적**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.3 640 439.1' role='img' data-gen='svg_tbfig' aria-label='양 끝이 벽에 붙은 구조 부재(스트럿). 왼쪽 벽 T₁, 오른쪽 벽 T₂(T₁ > T₂ > T∞)이고 둘레 유체가 T∞, h 로 식힌다. 부재 안에서는 x 방향 전도와 옆면 대류가 함께 일어나 온도 분포가 두 벽을 이은 직선(대류 없음)보다 아래로 처진다'><rect x='80.0' y='30.0' width='60.0' height='120.0' fill='#f3c9b5' stroke='#3a4252' stroke-width='1.6'/><rect x='500.0' y='30.0' width='60.0' height='120.0' fill='#f6e2d6' stroke='#3a4252' stroke-width='1.6'/><rect x='140.0' y='70.0' width='360.0' height='40.0' fill='#d9dce1' stroke='#3a4252' stroke-width='1.6'/><text x='110.0' y='96.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>1</tspan></text><text x='530.0' y='96.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>2</tspan></text><line x1='200.0' y1='68.0' x2='200.0' y2='42.0' stroke='#0072B2' stroke-width='1.8'/><path d='M200.00 32.00 L205.00 42.00 L195.00 42.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='200.0' y1='112.0' x2='200.0' y2='138.0' stroke='#0072B2' stroke-width='1.8'/><path d='M200.00 148.00 L195.00 138.00 L205.00 138.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='280.0' y1='68.0' x2='280.0' y2='42.0' stroke='#0072B2' stroke-width='1.8'/><path d='M280.00 32.00 L285.00 42.00 L275.00 42.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='280.0' y1='112.0' x2='280.0' y2='138.0' stroke='#0072B2' stroke-width='1.8'/><path d='M280.00 148.00 L275.00 138.00 L285.00 138.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='360.0' y1='68.0' x2='360.0' y2='42.0' stroke='#0072B2' stroke-width='1.8'/><path d='M360.00 32.00 L365.00 42.00 L355.00 42.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='360.0' y1='112.0' x2='360.0' y2='138.0' stroke='#0072B2' stroke-width='1.8'/><path d='M360.00 148.00 L355.00 138.00 L365.00 138.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='440.0' y1='68.0' x2='440.0' y2='42.0' stroke='#0072B2' stroke-width='1.8'/><path d='M440.00 32.00 L445.00 42.00 L435.00 42.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='440.0' y1='112.0' x2='440.0' y2='138.0' stroke='#0072B2' stroke-width='1.8'/><path d='M440.00 148.00 L435.00 138.00 L445.00 138.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='448.0' y='22.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>대류 h, T<tspan dy='2.5' font-size='84%'>∞</tspan></text><line x1='160.0' y1='90.0' x2='228.0' y2='90.0' stroke='#D55E00' stroke-width='2.4'/><path d='M240.00 90.00 L228.00 96.00 L228.00 84.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='248.0' y='95.5' font-size='15.75' fill='#D55E00' text-anchor='start'>q<tspan dy='2.5' font-size='84%'>x</tspan></text><line x1='140.0' y1='420.0' x2='520.0' y2='420.0' stroke='#3a4252' stroke-width='1.4'/><path d='M530.00 420.00 L520.00 425.00 L520.00 415.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='140.0' y1='420.0' x2='140.0' y2='240.0' stroke='#3a4252' stroke-width='1.4'/><path d='M140.00 230.00 L145.00 240.00 L135.00 240.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><g class='mathline'><text x='542' y='425' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='start' fill='#1f2933'>x</text></g><text x='140.0' y='214.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>T − T<tspan dy='2.5' font-size='84%'>∞</tspan></text><polyline class='guide' points='140.0,250.0 320.0,284.0 500.0,318.0' fill='none' stroke='#8b929c' stroke-width='1.6' stroke-linejoin='round' stroke-dasharray='7 4'/><polyline points='140.0,250.0 144.5,253.7 149.0,257.2 153.5,260.6 158.0,264.0 162.5,267.2 167.0,270.4 171.5,273.5 176.0,276.4 180.5,279.3 185.0,282.1 189.5,284.8 194.0,287.4 198.5,290.0 203.0,292.4 207.5,294.8 212.0,297.1 216.5,299.3 221.0,301.5 225.5,303.5 230.0,305.5 234.5,307.5 239.0,309.3 243.5,311.1 248.0,312.8 252.5,314.5 257.0,316.1 261.5,317.6 266.0,319.1 270.5,320.5 275.0,321.8 279.5,323.1 284.0,324.3 288.5,325.4 293.0,326.5 297.5,327.5 302.0,328.5 306.5,329.4 311.0,330.3 315.5,331.1 320.0,331.9 324.5,332.6 329.0,333.2 333.5,333.8 338.0,334.3 342.5,334.8 347.0,335.2 351.5,335.6 356.0,335.9 360.5,336.2 365.0,336.4 369.5,336.6 374.0,336.7 378.5,336.7 383.0,336.7 387.5,336.7 392.0,336.6 396.5,336.5 401.0,336.3 405.5,336.0 410.0,335.7 414.5,335.3 419.0,334.9 423.5,334.5 428.0,333.9 432.5,333.4 437.0,332.7 441.5,332.1 446.0,331.3 450.5,330.5 455.0,329.7 459.5,328.8 464.0,327.8 468.5,326.8 473.0,325.7 477.5,324.6 482.0,323.4 486.5,322.1 491.0,320.8 495.5,319.4 500.0,318.0' fill='none' stroke='#D55E00' stroke-width='2.6' stroke-linejoin='round'/><line class='guide' x1='500.0' y1='420.0' x2='500.0' y2='318.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='4 3'/><text x='364.0' y='267.8' font-size='15.8' fill='#5b6470' text-anchor='middle'>대류 없으면 직선</text><text x='269.0' y='355.6' font-size='15.8' fill='#D55E00' text-anchor='middle'>대류가 있으면 처짐</text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 3.12 의 생각을 우리 그림으로 다시 그림(fa_tbH6). 양 끝 온도 고정 핀의 해(mL = 2)를 직선(대류 없음)과 겹쳐 처짐을 보였다.",
+            "afterParagraph": 1
+          },
+          {
+            "id": "fig-ch03-fin-vs-bare",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "핀 없는 벽과 핀 단 벽",
+            "anchorText": "**1. 핀(fin)의 목적**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.7 640 354.1' role='img' data-gen='svg_tbfig' aria-label='핀이 없는 평판 벽과 핀을 단 벽. 핀을 달면 표면적 A 가 늘어나지만 핀 끝으로 갈수록 온도가 내려가므로 핀 윗면, 아랫면, 끝면과 노출 벽면 대류와 함께 핀 효율(η_f)과 유효도(ε_f)를 따져야 한다'><defs><linearGradient id='fin-tgrad' x1='0' y1='0' x2='1' y2='0'><stop offset='0%' stop-color='#efaa86'/><stop offset='55%' stop-color='#f6d6c2'/><stop offset='100%' stop-color='#d3e4f4'/></linearGradient></defs><rect x='40.0' y='56.0' width='40.0' height='210.0' fill='#efaa86' stroke='#3a4252' stroke-width='1.6'/><text x='60.0' y='166.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>s</tspan></text><line x1='84.0' y1='92.0' x2='129.0' y2='92.0' stroke='#0072B2' stroke-width='2.0'/><path d='M140.00 92.00 L129.00 97.50 L129.00 86.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='84.0' y1='160.0' x2='129.0' y2='160.0' stroke='#0072B2' stroke-width='2.0'/><path d='M140.00 160.00 L129.00 165.50 L129.00 154.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='84.0' y1='228.0' x2='129.0' y2='228.0' stroke='#0072B2' stroke-width='2.0'/><path d='M140.00 228.00 L129.00 233.50 L129.00 222.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='158.0' y='166.0' font-size='15.75' fill='#0072B2' text-anchor='start'>q = hA(T<tspan dy='2.5' font-size='84%'>s</tspan><tspan dy='-2.5'> − </tspan>T<tspan dy='2.5' font-size='84%'>∞</tspan><tspan dy='-2.5'>)</tspan></text><text x='126.0' y='26.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>핀 없는 벽</text><line x1='326.0' y1='16.0' x2='326.0' y2='294.0' stroke='#cbd5e1' stroke-width='1.2'/><rect x='354.0' y='56.0' width='40.0' height='210.0' fill='#efaa86' stroke='#3a4252' stroke-width='1.6'/><text x='374.0' y='42.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>s</tspan></text><rect x='394.0' y='82.0' width='128.0' height='12.0' fill='url(#fin-tgrad)' stroke='#3a4252' stroke-width='1.4'/><line x1='440.0' y1='80.0' x2='440.0' y2='65.0' stroke='#0072B2' stroke-width='1.6'/><path d='M440.00 56.00 L444.50 65.00 L435.50 65.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='440.0' y1='96.0' x2='440.0' y2='111.0' stroke='#0072B2' stroke-width='1.6'/><path d='M440.00 120.00 L435.50 111.00 L444.50 111.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='490.0' y1='80.0' x2='490.0' y2='65.0' stroke='#0072B2' stroke-width='1.6'/><path d='M490.00 56.00 L494.50 65.00 L485.50 65.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='490.0' y1='96.0' x2='490.0' y2='111.0' stroke='#0072B2' stroke-width='1.6'/><path d='M490.00 120.00 L485.50 111.00 L494.50 111.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='526.0' y1='88.0' x2='543.0' y2='88.0' stroke='#0072B2' stroke-width='1.6'/><path d='M552.00 88.00 L543.00 92.50 L543.00 83.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><rect x='394.0' y='154.0' width='128.0' height='12.0' fill='url(#fin-tgrad)' stroke='#3a4252' stroke-width='1.4'/><line x1='440.0' y1='152.0' x2='440.0' y2='137.0' stroke='#0072B2' stroke-width='1.6'/><path d='M440.00 128.00 L444.50 137.00 L435.50 137.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='440.0' y1='168.0' x2='440.0' y2='183.0' stroke='#0072B2' stroke-width='1.6'/><path d='M440.00 192.00 L435.50 183.00 L444.50 183.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='490.0' y1='152.0' x2='490.0' y2='137.0' stroke='#0072B2' stroke-width='1.6'/><path d='M490.00 128.00 L494.50 137.00 L485.50 137.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='490.0' y1='168.0' x2='490.0' y2='183.0' stroke='#0072B2' stroke-width='1.6'/><path d='M490.00 192.00 L485.50 183.00 L494.50 183.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='526.0' y1='160.0' x2='543.0' y2='160.0' stroke='#0072B2' stroke-width='1.6'/><path d='M552.00 160.00 L543.00 164.50 L543.00 155.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><rect x='394.0' y='226.0' width='128.0' height='12.0' fill='url(#fin-tgrad)' stroke='#3a4252' stroke-width='1.4'/><line x1='440.0' y1='224.0' x2='440.0' y2='209.0' stroke='#0072B2' stroke-width='1.6'/><path d='M440.00 200.00 L444.50 209.00 L435.50 209.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='440.0' y1='240.0' x2='440.0' y2='255.0' stroke='#0072B2' stroke-width='1.6'/><path d='M440.00 264.00 L435.50 255.00 L444.50 255.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='490.0' y1='224.0' x2='490.0' y2='209.0' stroke='#0072B2' stroke-width='1.6'/><path d='M490.00 200.00 L494.50 209.00 L485.50 209.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='490.0' y1='240.0' x2='490.0' y2='255.0' stroke='#0072B2' stroke-width='1.6'/><path d='M490.00 264.00 L485.50 255.00 L494.50 255.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='526.0' y1='232.0' x2='543.0' y2='232.0' stroke='#0072B2' stroke-width='1.6'/><path d='M552.00 232.00 L543.00 236.50 L543.00 227.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='398.0' y1='124.0' x2='417.0' y2='124.0' stroke='#0072B2' stroke-width='1.6'/><path d='M426.00 124.00 L417.00 128.50 L417.00 119.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='398.0' y1='196.0' x2='417.0' y2='196.0' stroke='#0072B2' stroke-width='1.6'/><path d='M426.00 196.00 L417.00 200.50 L417.00 191.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='560.0' y='166.0' font-size='15.75' fill='#0072B2' text-anchor='start'>h, T<tspan dy='2.5' font-size='84%'>∞</tspan></text><text x='458.0' y='292.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>끝으로 갈수록 T 하강</text><text x='466.0' y='26.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>핀을 단 벽</text><text x='320.0' y='320.0' font-size='13.40' fill='#5b6470' text-anchor='middle'>면적 A는 늘어나지만 핀 끝으로 갈수록 온도가 내려가므로</text><text x='320.0' y='344.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>효율(η<tspan dy='2.5' font-size='84%'>f</tspan><tspan dy='-2.5'>)과 유효도(</tspan>ε<tspan dy='2.5' font-size='84%'>f</tspan><tspan dy='-2.5'>)를 함께 따져야 합니다</tspan></text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 3.13 의 생각을 우리 그림으로 다시 그림(fa_tbH6). 본문 첫 단락의 「표면적 A 를 늘리면 커진다」를 같은 벽 두 장으로 보였다.",
+            "afterParagraph": 1
+          },
+          {
+            "id": "fig-ch03-fin-tip-balance",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "핀 끝 대류 조건의 에너지수지",
+            "anchorText": "**3. 단열 끝단 조건",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 92.0 640 223.7' role='img' data-gen='svg_tbfig' aria-label='핀 끝(x = L)의 대류 경계. 끝을 감싸는 제어표면(파선)에서 핀 몸통으로부터 전도로 들어오는 열 −kA_c dT/dx 와 끝면에서 대류로 나가는 열 hA_c[T(L) − T∞] 가 같다'><rect x='60.0' y='120.0' width='380.0' height='60.0' fill='#f3c9b5' stroke='#3a4252' stroke-width='1.8'/><polyline points='400.0,102.0 466.0,102.0 466.0,198.0 400.0,198.0 400.0,102.0' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linejoin='round' stroke-dasharray='6 4' class='guide'/><line x1='320.0' y1='150.0' x2='384.0' y2='150.0' stroke='#D55E00' stroke-width='2.6'/><path d='M396.00 150.00 L384.00 156.00 L384.00 144.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='312.0' y='155.5' font-size='15.75' fill='#D55E00' text-anchor='end'>전도</text><line x1='444.0' y1='150.0' x2='528.0' y2='150.0' stroke='#0072B2' stroke-width='2.6'/><path d='M540.00 150.00 L528.00 156.00 L528.00 144.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line class='guide' x1='440.0' y1='190.0' x2='440.0' y2='230.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='4 3'/><text x='312.0' y='290.0' font-size='15.75' fill='#1f2933' text-anchor='end'>hθ(L) = −k</text><g class='frac'><text x='334' y='278.57' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933'>dθ</text><line x1='321.71' y1='284.64' x2='346.29' y2='284.64' stroke='#1f2933' stroke-width='1.02' stroke-linecap='butt'/><text x='334' y='301.91' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933'>dx</text></g><text x='364.0' y='290.0' font-size='15.75' fill='#5b6470' text-anchor='start'>(x = L 에서)</text><text x='560.0' y='140.2' font-size='15.8' fill='#0072B2' text-anchor='middle'>대류</text><text x='440.0' y='248.3' font-size='15.8' fill='#1f2933' text-anchor='middle'>x = L</text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 3.18 의 생각을 우리 그림으로 다시 그림(fa_tbH6). 끝단 조건 가운데 대류 끝을 제어표면 하나의 수지로 그렸다.",
+            "afterParagraph": 8
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-3-6-b1",
+            "anchor": "핀은 얇은 돌출 구조물로 대류 표면적을 넓히며, 길이 방향 전도와 옆면 대류의 균형에서 2계 선형 방정식 \\(\\frac{d^2\\theta}{dx^2} - m^2\\theta = 0\\)이 도출됩니다.",
+            "prose": "대류 열전달률 \\(q = hA(T_s - T_\\infty)\\)를 키우려고 유체 조건이나 온도차를 바꾸기 어려울 때, 표면에 얇은 **핀(fin, 확장표면)**을 붙여 대류 면적 \\(A\\)를 늘립니다. 핀이 얇고 열전도도가 크면 두께 방향 온도 구배를 무시하고(두께 방향 Biot 수 \\(\\ll 1\\)) 길이 방향 \\(x\\)만의 1차원 문제로 다룰 수 있습니다.\n\n균일 단면적 \\(A_c\\), 둘레 \\(P\\)인 미분 요소에서 전도 순유입이 옆면 대류 손실과 같다는 에너지수지를 세우고 초과온도 \\(\\theta(x) = T(x) - T_\\infty\\)로 정리하면 핀 지배방정식을 얻습니다.\n\n\\(\\frac{d^2\\theta}{dx^2} - m^2\\theta = 0,\\qquad m^2 = \\frac{hP}{kA_c}\\)",
+            "stageState": {
+              "assetId": "fig-ch03-fin-vs-bare",
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-3-6-b2",
+            "anchor": "단열 끝단 핀의 초과온도와 방열량은 무차원 인자 \\(mL\\)이 지배하며, \\(mL\\)이 커질수록 핀 끝이 주위 온도에 가까워져 방열량이 포화됩니다.",
+            "prose": "핀 끝면의 면적이 작아 끝단 대류를 무시하는 **단열 끝단 조건**(\\(\\left.\\frac{d\\theta}{dx}\\right|_{x=L} = 0\\))을 적용하면 밑동 초과온도 \\(\\theta_b = T_b - T_\\infty\\)에 대해 다음과 같은 닫힌 해를 얻습니다.\n\n\\(\\frac{\\theta(x)}{\\theta_b} = \\frac{\\cosh[m(L - x)]}{\\cosh(mL)},\\qquad q_f = \\sqrt{hPkA_c}\\,\\theta_b\\tanh(mL)\\)\n\n\\(mL\\)이 커질수록 \\(\\tanh(mL) \\to 1\\)로 포화되므로(\\(mL \\ge 2.65\\)이면 무한 핀 근사와 오차 1 % 이내), 핀을 무작정 길게 늘려도 끝쪽 구간은 주위 유체 온도 \\(T_\\infty\\)와 같아져 방열 이득이 거의 늘지 않습니다.",
+            "stageState": {
+              "assetId": "fig-ch03-fin-profile-mL",
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-3-6-b3",
+            "anchor": "양 끝이 벽에 붙은 구조 부재나 끝단 대류가 있는 핀도 같은 지배방정식에서 경계조건만 바꾸어 풀며, 핀 성능은 효율과 유효도로 평가합니다.",
+            "prose": "양 끝이 두 벽(\\(T_1, T_2\\))에 고정된 구조 부재(스트럿)는 옆면 대류 때문에 두 벽을 이은 직선보다 온도 분포가 아래로 처지며, 끝단 대류를 무시할 수 없을 때는 끝면 전도 = 끝면 대류 경계조건을 적용합니다.\n\n- **핀 효율(\\(\\eta_f\\)):** 실제 방열량 / 핀 전체가 밑동 온도 \\(T_b\\)일 때의 최대 방열량\n- **핀 유효도(\\(\\varepsilon_f\\)):** 핀 방열량 / 핀을 뗀 밑면적만의 방열량. 긴 핀 근사 \\(\\varepsilon_f \\approx \\sqrt{\\frac{kP}{hA_c}} > 2\\)가 설계 채택 기준이며, 따라서 열전도도 \\(k\\)가 큰 금속을 대류계수 \\(h\\)가 작은 **기체 쪽**에 가늘고 촘촘히 배치하는 것이 정석입니다.",
+            "stageState": {
+              "assetId": "fig-ch03-strut",
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-3-6-b4",
+            "anchor": "1차원 정상 전도는 평면, 원통, 구 좌표계별 저항 식과 복합망, 발열, 핀 3단 사다리로 체계화됩니다.",
+            "prose": "이 장의 세 좌표계 저항과 실전 해석 3단계를 한눈에 대조하면 문제 첫 수를 즉시 잡을 수 있습니다.\n\n| 비교 축 | 평면벽 (직교) | 원통벽 (반지름) | 구벽 (반지름) |\n|---|---|---|---|\n| 전도 열저항 \\(R_{cond}\\) | \\(\\frac{L}{kA}\\) | \\(\\frac{1}{2\\pi L k}\\ln\\frac{r_2}{r_1}\\) | \\(\\frac{r_2 - r_1}{4\\pi k r_1 r_2}\\) |\n| 무열원 온도 분포 | 직선 (선형) | 로그 곡선 | 반비례(\\(\\frac{1}{r}\\)) 곡선 |\n| 임계 단열 반지름 | 없음 (두꺼울수록 감소) | \\(r_{cr} = \\frac{k}{h}\\) | \\(r_{cr} = \\frac{2k}{h}\\) |\n\n- **1단(단일 저항·임계 반경):** 좌표계에 맞는 \\(R_{cond}\\)를 고르고, 가는 원통 단열은 \\(r_{cr} = \\frac{k}{h}\\)와 현재 반지름을 먼저 비교합니다.\n- **2단(복합망·발열):** 접촉저항과 대류저항을 합쳐 지배 저항을 찾고, 발열 벽은 \\(T_0 - T_s = \\frac{\\dot{q}L^2}{2k}\\)로 최고 온도를 구합니다.\n- **3단(핀 설계):** \\(m = \\sqrt{\\frac{hP}{kA_c}}\\)로 \\(mL\\)을 구한 뒤 끝단 조건, 핀 효율 \\(\\eta_f\\), 유효도 \\(\\varepsilon_f\\)를 연결합니다.",
+            "stageState": {
+              "assetId": "fig-ch03-fin-tip-balance",
+              "step": 3
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch03-s6-01",
+            "title": "핀 1차원 가정의 물리적 근거",
+            "prompt": "핀은 실제로 중심보다 표면이 약간 더 차가운데도 두께 방향 온도 변화를 무시하고 1차원 식을 쓰는 것이 왜 허용되나요?",
+            "answer": "핀이 얇고 열전도도가 커서 두께 방향 전도 저항이 외부 대류 저항보다 훨씬 작기 때문입니다(두께 방향 Biot 수 \\(\\frac{ht}{2k} \\ll 1\\))."
+          },
+          {
+            "id": "wu-ch03-s6-02",
+            "title": "핀 길이 증가와 방열량 포화",
+            "prompt": "단열 끝단 핀의 길이를 계속 늘리면 방열량이 길이에 비례해 무한히 커지나요, 아니면 포화되나요? 그 이유를 답하시오.",
+            "answer": "포화됩니다. 핀 끝으로 갈수록 표면 온도가 주위 유체 온도 \\(T_\\infty\\)에 가까워져 대류 구동력 \\(\\theta(x)\\)이 0에 수렴하고 \\(\\tanh(mL) \\to 1\\)이 되기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "핀 배치 면 선택과 유효도·효율 구분",
+          "prompt": "열교환기 벽 한쪽은 물(\\(h = 3000\\,\\mathrm{W/(m^2\\cdot K)}\\)), 반대쪽은 공기(\\(h = 30\\,\\mathrm{W/(m^2\\cdot K)}\\))가 흐를 때 (1) 핀을 어느 쪽에 붙일지와 (2) 핀 효율과 핀 유효도의 차이를 고르시오.",
+          "slot1Label": "① 핀을 설치해야 하는 유체 쪽",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "대류계수 \\(h\\)가 훨씬 작아 지배 저항을 만드는 공기 쪽에 설치(\\(\\varepsilon_f \\propto h^{-1/2}\\) 극대화)"
+            },
+            {
+              "id": "b",
+              "label": "대류계수 \\(h\\)가 큰 물 쪽에 핀을 붙여야 추가 표면적당 곱해지는 열전달량 \\(hA\\Delta T\\)의 전체 증가폭이 가장 커지므로 유리함"
+            },
+            {
+              "id": "c",
+              "label": "양쪽 유체의 대류 저항은 벽 재료 전도 저항에 비해 작으므로 벽 두께가 더 두꺼운 쪽 표면에 핀을 설치하는 것이 효과적임"
+            }
+          ],
+          "slot2Label": "② 핀 효율 \\(\\eta_f\\)과 핀 유효도 \\(\\varepsilon_f\\)의 분모 기준",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(\\eta_f\\)의 분모는 핀 전체가 밑동 온도 \\(T_b\\)일 때의 방열량, \\(\\varepsilon_f\\)의 분모는 핀이 없을 때 밑면적만의 방열량"
+            },
+            {
+              "id": "y",
+              "label": "핀 효율 \\(\\eta_f\\)과 핀 유효도 \\(\\varepsilon_f\\)은 모두 이상 방열량을 분모로 삼는 무차원 지표이므로 둘 다 1보다 클 수 없음"
+            },
+            {
+              "id": "z",
+              "label": "핀 유효도 \\(\\varepsilon_f\\)는 핀이 없을 때 대비 열저항 비율이므로 \\(\\varepsilon_f < 1\\)일수록 핀의 방열 성능이 뛰어남을 뜻함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "대류 저항이 큰 기체 쪽에 핀을 달아야 \\(\\varepsilon_f > 2\\) 이득이 크며, 효율은 항상 1 이하이고 유효도는 2 이상을 목표로 합니다.",
+          "errMsg": "핀은 대류계수 \\(h\\)가 작은 기체 쪽에 달아야 유효도가 크며, \\(\\eta_f \\le 1\\)은 이상 핀 대비 비율, \\(\\varepsilon_f\\)는 맨 밑면 대비 방열 배수입니다."
+        },
+        "workedExample": {
+          "id": "we-ch03-s6-fin-tip",
+          "title": "단열 끝단 원형 핀의 끝단 초과온도와 방열률 산출",
+          "given": "지름 \\(D = 5.0\\,\\mathrm{mm}\\), 길이 \\(L = 0.0707\\,\\mathrm{m}\\), 열전도도 \\(k = 160\\,\\mathrm{W/(m\\cdot K)}\\)인 원형 알루미늄 핀이 \\(h = 40\\,\\mathrm{W/(m^2\\cdot K)}\\)인 공기에 놓여 있으며 밑동 초과온도는 \\(\\theta_b = 60\\,\\mathrm{K}\\)입니다(단열 끝단 가정).",
+          "objectives": [
+            "ch03-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 원형 단면에서 \\(\\frac{P}{A_c} = \\frac{4}{D} = 800\\,\\mathrm{m^{-1}}\\)이므로 핀 상수는 \\(m = \\sqrt{\\frac{40 \\times 800}{160}} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(14.14\\,\\mathrm{m^{-1}}\\)",
+              "explain": "\\(\\sqrt{200} \\approx 14.14\\,\\mathrm{m^{-1}}\\)이며 \\(mL = 14.14 \\times 0.0707 = 1.000\\)이 됩니다."
+            },
+            {
+              "text": "2단계: \\(mL = 1.000\\)일 때 단열 끝단의 초과온도는 \\(\\theta(L) = \\frac{60}{\\cosh(1.000)} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(38.9\\,\\mathrm{K}\\)",
+              "explain": "\\(\\cosh(1) \\approx 1.5431\\)이므로 끝단 초과온도는 \\(\\frac{60}{1.5431} \\approx 38.9\\,\\mathrm{K}\\)입니다."
+            },
+            {
+              "text": "3단계: 핀 방열률 \\(q_f = \\sqrt{hPkA_c}\\,\\theta_b\\tanh(1.000) =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(2.03\\,\\mathrm{W}\\)",
+              "explain": "\\(M = \\sqrt{h P k A_c}\\,\\theta_b = 2.666\\,\\mathrm{W}\\), \\(\\tanh(1) = 0.7616\\)을 곱해 \\(2.03\\,\\mathrm{W}\\)입니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "cylindrical-resistance-critical-radius",
+        "sectionRef": "sec-3-3",
+        "kind": "derivation",
+        "topic": "원통 열저항과 임계 반경을 구한다",
+        "name": "원통벽 열저항과 임계 절연 반경의 유도",
+        "latex": [
+          "R_{t,cond} = \\frac{\\ln r_2 - \\ln r_1}{2\\pi L k}",
+          "r_{cr} = \\frac{k}{h}"
+        ],
+        "variables": {
+          "r_1, r_2": "원통 안쪽 및 바깥쪽 반경 (m)",
+          "L": "원통 축 방향 길이 (m)",
+          "k": "단열재 열전도율 (\\(\\mathrm{W/(m\\cdot K)}\\))",
+          "h": "외부 대류 열전달계수 (\\(\\mathrm{W/(m^2\\cdot K)}\\))"
+        },
+        "derivationSteps": [
+          {
+            "text": "정상상태, 내부 발열 없음, 일정한 k 조건에서 원통좌표계 열확산방정식을 두 번 적분합니다.",
+            "equations": [
+              "\\frac{1}{r}\\frac{d}{dr}\\left(r\\frac{dT}{dr}\\right) = 0",
+              "T(r) = C_1\\ln r + C_2"
+            ]
+          },
+          {
+            "text": "내·외 표면 온도 경계조건을 대입해 상수를 소거하고 대수 온도 분포를 얻습니다.",
+            "equations": [
+              "T(r_1) = T_{s,1},\\quad T(r_2) = T_{s,2}",
+              "T(r) = \\frac{T_{s,1} - T_{s,2}}{\\ln r_1 - \\ln r_2}(\\ln r - \\ln r_2) + T_{s,2}"
+            ]
+          },
+          {
+            "text": "Fourier 법칙으로 반경 방향 열전달률을 구하고 전도 열저항을 읽습니다.",
+            "equations": [
+              "q_r = -k(2\\pi r L)\\frac{dT}{dr} = \\frac{2\\pi L k(T_{s,1} - T_{s,2})}{\\ln r_2 - \\ln r_1}",
+              "R_{t,cond} = \\frac{T_{s,1} - T_{s,2}}{q_r} = \\frac{\\ln r_2 - \\ln r_1}{2\\pi L k}"
+            ]
+          },
+          {
+            "text": "외경 r인 단열층과 외부 대류 저항을 직렬로 합해 전체 열저항을 씁니다.",
+            "equations": [
+              "R_{tot}(r) = \\frac{\\ln r - \\ln r_1}{2\\pi L k} + \\frac{1}{2\\pi r L h}"
+            ]
+          },
+          {
+            "text": "열손실이 최대(열저항이 최소)가 되는 반경을 찾기 위해 r로 미분해 0으로 둡니다.",
+            "equations": [
+              "\\frac{dR_{tot}}{dr} = \\frac{1}{2\\pi L k r} - \\frac{1}{2\\pi L h r^2} = 0",
+              "r_{cr} = \\frac{k}{h}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "정상상태 1차원 반경 방향 전도이며 축 방향 끝단 손실을 무시합니다.",
+          "단열재 열전도율 k와 외부 대류계수 h는 일정합니다."
+        ],
+        "notes": "외경이 임계 반경보다 작은 가는 관이나 전선에 단열재를 씌우면 대류 면적 증가 효과가 전도 저항 증가를 이겨 오히려 열손실이 커집니다."
+      },
+      {
+        "id": "plane-wall-uniform-generation",
+        "sectionRef": "sec-3-5",
+        "kind": "derivation",
+        "topic": "발열 평면벽의 온도 분포를 푼다",
+        "name": "균일 내부 발열 평면벽의 포물선 온도 분포",
+        "latex": [
+          "T(x) = \\frac{\\dot{q}L^2}{2k}\\left(1 - \\frac{x^2}{L^2}\\right) + T_s"
+        ],
+        "variables": {
+          "L": "평면벽 반두께 (전체 두께 2L) (m)",
+          "\\dot{q}": "균일 체적 발열률 (\\(\\mathrm{W/m^3}\\))",
+          "T_s": "양 표면의 동일한 온도 (K)"
+        },
+        "derivationSteps": [
+          {
+            "text": "정상상태, 1차원, 일정한 k와 균일 발열 조건의 지배방정식을 씁니다.",
+            "equations": [
+              "\\frac{d^2T}{dx^2} + \\frac{\\dot{q}}{k} = 0"
+            ]
+          },
+          {
+            "text": "두 번 적분해 적분상수 둘을 포함한 일반해를 구합니다.",
+            "equations": [
+              "\\frac{dT}{dx} = -\\frac{\\dot{q}}{k}x + C_1",
+              "T(x) = -\\frac{\\dot{q}}{2k}x^2 + C_1 x + C_2"
+            ]
+          },
+          {
+            "text": "양 표면 온도가 같으므로 대칭 중심면에서 온도 기울기가 0인 조건을 씁니다.",
+            "equations": [
+              "\\left.\\frac{dT}{dx}\\right|_{x=0} = 0 \\Longrightarrow C_1 = 0"
+            ]
+          },
+          {
+            "text": "표면 위치에서의 온도 조건으로 나머지 상수를 결정합니다.",
+            "equations": [
+              "T(L) = -\\frac{\\dot{q}L^2}{2k} + C_2 = T_s",
+              "C_2 = T_s + \\frac{\\dot{q}L^2}{2k}"
+            ]
+          },
+          {
+            "text": "두 상수를 일반해에 대입해 최고 중심 온도와의 차이 형태로 묶습니다.",
+            "equations": [
+              "T(x) = \\frac{\\dot{q}L^2}{2k}\\left(1 - \\frac{x^2}{L^2}\\right) + T_s"
+            ]
+          }
+        ],
+        "assumptions": [
+          "양 표면의 대류·온도 조건이 대칭이어서 중심면이 단열면과 같습니다.",
+          "체적 발열률과 열전도율이 벽 전체에서 균일합니다."
+        ],
+        "notes": "표면 온도가 미지수라면 총 발열량과 양면 대류 열전달량의 평형으로 먼저 표면 온도를 구한 뒤 이 식에 넣습니다."
+      },
+      {
+        "id": "fin-governing-equation",
+        "sectionRef": "sec-3-6",
+        "kind": "derivation",
+        "topic": "지배방정식을 만든다",
+        "name": "핀의 지배방정식 — 미분 요소 에너지수지",
+        "figure": {
+          "id": "fig-ch03-fin-element",
+          "svg": "<svg viewBox='0 8 640 278.5' xmlns='http://www.w3.org/2000/svg'><rect y='8' width='640' height='278.5' rx='10' fill='#f2f5ee'/><g id='g-title'><text data-emph='title' x='320' y='26' text-anchor='middle' font-size='17.6' font-weight='700' fill='#2c3a44'>핀의 미분 요소</text></g><g id='g-box'><rect data-group=\"body\" x='270' y='70' width='100' height='140' fill='#fffdf8' stroke='#2c3a44' stroke-width='2'/></g><g id='g-qin'><path d='M204 140H260' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M260 135 L270 140 L260 145 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='233' y='124' text-anchor='middle' font-size='15.75' fill='#2c3a44'>q<tspan dy='2.5' font-size='83.3%'>x</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-qout'><path d='M370 140H408' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M408 135 L418 140 L408 145 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='414' y='124' text-anchor='middle' font-size='15.75' fill='#2c3a44'>q<tspan dy='2.5' font-size='83.3%'>x+dx</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-qconv'><path d='M320 70V55' stroke='#2f6b63' stroke-width='1.5' fill='none'/><path d='M315 55 L320 45 L325 55 Z' fill='#2f6b63' stroke='#2f6b63' stroke-width='0.75' stroke-linejoin='round'/><text x='338' y='52' font-size='15.75' fill='#2f6b63'>dq<tspan dy='2.5' font-size='83.3%'>conv</tspan><tspan dy='-2.5'></tspan></text></g><g data-group=\"dim\" id='g-dim' class='dim'><line x1='270' y1='222.19' x2='270' y2='246.16' stroke='#2c3a44' stroke-width='1.00' stroke-linecap='butt'/><line x1='370' y1='222.19' x2='370' y2='246.16' stroke='#2c3a44' stroke-width='1.00' stroke-linecap='butt'/><line x1='284.12' y1='236' x2='355.88' y2='236' stroke='#2c3a44' stroke-width='1.00' stroke-linecap='butt'/><path d='M270 236 L284.12 231.76 L284.12 240.24 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M370 236 L355.88 240.24 L355.88 231.76 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='320' y='229.88' font-size='15.75' fill='#2c3a44' text-anchor='middle'>dx</text></g><g id='g-note-1' class='fig-note'><text x='320' y='278' text-anchor='middle' font-size='13.21' fill='#2c3a44'>핀에 미분 요소를 하나 잡습니다 — 길이 dx, 단면적과 둘레는 일정합니다</text></g><g id='g-note-2' class='fig-note'><text x='320' y='278' text-anchor='middle' font-size='15.75' fill='#2c3a44'>x면 유입 열류</text></g><g id='g-note-3' class='fig-note'><text x='320' y='278' text-anchor='middle' font-size='15.75' fill='#2c3a44'>x+dx면 유출 열류</text></g><g id='g-note-4' class='fig-note'><text x='320' y='278' text-anchor='middle' font-size='13.21' fill='#2c3a44'>옆면 대류 손실</text></g><g id='g-note-5' class='fig-note'><text x='320' y='278' text-anchor='middle' font-size='13.21' fill='#2c3a44'>정상상태 저장 0</text></g><g id='g-note-6' class='fig-note'><text x='320' y='278' text-anchor='middle' font-size='13.21' fill='#2c3a44'>정리하면 초과온도에 대한 핀의 지배방정식을 얻습니다</text></g><g id='g-note-7' class='fig-note'><text x='320' y='278' text-anchor='middle' font-size='13.21' fill='#2c3a44'>밑동 온도와 단열 끝단, 두 경계조건으로 일반해의 상수를 정합니다</text></g><g id='g-note-8' class='fig-note'><text x='320' y='278' text-anchor='middle' font-size='13.21' fill='#2c3a44'>상수를 넣고 쌍곡선 함수로 묶으면 온도 분포가 나옵니다</text></g><g id='g-note-9' class='fig-note'><text x='320' y='278' text-anchor='middle' font-size='13.21' fill='#2c3a44'>밑동 열류 = 핀 열전달률</text></g></svg>",
+          "groundClass": "process"
+        },
+        "latex": [
+          "\\frac{d^2\\theta}{dx^2} - m^2\\theta = 0"
+        ],
+        "variables": {
+          "\\theta": "초과온도 \\(T(x) - T_\\infty\\) (K)",
+          "m^2": "\\(\\frac{hP}{kA_c}\\): 핀 상수 (\\(1/\\mathrm{m^2}\\))",
+          "P": "핀 단면의 둘레 (m)",
+          "A_c": "핀의 단면적 (m²)"
+        },
+        "derivationSteps": [
+          {
+            "text": "길이 dx, 단면적 \\(A_c\\)와 둘레 \\(P\\)가 일정한 미분 요소를 핀에 잡습니다.",
+            "equations": [
+              "dV = A_c\\,dx"
+            ],
+            "show": [
+              "g-title",
+              "g-box",
+              "g-dim",
+              "g-note-1"
+            ]
+          },
+          {
+            "text": "x면으로 전도 열류 \\(q_x\\)가 들어옵니다.",
+            "equations": [
+              "q_x = -kA_c\\frac{d\\theta}{dx}"
+            ],
+            "show": [
+              "g-title",
+              "g-box",
+              "g-dim",
+              "g-qin",
+              "g-note-2"
+            ]
+          },
+          {
+            "text": "반대쪽 x+dx면에서는 테일러 전개로 늘어난 만큼 빠져나갑니다.",
+            "equations": [
+              "q_{x+dx} = q_x + \\frac{dq_x}{dx}dx"
+            ],
+            "show": [
+              "g-title",
+              "g-box",
+              "g-dim",
+              "g-qin",
+              "g-qout",
+              "g-note-3"
+            ]
+          },
+          {
+            "text": "옆면(둘레 \\(P\\))에서는 대류로 \\(dq_{conv}\\)만큼 별도로 빠져나갑니다.",
+            "equations": [
+              "dq_{conv} = hP\\,dx\\,\\theta"
+            ],
+            "show": [
+              "g-title",
+              "g-box",
+              "g-dim",
+              "g-qin",
+              "g-qout",
+              "g-qconv",
+              "g-note-4"
+            ]
+          },
+          {
+            "text": "정상상태라 저장이 없으므로, 유입에서 유출(전도와 대류) 둘을 빼면 0입니다.",
+            "equations": [
+              "q_x - q_{x+dx} - dq_{conv} = 0"
+            ],
+            "show": [
+              "g-title",
+              "g-box",
+              "g-dim",
+              "g-qin",
+              "g-qout",
+              "g-qconv",
+              "g-note-5"
+            ]
+          },
+          {
+            "text": "대입해 \\(dx\\)로 나누면 \\(\\theta\\)의 지배방정식이 되고, \\(A_c\\)와 \\(k\\)가 상수이면 마지막 꼴로 줄어듭니다.",
+            "equations": [
+              "-\\frac{dq_x}{dx}dx - hP\\,dx\\,\\theta = 0",
+              "\\frac{d}{dx}\\left(kA_c\\frac{d\\theta}{dx}\\right) - hP\\theta = 0",
+              "\\frac{d^2\\theta}{dx^2} - m^2\\theta = 0,\\quad m^2 = \\frac{hP}{kA_c}"
+            ],
+            "show": [
+              "g-title",
+              "g-box",
+              "g-dim",
+              "g-qin",
+              "g-qout",
+              "g-qconv",
+              "g-note-6"
+            ]
+          },
+          {
+            "text": "일반해는 지수함수 둘의 합이고, 상수 둘은 밑동 초과온도와 끝의 대류를 무시한 단열 끝단 조건으로 정합니다.",
+            "equations": [
+              "\\theta(x) = C_1 e^{mx} + C_2 e^{-mx}",
+              "\\theta(0) = \\theta_b,\\quad \\left.\\frac{d\\theta}{dx}\\right|_{x=L} = 0"
+            ],
+            "show": [
+              "g-title",
+              "g-box",
+              "g-dim",
+              "g-qin",
+              "g-qout",
+              "g-qconv",
+              "g-note-7"
+            ]
+          },
+          {
+            "text": "두 조건을 대입해 \\(C_1\\), \\(C_2\\)를 풀고 쌍곡선 함수로 묶으면 단열 끝단 핀의 온도 분포가 됩니다.",
+            "equations": [
+              "C_1 + C_2 = \\theta_b,\\quad C_1 e^{mL} - C_2 e^{-mL} = 0",
+              "C_1 = \\frac{\\theta_b e^{-mL}}{e^{mL} + e^{-mL}},\\quad C_2 = \\frac{\\theta_b e^{mL}}{e^{mL} + e^{-mL}}",
+              "\\theta(x) = \\theta_b\\,\\frac{e^{m(L-x)} + e^{-m(L-x)}}{e^{mL} + e^{-mL}}",
+              "\\frac{\\theta(x)}{\\theta_b} = \\frac{\\cosh[m(L-x)]}{\\cosh(mL)}"
+            ],
+            "show": [
+              "g-title",
+              "g-box",
+              "g-dim",
+              "g-qin",
+              "g-qout",
+              "g-qconv",
+              "g-note-8"
+            ]
+          },
+          {
+            "text": "옆면으로 빠져나가는 열은 모두 밑동을 지나 들어온 것이므로, 밑동(\\(x=0\\))의 전도 열류가 핀 전체의 열전달률입니다.",
+            "equations": [
+              "q_f = -kA_c\\left.\\frac{d\\theta}{dx}\\right|_{x=0}",
+              "q_f = \\sqrt{hPkA_c}\\,\\theta_b\\tanh(mL)"
+            ],
+            "show": [
+              "g-title",
+              "g-box",
+              "g-dim",
+              "g-qin",
+              "g-qout",
+              "g-qconv",
+              "g-note-9"
+            ]
+          }
+        ],
+        "assumptions": [
+          "핀의 온도는 두께 방향으로 균일하고 길이 방향(\\(x\\))으로만 변합니다.",
+          "단면적 \\(A_c\\)와 둘레 \\(P\\)는 \\(x\\)에 무관하게 일정합니다.",
+          "대류계수 \\(h\\)는 핀 표면 전체에서 균일합니다."
+        ],
+        "notes": "해가 지수함수(쌍곡선 함수)로 나오는 2계 선형 상미분방정식이라, 끝단 조건에 따라 온도 분포와 열전달률 식이 달라집니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-ch03-fin-r1",
+            "stage": "recall",
+            "prompt": "평면벽 유도(2장)와 비교했을 때, 핀 유도에는 어떤 항이 새로 추가되었나요?",
+            "answer": "옆면 둘레를 통한 대류 손실 항 \\(dq_{conv} = hP\\,dx\\,\\theta\\)입니다."
+          }
+        ]
+      },
+      {
+        "id": "f-ch03-summary",
+        "kind": "summary",
+        "topic": "1차원 정상 전도 정리",
+        "name": "열저항 회로에서 임계 반경, 발열 벽, 핀까지",
+        "appliesTo": "1차원 정상 전도 문항에서 평면벽, 원통, 발열, 핀 가운데 어느 식을 꺼낼지 고를 때",
+        "latex": [
+          "R_{cond} = \\frac{L}{kA}",
+          "R_{conv} = \\frac{1}{hA}",
+          "R_{cond,cyl} = \\frac{1}{2\\pi kL}\\ln\\frac{r_2}{r_1}",
+          "r_{cr} = \\frac{k}{h}",
+          "T_0 - T_s = \\frac{\\dot{q}L^2}{2k}",
+          "q_f = \\sqrt{hPkA_c}\\,\\theta_b\\tanh(mL)"
+        ],
+        "variables": {
+          "R_{tot}": "직렬 저항의 합 — 열전달률은 온도차를 이것으로 나눈 값",
+          "T_0": "발열 대칭벽 중심의 온도",
+          "\\theta_b": "핀 밑동의 초과온도"
+        },
+        "derivationSteps": [
+          "발열이 없는 1차원 정상 전도는 열전달률이 일정해, 층마다 열저항을 두고 직렬로 더하면 됩니다.",
+          "원통은 저항이 반지름의 로그로 바뀌고, 절연재를 두르면 전도 저항과 대류 저항이 경쟁해 임계 반지름이 생깁니다.",
+          "내부 발열이 있으면 온도가 포물선으로 분포하고 열유속이 위치에 따라 커지므로, 열저항 회로를 그대로 쓰지 않습니다.",
+          "핀은 옆면 대류 항이 더해진 지배방정식을 풀어, 끝단 조건에 맞는 온도 분포와 열전달률을 얻습니다."
+        ],
+        "assumptions": [
+          "정상상태, 1차원, 물성 일정입니다",
+          "핀 식은 단면이 일정하고 끝단이 단열이라고 본 것입니다"
+        ],
+        "notes": "핀 지배방정식의 유도는 핀 유도 카드가 맡습니다. 이 카드는 문항에서 **형상과 발열 유무를 보고 어느 식을 먼저 세울지 고르는 자리**입니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch03-p01",
+      "section": "sec-3-1",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "두께 0.2 m, 열전도도 0.8 \\(\\mathrm{W/m\\cdot K}\\), 면적 10 m² 인 콘크리트 벽의 전도 열저항을 구하시오.",
+      "solutionTemplate": "구할 것: R_{\\mathrm{cond}}\\ [\\mathrm{K/W}] · 조건: L = 0.2\\,\\mathrm{m},\\ k = 0.8\\,\\mathrm{W/(m\\cdot K)},\\ A = 10\\,\\mathrm{m^2}\nR_{cond} = \\frac{L}{kA} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "주어진 세 값을 그대로 대입하면",
+          "answer": "\\frac{0.20}{0.8 \\times 10} = 0.025\\ \\mathrm{K/W}",
+          "explanation": "0.20을 0.8과 10의 곱(8.0)으로 나누면 0.025 \\(\\mathrm{K/W}\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h03-p01-concrete-wall",
+          "title": "콘크리트 벽의 전도 열저항",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 38 640 213' role='img' aria-label='두께 0.2 m, 열전도도 0.8 W/m·K, 면적 10 m² 인 콘크리트 벽의 전도 열저항을 구한다'><rect data-group=\"body\" x='240.0' y='70.0' width='160.0' height='120.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><line x1='150.0' y1='130.0' x2='226.0' y2='130.0' stroke='#b45309' stroke-width='2.4'/><path d='M240.00 130.00 L226.00 137.00 L226.00 123.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='400.0' y1='130.0' x2='476.0' y2='130.0' stroke='#b45309' stroke-width='2.4'/><path d='M490.00 130.00 L476.00 137.00 L476.00 123.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'>\n  <line x1='240' y1='202.19' x2='240' y2='246.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='400' y1='202.19' x2='400' y2='246.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='256.21' y1='236.00' x2='383.79' y2='236.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M240.00 236.00 L256.21 231.62 L256.21 240.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M400.00 236.00 L383.79 240.38 L383.79 231.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='320.00' y='230.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>0.2 m</text>\n</g><text x='195.0' y='116.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>q</text><text x='445.0' y='116.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>q</text><text x='320.0' y='135.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>k = 0.8 W/m·K</text><text x='320.0' y='55.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>A = 10 m²</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "ch03-lo1"
+      ]
+    },
+    {
+      "id": "ch03-p02",
+      "section": "sec-3-3",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "관 표면 온도와 주위 공기 온도는 일정하고 관이 더 뜨겁습니다. 열전도도 0.05 \\(\\mathrm{W/m\\cdot K}\\) 인 절연재를 h = 5 \\(\\mathrm{W/m^2\\cdot K}\\) 인 공기에 닿은 바깥 반지름 5 mm 의 관에 얇게 두를 때 임계 반지름을 구하고 열손실이 느는지 판정하시오.",
+      "solutionTemplate": "구할 것: r_{cr}\\ [\\mathrm{m}],\\ \\text{열손실 증감 판정} · 조건: k = 0.05\\,\\mathrm{W/(m\\cdot K)},\\ h = 5\\,\\mathrm{W/(m^2\\cdot K)},\\ r_i = 5\\,\\mathrm{mm}\n표: 항목 | 기호 | 값 // 절연재 열전도도 | \\(k\\) | \\(0.05\\,\\mathrm{W/(m\\cdot K)}\\) // 외부 대류계수 | \\(h\\) | \\(5\\,\\mathrm{W/(m^2\\cdot K)}\\) // 관 바깥 반지름 | \\(r_i\\) | \\(5\\,\\mathrm{mm}\\)\n기호: \\(r_{cr}\\): 원통 단열 임계 반지름\n➜ 원통의 임계 반지름은 절연재 열전도도를 대류계수로 나눈 값입니다\n r_{cr} = \\frac{k}{h} = \\frac{0.05}{5} = ___BLANK_1___\n➜ 관 반지름 5 mm 가 임계 반지름보다 작으므로, 얇게 두르면\n 열손실은 ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0.05 를 5 로 나눕니다",
+          "answer": "0.01 m",
+          "explanation": "10 mm 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "바깥 반지름이 임계값보다 작을 때입니다",
+          "answer": "늘어납니다",
+          "explanation": "바깥 반지름이 10 mm 에 이를 때까지는 표면적이 커져 줄어드는 대류 저항이 늘어나는 전도 저항보다 커서, 총 저항이 오히려 줄어듭니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h03-p02-insulated-pipe",
+          "title": "절연재를 두른 관",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 25.5 640 209' role='img' aria-label='바깥 반지름 5 mm 의 관에 열전도도 0.05 W/m·K 절연재를 두르고 h = 5 W/m²·K 공기에 닿게 한다. 임계 반지름을 구한다'><rect x='70.0' y='30.0' width='500.0' height='200.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><circle data-group=\"body\" cx='320.0' cy='130.0' r='80.0' fill='#f6ec9a' stroke='#3a4252' stroke-width='1.8'/><circle data-group=\"body\" cx='320.0' cy='130.0' r='40.0' fill='#d4d7db' stroke='#2f6690' stroke-width='1.8'/><g class='callout'><text x='316.6' y='143.7' font-size='15.75' fill='#1f2933' text-anchor='middle'>5 mm</text><line x1='291.7' y1='158.3' x2='296.7' y2='149.6' stroke='#3a4252' stroke-width='1.0'/><line x1='296.7' y1='149.6' x2='336.6' y2='149.6' stroke='#3a4252' stroke-width='1.0'/></g><text x='461.2' y='205.4' font-size='15.75' fill='#1f2933' text-anchor='middle'>절연재 k = 0.05 W/m·K</text><text x='153.8' y='72.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>공기 h = 5 W/m²·K</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "ch03-lo2"
+      ]
+    },
+    {
+      "id": "ch03-p03",
+      "section": "sec-3-5",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "반두께 L = 0.1 m, k = 20 \\(\\mathrm{W/m\\cdot K}\\) 인 대칭 평면벽 안에서 2 × 10⁵ \\(\\mathrm{W/m^3}\\) 로 열이 생기고 두 표면이 50 °C 일 때 중심 온도를 구하시오.",
+      "solutionTemplate": "구할 것: T_0\\ [°\\mathrm{C}] · 조건: L = 0.1\\,\\mathrm{m},\\ k = 20\\,\\mathrm{W/(m\\cdot K)},\\ \\dot{q} = 2\\times 10^5\\,\\mathrm{W/m^3},\\ T_s = 50\\ °\\mathrm{C}\n➜ 포물선 분포에 x = 0 을 넣으면 중심과 표면의 온도차가 남습니다\n T_0 - T_s = \\frac{\\dot{q}L^2}{2k} = \\frac{(2\\times10^{5})(0.01)}{40} = ___BLANK_1___\n➜ 표면 온도에 더합니다\n T_0 = 50 + ___@BLANK_1___ = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "2000 을 40 으로 나눕니다",
+          "answer": "50 K",
+          "explanation": "발열이 중심에서 가장 먼 길을 돌아 나가야 하므로 중심이 가장 뜨겁습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "50 °C 에 50 K 를 더합니다",
+          "answer": "100 °C",
+          "explanation": "온도차는 켈빈과 섭씨가 같아 그대로 더합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h03-p03-symmetric-generating-wall",
+          "title": "대칭 열생성 평면벽",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 19 640 232' role='img' aria-label='반두께 L = 0.1 m, k = 20 W/m·K 인 대칭 평면벽 안에서 2×10⁵ W/m³ 로 열이 생기고 두 표면이 50 °C 이다'><rect data-group=\"body\" x='200.0' y='70.0' width='240.0' height='120.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><line class='axis' x1='320.0' y1='54.0' x2='320.0' y2='206.0' stroke='#3a4252' stroke-width='1.2' stroke-dasharray='28.8 3.6 1.2 3.6'/><circle cx='240.0' cy='100.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='240.0' cy='130.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='240.0' cy='160.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='280.0' cy='100.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='280.0' cy='130.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='280.0' cy='160.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='320.0' cy='100.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='320.0' cy='130.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='320.0' cy='160.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='360.0' cy='100.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='360.0' cy='130.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='360.0' cy='160.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='400.0' cy='100.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='400.0' cy='130.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><circle cx='400.0' cy='160.0' r='3.0' fill='none' stroke='#b45309' stroke-width='1.6'/><g data-group=\"dim\" class='dim'>\n  <line x1='320' y1='218.19' x2='320' y2='246.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='440' y1='202.19' x2='440' y2='246.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='336.21' y1='236.00' x2='423.79' y2='236.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M320.00 236.00 L336.21 231.62 L336.21 240.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M440.00 236.00 L423.79 240.38 L423.79 231.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='380.00' y='230.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>L = 0.1</text>\n</g><g data-group=\"dim\" class='dim'>\n  <line x1='200' y1='202.19' x2='200' y2='246.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  \n  <line x1='216.21' y1='236.00' x2='303.79' y2='236.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M200.00 236.00 L216.21 231.62 L216.21 240.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M320.00 236.00 L303.79 240.38 L303.79 231.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='260.00' y='230.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>L = 0.1</text>\n</g><text x='400.0' y='57.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>q̇ = 2×10⁵ W/m³</text><text x='170.1' y='88.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>50 °C</text><text x='469.9' y='88.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>50 °C</text><text x='632.0' y='35.9' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: m</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "ch03-lo3"
+      ]
+    },
+    {
+      "id": "ch03-p04",
+      "section": "sec-3-6",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "h = 25 \\(\\mathrm{W/m^2\\cdot K}\\), k = 100 \\(\\mathrm{W/m\\cdot K}\\) 이고 둘레를 단면적으로 나눈 값이 400 m⁻¹ 인 핀의 핀 상수 m 을 구하시오.",
+      "solutionTemplate": "구할 것: m\\ [\\mathrm{m}^{-1}] · 조건: h = 25\\,\\mathrm{W/(m^2\\cdot K)},\\ k = 100\\,\\mathrm{W/(m\\cdot K)},\\ \\frac{P}{A_c} = 400\\,\\mathrm{m}^{-1}\n기호: \\(m\\): 핀 상수 · \\(P, A_c\\): 핀 단면 둘레·단면적\n➜ 핀 상수의 제곱은 대류계수에 둘레를 곱하고 열전도도와 단면적의 곱으로 나눈 값입니다\n m^2 = \\frac{hP}{kA_c} = \\frac{(25)(400)}{100} = ___BLANK_1___\n➜ 제곱근을 취합니다\n m = \\sqrt{m^2} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "25 에 4 를 곱합니다",
+          "answer": "100\\ \\mathrm{m}^{-2}",
+          "explanation": "대류가 셀수록, 핀이 가늘수록 m 이 커집니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "100 의 제곱근입니다",
+          "answer": "10\\ \\mathrm{m}^{-1}",
+          "explanation": "m 이 크면 온도가 밑동에서 빨리 떨어져, 핀 끝 쪽은 열을 덜 나릅니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 곱셈과 제곱근이라 그릴 형상이 없다. 핀의 미분 요소는 유도 카드 그림이 맡는다",
+      "objectives": [
+        "ch03-lo4"
+      ]
+    },
+    {
+      "id": "ch03-p05",
+      "section": "sec-3-1",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "실내 공기 20 °C(h = 10 \\(\\mathrm{W/m^2\\cdot K}\\))와 바깥 공기 −10 °C(h = 25 \\(\\mathrm{W/m^2\\cdot K}\\)) 사이에 벽돌(두께 0.2 m, k = 0.7 \\(\\mathrm{W/m\\cdot K}\\))과 단열재(두께 0.05 m, k = 0.04 \\(\\mathrm{W/m\\cdot K}\\))를 겹친 벽 1 m² 가 있을 때, 열회로를 세워 지배하는 저항을 판단하고 열전달률을 구하시오.",
+      "solutionTemplate": "구할 것: R_{\\max}\\ \\text{지배 저항 판정},\\ q\\ [\\mathrm{W}] · 조건: A = 1\\,\\mathrm{m^2},\\ \\Delta T = 30\\,\\mathrm{K},\\ h_i = 10\\,\\mathrm{W/(m^2\\cdot K)},\\ h_o = 25\\,\\mathrm{W/(m^2\\cdot K)}\n표: 층 | 두께 \\(L\\;[\\mathrm{m}]\\) | 열전도도 \\(k\\;[\\mathrm{W/(m\\cdot K)}]\\) // 벽돌 (1) | 0.20 | 0.70 // 단열재 (2) | 0.05 | 0.04\n기호: \\(R_{\\mathrm{tot}}\\): 직렬 총 열저항 · \\(h_i, h_o\\): 실내·실외 대류계수\n➜ 대류, 전도, 전도, 대류가 직렬이므로 네 저항을 더합니다\n R_{tot} = \\frac{1}{h_{i}A} + \\frac{L_1}{k_1A} + \\frac{L_2}{k_2A} + \\frac{1}{h_{o}A} = \\frac{1}{10} + \\frac{0.2}{0.7} + \\frac{0.05}{0.04} + \\frac{1}{25} = ___BLANK_1___\n➜ 네 항 가운데 가장 큰 것이 열전달률을 정합니다\n 지배하는 저항: ___BLANK_2___\n➜ 구동 온도차를 총저항으로 나눕니다\n q = \\frac{\\Delta T}{R_{tot}} = \\frac{30}{___@BLANK_1___} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0.1, 0.2857, 1.25, 0.04 를 더합니다",
+          "answer": "1.676\\ \\mathrm{K/W}",
+          "explanation": "직렬 저항은 그냥 더합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "네 항의 크기를 비교합니다",
+          "answer": "단열재 전도 저항",
+          "explanation": "1.25 \\(\\mathrm{K/W}\\) 로 총저항의 4분의 3 가까이를 차지합니다. 두께는 벽돌의 4분의 1 이지만 열전도도가 17배 이상 작아 저항이 가장 큽니다. 열손실을 줄이려면 이 층을 손보는 것이 가장 효과적이고, 대류 계수를 바꾸는 것은 영향이 작습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "30 을 1.676 으로 나눕니다",
+          "answer": "17.90\\ \\mathrm{W}",
+          "explanation": "면적이 1 m² 이므로 열유속도 17.9 \\(\\mathrm{W/m^2}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h03-p05-composite-wall",
+          "title": "공기 사이 벽돌 · 단열재 복합벽",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 17 640 234' role='img' aria-label='실내 공기 20 °C(h = 10)와 바깥 공기 −10 °C(h = 25) 사이에 벽돌(0.2 m, k = 0.7)과 단열재(0.05 m, k = 0.04)가 직렬로 놓인 복합벽'><rect data-group=\"body\" x='70.0' y='60.0' width='130.0' height='130.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><rect data-group=\"body\" x='420.0' y='60.0' width='130.0' height='130.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><rect data-group=\"body\" x='200.0' y='70.0' width='140.0' height='120.0' fill='#e8c8a0' stroke='#3a4252' stroke-width='1.8'/><rect data-group=\"body\" x='340.0' y='70.0' width='80.0' height='120.0' fill='#f6ec9a' stroke='#3a4252' stroke-width='1.8'/><line x1='90.0' y1='130.0' x2='178.0' y2='130.0' stroke='#b45309' stroke-width='2.4'/><path d='M192.00 130.00 L178.00 137.00 L178.00 123.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='428.0' y1='130.0' x2='506.0' y2='130.0' stroke='#b45309' stroke-width='2.4'/><path d='M520.00 130.00 L506.00 137.00 L506.00 123.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'>\n  <line x1='200' y1='202.19' x2='200' y2='246.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='340' y1='202.19' x2='340' y2='246.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='216.21' y1='236.00' x2='323.79' y2='236.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M200.00 236.00 L216.21 231.62 L216.21 240.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M340.00 236.00 L323.79 240.38 L323.79 231.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='270.00' y='230.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>0.2</text>\n</g><g data-group=\"dim\" class='dim'>\n  \n  <line x1='420' y1='202.19' x2='420' y2='246.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='356.21' y1='236.00' x2='403.79' y2='236.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M340.00 236.00 L356.21 231.62 L356.21 240.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M420.00 236.00 L403.79 240.38 L403.79 231.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='380.00' y='225.68' font-size='15.75' fill='#2c3a44' text-anchor='middle'>0.05</text>\n</g><text x='270.0' y='135.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>벽돌</text><text x='380.0' y='55.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>단열재</text><text x='118.0' y='101.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>T<tspan dy='2.5' font-size='83.3%'>∞</tspan><tspan dy='-2.5'> = 20 °C</tspan></text><text x='131.0' y='169.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>h = 10 W/m²·K</text><text x='497.0' y='101.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>T<tspan dy='2.5' font-size='83.3%'>∞</tspan><tspan dy='-2.5'> = −10 °C</tspan></text><text x='489.0' y='169.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>h = 25 W/m²·K</text><text x='632.0' y='33.9' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: m</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "entryTask": {
+        "title": "열저항 회로 만들기",
+        "ask": "실내 공기에서 실외 공기까지 온도 절점을 찍고 대류와 전도를 구분해 연결하세요. 벽돌과 단열재가 만나는 곳에도 점이 필요할까요?",
+        "check": "공기 두 곳, 양쪽 벽 표면, 재료 경계까지 다섯 절점입니다. 접촉저항을 무시하면 두 대류 저항과 두 전도 저항이 직렬로 놓입니다.",
+        "why": "정상 1차원 전도에서 내부 발열이 없으면 각 층을 통과하는 열전달률이 같습니다. 병렬로 나누지 않습니다.",
+        "task": {
+          "kind": "M",
+          "ask": "벽 안의 접촉저항은 무시합니다. 양쪽 공기부터 모든 층을 연결하세요.",
+          "slots": [
+            "서로 다른 온도 절점 수",
+            "직렬 저항 수"
+          ],
+          "tiles": [
+            "다섯",
+            "넷",
+            "셋"
+          ],
+          "hint": "재료 경계와 양쪽 공기를 따로 세세요.",
+          "why": "첫 단계를 확인했습니다. 이제 원래 문제의 풀이와 비교해 보세요."
+        }
+      },
+      "objectives": [
+        "ch03-lo1"
+      ]
+    },
+    {
+      "id": "ch03-p06",
+      "section": "sec-3-3",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "바깥 반지름 4 mm 인 전선(표면 온도 일정)을 h = 10 \\(\\mathrm{W/m^2\\cdot K}\\) 공기에 두고, k = 0.1 \\(\\mathrm{W/m\\cdot K}\\) 피복을 바깥 반지름 6 mm 까지 입힐 때, 열손실이 느는지 판정하고 피복 전과 뒤의 단위 길이당 열손실 비를 구하시오.",
+      "solutionTemplate": "구할 것: \\text{열손실 증감 판정},\\ \\frac{q'_1}{q'_0} · 조건: r_1 = 4\\,\\mathrm{mm},\\ r_2 = 6\\,\\mathrm{mm},\\ k = 0.1\\,\\mathrm{W/(m\\cdot K)},\\ h = 10\\,\\mathrm{W/(m^2\\cdot K)}\n표: 상태 | 바깥 반지름 \\([\\mathrm{mm}]\\) | 구성 저항 // 피복 전 (0) | 4 | 외부 대류만 // 피복 후 (1, \\(k=0.1\\)) | 6 | 피복 전도 + 외부 대류\n기호: \\(q'_0, q'_1\\): 피복 전·후 단위 길이당 열손실률\n➜ 임계 반지름부터 봅니다\n r_{cr} = \\frac{k}{h} = \\frac{0.1}{10} = ___BLANK_1___\n➜ 6 mm 가 임계 반지름보다 작으므로 열손실은 ___BLANK_2___\n➜ 맨 전선은 대류 저항뿐이므로 단위 길이 저항을 둘씩 비교합니다\n R'_{0} = \\frac{1}{2\\pi r_1 h} = \\frac{1}{2\\pi(0.004)(10)} = ___BLANK_3___\n R'_{1} = \\frac{1}{2\\pi k}\\ln\\left(\\frac{r_2}{r_1}\\right) + \\frac{1}{2\\pi r_2 h} = \\frac{\\ln 1.5}{2\\pi(0.1)} + \\frac{1}{2\\pi(0.006)(10)} = ___BLANK_4___\n➜ 표면 온도차가 같으므로 열손실 비는 저항의 역비입니다\n \\frac{q'_{1}}{q'_{0}} = \\frac{R'_{0}}{R'_{1}} = \\frac{___@BLANK_3___}{___@BLANK_4___} = ___BLANK_5___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0.1 을 10 으로 나눕니다",
+          "answer": "0.01\\ \\mathrm{m}",
+          "explanation": "10 mm 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "바깥 반지름이 임계값보다 작은 범위입니다",
+          "answer": "늘어납니다",
+          "explanation": "10 mm 에 이를 때까지는 대류 저항이 줄어드는 몫이 전도 저항이 늘어나는 몫보다 큽니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "분모 2π × 0.04 = 0.251",
+          "answer": "3.98\\ \\mathrm{m\\cdot K/W}",
+          "explanation": "맨 전선은 표면 대류 저항 하나뿐입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "0.645 와 2.65 를 더합니다",
+          "answer": "3.30\\ \\mathrm{m\\cdot K/W}",
+          "explanation": "피복이 0.645 를 더했지만 대류 저항이 3.98 에서 2.65 로 1.33 줄어 합이 작아졌습니다."
+        },
+        {
+          "id": "BLANK_5",
+          "hint": "3.979 를 3.298 로 나눕니다",
+          "answer": "1.206",
+          "explanation": "피복을 입히자 열손실이 약 21 % 늘었습니다. 전선 피복이 절연과 함께 냉각에도 도움이 되는 까닭입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h03-p06-coated-wire",
+          "title": "피복을 입힌 전선",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 19 640 215.5' role='img' aria-label='바깥 반지름 4 mm 인 전선(표면 온도 일정)을 h = 10 W/m²·K 공기에 두고 k = 0.1 W/m·K 피복을 바깥 반지름 6 mm 까지 입힌다'><rect x='70.0' y='44.0' width='460.0' height='186.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><circle data-group=\"body\" cx='320.0' cy='130.0' r='60.0' fill='#f6ec9a' stroke='#3a4252' stroke-width='1.8'/><circle data-group=\"body\" cx='320.0' cy='130.0' r='40.0' fill='#d9a066' stroke='#a06b2c' stroke-width='1.8'/><g class='callout'><text x='304.7' y='143.7' font-size='15.75' fill='#1f2933' text-anchor='middle'>4</text><line x1='291.7' y1='158.3' x2='296.7' y2='149.6' stroke='#3a4252' stroke-width='1.0'/><line x1='296.7' y1='149.6' x2='312.6' y2='149.6' stroke='#3a4252' stroke-width='1.0'/></g><g class='callout'><text x='375.4' y='73.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>6</text><line x1='362.4' y1='87.6' x2='367.4' y2='78.9' stroke='#3a4252' stroke-width='1.0'/><line x1='367.4' y1='78.9' x2='383.3' y2='78.9' stroke='#3a4252' stroke-width='1.0'/></g><text x='158.7' y='72.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>공기 h = 10 W/m²·K</text><text x='156.4' y='104.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>피복 k = 0.1 W/m·K</text><text x='632.0' y='35.8' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: mm</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "ch03-lo2"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch03-q02",
+      "section": "sec-3-1",
+      "difficulty": "basic",
+      "prompt": "두께 \\(0.15\\,\\mathrm{m}\\), 면적 \\(8\\,\\mathrm{m^2}\\), 열전도도 \\(1.2\\,\\mathrm{W/(m\\cdot K)}\\)인 로 벽의 안쪽과 바깥쪽 표면이 각각 \\(25\\,^\\circ\\mathrm{C}\\)와 \\(5\\,^\\circ\\mathrm{C}\\)로 유지될 때, 벽을 통과하는 정상 열전달률을 구하시오.",
+      "answer": "열전달률은 1.280 kW 입니다.",
+      "solutionOutline": [
+        {
+          "text": "평면벽 열전달률 식에 네 값을 대입합니다.",
+          "equations": [
+            "q_x = \\frac{kA(T_{s,1} - T_{s,2})}{L} = \\frac{(1.2)(8)(20)}{0.15} = 1.280\\ \\mathrm{kW}"
+          ]
+        }
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 본문 평면벽 식에 값을 넣는 한 걸음이다",
+      "ramp": 3,
+      "objectives": [
+        "ch03-lo1"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-q03",
+      "section": "sec-3-3",
+      "difficulty": "basic",
+      "prompt": "구형 저장 탱크를 안반지름 \\(0.1\\,\\mathrm{m}\\), 바깥반지름 \\(0.15\\,\\mathrm{m}\\), 열전도도 \\(0.04\\,\\mathrm{W/(m\\cdot K)}\\)인 단열 껍질로 감쌌습니다. 이 구형 단열 껍질의 전도 열저항을 구하시오.",
+      "answer": "전도 열저항은 약 6.63 \\(\\mathrm{K/W}\\) 입니다.",
+      "solutionOutline": [
+        {
+          "text": "구의 전도 열저항 식에 두 반지름의 역수 차를 넣습니다.",
+          "equations": [
+            "R_{cond} = \\frac{1}{4\\pi k}\\left(\\frac{1}{r_1} - \\frac{1}{r_2}\\right) = \\frac{1}{4\\pi(0.04)}(10 - 6.667) = 6.63\\ \\mathrm{K/W}"
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-h03-q03-spherical-shell",
+          "title": "단열 껍질을 씌운 구형 탱크",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 14 640 236.5' role='img' aria-label='구형 저장 탱크를 안 반지름 0.1 m, 바깥 반지름 0.15 m, 열전도도 0.04 W/m·K 의 단열 껍질로 덮었다'><circle data-group=\"body\" cx='320.0' cy='130.0' r='90.0' fill='#f6ec9a' stroke='#3a4252' stroke-width='1.8'/><circle data-group=\"body\" cx='320.0' cy='130.0' r='56.0' fill='#d4d7db' stroke='#2f6690' stroke-width='1.8'/><g class='callout'><text x='300.9' y='155.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.1</text><line x1='280.4' y1='169.6' x2='285.4' y2='160.9' stroke='#3a4252' stroke-width='1.0'/><line x1='285.4' y1='160.9' x2='316.5' y2='160.9' stroke='#3a4252' stroke-width='1.0'/></g><g class='callout'><text x='409.1' y='51.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.15</text><line x1='383.6' y1='66.4' x2='388.6' y2='57.7' stroke='#3a4252' stroke-width='1.0'/><line x1='388.6' y1='57.7' x2='429.6' y2='57.7' stroke='#3a4252' stroke-width='1.0'/></g><text x='320.0' y='126.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>탱크</text><text x='320.0' y='242.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>단열 껍질 k = 0.04 W/m·K</text><text x='632.0' y='30.7' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: m</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "ramp": 4,
+      "objectives": [
+        "ch03-lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-q01",
+      "section": "sec-3-3",
+      "difficulty": "intermediate",
+      "prompt": "안반지름 \\(0.05\\,\\mathrm{m}\\), 바깥반지름 \\(0.08\\,\\mathrm{m}\\), 열전도도 \\(0.5\\,\\mathrm{W/(m\\cdot K)}\\), 길이 \\(2\\,\\mathrm{m}\\)인 중공 원통의 전도 열저항 \\(R_{cond}\\)를 구하시오.",
+      "answer": "R_cond는 약 0.0748 \\(\\mathrm{K/W}\\)입니다.",
+      "solutionOutline": [
+        {
+          "text": "원통 전도 열저항 식에 반지름비의 로그와 나머지 값을 대입합니다.",
+          "equations": [
+            "R_{cond} = \\frac{1}{2\\pi kL}\\ln\\left(\\frac{r_2}{r_1}\\right) = \\frac{\\ln(1.6)}{2\\pi \\times 0.5 \\times 2} = \\frac{0.470}{6.283} = 0.0748\\ \\mathrm{K/W}"
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-h03-q01-hollow-cylinder",
+          "title": "속 빈 원통",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 15 640 244' role='img' aria-label='안 반지름 0.05 m, 바깥 반지름 0.08 m, 열전도도 0.5 W/m·K, 길이 2 m 인 속 빈 원통'><circle data-group=\"body\" cx='180.0' cy='130.0' r='64.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><circle data-group=\"body\" cx='180.0' cy='130.0' r='40.0' fill='#ffffff' stroke='#2f6690' stroke-width='1.4'/><rect data-group=\"body\" x='360.0' y='66.0' width='200.0' height='128.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><rect data-group=\"body\" x='360.0' y='90.0' width='200.0' height='80.0' fill='#ffffff' stroke='#2f6690' stroke-width='1.4'/><g data-group=\"dim\" class='dim'>\n  <line x1='360' y1='206.19' x2='360' y2='254.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='560' y1='206.19' x2='560' y2='254.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='376.21' y1='244.00' x2='543.79' y2='244.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M360.00 244.00 L376.21 239.62 L376.21 248.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M560.00 244.00 L543.79 248.38 L543.79 239.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='460.00' y='238.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>L = 2</text>\n</g><g class='callout'><text x='177.2' y='143.7' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.05</text><line x1='151.7' y1='158.3' x2='156.7' y2='149.6' stroke='#3a4252' stroke-width='1.0'/><line x1='156.7' y1='149.6' x2='197.7' y2='149.6' stroke='#3a4252' stroke-width='1.0'/></g><g class='callout'><text x='250.7' y='70.1' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.08</text><line x1='225.3' y1='84.7' x2='230.3' y2='76.1' stroke='#3a4252' stroke-width='1.0'/><line x1='230.3' y1='76.1' x2='271.2' y2='76.1' stroke='#3a4252' stroke-width='1.0'/></g><text x='460.0' y='53.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>k = 0.5 W/m·K</text><text x='632.0' y='31.9' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: m</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "ramp": 4,
+      "objectives": [
+        "ch03-lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-q04",
+      "section": "sec-3-6",
+      "difficulty": "intermediate",
+      "prompt": "지름 \\(4\\,\\mathrm{mm}\\), 길이 \\(40\\,\\mathrm{mm}\\)인 알루미늄 원형 핀(\\(k = 200\\,\\mathrm{W/(m\\cdot K)}\\))이 \\(100\\,^\\circ\\mathrm{C}\\) 밑면에 붙어 \\(25\\,^\\circ\\mathrm{C}\\), \\(h = 50\\,\\mathrm{W/(m^2\\cdot K)}\\)인 공기에 노출되어 있습니다. 단열 끝단 가정으로 (a) 핀 상수 \\(m\\)과 (b) 핀 열전달률을 구하시오.",
+      "answer": "(a) m 은 약 15.81 m⁻¹ 입니다.\n\n(b) 핀 열전달률은 약 1.668 W 입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 원형 핀은 둘레를 단면적으로 나눈 값이 \\(\\frac{4}{D}\\) 라 핀 상수가 짧게 정리됩니다.",
+          "equations": [
+            "m = \\sqrt{\\frac{hP}{kA_c}} = \\sqrt{\\frac{4h}{kD}} = \\sqrt{\\frac{4(50)}{(200)(0.004)}} = 15.81\\ \\mathrm{m}^{-1}"
+          ]
+        },
+        {
+          "text": "(b) 단열 끝단 식에 넣습니다. mL = 0.632 라 tanh 가 1 에서 멀어 핀 끝까지 열을 꽤 나릅니다. 둘레는 0.01257 m, 단면적은 0.00001257 m² 입니다.",
+          "equations": [
+            "\\sqrt{hPkA_c} = \\sqrt{(50)(0.01257)(200)(0.00001257)} = 0.03974\\ \\mathrm{W/K}",
+            "q_f = \\sqrt{hPkA_c}\\,\\theta_b\\tanh(mL) = (0.03974)(75)\\tanh(0.6325) = 1.668\\ \\mathrm{W}"
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-h03-q04-pin-fin",
+          "title": "밑면에 붙은 알루미늄 핀",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 14 640 190.5' role='img' aria-label='지름 4 mm, 길이 40 mm 인 알루미늄 핀(k = 200 W/m·K)이 100 °C 밑면에 붙어 h = 50 W/m²·K, 25 °C 공기에 노출되고 끝은 단열된다'><rect data-group=\"body\" x='160.0' y='60.0' width='40.0' height='85.0' fill='#e5e7eb' stroke='#3a4252' stroke-width='1.8'/><rect data-group=\"body\" x='200.0' y='115.0' width='280.0' height='30.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><g data-group=\"dim\" class='dim'>\n  <line x1='200' y1='157.19' x2='200' y2='196.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='480' y1='157.19' x2='480' y2='196.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='216.21' y1='186.00' x2='463.79' y2='186.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M200.00 186.00 L216.21 181.62 L216.21 190.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M480.00 186.00 L463.79 190.38 L463.79 181.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='340.00' y='180.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>L = 40 mm</text>\n</g><text x='180.0' y='52.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>밑면 100 °C</text><text x='513.0' y='134.5' font-size='15.75' fill='#1f2933' text-anchor='middle'>끝 단열</text><text x='340.0' y='76.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>공기 T<tspan dy='2.5' font-size='83.3%'>∞</tspan><tspan dy='-2.5'> = 25 °C, h = 50 W/m²·K</tspan></text><g class='callout'><text x='347.0' y='100.4' font-size='15.75' fill='#1f2933' text-anchor='middle'>D = 4 mm</text><line x1='320.0' y1='115.0' x2='325.0' y2='106.3' stroke='#3a4252' stroke-width='1.0'/><line x1='325.0' y1='106.3' x2='369.0' y2='106.3' stroke='#3a4252' stroke-width='1.0'/></g><text x='632.0' y='30.9' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: mm</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "ramp": 4,
+      "objectives": [
+        "ch03-lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-cp01",
+      "section": "sec-3-3",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "1~2절",
+        "minutes": 7,
+        "sections": [
+          "sec-3-1",
+          "sec-3-3"
+        ]
+      },
+      "prompt": "수치 계산 없이 답하시오. (a) 열저항 회로 비유가 왜 정상 1차원 무발열 전도에서만 성립하는지 설명하시오. (b) 가는 관이나 전선의 바깥 반지름이 임계 반지름보다 작을 때 얇은 단열재를 감으면 왜 열손실이 오히려 늘어나는지 물리적으로 설명하시오.",
+      "answer": "(a) 정상상태 1차원 무열원 조건에서만 모든 단면을 지나는 열전달률 \\(q\\) 가 일정하게 보존되어 전기회로의 직렬 전류와 같은 열저항 비유가 성립합니다. (b) 바깥 반지름이 임계 반지름 \\(r_{cr} = \\frac{k}{h}\\) 보다 작으면, 단열재를 감을 때 늘어나는 전도 저항보다 바깥 표면적 증가로 줄어드는 대류 저항의 폭이 더 커서 전체 열저항이 감소하고 열손실이 늘어납니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 서로 붙어 있는 두 층에서 첫 층을 나온 열이 모두 다음 층으로 들어가야 두 온도 강하를 같은 열전달률로 나눌 수 있습니다. 중간에 발열이나 저장이 있으면 두 열전달률이 달라집니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 단열재의 바깥 반지름이 커질 때 원통의 전도 저항은 로그에 비례해 늘고 대류 저항은 반지름에 반비례해 줄어듭니다. 임계점은 두 저항 자체가 같은 곳이 아니라 두 변화율의 합이 0인 곳입니다.",
+          "equations": []
+        }
+      ],
+      "noDiagramReason": "비계산 개념 구별과 열전달 모델 적용 조건 판별을 문장으로 종합 점검하는 누적 복습 문항이며 도형이나 수치 계산이 없습니다.",
+      "objectives": [
+        "ch03-lo1",
+        "ch03-lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-cp02",
+      "section": "sec-3-6",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "3~4절",
+        "minutes": 7,
+        "sections": [
+          "sec-3-5",
+          "sec-3-6"
+        ]
+      },
+      "prompt": "수치 계산 없이 답하시오. (a) 균일 내부 발열이 평면벽 온도 분포를 포물선으로 굽히고 열유속을 위치에 따라 변하게 만드는 까닭을 설명하시오. (b) 어떤 대류 조건에서 금속 핀 부착 이득이 가장 큰지 밝히고, 핀 효율과 핀 유효도를 구별하시오.",
+      "answer": "(a) 열전도도가 일정하고 양면의 냉각 조건이 같은 정상 평판에서는 대칭 중심에서 표면으로 갈수록 누적 열유속이 선형으로 커지고, 이를 적분한 온도 분포가 중심에서 최고인 포물선으로 굽어집니다. (b) 핀은 대류계수 \\(h\\) 가 작은 기체 쪽에 열전도도 \\(k\\) 가 큰 금속으로 붙일 때 가장 효과적입니다. 핀 효율 \\(\\eta_f\\) 은 실제 방열량 대 핀 전체가 바닥 온도일 때의 최대 방열량 비이고, 핀 유효성 \\(\\varepsilon_f\\) 은 핀을 단 방열량 대 핀 없는 바닥면 방열량의 비입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 두께가 같은 얇은 층마다 같은 양의 열을 보탭니다. 정상상태에서 층 하나를 지날 때마다 열유속이 일정량 늘고, 열전도도가 일정하면 온도 기울기도 일정량씩 바뀝니다. 기울기가 일차식이면 온도는 이차식입니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 핀 끝이 차가워지면 바닥 온도를 유지하는 이상적인 핀에 비해 효율이 낮아집니다. 그래도 늘어난 면적에서 나가는 열량이 원래 바닥면의 방열량보다 크면 유효성은 1을 넘습니다.",
+          "equations": []
+        }
+      ],
+      "noDiagramReason": "비계산 개념 구별과 열전달 모델 적용 조건 판별을 문장으로 종합 점검하는 누적 복습 문항이며 도형이나 수치 계산이 없습니다.",
+      "objectives": [
+        "ch03-lo3",
+        "ch03-lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-q05",
+      "section": "sec-3-3",
+      "difficulty": "advanced",
+      "prompt": "바깥 반지름 \\(0.05\\,\\mathrm{m}\\)인 증기 배관의 외면이 \\(150\\,^\\circ\\mathrm{C}\\)로 유지되고 있습니다. 이 관에 열전도도 \\(k = 0.05\\,\\mathrm{W/(m\\cdot K)}\\)인 단열재를 바깥 반지름 \\(0.08\\,\\mathrm{m}\\)까지 감고 \\(20\\,^\\circ\\mathrm{C}\\), \\(h = 10\\,\\mathrm{W/(m^2\\cdot K)}\\)인 공기에 노출했습니다. (a) 단위 길이당 열손실, (b) 단열재 외면 온도, (c) 단열재를 더 감을 때 열손실이 늘어날 수 있는지 판정하시오.",
+      "answer": "(a) 단위 길이당 열손실은 약 76.7 \\(\\mathrm{W/m}\\) 입니다.\n\n(b) 절연재 바깥 표면 온도는 약 35.3 °C 입니다.\n\n(c) 판정: 늘지 않습니다\n\n근거: 임계 반지름 0.005 m 가 관 반지름 0.05 m 보다 작습니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 절연재 전도와 바깥 대류가 직렬입니다. 단위 길이 저항 둘을 더하고 온도차를 나눕니다.",
+          "equations": [
+            "R'_{cond} = \\frac{\\ln 1.6}{2\\pi(0.05)} = 1.496\\ \\mathrm{m\\cdot K/W}, \\qquad R'_{conv} = \\frac{1}{2\\pi(0.08)(10)} = 0.199\\ \\mathrm{m\\cdot K/W}",
+            "q' = \\frac{150 - 20}{1.496 + 0.199} = 76.7\\ \\mathrm{W/m}"
+          ]
+        },
+        {
+          "text": "(b) 같은 열이 바깥 대류 저항을 지나므로 그 저항의 온도 강하를 공기 온도에 더합니다.",
+          "equations": [
+            "T_{s,2} = T_\\infty + q'R'_{conv} = 20 + (76.7)(0.199) = 35.3\\ \\mathrm{°C}"
+          ]
+        },
+        {
+          "text": "(c) 임계 반지름을 관 반지름과 비교합니다. 관이 이미 임계 반지름보다 굵으니 총저항은 바깥 반지름에 따라 늘기만 합니다.",
+          "equations": [
+            "r_{cr} = \\frac{k}{h} = \\frac{0.05}{10} = 0.005\\ \\mathrm{m} < 0.05\\ \\mathrm{m}"
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-h03-q05-steam-line",
+          "title": "단열재를 감은 증기관",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -23 640 283' role='img' aria-label='바깥 반지름 0.05 m 증기관의 바깥 표면이 150 °C 이고 바깥 반지름 0.08 m 까지 열전도도 0.05 W/m·K 단열재를 감고 공기에 노출된다'><rect x='70.0' y='30.0' width='500.0' height='200.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><circle data-group=\"body\" cx='320.0' cy='130.0' r='80.0' fill='#f6ec9a' stroke='#3a4252' stroke-width='1.8'/><circle data-group=\"body\" cx='320.0' cy='130.0' r='50.0' fill='#d4d7db' stroke='#2f6690' stroke-width='1.8'/><g class='callout'><text x='310.1' y='150.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.05</text><line x1='284.6' y1='165.4' x2='289.6' y2='156.7' stroke='#3a4252' stroke-width='1.0'/><line x1='289.6' y1='156.7' x2='330.6' y2='156.7' stroke='#3a4252' stroke-width='1.0'/></g><g class='callout'><text x='402.1' y='58.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.08</text><line x1='376.6' y1='73.4' x2='381.6' y2='64.8' stroke='#3a4252' stroke-width='1.0'/><line x1='381.6' y1='64.8' x2='422.5' y2='64.8' stroke='#3a4252' stroke-width='1.0'/></g><text x='320.0' y='126.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>150 °C</text><text x='333.9' y='251.7' font-size='15.75' fill='#1f2933' text-anchor='middle'>단열재 k = 0.05 W/m·K</text><text x='235.4' y='15.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>공기 T<tspan dy='2.5' font-size='83.3%'>∞</tspan><tspan dy='-2.5'> = 20 °C, h = 10 W/m²·K</tspan></text><text x='632.0' y='-6.1' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: m</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "ramp": 4,
+      "objectives": [
+        "ch03-lo2"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch03-ox-01",
+        "type": "ox",
+        "claim": "정상 1차원 무발열 직렬 복합벽에 온도차가 있을 때, 얇은 단열재라도 열저항이 나머지 모든 열저항의 합보다 크면 전체 온도 강하의 절반 이상이 그 층에서 일어납니다.",
+        "prompt": "정상 1차원 무발열 직렬 복합벽에 온도차가 있을 때, 얇은 단열재라도 열저항이 나머지 모든 열저항의 합보다 크면 전체 온도 강하의 절반 이상이 그 층에서 일어납니다.",
+        "answer": "O",
+        "targetAxis": "직렬 복합벽의 저항 비례 온도 강하",
+        "explanation": "모든 층에 같은 열전달률이 흐르므로 온도 강하는 \\(R_i=\\frac{L_i}{k_i A}\\)에 비례합니다. 열전도도가 작아도 두께가 매우 얇으면 열저항은 작을 수 있습니다.",
+        "objectives": [
+          "ch03-lo1"
+        ],
+        "misconception": "열전도도 \\(k\\)가 작은 단열재 층이면 두께와 무관하게 무조건 전체 온도 강하의 대부분을 차지한다고 단정하기 쉽습니다.",
+        "refutation": "직렬 복합벽에서 각 층의 온도 강하 비율은 \\(k\\) 단독이 아니라 두께를 반영한 열저항 \\(R_i = \\frac{L_i}{k_i A}\\)의 전체 저항 대비 비중으로 결정됩니다."
+      },
+      {
+        "id": "ch03-ox-02",
+        "type": "ox",
+        "claim": "가는 원통 관에 단열재를 감아 바깥 반지름이 임계 반경 \\(r_{cr} = \\frac{k}{h}\\)을 조금 넘어서면, 그 순간부터는 맨관일 때보다 열손실이 작아집니다.",
+        "prompt": "가는 원통 관에 단열재를 감아 바깥 반지름이 임계 반경 \\(r_{cr} = \\frac{k}{h}\\)을 조금 넘어서면, 그 순간부터는 맨관일 때보다 열손실이 작아집니다.",
+        "answer": "X",
+        "targetAxis": "임계 반경과 맨관 손익분기 반지름 구분",
+        "explanation": "임계 반경은 열손실이 최대가 되는 지점이므로, 그 직후에는 열손실이 줄어들기 시작할 뿐 맨관보다 낮아지려면 총 저항이 맨관의 대류 저항을 넘어설 때까지 더 두껍게 감아야 합니다.",
+        "objectives": [
+          "ch03-lo2"
+        ],
+        "misconception": "임계 반경 \\(r_{cr} = \\frac{k}{h}\\)을 넘기자마자 즉시 맨관보다 단열 효과가 나타나 열손실이 작아진다고 착각하기 쉽습니다.",
+        "refutation": "\\(r = r_{cr}\\)은 총 열저항이 최소이고 열손실이 최대인 극점이므로, 맨관보다 열손실을 줄이려면 총 저항이 맨관 대류 저항을 다시 넘을 만큼 더 두껍게 감아야 합니다."
+      },
+      {
+        "id": "ch03-ox-03",
+        "type": "ox",
+        "claim": "내부에서 균일하게 발열하는 정상 평면벽에서는 양쪽 표면 온도가 서로 다르더라도 기하학적 대칭성에 의해 열유속이 0이 되는 위치는 정중앙에 놓입니다.",
+        "prompt": "내부에서 균일하게 발열하는 정상 평면벽에서는 양쪽 표면 온도가 서로 다르더라도 기하학적 대칭성에 의해 열유속이 0이 되는 위치는 정중앙에 놓입니다.",
+        "answer": "X",
+        "targetAxis": "균일 내부 발열 평면벽의 선형 열유속 분포",
+        "explanation": "양쪽 표면 온도가 같을 때만 정중앙(\\(x = 0\\))이 단열 대칭면이 되어 \\(q'' = 0\\)이 됩니다. 양쪽 표면 온도가 다르면 최고 온도와 \\(q'' = 0\\) 지점이 더 뜨거운 표면 쪽으로 이동하며, 온도차가 크면 벽 내부에 극댓값이 없을 수도 있습니다.",
+        "objectives": [
+          "ch03-lo3"
+        ],
+        "misconception": "균일 발열 평면벽의 기하학적 형상이 대칭이면 경계 온도와 무관하게 최고 온도점과 무열유속 면도 정중앙에 위치한다고 착각하기 쉽습니다.",
+        "refutation": "적분상수 \\(C_1\\)이 양쪽 경계 온도차에 의해 결정되므로 \\(T_1 \\neq T_2\\)일 때는 \\(\\frac{dT}{dx} = 0\\)인 위치가 정중앙에서 이동하며 대칭 조건이 성립하지 않습니다."
+      },
+      {
+        "id": "ch03-ox-05",
+        "type": "ox",
+        "claim": "물과 공기가 격벽을 사이에 두고 열을 주고받는 열교환기에서는 대류계수 \\(h\\)가 훨씬 작은 공기 쪽에 금속 핀을 달아야 핀 유효도와 전체 열전달 개선 폭이 커집니다.",
+        "prompt": "물과 공기가 격벽을 사이에 두고 열을 주고받는 열교환기에서는 대류계수 \\(h\\)가 훨씬 작은 공기 쪽에 금속 핀을 달아야 핀 유효도와 전체 열전달 개선 폭이 커집니다.",
+        "answer": "O",
+        "targetAxis": "핀 설치 유체 측 선택과 유효도 조건",
+        "explanation": "지배 저항이 걸리는 저-\\(h\\) 기체 쪽에 핀을 붙여야 총 열저항이 크게 줄고 긴 핀 유효도 \\(\\varepsilon_f \\approx \\sqrt{\\frac{kP}{hA_c}}\\)도 커집니다.",
+        "objectives": [
+          "ch03-lo4"
+        ],
+        "misconception": "대류계수 \\(h\\)가 큰 물 쪽에 핀을 붙여야 \\(hA\\Delta T\\)가 더 많이 증가할 것이라고 잘못 판단하기 쉽습니다.",
+        "refutation": "직렬 열교환기에서는 지배 저항이 걸리는 저-\\(h\\) 기체 쪽 저항을 낮추어야 전체 저항 감소 폭이 크며, 핀 유효도 \\(\\varepsilon_f \\propto h^{-1/2}\\)도 공기 쪽에서 크게 나옵니다."
+      },
+      {
+        "id": "ch03-ox-04",
+        "type": "ox",
+        "claim": "평면벽에서도 외부 대류계수 \\(h\\)가 매우 작고 단열재 열전도도 \\(k\\)가 크면 임계 절연 두께가 존재해 얇은 단열재를 붙일수록 열손실이 증가합니다.",
+        "prompt": "평면벽에서도 외부 대류계수 \\(h\\)가 매우 작고 단열재 열전도도 \\(k\\)가 크면 임계 절연 두께가 존재해 얇은 단열재를 붙일수록 열손실이 증가합니다.",
+        "answer": "X",
+        "targetAxis": "평면벽의 임계 반경 부재",
+        "explanation": "평면벽은 단열재를 덧붙여도 바깥 대류 면적 \\(A\\)가 변하지 않아 대류 저항이 줄지 않으므로, 단열재를 추가할수록 총 저항이 항상 증가하고 열손실이 줄어듭니다.",
+        "objectives": [
+          "ch03-lo2"
+        ],
+        "misconception": "원통에서 배운 임계 절연 반경 개념을 평면벽에도 그대로 확장해 얇은 단열재가 열손실을 키울 수 있다고 오해하기 쉽습니다.",
+        "refutation": "평면벽에서는 단열재 두께를 늘려도 바깥 대류 면적 \\(A\\)가 변하지 않아 대류 저항 감소 효과가 없으므로 단열층을 더할수록 총 저항이 단조 증가합니다."
+      },
+      {
+        "id": "ch03-ox-06",
+        "type": "ox",
+        "claim": "단열 끝단 핀에서 핀 효율 \\(\\eta_f\\)은 핀이 없을 때의 방열량에 대한 실제 핀 방열량의 비이므로, 잘 설계된 핀에서는 \\(\\eta_f > 2\\)가 됩니다.",
+        "prompt": "단열 끝단 핀에서 핀 효율 \\(\\eta_f\\)은 핀이 없을 때의 방열량에 대한 실제 핀 방열량의 비이므로, 잘 설계된 핀에서는 \\(\\eta_f > 2\\)가 됩니다.",
+        "answer": "X",
+        "targetAxis": "핀 효율과 핀 유효도의 정의 혼동",
+        "explanation": "핀이 없을 때의 밑면 방열량 대비 배수는 핀 유효도 \\(\\varepsilon_f\\)(목표 \\(> 2\\))이며, 핀 효율 \\(\\eta_f\\)은 핀 전체가 밑동 온도일 때의 이상 방열량 대비 비이므로 항상 \\(0 < \\eta_f \\le 1\\)입니다.",
+        "objectives": [
+          "ch03-lo4"
+        ],
+        "misconception": "핀 효율 \\(\\eta_f\\)과 핀 유효도 \\(\\varepsilon_f\\)의 분모 기준을 서로 바꿔 1을 넘는 바람직한 설계 목표를 효율에 적용하기 쉽습니다.",
+        "refutation": "핀 효율 \\(\\eta_f\\)은 핀 전체가 밑동 온도일 때의 이상 방열량 대비 실제 방열량 비이므로 최대 1 이하이고, 밑면 방열량 대비 배수(목표 2 이상)는 핀 유효도 \\(\\varepsilon_f\\)입니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch03-bogi-01",
+        "type": "bogi",
+        "stem": "1차원 정상상태 전도와 확장표면(핀) 해석에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "두 금속 판을 볼트로 맞댄 계면에 존재하는 접촉 저항은 두 판의 전도 저항 사이에 직렬로 들어가며 계면에서 불연속적인 온도 강하를 만듭니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "내부 발열이 없는 정상 구형 껍질의 전도 저항 \\(\\frac{1}{4\\pi k}(\\frac{1}{r_1} - \\frac{1}{r_2})\\)에서 바깥 반지름 \\(r_2\\)를 무한대로 키워도 저항은 유한한 값 \\(\\frac{1}{4\\pi k r_1}\\)에 수렴합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "균일 발열 평면벽의 한쪽 면을 단열하고 다른 면을 대류 냉각할 때, 벽 내부의 최고 온도는 벽 정중앙에 위치합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "단열 끝단 핀에서 핀 재료의 열전도도 \\(k\\)가 클수록 \\(m = \\sqrt{\\frac{hP}{kA_c}}\\)가 작아져 핀 끝 온도가 밑동 온도에 더 가까워집니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ, ㄹ",
+          "ㄷ",
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄱ은 참입니다(접촉 저항은 직렬 저항이며 계면 온도 뜀 유발). ㄴ은 참입니다(\\(r_2 \\to \\infty\\)이면 \\(\\frac{1}{r_2} \\to 0\\)이므로 구는 유한한 전도 저항으로 수렴). ㄷ은 거짓입니다(한 면 단열 시 단열면에서 구배가 0이므로 최고 온도는 단열면에 위치). ㄹ은 참입니다(\\(k\\)가 커지면 \\(m\\)이 작아져 \\(\\cosh(mL)\\)이 1에 가까워지고 끝 온도가 밑동에 가까워집니다).",
+        "objectives": [
+          "ch03-lo1",
+          "ch03-lo2",
+          "ch03-lo3",
+          "ch03-lo4"
+        ],
+        "misconception": "한 면 단열 발열 벽의 최고 온도를 벽 정중앙에 두거나 핀 지수 \\(m = \\sqrt{\\frac{hP}{kA_c}}\\)의 열전도도 \\(k\\) 의존 방향을 반대로 잡기 쉽습니다.",
+        "refutation": "한 면 단열 조건에서는 단열면의 온도 구배가 0이므로 최고 온도가 단열면에 놓이며, \\(k\\)가 커지면 분모가 커져 \\(m\\)이 감소하므로 핀 끝 온도가 밑동에 더 가까워집니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch03-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "열설비 개선 회의에서 담당자가 ① '전선 표면과 주위의 온도차가 같을 때 가는 전선(반지름 3 mm)의 열방출을 줄이려 \\(k = 0.1\\,\\mathrm{W/(m\\cdot K)}\\) 피복을 2 mm 감으면(\\(h = 10\\,\\mathrm{W/(m^2\\cdot K)}\\)) 단열층이 추가되었으니 열손실이 줄어든다', ② '공랭식 방열판의 방열량을 두 배로 늘리려면 기존 핀 길이를 그대로 두 배로 연장하면 된다'고 제안했습니다. ① 임계 절연 반경 산출과 전도·대류 저항 경쟁에 근거한 피복 제안 오류 교정, ② 핀 무차원 인자 \\(mL\\)과 \\(\\tanh(mL)\\) 포화 거동에 근거한 길이 연장 제안의 한계와 올바른 핀 설계 대안을 각각 설명하시오.",
+        "modelAnswer": "원통 피복의 임계 절연 반경은 \\(r_{cr} = \\frac{k}{h} = \\frac{0.1}{10} = 0.010\\,\\mathrm{m} = 10\\,\\mathrm{mm}\\)입니다. 전선의 피복 전 반지름(3 mm)과 피복 후 바깥 반지름(5 mm)이 모두 임계 반경 10 mm보다 작으므로, 피복 추가에 따른 전도 저항 증가보다 바깥 대류 면적 확대에 따른 대류 저항 감소 폭이 더 커서 총 저항이 줄어들고 온도차가 같으면 열손실은 오히려 늘어납니다. 반면 발열량이 고정되어 전부 바깥으로 빠져나가는 정상상태라면 열방출량은 같고 전선 온도가 내려갑니다. 또한 단열 끝단 핀의 방열률은 \\(q_f = M\\tanh(mL)\\)에 비례해 \\(mL\\)이 커질수록 핀 끝의 초과온도가 0에 수렴하며 방열량이 포화되므로, 이미 긴 핀의 길이를 두 배로 늘려도 방열량이 두 배가 되지 않습니다. 방열량을 키우려면 길이를 늘리기보다 열전도도가 큰 재료를 쓰고 얇은 핀의 개수(면적 밀도)를 늘리거나 공기 유속을 높여야 합니다.",
+        "atomicCriteria": [
+          "[1점] [임계 반경 산출·판정] 원통 임계 반경 \\(r_{cr} = \\frac{k}{h} = 10\\,\\mathrm{mm}\\)를 계산하고, 온도차가 같을 때 피복 전후 반지름(3→5 mm)이 모두 \\(r_{cr}\\) 미만이므로 열손실이 오히려 증가함을 밝힙니다.",
+          "[1점] [저항 경쟁 기제] 바깥 표면적 확대에 따른 대류 저항 감소 폭이 피복의 전도 저항 증가 폭보다 크다는 물리적 이유를 제시합니다.",
+          "[1점] [핀 포화 한계·대안] \\(q_f \\propto \\tanh(mL)\\) 포화(끝단 온도차 소멸) 때문에 길이 2배로 방열 2배가 안 됨을 밝히고, 핀 개수 증가·고전도도 재료·유속 증대 등 타당한 대안을 제시합니다."
+        ],
+        "acceptedEquivalents": [
+          "긴 핀 근사 경계 \\(mL \\ge 2.65\\) 또는 \\(\\tanh(mL) \\to 1\\) 포화를 근거로 길이 연장 비효율을 설명한 서술 인정",
+          "전선 열손실을 실제로 줄이려면 더 낮은 \\(k\\) 단열재로 \\(r_{cr} < 3\\,\\mathrm{mm}\\)가 되게 하거나 충분히 두껍게 감아야 한다는 대안 인정"
+        ],
+        "negativeConstraints": [
+          "주어진 같은 온도차에서 피복을 감으면 전도 저항이 추가되므로 열손실이 줄어든다고 답하면 1번·2번 항목 0점 처리",
+          "핀 방열량이 핀 길이에 선형 비례해 두 배로 늘어난다고 서술하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "임계 반경",
+          "대류 저항 감소",
+          "포화",
+          "유효도"
+        ],
+        "objectives": [
+          "ch03-lo2",
+          "ch03-lo4"
+        ]
+      }
+    ]
+  }
+}

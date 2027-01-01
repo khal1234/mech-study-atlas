@@ -1,0 +1,1215 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A2-conservation-balance",
+  "stageLayout": "twin-chalkboard",
+  "semesterLabel": "3학년 1학기",
+  "promptLanguage": "ko",
+  "subject": "열전달",
+  "chapterNumber": 5,
+  "chapterTitle": "과도전도 (Transient Conduction)",
+  "chapterIntro": {
+    "summary": "[[ch04:sec-4-1|4장]]까지의 정상상태에서 벗어나 시간이 새로운 독립변수로 들어오는 과도전도를 다룹니다. 먼저 고체 전체를 단일 온도로 대표하는 집중용량법과 열시간상수를 세우고, 타당성 기준인 Biot 수(\\(Bi < 0.1\\))와 공간 분포를 반영하는 1항 근사해(\\(Fo > 0.2\\))·반무한 고체 분기를 정립합니다.",
+    "misconception": "빨리 식는 것과 많이 식는 것은 다릅니다. 열시간상수는 얼마나 빨리 식는지만 정하고, 끝까지 빠져나가는 에너지의 총량은 초기 온도차와 열용량이 정합니다.",
+    "question": "고체 전체를 하나의 온도로 대표해도 되는 경우와, 위치에 따라 온도가 달라 공간 분포를 함께 풀어야 하는 경우는 무엇으로 가르나요?",
+    "prerequisite": "[[ch03:sec-3-1|3장]]의 대류 열저항 \\(R_t = \\frac{1}{hA_s}\\) 개념과 [[열역학@ch02:sec-energy-balance|열역학 2장]]의 검사질량 에너지수지(제1법칙)를 전제합니다.",
+    "nextLink": "[[ch06:sec-6-1|6장]](대류 개론)으로 이어집니다. 지금까지 주어진 상수로만 썼던 대류계수 \\(h\\)를 유동과 경계층에서 직접 구하는 방법을 다룹니다."
+  },
+  "keywords": [
+    "집중용량법",
+    "열시간상수",
+    "Biot 수",
+    "Fourier 수",
+    "공간 효과",
+    "특성길이",
+    "지수감쇠"
+  ],
+  "learningObjectives": [
+    {
+      "id": "ch05-lo1",
+      "statement": "고체 전체에 대한 에너지수지로부터 집중용량법의 지수감쇠 온도식을 유도하고, 열시간상수의 물리적 의미를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-5-1"
+      ],
+      "relatedFormulas": [
+        "lumped-capacitance-exponential-decay"
+      ],
+      "text": "고체 전체에 대한 에너지수지로부터 집중용량법의 지수감쇠 온도식을 유도하고, 열시간상수의 물리적 의미를 설명할 수 있습니다."
+    },
+    {
+      "id": "ch05-lo2",
+      "statement": "Biot 수를 정의하고, 그 값이 작을 때 집중용량법을 쓸 수 있는 이유를 저항의 비교로 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-5-2"
+      ],
+      "relatedFormulas": [],
+      "text": "Biot 수를 정의하고, 그 값이 작을 때 집중용량법을 쓸 수 있는 이유를 저항의 비교로 설명할 수 있습니다."
+    },
+    {
+      "id": "ch05-lo3",
+      "statement": "Biot 수가 크면 왜 집중용량법을 쓸 수 없고 위치에 따른 온도 분포를 따로 풀어야 하는지 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-5-3"
+      ],
+      "relatedFormulas": [],
+      "text": "Biot 수가 크면 왜 집중용량법을 쓸 수 없고 위치에 따른 온도 분포를 따로 풀어야 하는지 설명할 수 있습니다."
+    }
+  ],
+  "summary": "고체 전체 에너지수지에서 집중용량법의 지수감쇠 식(\\(\\frac{\\theta}{\\theta_i} = e^{-t/\\tau_t} = e^{-Bi\\,Fo}\\))과 열시간상수(\\(\\tau_t = R_t C_t\\))를 유도하고, 내부 전도 저항 대 표면 대류 저항의 비인 Biot 수(\\(Bi = \\frac{hL_c}{k} < 0.1\\))로 적용 가능성을 판정합니다. \\(Bi \\ge 0.1\\)인 공간 구배 영역에서는 무차원 시간 Fourier 수(\\(Fo = \\frac{\\alpha t}{L^2}\\))로 1항 근사해(\\(Fo > 0.2\\))와 반무한 고체(\\(Fo \\ll 0.2\\)) 모델을 체계적으로 분기합니다.",
+  "referenceVault": {
+    "title": "5장 과도전도, 집중용량법, Biot 수, 1항 근사 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 식·정의",
+      "물리 의미",
+      "적용 경계·주의점"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식·정의",
+      "물리 의미",
+      "적용 경계·주의점"
+    ],
+    "rows": [
+      [
+        "집중용량 지수감쇠",
+        "\\(\\frac{\\theta}{\\theta_i} = e^{-t/\\tau_t}\\), \\(\\tau_t = \\frac{\\rho V c}{hA_s}\\)",
+        "RC 회로형 과도 냉각·가열 응답",
+        "\\(t=1\\tau_t\\)에서 36.8 %, \\(3\\tau_t\\)에서 5 % 잔류"
+      ],
+      [
+        "Biot 수",
+        "\\(Bi = \\frac{hL_c}{k}\\), \\(L_c = \\frac{V}{A_s}\\)",
+        "고체 내부 전도 저항 대 외부 대류 저항 비",
+        "\\(Bi < 0.1\\)일 때만 집중용량법 타당; \\(k\\)는 고체 물성"
+      ],
+      [
+        "Fourier 수",
+        "\\(Fo = \\frac{\\alpha t}{L^2}\\)",
+        "열확산 속도 대 열저장 속도의 무차원 시간",
+        "\\(Bi \\ge 0.1\\)일 때 \\(Fo > 0.2\\)부터 1항 근사 정확"
+      ],
+      [
+        "1항 근사·반무한",
+        "\\(\\theta_0^* = C_1 e^{-\\zeta_1^2 Fo}\\), 반무한 \\(\\mathrm{erfc}\\)",
+        "공간 분포 반영 대칭해 및 초기 침투 모델",
+        "1항 근사 길이는 반두께 \\(L\\) 또는 외반지름 \\(r_o\\)"
+      ]
+    ]
+  },
+  "stageAssets": {
+    "causal-ch05-transient": {
+      "id": "causal-ch05-transient",
+      "targetSection": "sec-5-1",
+      "driver": "causal-board",
+      "tabLabel": "과도전도 모델 분기 보드",
+      "title": "집중용량법 지수감쇠에서 Biot 수 타당성 판정, Fourier 수 1항 근사·반무한 고체 분기 사슬",
+      "states": [
+        {
+          "btn": "1. 집중용량법과 열시간상수",
+          "chain": "공간 균일 온도 \\(T(t)\\) 가정 → 검사질량 수지 \\(-\\rho V c\\frac{dT}{dt} = hA_s(T-T_\\infty)\\) → 지수감쇠 \\(\\frac{\\theta}{\\theta_i} = e^{-t/\\tau_t}\\)",
+          "chunks": [
+            "\\frac{\\theta}{\\theta_i} = \\exp\\!\\left(-\\frac{t}{\\tau_t}\\right),\\quad \\tau_t = R_t C_t = \\frac{\\rho V c}{h A_s}"
+          ],
+          "note": "\\(t = 1\\tau_t\\)에서 초과온도의 36.8 %가 남고, \\(3\\tau_t\\)에서 5 %, \\(5\\tau_t\\)에서 실질 평형에 도달합니다."
+        },
+        {
+          "btn": "2. Biot 수 타당성 판정",
+          "chain": "내부 전도 저항 대 외부 대류 저항의 비 \\(Bi = \\frac{h L_c}{k}\\)(\\(L_c = \\frac{V}{A_s}\\)) → \\(Bi < 0.1\\)이면 온도차 대부분이 유체 쪽에 걸려 집중용량법 성립",
+          "chunks": [
+            "Bi = \\frac{h L_c}{k} < 0.1,\\quad Fo = \\frac{\\alpha t}{L_c^2},\\quad \\frac{\\theta}{\\theta_i} = \\exp(-Bi\\,Fo)"
+          ],
+          "note": "재질이 금속이라도 \\(h\\)가 매우 크거나 치수가 크면 \\(Bi \\ge 0.1\\)이 될 수 있으므로 반드시 \\(Bi\\)를 먼저 계산합니다."
+        },
+        {
+          "btn": "3. 공간 효과와 1항 근사해",
+          "chain": "\\(Bi \\ge 0.1\\)이면 내부 온도 구배 필수 반영 → \\(Fo = \\frac{\\alpha t}{L^2} > 0.2\\)에서 고차 급수 소멸로 1항 근사해 정확, 초기 짧은 시간(\\(Fo \\ll 0.2\\))은 반무한 고체 모델",
+          "chunks": [
+            "\\theta_0^* = C_1\\exp(-\\zeta_1^2 Fo),\\quad Fo > 0.2"
+          ],
+          "note": "1항 근사의 특성길이는 \\(\\frac{V}{A_s}\\)가 아니라 평면벽 반두께 \\(L\\) 또는 원통·구 바깥 반지름 \\(r_o\\)을 씁니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-5-1",
+        "num": "5.1절",
+        "heading": "집중용량법 — 에너지수지에서 지수감쇠까지",
+        "topicTag": "지수감쇠와 열시간상수",
+        "legacyAnchors": [
+          "sec-5-1"
+        ],
+        "defaultAsset": "fig-ch05-lumped-decay",
+        "assets": [
+          "fig-ch05-lumped-decay",
+          "causal-ch05-transient"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch05-lumped-decay",
+            "kind": "comparative",
+            "anchorText": "**2. 지수감쇠 해와 열시간상수**",
+            "title": "지수 감쇠와 시정수 \\(\\tau_t\\)",
+            "rationale": "교재 그림 5.2 쪽이 저해상도 스캔이라 덧그림 대신 직접 그린다. 교재의 곡선 넷 구도 대신 출발점 접선과 0.368 이 같은 τ_t 를 가리키는 것을 보이고, 시정수가 두 배인 고체 하나만 겹친다.",
+            "svg": "<svg viewBox='0 7.0 640 333.0' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='집중용량 고체의 무차원 온도가 시간에 따라 지수로 줄어드는 곡선. 출발점 접선이 t 축에 닿는 시각과 곡선이 0.368 에 닿는 시각이 같은 시정수이고, 시정수가 두 배인 고체는 더 느리게 내려온다'><rect y='7.0' width='640' height='333.0' rx='10' fill='#f2f5ee'/><text data-emph='title' x='320' y='28' text-anchor='middle' font-size='17.6' font-weight='700' fill='#2c3a44'>집중용량 고체의 지수 감쇠와 시정수</text><path d='M96.0,210.8 H186.0' stroke='#8b929c' stroke-width='1' fill='none'/><path d='M186.0,210.8 V266.0' stroke='#8b929c' stroke-width='1' fill='none'/><path d='M96.0,116.0 L186.0,266.0' stroke='#8b929c' stroke-width='1.4' fill='none'/><polyline points='96.0,116.0 103.5,122.1 111.0,128.0 118.5,133.6 126.0,139.0 133.5,144.2 141.0,149.2 148.5,153.9 156.0,158.5 163.5,162.9 171.0,167.1 178.5,171.1 186.0,175.0 193.5,178.7 201.0,182.3 208.5,185.7 216.0,189.0 223.5,192.1 231.0,195.1 238.5,198.0 246.0,200.8 253.5,203.5 261.0,206.0 268.5,208.5 276.0,210.8 283.5,213.1 291.0,215.2 298.5,217.3 306.0,219.3 313.5,221.2 321.0,223.0 328.5,224.8 336.0,226.5 343.5,228.1 351.0,229.6 358.5,231.1 366.0,232.5 373.5,233.9 381.0,235.2 388.5,236.5 396.0,237.7 403.5,238.8 411.0,239.9 418.5,241.0 426.0,242.0 433.5,243.0 441.0,243.9 448.5,244.8 456.0,245.7 463.5,246.5 471.0,247.3 478.5,248.1 486.0,248.8 493.5,249.5 501.0,250.2 508.5,250.8 516.0,251.5 523.5,252.0 531.0,252.6 538.5,253.2 546.0,253.7' fill='none' stroke='#5a6472' stroke-width='2' stroke-dasharray='7 5' stroke-linejoin='round'/><polyline points='96.0,116.0 103.5,128.0 111.0,139.0 118.5,149.2 126.0,158.5 133.5,167.1 141.0,175.0 148.5,182.3 156.0,189.0 163.5,195.1 171.0,200.8 178.5,206.0 186.0,210.8 193.5,215.2 201.0,219.3 208.5,223.0 216.0,226.5 223.5,229.6 231.0,232.5 238.5,235.2 246.0,237.7 253.5,239.9 261.0,242.0 268.5,243.9 276.0,245.7 283.5,247.3 291.0,248.8 298.5,250.2 306.0,251.5 313.5,252.6 321.0,253.7 328.5,254.7 336.0,255.6 343.5,256.4 351.0,257.2 358.5,257.9 366.0,258.5 373.5,259.1 381.0,259.7 388.5,260.2 396.0,260.6 403.5,261.1 411.0,261.5 418.5,261.8 426.0,262.2 433.5,262.5 441.0,262.8 448.5,263.0 456.0,263.3 463.5,263.5 471.0,263.7 478.5,263.9 486.0,264.0 493.5,264.2 501.0,264.3 508.5,264.5 516.0,264.6 523.5,264.7 531.0,264.8 538.5,264.9 546.0,265.0' fill='none' stroke='#b5651d' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/><circle cx='186.0' cy='210.8' r='3.5' fill='#b5651d'/><line x1='96.0' y1='266.0' x2='556.0' y2='266.0' stroke='#2c3a44' stroke-width='1.6'/><path d='M566.0,266.0 L556.0,270.0 L556.0,262.0 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><line x1='96.0' y1='266.0' x2='96.0' y2='102.0' stroke='#2c3a44' stroke-width='1.6'/><path d='M96.0,92.0 L100.0,102.0 L92.0,102.0 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><line x1='91.0' y1='116.0' x2='96.0' y2='116.0' stroke='#2c3a44' stroke-width='1.2'/><text x='86.0' y='122.0' text-anchor='end' font-size='15.75' fill='#2c3a44'>1</text><line x1='91.0' y1='210.8' x2='96.0' y2='210.8' stroke='#2c3a44' stroke-width='1.2'/><text x='86.0' y='216.8' text-anchor='end' font-size='15.75' fill='#2c3a44'>0.368</text><line x1='91.0' y1='266.0' x2='96.0' y2='266.0' stroke='#2c3a44' stroke-width='1.2'/><text x='86.0' y='271.9' text-anchor='end' font-size='15.75' fill='#2c3a44'>0</text><text x='186.0' y='294.0' text-anchor='middle' font-size='15.75' fill='#2c3a44'>τ<tspan dy='2.5' font-size='84%'>t</tspan></text><text class='axis-name' x='574.5' y='271.9' font-size='15.75' fill='#2c3a44'>t</text><g class='frac'><text x='96' y='58.02' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44'>θ</text><line x1='84.46' y1='64.1' x2='107.55' y2='64.1' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='96' y='81.36' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44'>θ<tspan dy='2.5' font-size='84%'>i</tspan></text></g><line x1='400' y1='130.0' x2='444' y2='130.0' stroke='#b5651d' stroke-width='2.6'/><text x='461.0' y='135.9' font-size='15.75' fill='#b5651d'>시정수 τ<tspan dy='2.5' font-size='13.2'>t</tspan></text><line x1='400' y1='160.0' x2='444' y2='160.0' stroke='#5a6472' stroke-width='2' stroke-dasharray='7 5'/><text x='461.0' y='165.9' font-size='15.75' fill='#5a6472'>시정수 2τ<tspan dy='2.5' font-size='84%'>t</tspan></text><text x='320' y='330.0' text-anchor='middle' font-size='14.5' fill='#2c3a44'>출발점 접선의 0 교점 = 곡선의 0.368 시각 = 시정수 τ<tspan dy='2.5' font-size='91%'>t</tspan></text></svg>",
+            "afterParagraph": 4,
+            "groundClass": "other"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-5-1-b1",
+            "anchor": "고체 내부의 온도를 위치와 무관한 단일 값 \\(T(t)\\)로 대표하면 전체 에너지수지가 1계 상미분방정식이 되어 지수감쇠 해가 나옵니다.",
+            "prose": "고체 전체의 온도가 매 순간 어디서나 거의 같다고 볼 수 있을 때 쓰는 가장 단순한 과도 모델이 **집중용량법(lumped capacitance method)**입니다. 고체 전체를 하나의 검사질량으로 잡아 [[열역학@ch02:sec-energy-balance|열역학 2장]]의 에너지 보존을 적용하면 대류 방출률이 내부 에너지 감소율과 같습니다.\n\n\\(-\\rho V c \\frac{dT}{dt} = h A_s (T - T_\\infty)\\)\n\n초과온도 \\(\\theta = T - T_\\infty\\)와 초기 조건 \\(\\theta(0) = \\theta_i = T_i - T_\\infty\\)로 적분하면 지수감쇠 식을 얻습니다.\n\n\\(\\frac{\\theta}{\\theta_i} = \\exp\\!\\left(-\\frac{t}{\\tau_t}\\right),\\qquad \\tau_t = \\frac{\\rho V c}{h A_s} = R_t C_t\\)",
+            "stageState": {
+              "assetId": "fig-ch05-lumped-decay"
+            }
+          },
+          {
+            "id": "sec-5-1-b2",
+            "anchor": "열시간상수 \\(\\tau_t = R_t C_t\\)는 대류 저항과 열용량의 곱이며, 1시정수마다 초과온도가 36.8 %로 줄어듭니다.",
+            "prose": "열시간상수 \\(\\tau_t\\)는 표면 대류 열저항 \\(R_t = \\frac{1}{hA_s}\\)([[ch03:sec-3-1|3장]])과 고체 열용량 \\(C_t = \\rho V c\\)의 곱으로, 전기 RC 회로의 시정수와 수학적으로 완벽히 같은 구조입니다. \\(R_t\\)가 크거나(약한 대류) \\(C_t\\)가 클수록(큰 질량·비열) \\(\\tau_t\\)가 길어져 환경 변화에 느리게 반응합니다.\n\n- **시정수 배수 직산:** \\(t = 1\\tau_t\\)에서 초과온도 **36.8 %** 잔류(63.2 % 완료), \\(t = 3\\tau_t\\)에서 **4.98 %** 잔류(95 % 완료), \\(t = 5\\tau_t\\)에서 **0.67 %** 잔류(실질 평형).\n- 누적 방열량: 시각 \\(t\\)까지 빠져나간 총 에너지는 \\(Q = \\rho V c (T_i - T(t)) = \\rho V c\\,\\theta_i\\left[1 - \\exp\\left(-\\frac{t}{\\tau_t}\\right)\\right]\\)입니다.",
+            "stageState": {
+              "assetId": "causal-ch05-transient",
+              "step": 0
+            }
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-ch05-01",
+            "belief": "열시간상수 \\(\\tau_t\\)가 크면 끝까지 빠져나가는 총 에너지도 그만큼 많다고 생각하기 쉽습니다.",
+            "refute": "열시간상수는 얼마나 빨리 식는지만 정하며, 끝까지 빠져나가는 총 에너지 \\(Q_{max} = \\rho V c (T_i - T_\\infty)\\)는 대류계수 \\(h\\)와 무관하게 초기 온도차와 열용량이 결정합니다.",
+            "why": "냉각 속도(\\(\\tau_t\\))와 총 방출 에너지(\\(Q\\))를 같은 양으로 혼동하기 때문입니다.",
+            "model": "바람을 세게 불어 \\(h\\)를 두 배로 키워도 최종 방출 열량 \\(Q_{max}\\)는 그대로이고 도달 시간 \\(\\tau_t\\)만 절반으로 줄어듭니다.",
+            "note": "열시간상수 \\(\\tau_t\\)가 크면 끝까지 빠져나가는 총 에너지도 그만큼 많다고 생각하기 쉽습니다. 그렇지 않습니다 — 열시간상수는 얼마나 빨리 식는지만 정하며, 끝까지 빠져나가는 총 에너지 \\(Q_{max} = \\rho V c (T_i - T_\\infty)\\)는 대류계수 \\(h\\)와 무관하게 초기 온도차와 열용량이 결정합니다. 냉각 속도(\\(\\tau_t\\))와 총 방출 에너지(\\(Q\\))를 같은 양으로 혼동하기 때문입니다. 바르게 보면 바람을 세게 불어 \\(h\\)를 두 배로 키워도 최종 방출 열량 \\(Q_{max}\\)는 그대로이고 도달 시간 \\(\\tau_t\\)만 절반으로 줄어듭니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-s1-01",
+            "title": "대류계수 2배 변화 시 열시간상수와 총 방열량",
+            "prompt": "집중용량법이 성립하는 금속 부품에 바람을 세게 불어 대류계수 \\(h\\)를 2배로 키우면 열시간상수 \\(\\tau_t\\)와 평형 도달 시 총 방열량 \\(Q_{max}\\)는 각각 어떻게 변하나요?",
+            "answer": "열시간상수 \\(\\tau_t = \\frac{\\rho V c}{hA_s}\\)는 절반으로 줄어 2배 빨리 식지만, 총 방열량 \\(Q_{max} = \\rho V c(T_i - T_\\infty)\\)는 변하지 않습니다."
+          },
+          {
+            "id": "wu-ch05-s1-02",
+            "title": "1시정수 경과 후 초과온도 잔류 비율",
+            "prompt": "집중용량법이 성립하는 쇠구슬을 찬 공기에 두었을 때 시정수 \\(\\tau_t\\)만큼 지난 뒤 무차원 초과온도 \\(\\frac{T - T_\\infty}{T_i - T_\\infty}\\)는 0, 0.5, 0.368 중 어느 값인가요?",
+            "answer": "약 0.368(\\(e^{-1}\\))입니다. 절반으로 줄어드는 시간은 \\(\\tau_t \\ln 2 \\approx 0.693\\tau_t\\)이며 지수감쇠는 유한 시간 내에 0에 닿지 않습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "집중용량 지수감쇠에서 시간 역산과 에너지 계산",
+          "prompt": "초기 온도 \\(T_i\\)인 구가 주위 \\(T_\\infty\\) 유체에서 목표 온도 \\(T\\)까지 식을 때 (1) 소요 시간 역산 식과 (2) 그 시간 동안 빠져나간 열량 \\(Q\\) 계산식을 고르시오.",
+          "slot1Label": "① 목표 온도 \\(T\\) 도달 시간 \\(t\\) 역산 식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(t = \\frac{\\rho V c}{h A_s}\\ln\\!\\left(\\frac{T_i - T_\\infty}{T - T_\\infty}\\right)\\)"
+            },
+            {
+              "id": "b",
+              "label": "\\(t = \\frac{\\rho V c}{h A_s}\\left(\\frac{T_i - T}{T_i - T_\\infty}\\right)\\)"
+            },
+            {
+              "id": "c",
+              "label": "\\(t = \\frac{h A_s}{\\rho V c}\\ln\\!\\left(\\frac{T - T_\\infty}{T_i - T_\\infty}\\right)\\)"
+            }
+          ],
+          "slot2Label": "② 그 시간 동안 고체에서 빠져나간 열량 \\(Q\\)",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "내부 에너지 변화량 \\(Q = \\rho V c (T_i - T)\\)"
+            },
+            {
+              "id": "y",
+              "label": "초기 대류 열률에 시간을 곱한 \\(Q = h A_s (T_i - T_\\infty) t\\)"
+            },
+            {
+              "id": "z",
+              "label": "최종 대류 열률에 시간을 곱한 \\(Q = h A_s (T - T_\\infty) t\\)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "온도차가 시간에 따라 지수로 변하므로 방출 열량은 초기나 최종 대류율×시간이 아니라 내부 에너지 감소량 \\(\\rho V c(T_i - T)\\)으로 정확히 구합니다.",
+          "errMsg": "지수식 양변에 자연로그를 취해 시간을 풀고, 누적 방열량은 고체의 열용량 × 실제 온도 강하량으로 계산합니다."
+        },
+        "workedExample": {
+          "id": "we-ch05-s1-sphere-cool",
+          "title": "집중용량 금속 구의 목표 온도 냉각 시간 산출",
+          "given": "지름 \\(D = 0.012\\,\\mathrm{m}\\), 체적 열용량 \\(\\rho c = 3.0 \\times 10^6\\,\\mathrm{J/(m^3\\cdot K)}\\)인 금속 구가 초기 온도 \\(T_i = 220\\,^\\circ\\mathrm{C}\\)에서 \\(T_\\infty = 20\\,^\\circ\\mathrm{C}\\), \\(h = 60\\,\\mathrm{W/(m^2\\cdot K)}\\)인 공기 속에 놓였습니다(집중용량법 성립 가정).",
+          "objectives": [
+            "ch05-lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 구의 특성길이 \\(L_c = \\frac{V}{A_s} = \\frac{D}{6} = 0.0020\\,\\mathrm{m}\\)이므로 열시간상수는 \\(\\tau_t = \\frac{\\rho c L_c}{h} = \\frac{(3.0\\times 10^6)(0.0020)}{60} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(100\\,\\mathrm{s}\\)",
+              "explain": "\\(\\frac{V}{A_s} = \\frac{D}{6}\\)를 쓰면 열시간상수가 \\(100\\,\\mathrm{s}\\)로 바로 정리됩니다."
+            },
+            {
+              "text": "2단계: 구 온도가 \\(T = 120\\,^\\circ\\mathrm{C}\\)까지 식는 데 걸리는 시간은 \\(t = 100\\ln\\!\\left(\\frac{220 - 20}{120 - 20}\\right) = 100\\ln 2 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(69.3\\,\\mathrm{s}\\)",
+              "explain": "초과온도가 절반(\\(200 \\to 100\\,\\mathrm{K}\\))이 되는 반감 시간은 \\(\\tau_t \\ln 2 \\approx 69.3\\,\\mathrm{s}\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-5-2",
+        "num": "5.2절",
+        "heading": "Biot 수 — 언제 집중용량법을 쓸 수 있나",
+        "topicTag": "Biot 수와 Fourier 수",
+        "legacyAnchors": [
+          "sec-5-2"
+        ],
+        "defaultAsset": "fig-ch05-biot-comparison",
+        "assets": [
+          "fig-ch05-biot-comparison",
+          "causal-ch05-transient"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch05-biot-comparison",
+            "kind": "comparative",
+            "title": "Biot 수와 내부 온도 구배",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.7 640 310.3' role='img' data-gen='svg_tbfig' aria-label='Biot 수에 따른 고체 내부와 유체 경계층의 온도 분포 비교. Bi ≪ 0.1 은 R_cond ≪ R_conv 로 고체 내부가 거의 균일하고 대부분의 ΔT 가 유체에 걸리며, Bi ≫ 1 은 R_cond ≫ R_conv 로 고체 내부에 큰 온도 구배가 생긴다'><defs><linearGradient id='biot-grad' x1='0' y1='0' x2='1' y2='0'><stop offset='0%' stop-color='#ed9f78'/><stop offset='100%' stop-color='#d5e3f0'/></linearGradient></defs><text x='156.0' y='26.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>Bi ≪ 0.1  (집중용량 타당)</text><rect x='46.0' y='66.0' width='106.0' height='174.0' fill='#f4c6ac' stroke='#3a4252' stroke-width='1.6'/><rect x='152.0' y='66.0' width='110.0' height='174.0' fill='#e3f0fa' stroke='none' stroke-width='0'/><text x='99.0' y='228.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>고체 (k)</text><text x='207.0' y='228.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>유체 (h)</text><line class='hidden-edge' x1='152.0' y1='190.0' x2='262.0' y2='190.0' stroke='#0072B2' stroke-width='1.1' stroke-dasharray='13.2 3.3'/><text x='274.0' y='195.0' font-size='15.75' fill='#0072B2' text-anchor='start'>T<tspan dy='2.5' font-size='84%'>∞</tspan></text><polyline points='46.0,90.0 51.3,90.0 56.6,90.1 61.9,90.1 67.2,90.2 72.5,90.4 77.8,90.5 83.1,90.7 88.4,91.0 93.7,91.2 99.0,91.5 104.3,91.8 109.6,92.2 114.9,92.5 120.2,92.9 125.5,93.4 130.8,93.8 136.1,94.3 141.4,94.9 146.7,95.4 152.0,96.0' fill='none' stroke='#D55E00' stroke-width='2.8' stroke-linejoin='round'/><polyline points='152.0,96.0 156.6,108.4 161.2,119.2 165.8,128.5 170.3,136.7 174.9,143.7 179.5,149.8 184.1,155.1 188.7,159.7 193.2,163.7 197.8,167.2 202.4,170.2 207.0,172.8 211.6,175.1 216.2,177.1 220.8,178.8 225.3,180.3 229.9,181.5 234.5,182.7 239.1,183.6 243.7,184.5 248.2,185.2 252.8,185.8 257.4,186.4 262.0,186.9' fill='none' stroke='#D55E00' stroke-width='2.6' stroke-linejoin='round'/><circle cx='46.0' cy='90.0' r='4.0' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><circle cx='152.0' cy='96.0' r='4.2' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><text x='36.0' y='96.0' font-size='15.75' fill='#D55E00' text-anchor='end'>T<tspan dy='2.5' font-size='84%'>0</tspan></text><text x='164.0' y='82.0' font-size='15.75' fill='#D55E00' text-anchor='start'>T<tspan dy='2.5' font-size='84%'>s</tspan></text><text x='162.0' y='270.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>R<tspan dy='2.5' font-size='84%'>cond</tspan><tspan dy='-2.5'> ≪ </tspan>R<tspan dy='2.5' font-size='84%'>conv</tspan></text><text x='162.0' y='296.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>대부분의 ΔT 가 유체 측에 집중</text><text x='466.0' y='26.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>Bi ≫ 1  (내부 구배 무시 불가)</text><rect x='356.0' y='66.0' width='106.0' height='174.0' fill='url(#biot-grad)' stroke='#3a4252' stroke-width='1.6'/><rect x='462.0' y='66.0' width='110.0' height='174.0' fill='#e3f0fa' stroke='none' stroke-width='0'/><text x='409.0' y='228.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>고체 (k)</text><text x='517.0' y='228.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>유체 (h)</text><line class='hidden-edge' x1='462.0' y1='190.0' x2='572.0' y2='190.0' stroke='#0072B2' stroke-width='1.1' stroke-dasharray='13.2 3.3'/><text x='584.0' y='195.0' font-size='15.75' fill='#0072B2' text-anchor='start'>T<tspan dy='2.5' font-size='84%'>∞</tspan></text><polyline points='356.0,90.0 361.3,90.3 366.6,91.2 371.9,92.5 377.2,94.2 382.5,96.3 387.8,98.7 393.1,101.5 398.4,104.6 403.7,108.1 409.0,111.8 414.3,115.9 419.6,120.3 424.9,125.0 430.2,130.0 435.5,135.3 440.8,140.9 446.1,146.7 451.4,152.9 456.7,159.3 462.0,166.0' fill='none' stroke='#D55E00' stroke-width='2.8' stroke-linejoin='round'/><polyline points='462.0,166.0 466.6,169.2 471.2,171.9 475.8,174.3 480.3,176.4 484.9,178.2 489.5,179.7 494.1,181.1 498.7,182.3 503.2,183.3 507.8,184.2 512.4,184.9 517.0,185.6 521.6,186.2 526.2,186.7 530.8,187.1 535.3,187.5 539.9,187.8 544.5,188.1 549.1,188.4 553.7,188.6 558.2,188.8 562.8,188.9 567.4,189.1 572.0,189.2' fill='none' stroke='#D55E00' stroke-width='2.6' stroke-linejoin='round'/><circle cx='356.0' cy='90.0' r='4.0' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><circle cx='462.0' cy='166.0' r='4.2' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><text x='346.0' y='96.0' font-size='15.75' fill='#D55E00' text-anchor='end'>T<tspan dy='2.5' font-size='84%'>0</tspan></text><text x='474.0' y='152.0' font-size='15.75' fill='#D55E00' text-anchor='start'>T<tspan dy='2.5' font-size='84%'>s</tspan></text><text x='472.0' y='270.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>R<tspan dy='2.5' font-size='84%'>cond</tspan><tspan dy='-2.5'> ≫ </tspan>R<tspan dy='2.5' font-size='84%'>conv</tspan></text><text x='472.0' y='296.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>고체 내부에 큰 온도 구배 발생</text><line x1='320.0' y1='18.0' x2='320.0' y2='304.0' stroke='#cbd5e1' stroke-width='1.2'/></svg>",
+            "rationale": "\"Bi가 작으면 내부 저항이 무시할 만하다\"는 문장은 추상적이다. 균일한 원과 중심-표면 온도차가 있는 원을 나란히 놓으면 Bi가 실제로 무엇을 가르는지 눈으로 비교된다.",
+            "afterParagraph": 4,
+            "groundClass": "other"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-5-2-b1",
+            "anchor": "Biot 수는 고체 내부 전도 저항과 외부 표면 대류 저항의 비이며, \\(Bi < 0.1\\)일 때만 내부 온도 구배를 무시하는 집중용량법이 타당합니다.",
+            "prose": "작은 금속 구라도 대류가 매우 강한 찬물에 넣으면 표면이 먼저 식어 중심과 표면 사이에 큰 온도차가 생길 수 있습니다. 따라서 재질만 보지 말고 내부 전도 저항 대 표면 대류 저항의 비인 **Biot 수**를 먼저 계산해 타당성을 판별해야 합니다.\n\n\\(Bi = \\frac{R_{cond}}{R_{conv}} = \\frac{h L_c}{k},\\qquad L_c = \\frac{V}{A_s}\\)\n\n- 대표 특성길이 \\(L_c = \\frac{V}{A_s}\\): 양면 대류 평판(두께 \\(2L\\)) \\(= L\\), 긴 원통 \\(= \\frac{r_o}{2}\\), 구 \\(= \\frac{r_o}{3} = \\frac{D}{6}\\)로 정의합니다.\n- 공학적 기준: **\\(Bi < 0.1\\)**이면 전체 온도차의 대부분이 바깥 유체 쪽에 걸리고 고체 내부 온도차가 작아 집중용량법 오차가 충분히 작습니다.",
+            "stageState": {
+              "assetId": "fig-ch05-biot-comparison",
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-5-2-b2",
+            "anchor": "무차원 시간인 Fourier 수 \\(Fo = \\frac{\\alpha t}{L_c^2}\\)를 도입하면 집중용량 지수감쇠 식이 \\(\\frac{\\theta}{\\theta_i} = \\exp(-Bi\\,Fo)\\)로 통합됩니다.",
+            "prose": "열전도 속도와 열저장 속도의 비를 나타내는 무차원 시간 **Fourier 수** \\(Fo = \\frac{\\alpha t}{L_c^2}\\)를 도입하면 열시간상수 비율이 \\(\\frac{t}{\\tau_t} = \\left(\\frac{h L_c}{k}\\right)\\left(\\frac{\\alpha t}{L_c^2}\\right) = Bi\\,Fo\\)로 정확히 결합됩니다.\n\n\\(\\frac{\\theta}{\\theta_i} = \\exp(-Bi\\,Fo)\\)\n\n주의할 점은 \\(Bi\\)의 분모 \\(k\\)가 유체가 아니라 **고체**의 열전도도라는 사실이며, 뒤의 대류 개론에서 배우는 Nusselt 수와 형태는 닮았지만 분모 물성이 서로 다릅니다.",
+            "stageState": {
+              "assetId": "causal-ch05-transient",
+              "step": 1
+            }
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-ch05-02",
+            "belief": "금속은 열전도도가 크므로 어떤 냉각 환경에서도 집중용량법을 써도 된다고 생각하기 쉽습니다.",
+            "refute": "강한 강제 대류나 담금질(\\(h\\)가 매우 큼) 또는 큰 치수(\\(L_c\\)가 큼)에서는 금속이라도 \\(Bi = \\frac{hL_c}{k} \\ge 0.1\\)이 되어 집중용량법이 깨집니다.",
+            "why": "고체의 \\(k\\)만 보고 외부 대류계수 \\(h\\)와 특성길이 \\(L_c\\)의 곱을 함께 비교하지 않기 때문입니다.",
+            "model": "모든 과도전도 문제의 첫 걸음은 반드시 \\(L_c = \\frac{V}{A_s}\\)와 \\(Bi = \\frac{hL_c}{k}\\)를 계산해 0.1과 대조하는 것입니다.",
+            "note": "금속은 열전도도가 크므로 어떤 냉각 환경에서도 집중용량법을 써도 된다고 생각하기 쉽습니다. 그렇지 않습니다 — 강한 강제 대류나 담금질(\\(h\\)가 매우 큼) 또는 큰 치수(\\(L_c\\)가 큼)에서는 금속이라도 \\(Bi = \\frac{hL_c}{k} \\ge 0.1\\)이 되어 집중용량법이 깨집니다. 고체의 \\(k\\)만 보고 외부 대류계수 \\(h\\)와 특성길이 \\(L_c\\)의 곱을 함께 비교하지 않기 때문입니다. 바르게 보면 모든 과도전도 문제의 첫 걸음은 반드시 \\(L_c = \\frac{V}{A_s}\\)와 \\(Bi = \\frac{hL_c}{k}\\)를 계산해 0.1과 대조하는 것입니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-s2-01",
+            "title": "Biot 수가 작을 때 내부 균일 온도 가정의 근거",
+            "prompt": "고체는 바깥 표면부터 식는데도 \\(Bi < 0.1\\)이면 고체 내부 온도가 어디서나 같다고 가정할 수 있는 까닭을 두 저항의 온도차 분배로 답하시오.",
+            "answer": "내부 전도 저항과 외부 대류 저항이 직렬로 전체 온도차를 나눠 가지는데, \\(Bi\\)가 작으면 내부 전도 저항이 외부 대류 저항보다 훨씬 작아 온도차의 거의 전부가 표면 바깥 유체 쪽에 걸리고 고체 내부 온도차가 무시할 만큼 작아지기 때문입니다."
+          },
+          {
+            "id": "wu-ch05-s2-02",
+            "title": "중심·표면 센서 온도 분기 관측 판정",
+            "prompt": "뜨거운 구의 중심과 표면에 온도 센서를 붙였더니 냉각 초기에 두 온도가 크게 벌어졌다가 나중에 겹쳤습니다. 이 냉각 과정 처음부터 집중용량법을 적용할 수 있나요?",
+            "answer": "적용할 수 없습니다. 초기에 중심과 표면의 온도가 크게 벌어졌다는 관측 자체가 공간 균일 온도 가정이 깨졌음을 뜻하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "형상별 특성길이 \\(L_c\\) 선택과 Biot 수 판정",
+          "prompt": "지름 \\(D\\)인 구와 지름 \\(D\\)인 긴 원통 막대에 집중용량법을 검토할 때 (1) 각각의 특성길이 \\(L_c = \\frac{V}{A_s}\\)와 (2) \\(Bi\\) 분모에 넣을 열전도도 물성을 고르시오.",
+          "slot1Label": "① 구와 긴 원통의 특성길이 \\(L_c = \\frac{V}{A_s}\\)",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "구는 \\(L_c = \\frac{D}{6}\\)(\\(\\frac{r_o}{3}\\)), 긴 원통은 \\(L_c = \\frac{D}{4}\\)(\\(\\frac{r_o}{2}\\))"
+            },
+            {
+              "id": "b",
+              "label": "구와 긴 원통 모두 열파가 중심에서 표면까지 이동하는 거리인 반지름 \\(r_o = \\frac{D}{2}\\)을 그대로 특성길이 \\(L_c\\)로 사용"
+            },
+            {
+              "id": "c",
+              "label": "대칭 곡률 비중에 따라 구의 특성길이는 \\(L_c = \\frac{D}{4}\\)(\\(\\frac{r_o}{2}\\)), 긴 원통의 특성길이는 \\(L_c = \\frac{D}{6}\\)(\\(\\frac{r_o}{3}\\))로 대입"
+            }
+          ],
+          "slot2Label": "② \\(Bi = \\frac{h L_c}{k}\\)의 분모 \\(k\\) 물성",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "열이 내부를 전도하는 고체 자체의 열전도도 \\(k_{solid}\\)"
+            },
+            {
+              "id": "y",
+              "label": "표면을 감싸고 흐르는 주변 유체의 열전도도 \\(k_{fluid}\\)"
+            },
+            {
+              "id": "z",
+              "label": "고체와 유체 열전도도의 산술평균"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "부피 대 표면적 비는 구 \\(\\frac{r_o}{3}\\), 긴 원통 \\(\\frac{r_o}{2}\\), 양면 평판 \\(L\\)이며, \\(Bi\\)의 \\(k\\)는 반드시 고체의 열전도도입니다.",
+          "errMsg": "구와 긴 원통에 \\(L_c=\\frac{V}{A_s}\\)를 각각 적용하세요. \\(Bi\\)는 표면 대류 열저항에 대한 고체 내부 전도 열저항의 비이므로 고체의 열전도도를 씁니다."
+        }
+      },
+      {
+        "id": "sec-5-3",
+        "num": "5.3절",
+        "heading": "Biot 수가 클 때 — 공간 효과",
+        "topicTag": "1항 근사해와 반무한 고체",
+        "legacyAnchors": [
+          "sec-5-3"
+        ],
+        "defaultAsset": "fig-ch05-one-term-fo",
+        "assets": [
+          "fig-ch05-one-term-fo",
+          "fig-ch05-convection-setup",
+          "causal-ch05-transient"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch05-one-term-fo",
+            "kind": "conceptual",
+            "title": "1항 근사 — Fo 0.2 부터",
+            "anchorText": "**2. 대칭 형상의 1항 근사해**",
+            "groundClass": "other",
+            "svg": "<svg data-gen='열전달/theory-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -29.3 640 370.5' role='img' aria-label='Bi 가 1 인 평면벽 중심의 무차원 온도를 Fo 에 대해 그렸다. 급수 전체는 1 에서 출발해 내려가고, 첫 항만 남긴 점선은 1.12 에서 출발해 처음에는 위로 벗어나 있다가 Fo 0.2 에서 차이가 1.5 퍼센트로 줄고 그 뒤로는 실선과 겹친다'><text x='320.0' y='-6.0' font-size='17.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>급수 첫 항만 남겨도 되는 때 — Fo 가 0.2 를 넘으면</text><line x1='100.0' y1='270.0' x2='547.0' y2='270.0' stroke='#1f2933' stroke-width='1.6'/><path d='M560.00 270.00 L547.00 276.50 L547.00 263.50 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><line x1='100.0' y1='270.0' x2='100.0' y2='59.0' stroke='#1f2933' stroke-width='1.6'/><path d='M100.00 46.00 L106.50 59.00 L93.50 59.00 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><text x='110.0' y='40.0' font-size='15.75' fill='#1f2933' text-anchor='start'>판 중심 무차원 온도</text><line x1='94.0' y1='220.0' x2='100.0' y2='220.0' stroke='#1f2933' stroke-width='1.4'/><text x='84.0' y='225.0' font-size='15.75' fill='#1f2933' text-anchor='end'>0.6</text><line x1='94.0' y1='120.0' x2='100.0' y2='120.0' stroke='#1f2933' stroke-width='1.4'/><text x='84.0' y='125.0' font-size='15.75' fill='#1f2933' text-anchor='end'>1</text><line x1='310.0' y1='270.0' x2='310.0' y2='276.0' stroke='#1f2933' stroke-width='1.4'/><text x='310.0' y='298.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.5</text><line x1='520.0' y1='270.0' x2='520.0' y2='276.0' stroke='#1f2933' stroke-width='1.4'/><text x='520.0' y='298.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text x='574.0' y='275.0' font-size='15.75' fill='#1f2933' text-anchor='start'>Fo</text><path d='M100.0 120.0 L104.2 120.0 L108.4 120.0 L112.6 120.0 L116.8 120.0 L121.0 120.1 L125.2 120.2 L129.4 120.4 L133.6 120.7 L137.8 121.2 L142.0 121.7 L146.2 122.4 L150.4 123.2 L154.6 124.1 L158.8 125.1 L163.0 126.1 L167.2 127.2 L171.4 128.4 L175.6 129.7 L179.8 131.0 L184.0 132.3 L188.2 133.7 L192.4 135.1 L196.6 136.6 L200.8 138.0 L205.0 139.5 L209.2 141.0 L213.4 142.5 L217.6 144.0 L221.8 145.5 L226.0 147.1 L230.2 148.6 L234.4 150.1 L238.6 151.6 L242.8 153.2 L247.0 154.7 L251.2 156.2 L255.4 157.7 L259.6 159.3 L263.8 160.8 L268.0 162.3 L272.2 163.8 L276.4 165.2 L280.6 166.7 L284.8 168.2 L289.0 169.7 L293.2 171.1 L297.4 172.6 L301.6 174.0 L305.8 175.4 L310.0 176.9 L314.2 178.3 L318.4 179.7 L322.6 181.1 L326.8 182.5 L331.0 183.8 L335.2 185.2 L339.4 186.6 L343.6 187.9 L347.8 189.3 L352.0 190.6 L356.2 191.9 L360.4 193.2 L364.6 194.5 L368.8 195.8 L373.0 197.1 L377.2 198.4 L381.4 199.6 L385.6 200.9 L389.8 202.1 L394.0 203.4 L398.2 204.6 L402.4 205.8 L406.6 207.0 L410.8 208.2 L415.0 209.4 L419.2 210.6 L423.4 211.8 L427.6 212.9 L431.8 214.1 L436.0 215.2 L440.2 216.4 L444.4 217.5 L448.6 218.6 L452.8 219.8 L457.0 220.9 L461.2 222.0 L465.4 223.1 L469.6 224.1 L473.8 225.2 L478.0 226.3 L482.2 227.3 L486.4 228.4 L490.6 229.4 L494.8 230.5 L499.0 231.5 L503.2 232.5 L507.4 233.5 L511.6 234.5 L515.8 235.5 L520.0 236.5' fill='none' stroke='#0072B2' stroke-width='3.4' stroke-linejoin='round'/><path class='guide' stroke-dasharray='8 5' d='M100.0 90.2 L104.2 92.3 L108.4 94.3 L112.6 96.4 L116.8 98.4 L121.0 100.4 L125.2 102.4 L129.4 104.3 L133.6 106.3 L137.8 108.2 L142.0 110.2 L146.2 112.1 L150.4 114.0 L154.6 115.9 L158.8 117.8 L163.0 119.6 L167.2 121.5 L171.4 123.3 L175.6 125.1 L179.8 126.9 L184.0 128.7 L188.2 130.5 L192.4 132.3 L196.6 134.0 L200.8 135.8 L205.0 137.5 L209.2 139.2 L213.4 140.9 L217.6 142.6 L221.8 144.3 L226.0 145.9 L230.2 147.6 L234.4 149.2 L238.6 150.8 L242.8 152.5 L247.0 154.1 L251.2 155.7 L255.4 157.2 L259.6 158.8 L263.8 160.4 L268.0 161.9 L272.2 163.4 L276.4 165.0 L280.6 166.5 L284.8 168.0 L289.0 169.5 L293.2 171.0 L297.4 172.4 L301.6 173.9 L305.8 175.3 L310.0 176.8 L314.2 178.2 L318.4 179.6 L322.6 181.0 L326.8 182.4 L331.0 183.8 L335.2 185.2 L339.4 186.5 L343.6 187.9 L347.8 189.2 L352.0 190.5 L356.2 191.9 L360.4 193.2 L364.6 194.5 L368.8 195.8 L373.0 197.1 L377.2 198.3 L381.4 199.6 L385.6 200.9 L389.8 202.1 L394.0 203.4 L398.2 204.6 L402.4 205.8 L406.6 207.0 L410.8 208.2 L415.0 209.4 L419.2 210.6 L423.4 211.8 L427.6 212.9 L431.8 214.1 L436.0 215.2 L440.2 216.4 L444.4 217.5 L448.6 218.6 L452.8 219.8 L457.0 220.9 L461.2 222.0 L465.4 223.1 L469.6 224.1 L473.8 225.2 L478.0 226.3 L482.2 227.3 L486.4 228.4 L490.6 229.4 L494.8 230.5 L499.0 231.5 L503.2 232.5 L507.4 233.5 L511.6 234.5 L515.8 235.5 L520.0 236.5' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-linejoin='round'/><path class='guide' stroke-dasharray='4 4' d='M184.0 270.0 L184.0 96.0' fill='none' stroke='#5b6470' stroke-width='1.4' stroke-linejoin='round'/><text x='184.0' y='298.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.2</text><text x='192.0' y='104.0' font-size='15.75' fill='#5b6470' text-anchor='start'>여기서 차이 1.5 %</text><text x='116.8' y='80.2' font-size='15.75' fill='#D55E00' text-anchor='start'>첫 항만(점선) — 처음엔 1.12 로 틀림</text><text x='352.0' y='174.6' font-size='15.75' fill='#0072B2' text-anchor='start'>급수 전체(실선)</text><text x='320.0' y='328.0' font-size='13.4' fill='#5b6470' text-anchor='middle'>Bi = 1 인 평면벽. Fo 가 클수록 뒤 항들이 먼저 사라지고 첫 항만 남습니다</text></svg>",
+            "rationale": "「Fo > 0.2 면 첫 항으로 충분하다」는 문턱이 왜 그 값인지는 급수 전체와 첫 항을 겹쳐야 보인다. Bi = 1 평면벽 중심 온도를 40 항 급수와 첫 항으로 그려, 처음엔 첫 항이 1.12 로 틀리다가 Fo 0.2 에서 차이가 1.5 % 로 줄고 그 뒤 겹치는 것을 보인다. 고윳값 ζ tan ζ = Bi 와 계수는 theory-figures.py 가 다시 계산한다. sec-5-2 의 Bi 비교 그림과 겹치지 않게 이 절은 시간 축(Fo)만 맡는다.",
+            "afterParagraph": 3
+          },
+          {
+            "id": "fig-ch05-convection-setup",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "대류 냉각을 받는 평면벽과 원통, 구",
+            "anchorText": "**2. 대칭 형상의 1항 근사해**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -6.3 640 348.1' role='img' data-gen='svg_tbfig' aria-label='갑작스런 대류 냉각(T_i > T∞)을 받는 1차원 계. 왼쪽은 두께 2L 평면벽(중심면 x = 0), 오른쪽은 반지름 r_o 인 긴 원통·구(중심 r = 0). 열은 고체에서 바깥 저온 유체(T∞, h)로 빠져나간다'><rect x='126.0' y='70.0' width='120.0' height='192.0' fill='#f3c9b5' stroke='#3a4252' stroke-width='1.8'/><line class='guide' x1='186.0' y1='52.0' x2='186.0' y2='258.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='8 3 2 3'/><line x1='122.0' y1='118.0' x2='96.0' y2='118.0' stroke='#D55E00' stroke-width='1.9'/><path d='M86.00 118.00 L96.00 113.00 L96.00 123.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='250.0' y1='118.0' x2='276.0' y2='118.0' stroke='#D55E00' stroke-width='1.9'/><path d='M286.00 118.00 L276.00 123.00 L276.00 113.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='122.0' y1='166.0' x2='96.0' y2='166.0' stroke='#D55E00' stroke-width='1.9'/><path d='M86.00 166.00 L96.00 161.00 L96.00 171.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='250.0' y1='166.0' x2='276.0' y2='166.0' stroke='#D55E00' stroke-width='1.9'/><path d='M286.00 166.00 L276.00 171.00 L276.00 161.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='122.0' y1='214.0' x2='96.0' y2='214.0' stroke='#D55E00' stroke-width='1.9'/><path d='M86.00 214.00 L96.00 209.00 L96.00 219.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='250.0' y1='214.0' x2='276.0' y2='214.0' stroke='#D55E00' stroke-width='1.9'/><path d='M286.00 214.00 L276.00 219.00 L276.00 209.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='62.0' y='96.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>∞</tspan><tspan dy='-2.5'>, h</tspan></text><text x='286.0' y='96.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>∞</tspan><tspan dy='-2.5'>, h</tspan></text><text x='156.0' y='172.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>i</tspan></text><g class='dim'>\n  <line x1='126.00' y1='274.55' x2='126.00' y2='304.46' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='246.00' y1='274.55' x2='246.00' y2='304.46' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='142.21' y1='294.00' x2='229.79' y2='294.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M126.00 294.00 L142.21 289.62 L142.21 298.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M246.00 294.00 L229.79 298.38 L229.79 289.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='186.00' y='288.33' font-size='15.8' fill='#2c3a44' text-anchor='middle'>2L</text>\n</g><text x='186.0' y='44.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>x = 0 (중심면)</text><line x1='330.0' y1='16.0' x2='330.0' y2='298.0' stroke='#cbd5e1' stroke-width='1.2'/><circle cx='474.0' cy='166.0' r='76.0' fill='#f3c9b5' stroke='#3a4252' stroke-width='1.8'/><line x1='474.0' y1='166.0' x2='550.0' y2='166.0' stroke='#3a4252' stroke-width='1.4'/><circle cx='474.0' cy='166.0' r='3.2' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><text x='462.0' y='190.0' font-size='15.75' fill='#1f2933' text-anchor='end'>r = 0</text><text x='512.0' y='190.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>r<tspan dy='2.5' font-size='84%'>o</tspan></text><line x1='556.0' y1='166.0' x2='580.0' y2='166.0' stroke='#D55E00' stroke-width='1.9'/><path d='M590.00 166.00 L580.00 171.00 L580.00 161.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='84.0' x2='474.0' y2='60.0' stroke='#D55E00' stroke-width='1.9'/><path d='M474.00 50.00 L479.00 60.00 L469.00 60.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='392.0' y1='166.0' x2='368.0' y2='166.0' stroke='#D55E00' stroke-width='1.9'/><path d='M358.00 166.00 L368.00 161.00 L368.00 171.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='248.0' x2='474.0' y2='272.0' stroke='#D55E00' stroke-width='1.9'/><path d='M474.00 282.00 L469.00 272.00 L479.00 272.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='474.0' y='142.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>i</tspan></text><text x='570.0' y='78.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>T<tspan dy='2.5' font-size='84%'>∞</tspan><tspan dy='-2.5'>, h</tspan></text><text x='186.0' y='16.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>평면벽</text><text x='474.0' y='16.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>원통과 구</text><text x='320.0' y='328.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>대류 냉각(T<tspan dy='2.5' font-size='84%'>i</tspan><tspan dy='-2.5'> &gt; </tspan>T<tspan dy='2.5' font-size='84%'>∞</tspan><tspan dy='-2.5'>): 열이 고체 표면에서 바깥 유체로 빠져나갑니다</tspan></text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 5.6 의 생각을 우리 그림으로 다시 그림(fa_tbH6). 정확해가 알려진 세 형상의 문제 설정(처음 온도 · 양쪽 대류 · 무차원 위치)을 한 장에 모았다.",
+            "afterParagraph": 3
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-5-3-b1",
+            "anchor": "\\(Bi \\ge 0.1\\)이면 고체 내부 온도 구배를 무시할 수 없으며, \\(Fo > 0.2\\) 구간에서는 무한급수 해의 첫 항만 남긴 1항 근사해가 충분히 정확합니다.",
+            "prose": "\\(Bi \\ge 0.1\\)인 경우에는 온도가 시간과 위치의 함수 \\(T(x,t)\\)가 되어 [[ch02:sec-2-3|2장]]의 과도 열확산방정식을 풀어야 합니다. 대칭 평면벽(두께 \\(2L\\)), 긴 원통(반지름 \\(r_o\\)), 구(반지름 \\(r_o\\))의 정확해는 무한급수이지만, 무차원 시간 **\\(Fo = \\frac{\\alpha t}{L^2} > 0.2\\)**가 지나면 고차 지수항들이 급격히 사라져 첫 항만 남긴 **1항 근사해**로 충분한 정확도를 얻습니다.\n\n\\(\\theta_0^* = \\frac{T(0,t) - T_\\infty}{T_i - T_\\infty} = C_1 \\exp(-\\zeta_1^2 Fo)\\)\n\n고유치 \\(\\zeta_1\\)과 계수 \\(C_1\\)은 Biot 수(여기서는 반두께 \\(L\\) 또는 외반지름 \\(r_o\\) 기준)만으로 정리된 표에서 조회하며, 누적 방열비 \\(\\frac{Q}{Q_o}\\)도 같은 \\(\\zeta_1\\)과 \\(\\theta_0^*\\)로 계산합니다.",
+            "stageState": {
+              "assetId": "fig-ch05-one-term-fo",
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-5-3-b2",
+            "anchor": "가열·냉각 초기에 열파가 아직 반대면이나 중심에 닿지 않는 짧은 시간(\\(Fo \\ll 0.2\\))에는 유한 고체도 반무한 고체 모델로 근사합니다.",
+            "prose": "과도전도 3대 모델의 선택 기준과 실전 3단 사다리를 한 표로 정리하면 어떤 과도 문제든 모델 분기를 틀리지 않습니다.\n\n| 비교 축 | 집중용량법 (Lumped) | 1항 근사해 (One-Term) | 반무한 고체 (Semi-Infinite) |\n|---|---|---|---|\n| 판정 조건 | \\(Bi = \\frac{hL_c}{k} < 0.1\\) | \\(Bi \\ge 0.1\\) 이고 \\(Fo = \\frac{\\alpha t}{L^2} > 0.2\\) | 아주 짧은 초기 시간(\\(Fo \\ll 0.2\\), 반대면 미도달) |\n| 공간 온도 분포 | 무시 (전체 균일 \\(T(t)\\)) | 중심–표면 차이를 코사인·베셀 항으로 반영 | 표면 근처만 오차함수 \\(\\mathrm{erfc}\\)로 변화 |\n| 기준 길이 | \\(L_c = \\frac{V}{A_s}\\) (판 \\(L\\), 원통 \\(\\frac{r_o}{2}\\), 구 \\(\\frac{r_o}{3}\\)) | 반두께 \\(L\\) 또는 외반지름 \\(r_o\\) | 깊이 좌표 \\(x\\)와 확산길이 \\(\\sqrt{4\\alpha t}\\) |\n\n- **1단(Biot 판정):** \\(L_c = \\frac{V}{A_s}\\)로 \\(Bi < 0.1\\) 여부를 먼저 가릅니다.\n- **2단(Fourier 분기):** \\(Bi \\ge 0.1\\)이면 \\(Fo > 0.2\\)는 1항 근사, 초기 짧은 시간은 반무한 고체로 분기합니다.\n- **3단(시간·에너지 역산):** 지수식이나 1항 근사 표의 \\(\\zeta_1, C_1\\)로 목표 시간과 누적 방열비 \\(\\frac{Q}{Q_o}\\)를 구합니다.",
+            "stageState": {
+              "assetId": "fig-ch05-convection-setup",
+              "step": 2
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch05-s3-01",
+            "title": "열전도도 절반 시 1항 근사 시작 시각 변화",
+            "prompt": "두께와 밀도, 비열은 같지만 열전도도 \\(k\\)만 절반인 평판을 같은 조건으로 식힐 때, 1항 근사해가 타당해지는 기준 시각(\\(Fo = 0.2\\))은 더 빨라지나요 늦어지나요?",
+            "answer": "두 배 늦어집니다. 열전도도가 절반이면 열확산계수 \\(\\alpha\\)도 절반이 되므로 \\(t = \\frac{0.2 L^2}{\\alpha}\\)가 두 배 길어집니다."
+          },
+          {
+            "id": "wu-ch05-s3-02",
+            "title": "반무한 고체 근사의 물리적 성립 구간",
+            "prompt": "유한 두께의 콘크리트 슬래브 표면을 갑자기 가열할 때, 어느 시점까지 반무한 고체 모델로 근사할 수 있나요?",
+            "answer": "표면에서 들어온 열파가 아직 슬래브 반대쪽 면이나 중심면의 온도를 바꾸지 못할 만큼 초기의 짧은 시간(\\(Fo \\ll 0.2\\)) 동안입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "Bi, Fo 기반 과도전도 3대 모델 분기",
+          "prompt": "대류 냉각 중인 평면벽(반두께 \\(L\\))에서 (1) \\(Bi = 0.4\\), \\(Fo = 0.8\\)일 때와 (2) \\(Bi = 1.5\\), \\(Fo = 0.02\\)일 때 각각 알맞은 해석 모델을 고르시오.",
+          "slot1Label": "① \\(Bi = 0.4\\), \\(Fo = 0.8\\) 구간 모델 선택",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(Bi \\ge 0.1\\)이므로 집중용량법은 불가하고 \\(Fo > 0.2\\)이므로 1항 근사해를 적용"
+            },
+            {
+              "id": "b",
+              "label": "무차원 시간 \\(Fo > 0.2\\)에 도달해 구배가 완만해지면 Biot 수 크기와 무관하게 집중용량법으로 근사 가능"
+            },
+            {
+              "id": "c",
+              "label": "시간이 충분히 지난 \\(Fo = 0.8\\) 구간에서도 초기 응답 해석용 반무한 고체 오차함수 해를 그대로 적용"
+            }
+          ],
+          "slot2Label": "② \\(Bi = 1.5\\), \\(Fo = 0.02\\) 초기 구간 모델 선택",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "표면 부근에는 반무한 고체 근사를 적용하거나 유한 평판 급수의 여러 항을 계산"
+            },
+            {
+              "id": "y",
+              "label": "1항 근사해만 써도 오차 1 % 이내로 정확"
+            },
+            {
+              "id": "z",
+              "label": "집중용량법으로 중심과 표면이 같다고 가정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "첫 조건에서는 평판 해의 고차항이 충분히 작아 1항 근사를 씁니다. 두 번째 조건에서는 열이 침투한 깊이가 반두께보다 작아 표면 부근을 반무한 고체로 근사할 수 있습니다.",
+          "errMsg": "\\(Fo=0.2\\)는 1항 근사의 적용을 가늠하는 경험 기준입니다. 그보다 작다는 이유만으로 반무한 고체를 선택하지 말고, 반대쪽 경계의 영향이 작은지 확인하세요."
+        },
+        "workedExample": {
+          "id": "we-ch05-s3-sphere-qratio",
+          "title": "구의 1항 근사해 누적 방열비 산출",
+          "given": "대류 냉각 중인 구(\\(Bi \\ge 0.1\\), \\(Fo > 0.2\\))의 1항 근사해에서 고유치 \\(\\zeta_1 = 1.000\\,\\mathrm{rad}\\), 중심 무차원 초과온도 \\(\\theta_0^* = 0.500\\)이 얻어졌습니다.",
+          "objectives": [
+            "ch05-lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 구의 1항 근사 누적 방열비 식 \\(\\frac{Q}{Q_o} = 1 - \\frac{3\\theta_0^*}{\\zeta_1^3}(\\sin\\zeta_1 - \\zeta_1\\cos\\zeta_1)\\)에서 괄호 안 값은 \\(\\sin(1.000) - 1.000\\cos(1.000) =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(0.301\\)",
+              "explain": "\\(\\zeta_1\\)은 반드시 라디안으로 계산하며 \\(0.8415 - 0.5403 = 0.3012\\)입니다."
+            },
+            {
+              "text": "2단계: 최대 방열량 대비 실제 누적 방열비는 \\(\\frac{Q}{Q_o} = 1 - 3(0.500)(0.3012) =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(0.548\\)",
+              "explain": "\\(1 - 0.4518 = 0.5482 \\approx 0.548\\), 즉 초기 초과 내부 에너지의 약 54.8 %가 빠져나갔습니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "lumped-capacitance-exponential-decay",
+        "sectionRef": "sec-5-1",
+        "kind": "derivation",
+        "topic": "지배방정식을 만든다",
+        "name": "집중용량법의 지수감쇠식 — 고체 전체 에너지수지",
+        "figure": {
+          "id": "fig-ch05-lumped-body",
+          "svg": "<svg viewBox='0 32 640 235.5' xmlns='http://www.w3.org/2000/svg'><rect y='32' width='640' height='235.5' rx='10' fill='#f2f5ee'/><g id='g-title'><text data-emph='title' x='320' y='50' text-anchor='middle' font-size='17.6' font-weight='700' fill='#2c3a44'>집중계 에너지수지</text></g><g id='g-body'><circle data-group=\"body\" cx='280' cy='150' r='70' fill='#fffdf8' stroke='#2c3a44' stroke-width='2'/><text x='280' y='155' text-anchor='middle' font-size='15.75' fill='#2c3a44'>T(t)</text></g><g id='g-tinf'><text x='440' y='156' text-anchor='start' font-size='15.75' fill='#2c3a44'>T<tspan dy='2.5' font-size='83.3%'>∞</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-qconv'><path d='M350 150H394' stroke='#2c3a44' stroke-width='1.5' fill='none'/><path d='M394 145 L404 150 L394 155 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='390' y='124' text-anchor='middle' font-size='15.75' fill='#2c3a44'>q<tspan dy='2.5' font-size='83.3%'>conv</tspan><tspan dy='-2.5'></tspan></text></g><g id='g-note-1' class='fig-note'><text x='320' y='260' text-anchor='middle' font-size='13.21' fill='#2c3a44'>고체 전체를 하나의 검사질량으로 봅니다 — 온도 T(t)는 위치에 무관합니다</text></g><g id='g-note-2' class='fig-note'><text x='320' y='260' text-anchor='middle' font-size='13.21' fill='#2c3a44'>표면 대류 손실</text></g><g id='g-note-3' class='fig-note'><text x='320' y='260' text-anchor='middle' font-size='13.21' fill='#2c3a44'>저장 = 대류 손실</text></g><g id='g-note-4' class='fig-note'><text x='320' y='260' text-anchor='middle' font-size='13.21' fill='#2c3a44'>초과온도로 치환</text></g><g id='g-note-5' class='fig-note'><text x='320' y='260' text-anchor='middle' font-size='13.21' fill='#2c3a44'>초기조건 대입, 지수감쇠</text></g><g id='g-note-6' class='fig-note'><text x='320' y='260' text-anchor='middle' font-size='13.21' fill='#2c3a44'>시간상수 = 열저항 × 열용량</text></g></svg>",
+          "groundClass": "other"
+        },
+        "latex": [
+          "\\frac{\\theta}{\\theta_i} = \\exp\\left(-\\frac{t}{\\tau_t}\\right)"
+        ],
+        "variables": {
+          "\\theta": "초과온도 \\(T(t) - T_\\infty\\) (K)",
+          "\\tau_t": "\\(\\frac{\\rho V c}{hA_s}\\): 열시간상수 (s)",
+          "R_t": "\\(\\frac{1}{hA_s}\\): 대류 열저항 (\\(\\mathrm{K/W}\\))",
+          "C_t": "\\(\\rho V c\\): 열용량 (\\(\\mathrm{J/K}\\))"
+        },
+        "derivationSteps": [
+          {
+            "text": "고체 전체를 하나의 검사질량으로 봅니다. 온도 \\(T(t)\\)가 위치에 무관하게 균일하다고 가정합니다.",
+            "equations": [
+              "T = T(t)"
+            ],
+            "show": [
+              "g-title",
+              "g-body",
+              "g-note-1"
+            ]
+          },
+          {
+            "text": "표면에서 대류로 에너지가 빠져나갑니다.",
+            "equations": [
+              "q_{conv} = hA_s(T - T_\\infty)"
+            ],
+            "show": [
+              "g-title",
+              "g-body",
+              "g-tinf",
+              "g-qconv",
+              "g-note-2"
+            ]
+          },
+          {
+            "text": "저장(내부에너지가 줄어드는 비율)이 대류로 빠져나가는 양과 같다는 에너지수지를 세웁니다.",
+            "equations": [
+              "-\\rho V c\\frac{dT}{dt} = hA_s(T - T_\\infty)"
+            ],
+            "show": [
+              "g-title",
+              "g-body",
+              "g-tinf",
+              "g-qconv",
+              "g-note-3"
+            ]
+          },
+          {
+            "text": "초과온도 \\(\\theta = T - T_\\infty\\)로 바꿔 쓰면 1계 선형 상미분방정식이 됩니다.",
+            "equations": [
+              "\\frac{d\\theta}{dt} = -\\frac{hA_s}{\\rho V c}\\theta"
+            ],
+            "show": [
+              "g-title",
+              "g-body",
+              "g-tinf",
+              "g-qconv",
+              "g-note-4"
+            ]
+          },
+          {
+            "text": "초기조건 \\(\\theta(0) = \\theta_i\\)를 대입해 풀면 지수감쇠 형태를 얻습니다.",
+            "equations": [
+              "\\frac{\\theta}{\\theta_i} = \\exp\\left(-\\frac{hA_s}{\\rho V c}t\\right)"
+            ],
+            "show": [
+              "g-title",
+              "g-body",
+              "g-tinf",
+              "g-qconv",
+              "g-note-5"
+            ]
+          },
+          {
+            "text": "지수의 시간상수를 열저항 \\(R_t\\)와 열용량 \\(C_t\\)의 곱으로 다시 쓸 수 있습니다.",
+            "equations": [
+              "\\tau_t = \\frac{\\rho V c}{hA_s} = R_t C_t",
+              "\\frac{\\theta}{\\theta_i} = \\exp\\left(-\\frac{t}{\\tau_t}\\right)"
+            ],
+            "show": [
+              "g-title",
+              "g-body",
+              "g-tinf",
+              "g-qconv",
+              "g-note-6"
+            ]
+          }
+        ],
+        "assumptions": [
+          "고체 내부의 온도 구배는 무시할 만큼 작습니다(Biot 수가 작다는 가정, sec-5-2에서 정당화됩니다).",
+          "\\(h\\), \\(\\rho\\), \\(c\\)는 이 과정 동안 상수로 봅니다.",
+          "\\(T_\\infty\\)는 시간에 무관한 상수입니다."
+        ],
+        "notes": "이 지수감쇠는 저항 R로 방전되는 RC 회로의 전압과 같은 구조이고, τt가 그 시간상수 RC에 대응합니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-ch05-lumped-r1",
+            "stage": "recall",
+            "prompt": "이 유도의 첫 단계(에너지수지)에서 저장 항의 부호가 음수인 이유는 무엇인가요?",
+            "answer": "고체가 식는 과정(T > T∞)을 가정했으므로 내부에너지가 시간에 따라 줄어들기 때문입니다."
+          }
+        ]
+      },
+      {
+        "id": "lumped-capacitance-biot-validity",
+        "sectionRef": "sec-5-2",
+        "kind": "derivation",
+        "topic": "Biot 수 판정 근거를 유도한다",
+        "name": "집중용량법 Biot 수 — 내부 전도 대 외부 대류 저항 비",
+        "latex": [
+          "Bi = \\frac{hL_c}{k} = \\frac{R_{t,cond}}{R_{t,conv}} < 0.1"
+        ],
+        "variables": {
+          "L_c": "특성길이 \\(\\frac{V}{A_s}\\) (m)",
+          "h": "외부 대류 열전달계수 (\\(\\mathrm{W/(m^2\\cdot K)}\\))",
+          "k": "고체 열전도율 (\\(\\mathrm{W/(m\\cdot K)}\\))"
+        },
+        "derivationSteps": [
+          {
+            "text": "정상상태에서 고체 내부의 전도 열류와 표면의 대류 열류가 같다는 경계조건을 씁니다.",
+            "equations": [
+              "\\frac{kA}{L}(T_{s,1} - T_{s,2}) = hA(T_{s,2} - T_\\infty)"
+            ]
+          },
+          {
+            "text": "두 온도차의 비로 재정리하면 전도 저항과 대류 저항의 비가 드러납니다.",
+            "equations": [
+              "\\frac{T_{s,1} - T_{s,2}}{T_{s,2} - T_\\infty} = \\frac{R_{t,cond}}{R_{t,conv}} = \\frac{hL}{k}"
+            ]
+          },
+          {
+            "text": "임의의 3차원 형상에 대해 특성길이를 부피 대 표면적 비로 일반화해 Biot 수를 정의합니다.",
+            "equations": [
+              "L_c = \\frac{V}{A_s},\\qquad Bi = \\frac{hL_c}{k}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "고체 내부 온도차가 유체-표면 온도차보다 충분히 작아야 집중용량 가정이 성립합니다."
+        ],
+        "notes": "Biot 수가 0.1보다 작으면 고체 내부 온도 편차가 5 % 안팎으로 억제되어 균일 온도 근사가 실용적으로 타당합니다."
+      },
+      {
+        "id": "f-ch05-summary",
+        "kind": "summary",
+        "topic": "과도 전도 정리",
+        "name": "집중용량법에서 Biot 수 판정, 공간 효과까지",
+        "appliesTo": "과도 전도 문항에서 집중용량법을 쓸지, 공간 효과를 풀지 먼저 가를 때",
+        "latex": [
+          "Bi = \\frac{hL_c}{k},\\quad L_c = \\frac{V}{A_s}",
+          "\\tau_t = \\frac{\\rho V c}{hA_s} = R_t C_t,\\quad \\frac{\\theta}{\\theta_i} = \\exp\\left(-\\frac{t}{\\tau_t}\\right) = \\exp\\left(-Bi\\,Fo_c\\right)",
+          "Fo_c = \\frac{\\alpha t}{L_c^2}\\ (\\text{집중용량법})",
+          "Fo = \\frac{\\alpha t}{L_s^2} > 0.2\\ (\\text{1항 근사해})"
+        ],
+        "variables": {
+          "L_c": "집중용량법 특성길이 \\(\\frac{V}{A_s}\\) (평판 \\(L\\), 긴 원통 \\(\\frac{r_o}{2}\\), 구 \\(\\frac{r_o}{3}\\))",
+          "L_s": "공간 분포 1항 근사용 기준 길이 (평판 반두께 \\(L\\), 원통·구 바깥 반지름 \\(r_o\\))",
+          "Fo_c, Fo": "각각 \\(L_c\\), \\(L_s\\)로 정의한 무차원 시간(Fourier 수)"
+        },
+        "derivationSteps": [
+          "먼저 집중용량법 특성길이 \\(L_c = \\frac{V}{A_s}\\)로 Biot 수를 냅니다. 0.1보다 작으면 고체 안 온도가 거의 균일해 집중용량법을 씁니다.",
+          "집중용량법에서는 초과온도가 열시간상수(\\(\\tau_t = R_t C_t\\)) 또는 \\(\\exp(-Bi\\,Fo_c)\\)로 지수감쇠합니다.",
+          "Biot 수가 0.1 이상이면 공간 분포를 풀어야 하며, 1항 근사해 성립 기준(\\(Fo > 0.2\\))은 \\(L_c\\)가 아니라 반두께·바깥 반지름 \\(L_s\\)로 계산한 Fourier 수로 판정합니다."
+        ],
+        "assumptions": [
+          "물성과 대류계수, 유체 온도가 과정 동안 일정합니다"
+        ],
+        "notes": "지수감쇠의 유도는 집중용량법 유도 카드가 맡습니다. 이 카드는 문항에서 **Biot 수부터 재고 어느 방법으로 갈지 고르는 자리**입니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch05-p02",
+      "lintWaivers": {
+        "calculator-free-first-rung": "0.368 은 e⁻¹ 이라 외워 쓰는 값이다 — t = τ 로 골라 지수가 −1 이 되게 했고, 나머지는 1000 ÷ 10 하나뿐이다"
+      },
+      "section": "sec-5-1",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "열용량이 1 \\(\\mathrm{kJ/K}\\) 이고 표면의 hA_s 가 10 \\(\\mathrm{W/K}\\) 인 작은 부품의 열시간상수를 구하고, 그 시간이 지났을 때 초과온도가 처음의 몇 배인지 구하시오.",
+      "solutionTemplate": "구할 것: \\tau_t\\ [\\mathrm{s}],\\ \\frac{\\theta(\\tau_t)}{\\theta_i} · 조건: \\rho V c = 1\\,\\mathrm{kJ/K},\\ hA_s = 10\\,\\mathrm{W/K}\n기호: \\(\\tau_t\\): 열시간상수 · \\(\\theta = T - T_\\infty\\): 초과온도\n➜ 열시간상수는 열용량을 hA_s 로 나눈 값입니다\n \\tau_t = \\frac{\\rho V c}{hA_s} = \\frac{1000}{10} = ___BLANK_1___\n➜ t = τ_t 이면 지수가 −1 입니다\n \\frac{\\theta}{\\theta_i} = \\exp\\left(-\\frac{t}{\\tau_t}\\right) = \\exp\\left(-\\frac{___@BLANK_1___}{___@BLANK_1___}\\right) = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "1000 을 10 으로 나눕니다",
+          "answer": "100 s",
+          "explanation": "열용량이 크거나 대류가 약할수록 길어집니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "e 의 −1 제곱입니다",
+          "answer": "0.368",
+          "explanation": "시간상수만큼 지나면 처음 온도차의 약 37 % 가 남습니다 — RC 회로의 방전과 같은 모양입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 나눗셈과 e⁻¹ 하나라 그릴 형상이 없다. 집중계는 유도 카드 그림이 맡는다",
+      "objectives": [
+        "ch05-lo1"
+      ]
+    },
+    {
+      "id": "ch05-p01",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-h05-p01-small-aluminium-sphere",
+          "kind": "illustrative",
+          "title": "대류에 놓인 작은 알루미늄 구",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 35.5 640 189' role='img' aria-label='특성길이 0.01 m, 열전도도 200 W/m·K 인 작은 알루미늄 구가 h = 20 W/m²·K 인 대류에 놓인다'><rect x='70.0' y='40.0' width='500.0' height='180.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><circle data-group=\"body\" cx='280.0' cy='130.0' r='56.0' fill='#d9a066' stroke='#a06b2c' stroke-width='1.8'/><text x='377.0' y='81.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>k = 200 W/m·K</text><text x='175.1' y='188.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>특성길이 = 0.01 m</text><text x='158.7' y='72.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>대류 h = 20 W/m²·K</text></svg>"
+        }
+      ],
+      "section": "sec-5-2",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "특성길이 0.01 m, 열전도도 200 \\(\\mathrm{W/m\\cdot K}\\) 인 작은 알루미늄 구가 h = 20 \\(\\mathrm{W/m^2\\cdot K}\\) 인 대류에 놓일 때 Biot 수를 구하고 집중용량법을 쓸 수 있는지 판정하시오.",
+      "solutionTemplate": "구할 것: Bi,\\ Bi < 0.1\\ \\text{집중용량법 판정} · 조건: L_c = 0.01\\,\\mathrm{m},\\ k = 200\\,\\mathrm{W/(m\\cdot K)},\\ h = 20\\,\\mathrm{W/(m^2\\cdot K)}\nBi = \\frac{hL_c}{k} = ___BLANK_1___\n집중용량법 적용 여부: ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "분자를 먼저 곱하면 0.2 입니다",
+          "answer": "\\frac{20 \\times 0.01}{200} = 1\\times10^{-3}",
+          "explanation": "20과 0.01을 곱하면 0.2이고, 0.2를 200으로 나누면 1×10⁻³입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "구한 Biot 수를 이론의 적용 기준과 비교합니다.",
+          "answer": "사용 가능합니다",
+          "explanation": "Bi = 0.001 < 0.1이므로 내부 온도를 거의 균일하게 보는 집중용량법을 적용할 수 있습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch05-lo2"
+      ]
+    },
+    {
+      "id": "ch05-p03",
+      "section": "sec-5-3",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "Biot 수가 0.5, Fourier 수가 0.3 인 평면벽 과도 문제에서 집중용량법을 쓸 수 있는지와 1항 근사해를 쓸 수 있는지 판정하시오.",
+      "solutionTemplate": "구할 것: Bi < 0.1\\ \\text{판정},\\ Fo > 0.2\\ \\text{판정} · 조건: Bi = 0.5,\\ Fo = 0.3\n표: 무차원수 | 주어진 값 | 적용 기준 // 비오 수 \\(Bi\\) | 0.5 | 집중용량법 \\(Bi < 0.1\\) // 푸리에 수 \\(Fo\\) | 0.3 | 1항 근사 \\(Fo > 0.2\\)\n기호: \\(Bi\\): 비오 수(집중용량법 기준) · \\(Fo\\): 푸리에 수(1항 근사해 기준)\n➜ 집중용량법은 Biot 수가 0.1 보다 작아야 합니다\n 집중용량법: ___BLANK_1___\n➜ 1항 근사해는 Fourier 수가 0.2 를 넘어야 합니다\n 1항 근사해: ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0.5 와 0.1 을 견줍니다",
+          "answer": "못 씁니다",
+          "explanation": "고체 안 전도 저항이 대류 저항의 절반이나 되어 중심과 표면의 온도가 뚜렷하게 다릅니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "0.3 과 0.2 를 견줍니다",
+          "answer": "씁니다",
+          "explanation": "충분히 시간이 지나 급수의 둘째 항부터는 무시할 만해졌습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 두 문턱과 견주는 판정이라 그릴 형상이 없다. Biot 수에 따른 내부 구배는 sec-5-2 의 fig-ch05-biot-comparison 이 맡는다",
+      "objectives": [
+        "ch05-lo2",
+        "ch05-lo3"
+      ]
+    },
+    {
+      "id": "ch05-p04",
+      "section": "sec-5-2",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "지름 15 mm 인 강구(ρ = 8000 \\(\\mathrm{kg/m^3}\\), c = 500 \\(\\mathrm{J/kg\\cdot K}\\), k = 40 \\(\\mathrm{W/m\\cdot K}\\))가 300 °C 에서 20 °C, h = 100 \\(\\mathrm{W/m^2\\cdot K}\\) 의 공기에 놓일 때, 집중용량법을 쓸 수 있는지 판정하고 구가 100 °C 로 식는 데 걸리는 시간을 구하시오.",
+      "solutionTemplate": "구할 것: Bi < 0.1\\ \\text{판정},\\ t\\ [\\mathrm{s}] · 조건: D = 15\\,\\mathrm{mm},\\ \\rho = 8000\\,\\mathrm{kg/m^3},\\ c = 500\\,\\mathrm{J/(kg\\cdot K)},\\ k = 40\\,\\mathrm{W/(m\\cdot K)},\\ h = 100\\,\\mathrm{W/(m^2\\cdot K)},\\ \\theta_i = 280\\,\\mathrm{K},\\ \\theta = 80\\,\\mathrm{K}\n➜ 구의 특성길이는 부피를 표면적으로 나눈 값입니다\n L_c = \\frac{V}{A_s} = \\frac{D}{6} = 0.0025\\ \\mathrm{m}\n➜ Biot 수를 냅니다\n Bi = \\frac{hL_c}{k} = \\frac{(100)(0.0025)}{40} = ___BLANK_1___\n➜ 0.1 과 견주면 집중용량법은 ___BLANK_2___\n➜ 시간상수를 냅니다\n \\tau_t = \\frac{\\rho c L_c}{h} = \\frac{(8000)(500)(0.0025)}{100} = ___BLANK_3___\n➜ 지수감쇠식을 t 에 대해 풉니다\n t = \\tau_t\\ln\\frac{\\theta_i}{\\theta} = (___@BLANK_3___)\\ln\\frac{280}{80} = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "100 에 0.0025 를 곱해 40 으로 나눕니다",
+          "answer": "0.00625",
+          "explanation": "대류 저항에 비해 고체 안 전도 저항이 1 % 도 안 됩니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "0.00625 와 0.1 을 견줍니다",
+          "answer": "쓸 수 있습니다",
+          "explanation": "Bi 가 0.1 보다 훨씬 작아 구 안의 온도가 거의 균일합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "분자를 먼저 곱하면 10 000 입니다",
+          "answer": "100\\ \\mathrm{s}",
+          "explanation": "특성길이를 쓰면 부피와 표면적을 따로 구할 필요가 없습니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "ln 3.5 는 약 1.253 입니다",
+          "answer": "125.3\\ \\mathrm{s}",
+          "explanation": "시간상수의 1.25 배가 걸립니다. 처음 온도차의 약 29 % 가 남을 때까지입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h05-p04-steel-ball",
+          "title": "공기 중에 놓인 강구",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 9 640 215.5' role='img' aria-label='지름 15 mm 강구가 300 °C 에서 20 °C, h = 100 W/m²·K 의 공기에 놓인다'><rect x='70.0' y='40.0' width='500.0' height='180.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><circle data-group=\"body\" cx='280.0' cy='130.0' r='56.0' fill='#d9a066' stroke='#a06b2c' stroke-width='1.8'/><g class='callout'><text x='363.5' y='75.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>D = 15 mm</text><line x1='319.6' y1='90.4' x2='324.6' y2='81.7' stroke='#3a4252' stroke-width='1.0'/><line x1='324.6' y1='81.7' x2='402.4' y2='81.7' stroke='#3a4252' stroke-width='1.0'/></g><text x='280.0' y='126.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>300 °C</text><text x='237.4' y='26.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>유체 T<tspan dy='2.5' font-size='83.3%'>∞</tspan><tspan dy='-2.5'> = 20 °C, h = 100 W/m²·K</tspan></text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "ch05-lo1",
+        "ch05-lo2"
+      ]
+    },
+    {
+      "id": "ch05-p05",
+      "section": "sec-5-3",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "양면이 h = 300 \\(\\mathrm{W/m^2\\cdot K}\\) 로 대류하는 두께 20 mm 의 판(k = 15 \\(\\mathrm{W/m\\cdot K}\\), α = 4×10⁻⁶ \\(\\mathrm{m^2/s}\\))을 60 s 동안 가열할 때, Biot 수와 Fourier 수를 구해 집중용량법과 1항 근사해를 쓸 수 있는지 판정하시오.",
+      "solutionTemplate": "구할 것: Bi,\\ Fo,\\ \\text{집중용량법·1항 근사해 판정} · 조건: 2L = 20\\,\\mathrm{mm},\\ k = 15\\,\\mathrm{W/(m\\cdot K)},\\ \\alpha = 4\\times 10^{-6}\\,\\mathrm{m^2/s},\\ h = 300\\,\\mathrm{W/(m^2\\cdot K)},\\ t = 60\\,\\mathrm{s}\n➜ 양면 대류 판의 특성길이는 반두께 L = 0.01 m 입니다\n Bi = \\frac{hL}{k} = \\frac{(300)(0.01)}{15} = ___BLANK_1___\n➜ 0.1 과 견주면 집중용량법은 ___BLANK_2___\n➜ 이어서 Fourier 수를 냅니다\n Fo = \\frac{\\alpha t}{L^2} = \\frac{(4\\times10^{-6})(60)}{(0.01)^2} = ___BLANK_3___\n➜ 0.2 와 견주면 1항 근사해는 ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "300 에 0.01 을 곱해 15 로 나눕니다",
+          "answer": "0.200",
+          "explanation": "고체 안 전도 저항이 대류 저항의 20 % 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "0.200 과 0.1 을 견줍니다",
+          "answer": "쓸 수 없습니다",
+          "explanation": "문턱 0.1 의 두 배라 중심과 표면의 온도 차이를 무시할 수 없습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "분자는 2.4×10⁻⁴, 분모는 10⁻⁴ 입니다",
+          "answer": "2.40",
+          "explanation": "열이 반두께를 지나가기에 시간이 충분히 흘렀다는 뜻입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "2.40 과 0.2 를 견줍니다",
+          "answer": "쓸 수 있습니다",
+          "explanation": "Fo 가 문턱 0.2 를 훨씬 넘어 급수의 첫 항만으로 충분합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h05-p05-plate-both-sides",
+          "title": "양면 대류하는 판",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 45.5 640 215.5' role='img' aria-label='양면이 h = 300 W/m²·K 로 대류하는 두께 20 mm 의 판을 60 s 동안 가열한다'><rect data-group=\"body\" x='90.0' y='50.0' width='180.0' height='150.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><rect data-group=\"body\" x='370.0' y='50.0' width='180.0' height='150.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><rect data-group=\"body\" x='270.0' y='60.0' width='100.0' height='140.0' fill='#dbe7f0' stroke='#2f6690' stroke-width='1.8'/><line x1='190.0' y1='130.0' x2='250.0' y2='130.0' stroke='#b45309' stroke-width='2.4'/><path d='M264.00 130.00 L250.00 137.00 L250.00 123.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='450.0' y1='130.0' x2='390.0' y2='130.0' stroke='#b45309' stroke-width='2.4'/><path d='M376.00 130.00 L390.00 123.00 L390.00 137.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'>\n  <line x1='270' y1='212.19' x2='270' y2='256.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='370' y1='212.19' x2='370' y2='256.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='286.21' y1='246.00' x2='353.79' y2='246.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M270.00 246.00 L286.21 241.62 L286.21 250.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M370.00 246.00 L353.79 250.38 L353.79 241.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='320.00' y='240.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>20 mm</text>\n</g><text x='156.0' y='179.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>h = 300 W/m²·K</text><text x='484.0' y='179.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>h = 300 W/m²·K</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "ch05-lo2",
+        "ch05-lo3"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch05-q01",
+      "section": "sec-5-2",
+      "difficulty": "basic",
+      "prompt": "집중용량법이 성립하는 고체 계에서 Biot 수가 \\(0.05\\), Fourier 수가 \\(2\\)일 때 무차원 초과온도 비 \\(\\frac{\\theta}{\\theta_i}\\)를 구하시오.",
+      "answer": "\\(\\frac{\\theta}{\\theta_i}\\)는 약 0.905입니다.",
+      "solutionOutline": [
+        {
+          "text": "지수감쇠식에 Bi와 Fo의 곱을 대입합니다.",
+          "equations": [
+            "\\frac{\\theta}{\\theta_i} = \\exp(-Bi\\,Fo) = \\exp(-0.05 \\times 2) = \\exp(-0.1) = 0.905"
+          ]
+        }
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 본문의 무차원 온도식에 두 값을 대입하는 계산이다",
+      "ramp": 3,
+      "objectives": [
+        "ch05-lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch05-q02",
+      "section": "sec-5-2",
+      "difficulty": "intermediate",
+      "prompt": "지름 \\(40\\,\\mathrm{mm}\\)인 긴 알루미늄 봉(\\(\\rho = 2700\\,\\mathrm{kg/m^3}\\), \\(c = 900\\,\\mathrm{J/(kg\\cdot K)}\\), \\(k = 200\\,\\mathrm{W/(m\\cdot K)}\\))이 \\(150\\,^\\circ\\mathrm{C}\\)에서 \\(30\\,^\\circ\\mathrm{C}\\) 주위 공기 속에 놓여 \\(300\\,\\mathrm{s}\\) 안에 주위 공기와의 온도차가 \\(10\\,\\mathrm{K}\\) 이내가 되도록 식혀야 합니다. 집중용량법을 가정해 (a) 필요한 대류계수 \\(h\\)를 구하고 (b) 집중용량 가정이 타당한지 검정하시오.",
+      "answer": "(a) 필요한 대류계수는 약 201 \\(\\mathrm{W/m^2\\cdot K}\\) 입니다.\n\n(b) Bi 는 0.01006 으로 0.1 보다 작아 집중용량법이 타당합니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 지수감쇠식을 시간상수에 대해 풀고, 시간상수 정의에서 h 를 냅니다. 긴 원기둥의 특성길이는 \\(L_c = \\frac{D}{4} = 0.01\\ \\mathrm{m}\\) 입니다.",
+          "equations": [
+            "\\tau_t = \\frac{t}{\\ln 12} = \\frac{300}{2.485} = 120.7\\ \\mathrm{s}",
+            "h = \\frac{\\rho c L_c}{\\tau_t} = \\frac{(2700)(900)(0.01)}{120.7} = 201\\ \\mathrm{W/m^2\\cdot K}"
+          ]
+        },
+        {
+          "text": "(b) 얻은 h 로 Biot 수를 확인합니다.",
+          "equations": [
+            "Bi = \\frac{hL_c}{k} = \\frac{(201.3)(0.01)}{200} = 0.01006 < 0.1"
+          ]
+        }
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 지수식 역산과 대입이라 그릴 형상이 없다",
+      "ramp": 4,
+      "objectives": [
+        "ch05-lo1",
+        "ch05-lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch05-cp01",
+      "section": "sec-5-2",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "1~2절",
+        "minutes": 7,
+        "sections": [
+          "sec-5-1",
+          "sec-5-2"
+        ]
+      },
+      "prompt": "수치 계산 없이 답하시오. (a) Biot 수를 두 열저항의 비로 해석하고, 작은 Biot 수가 왜 집중용량법을 정당화하는지 설명하시오. (b) 열시간상수의 물리적 의미와 표면 대류계수 증가 또는 고체 열용량 감소가 냉각 속도에 미치는 영향을 설명하시오.",
+      "answer": "(a) Biot 수는 고체 내부 전도 저항 대 표면 외부 대류 저항의 비입니다. 이 값이 매우 작으면 내부 저항이 무시할 만큼 작아 고체 중심과 표면의 온도차가 거의 없으므로 공간 분포를 무시하는 집중용량법이 성립합니다. (b) 열시간상수 \\(\\tau_t = \\frac{\\rho V c}{hA_s}\\) 는 초과온도가 처음의 약 36.8 %로 줄어드는 특징 시간이며, 대류계수 \\(h\\) 가 커지거나 열용량 \\(\\rho V c\\) 가 작아질수록 시간상수가 짧아져 더 빨리 식습니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 같은 열전달률이 지날 때 저항이 작은 쪽의 온도 강하가 작습니다. 내부 전도 저항이 작으면 중심과 표면 온도는 거의 같아도 표면과 주위 유체의 온도차는 클 수 있습니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 초과온도의 비는 \\(e^{-\\frac{t}{\\tau_t}}\\)입니다. 한 시간상수가 지나면 처음의 약 36.8 %가 남습니다. 같은 열용량에서 대류계수를 두 배로 하면 같은 비율까지 식는 시간은 절반이 됩니다.",
+          "equations": []
+        }
+      ],
+      "noDiagramReason": "비계산 개념 구별과 열전달 모델 적용 조건 판별을 문장으로 종합 점검하는 누적 복습 문항이며 도형이나 수치 계산이 없습니다.",
+      "objectives": [
+        "ch05-lo1",
+        "ch05-lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch05-cp02",
+      "section": "sec-5-3",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "3절",
+        "minutes": 7,
+        "sections": [
+          "sec-5-3"
+        ]
+      },
+      "prompt": "수치 계산 없이 답하시오. (a) Fourier 수의 물리적 의미를 밝히고, 1항 근사해가 충분한 무차원 시간이 지난 뒤에만 정확해지는 까닭을 설명하시오. (b) 유한 두께 판의 과도 가열에서 언제 반무한 고체 모델을 적용할 수 있는지 설명하시오.",
+      "answer": "(a) Fourier 수는 열전도 속도 대 열저장 속도의 비를 무차원 시간으로 나타낸 값입니다. 초기에는 고차 급수 항들이 크게 살아 있지만 무차원 시간이 충분히 커지면 고차 지수항들이 빠르게 감쇠해 첫째 항만으로 정확해집니다. (b) 가열 초기에 표면에서 들어온 열파가 아직 판의 반대쪽 면이나 중심에 닿아 온도를 바꾸지 못할 만큼 짧은 시간 동안에는 유한 판도 반무한 고체로 근사할 수 있습니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 같은 재료라면 열이 퍼지는 데 걸리는 대표 시간은 길이의 제곱에 비례합니다. 이 시간에 비해 충분히 오래 지나면 짧은 거리에서 급하게 변하는 성분부터 사라져 가장 느린 성분이 남습니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 침투 깊이의 척도 \\(\\sqrt{\\alpha t}\\)를 가열면에서 반대쪽 경계까지의 거리와 비교합니다. 시간이 네 배가 되면 침투 깊이는 두 배가 되므로 같은 판도 뒤에는 유한 두께의 영향을 받을 수 있습니다.",
+          "equations": []
+        }
+      ],
+      "noDiagramReason": "비계산 개념 구별과 열전달 모델 적용 조건 판별을 문장으로 종합 점검하는 누적 복습 문항이며 도형이나 수치 계산이 없습니다.",
+      "objectives": [
+        "ch05-lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch05-q03",
+      "section": "sec-5-1",
+      "difficulty": "advanced",
+      "prompt": "지름 \\(20\\,\\mathrm{mm}\\)인 강구(\\(\\rho = 7800\\,\\mathrm{kg/m^3}\\), \\(c = 470\\,\\mathrm{J/(kg\\cdot K)}\\), \\(k = 40\\,\\mathrm{W/(m\\cdot K)}\\))가 \\(500\\,^\\circ\\mathrm{C}\\)에서 \\(60\\,^\\circ\\mathrm{C}\\), \\(h = 800\\,\\mathrm{W/(m^2\\cdot K)}\\)인 기름 욕조에 담금질됩니다. 집중용량법 적용 타당성을 확인한 뒤, (a) 강구가 \\(100\\,^\\circ\\mathrm{C}\\)에 도달하는 시간과 (b) 그 사이 빠져나간 총 열량을 구하시오.",
+      "answer": "(a) 냉각 시간은 약 36.6 s 입니다.\n\n(b) 그 사이 빠져나간 열은 약 6.14 kJ 입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 먼저 구의 특성길이로 Biot 수를 확인하고, 시간상수를 낸 뒤 지수식을 시간에 대해 풉니다.",
+          "equations": [
+            "L_c = \\frac{D}{6} = 3.333\\times10^{-3}\\ \\mathrm{m}, \\qquad Bi = \\frac{(800)(0.003333)}{40} = 0.0667 < 0.1",
+            "\\tau_t = \\frac{\\rho c L_c}{h} = \\frac{(7800)(470)(0.003333)}{800} = 15.28\\ \\mathrm{s}",
+            "t = \\tau_t\\ln\\frac{\\theta_i}{\\theta} = (15.28)\\ln\\frac{440}{40} = 36.6\\ \\mathrm{s}"
+          ]
+        },
+        {
+          "text": "(b) 구의 열에너지 감소가 빠져나간 열입니다. 열용량에 온도 강하를 곱합니다.",
+          "equations": [
+            "Q = \\rho c V\\left(T_i - T\\right) = (7800)(470)(4.189\\times10^{-6})(400) = 6.14\\ \\mathrm{kJ}"
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-h05-q03-quenched-sphere",
+          "title": "기름에 담금질하는 강구",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 9 640 215.5' role='img' aria-label='지름 20 mm 강구가 500 °C 에서 60 °C, h = 800 W/m²·K 의 기름 욕조에 담금질된다'><rect x='70.0' y='40.0' width='500.0' height='180.0' fill='#eaf3fa' stroke='#b7cfe3' stroke-width='1.0'/><circle data-group=\"body\" cx='280.0' cy='130.0' r='56.0' fill='#d9a066' stroke='#a06b2c' stroke-width='1.8'/><g class='callout'><text x='363.5' y='75.8' font-size='15.75' fill='#1f2933' text-anchor='middle'>D = 20 mm</text><line x1='319.6' y1='90.4' x2='324.6' y2='81.7' stroke='#3a4252' stroke-width='1.0'/><line x1='324.6' y1='81.7' x2='402.4' y2='81.7' stroke='#3a4252' stroke-width='1.0'/></g><text x='280.0' y='126.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>500 °C</text><text x='237.4' y='26.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>유체 T<tspan dy='2.5' font-size='83.3%'>∞</tspan><tspan dy='-2.5'> = 60 °C, h = 800 W/m²·K</tspan></text><text x='192.9' y='65.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>100 °C 까지 식는 시간</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "ramp": 4,
+      "objectives": [
+        "ch05-lo1",
+        "ch05-lo2"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch05-ox-01",
+        "type": "ox",
+        "claim": "집중용량법이 성립하는 부품에 바람을 세게 불어 대류계수 \\(h\\)를 두 배로 키워도, 부품이 주위 온도와 평형에 이를 때까지 빠져나가는 총 에너지는 변하지 않습니다.",
+        "prompt": "집중용량법이 성립하는 부품에 바람을 세게 불어 대류계수 \\(h\\)를 두 배로 키워도, 부품이 주위 온도와 평형에 이를 때까지 빠져나가는 총 에너지는 변하지 않습니다.",
+        "answer": "O",
+        "targetAxis": "열시간상수(속도)와 총 방열량(열용량×온도차)의 분리",
+        "explanation": "평형까지 빠져나가는 총 에너지 \\(Q_{max} = \\rho V c(T_i - T_\\infty)\\)는 열용량과 초기 온도차만으로 결정되며, \\(h\\)는 도달 시간인 시정수 \\(\\tau_t\\)만 줄입니다.",
+        "objectives": [
+          "ch05-lo1"
+        ],
+        "misconception": "바람이 세져 대류계수 \\(h\\)가 커지면 부품이 더 빨리 식으면서 방출하는 총 열에너지량도 함께 늘어난다고 혼동하기 쉽습니다.",
+        "refutation": "평형 도달 시까지 빠져나가는 총 에너지는 열용량과 초기 온도차만으로 결정되는 \\(Q_{\\max} = \\rho V c(T_i - T_\\infty)\\)이며, \\(h\\)는 냉각 속도인 열시간상수 \\(\\tau_t\\)만 줄입니다."
+      },
+      {
+        "id": "ch05-ox-03",
+        "type": "ox",
+        "claim": "집중용량법 판정용 특성길이 \\(L_c = \\frac{V}{A_s}\\)는 같은 지름 \\(D\\)을 가진 구와 긴 원통을 비교할 때 구 쪽이 긴 원통보다 더 작습니다.",
+        "prompt": "집중용량법 판정용 특성길이 \\(L_c = \\frac{V}{A_s}\\)는 같은 지름 \\(D\\)을 가진 구와 긴 원통을 비교할 때 구 쪽이 긴 원통보다 더 작습니다.",
+        "answer": "O",
+        "targetAxis": "구와 원통의 부피 대 표면적 비 비교",
+        "explanation": "구는 \\(L_c = \\frac{D}{6}\\), 긴 원통은 \\(L_c = \\frac{D}{4}\\)이므로 같은 지름이면 구의 특성길이가 더 작아 Biot 수도 더 작습니다.",
+        "objectives": [
+          "ch05-lo2"
+        ],
+        "misconception": "구와 원통의 외경 \\(D\\)이 같으면 중심에서 표면까지 거리인 반지름이 같으므로 특성길이 \\(L_c\\)도 동일하다고 착각하기 쉽습니다.",
+        "refutation": "집중용량법 특성길이 \\(L_c = \\frac{V}{A_s}\\)는 구에서 \\(\\frac{D}{6}\\), 긴 원통에서 \\(\\frac{D}{4}\\)이므로 같은 지름이라도 체적 대 표면적 비가 작은 구의 \\(L_c\\)가 더 작습니다."
+      },
+      {
+        "id": "ch05-ox-02",
+        "type": "ox",
+        "claim": "수냉 환경(h = 3 kW/(m²·K))의 지름 50 mm 알루미늄 봉(k = 200 W/(m·K))은 집중용량법을 쓸 수 있습니다.",
+        "prompt": "수냉 환경(h = 3 kW/(m²·K))의 지름 50 mm 알루미늄 봉(k = 200 W/(m·K))은 집중용량법을 쓸 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "Biot 수 타당성의 h, L_c, k 종합 의존성",
+        "explanation": "긴 원통의 특성길이는 \\(L_c = \\frac{D}{4} = 0.0125\\,\\mathrm{m}\\)이므로 \\(Bi = \\frac{hL_c}{k} = \\frac{(3000)(0.0125)}{200} = 0.188 > 0.1\\)입니다. 열전도도가 큰 금속이라도 대류계수가 매우 크고 치수가 충분하면 집중용량법 기준을 벗어납니다.",
+        "objectives": [
+          "ch05-lo2"
+        ],
+        "misconception": "구리나 알루미늄처럼 열전도도 \\(k\\)가 큰 금속은 크기나 외부 대류 세기와 무관하게 내부가 등온이라고 단정하기 쉽습니다.",
+        "refutation": "집중용량법의 적용 기준 \\(Bi = \\frac{hL_c}{k} < 0.1\\)에는 \\(k\\)뿐 아니라 \\(h\\)와 \\(L_c\\)도 포함되므로 대류계수나 치수가 매우 크면 금속이라도 내부 온도 구배가 커집니다."
+      },
+      {
+        "id": "ch05-ox-04",
+        "type": "ox",
+        "claim": "Biot 수가 0.1을 크게 넘는 평면벽의 과도전도라도 무차원 시간 Fourier 수가 0.2를 넘으면, 고차 고유함수 항들이 충분히 감쇠해 1항 근사해를 사용할 수 있습니다.",
+        "prompt": "Biot 수가 0.1을 크게 넘는 평면벽의 과도전도라도 무차원 시간 Fourier 수가 0.2를 넘으면, 고차 고유함수 항들이 충분히 감쇠해 1항 근사해를 사용할 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "1항 근사해의 Fo > 0.2 성립 방향",
+        "explanation": "정확한 급수해에서 고차 항은 \\(\\exp(-\\zeta_n^2 Fo)\\) 형태로 감쇠하므로, \\(Fo > 0.2\\)가 되면 \\(Bi\\)의 크기와 관계없이 제2항 이후의 기여가 1 % 미만으로 줄어들어 1항 근사해가 유효해집니다.",
+        "objectives": [
+          "ch05-lo3"
+        ],
+        "misconception": "집중용량법의 제한 조건(\\(Bi < 0.1\\))과 혼동해 \\(Bi\\)가 크면 \\(Fo > 0.2\\)에서도 1항 근사해를 쓸 수 없다고 오해하기 쉽습니다.",
+        "refutation": "집중용량법은 공간 온도 균일성(\\(Bi < 0.1\\))을 요구하지만, 1항 근사해는 공간 온도 구배를 허용한 급수해의 시간 점근 근사이므로 \\(Fo > 0.2\\)이면 큰 \\(Bi\\)에서도 성립합니다."
+      },
+      {
+        "id": "ch05-ox-05",
+        "type": "ox",
+        "claim": "집중용량법에서 열시간상수 \\(\\tau_t\\)의 3배 시간이 지나면 초기 초과온도의 약 95 %가 해소되고 약 5 %만 남습니다.",
+        "prompt": "집중용량법에서 열시간상수 \\(\\tau_t\\)의 3배 시간이 지나면 초기 초과온도의 약 95 %가 해소되고 약 5 %만 남습니다.",
+        "answer": "O",
+        "targetAxis": "열시간상수 배수와 지수감쇠 잔류율",
+        "explanation": "\\(e^{-3} \\approx 0.0498 \\approx 5\\,\\%\\)이므로 \\(t = 3\\tau_t\\)에서 초과온도의 약 95 %가 해소됩니다.",
+        "objectives": [
+          "ch05-lo1"
+        ],
+        "misconception": "열시간상수 \\(\\tau_t\\)의 배수가 지날 때마다 온도가 선형으로 줄어 \\(t = \\tau_t\\)에서 절반, \\(2\\tau_t\\)에서 0이 된다고 오해하기 쉽습니다.",
+        "refutation": "집중용량 응답은 지수감쇠 \\(\\exp(-\\frac{t}{\\tau_t})\\)를 따르므로 \\(t = 3\\tau_t\\)에서 초기 초과온도의 \\(e^{-3} \\approx 5\\,\\%\\)가 남고 약 \\(95\\,\\%\\)가 해소됩니다."
+      },
+      {
+        "id": "ch05-ox-06",
+        "type": "ox",
+        "claim": "Biot 수 \\(Bi = \\frac{h L_c}{k}\\)의 분모 \\(k\\)에는 표면을 둘러싸고 흐르는 외부 유체의 열전도도를 대입해야 내부 전도 저항과 외부 대류 저항의 비가 됩니다.",
+        "prompt": "Biot 수 \\(Bi = \\frac{h L_c}{k}\\)의 분모 \\(k\\)에는 표면을 둘러싸고 흐르는 외부 유체의 열전도도를 대입해야 내부 전도 저항과 외부 대류 저항의 비가 됩니다.",
+        "answer": "X",
+        "targetAxis": "Biot 수 분모의 고체 열전도도 대 Nusselt 수 유체 열전도도",
+        "explanation": "Biot 수는 고체 내부 전도 저항(\\(\\frac{L_c}{k_s A_s}\\)) 대 표면 대류 저항(\\(\\frac{1}{hA_s}\\))의 비이므로 분모에는 반드시 고체의 열전도도를 넣습니다.",
+        "objectives": [
+          "ch05-lo2"
+        ],
+        "misconception": "외부 대류계수 \\(h\\)가 분자에 들어 있으므로 분모의 \\(k\\) 역시 외부 유체의 열전도도를 써서 Nusselt 수처럼 계산해야 한다고 혼동하기 쉽습니다.",
+        "refutation": "Biot 수는 고체 내부 전도 저항 \\(\\frac{L_c}{k_s A_s}\\) 대 외부 대류 저항 \\(\\frac{1}{hA_s}\\)의 비이므로 분모에는 반드시 고체의 열전도도 \\(k_s\\)를 대입합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch05-bogi-01",
+        "type": "bogi",
+        "stem": "과도전도의 집중용량법, Biot 수, 1항 근사해에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "집중용량법의 지수감쇠 식에서 무차원 지수 \\(\\frac{t}{\\tau_t}\\)는 특성길이 \\(L_c = \\frac{V}{A_s}\\)로 정의한 \\(Bi\\)와 \\(Fo\\)의 곱 \\(Bi\\,Fo\\)와 정확히 같습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "열전도도가 절반으로 줄고 나머지 물성과 치수가 같은 판을 식히면, 1항 근사해가 성립하는 시작 시각(\\(Fo = 0.2\\))은 두 배로 길어집니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "집중용량법으로 냉각 시간을 구할 때 초과온도가 절반으로 줄어드는 시간은 \\(\\tau_t \\ln 2 \\approx 0.693\\tau_t\\)입니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "유한 두께 평판의 표면을 갑자기 가열할 때 표면의 열파가 반대쪽 면에 도달한 직후부터 반무한 고체 근사가 성립하기 시작합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄹ",
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 4,
+        "explanation": "ㄱ은 참입니다(\\(\\left(\\frac{h L_c}{k}\\right)\\left(\\frac{k t}{\\rho c L_c^2}\\right) = \\frac{h t}{\\rho c L_c} = \\frac{t}{\\tau_t}\\)). ㄴ은 참입니다(\\(\\alpha\\)가 절반이 되어 \\(t = \\frac{0.2 L^2}{\\alpha}\\)가 2배). ㄷ은 참입니다(\\(e^{-t/\\tau_t} = 0.5\\)에서 반감 시간은 \\(\\tau_t \\ln 2 \\approx 0.693\\tau_t\\)). ㄹ은 거짓입니다(반무한 고체 근사는 열파가 반대면이나 중심에 도달하기 전의 초기 짧은 시간에만 성립).",
+        "objectives": [
+          "ch05-lo1",
+          "ch05-lo2",
+          "ch05-lo3"
+        ],
+        "misconception": "지수감쇠의 열시간상수 \\(\\tau_t\\)를 반감 시간으로 착각하거나 반무한 고체 근사가 열파 도달 이후부터 적용된다고 반대로 외우기 쉽습니다.",
+        "refutation": "\\(t = \\tau_t\\)에서는 초과온도가 절반이 아니라 \\(e^{-1} \\approx 36.8\\,\\%\\) 남으며, 반무한 고체 근사는 열파가 반대쪽 경계에 닿기 전의 극초기 구간에서만 유효합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch05-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "초기 온도와 물성이 균일한 평판을 양면에서 같은 조건으로 냉각합니다. 열처리 담금질 공정에서 반두께 \\(L = 0.02\\,\\mathrm{m}\\), \\(k = 20\\,\\mathrm{W/(m\\cdot K)}\\), \\(\\alpha = 5 \\times 10^{-6}\\,\\mathrm{m^2/s}\\)인 강판을 양면 \\(h = 500\\,\\mathrm{W/(m^2\\cdot K)}\\) 냉각수로 식힐 때, 현장 담당자가 '금속 강판이고 얇으므로 집중용량법으로 10초 뒤 온도를 구하면 된다'고 판단했습니다. ① Biot 수 계산에 근거한 집중용량법 적용 오류 진단, ② 10초 시점의 Fourier 수 계산에 근거한 1항 근사해 적용 가능 여부 판정, ③ 이 시점에 적합한 모델 선택 근거를 각각 서술하시오.",
+        "modelAnswer": "반두께를 기준으로 \\(Bi=\\frac{hL}{k}=0.50\\)이므로 내부 온도차를 무시하는 집중용량법의 통상 기준 \\(Bi<0.1\\)을 벗어납니다. 10초에는 \\(Fo=\\frac{\\alpha t}{L^2}=0.125\\)입니다. 1항 근사에 흔히 쓰는 \\(Fo=0.2\\)에는 16초에 도달합니다.\n\n이 기준은 오차가 갑자기 사라지는 경계가 아닙니다. 10초에는 평판의 여러 급수 항을 쓰거나 수치해석으로 관심 위치의 온도를 계산합니다. 생략한 항이 허용 오차 안에 든다고 확인한 위치에서는 1항 근사도 쓸 수 있습니다.",
+        "atomicCriteria": [
+          "[1점] [Biot 수 진단] 양면 평판 \\(L_c = 0.02\\,\\mathrm{m}\\)로 \\(Bi = 0.50 > 0.1\\)을 산출 → 내부 전도 저항을 무시할 수 없어 집중용량법 불가임을 밝힙니다.",
+          "[1점] [Fourier 수] 10초에 \\(Fo=0.125\\)이므로 통상 기준 0.2에 미달하며 1항 근사의 정확도를 따로 확인해야 함을 설명합니다.",
+          "[1점] [모델 선택] 위치에 따른 온도차를 계산할 수 있는 급수해나 수치해를 제시합니다. 근사해를 쓰면 허용 오차와 적용 조건을 밝힙니다."
+        ],
+        "acceptedEquivalents": [
+          "\\(Fo = 0.2\\) 도달 시각 \\(t = 16\\,\\mathrm{s}\\)을 계산해 10초가 기준 미만임을 보인 서술 인정",
+          "여러 항을 쓴 급수나 수치해와 대조해 선택한 위치에서 1항 근사의 오차가 허용 범위 안임을 확인한 답도 인정합니다."
+        ],
+        "negativeConstraints": [
+          "금속이므로 집중용량법을 써도 무방하거나 \\(Bi = 0.50\\)이 타당하다고 답하면 1번 항목 0점 처리",
+          "10초에 관심 위치와 오차를 확인하지 않고 1항만으로 항상 정확하다고 단정하면 2번과 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "Biot 수",
+          "0.50",
+          "Fourier 수",
+          "0.125"
+        ],
+        "objectives": [
+          "ch05-lo2",
+          "ch05-lo3"
+        ]
+      }
+    ]
+  }
+}

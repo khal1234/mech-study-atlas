@@ -1,0 +1,1617 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 2학기",
+  "subject": "유한요소해석 및 최적설계",
+  "chapterNumber": 6,
+  "chapterTitle": "평면응력·평면변형률과 삼각형(CST) 요소 (Plane Stress/Strain & CST)",
+  "summary": "2차원 평면응력(\\(\\sigma_z = 0\\))과 평면변형률(\\(\\varepsilon_z = 0,\\ \\sigma_z = \\nu(\\sigma_x + \\sigma_y)\\)) 구성행렬 \\([D]\\) 및 비압축성 체적 잠김 경계를 정립합니다. 나아가 반시계 절점 순서(\\(2A > 0\\))와 면적좌표 기반 3절점 일정변형률 삼각형(CST) 요소의 상수 변형률 행렬 \\([B]\\), 6×6 강성행렬 \\([k] = t A [B]^T[D][B]\\), 체적력·모서리 표면압력 배분, 그리고 패치 테스트와 굽힘 전단 잠김 한계를 체계화합니다.",
+  "keywords": [
+    "평면응력",
+    "평면변형률",
+    "구성행렬",
+    "CST 요소",
+    "반시계 절점 번호",
+    "변형률-변위 행렬",
+    "체적력",
+    "표면압력",
+    "패치 테스트",
+    "전단 잠김"
+  ],
+  "chapterIntro": {
+    "summary": "6장에서는 1차원 선 요소 뼈대를 떠나 2차원 평면 연속체를 삼각형으로 분할해 푸는 일정변형률 삼각형(CST) 요소를 다룹니다. 평면응력과 평면변형률 구성행렬 [D]를 구분하고, 반시계 절점 형상함수로 상수 변형률 행렬 [B]와 6×6 강성행렬 [k]를 세우며, 체적력·표면력 등가절점하중과 다요소 평면 판재 해석을 익힙니다.",
+    "question": "2차원 삼각형 요소에서 절점 번호 순서가 왜 강성행렬의 양정치성을 결정하며, CST 요소가 굽힘 문제에서 지나치게 뻣뻣한 이유는 무엇인가요?",
+    "prerequisite": "평면응력·평면변형률 후크 법칙과 주응력 변환([[응용고체역학@ch11:sec-hooke-strain|응용고체역학 11장]]), 최소포텐셜에너지 원리([[ch02:sec-potential-energy|2장]])를 바탕으로 합니다.",
+    "nextLink": "[[ch07:sec-isoparametric-q4|7장]]에서는 사각형 요소의 한계를 극복하는 \\(Q_4\\) 등매개변수 요소와 가우스 수치적분, 그리고 상용 해석 모델링 검증 실무를 학습합니다.",
+    "misconception": "평면응력에서는 두께 방향 응력을, 평면변형률에서는 두께 방향 변형률을 0으로 둡니다. 남은 성분은 해로 구하며 하중에 따라 0일 수도 있습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "평면응력(\\(\\sigma_z=0\\))과 평면변형률(\\(\\varepsilon_z=0\\))의 물리적 가정을 구별해 각각의 구성행렬 \\([D]\\)와 주응력을 계산할 수 있습니다.",
+      "text": "평면응력(\\(\\sigma_z=0\\))과 평면변형률(\\(\\varepsilon_z=0\\))의 물리적 가정을 구별해 각각의 구성행렬 \\([D]\\)와 주응력을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-plane-constitutive"
+      ],
+      "relatedFormulas": [
+        "f-06-constitutive"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "반시계 절점 순서로 정의된 2차원 선형 형상함수로부터 상수 변형률 행렬 \\([B]\\), 6×6 CST 강성행렬 \\([k] = t A [B]^T[D][B]\\), 요소 응력 \\(\\{\\sigma\\}\\)를 계산할 수 있습니다.",
+      "text": "반시계 절점 순서로 정의된 2차원 선형 형상함수로부터 상수 변형률 행렬 \\([B]\\), 6×6 CST 강성행렬 \\([k] = t A [B]^T[D][B]\\), 요소 응력 \\(\\{\\sigma\\}\\)를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-cst-stiffness"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "체적력과 요소 모서리 분포 표면압력을 형상함수 내적 적분으로 등가절점하중 \\(\\{f_b\\},\\ \\{f_s\\}\\)로 변환할 수 있습니다.",
+      "text": "체적력과 요소 모서리 분포 표면압력을 형상함수 내적 적분으로 등가절점하중 \\(\\{f_b\\},\\ \\{f_s\\}\\)로 변환할 수 있습니다.",
+      "relatedSections": [
+        "sec-body-surface"
+      ],
+      "relatedFormulas": [
+        "f-06-body-surface"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "다요소 CST 평면 판재 조립과 봉 요소 결합 해석을 수행하고, 패치 테스트 통과 및 굽힘 전단 잠김 한계를 설명할 수 있습니다.",
+      "text": "다요소 CST 평면 판재 조립과 봉 요소 결합 해석을 수행하고, 패치 테스트 통과 및 굽힘 전단 잠김 한계를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-cst-assembly"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "6장 평면응력·평면변형률 구성행렬, CST 강성 및 등가하중 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "rows": [
+      [
+        "평면응력 대 평면변형률",
+        "\\([D]_{\\mathrm{stress}}\\): 분모 \\(1-\\nu^2\\) / \\([D]_{\\mathrm{strain}}\\): 분모 \\((1+\\nu)(1-2\\nu)\\)",
+        "얇은 판 = 평면응력(\\(\\sigma_z=0\\)); 긴 댐·터널 = 평면변형률(\\(\\varepsilon_z=0\\))",
+        "평면변형률은 \\(\\sigma_z = \\nu(\\sigma_x+\\sigma_y) \\ne 0\\) 포함 폰 미제스 계산; \\(\\nu\\to 0.5\\) 체적 잠김"
+      ],
+      [
+        "CST 상수 \\([B]\\)와 강성",
+        "\\([k] = t A [B]^T[D][B],\\ \\{\\sigma\\} = [D][B]\\{d\\}\\)",
+        "반시계 번호 검산: \\(2A > 0,\\ \\sum\\beta_i = 0,\\ \\sum\\gamma_i = 0\\)",
+        "\\([B]\\)가 상수라 수치적분 불필요; 시계 방향 입력 시 \\(2A < 0\\)으로 강성 부호 반전"
+      ],
+      [
+        "면적좌표 및 등가하중",
+        "\\(\\{f_b\\} = \\frac{tA}{3}[X_b, Y_b, \\ldots]^T\\), 선형 모서리 압력 \\(f_{2x}=\\frac{tLp_0}{6},\\ f_{3x}=\\frac{tLp_0}{3}\\)",
+        "균일 체적력은 3꼭짓점 각 \\(\\frac{1}{3}\\); 부하 모서리 맞은편 꼭짓점은 \\(0\\)",
+        "선형 증가 표면압력을 모서리 두 절점에 절반(\\(\\frac{1}{2}\\))씩 나누는 오류 금지"
+      ],
+      [
+        "패치 테스트와 굽힘 잠김",
+        "균일 인장 패치 통과 + 봉 요소(\\(u, v\\)) 직접 결합 호환",
+        "순수 굽힘 시 선형 변위장이 거짓 전단 \\(\\gamma_{xy} \\ne 0\\)을 유발해 과대 강성",
+        "보·프레임 요소(\\(\\phi\\) 포함)를 CST 한 절점에 그냥 붙이면 회전 헛돔(핀 거동)"
+      ]
+    ],
+    "footnote": "6장 CST 검산 순서: 1. 평면응력/변형률 구분 → 2. 반시계 2A > 0 및 ∑β_i = ∑γ_i = 0 확인 → 3. 평면변형률 폰 미제스 시 σ_z 반영 확인."
+  },
+  "stageAssets": {
+    "causal-ch06-cst-chain": {
+      "id": "causal-ch06-cst-chain",
+      "targetSection": "sec-plane-constitutive",
+      "driver": "causal-board",
+      "tabLabel": "6장 평면 구성행렬, CST 강성, 체적력과 표면력, 굽힘 잠김 보드",
+      "title": "평면응력과 평면변형률 구성식에서 CST 상수 변형률 강성, 등가하중 배분, 굽힘 전단 잠김까지의 전개",
+      "states": [
+        {
+          "btn": "1. 평면응력 vs 평면변형률",
+          "chain": "얇은 판(\\(\\sigma_z=0\\), 평면응력) 대 긴 단면(\\(\\varepsilon_z=0\\), 평면변형률) → 두께 구속 응력 \\(\\sigma_z = \\nu(\\sigma_x+\\sigma_y)\\)로 평면변형률이 더 단단 → \\(\\nu\\to 0.5\\) 시 분모 \\(1-2\\nu\\to 0\\) 체적 잠김",
+          "chunks": [
+            "[D]_{\\mathrm{stress}} = \\frac{E}{1-\\nu^2}\\begin{bmatrix}1&\\nu&0\\\\\\nu&1&0\\\\0&0&\\frac{1-\\nu}{2}\\end{bmatrix},\\qquad \\sigma_z = \\nu(\\sigma_x+\\sigma_y)"
+          ],
+          "note": "연성 금속 항복 검토 시 평면변형률은 반드시 0이 아닌 \\(\\sigma_z\\)를 포함한 3차원 폰 미제스 등가응력을 써야 합니다."
+        },
+        {
+          "btn": "2. CST 반시계 번호와 [k]",
+          "chain": "반시계 절점 \\(1\\to 2\\to 3\\)(\\(2A>0\\)) → 선형 변위 미분 → 좌표 무관 상수 \\([B]\\) 행렬 → 적분 없이 단순 곱 \\([k] = tA[B]^T[D][B]\\)과 일정 요소 응력 산출",
+          "chunks": [
+            "\\sum\\beta_i = 0,\\quad \\sum\\gamma_i = 0,\\qquad [k] = tA[B]^T[D][B]"
+          ],
+          "note": "면적좌표 \\(L_i = N_i\\)와 순환 검산(\\(\\sum\\beta_i = \\sum\\gamma_i = 0\\))으로 부호 오류를 즉시 차단할 수 있습니다."
+        },
+        {
+          "btn": "3. 체적력과 모서리 표면력",
+          "chain": "균일 체적력(자중) → \\(\\iint L_i\\,dA = \\frac{A}{3}\\)로 세 꼭짓점에 \\(\\frac{1}{3}\\)씩 균등 배분 / 모서리 2–3 표면압력 → 맞은편 \\(N_1=0\\)이므로 모서리 두 절점에만 \\(\\frac{1}{3}:\\frac{2}{3}\\) 배분",
+          "chunks": [
+            "\\{f_b\\} = \\frac{tA}{3}[X_b, Y_b, \\ldots]^T,\\qquad f_{2x} = \\frac{tLp_0}{6},\\quad f_{3x} = \\frac{tLp_0}{3}"
+          ],
+          "note": "부하 모서리 맞은편 꼭짓점의 형상함수는 그 모서리 위에서 항등적으로 0이므로 하중 기여가 0입니다."
+        },
+        {
+          "btn": "4. 패치 테스트와 굽힘 잠김",
+          "chain": "균일 인장 패치 엄밀 재현 및 봉 요소(\\(u, v\\)) 완벽 호환 / 반면 굽힘 지배 문제에서는 상수 변형률 한계로 거짓 전단 \\(\\gamma_{xy}\\ne 0\\) 발생 → 처짐 대폭 과소 예측",
+          "chunks": [
+            "\\{\\sigma\\} = [D][B]\\{d\\} = \\text{요소 내 상수}"
+          ],
+          "note": "굽힘이 지배적인 구조물에서는 CST를 다층 세분화하거나 \\(Q_4\\)·2차 사각형(\\(Q_8\\)) 요소로 전환해야 합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-plane-constitutive",
+        "num": "6.1절",
+        "heading": "평면응력과 평면변형률 구성 방정식",
+        "topicTag": "평면응력, 평면변형률, 구성행렬 [D], 주응력, 폰 미제스 등가응력, 비압축 체적 잠김",
+        "defaultAsset": "fig-06-plane-constitutive",
+        "assets": [
+          "fig-06-plane-constitutive",
+          "causal-ch06-cst-chain"
+        ],
+        "beats": [
+          {
+            "id": "sec-plane-constitutive-b1",
+            "anchor": "얇은 판의 평면응력(\\(\\sigma_z = 0\\))과 긴 단면의 평면변형률(\\(\\varepsilon_z = 0\\))은 서로 다른 구성행렬 \\([D]\\)를 가지며, 동일 변형률에서 평면변형률이 더 큰 면내 응력을 냅니다.",
+            "prose": "2차원 연속체 탄성 문제([[응용고체역학@ch11:sec-hooke-strain|응용고체역학 11장]])는 두께 방향 거동에 따라 **평면응력(plane stress)**과 **평면변형률(plane strain)**으로 나뉩니다. 면내 변형률 \\(\\{\\varepsilon\\} = [\\varepsilon_x,\\ \\varepsilon_y,\\ \\gamma_{xy}]^T\\)과 응력 \\(\\{\\sigma\\} = [\\sigma_x,\\ \\sigma_y,\\ \\tau_{xy}]^T\\)을 잇는 구성행렬은 다음과 같습니다.\n\n\\([D]_{\\mathrm{stress}} = \\frac{E}{1 - \\nu^2}\\begin{bmatrix} 1 & \\nu & 0 \\\\ \\nu & 1 & 0 \\\\ 0 & 0 & \\frac{1 - \\nu}{2} \\end{bmatrix}\\)\n\n\\([D]_{\\mathrm{strain}} = \\frac{E}{(1 + \\nu)(1 - 2\\nu)}\\begin{bmatrix} 1 - \\nu & \\nu & 0 \\\\ \\nu & 1 - \\nu & 0 \\\\ 0 & 0 & \\frac{1 - 2\\nu}{2} \\end{bmatrix}\\)\n\n예를 들어 \\(E = 200\\,\\mathrm{GPa},\\ \\nu = 0.30,\\ \\varepsilon_x = 0.0010,\\ \\varepsilon_y = 0.0005,\\ \\gamma_{xy} = 0\\)에서 평면응력은 \\(\\sigma_x = 252.7\\,\\mathrm{MPa},\\ \\sigma_y = 175.8\\,\\mathrm{MPa}\\)이지만, 평면변형률은 두께 방향 팽창 구속 응력 \\(\\sigma_z = \\nu(\\sigma_x + \\sigma_y) = 173.1\\,\\mathrm{MPa}\\) 때문에 \\(\\sigma_x = 326.9\\,\\mathrm{MPa},\\ \\sigma_y = 250.0\\,\\mathrm{MPa}\\)로 약 \\(29.4\\)~\\(42.2\\,\\%\\) 더 큽니다.\n\n2차원 연속체 탄성 문제를 정식화할 때는 먼저 3차원 물체의 두께 방향 거동을 보고 평면응력과 평면변형률 중 어느 물리 가정이 성립하는지 엄격히 가릅니다. 두께가 얇은 판재가 면내 하중만 받으면 자유 표면 때문에 두께 방향 응력이 0(\\(\\sigma_z = \\tau_{xz} = \\tau_{yz} = 0\\))인 **평면응력**이 성립하고, 댐, 터널, 긴 배관처럼 \\(z\\)축 길이가 단면 치수보다 매우 길고 하중이 축 방향으로 균일하면 단면 팽창이 양옆에 막혀 \\(\\varepsilon_z = \\gamma_{xz} = \\gamma_{yz} = 0\\)인 **평면변형률**이 성립합니다.\n\n위 동일 변형률 비교(\\(E = 200\\,\\mathrm{GPa},\\ \\nu = 0.30,\\ \\varepsilon_x = 0.0010,\\ \\varepsilon_y = 0.0005,\\ \\gamma_{xy} = 0\\))의 대입 과정을 직접 확인하면 두 구성행렬의 강성 차이가 수치로 분명해집니다.\n\n- 평면응력(\\(\\sigma_z = 0\\)): \\(\\sigma_x = \\frac{200\\times 10^3}{1 - 0.09}(0.0010 + 0.30\\times 0.0005) = 252.7\\,\\mathrm{MPa}\\), \\(\\sigma_y = 175.8\\,\\mathrm{MPa}\\)입니다.\n- 평면변형률(\\(\\varepsilon_z = 0\\)): \\(\\sigma_x = \\frac{200\\times 10^3}{(1.3)(0.4)}(0.7\\times 0.0010 + 0.3\\times 0.0005) = 326.9\\,\\mathrm{MPa}\\), \\(\\sigma_y = 250.0\\,\\mathrm{MPa}\\)이며 두께 방향 구속 응력은 \\(\\sigma_z = \\nu(\\sigma_x + \\sigma_y) = 173.1\\,\\mathrm{MPa}\\)입니다.",
+            "stageState": {
+              "assetId": "fig-06-plane-constitutive",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "평면응력과 평면변형률 구성행렬의 물리적 강성 차이",
+              "chunks": [
+                "\\(\\varepsilon_z = -\\frac{\\nu}{E}(\\sigma_x + \\sigma_y) \\text{ (평면응력)}, \\qquad \\sigma_z = \\nu(\\sigma_x + \\sigma_y) \\text{ (평면변형률)}\\)"
+              ],
+              "items": [
+                "강성 증가 원인: 평면변형률에서는 푸아송 효과에 따른 두께 방향 수축·팽창이 완전히 막혀 구속 응력 \\(\\sigma_z = \\nu(\\sigma_x + \\sigma_y)\\)가 생기므로, 같은 면내 변형률에서 면내 응력이 평면응력보다 약 29.4~42.2 % 더 크게 나옵니다.",
+                "물성 치환 관계: 평면응력 식에서 \\(E \\to \\frac{E}{1 - \\nu^2}\\), \\(\\nu \\to \\frac{\\nu}{1 - \\nu}\\)으로 치환하면 정확히 평면변형률 구성행렬 \\([D]_{\\mathrm{strain}}\\)이 얻어집니다.",
+                "전단 성분 불변성: 두 구성행렬 모두 3행 3열 전단 계수는 \\(D_{33} = \\frac{E}{2(1+\\nu)} = G\\)로 정확히 같으며, 면내 전단 변형률 \\(\\gamma_{xy}\\)은 수직 응력 \\(\\sigma_x, \\sigma_y\\)과 연성되지 않습니다.",
+                "두께 입력 관례: 평면응력은 실제 판 두께 \\(t\\)를 강성행렬과 하중 적분에 넣는 반면, 평면변형률은 보통 단위 깊이 \\(t = 1\\) 기준으로 해석하고 단위 길이당 하중을 입력합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-plane-constitutive-b2",
+            "anchor": "평면변형률에서 \\(\\nu\\)가 0.5에 가까우면 저차 변위 요소에 체적 잠김이 생길 수 있습니다. 항복 판정에는 두께 구속 응력도 포함합니다.",
+            "prose": "| 비교 항목 | 평면응력 (Plane Stress) | 평면변형률 (Plane Strain) |\n|---|---|---|\n| 대표 형상 | 얇은 판재, 브래킷, 스패너 | 긴 댐, 터널, 옹벽, 긴 롤러 |\n| 치수 조건 | 두께 \\(t\\)가 면내 치수보다 매우 작음 | 길이 방향 \\(L\\)이 단면 치수보다 매우 김 |\n| 구속 및 영 가정 | \\(\\sigma_z = \\tau_{xz} = \\tau_{yz} = 0\\) | \\(\\varepsilon_z = \\gamma_{xz} = \\gamma_{yz} = 0\\) |\n| 해로 구하는 두께 성분 | \\(\\varepsilon_z = -\\frac{\\nu}{E}(\\sigma_x + \\sigma_y)\\) | \\(\\sigma_z = \\nu(\\sigma_x + \\sigma_y)\\) |\n| 비압축성 한계 | \\(\\nu = 0.5\\) 대입 가능 | 분모 \\((1 - 2\\nu) = 0\\)에서 체적 강성 발산 |\n| 단위 두께 설정 | 실제 판 두께 \\(t\\) 입력 | 보통 단위 두께 \\(t = 1\\) 기준 해석 |\n\n파손 판별용 주응력은 \\(\\sigma_{1,2} = \\frac{\\sigma_x + \\sigma_y}{2} \\pm \\sqrt{\\left(\\frac{\\sigma_x - \\sigma_y}{2}\\right)^2 + \\tau_{xy}^2}\\), \\(\\tan 2\\theta_p = \\frac{2\\tau_{xy}}{\\sigma_x - \\sigma_y}\\)이며, 폰 미제스 등가응력은 평면응력에서 \\(\\sigma_{\\mathrm{vm}} = \\sqrt{\\sigma_1^2 - \\sigma_1\\sigma_2 + \\sigma_2^2}\\), 평면변형률에서는 반드시 \\(\\sigma_z\\)를 포함한 \\(\\sigma_{\\mathrm{vm}} = \\sqrt{\\frac{1}{2}[(\\sigma_1-\\sigma_2)^2 + (\\sigma_2-\\sigma_z)^2 + (\\sigma_z-\\sigma_1)^2]}\\)을 적용합니다.\n\n평면변형률에서 두께 응력을 빼고 평면응력 식을 쓰면 항복 판정이 달라질 수 있습니다. 다만 \\(\\sigma_x=-\\sigma_y\\)이면 두 식에서 해로 구하는 두께 성분도 0입니다.\n\n고무처럼 부피가 거의 변하지 않는 재료는 전단으로 모양을 바꿀 수 있습니다. 저차 변위 요소가 부피를 보존하는 변형을 충분히 표현하지 못하면 실제보다 지나치게 뻣뻣해지는 체적 잠김(volumetric locking)이 나타납니다. 이때 변위와 압력을 따로 근사하는 혼합 정식화를 검토합니다.",
+            "stageState": {
+              "assetId": "causal-ch06-cst-chain",
+              "step": 0
+            },
+            "rigor": {
+              "title": "비압축성 체적 잠김 한계와 3차원 폰 미제스 항복 판정",
+              "chunks": [
+                "\\(\\sigma_{\\mathrm{vm}} = \\sqrt{\\frac{1}{2}\\left[(\\sigma_1 - \\sigma_2)^2 + (\\sigma_2 - \\sigma_z)^2 + (\\sigma_z - \\sigma_1)^2\\right]}\\)"
+              ],
+              "items": [
+                "체적 잠김은 물성 자체와 구별합니다. 예를 들어 \\(u=\\gamma y,\\ v=0\\)인 단순 전단은 체적 변형 없이 선형 삼각형으로도 표현할 수 있습니다.",
+                "초학자 오해 반박: 평면응력에서는 \\(\\sigma_z = 0\\)이지만 \\(\\varepsilon_z \\ne 0\\)이고, 평면변형률에서는 \\(\\varepsilon_z = 0\\)이지만 \\(\\sigma_z \\ne 0\\)이므로 두 상태 모두 두께 방향 성분이 둘 다 0인 것은 아닙니다.",
+                "주응력과 파손 판정: 취성 재료는 최대 주응력 \\(\\sigma_1\\)으로 인장 파괴를, 연성 금속은 폰 미제스 등가응력 \\(\\sigma_{\\mathrm{vm}}\\)과 항복강도 \\(S_y\\) 비교로 항복 여부를 판정합니다.",
+                "2D 근사 타당성 점검: 판재 두께가 구멍 지름이나 필렛 반경과 비슷해지는 중간 두께 부품에서는 평면응력과 평면변형률 가정이 모두 흔들리므로 3차원 모델과 교차 검증해야 합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-plane-constitutive",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -7.1 612 324' role='img' aria-label='얇은 3D 판의 평면응력과 z축으로 긴 3D 단면 구조물의 평면변형률 비교'><text x='306' y='11.9' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>평면응력 (얇은 판) vs 평면변형률 (긴 단면 구조) 비교</text><rect x='10' y='38' width='290' height='240' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='155' y='60' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>평면응력 (Plane Stress)</text><path d='M84 86 L94 78 L220 78 L210 86 Z' fill='#eef5fc' stroke='#2f6690' stroke-width='1.6' stroke-linejoin='round'/><path d='M210 86 L220 78 L220 124 L210 132 Z' fill='#bdd4ea' stroke='#2f6690' stroke-width='1.6' stroke-linejoin='round'/><rect data-group='body' x='84' y='86' width='126' height='46' fill='#dce8f5' stroke='#2f6690' stroke-width='2.0'/><line x1='84.00' y1='109.00' x2='49.50' y2='109.00' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M39.00 109.00 L49.50 104.60 L49.50 113.40 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='220.00' y1='109.00' x2='254.50' y2='109.00' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M265.00 109.00 L254.50 113.40 L254.50 104.60 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='147' y='114' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>얇은 판 (t 작음)</text><line x1='62.00' y1='178.00' x2='82.00' y2='178.00' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M92.00 178.00 L82.00 181.80 L82.00 174.20 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='62.00' y1='178.00' x2='62.00' y2='158.00' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M62.00 148.00 L65.80 158.00 L58.20 158.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='62.00' y1='178.00' x2='46.00' y2='190.00' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M38.00 196.00 L43.72 186.96 L48.28 193.04 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='102' y='183' font-size='15.1' text-anchor='start' fill='#3a4252' font-weight='400'>x</text><text x='62' y='138' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>y</text><text x='24' y='211' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>z</text><text x='155' y='232' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>σ<tspan dy='3' font-size='12.6'>z</tspan><tspan dy='-3'> = τ</tspan><tspan dy='3' font-size='12.6'>xz</tspan><tspan dy='-3'> = τ</tspan><tspan dy='3' font-size='12.6'>yz</tspan><tspan dy='-3'> = 0</tspan></text><text x='155' y='260' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='400'>두께 방향 자유 변형 ε<tspan dy='3' font-size='12.6'>z</tspan><tspan dy='-3'> (0도 가능)</tspan></text><rect x='312' y='38' width='290' height='240' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='457' y='60' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>평면변형률 (Plane Strain)</text><rect x='498' y='82' width='64' height='50' fill='#e2e8f0' stroke='#3a4252' stroke-width='1.8'/><line x1='504' y1='92' x2='514' y2='82' stroke='#5a6472' stroke-width='1.1'/><line x1='518' y1='92' x2='528' y2='82' stroke='#5a6472' stroke-width='1.1'/><line x1='532' y1='92' x2='542' y2='82' stroke='#5a6472' stroke-width='1.1'/><line x1='546' y1='92' x2='556' y2='82' stroke='#5a6472' stroke-width='1.1'/><line x1='550' y1='104' x2='562' y2='92' stroke='#5a6472' stroke-width='1.1'/><line x1='550' y1='118' x2='562' y2='106' stroke='#5a6472' stroke-width='1.1'/><line x1='550' y1='132' x2='562' y2='120' stroke='#5a6472' stroke-width='1.1'/><path d='M418 122 L506 92 L550 92 L462 122 Z' fill='#fef3e2' stroke='#b5651d' stroke-width='1.8' stroke-linejoin='round'/><path d='M462 122 L550 92 L550 124 L462 154 Z' fill='#f5d3a8' stroke='#b5651d' stroke-width='1.8' stroke-linejoin='round'/><rect x='406' y='116' width='66' height='46' fill='#e2e8f0' stroke='#3a4252' stroke-width='1.8'/><line x1='406' y1='128' x2='418' y2='116' stroke='#5a6472' stroke-width='1.1'/><line x1='406' y1='142' x2='418' y2='130' stroke='#5a6472' stroke-width='1.1'/><line x1='406' y1='156' x2='418' y2='144' stroke='#5a6472' stroke-width='1.1'/><line x1='418' y1='162' x2='428' y2='154' stroke='#5a6472' stroke-width='1.1'/><line x1='434' y1='162' x2='444' y2='154' stroke='#5a6472' stroke-width='1.1'/><line x1='450' y1='162' x2='460' y2='154' stroke='#5a6472' stroke-width='1.1'/><rect data-group='body' x='418' y='122' width='44' height='32' fill='#fdebd0' stroke='#b5651d' stroke-width='2.0'/><line x1='464.00' y1='83.00' x2='464.00' y2='102.50' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M464.00 111.50 L460.00 102.50 L468.00 102.50 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='486.00' y1='76.50' x2='486.00' y2='96.00' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M486.00 105.00 L482.00 96.00 L490.00 96.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='542.00' y1='138.00' x2='494.00' y2='138.00' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M485.00 138.00 L494.00 134.20 L494.00 141.80 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='364.00' y1='178.00' x2='384.00' y2='178.00' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M394.00 178.00 L384.00 181.80 L384.00 174.20 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='364.00' y1='178.00' x2='364.00' y2='158.00' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M364.00 148.00 L367.80 158.00 L360.20 158.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='364.00' y1='178.00' x2='348.00' y2='190.00' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M340.00 196.00 L345.72 186.96 L350.28 193.04 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='404' y='183' font-size='15.1' text-anchor='start' fill='#3a4252' font-weight='400'>x</text><text x='364' y='138' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>y</text><text x='326' y='211' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>z</text><text x='486' y='205' font-size='15.1' text-anchor='middle' fill='#5a6472' font-weight='400'>긴 z축 양단 구속 (면내 하중)</text><text x='474' y='232' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>ε<tspan dy='3' font-size='12.6'>z</tspan><tspan dy='-3'> = γ</tspan><tspan dy='3' font-size='12.6'>xz</tspan><tspan dy='-3'> = γ</tspan><tspan dy='3' font-size='12.6'>yz</tspan><tspan dy='-3'> = 0</tspan></text><text x='474' y='260' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='400'>구속 응력 σ<tspan dy='3' font-size='12.6'>z</tspan><tspan dy='-3'> = </tspan><tspan font-family='Georgia,\"Times New Roman\",serif' font-style='italic'>ν</tspan>(σ<tspan dy='3' font-size='12.6'>x</tspan><tspan dy='-3'>+σ</tspan><tspan dy='3' font-size='12.6'>y</tspan><tspan dy='-3'>)</tspan></text><text x='306' y='304' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>등방성 재료의 순수 면내 전단에서는 두 모델의 전단응력이 같습니다</text></svg>",
+            "title": "평면응력 (얇은 판) vs 평면변형률 (긴 단면 구조) 비교",
+            "tabLabel": "평면응력 vs 평면변형률"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-06-sigmaz-zero",
+            "note": "「평면변형률 상태에서는 2차원 해석이므로 두께 방향 응력 \\(\\sigma_z\\)도 0이다」라고 혼동하기 쉽습니다. 그렇지 않습니다 — 길이 방향 신장 \\(\\varepsilon_z = 0\\)을 억지로 막고 있으므로 포아송 효과에 의해 \\(\\sigma_z = \\nu(\\sigma_x + \\sigma_y)\\)의 축 구속 응력이 반드시 작용합니다.",
+            "belief": "「2차원 모델링이면 면외 방향 응력 σz는 항상 0으로 무시한다」",
+            "refute": "평면응력만 \\(\\sigma_z = 0\\)이고, 평면변형률은 \\(\\varepsilon_z = 0\\) 조건 때문에 면외 구속 응력이 존재합니다.",
+            "why": "3차원 후크 법칙 \\(\\varepsilon_z = \\frac{1}{E}[\\sigma_z - \\nu(\\sigma_x+\\sigma_y)] = 0\\)에서 \\(\\sigma_z = \\nu(\\sigma_x+\\sigma_y)\\)가 도출되기 때문입니다.",
+            "model": "평면변형률 문제에서 항복이나 파손을 검토할 때는 \\(\\sigma_z = \\nu(\\sigma_x + \\sigma_y)\\)를 함께 계산해 넣습니다."
+          },
+          {
+            "id": "pit-06-von-mises-missing",
+            "note": "「2차원 폰 미제스(von Mises) 응력을 계산할 때 \\(\\sqrt{\\sigma_1^2 + \\sigma_2^2}\\)만으로 충분하다」고 놓치기 쉽습니다. 교차항 \\(-\\sigma_1\\sigma_2\\)가 빠지면 등가 인장 상태(\\(\\sigma_1 = \\sigma_2\\))에서 오차가 41.4 %나 벌어지고, 평면변형률에서는 \\(\\sigma_z\\) 항도 반드시 포함해야 합니다.",
+            "belief": "「두 주응력을 제곱해 더한 뒤 제곱근을 취하면 곧 폰 미제스 응력이다」",
+            "refute": "평면응력 폰 미제스 식은 \\(\\sqrt{\\sigma_1^2 - \\sigma_1\\sigma_2 + \\sigma_2^2}\\)이며 교차항이 필수입니다.",
+            "why": "전단 변형 에너지 항복 이론은 주응력 사이의 차이 제곱합에서 출발하기 때문입니다.",
+            "model": "연성 재료 항복 검토 시 평면응력은 교차항을 유지하고, 평면변형률은 세 주응력(\\((σ_1, σ_2, σ_z)\\)) 차이를 씁니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-pc-01",
+            "title": "푸아송 비가 0.5에 가까워질 때 평면변형률 체적 잠김 원인",
+            "prompt": "평면변형률에서 푸아송 비가 0.5에 가까우면 저차 변위 요소가 실제 재료보다 과도하게 뻣뻣해질 수 있는 이유는 무엇인가요?",
+            "answer": "체적 강성 \\(\\frac{E}{3(1-2\\nu)}\\)은 매우 커져도 전단 강성은 유한합니다. 근사가 부피를 보존하는 변형을 표현하지 못하면 작은 가짜 체적 변형에도 큰 에너지가 붙습니다. 이 수치적 과잉 강성이 체적 잠김입니다."
+          },
+          {
+            "id": "wu-ch06-pc-02",
+            "title": "평면 가정에서 지정하는 성분과 계산하는 성분",
+            "prompt": "등방 선형탄성체의 평면응력과 평면변형률에서 각각 해로 구하는 두께 방향 성분은 무엇이며, 그 값은 항상 0과 다른가요?",
+            "answer": "평면응력은 \\(\\sigma_z=0\\)에서 \\(\\varepsilon_z=-\\frac{\\nu}{E}(\\sigma_x+\\sigma_y)\\)를, 평면변형률은 \\(\\varepsilon_z=0\\)에서 \\(\\sigma_z=\\nu(\\sigma_x+\\sigma_y)\\)를 구합니다. \\(\\sigma_x+\\sigma_y=0\\)이면 둘 다 0입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "2차원 평면 가정 선택과 폰 미제스 항복 식 적용 판별",
+          "prompt": "2차원 구조 형상에 맞는 평면 가정 선택과 연성 재료 항복 응력 계산식을 고르시오.",
+          "slot1Label": "① 깊이 방향이 단면 치수보다 매우 긴 콘크리트 댐 단면 해석의 가정과 두께 방향 응력",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "평면변형률(ε_z = 0)을 적용하고 σ_z = ν(σ_x + σ_y)를 구해 후처리에 포함"
+            },
+            {
+              "id": "b",
+              "label": "2차원 해석이므로 평면응력(σ_z = 0)을 적용해 두께 방향 응력을 항상 0으로 둠"
+            },
+            {
+              "id": "c",
+              "label": "평면응력과 평면변형률의 [D] 행렬은 같으므로 아무 쪽이나 선택해도 결과 동일"
+            }
+          ],
+          "slot2Label": "② 두 주응력 σ₁, σ₂가 구해진 평면응력 강판의 폰 미제스 등가응력 식",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "교차항 −σ₁σ₂를 포함한 \\(\\sigma_{\\mathrm{vm}} = \\sqrt{\\sigma_1^2 - \\sigma_1\\sigma_2 + \\sigma_2^2}\\)을 사용"
+            },
+            {
+              "id": "y",
+              "label": "두 면내 주응력 사이의 교차 전단 효과를 생략하고 단순 제곱합의 제곱근 \\(\\sigma_{\\mathrm{vm}} = \\sqrt{\\sigma_1^2 + \\sigma_2^2}\\) 공식을 사용해 항복 여부를 판정"
+            },
+            {
+              "id": "z",
+              "label": "면외 응력을 고려하지 않고 두 면내 주응력의 산술 평균 \\(\\sigma_{\\mathrm{vm}} = \\frac{\\sigma_1 + \\sigma_2}{2}\\)을 등가응력으로 간주해 재료 항복 여부를 판정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "평면변형률에서는 ε_z를 0으로 두고 σ_z를 계산합니다. σ_z도 0이 될 수 있습니다. 평면응력의 폰 미제스 식에는 −σ₁σ₂가 들어갑니다.",
+          "errMsg": "평면변형률에서는 두께 방향 변형률을 0으로 둡니다. 두께 방향 응력은 면내 응력 합에 따라 0일 수도 있습니다. 평면응력의 항복 식에서는 두 주응력의 곱에 붙는 부호를 확인하세요."
+        }
+      },
+      {
+        "id": "sec-cst-stiffness",
+        "num": "6.2절",
+        "heading": "일정변형률 삼각형(CST) 형상함수와 강성행렬",
+        "topicTag": "CST 요소, 반시계 절점 번호, 상수 [B] 행렬, 6×6 강성행렬, 면적좌표, 순환 검산",
+        "defaultAsset": "fig-06-cst-element",
+        "assets": [
+          "fig-06-cst-element",
+          "fig-06-cst-area-coords",
+          "causal-ch06-cst-chain"
+        ],
+        "beats": [
+          {
+            "id": "sec-cst-stiffness-b1",
+            "anchor": "반시계 절점 순서(\\(2A > 0\\))의 3절점 삼각형(CST) 요소는 1차 선형 변위장을 미분해 좌표와 무관한 상수 \\([B]\\) 행렬을 얻으므로 \\([k] = t A [B]^T[D][B]\\)가 적분 없이 닫힙니다.",
+            "prose": "3절점 삼각형(CST) 요소는 절점당 2자유도(\\(u, v\\)) 총 6자유도에 대해 선형 다항식 \\(u = a_1 + a_2 x + a_3 y,\\ v = a_4 + a_5 x + a_6 y\\)로 변위를 보간합니다. 반드시 **반시계 순서(CCW: \\(i \\to j \\to m\\))**로 번호를 매겨야 넓이의 2배가 양수가 됩니다.\n\n\\(2A = x_i(y_j - y_m) + x_j(y_m - y_i) + x_m(y_i - y_j) > 0\\)\n\n\\(\\beta_i = y_j - y_m, \\quad \\gamma_i = x_m - x_j \\qquad (\\sum \\beta_i = 0,\\ \\sum \\gamma_i = 0)\\)\n\n선형 변위장을 편미분하면 \\(x, y\\)가 모두 사라져 상수 변형률-변위 행렬 \\([B]\\)가 되며, 수치적분 없이 단순 행렬 곱으로 6×6 강성행렬과 요소 응력이 얻어집니다.\n\n\\([B] = \\frac{1}{2A}\\begin{bmatrix} \\beta_i & 0 & \\beta_j & 0 & \\beta_m & 0 \\\\ 0 & \\gamma_i & 0 & \\gamma_j & 0 & \\gamma_m \\\\ \\gamma_i & \\beta_i & \\gamma_j & \\beta_j & \\gamma_m & \\beta_m \\end{bmatrix}, \\qquad [k] = t A [B]^T[D][B], \\qquad \\{\\sigma\\} = [D][B]\\{d\\}\\)\n\nCST(Constant Strain Triangle) 요소의 이름은 선형 변위장 \\(u = a_1 + a_2 x + a_3 y,\\ v = a_4 + a_5 x + a_6 y\\)을 한 번 편미분해 얻는 변형률 \\(\\varepsilon_x = \\frac{\\partial u}{\\partial x},\\ \\varepsilon_y = \\frac{\\partial v}{\\partial y},\\ \\gamma_{xy} = \\frac{\\partial u}{\\partial y} + \\frac{\\partial v}{\\partial x}\\)에서 좌표 \\(x, y\\)가 완전히 사라져 요소 내부 어디서나 변형률과 응력이 상수로 일정하다는 물리적 성질에서 유래했습니다. 피적분 함수 \\([B]^T[D][B]\\)가 위치에 무관한 상수 행렬이므로 부피 적분 \\(\\int_V [B]^T[D][B]\\,dV\\)이 곧바로 두께와 넓이의 단순 곱 \\(t A [B]^T[D][B]\\)으로 닫혀 수치적분이 전혀 필요하지 않습니다.",
+            "stageState": {
+              "assetId": "fig-06-cst-element",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "CST 상수 변형률 행렬 [B]의 도출과 반시계 양의 면적 조건",
+              "chunks": [
+                "\\([k] = \\int_V [B]^T[D][B]\\,dV = t A [B]^T[D][B], \\qquad 2A = (x_2 - x_1)(y_3 - y_1) - (x_3 - x_1)(y_2 - y_1) > 0\\)"
+              ],
+              "items": [
+                "절점 순서를 확인합니다. CCW를 가정한 코드에서 시계 방향 연결의 부호 있는 넓이 \\(A<0\\)를 그대로 적분에 쓰면 강성이 음으로 뒤집힙니다.",
+                "행렬 크기 검산: \\([B]\\)는 \\(3\\times 6\\), \\([D]\\)는 \\(3\\times 3\\)이므로 \\([k] = t A [B]^T[D][B]\\)는 항상 대칭 \\(6\\times 6\\) 행렬이며, 평면 강체 운동 3개(병진 2, 회전 1) 때문에 구속 전 계수(rank)는 3입니다.",
+                "변위 적합성: 삼각형 모서리를 따라 변위가 선형으로 변하고 두 끝 절점 값만으로 직선이 유일 결정되므로, 인접한 두 CST 요소가 공유 모서리에서 틈이나 겹침 없이 \\(C^0\\) 연속을 만족합니다.",
+                "응력 평가 특성: 요소 내부 변형률과 응력이 일정하므로 CST 요소의 대표 응력은 보통 삼각형 도심(무게중심) 위치의 값으로 해석합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-cst-stiffness-b2",
+            "anchor": "면적좌표 \\(L_i = \\frac{A_i}{A} = N_i\\)는 적분 공식 \\(\\iint_A L_1^a L_2^b L_3^c\\,dA = \\frac{a!\\,b!\\,c!}{(a+b+c+2)!}(2A)\\)으로 체적력·표면력 적분을 한 줄에 끝냅니다.",
+            "prose": "삼각형 내부 점 \\(P\\)와 세 꼭짓점이 만드는 부분 넓이 비 \\(L_i = \\frac{A_i}{A}\\)를 **면적좌표(natural area coordinates)**라 부르며, 이는 CST 선형 형상함수 \\(N_i\\)와 정확히 같습니다(\\(L_1 + L_2 + L_3 = 1\\)).\n\n\\(\\iint_A L_1^a L_2^b L_3^c\\,dA = \\frac{a!\\,b!\\,c!}{(a + b + c + 2)!}(2A)\\)\n\n삼각형 내부의 임의 점 \\(P\\)와 세 꼭짓점을 이어 나눈 세 부분 삼각형 넓이를 \\(A_1, A_2, A_3\\)라 하면 면적좌표 \\(L_i = \\frac{A_i}{A}\\)는 각 꼭짓점에서 1, 맞은편 모서리 전체에서 0이 되는 1차 선형 함수이므로 CST 형상함수 \\(N_i\\)와 완벽히 일치합니다. 이 면적좌표 적분 공식 덕분에 복잡한 직교좌표 이중적분을 전개하지 않고도 체적력 적분 \\(\\iint_A L_1\\,dA = \\frac{1!\\,0!\\,0!}{(1+2)!}(2A) = \\frac{A}{3}\\)이나 모서리 1차원 선적분 \\(\\int_0^L L_1^2\\,ds = \\frac{L}{3}\\)처럼 등가절점하중과 질량행렬을 단 한 줄로 닫을 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-06-cst-area-coords",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "면적좌표와 CST 형상함수 일치성 및 적분 공식 활용",
+              "chunks": [
+                "\\(L_i = \\frac{A_i}{A} = N_i, \\qquad \\iint_A L_1\\,dA = \\frac{A}{3}, \\qquad \\int_0^L L_1^a L_2^b\\,ds = \\frac{a!\\,b!}{(a+b+1)!}L\\)"
+              ],
+              "items": [
+                "단위분할 항등식: 세 부분 삼각형의 넓이 합이 항상 전체 삼각형 넓이(\\(A_1 + A_2 + A_3 = A\\))이므로 \\(L_1 + L_2 + L_3 = 1\\)이 전 영역에서 항등식으로 성립해 강체 이동을 정확히 표현합니다.",
+                "맞은편 모서리 영 조건: 점 \\(P\\)가 절점 2–3을 잇는 모서리 위로 올라가면 맞은편 부분 삼각형 면적 \\(A_1 = 0\\)이 되어 \\(N_1 = L_1 = 0\\)이므로, 모서리 표면압력이 맞은편 꼭짓점에 전혀 하중을 주지 않는 이유가 기하학적으로 즉시 설명됩니다.",
+                "선적분 단축 공식: 모서리 \\(2\\)–\\(3\\) 위에서는 \\(L_1 = 0\\)이고 \\(L_2 + L_3 = 1\\)이므로 1차원 면적좌표 선적분 \\(\\int_0^L L_2^a L_3^b\\,ds = \\frac{a!b!}{(a+b+1)!}L\\)으로 균일·선형 압력 적분을 암산할 수 있습니다.",
+                "고차 삼각형 확장: 6절점 2차 삼각형(LST)의 형상함수 역시 면적좌표 \\(L_1, L_2, L_3\\)의 2차 다항식(\\(N_1 = L_1(2L_1 - 1)\\) 등)으로 간결하게 작성됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-cst-stiffness-b3",
+            "anchor": "세 꼭짓점 좌표만으로 \\(2A\\)와 순환 계수 \\(\\beta_i, \\gamma_i\\)를 구하면 수치적분 없이 6×6 CST 강성행렬이 닫힙니다.",
+            "prose": "예를 들어 꼭짓점 \\(1(0,0),\\ 2(40,0),\\ 3(10,30)\\,\\mathrm{mm}\\)(\\(t = 5.0\\,\\mathrm{mm},\\ E = 210\\,\\mathrm{GPa},\\ \\nu = 0.30\\) 평면응력)인 CST 요소는 \\(2A = 1200\\,\\mathrm{mm^2} > 0\\), \\(\\beta = (-30, 30, 0)\\), \\(\\gamma = (-30, -10, 40)\\,\\mathrm{mm}\\)으로 두 계수 합이 모두 0임을 확인한 뒤 \\(tA[B]^T[D][B]\\)에서 \\(K_{11} = K_{22} = 584.1\\,\\mathrm{kN/mm},\\ K_{33} = 449.5\\,\\mathrm{kN/mm}\\)를 바로 얻습니다.\n\n반시계 번호 \\(1 \\to 2 \\to 3\\)으로 매겨진 삼각형에서 좌표 차분 계수 \\(\\beta_i, \\gamma_i\\)는 다음 순환 대칭 규칙으로 외우고 검산하면 \\([B]\\) 행렬 부호 실수를 원천 차단할 수 있습니다.\n\n- \\(\\beta_1 = y_2 - y_3,\\quad \\beta_2 = y_3 - y_1,\\quad \\beta_3 = y_1 - y_2\\) (검산: \\(\\beta_1 + \\beta_2 + \\beta_3 = 0\\))\n- \\(\\gamma_1 = x_3 - x_2,\\quad \\gamma_2 = x_1 - x_3,\\quad \\gamma_3 = x_2 - x_1\\) (검산: \\(\\gamma_1 + \\gamma_2 + \\gamma_3 = 0\\))\n- 넓이 두 배: \\(2A = x_1\\beta_1 + x_2\\beta_2 + x_3\\beta_3 = (x_2 - x_1)(y_3 - y_1) - (x_3 - x_1)(y_2 - y_1) > 0\\)입니다.\n\n위 예시(꼭짓점 \\(1(0,0),\\ 2(40,0),\\ 3(10,30)\\,\\mathrm{mm}\\))에서도 \\(\\beta_1 + \\beta_2 + \\beta_3 = -30 + 30 + 0 = 0\\), \\(\\gamma_1 + \\gamma_2 + \\gamma_3 = -30 - 10 + 40 = 0\\), \\(2A = (40)(30) - (10)(0) = 1200\\,\\mathrm{mm^2} > 0\\) 세 불변량을 먼저 통과시킨 뒤 \\([k] = tA[B]^T[D][B]\\)을 계산했습니다.",
+            "stageState": {
+              "assetId": "causal-ch06-cst-chain",
+              "step": 1
+            },
+            "rigor": {
+              "title": "좌표 차분 계수 순환 대칭 검산과 행 합 영 불변량",
+              "chunks": [
+                "\\(\\sum_{i=1}^3 \\beta_i = 0, \\qquad \\sum_{i=1}^3 \\gamma_i = 0, \\qquad 2A = \\sum_{i=1}^3 x_i \\beta_i > 0\\)"
+              ],
+              "items": [
+                "부호 방향 암기 팁: \\(\\beta_i\\)는 정순환(\\(y_j - y_m\\))이고 \\(\\gamma_i\\)는 역순환(\\(x_m - x_j\\))으로 부호가 반대이므로, 항상 \\(\\sum \\beta_i = 0\\)과 \\(\\sum \\gamma_i = 0\\)을 검산해 부호 뒤집힘을 즉시 잡아냅니다.",
+                "강체 이동과 계수 합 영: \\([B]\\) 행렬의 홀수 열 합은 \\(\\frac{1}{2A}\\sum \\beta_i = 0\\)이고 짝수 열 합은 \\(\\frac{1}{2A}\\sum \\gamma_i = 0\\)이므로, 강체 평행이동에서 변형률이 0이 되는 대수적 근거가 바로 이 두 계수 합입니다.",
+                "평면응력 대표 성분 검산: \\(K_{11} = tA(B_{11}^2 D_{11} + B_{31}^2 D_{33})\\)처럼 대각 성분은 제곱항의 양수 합으로만 이루어지므로 \\(2A > 0\\)이면 모든 대각 강성이 반드시 양수입니다.",
+                "찌그러진 삼각형 주의: 세 꼭짓점이 거의 일직선에 가까워지면 \\(2A \\to 0\\)이 되어 \\([B]\\)의 분모가 폭발하고 강성행렬 조건수가 극도로 악화되므로, 정삼각형에 가까운 내각을 유지해야 합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-cst-element",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -12.8 612 264.8' role='img' aria-label='반시계 방향으로 절점 i, j, m이 배치된 일정변형률 삼각형 CST 요소'><text x='306' y='6.2' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>일정변형률 삼각형(CST) 요소의 반시계 절점 번호 규약</text><path d='M92 192 L286 174 L182 68 Z' stroke-linejoin='round' fill='#dce8f5' stroke='#2f6690' stroke-width='2.6'/><circle cx='92' cy='192' r='5.5' fill='#1f2933'/><circle cx='286' cy='174' r='5.5' fill='#1f2933'/><circle cx='182' cy='68' r='5.5' fill='#1f2933'/><text x='78' y='198' font-size='15.06' text-anchor='end' fill='#1f2933' font-weight='700'>i (u₁, v₁)</text><text x='300' y='180' font-size='15.06' text-anchor='start' fill='#1f2933' font-weight='700'>j (u₂, v₂)</text><text x='182' y='50' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='700'>m (u₃, v₃)</text><text x='188' y='156' font-size='15.06' text-anchor='middle' fill='#2f6690' font-weight='700'>반시계 2A &gt; 0</text><rect data-group=\"body\" x='392' y='52' width='202' height='158' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='493' y='80' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='700'>CST 요소 핵심 성질</text><text x='493' y='114' font-size='15.06' text-anchor='middle' fill='#2f6690'>1. 선형 변위 u, v</text><text x='493' y='136' font-size='15.06' text-anchor='middle' fill='#2f6690'>2. 상수 변형률 [B]</text><text x='493' y='158' font-size='15.06' text-anchor='middle' fill='#2f6690'>3. 요소 내 응력 일정</text><text x='493' y='188' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='700'>[k] = t A [B]ᵀ[D][B]</text><text x='306' y='244' font-size='15.06' text-anchor='middle' fill='#1f2933'>반시계 순서(i → j → m)여야 행렬식 2A &gt; 0 이 되어 강성행렬이 양정치입니다</text></svg>",
+            "title": "반시계 절점 번호를 갖는 3절점 삼각형(CST) 요소",
+            "tabLabel": "CST 반시계 절점 규약"
+          },
+          {
+            "id": "fig-06-cst-area-coords",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -7.9 612 276' role='img' aria-label='삼각형 유한요소 CST의 면적좌표 분할과 형상함수 관계'><text x='306' y='12.1' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>CST 삼각형의 면적좌표(L₁, L₂, L₃) 분할</text><path d='M202.0 144.0 L372.0 214.0 L211.0 56.0 Z' fill='#e6f0f7' stroke='#2f6690' stroke-width='1.5' stroke-linejoin='round'/><path d='M202.0 144.0 L211.0 56.0 L50.0 214.0 Z' fill='#fdf2e9' stroke='#b5651d' stroke-width='1.5' stroke-linejoin='round'/><path d='M202.0 144.0 L50.0 214.0 L372.0 214.0 Z' fill='#e8f5f0' stroke='#2a7f62' stroke-width='1.5' stroke-linejoin='round'/><path d='M50.0 214.0 L372.0 214.0 L211.0 56.0 Z' fill='none' stroke='#3a4252' stroke-width='2.4' stroke-linejoin='round'/><text x='258' y='136' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>A₁</text><text x='166' y='136' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>A₂</text><text x='232' y='196' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='500'>A₃</text><circle cx='50.0' cy='214.0' r='4.8' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='32' y='220' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>1</text><circle cx='372.0' cy='214.0' r='4.8' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='388' y='220' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>2</text><circle cx='211.0' cy='56.0' r='4.8' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='211' y='38' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>3</text><circle cx='202.0' cy='144.0' r='5.0' fill='#c0392b' stroke='#3a4252' stroke-width='1.6'/><text x='220' y='132' font-size='15.1' text-anchor='start' fill='#c0392b' font-weight='500'>P</text><rect data-group='body' x='404' y='64' width='186' height='142' rx='6' fill='#f4f6f8' stroke='#2f6690' stroke-width='1.4'/><text x='497' y='92' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>면적좌표 정의</text><text x='464.2' y='132' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='500'>L<tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'> =</tspan></text><g class='frac'><text x='482' y='120.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>A<tspan dy='3' font-size='12.6'>i</tspan></text><line x1='470.22' y1='126' x2='493.78' y2='126' stroke='#1f2933' stroke-width='1' stroke-linecap='butt'/><text x='482' y='142.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>A</text></g><text x='499.8' y='132' font-size='15.1' text-anchor='start' fill='#1f2933' font-weight='500'>= N<tspan dy='3' font-size='12.6'>i</tspan></text><text x='497' y='170' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>L₁ + L₂ + L₃ = 1</text><text x='497' y='194' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='500'>빨간 점 = 내부점 P</text><text x='306' y='254' font-size='15.1' text-anchor='middle' fill='#1f2933'>삼각형 내부점 P가 만드는 맞은편 부분 넓이 비가 곧 형상함수입니다</text></svg>",
+            "title": "CST 삼각형의 면적좌표(L₁, L₂, L₃) 분할",
+            "tabLabel": "CST 면적좌표 분할"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-06-ccw-node-order",
+            "note": "절점 번호를 뒤집으면 부호 있는 넓이가 바뀝니다. 반시계 입력을 전제로 작성한 코드가 이 값을 그대로 적분에 쓰는지 점검하세요. 자동으로 순서를 다시 맞추는 구현도 있습니다.",
+            "belief": "「삼각형 세 꼭짓점은 아무 순서로 입력해도 면적만 구하면 똑같다」",
+            "refute": "시계 방향의 음의 넓이를 양의 적분 가중치 대신 그대로 쓰면 요소 강성의 부호가 뒤집힙니다.",
+            "why": "자유 요소는 강체 병진에서 변형에너지가 0입니다. 따라서 보장해야 하는 조건은 모든 변위에서 에너지가 음수가 되지 않는 양의 준정부호성입니다.",
+            "model": "삼각형 연결표 작성 시 항상 반시계 방향(CCW)을 확인하고, \\(2A > 0\\) 부호 검산을 먼저 돌립니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-cst-01",
+            "title": "일정변형률 삼각형(CST) 명칭과 요소 경계 응력 불연속의 연결",
+            "prompt": "3절점 삼각형 요소를 '일정변형률 삼각형(CST)'이라 부르는 이유와, 이 성질이 이웃 삼각형 경계 응력에 낳는 결과는 무엇인가요?",
+            "answer": "변위 함수가 \\(x, y\\)의 1차식이라 편미분한 \\([B]\\) 행렬이 좌표와 무관한 상수 행렬이 되어 요소 내부 전체의 변형률·응력이 일정하므로, 인접 요소 경계를 건널 때 응력이 계단식으로 불연속 점프를 일으킵니다."
+          },
+          {
+            "id": "wu-ch06-cst-02",
+            "title": "CST 절점 번호를 시계 방향으로 잘못 입력했을 때의 이상",
+            "prompt": "CST에서 절점 방향을 자동 보정하지 않고 부호 있는 면적을 \\(k=tA B^T D B\\)에 그대로 씁니다. 시계 방향으로 절점을 입력하면 어떤 문제가 생기나요?",
+            "answer": "\\(2A<0\\)이므로 적분 가중치가 음수가 되어 정상적인 변형에서도 음의 에너지가 나올 수 있습니다. 자유 요소 강성은 원래 양의 준정부호입니다. 절점 순서를 바로잡고 넓이가 양수인지 확인합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "CST 반시계 번호 검산과 상수 [B] 행렬 성질 판별",
+          "prompt": "CST 요소 강성행렬 조립 전 필수 기하 검산과 적분 처리 특성을 고르시오.",
+          "slot1Label": "① CST 요소의 좌표 차분 계수 β_i, γ_i와 2A를 계산한 직후 부호 오류를 차단하는 검산 3종",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "반시계 순서에서 2A > 0, ∑β_i = 0, ∑γ_i = 0 세 조건이 모두 성립하는지 확인"
+            },
+            {
+              "id": "b",
+              "label": "삼각형 면적 두 배의 절댓값만 취하고 순환 좌표 차분 계수 \\(\\beta_i\\)와 \\(\\gamma_i\\)의 부호는 양수로 통일해 대입"
+            },
+            {
+              "id": "c",
+              "label": "세 꼭짓점의 좌표 차분 계수 합 \\(\\sum \\beta_i = 2A\\)와 \\(\\sum \\gamma_i = 2A\\)가 동시에 성립하는지 확인"
+            }
+          ],
+          "slot2Label": "② CST 강성행렬 \\([k] = \\iint [B]^T[D][B] t\\,dA\\) 계산에 가우스 수치적분이 필요 없는 이유",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "[B]와 [D]가 요소 내부에서 좌표와 무관한 상수 행렬이므로 적분이 단순히 면적 곱 \\(t A [B]^T[D][B]\\)로 닫히기 때문"
+            },
+            {
+              "id": "y",
+              "label": "삼각형 좌표계에서는 사각형과 달리 다항식 함수에 대한 가우스 수치적분 점과 가중치 공식 자체가 수학적으로 정의되지 않기 때문"
+            },
+            {
+              "id": "z",
+              "label": "일정변형률 삼각형 요소에서는 전단 변형률 성분이 요소 내부 전 영역에서 0으로 소거되므로 변형에너지 면적 적분의 교차 항 자체가 사라지기 때문"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "반시계 순서(2A > 0)와 순환 합 0(∑β = ∑γ = 0) 검산으로 [B] 부호 오류를 막으며, [B]가 상수라 강성 적분이 tA 곱으로 정확히 닫힙니다.",
+          "errMsg": "시계 방향 입력으로 2A < 0이 되면 강성행렬 부호가 반전되며, β_i와 γ_i의 합은 좌표차 순환 상쇄 때문에 항상 0입니다."
+        },
+        "workedExample": {
+          "id": "we-ch06-cst-b-matrix",
+          "title": "직각삼각형 CST 요소의 반시계 면적 2A, 순환 계수 및 [B] 성분 산출",
+          "given": "꼭짓점이 반시계 순서로 \\(1(0, 0),\\ 2(300, 0),\\ 3(0, 200)\\,\\mathrm{mm}\\)에 놓인 CST 요소의 면적 두 배 \\(2A\\), 좌표 차분 계수 \\(\\beta_1, \\gamma_3\\), 그리고 변형률-변위 행렬 성분 \\(B_{11}, B_{26}\\)을 구합니다.",
+          "objectives": [
+            "lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 반시계 공식 \\(2A = (x_2 - x_1)(y_3 - y_1) - (x_3 - x_1)(y_2 - y_1)\\)에서 \\(2A =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "6.00×10⁴ mm²",
+              "explain": "\\(2A = (300)(200) - (0)(0) = 60000\\,\\mathrm{mm^2} = 6.00\\times 10^4\\,\\mathrm{mm^2} > 0\\)(반시계 정상)입니다."
+            },
+            {
+              "text": "2단계: \\(\\beta_1 = y_2 - y_3 = -200\\,\\mathrm{mm}\\), \\(\\gamma_3 = x_2 - x_1 = +300\\,\\mathrm{mm}\\)이며 \\(\\sum\\beta_i = \\sum\\gamma_i = 0\\)입니다. 따라서 \\(B_{11} = \\frac{\\beta_1}{2A} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "-3.33 m⁻¹",
+              "explain": "\\(\\frac{-200\\,\\mathrm{mm}}{60000\\,\\mathrm{mm^2}} = -3.333\\times 10^{-3}\\,\\mathrm{mm^{-1}} = -3.33\\,\\mathrm{m^{-1}}\\)입니다."
+            },
+            {
+              "text": "3단계: 절점 3의 \\(v_3\\) 열에 대응하는 \\(B_{26} = \\frac{\\gamma_3}{2A} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "5.00 m⁻¹",
+              "explain": "\\(\\frac{300\\,\\mathrm{mm}}{60000\\,\\mathrm{mm^2}} = 5.00\\times 10^{-3}\\,\\mathrm{mm^{-1}} = 5.00\\,\\mathrm{m^{-1}}\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-body-surface",
+        "num": "6.3절",
+        "heading": "체적력과 모서리 표면압력의 등가절점하중",
+        "topicTag": "체적력, 표면력, 등가절점하중 배분, 모서리 선형 표면압력, 맞은편 절점 영 기여",
+        "defaultAsset": "fig-06-body-surface",
+        "assets": [
+          "fig-06-body-surface",
+          "causal-ch06-cst-chain"
+        ],
+        "beats": [
+          {
+            "id": "sec-body-surface-b1",
+            "anchor": "CST 요소의 균일 체적력은 세 꼭짓점에 정확히 \\(\\frac{1}{3}\\)씩 균등 배분되고, 모서리 표면압력은 맞은편 꼭짓점 형상함수가 0이므로 부하 모서리의 두 절점에만 배분됩니다.",
+            "prose": "자중·관성력 같은 **체적력(body force)** \\(\\{X\\} = [X_b,\\ Y_b]^T\\) (\\(\\mathrm{N/m^3}\\))과 모서리 작용 **표면력(surface traction)** \\(\\{T\\} = [p_x,\\ p_y]^T\\) (\\(\\mathrm{N/m^2}\\))은 형상함수 적분으로 등가절점하중을 얻습니다.\n\n\\(\\{f_b\\} = \\int_V [N]^T\\{X\\}\\,dV = \\frac{t A}{3}\\begin{bmatrix} X_b & Y_b & X_b & Y_b & X_b & Y_b \\end{bmatrix}^T\\)\n\n\\(\\{f_s\\}_{jm} = \\int_S [N_s]^T\\{T\\}\\,dS = t\\int_0^L \\begin{bmatrix} N_j(s) & 0 \\\\ 0 & N_j(s) \\\\ N_m(s) & 0 \\\\ 0 & N_m(s) \\end{bmatrix}\\begin{bmatrix} p_x(s) \\\\ p_y(s) \\end{bmatrix} ds\\)\n\n- **균일 체적력:** 전체 부피 하중을 세 꼭짓점에 정확히 \\(\\frac{1}{3}\\)씩 균등 배분합니다(자중 \\(Y_b = -\\rho g\\)).\n- **균일 모서리 압력:** 부하 모서리 두 절점에 절반(\\(\\frac{1}{2} p t L\\))씩 배분하고 맞은편 꼭짓점은 \\(0\\)입니다.\n\n체적력과 표면력의 등가절점하중 적분 결과는 물리적 직관과 완벽히 맞아떨어집니다. 균일한 자중(\\(Y_b = -\\rho g\\))이나 균일 관성력 같은 체적력은 면적좌표 적분 \\(\\iint_A L_i\\,dA = \\frac{A}{3}\\)에 따라 전체 부피 하중 \\(W = t A Y_b\\)을 삼각형 세 꼭짓점에 정확히 \\(\\frac{1}{3}\\)씩 나누어 배분합니다. 반면 길이 \\(L\\)인 모서리 \\(j\\)–\\(m\\)에 작용하는 표면압력은 맞은편 꼭짓점 \\(i\\)에서 형상함수 \\(N_i = 0\\)이므로 오직 부하 모서리의 양 끝 절점 \\(j, m\\)에만 하중이 분배되며, 압력이 균일하면 양 끝에 절반(\\(\\frac{1}{2} p t L\\))씩 걸립니다.",
+            "stageState": {
+              "assetId": "fig-06-body-surface",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "체적력 \\(\\frac{1}{3}\\) 균등 배분과 모서리 표면력 맞은편 0 원칙",
+              "chunks": [
+                "\\(\\{f_b\\} = \\frac{t A}{3}[X_b,\\ Y_b,\\ X_b,\\ Y_b,\\ X_b,\\ Y_b]^T, \\qquad f_{s,i} = 0 \\text{ (맞은편 꼭짓점)}\\)"
+              ],
+              "items": [
+                "단위 차원 검산: 체적력 \\(X_b, Y_b\\)는 단위 부피당 힘(\\(\\mathrm{N/m^3}\\))이므로 부피 \\(tA\\)를 곱하면 힘(\\(\\mathrm{N}\\))이 되고, 표면압력 \\(p_x, p_y\\)는 단위 면적당 힘(\\(\\mathrm{N/m^2}\\))이므로 모서리 면적 \\(tL\\)을 곱하면 힘(\\(\\mathrm{N}\\))이 됩니다.",
+                "자중 부호 주의: 중력이 아래 방향(\\(-y\\))으로 작용할 때 \\(Y_b = -\\gamma = -\\rho g\\)로 음수 부호를 일관되게 넣어야 전역 하중 벡터의 \\(y\\) 성분이 하향으로 조립됩니다.",
+                "평면변형률 두께 대입: 평면변형률 모델에서는 단위 깊이 \\(t = 1\\)을 대입하므로 체적력과 표면력 모두 단위 깊이당 절점하중(\\(\\mathrm{N/m}\\))으로 산출됩니다.",
+                "경사 모서리 압력 분해: 법선 압력 \\(p\\)가 경사진 모서리에 작용하면 외향 법선 단위벡터 \\((n_x, n_y)\\)를 이용해 전역 성분 \\(p_x = -p n_x,\\ p_y = -p n_y\\)로 먼저 분해한 뒤 모서리 양 끝 절점에 배분합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-body-surface-b2",
+            "anchor": "모서리 2–3 위에서 0에서 \\(p_0\\)로 선형 증가하는 표면압력은 총합 \\(\\frac{tLp_0}{2}\\)을 절점 2에 \\(\\frac{1}{3}\\)(\\(\\frac{tLp_0}{6}\\)), 절점 3에 \\(\\frac{2}{3}\\)(\\(\\frac{tLp_0}{3}\\))로 배분합니다.",
+            "prose": "모서리 2–3(길이 \\(L\\))에 절점 2에서 0, 절점 3에서 \\(p_0\\)로 선형 증가하는 수압 분포가 걸릴 때 면적좌표 경계 적분 결과는 다음과 같습니다.\n\n\\(f_{2x} = \\frac{t L p_0}{6}, \\qquad f_{3x} = \\frac{t L p_0}{3}, \\qquad f_{1x} = 0\\)\n\n예를 들어 높이 \\(L = 200\\,\\mathrm{mm}\\), 두께 \\(t = 10.0\\,\\mathrm{mm}\\), 최대 압력 \\(p_0 = 60.0\\,\\mathrm{MPa}\\)이면 절점 2에 \\(20.0\\,\\mathrm{kN}\\), 절점 3에 \\(40.0\\,\\mathrm{kN}\\)이 배분되어 합계 \\(60.0\\,\\mathrm{kN}\\)이 삼각형 수압 총력과 정확히 일치합니다.\n\n모서리 2–3 위에서 선형으로 변하는 압력 \\(p(s) = p_0 \\frac{s}{L}\\)의 경우 모서리 형상함수가 \\(N_2(s) = 1 - \\frac{s}{L}\\), \\(N_3(s) = \\frac{s}{L}\\)로 1차원 봉의 선형 형상함수와 완전히 같기 때문에, 3장 1차원 봉의 삼각형 분포하중과 정확히 동일한 \\(\\frac{1}{3} : \\frac{2}{3}\\) 비율이 재현됩니다. 일반적으로 모서리 양 끝 압력이 각각 \\(p_j, p_m\\)으로 선형 변화하는 사다리꼴 분포라면 \\(f_j = \\frac{tL}{6}(2p_j + p_m)\\), \\(f_m = \\frac{tL}{6}(p_j + 2p_m)\\) 공식 하나로 균일 분포(\\(p_j = p_m\\))와 삼각형 분포(\\(p_j = 0\\))를 모두 통합 처리할 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch06-cst-chain",
+              "step": 2
+            },
+            "rigor": {
+              "title": "모서리 선형 압력의 \\(\\frac{1}{3}\\) 대 \\(\\frac{2}{3}\\) 배분과 사다리꼴 일반식",
+              "chunks": [
+                "\\(f_j = \\frac{t L}{6}(2p_j + p_m), \\qquad f_m = \\frac{t L}{6}(p_j + 2p_m)\\)"
+              ],
+              "items": [
+                "총력 및 모멘트 평형 보존: \\(f_{2x} + f_{3x} = \\frac{tLp_0}{6} + \\frac{tLp_0}{3} = \\frac{tLp_0}{2}\\)로 삼각형 수압 총력과 일치하고, 절점 2 기준 모멘트 \\(f_{3x} L = \\frac{tL^2 p_0}{3}\\)도 수압 무게중심(\\(\\frac{2}{3}L\\))의 모멘트와 정확히 일치합니다.",
+                "1차원 봉과의 구조 일치: CST 요소의 모서리 변위 보간이 1차 선형이므로, 모서리 표면력 적분 공식은 3장 선형 봉의 분포 축 하중 적분 공식에 두께 \\(t\\)만 곱한 형태와 완전히 같습니다.",
+                "초학자 오해 반박: 선형 수압을 계산할 때 총 수압 \\(\\frac{tLp_0}{2}\\)을 두 절점에 절반씩 나누어 넣으면 무게중심 모멘트가 틀어져 벽체 굽힘 거동에 오차가 생깁니다.",
+                "고차 요소 표면력 주의: 6절점 삼각형(LST)이나 8절점 사각형(\\(Q_8\\))의 균일 모서리 압력은 \\(\\frac{1}{2}\\) 대 \\(\\frac{1}{2}\\)이 아니라 양 끝 절점에 \\(\\frac{1}{6}\\)씩, 변 중점 절점에 \\(\\frac{4}{6}\\)(\\(\\frac{2}{3}\\))이 배분됩니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-body-surface",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -9.1 612 276' role='img' aria-label='CST 요소의 체적력 3절점 균등 배분과 모서리 표면압력의 양 끝단 배분'><text x='306' y='9.9' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>체적력과 모서리 분포 표면력의 등가절점하중 배분</text><rect x='12' y='40' width='286' height='190' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='155' y='60' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>균일 체적력 (γ = ρg)</text><path d='M62 156 L248 156 L155 88 Z' stroke-linejoin='round' fill='#dce8f5' stroke='#2f6690' stroke-width='2.0'/><circle cx='62' cy='156' r='4.8' fill='#1f2933'/><circle cx='248' cy='156' r='4.8' fill='#1f2933'/><circle cx='155' cy='88' r='4.8' fill='#1f2933'/><line x1='62.00' y1='161.00' x2='62.00' y2='177.00' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M62.00 186.00 L58.20 177.00 L65.80 177.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='248.00' y1='161.00' x2='248.00' y2='177.00' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M248.00 186.00 L244.20 177.00 L251.80 177.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='155.00' y1='93.00' x2='155.00' y2='109.00' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M155.00 118.00 L151.20 109.00 L158.80 109.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='46' y='182' font-size='15.1' text-anchor='end' fill='#b5651d' font-weight='500'>f₁</text><text x='264' y='182' font-size='15.1' text-anchor='start' fill='#b5651d' font-weight='500'>f₂</text><text x='182' y='83' font-size='15.1' text-anchor='start' fill='#b5651d' font-weight='500'>f₃</text><text x='155' y='142' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>W = γtA</text><text x='194.6' y='206' font-size='15.1' text-anchor='end' fill='#b5651d' font-weight='500'>f₁ = f₂ = f₃ =</text><g class='frac'><text x='208' y='194.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>W</text><line x1='200.65' y1='200' x2='215.35' y2='200' stroke='#b5651d' stroke-width='1' stroke-linecap='butt'/><text x='208' y='216.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='400'>3</text></g><rect x='314' y='40' width='286' height='190' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='457' y='64' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>모서리 표면압력 배분</text><path d='M364 152 L486 152 L486 82 Z' stroke-linejoin='round' fill='#fdebd0' stroke='#b5651d' stroke-width='2.0'/><circle cx='364' cy='152' r='4.8' fill='#1f2933'/><circle cx='486' cy='152' r='4.8' fill='#1f2933'/><circle cx='486' cy='82' r='4.8' fill='#1f2933'/><text x='348' y='156' font-size='15.1' text-anchor='end' fill='#5a6472' font-weight='400'>0</text><text x='468' y='122' font-size='15.1' text-anchor='end' fill='#b5651d' font-weight='500'>L</text><line x1='538.00' y1='86.00' x2='504.50' y2='86.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='butt'/><path d='M494.00 86.00 L504.50 81.60 L504.50 90.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='538.00' y1='117.00' x2='504.50' y2='117.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='butt'/><path d='M494.00 117.00 L504.50 112.60 L504.50 121.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='538.00' y1='148.00' x2='504.50' y2='148.00' stroke='#2f6690' stroke-width='1.8' stroke-linecap='butt'/><path d='M494.00 148.00 L504.50 143.60 L504.50 152.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='550' y='122' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>p</text><text x='464.9' y='206' font-size='15.1' text-anchor='end' fill='#2f6690' font-weight='500'>양 끝 절점 =</text><g class='frac'><text x='496' y='194.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>p t L</text><line x1='470.95' y1='200' x2='521.05' y2='200' stroke='#2f6690' stroke-width='1' stroke-linecap='butt'/><text x='496' y='216.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='400'>2</text></g><text x='306' y='254' font-size='15.1' text-anchor='middle' fill='#1f2933'>체적력은 3절점 균등 배분, 모서리 압력은 부하 모서리 2절점만 배분(맞은편 0)</text></svg>",
+            "title": "체적력과 모서리 분포 표면력의 등가절점하중 배분",
+            "tabLabel": "체적력·표면압력 배분"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-06-linear-edge-half",
+            "note": "「모서리 위 압력이 삼각형(0에서 \\(p_0\\))으로 선형 변하더라도 총합력 \\(\\frac{1}{2} p_0 tL\\)을 양 끝 절점에 반씩 나누어 주면 된다」고 착각하기 쉽습니다. 그렇지 않습니다 — 형상함수 가중 적분 결과 삼각형 압력은 반드시 0인 쪽 절점에 합력의 \\(\\frac{1}{3}\\), 피크 쪽 절점에 \\(\\frac{2}{3}\\)를 배분해야 굽힘 모멘트 등가가 맞습니다.",
+            "belief": "「어떤 분포압력이든 합력만 구해 모서리 양 절점에 절반씩 넣으면 정적으로 같다」",
+            "refute": "삼각형 압력의 도심은 피크 쪽에서 \\(\\frac{1}{3}\\) 지점에 있으므로 절반씩 넣으면 우력이 어긋납니다.",
+            "why": "일 등가절점하중은 힘 합력뿐 아니라 변위장을 통한 가상일(모멘트 등가)까지 맞춰야 하기 때문입니다.",
+            "model": "비균일 압력은 항상 \\(\\int_0^L [N]^T \\{p(s)\\} t\\,ds\\) 를 직접 적분해 배분합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-bs-01",
+            "title": "모서리 표면압력이 맞은편 꼭짓점에 걸리지 않는 수학적 이유",
+            "prompt": "CST 요소의 모서리 2–3 위에 분포 표면압력이 작용할 때 맞은편 꼭짓점 절점 1에 등가절점하중이 전혀 걸리지 않는 이유는 무엇인가요?",
+            "answer": "선형 형상함수 \\(N_1\\)은 꼭짓점 1에서 1이고 마주 보는 변 2–3 전체 위에서는 항등적으로 0이므로, 변 2–3 경계 적분에서 \\(N_1\\) 기여분이 0이 되기 때문입니다."
+          },
+          {
+            "id": "wu-ch06-bs-02",
+            "title": "선형 증가 모서리 압력을 절반씩 나누는 오류 진단",
+            "prompt": "모서리 2–3에 절점 2에서 0, 절점 3에서 \\(p_0\\)로 선형 증가하는 압력이 걸릴 때 합력을 두 절점에 절반씩 넣으면 어떤 조건이 깨지나요?",
+            "answer": "총 힘 합은 같더라도 실제 삼각형 분포의 합력 작용점(도심, 절점 3 쪽으로 \\(\\frac{2}{3}\\) 지점)과 모멘트·가상일 등가가 깨지므로 반드시 \\(\\frac{1}{3} : \\frac{2}{3}\\) 비율로 배분해야 합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "CST 체적력·표면력 배분 비율과 사다리꼴 압력 중첩 판별",
+          "prompt": "CST 요소의 균일 체적력 및 비균일 모서리 표면압력의 등가절점하중 배분 원칙을 고르시오.",
+          "slot1Label": "① 균일 자중을 받는 CST 요소와 선형 증가(0→p₀) 모서리 압력을 받는 CST 요소의 절점 분배 비",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "균일 자중은 세 꼭짓점에 각각 \\(\\frac{1}{3}\\)씩, 선형 모서리 압력은 부하 변 두 절점에 \\(\\frac{1}{3}\\) 대 \\(\\frac{2}{3}\\)로 분배"
+            },
+            {
+              "id": "b",
+              "label": "균일 자중 체적력과 변 위 선형 분포 모서리 표면압력 모두 삼각형 세 꼭짓점에 합력의 \\(\\frac{1}{3}\\)씩 균등 배분해 절점하중 벡터로 조립"
+            },
+            {
+              "id": "c",
+              "label": "선형 분포 모서리 표면압력은 총 합력의 \\(\\frac{1}{2}\\)씩 부하 변 양 끝 두 절점에 똑같이 배분하고, 균일 자중 체적력은 무게중심과 가장 가까운 한 꼭짓점에만 전량 집중"
+            }
+          ],
+          "slot2Label": "② 모서리 2–3에 절점 2에서 p₂, 절점 3에서 p₃(p₃ > p₂ > 0)인 사다리꼴 압력이 걸릴 때의 계산 전략",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "균일 압력 p₂(\\(\\frac{1}{2}\\)씩 배분)와 삼각형 증분 p₃ − p₂(\\(\\frac{1}{3}\\) 대 \\(\\frac{2}{3}\\) 배분)를 선형 중첩해 산출"
+            },
+            {
+              "id": "y",
+              "label": "부하 변 위의 선형 분포 압력을 평균 압력 \\(\\frac{p_2+p_3}{2}\\)의 균일 압력으로 근사 치환한 뒤 두 끝 절점 2와 3에 똑같이 절반씩 균등 배분해 산출"
+            },
+            {
+              "id": "z",
+              "label": "모서리 양 끝 중 큰 값인 최대 압력 \\(p_3\\)가 변 전체에 균일하게 작용한다고 가정해 두 절점에 절반씩 보수적으로 대입"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "균일 체적력은 3절점에 \\(\\frac{1}{3}\\)씩, 선형 모서리 압력은 부하 변 두 절점에 \\(\\frac{1}{3} : \\frac{2}{3}\\)로 배분하며 사다리꼴 분포는 균일+삼각형 중첩으로 정확히 구합니다.",
+          "errMsg": "사다리꼴이나 삼각형 분포를 평균 압력 절반 배분으로 바꾸면 모멘트 평형과 가상일 등가가 무너집니다."
+        }
+      },
+      {
+        "id": "sec-cst-assembly",
+        "num": "6.4절",
+        "heading": "다요소 CST 판재 조립, 패치 테스트, 굽힘 한계",
+        "topicTag": "2-CST 조립, 패치 테스트, 굽힘 전단 잠김, 봉-CST 이종 결합, 미소 변형 한계",
+        "defaultAsset": "fig-06-cst-assembly",
+        "assets": [
+          "fig-06-cst-assembly",
+          "fig-06-cst-bending-locking",
+          "causal-ch06-cst-chain"
+        ],
+        "beats": [
+          {
+            "id": "sec-cst-assembly-b1",
+            "anchor": "CST 요소는 임의 삼각형 분할에서 균일 인장 패치 테스트를 통과하고 병진 자유도 \\((u, v)\\)만 갖는 봉 요소와 즉시 호환되지만, 회전 자유도가 있는 보 요소와는 직접 호환되지 않습니다.",
+            "prose": "직사각형 판재를 대각선으로 나눈 2-CST 모델처럼 다수 삼각형 요소를 전역 자유도 번호표에 맞춰 조립할 수 있습니다.\n\n- **패치 테스트(patch test):** 균일 인장에 맞춰 등가절점하중을 조립하고 포아송 수축을 허용하면, 판재를 삼각형으로 나누어도 모든 요소가 해석해와 동일한 상수 응력(\\(\\sigma_x = p_x,\\ \\sigma_y = \\tau_{xy} = 0\\))을 정확히 재현해 수렴 필수 조건을 통과합니다.\n- **이종 요소 결합:** 2D 트러스 봉 요소와 CST 요소는 모두 절점당 병진 자유도 \\((u, v)\\)만 공유하므로 판재 테두리 보강 봉을 그대로 붙여 조립할 수 있습니다. 반면 회전 자유도 \\(\\phi\\)를 갖는 보·프레임 요소는 CST 절점에 회전 모멘트가 전달되지 않아 한 점만 붙이면 핀(힌지)처럼 헛돕니다.\n\n직사각형 판재에 대각선을 그어 두 개의 CST 요소로 분할하고 전역 자유도 번호표에 맞춰 8×8 행렬을 조립할 때, 두 요소는 대각선 양 끝 두 절점을 공유하며 나머지 두 모서리 절점은 각각 한 요소에만 속합니다. 균일 인장 하중을 가한 패치 테스트에서는 대각선을 어느 방향으로 긋든 또는 내부에 임의의 불규칙 삼각형 절점을 추가하든 모든 요소가 해석해와 완벽히 동일한 상수 응력 \\(\\sigma_x = p_x,\\ \\sigma_y = \\tau_{xy} = 0\\)을 재현해야 수렴 요소로 인정됩니다. 또한 판재 테두리에 보강재 봉 요소를 함께 조립할 때는 두 요소 모두 절점당 병진 자유도 \\((u, v)\\)만 가지므로 추가 변환 없이 즉시 호환 조립됩니다.",
+            "stageState": {
+              "assetId": "fig-06-cst-assembly",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "다요소 CST 패치 테스트와 이종 요소(봉+CST 대 보+CST) 호환성",
+              "chunks": [
+                "\\(\\sigma_x^{(e)} = p_x,\\quad \\sigma_y^{(e)} = 0,\\quad \\tau_{xy}^{(e)} = 0 \\quad (\\text{모든 요소 } e)\\)"
+              ],
+              "items": [
+                "패치 테스트 통과 의미: 임의 모양의 삼각형 분할에서 균일 응력장을 오차 0으로 재현한다는 것은 요소가 강체 운동과 상수 변형률 상태를 완비하게 표현하며 메쉬 세분화 시 참값에 수렴함을 보장합니다.",
+                "대각선 방향 편향성: 직사각형을 2개 CST로 쪼갤 때 대각선 방향에 따라 비대칭 하중 응답이 미세하게 달라질 수 있으므로, 교차 대각선(4-CST) 배치나 사각형 \\(Q_4\\) 요소를 쓰면 방향 편향이 줄어듭니다.",
+                "봉+CST 호환 대 보+CST 비호환: 2D 트러스 봉과 CST는 절점 자유도가 \\((u, v)\\)로 같아 그대로 결합되지만, 회전 자유도 \\(\\phi\\)를 가진 보를 CST 한 절점에만 붙이면 CST에 회전 강성이 없어 힌지처럼 헛돕니다.",
+                "보-CST 결합 실무 해법: 보 요소를 2D 평면 요소에 강절 연결하려면 보 끝단을 CST 영역 안으로 한 요소 이상 연장해 두 개 이상의 병진 절점에 우력으로 모멘트를 전달하거나 다점 구속(MPC)을 겁니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-cst-assembly-b2",
+            "anchor": "순수 굽힘 문제에 굵은 CST 메쉬를 쓰면 1차 변위장이 곡률 대신 거짓 전단 변형률 \\(\\gamma_{xy} \\ne 0\\)을 유발하는 전단 잠김으로 처짐이 과도하게 과소 예측됩니다.",
+            "prose": "순수 굽힘을 받는 보의 축방향 변형률은 중립축에서 멀어질수록 선형으로 변합니다. 어느 쪽이 인장인지는 모멘트의 방향으로 정합니다. 반면 CST의 변위장은 1차식이어서 각 삼각형 안에서 \\(\\varepsilon_x\\)와 \\(\\gamma_{xy}\\)는 각각 한 값으로 고정됩니다.\n\n그림의 횡하중 예에는 전단력도 있습니다. 순수 굽힘에서 \\(\\gamma_{xy}=0\\)이라는 결론을 이 예에 그대로 적용하지 않습니다.",
+            "stageState": {
+              "assetId": "fig-06-cst-bending-locking",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "CST 선형 변위장의 굽힘 곡률 표현 불능 메커니즘",
+              "chunks": [
+                "\\(\\varepsilon_x = \\frac{\\partial u}{\\partial x} = \\text{const}, \\qquad \\gamma_{xy} = \\frac{\\partial u}{\\partial y} + \\frac{\\partial v}{\\partial x} = \\text{const}\\)"
+              ],
+              "items": [
+                "물리적 모순: 순수 굽힘의 엄밀 변형률은 \\(\\varepsilon_x = -\\kappa y\\)(선형 분포)이고 \\(\\gamma_{xy} = 0\\)이지만, CST의 직선 모서리는 곡선으로 휘지 못하므로 상수 변형률로만 근사합니다.",
+                "높이 방향 1층 메쉬 실패: 보 두께(높이) 방향을 삼각형 1층으로만 나누면 중립축 상하의 인장-압축 반전을 한 요소 안에서 전혀 표현할 수 없습니다.",
+                "초학자 오해 반박: CST가 균일 인장 패치 테스트를 100 % 통과한다고 해서 굽힘 문제에서도 적은 요소로 정확할 것이라 기대하면 안 되며, 응력 구배가 큰 굽힘 영역에서 급격히 뻣뻣해집니다.",
+                "같은 두 삼각형으로도 길이와 높이의 비가 달라지면 처짐 오차가 달라집니다. 평가할 때는 하중과 지지 조건을 고정하고 두께 방향 분할을 늘려 끝단 처짐을 비교합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-cst-assembly-b3",
+            "anchor": "거친 CST 분할에서는 기생 전단에 따른 추가 강성 때문에 굽힘 처짐을 작게 예측할 수 있습니다.",
+            "prose": "순수 굽힘처럼 실제 전단 변형이 없는 경우에도 거친 분할에서는 **기생 전단(parasitic shear)**이 생길 수 있습니다. 불필요한 전단 변형에너지가 더해져 처짐이 작게 예측되는 전단 잠김(shear locking)에 주의합니다.\n\n처짐 오차는 판재의 세장비와 요소 배치에 따라 달라집니다. 두께 방향으로 요소를 늘리거나 2차 요소를 쓰며 처짐의 수렴을 확인합니다. 4절점 사각형 \\(Q_4\\)도 완전 적분하면 굽힘에서 지나치게 뻣뻣해질 수 있습니다.\n\n**6장 전체 핵심 정리:** 6장에서 확립한 2차원 구성행렬(얇은 판 평면응력 \\(\\sigma_z = 0\\) 대 긴 단면 평면변형률 \\(\\varepsilon_z = 0,\\ \\sigma_z = \\nu(\\sigma_x + \\sigma_y)\\)), 반시계 번호 검산(\\(\\sum\\beta_i = 0,\\ \\sum\\gamma_i = 0,\\ 2A > 0\\)) 기반 CST 강성행렬 \\([k] = tA[B]^T[D][B]\\), 면적좌표 적분을 통한 체적력 \\(\\frac{1}{3}\\) 균등 배분과 모서리 선형 압력 \\(\\frac{1}{3}:\\frac{2}{3}\\) 배분, 그리고 CST 굽힘 전단 잠김 한계는 다음 7장 사각형 \\(Q_4\\) 등매개변수 요소와 가우스 수치적분으로 이어집니다.",
+            "stageState": {
+              "assetId": "causal-ch06-cst-chain",
+              "step": 3
+            },
+            "rigor": {
+              "title": "기생 전단 잠김 완화 전략과 6장 2D CST 핵심 정본",
+              "chunks": [
+                "\\(U_{\\mathrm{CST}} = \\frac{1}{2}\\int_V \\left(\\sigma_x\\varepsilon_x + \\sigma_y\\varepsilon_y + G\\gamma_{xy,\\mathrm{parasitic}}^2\\right)dV\\)"
+              ],
+              "items": [
+                "완화 전략 3선: ① CST를 굽힘 두께 방향 4~8층 이상 조밀하게 세분화 ② 4절점 사각형 \\(Q_4\\) 또는 2차 삼각형 LST(6절점)로 요소 등급 상향 ③ 가느다란 보형 구조는 애초에 1D 보·프레임 요소로 모델링합니다.",
+                "LST(6절점 삼각형) 우위: 변 중점 절점을 추가한 2차 삼각형은 변위가 2차, 변형률이 1차 선형으로 변하므로 순수 굽힘의 선형 \\(\\varepsilon_x(y)\\) 분포를 전단 잠김 없이 정확히 표현합니다.",
+                "6장 전체 검산 4축: ① 평면응력 대 평면변형률 구성행렬 및 3D 폰 미제스 구분 ② \\(\\sum\\beta_i = \\sum\\gamma_i = 0\\)과 \\(2A > 0\\) 선확인 ③ 체적력 \\(\\frac{1}{3}\\), 모서리 선형 압력 \\(\\frac{1}{3}\\) 대 \\(\\frac{2}{3}\\) 배분 ④ CST 굽힘 과대 강성 인지입니다.",
+                "7장 연결 고리: 다음 장에서는 변형률이 요소 내에서 변할 수 있고 임의 사변형을 정사각형 모요소로 사상하는 \\(Q_4\\) 등매개변수 요소와 가우스 구적, 상용 FEM 모델링 실무 검증 기준을 학습합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-cst-assembly",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 612 248' role='img' aria-label='균일 인장은 4번 세로 이동을 허용하고 굽힘에서는 왼쪽 두 점을 고정하는 별개의 해석'><text x='306' y='25' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>직사각형 판재의 2-CST 분할과 인장/굽힘 거동</text><path d='M76 172 L238 172 L238 68 Z' stroke-linejoin='round' fill='#dce8f5' stroke='#2f6690' stroke-width='2.2'/><path d='M76 172 L238 68 L76 68 Z' stroke-linejoin='round' fill='#fdebd0' stroke='#b5651d' stroke-width='2.2'/><circle cx='76' cy='172' r='5.0' fill='#1f2933'/><circle cx='238' cy='172' r='5.0' fill='#1f2933'/><circle cx='238' cy='68' r='5.0' fill='#1f2933'/><circle cx='76' cy='68' r='5.0' fill='#1f2933'/><text x='52' y='178' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='400'>1</text><text x='220' y='193' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>2</text><text x='238' y='53' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>3</text><text x='52' y='74' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='400'>4</text><text x='190' y='148' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>요소 1</text><text x='126' y='104' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>요소 2</text><line x1='246.00' y1='92.00' x2='277.50' y2='92.00' stroke='#2f6690' stroke-width='2.0' stroke-linecap='butt'/><path d='M288.00 92.00 L277.50 96.40 L277.50 87.60 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='246.00' y1='148.00' x2='277.50' y2='148.00' stroke='#2f6690' stroke-width='2.0' stroke-linecap='butt'/><path d='M288.00 148.00 L277.50 152.40 L277.50 143.60 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M294 88 L300 88 L300 152 L294 152' fill='none' stroke='#2f6690' stroke-width='1.5' stroke-linejoin='round'/><text x='308' y='125' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>인장</text><line x1='238.00' y1='180.00' x2='238.00' y2='207.50' stroke='#b5651d' stroke-width='2.1' stroke-linecap='butt'/><path d='M238.00 218.00 L233.60 207.50 L242.40 207.50 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='251' y='206' font-size='15.1' text-anchor='start' fill='#b5651d' font-weight='500'>굽힘</text><rect data-group='body' x='359' y='48' width='238' height='164' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='478' y='75' font-size='15.1' text-anchor='middle' fill='#205997' font-weight='700'>균일 인장만 가할 때</text><text x='478' y='107' font-size='15.1' text-anchor='middle' fill='#1f2933'>u₁ = v₁ = u₄ = 0</text><text x='478' y='128' font-size='15.1' text-anchor='middle' fill='#1f2933'>v₄ 자유 · 포아송 수축 허용</text><text x='478' y='161' font-size='15.1' text-anchor='middle' fill='#ab420c' font-weight='700'>굽힘만 가할 때</text><text x='478' y='193' font-size='15.1' text-anchor='middle' fill='#1f2933'>1, 4번의 두 변위 모두 구속</text><text x='306' y='245' font-size='15.1' text-anchor='middle' fill='#1f2933'>같은 분할에서도 하중에 따라 지지 조건을 바꿉니다</text></svg>",
+            "title": "직사각형 판재의 2-CST 분할과 인장·굽힘 거동",
+            "tabLabel": "2-CST 판재 분할과 거동"
+          },
+          {
+            "id": "fig-06-cst-bending-locking",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 4 612 260' role='img' aria-label='순수 굽힘 시 실제 직각 유지 곡선 변형과 2-CST 삼각형 요소의 기생 전단 비교'><text x='306' y='24' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>순수 굽힘 시 CST의 과대 강성(기생 전단) 비교</text><rect data-group='body' x='24' y='48' width='272' height='176' rx='8' fill='#f8fafc' stroke='#dce3ea' stroke-width='1.4'/><text x='160' y='72' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>실제 순수 굽힘 (모서리 90°)</text><path d='M110.38 79.45 A122.0 122.0 0 0 0 209.62 79.45 L230.77 126.96 A174.0 174.0 0 0 1 89.23 126.96 Z' fill='#e8f5f0' stroke='#2a7f62' stroke-width='2.4' stroke-linejoin='round'/><polyline points='106.7,87.7 114.9,91.3 118.6,83.1' fill='none' stroke='#2a7f62' stroke-width='1.4'/><polyline points='213.3,87.7 205.1,91.3 201.4,83.1' fill='none' stroke='#2a7f62' stroke-width='1.4'/><polyline points='92.9,118.7 101.1,122.4 97.4,130.6' fill='none' stroke='#2a7f62' stroke-width='1.4'/><polyline points='227.1,118.7 218.9,122.4 222.6,130.6' fill='none' stroke='#2a7f62' stroke-width='1.4'/><text x='160' y='178' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>γ<tspan dy='3' font-size='12.6'>xy</tspan><tspan dy='-3'> = 0 (90° 유지)</tspan></text><text x='160' y='206' font-size='15.1' text-anchor='middle' fill='#5a6472'>선형 굽힘 변형률 정확</text><rect data-group='body' x='316' y='48' width='272' height='176' rx='8' fill='#f8fafc' stroke='#dce3ea' stroke-width='1.4'/><text x='452' y='72' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='700'>2-CST 직선 모서리 근사</text><path d='M390 92 L514 92 L536 154 L368 154 Z' fill='#fdecec' stroke='#c0392b' stroke-width='2.2' stroke-linejoin='round'/><line x1='368' y1='154' x2='514' y2='92' stroke='#c0392b' stroke-width='2.0'/><circle cx='390' cy='92' r='4.0' fill='#1f2933'/><circle cx='514' cy='92' r='4.0' fill='#1f2933'/><circle cx='536' cy='154' r='4.0' fill='#1f2933'/><circle cx='368' cy='154' r='4.0' fill='#1f2933'/><text x='452' y='182' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='700'>삼각형 2분할, γ<tspan dy='3' font-size='12.6'>xy</tspan><tspan dy='-3'> ≠ 0</tspan></text><text x='452' y='208' font-size='15.1' text-anchor='middle' fill='#c0392b'>과대 강성 (처짐 과소평가)</text><text x='306' y='252' font-size='15.1' text-anchor='middle' fill='#1f2933'>CST는 직선 모서리와 상수 변형률 때문에 순수 굽힘에서 기생 전단이 발생합니다</text></svg>",
+            "title": "순수 굽힘 시 CST의 과대 강성(기생 전단) 비교",
+            "tabLabel": "CST 순수 굽힘 기생 전단"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-06-coarse-cst-bending",
+            "note": "「인장 패치 테스트에서 CST가 정밀해를 정확히 맞혔으니, 굽힘 하중을 받는 얇은 외팔 판재도 두꺼운 삼각형 몇 개만으로 정확히 풀릴 것이다」라고 믿기 쉽습니다. 그렇지 않습니다 — CST는 한 요소 안에서 굽힘 변형률 \\(\\varepsilon_x\\)가 선형으로 변하지 못하고 상수로 고정되므로 굽힘 문제에서는 수렴 속도가 매우 느리고 처짐을 크게 과소평가합니다.",
+            "belief": "「인장 해석에서 정확한 CST 메시는 굽힘 하중에서도 요소 몇 개로 충분하다」",
+            "refute": "굽힘은 높이에 따라 인장·압축이 선형 변화하므로 상수 변형률 삼각형으로는 거짓 전단 에너지가 커집니다.",
+            "why": "직사각형 2개 CST 분할은 순수 굽힘 시에도 수직 모서리를 기울이지 못해 기생 전단응력을 만들기 때문입니다.",
+            "model": "굽힘 구배가 큰 2D 영역은 두께 방향으로 CST 층수를 충분히 늘리거나 7장의 Q₄·고차 요소를 씁니다."
+          },
+          {
+            "id": "pit-06-small-strain-check",
+            "note": "「해석 결과가 나왔으니 변위 크기가 요소 치수의 10 %를 넘어도 선형 CST 응력이 맞다」고 믿기 쉽습니다. 선형 탄성 변형률-변위 관계 \\([B]\\{d\\}\\)는 미소 변형률(\\(\\varepsilon \\ll 1\\)) 가정 위에서만 성립하므로, 변위가 요소 크기에 비해 비정상적으로 크면 기하학적 비선형 해석으로 전환해야 합니다.",
+            "belief": "「강성 방정식이 수렴하기만 하면 큰 변형률에서도 선형 CST 응력이 유효하다」",
+            "refute": "변형률이 수 %를 넘는 대변형에서는 선형 응력이 항복 강도를 훌쩍 넘는 비물리적 값을 냅니다.",
+            "why": "미소 변위 가정에서는 변형률의 2차 항과 형상 변화 효과를 모두 버렸기 때문입니다.",
+            "model": "후처리에서 최대 변형률 크기와 변위/요소길이 비를 먼저 점검하고, 대변형이면 비선형 솔버를 사용합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-as-01",
+            "title": "CST 판재와 트러스 봉 대 보 요소의 자유도 호환성 비교",
+            "prompt": "평면응력 CST 판재 테두리에 2D 트러스 봉 요소는 바로 붙여 조립할 수 있지만, 보·프레임 요소를 한 절점만 그대로 붙이면 왜 문제가 생기나요?",
+            "answer": "봉 요소와 CST는 모두 병진 자유도 \\((u, v)\\)만 공유해 변위가 완벽히 호환되지만, CST에는 회전 자유도 \\(\\phi\\)가 없어 보·프레임의 회전 모멘트가 전달되지 않고 힌지처럼 헛돌기 때문입니다."
+          },
+          {
+            "id": "wu-ch06-as-02",
+            "title": "굽힘 지배 문제에서 굵은 CST 메쉬가 지나치게 뻣뻣한 이유",
+            "prompt": "외팔보 같은 굽힘 지배 구조물에 굵은 CST 메쉬를 적용하면 처짐이 해석해보다 훨씬 작게 나오는 물리적 원인은 무엇인가요?",
+            "answer": "1차 선형 변위장만 가진 CST 요소가 굽힘 곡률을 모사하지 못하고 실제로는 없어야 할 거짓 전단 변형률 \\(\\gamma_{xy} \\ne 0\\)에 변형에너지를 낭비하는 전단 잠김이 발생하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "CST 굽힘 전단 잠김 진단과 선형 탄성 미소 변형 경계 판별",
+          "prompt": "CST 요소망을 굽힘 구조와 대변형 문제에 적용할 때의 한계와 올바른 대응을 고르시오.",
+          "slot1Label": "① 외팔보 굽힘을 2-CST로 풀었을 때 처짐이 오일러 보 이론의 28 % 수준으로 나온 원인과 개선책",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "CST의 상수 변형률 한계에 따른 전단 잠김 때문이며, 두께 방향 다층 세분화 또는 고차 2차 요소(LST, Q₈)로 교체"
+            },
+            {
+              "id": "b",
+              "label": "삼각형 요소에서는 굽힘 강성이 과대 반영되므로 재료의 탄성계수 \\(E\\)를 실제 물성의 3분의 1 수준으로 임의 축소해 보정"
+            },
+            {
+              "id": "c",
+              "label": "삼각형 요소 수와 배열은 그대로 유지한 채 꼭짓점 입력 순서를 시계 방향으로 뒤집어 \\(2A\\) 부호를 반전해 강성을 완화"
+            }
+          ],
+          "slot2Label": "② 선형 CST 강성 방정식이 수치적으로 수렴해 해를 냈더라도 결과의 물리적 타당성이 깨지는 상황",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "계산된 변형률이 수십 %에 달하는 대변형·기하 비선형 영역에서는 미소 변형률 선형 탄성 가정 자체가 무효화됨"
+            },
+            {
+              "id": "y",
+              "label": "선형 방정식이 수렴하기만 하면 변형률 크기와 무관하게 항상 물리적으로 정확함"
+            },
+            {
+              "id": "z",
+              "label": "패치 테스트를 통과한 요소는 소성 항복 후에도 탄성 행렬 [D]만으로 엄밀해를 줌"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "CST는 굽힘에서 기생 전단 잠김이 심하므로 세분화나 고차 요소로 바꾸어야 하며, 선형 탄성 정식화는 미소 변형률·탄성 범위 안에서만 유효합니다.",
+          "errMsg": "물성을 임의로 깎거나 시계 방향 번호를 넣으면 물리 모델이 망가지며, 수렴 여부와 무관하게 미소 변형률·항복 한계를 사후 점검해야 합니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-06-constitutive",
+        "kind": "derivation",
+        "sectionRef": "sec-plane-constitutive",
+        "topic": "평면응력·평면변형률 구성행렬",
+        "name": "3차원 등방성 후크 법칙으로부터 평면응력과 평면변형률 구성행렬 [D]를 유도한다",
+        "latex": "[D]_{\\mathrm{stress}} = \\frac{E}{1-\\nu^2}\\begin{bmatrix}1&\\nu&0\\\\\\nu&1&0\\\\0&0&\\frac{1-\\nu}{2}\\end{bmatrix}",
+        "appliesTo": "두께가 얇은 평면 판재(평면응력) 또는 z축 방향 변형이 구속된 긴 구조물(평면변형률)의 2D 응력-변형률 관계에 적용합니다.",
+        "assumptions": [
+          "균질 등방성 선형 탄성 재료이며 탄성계수 E와 푸아송 비 ν가 일정합니다.",
+          "면외 전단 성분은 모두 0입니다."
+        ],
+        "variables": {
+          "E, \\nu": "탄성계수와 푸아송 비",
+          "[D]": "3×3 평면 탄성 구성행렬",
+          "\\sigma_z": "평면변형률에서 발생하는 면외 구속 수직응력"
+        },
+        "derivationSteps": [
+          {
+            "text": "3차원 후크 법칙에서 전단 응력-변형률 관계 \\(\\tau_{xy} = G\\gamma_{xy} = \\frac{E}{2(1+\\nu)}\\gamma_{xy}\\)를 분리합니다.",
+            "equations": [
+              "\\varepsilon_x = \\frac{1}{E}(\\sigma_x - \\nu\\sigma_y - \\nu\\sigma_z), \\quad \\varepsilon_y = \\frac{1}{E}(\\sigma_y - \\nu\\sigma_x - \\nu\\sigma_z)"
+            ]
+          },
+          {
+            "text": "평면응력은 \\(\\sigma_z = 0\\)을 대입해 역행렬을 풀고, 평면변형률은 \\(\\varepsilon_z = 0 \\Rightarrow \\sigma_z = \\nu(\\sigma_x+\\sigma_y)\\)를 소거해 역행렬을 풉니다.",
+            "equations": [
+              "\\{\\sigma\\} = [D]_{\\mathrm{stress}}\\{\\varepsilon\\}, \\qquad [D]_{\\mathrm{strain}} = \\frac{E}{(1+\\nu)(1-2\\nu)}\\begin{bmatrix}1-\\nu&\\nu&0\\\\\\nu&1-\\nu&0\\\\0&0&\\frac{1-2\\nu}{2}\\end{bmatrix}"
+            ]
+          }
+        ],
+        "notes": "평면응력 식의 \\(E\\)를 \\(\\frac{E}{1-\\nu^2}\\), \\(\\nu\\)를 \\(\\frac{\\nu}{1-\\nu}\\)로 치환하면 평면변형률 행렬이 나옵니다."
+      },
+      {
+        "id": "f-06-cst-stiffness",
+        "kind": "derivation",
+        "sectionRef": "sec-cst-stiffness",
+        "topic": "CST 형상함수와 강성행렬",
+        "name": "2D 선형 삼각형 변위장으로부터 상수 행렬 [B]와 6×6 CST 강성행렬을 유도한다",
+        "latex": "[k] = t A [B]^T [D] [B]",
+        "appliesTo": "반시계 순서로 세 절점 좌표가 주어진 일정 두께 t의 3절점 삼각형(CST) 요소에 적용합니다.",
+        "assumptions": [
+          "요소 내 변위 u, v가 좌표 x, y의 일차 다항식으로 변해 인접 요소 모서리에서 변위가 연속입니다.",
+          "절점 번호 i, j, m은 반시계 방향이어서 행렬식 2A > 0을 만족합니다."
+        ],
+        "variables": {
+          "A, t": "삼각형 요소 면적과 두께",
+          "\\beta_i, \\gamma_i": "절점 좌표차 계수",
+          "[B]": "3×6 상수 변형률-변위 행렬"
+        },
+        "derivationSteps": [
+          {
+            "text": "선형 변위장에 세 꼭짓점 좌표를 대입해 3×3 행렬을 풀면 형상함수 \\(N_i(x,y) = \\frac{1}{2A}(\\alpha_i + \\beta_i x + \\gamma_i y)\\)를 얻습니다.",
+            "equations": [
+              "2A = \\det\\begin{bmatrix}1&x_i&y_i\\\\1&x_j&y_j\\\\1&x_m&y_m\\end{bmatrix}, \\quad \\beta_i = y_j - y_m, \\quad \\gamma_i = x_m - x_j"
+            ]
+          },
+          {
+            "text": "변형률 정의 \\(\\{\\varepsilon\\} = [u_x,\\ v_y,\\ u_y+v_x]^T\\)에 \\(N_i, N_j, N_m\\)의 편도함수를 넣으면 좌표가 없는 상수 행렬 \\([B]\\)가 나옵니다.",
+            "equations": [
+              "\\frac{\\partial N_i}{\\partial x} = \\frac{\\beta_i}{2A}, \\quad \\frac{\\partial N_i}{\\partial y} = \\frac{\\gamma_i}{2A} \\Rightarrow \\{\\varepsilon\\} = [B]\\{d\\}"
+            ]
+          },
+          {
+            "text": "최소포텐셜에너지의 변형률 에너지 적분에서 \\([B]\\)와 \\([D]\\)가 상수이므로 부피 \\(tA\\)만 곱해 강성행렬을 얻습니다.",
+            "equations": [
+              "[k] = \\int_V [B]^T [D] [B]\\,dV = t A [B]^T [D] [B]"
+            ]
+          }
+        ],
+        "notes": "요소 응력은 {σ} = [D][B]{d} 로 계산하며 한 삼각형 내부에서는 값이 일정합니다."
+      },
+      {
+        "id": "f-06-area-coords",
+        "kind": "derivation",
+        "sectionRef": "sec-cst-stiffness",
+        "topic": "삼각형 면적좌표 적분",
+        "name": "부분 넓이 비로 정의된 면적좌표와 다항식 적분 공식을 유도한다",
+        "latex": "\\iint_A L_1^a L_2^b L_3^c\\,dA = \\frac{a! b! c!}{(a+b+c+2)!} (2A)",
+        "appliesTo": "삼각형 요소 위에 분포하는 체적력이나 변형에너지 적분을 직교좌표 변환 없이 빠르게 계산할 때 사용합니다.",
+        "assumptions": [
+          "반시계 절점 번호 순서로 전체 면적 A가 양수입니다.",
+          "삼각형의 세 변이 모두 직선입니다."
+        ],
+        "variables": {
+          "L_1, L_2, L_3": "삼각형 내부점이 나누는 세 부분 넓이 비",
+          "a, b, c": "음이 아닌 정수 지수",
+          "A": "삼각형 요소의 전체 넓이"
+        },
+        "derivationSteps": [
+          {
+            "text": "내부 점 \\(P\\)가 만드는 맞은편 부분 넓이 비를 면적좌표로 정의하면 세 좌표 합은 항상 1입니다.",
+            "equations": [
+              "L_i = \\frac{A_i}{A}, \\qquad L_1 + L_2 + L_3 = 1"
+            ]
+          },
+          {
+            "text": "절점 \\(i\\)에서 \\(L_i = 1\\)이고 다른 두 꼭짓점에서 0인 선형 함수이므로 형상함수 \\(N_i\\)와 같습니다.",
+            "equations": [
+              "N_i(x, y) = L_i"
+            ]
+          },
+          {
+            "text": "베타 함수 적분을 삼각형 영역에 적용해 대표 값 \\(a=1, b=c=0\\)을 넣으면 체적력 \\(\\frac{1}{3}\\) 분배가 나옵니다.",
+            "equations": [
+              "\\iint_A L_1\\,dA = \\frac{1!}{(3)!}(2A) = \\frac{A}{3}"
+            ]
+          }
+        ],
+        "notes": "직선 모서리 1차원 적분에서는 지수 공식이 \\(L_1^a L_2^b\\)의 1D 적분으로 단순화됩니다."
+      },
+      {
+        "id": "f-06-body-surface",
+        "kind": "derivation",
+        "sectionRef": "sec-body-surface",
+        "topic": "체적력·표면력 등가절점하중",
+        "name": "형상함수 내적 적분으로 CST 요소의 체적력과 모서리 표면력 등가절점하중을 유도한다",
+        "latex": [
+          "\\{f_b\\} = \\int_V [N]^T \\{X\\}\\,dV",
+          "\\{f_s\\} = \\int_S [N_s]^T \\{T\\}\\,dS"
+        ],
+        "appliesTo": "2차원 요소 내부에 자중 등 체적력이 작용하거나 모서리에 분포 표면압력이 실릴 때 씁니다.",
+        "assumptions": [
+          "체적력 밀도 X와 표면압력 T의 가상일이 등가절점하중이 한 일과 같습니다.",
+          "모서리 위에서 마주 보는 꼭짓점 형상함수는 0입니다."
+        ],
+        "variables": {
+          "\\{X\\}": "단위 체적당 힘 벡터",
+          "\\{T\\}": "모서리에 작용하는 단위 면적당 표면력 벡터",
+          "\\{f_b\\}, \\{f_s\\}": "체적력과 표면력 등가절점하중"
+        },
+        "derivationSteps": [
+          {
+            "text": "삼각형 면적 위에서 일차 형상함수 \\(N_i\\)의 면적 적분 \\(\\int_A N_i\\,dA = \\frac{A}{3}\\)을 이용해 균일 체적력을 분배합니다.",
+            "equations": [
+              "\\{f_b\\} = t\\int_A [N]^T\\begin{bmatrix}X_b\\\\ Y_b\\end{bmatrix}dA = \\frac{tA}{3}\\begin{bmatrix}X_b&Y_b&X_b&Y_b&X_b&Y_b\\end{bmatrix}^T"
+            ]
+          },
+          {
+            "text": "모서리 길이 \\(L\\)을 따라 변하는 표면력에 모서리 위 선형 형상함수 \\(N_j(s) = 1-\\frac{s}{L},\\ N_m(s) = \\frac{s}{L}\\)을 곱해 적분합니다.",
+            "equations": [
+              "\\{f_s\\}_{jm} = t\\int_0^L \\begin{bmatrix}1-\\frac{s}{L} & 0\\\\0 & 1-\\frac{s}{L}\\\\\\frac{s}{L} & 0\\\\0 & \\frac{s}{L}\\end{bmatrix}\\begin{bmatrix}p_x(s)\\\\ p_y(s)\\end{bmatrix}ds"
+            ]
+          }
+        ],
+        "notes": "모서리 표면압력이 균일하면 양 끝 절점에 각각 \\(\\frac{t L p}{2}\\)씩 배분됩니다."
+      },
+      {
+        "id": "f-06-linear-edge-load",
+        "kind": "derivation",
+        "sectionRef": "sec-body-surface",
+        "topic": "삼각형 모서리 선형 압력 등가력",
+        "name": "면적좌표 적분으로 삼각형 모서리의 선형 분포 압력을 두 절점에 분배한다",
+        "latex": "f_{2x} = \\frac{t L p_0}{6}",
+        "appliesTo": "2차원 구조물의 경계 모서리에 수압이나 토압처럼 선형으로 변하는 압력이 작용할 때 등가 절점력을 구합니다.",
+        "assumptions": [
+          "두께 t가 일정한 직선 모서리 2–3에 수직 압력이 작용합니다.",
+          "절점 2에서 압력 0, 절점 3에서 최대 압력 p₀입니다."
+        ],
+        "variables": {
+          "t": "평면 요소의 두께",
+          "L": "압력이 작용하는 모서리 길이",
+          "p_0": "절점 3에서의 최대 압력"
+        },
+        "derivationSteps": [
+          {
+            "text": "모서리 2–3 위에서 \\(L_1 = 0\\)이므로 압력을 형상함수로 나타내면 \\(p(s) = p_0 L_3\\)입니다.",
+            "equations": [
+              "\\{f_s\\} = t \\int_0^L \\begin{bmatrix} L_2 \\\\ L_3 \\end{bmatrix} p_0 L_3\\,ds"
+            ]
+          },
+          {
+            "text": "1차원 선 적분 공식 \\(\\int_0^L L_2 L_3\\,ds = \\frac{L}{6}\\), \\(\\int_0^L L_3^2\\,ds = \\frac{L}{3}\\)을 대입합니다.",
+            "equations": [
+              "f_{2x} = \\frac{t L p_0}{6}, \\qquad f_{3x} = \\frac{t L p_0}{3}"
+            ]
+          },
+          {
+            "text": "두 힘의 합은 삼각형 압력 합력 \\(\\frac{t L p_0}{2}\\)와 정확히 일치합니다.",
+            "equations": [
+              "f_{2x} + f_{3x} = \\frac{t L p_0}{2}"
+            ]
+          }
+        ],
+        "notes": "분포 압력이 양 끝에서 모두 0이 아닌 사다리꼴이면 두 삼각형 성분을 중첩해 더합니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch06-p01",
+      "section": "sec-plane-constitutive",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-06-constitutive"
+      ],
+      "noDiagramReason": "본문 `fig-06-plane-constitutive`의 평면응력·평면변형률 구성행렬 성분을 직접 계산하는 기초 연습입니다.",
+      "prompt": "탄성계수 \\(E = 210\\,\\mathrm{GPa}\\), 푸아송 비 \\(\\nu = 0.300\\)인 강재에 대해 평면응력 구성행렬 성분 \\(D_{11}^{\\mathrm{stress}},\\ D_{12}^{\\mathrm{stress}}\\)와 평면변형률 성분 \\(D_{11}^{\\mathrm{strain}},\\ D_{12}^{\\mathrm{strain}}\\)을 구하세요(단위 \\(\\mathrm{GPa}\\)).",
+      "solutionTemplate": "평면응력 구성행렬에서 \\(D_{11}^{\\mathrm{stress}} = \\frac{E}{1-\\nu^2} = \\frac{210}{0.910} =\\) ___BLANK_1___ \\(\\mathrm{GPa},\\ D_{12}^{\\mathrm{stress}} = \\nu D_{11}^{\\mathrm{stress}} =\\) ___BLANK_2___ \\(\\mathrm{GPa}\\)입니다.\n평면변형률은 계수 \\(\\frac{E}{(1+\\nu)(1-2\\nu)} = 403.8\\,\\mathrm{GPa}\\)에 \\(1-\\nu\\)와 \\(\\nu\\)를 곱해 \\(D_{11}^{\\mathrm{strain}} =\\) ___BLANK_3___ \\(\\mathrm{GPa},\\ D_{12}^{\\mathrm{strain}} =\\) ___BLANK_4___ \\(\\mathrm{GPa}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "231",
+          "hint": "\\(\\frac{210}{0.910}\\) 을 유효숫자 3자리로 구합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "69.2",
+          "hint": "\\(230.8 \\times 0.300\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "283",
+          "hint": "\\(403.8 \\times (1 - 0.300)\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_4",
+          "expected": "121.2",
+          "hint": "\\(403.8 \\times 0.300\\) 을 유효숫자 4자리로 구합니다."
+        }
+      ],
+      "expectedOutput": "평면응력과 평면변형률 탄성 구성행렬 성분 비교"
+    },
+    {
+      "id": "ch06-p02",
+      "section": "sec-cst-stiffness",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ],
+      "noDiagramReason": "본문 `fig-06-cst-element`의 반시계 절점 좌표 공식으로 2A와 [B] 행렬 성분을 구하는 기초 연습입니다.",
+      "prompt": "세 절점이 반시계 순서로 \\(1(0,0),\\ 2(2.00, 0),\\ 3(0, 1.50)\\,\\mathrm{m}\\)에 놓인 CST 요소의 \\(2A\\)와 변형률 행렬 성분 \\(B_{11},\\ B_{26}\\)을 구하세요.",
+      "solutionTemplate": "삼각형 면적의 2배는 \\(2A = x_2 y_3 - x_3 y_2 =\\) ___BLANK_1___ \\(\\mathrm{m}^2\\)입니다.\n좌표차 \\(\\beta_1 = y_2 - y_3,\\ \\gamma_3 = x_2 - x_1\\)와 \\(2A\\)를 넣으면 \\(B_{11} = \\frac{\\beta_1}{2A} =\\) ___BLANK_2___ \\(\\mathrm{m}^{-1},\\ B_{26} = \\frac{\\gamma_3}{2A} =\\) ___BLANK_3___ \\(\\mathrm{m}^{-1}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "3.00",
+          "hint": "\\(2.00 \\times 1.50\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-0.500",
+          "hint": "\\(\\frac{-1.50}{3.00}\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "0.667",
+          "hint": "\\(\\frac{2.00}{3.00}\\) 을 유효숫자 3자리로 구합니다."
+        }
+      ],
+      "expectedOutput": "CST 요소 면적 2A 및 변형률 행렬 성분 산정"
+    },
+    {
+      "id": "ch06-p03",
+      "section": "sec-body-surface",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-06-body-surface"
+      ],
+      "noDiagramReason": "본문 `fig-06-body-surface`의 체적력 삼등분 배분과 모서리 표면압력 양단 균등 배분 공식에 수치를 넣는 연습입니다.",
+      "prompt": "두께 \\(t = 0.0200\\,\\mathrm{m}\\), 면적 \\(A = 0.0600\\,\\mathrm{m^2}\\), 단위중량 \\(\\gamma = 78.0\\,\\mathrm{kN/m^3}\\) (\\(-y\\) 방향)인 CST 판재의 한 모서리(\\(L = 0.400\\,\\mathrm{m}\\))에 수평 균일 압력 \\(p_x = 10.00\\,\\mathrm{MPa}\\)이 작용할 때 절점당 체적력 \\(f_{by}\\)와 모서리 끝단 표면력 \\(f_{sx}\\)를 구하세요.",
+      "solutionTemplate": "세 꼭짓점에 균등 배분되는 체적력은 \\(f_{by} = \\frac{-\\gamma t A}{3} =\\) ___BLANK_1___ \\(\\mathrm{N}\\)입니다.\n균일 표면압력은 모서리 양 절점에 반씩 걸리므로 \\(f_{sx} = \\frac{p_x t L}{2} =\\) ___BLANK_2___ \\(\\mathrm{kN}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "-31.2",
+          "hint": "\\(\\frac{-78.0\\times 10^3 \\times 0.0200 \\times 0.0600}{3}\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "40.0",
+          "hint": "\\(\\frac{10.00\\times 10^3\\,\\mathrm{kPa} \\times 0.0200 \\times 0.400}{2}\\) 를 계산합니다."
+        }
+      ],
+      "expectedOutput": "CST 요소 체적력과 균일 모서리 표면압력 등가절점하중 산정"
+    },
+    {
+      "id": "ch06-p04",
+      "section": "sec-cst-assembly",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ],
+      "noDiagramReason": "직각삼각형 CST 요소의 절점 변위로부터 일정 변형률 성분을 계산하는 기초 연습입니다.",
+      "prompt": "꼭짓점 \\(1(0,0),\\ 2(200,0),\\ 3(0,100)\\,\\mathrm{mm}\\)인 CST 요소의 변위가 \\(u_1=v_1=0,\\ u_2=0.1000\\,\\mathrm{mm},\\ v_2=0,\\ u_3=0,\\ v_3=0.0800\\,\\mathrm{mm}\\)일 때 요소의 변형률 \\(\\varepsilon_x, \\varepsilon_y, \\gamma_{xy}\\)를 구하세요(단위 \\(\\mu\\varepsilon\\)).",
+      "solutionTemplate": "모서리 1–2를 따른 축 변형률 \\(\\varepsilon_x = \\frac{u_2 - u_1}{200} =\\) ___BLANK_1___ \\(\\mu\\varepsilon\\), 모서리 1–3을 따른 수직 변형률 \\(\\varepsilon_y = \\frac{v_3 - v_1}{100} =\\) ___BLANK_2___ \\(\\mu\\varepsilon\\), 전단 변형률 \\(\\gamma_{xy} =\\) ___BLANK_3___ \\(\\mu\\varepsilon\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "500",
+          "hint": "\\(\\frac{0.1000}{200}\\times 10^6\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "800",
+          "hint": "\\(\\frac{0.0800}{100}\\times 10^6\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "0",
+          "hint": "\\(v_2 = 0\\) 과 \\(u_3 = 0\\) 을 확인합니다."
+        }
+      ],
+      "expectedOutput": "직각삼각형 CST 변위로부터 일정 변형률 벡터 산정"
+    },
+    {
+      "id": "ch06-p05",
+      "section": "sec-body-surface",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-06-area-coords"
+      ],
+      "noDiagramReason": "CST 면적좌표 적분으로 체적력 등가 절점력을 구하는 빈칸입니다.",
+      "prompt": "면적 \\(A = 6000\\,\\mathrm{mm^2}\\), 두께 \\(t = 10.0\\,\\mathrm{mm}\\), 밀도 \\(\\rho = 7850\\,\\mathrm{kg/m^3}\\)인 강재 CST 요소(\\(g = 9.81\\,\\mathrm{m/s^2}\\))의 총 자중과 각 절점에 분배되는 등가 하중을 구하세요.",
+      "solutionTemplate": "요소 부피 \\(V = (6.00 \\times 10^{-3})(0.0100) =\\) ___BLANK_1___ \\(\\mathrm{m^3}\\).\n총 자중 \\(W = \\rho g V =\\) ___BLANK_2___ \\(\\mathrm{N}\\), 절점당 분배 하중 \\(f_{iy} = -\\frac{W}{3} =\\) ___BLANK_3___ \\(\\mathrm{N}\\).",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "6.00e-5",
+          "hint": "단면적 A(m²)와 두께 t(m)를 곱합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "4.62",
+          "hint": "밀도 ρ, 중력가속도 g, 부피 V를 곱합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "-1.540",
+          "hint": "총 자중의 \\(\\frac{1}{3}\\)을 아래 방향(−)으로 배분합니다."
+        }
+      ],
+      "explanation": "면적좌표 적분 값 \\(\\frac{A}{3}\\)에 의해 균일한 자중은 세 꼭짓점에 정확히 같은 크기 1.540 N씩 아래로 배분됩니다.",
+      "expectedOutput": "CST 요소 자중 체적력의 세 절점 등가 하중 산정"
+    },
+    {
+      "id": "ch06-p06",
+      "section": "sec-body-surface",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-06-linear-edge-load"
+      ],
+      "noDiagramReason": "삼각형 선형 모서리 압력 등가력 계산 빈칸입니다.",
+      "prompt": "수직 모서리 2–3(길이 \\(L = 300\\,\\mathrm{mm}\\), 두께 \\(t = 12.0\\,\\mathrm{mm}\\))에 절점 2에서 0, 절점 3에서 \\(p_0 = 50.0\\,\\mathrm{MPa}\\)로 선형 증가하는 압력이 작용할 때 등가 절점력 \\(f_{2x}, f_{3x}\\)를 구하세요.",
+      "solutionTemplate": "\\(f_{2x} = \\frac{t L p_0}{6} =\\) ___BLANK_1___ \\(\\mathrm{kN}\\).\n\\(f_{3x} = \\frac{t L p_0}{3} =\\) ___BLANK_2___ \\(\\mathrm{kN}\\).\n합계 \\(f_{2x} + f_{3x} =\\) ___BLANK_3___ \\(\\mathrm{kN}\\).",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "30.0",
+          "hint": "\\(\\frac{t L p_0}{6}\\)을 \\(\\mathrm{kN}\\) 단위로 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "60.0",
+          "hint": "\\(\\frac{t L p_0}{3}\\)을 \\(\\mathrm{kN}\\) 단위로 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "90.0",
+          "hint": "두 등가 절점력의 합(삼각형 총 압력)을 검산합니다."
+        }
+      ],
+      "explanation": "삼각형 수압 총력 90.0 kN이 작은 쪽 30.0 kN과 큰 쪽 60.0 kN으로 정확히 1:2 배분됩니다.",
+      "expectedOutput": "선형 모서리 압력의 등가 절점력 1:2 배분과 합력 검산"
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch06-q01",
+      "section": "sec-plane-constitutive",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-06-constitutive"
+      ],
+      "noDiagramReason": "주어진 변형률 벡터에 평면응력 및 평면변형률 [D] 행렬을 직접 적용하는 계산 문제입니다.",
+      "prompt": "탄성계수 \\(E = 200.0\\,\\mathrm{GPa}\\), 푸아송 비 \\(\\nu = 0.300\\)인 재료 한 점의 면내 변형률이 \\(\\{\\varepsilon\\} = [400,\\ -100.0,\\ 200]^T\\,\\mu\\varepsilon\\)으로 측정되었습니다. (a) 평면응력 상태의 \\((\\sigma_x, \\sigma_y, \\tau_{xy})\\)와 (b) 평면변형률 상태의 \\((\\sigma_x, \\sigma_y, \\sigma_z)\\)를 구하시오.",
+      "answer": "(a) \\(\\sigma_x = 81.3\\,\\mathrm{MPa},\\ \\sigma_y = 4.40\\,\\mathrm{MPa},\\ \\tau_{xy} = 15.38\\,\\mathrm{MPa}\\), (b) \\(\\sigma_x = 96.2\\,\\mathrm{MPa},\\ \\sigma_y = 19.23\\,\\mathrm{MPa},\\ \\sigma_z = 34.6\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        "(a) 평면응력 구성행렬에 대입하면 \\(\\sigma_x = \\frac{200\\times 10^3}{0.910}(400 - 30.0)\\times 10^{-6} = 81.3\\,\\mathrm{MPa}\\), \\(\\sigma_y = \\frac{200\\times 10^3}{0.910}(120.0 - 100.0)\\times 10^{-6} = 4.40\\,\\mathrm{MPa}\\), \\(\\tau_{xy} = 76.9\\times 10^3(200\\times 10^{-6}) = 15.38\\,\\mathrm{MPa}\\)입니다.",
+        "(b) 평면변형률 행렬에 대입하면 \\(\\sigma_x = \\frac{200\\times 10^3}{0.520}(280 - 30.0)\\times 10^{-6} = 96.2\\,\\mathrm{MPa}\\), \\(\\sigma_y = \\frac{200\\times 10^3}{0.520}(120.0 - 70.0)\\times 10^{-6} = 19.23\\,\\mathrm{MPa}\\)이고, 두께 방향 구속 응력은 \\(\\sigma_z = 0.300(96.2 + 19.23) = 34.6\\,\\mathrm{MPa}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch06-q02",
+      "section": "sec-cst-stiffness",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ],
+      "noDiagramReason": "꼭짓점 좌표가 주어진 이등변 삼각형 CST 요소의 6×6 강성행렬 성분을 구하는 문제입니다.",
+      "prompt": "꼭짓점 \\(1(0,0),\\ 2(0.200, 0),\\ 3(0.100, 0.200)\\,\\mathrm{m}\\)인 평면응력 CST 요소(\\(E=200.0\\,\\mathrm{GPa},\\ \\nu=0.250,\\ t=0.01000\\,\\mathrm{m}\\))에 대해 (a) \\(2A\\) 및 변형률 행렬 \\([B]\\)의 1열(\\(u_1\\) 열)과 2열(\\(v_1\\) 열), (b) 강성행렬 성분 \\(k_{11}, k_{12}, k_{33}\\)을 구하시오(단위 \\(\\mathrm{MN/m}\\)).",
+      "answer": "(a) \\(2A = 0.0400\\,\\mathrm{m}^2,\\ B_{:,1} = [-5.00,\\ 0,\\ -2.50]^T,\\ B_{:,2} = [0,\\ -2.50,\\ -5.00]^T\\) (\\(\\mathrm{m}^{-1}\\)), (b) \\(k_{11} = 1167\\,\\mathrm{MN/m},\\ k_{12} = 333\\,\\mathrm{MN/m},\\ k_{33} = 1167\\,\\mathrm{MN/m}\\)",
+      "solutionOutline": [
+        "(a) \\(2A = 0.200\\times 0.200 = 0.0400\\,\\mathrm{m}^2\\), \\(\\beta_1 = -0.200,\\ \\gamma_1 = -0.100\\)이므로 \\(B_{:,1} = [-5.00,\\ 0,\\ -2.50]^T,\\ B_{:,2} = [0,\\ -2.50,\\ -5.00]^T\\,\\mathrm{m}^{-1}\\)입니다.",
+        "(b) 평면응력 \\(D_{11} = 213.3\\,\\mathrm{GPa},\\ D_{12} = 53.3\\,\\mathrm{GPa},\\ G = 80.0\\,\\mathrm{GPa}\\)와 \\(tA = 2.00\\times 10^{-4}\\,\\mathrm{m^3}\\)을 \\([k]=tA[B]^T[D][B]\\)에 넣으면 \\(k_{11} = k_{33} = 1167\\,\\mathrm{MN/m},\\ k_{12} = 333\\,\\mathrm{MN/m}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch06-q03",
+      "section": "sec-cst-stiffness",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-06-constitutive",
+        "f-06-cst-stiffness"
+      ],
+      "noDiagramReason": "직각삼각형 평면변형률 CST 요소의 절점 변위로부터 응력과 주응력을 구하는 후처리 문제입니다.",
+      "prompt": "꼭짓점 \\(1(0,0),\\ 2(200,0),\\ 3(0,100)\\,\\mathrm{mm}\\)인 평면변형률 CST 요소(\\(E=105.0\\,\\mathrm{GPa},\\ \\nu=0.300\\))의 변위가 \\(u_1=0.0600,\\ v_1=0.0200,\\ u_2=v_2=0,\\ u_3=0.0400,\\ v_3=0.0300\\,\\mathrm{mm}\\)로 풀렸습니다. (a) 요소 응력 \\(\\sigma_x, \\sigma_y, \\tau_{xy}, \\sigma_z\\)와 (b) 면내 주응력 \\(\\sigma_1, \\sigma_2\\)를 구하시오.",
+      "answer": "(a) \\(\\sigma_x = -36.3\\,\\mathrm{MPa},\\ \\sigma_y = -4.04\\,\\mathrm{MPa},\\ \\tau_{xy} = -12.12\\,\\mathrm{MPa},\\ \\sigma_z = -12.12\\,\\mathrm{MPa}\\), (b) \\(\\sigma_1 = 0,\\ \\sigma_2 = -40.4\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        "(a) \\([B]\\{d\\}\\)로 변형률을 구하면 \\(\\varepsilon_x = -300\\,\\mu\\varepsilon,\\ \\varepsilon_y = +100.0\\,\\mu\\varepsilon,\\ \\gamma_{xy} = -300\\,\\mu\\varepsilon\\)이므로 평면변형률 \\([D]\\)를 곱하면 \\(\\sigma_x = -36.3\\,\\mathrm{MPa},\\ \\sigma_y = -4.04\\,\\mathrm{MPa},\\ \\tau_{xy} = -12.12\\,\\mathrm{MPa},\\ \\sigma_z = 0.300(-40.4) = -12.12\\,\\mathrm{MPa}\\)입니다.",
+        "(b) 주응력 공식에 넣으면 \\(\\sigma_{1,2} = -20.19 \\pm \\sqrt{(-16.15)^2 + (-12.12)^2} = -20.19 \\pm 20.19\\)이므로 \\(\\sigma_1 = 0,\\ \\sigma_2 = -40.4\\,\\mathrm{MPa}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch06-q04",
+      "section": "sec-body-surface",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-06-body-surface"
+      ],
+      "noDiagramReason": "직각삼각형 CST 요소의 수직 모서리 2–3에 선형 분포 압력과 체적력이 함께 실린 등가하중 적분 문제입니다.",
+      "prompt": "꼭짓점 \\(1(0,0),\\ 2(0.200,0),\\ 3(0.200, 0.200)\\,\\mathrm{m}\\), 두께 \\(t = 0.01000\\,\\mathrm{m}\\)인 CST 요소의 수직 모서리 2–3에 \\(y=0\\)에서 \\(0\\), \\(y=0.200\\,\\mathrm{m}\\)에서 \\(p_0 = 12.00\\,\\mathrm{MPa}\\)로 선형 증가하는 \\(+x\\) 방향 인장 표면압력 \\(p_x(y) = p_0\\frac{y}{L}\\)이 작용하고, 전체에 하향 체적력 \\(Y_b = -200\\,\\mathrm{kN/m^3}\\)이 걸립니다. 등가절점하중 \\(f_{sx2},\\ f_{sx3}\\)과 절점당 체적력 \\(f_{by}\\)를 구하시오.",
+      "answer": "\\(f_{sx2} = 4.00\\,\\mathrm{kN},\\ f_{sx3} = 8.00\\,\\mathrm{kN},\\ f_{by} = -13.33\\,\\mathrm{N}\\) (각 절점 동일)",
+      "solutionOutline": [
+        "모서리 2–3(\\(L=0.200\\,\\mathrm{m}\\)) 위에서 선형 형상함수 \\(N_2 = 1-\\frac{y}{L},\\ N_3 = \\frac{y}{L}\\)에 \\(p_0\\frac{y}{L}t\\)를 곱해 적분하면 \\(f_{sx2} = \\frac{1}{6}p_0 L t = 4.00\\,\\mathrm{kN}\\), \\(f_{sx3} = \\frac{1}{3}p_0 L t = 8.00\\,\\mathrm{kN}\\)으로 합력 \\(12.00\\,\\mathrm{kN}\\)의 \\(\\frac{1}{3},\\ \\frac{2}{3}\\)입니다.",
+        "삼각형 넓이 \\(A = 0.0200\\,\\mathrm{m^2}\\)이므로 각 절점의 체적력은 \\(f_{by} = \\frac{-200\\times 10^3 \\times 0.01000 \\times 0.0200}{3} = -13.33\\,\\mathrm{N}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch06-q05",
+      "section": "sec-cst-assembly",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2",
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ],
+      "noDiagramReason": "왼쪽 변(1–3)이 벽에 고정되고 오른쪽 꼭짓점 2에 집중하중을 받는 단일 CST 브래킷 문제입니다.",
+      "prompt": "왼쪽 변 절점 \\(1(0,0)\\)과 \\(3(0, 0.300)\\,\\mathrm{m}\\)이 고정(\\(u_1=v_1=u_3=v_3=0\\))되고 자유 꼭짓점 \\(2(0.400, 0.150)\\,\\mathrm{m}\\)에 \\(F_{2x}=80.0\\,\\mathrm{kN},\\ F_{2y}=-40.0\\,\\mathrm{kN}\\)이 작용하는 평면응력 CST 판재(\\(E=200.0\\,\\mathrm{GPa},\\ \\nu=0.250,\\ t=0.0200\\,\\mathrm{m}\\))가 있습니다. (a) 자유 절점 변위 \\(u_2, v_2\\)와 (b) 요소 응력 \\(\\sigma_x, \\sigma_y, \\tau_{xy}\\)를 구하시오.",
+      "answer": "(a) \\(u_2 = 0.0500\\,\\mathrm{mm},\\ v_2 = -0.0667\\,\\mathrm{mm}\\), (b) \\(\\sigma_x = 26.7\\,\\mathrm{MPa},\\ \\sigma_y = 6.67\\,\\mathrm{MPa},\\ \\tau_{xy} = -13.33\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        "(a) \\(2A = 0.1200\\,\\mathrm{m}^2\\), 자유 절점 2 계수 \\(\\beta_2 = 0.300,\\ \\gamma_2 = 0\\)이므로 \\([B_2] = \\begin{bmatrix}2.50&0\\\\0&0\\\\0&2.50\\end{bmatrix}\\)이 되어 \\(k_{22}\\) 2×2 블록이 비결합 대각 행렬 \\(\\mathrm{diag}(1600,\\ 600)\\,\\mathrm{MN/m}\\)으로 간단해집니다. 따라서 \\(u_2 = \\frac{80.0\\times 10^{-3}}{1600} = 0.0500\\,\\mathrm{mm},\\ v_2 = \\frac{-40.0\\times 10^{-3}}{600} = -0.0667\\,\\mathrm{mm}\\)입니다.",
+        "(b) 변형률 \\(\\varepsilon_x = 125.0\\,\\mu\\varepsilon,\\ \\varepsilon_y = 0,\\ \\gamma_{xy} = -166.7\\,\\mu\\varepsilon\\)에 평면응력 \\([D]\\)를 곱하면 \\(\\sigma_x = 26.7\\,\\mathrm{MPa},\\ \\sigma_y = 6.67\\,\\mathrm{MPa},\\ \\tau_{xy} = -13.33\\,\\mathrm{MPa}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch06-q06",
+      "section": "sec-cst-assembly",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ],
+      "noDiagramReason": "본문 `fig-06-cst-assembly`와 동일한 2-CST 직사각형 판재의 일축 인장 패치 테스트 문제입니다.",
+      "prompt": "절점 \\(1(0,0),\\ 2(0.400,0),\\ 3(0.400,0.200),\\ 4(0,0.200)\\,\\mathrm{m}\\)로 이루어진 직사각형 평면응력 판재(\\(E=200.0\\,\\mathrm{GPa},\\ \\nu=0.300,\\ t=0.01000\\,\\mathrm{m}\\))를 대각선 1–3으로 두 CST 요소(1-2-3과 1-3-4)로 나누었습니다. \\(u_1=v_1=u_4=0\\)(\\(v_4\\)는 포아송 수축 허용)을 주고 오른쪽 변 2–3에 균일 인장응력 \\(p_x = 100.0\\,\\mathrm{MPa}\\)을 가할 때 모든 절점 변위와 두 요소의 응력을 구하시오.",
+      "answer": "\\(u_2 = u_3 = 0.200\\,\\mathrm{mm},\\ v_2 = 0,\\ v_3 = v_4 = -0.0300\\,\\mathrm{mm}\\), 두 요소 모두 \\(\\sigma_x = 100.0\\,\\mathrm{MPa},\\ \\sigma_y = \\tau_{xy} = 0\\)",
+      "solutionOutline": [
+        "오른쪽 변 2–3(\\(L=0.200\\,\\mathrm{m}\\))의 총 인장력 \\(200\\,\\mathrm{kN}\\)은 절점 2와 3에 각각 \\(F_{2x} = F_{3x} = 100.0\\,\\mathrm{kN}\\)으로 배분됩니다.",
+        "두 CST의 8×8 전역 행렬을 조립해 구속 자유도(\\(u_1, v_1, u_4\\))를 뺀 5×5 식을 풀면 \\(u_2 = u_3 = \\frac{\\sigma_x L}{E} = 0.200\\,\\mathrm{mm}\\), 포아송 수축 \\(v_3 = v_4 = -\\frac{\\nu \\sigma_x h}{E} = -0.0300\\,\\mathrm{mm}\\)을 얻어 2요소만으로도 패치 테스트 정밀해를 정확히 재현합니다."
+      ]
+    },
+    {
+      "id": "ch06-q07",
+      "section": "sec-cst-assembly",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ],
+      "noDiagramReason": "본문 `fig-06-cst-assembly`의 2-CST 판재를 외팔보처럼 고정하고 자유단에 전단 하중을 가하는 전단 잠김 비교 문제입니다.",
+      "prompt": "왼쪽 아래부터 반시계방향으로 절점 1~4를 매기고 대각선 1–3으로 나눈 직사각형 평면응력 판재(\\(0.400\\times 0.200\\,\\mathrm{m},\\ t=0.0200\\,\\mathrm{m},\\ E=200.0\\,\\mathrm{GPa},\\ \\nu=0.300\\))에서 왼쪽 변 절점 1과 4를 모두 고정(\\(u_1=v_1=u_4=v_4=0\\))하고, 오른쪽 자유단 절점 2와 3에 각각 하향 전단력 \\(F_{2y}=F_{3y}=-25.0\\,\\mathrm{kN}\\)을 가합니다. 2-CST 조립 해의 (a) 자유단 변위 \\(u_2, v_2, u_3, v_3\\)와 (b) 두 요소의 \\(\\sigma_x\\) 값을 구하고 보 이론 끝단 처짐과 비교하시오.",
+      "answer": "(a) \\(u_2 = -0.0228\\,\\mathrm{mm},\\ v_2 = -0.1100\\,\\mathrm{mm},\\ u_3 = 0.01876\\,\\mathrm{mm},\\ v_3 = -0.1032\\,\\mathrm{mm}\\), (b) \\(\\sigma_x^{(1)} = -10.31\\,\\mathrm{MPa},\\ \\sigma_x^{(2)} = +10.31\\,\\mathrm{MPa}\\) (보 이론 처짐 \\(0.400\\,\\mathrm{mm}\\) 대비 강성 과대)",
+      "solutionOutline": [
+        "(a) 자유도를 \\((u_2,v_2,u_3,v_3)\\) 순으로 둡니다. 요소 1–2–3은 네 자유도 모두에, 요소 1–3–4는 뒤의 두 자유도에만 강성을 더합니다. 우변을 \\((0,-25,0,-25)^T\\,\\mathrm{kN}\\)으로 두고 풀면 \\(u_2 = -0.0228\\,\\mathrm{mm},\\ v_2 = -0.1100\\,\\mathrm{mm},\\ u_3 = 0.01876\\,\\mathrm{mm},\\ v_3 = -0.1032\\,\\mathrm{mm}\\)입니다.",
+        "(b) 각 요소 응력을 복원하면 아래 삼각형은 압축 \\(\\sigma_x^{(1)} = -10.31\\,\\mathrm{MPa}\\), 위 삼각형은 인장 \\(\\sigma_x^{(2)} = +10.31\\,\\mathrm{MPa}\\)로 계산되며, 오일러 보 처짐 \\(-\\frac{PL^3}{3EI} = -0.400\\,\\mathrm{mm}\\)의 약 27 %만 처져 굵은 CST 요소망의 전단 잠김을 보여 줍니다."
+      ]
+    },
+    {
+      "id": "ch06-q08",
+      "section": "sec-cst-assembly",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ],
+      "noDiagramReason": "2-CST 판재의 위쪽 모서리 4–3에 2D 트러스 봉 보강재를 직접 결합해 변위 감소와 봉 응력을 푸는 종합 문제입니다.",
+      "prompt": "꼭짓점 \\(1(0,0),\\ 2(0.400,0),\\ 3(0.400,0.200),\\ 4(0,0.200)\\,\\mathrm{m}\\)를 대각선 1–3으로 나눈 평면응력 2-CST 외팔 판재(\\(t = 0.0200\\,\\mathrm{m},\\ E = 200.0\\,\\mathrm{GPa},\\ \\nu = 0.300\\), 왼쪽 변 절점 1·4 완전 고정, 오른쪽 절점 2·3에 각각 \\(F_{2y} = F_{3y} = -25.0\\,\\mathrm{kN}\\) 작용)의 위쪽 인장 테두리 절점 4–3(\\(L = 0.400\\,\\mathrm{m}\\))에 단면적 \\(A_{\\mathrm{bar}} = 5.00\\times 10^{-4}\\,\\mathrm{m^2},\\ E = 200.0\\,\\mathrm{GPa}\\)인 보강 봉 요소를 결합합니다. (a) 결합된 4×4 강성행렬을 풀어 수정된 절점 3의 변위 \\(u_3, v_3\\)와 (b) 위쪽 보강 봉 요소가 분담하는 축 응력 \\(\\sigma_{\\mathrm{bar}}\\)을 구하시오.",
+      "answer": "(a) \\(u_3 = 0.01616\\,\\mathrm{mm},\\ v_3 = -0.1017\\,\\mathrm{mm}\\), (b) \\(\\sigma_{\\mathrm{bar}} = 8.08\\,\\mathrm{MPa}\\) (인장)",
+      "solutionOutline": [
+        "(a) 수평 봉 요소(\\(\\theta=0^\\circ\\))의 축 강성 \\(k_{\\mathrm{bar}} = \\frac{EA_{\\mathrm{bar}}}{L} = 250\\,\\mathrm{MN/m}\\)을 전역 \\(u_3\\) 대각 항에 그대로 더해 4×4 식을 풀면 \\(u_3 = 0.01616\\,\\mathrm{mm},\\ v_3 = -0.1017\\,\\mathrm{mm}\\)로 상단 신장이 약 14 % 억제됩니다.",
+        "(b) 고정 절점 \\(u_4 = 0\\)이므로 보강 봉 축 응력은 \\(\\sigma_{\\mathrm{bar}} = E\\frac{u_3}{L} = 200.0\\times 10^3 \\times \\frac{0.01616\\times 10^{-3}}{0.400} = 8.08\\,\\mathrm{MPa}\\) (인장)입니다."
+      ]
+    },
+    {
+      "id": "ch06-q09",
+      "section": "sec-plane-constitutive",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-06-constitutive"
+      ],
+      "noDiagramReason": "동일 변형률에서 평면응력과 평면변형률 응력 성분 비교 문제입니다.",
+      "prompt": "\\(E = 180\\,\\mathrm{GPa}\\), \\(\\nu = 0.250\\)인 판재에 \\(\\varepsilon_x = 0.000800\\), \\(\\varepsilon_y = 0.000400\\), \\(\\gamma_{xy} = 0\\)이 작용합니다. (a) 평면응력 상태의 \\(\\sigma_x, \\sigma_y\\)와 (b) 평면변형률 상태의 \\(\\sigma_x, \\sigma_y, \\sigma_z\\)를 구하시오.",
+      "answer": "(a) \\(\\sigma_x = 172.8\\,\\mathrm{MPa}\\), \\(\\sigma_y = 115.2\\,\\mathrm{MPa}\\), (b) \\(\\sigma_x = 202\\,\\mathrm{MPa}\\), \\(\\sigma_y = 144.0\\,\\mathrm{MPa}\\), \\(\\sigma_z = 86.4\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        "(a) 평면응력 구성식에서 \\(\\sigma_x = \\frac{180 \\times 10^3}{1 - 0.0625}(0.000800 + 0.000100) = 172.8\\,\\mathrm{MPa}\\), \\(\\sigma_y = \\frac{180 \\times 10^3}{0.9375}(0.000200 + 0.000400) = 115.2\\,\\mathrm{MPa}\\)입니다.",
+        "(b) 평면변형률 구성식에서 \\(\\sigma_x = \\frac{180 \\times 10^3}{(1.25)(0.50)}(0.000600 + 0.000100) = 201.6\\,\\mathrm{MPa}\\), \\(\\sigma_y = 144.0\\,\\mathrm{MPa}\\), \\(\\sigma_z = 0.250(201.6 + 144.0) = 86.4\\,\\mathrm{MPa}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch06-q10",
+      "section": "sec-cst-stiffness",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-06-cst-stiffness"
+      ],
+      "noDiagramReason": "CST 삼각형의 반시계 면적 2A 및 대각 강성 성분 계산 문제입니다.",
+      "prompt": "꼭짓점이 \\(1(0, 0),\\ 2(60, 0),\\ 3(20, 40)\\,\\mathrm{mm}\\)이고 \\(E = 200\\,\\mathrm{GPa}\\), \\(\\nu = 0.250\\), \\(t = 8.0\\,\\mathrm{mm}\\)(평면응력)인 CST 요소의 (a) 반시계 면적 \\(2A\\)와 (b) 대각 강성 성분 \\(K_{11}, K_{22}, K_{33}\\)을 구하시오.",
+      "answer": "(a) \\(2A = 2400\\,\\mathrm{mm^2}\\), (b) \\(K_{11} = 782\\,\\mathrm{kN/mm}\\), \\(K_{22} = 782\\,\\mathrm{kN/mm}\\), \\(K_{33} = 622\\,\\mathrm{kN/mm}\\)",
+      "solutionOutline": [
+        "(a) 반시계 행렬식 \\(2A = (60)(40) - (20)(0) = 2400\\,\\mathrm{mm^2}\\) (\\(A = 1200\\,\\mathrm{mm^2}\\))입니다.",
+        "(b) 차분 계수 \\(\\beta = [-40, 40, 0]\\), \\(\\gamma = [-40, -20, 60]\\,\\mathrm{mm}\\)으로 \\([B]\\)를 세우고 \\(tA[B]^T[D][B]\\)를 계산하면 \\(K_{11} = K_{22} = 782.2\\,\\mathrm{kN/mm}\\), \\(K_{33} = 622.2\\,\\mathrm{kN/mm}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch06-q11",
+      "section": "sec-body-surface",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-06-linear-edge-load"
+      ],
+      "noDiagramReason": "선형 분포 모서리 압력과 사다리꼴 압력의 중첩 계산 문제입니다.",
+      "prompt": "높이 \\(L = 200\\,\\mathrm{mm}\\), 두께 \\(t = 10.0\\,\\mathrm{mm}\\)인 수직 모서리 2–3에 절점 2에서 \\(p_2 = 20.0\\,\\mathrm{MPa}\\), 절점 3에서 \\(p_3 = 80.0\\,\\mathrm{MPa}\\)인 선형으로 변하는 사다리꼴 분포력이 오른쪽(+x)으로 작용합니다. (a) 균일 성분과 삼각형 성분을 중첩해 \\(f_{2x}, f_{3x}\\)를 구하고, (b) 총합이 사다리꼴 면적과 일치하는지 확인하시오.",
+      "answer": "(a) \\(f_{2x} = 40.0\\,\\mathrm{kN}\\), \\(f_{3x} = 60.0\\,\\mathrm{kN}\\), (b) 총합 \\(100.0\\,\\mathrm{kN}\\) (일치)",
+      "solutionOutline": [
+        "(a) 균일 \\(20.0\\,\\mathrm{MPa}\\) 성분은 각 절점에 \\(20.0\\,\\mathrm{kN}\\)씩 분배되고, 삼각형 \\(60.0\\,\\mathrm{MPa}\\) 성분은 절점 2에 \\(20.0\\,\\mathrm{kN}\\), 절점 3에 \\(40.0\\,\\mathrm{kN}\\)이 분배됩니다. 중첩하면 \\(f_{2x} = 40.0\\,\\mathrm{kN}\\), \\(f_{3x} = 60.0\\,\\mathrm{kN}\\)입니다.",
+        "(b) 사다리꼴 총 압력은 \\(\\frac{20.0 + 80.0}{2}(200)(10.0) = 100.0\\,\\mathrm{kN}\\)으로 \\(f_{2x} + f_{3x} = 100.0\\,\\mathrm{kN}\\)과 정확히 일치합니다."
+      ]
+    },
+    {
+      "id": "ch06-q12",
+      "section": "sec-cst-assembly",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-06-area-coords"
+      ],
+      "noDiagramReason": "체적력과 2요소 삼각형 조립의 평형 검산 문제입니다.",
+      "prompt": "면적 \\(A = 6000\\,\\mathrm{mm^2}\\), 두께 \\(t = 10.0\\,\\mathrm{mm}\\), 밀도 \\(\\rho = 7850\\,\\mathrm{kg/m^3}\\)(\\(g = 9.81\\,\\mathrm{m/s^2}\\))인 직각삼각형 강재 CST 요소 두 개로 \\(120 \\times 100\\,\\mathrm{mm}\\) 직사각형 판재를 구성하고 위쪽 모서리 전체를 고정했습니다. (a) 공유 대각선 끝점의 자중 분배 하중과 (b) 위쪽 고정단 전체 수직 반력 합을 구하시오.",
+      "answer": "(a) 공유 절점당 \\(-3.08\\,\\mathrm{N}\\), (b) 고정단 수직 반력 합 \\(9.24\\,\\mathrm{N}\\)",
+      "solutionOutline": [
+        "(a) 각 삼각형의 총 자중은 \\(W = 7850(9.81)(6.00 \\times 10^{-5}) = 4.621\\,\\mathrm{N}\\)이고 한 꼭짓점에 \\(-1.540\\,\\mathrm{N}\\)씩 분배됩니다. 대각선 공유 절점은 두 삼각형 기여가 합쳐져 \\(-3.080\\,\\mathrm{N}\\)입니다.",
+        "(b) 두 요소 전체 자중 합은 \\(2 \\times 4.621 = 9.241\\,\\mathrm{N}\\)이므로 위쪽 고정단 수직 반력 합은 \\(+9.241\\,\\mathrm{N}\\)입니다."
+      ]
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch06-ox-01",
+        "type": "ox",
+        "claim": "푸아송비 \\(0<\\nu<0.5\\)인 동일한 등방 선형탄성 재료와 동일한 면내 변형률 \\((\\varepsilon_x, \\varepsilon_y > 0)\\) 조건에서는 두께 방향 변형이 구속된 평면변형률이 평면응력보다 더 큰 면내 수직응력을 발생시킵니다.",
+        "prompt": "푸아송비 \\(0<\\nu<0.5\\)인 동일한 등방 선형탄성 재료와 동일한 면내 변형률 \\((\\varepsilon_x, \\varepsilon_y > 0)\\) 조건에서는 두께 방향 변형이 구속된 평면변형률이 평면응력보다 더 큰 면내 수직응력을 발생시킵니다.",
+        "answer": "O",
+        "targetAxis": "평면변형률의 두께 구속 효과와 강성 증가",
+        "explanation": "평면변형률에서는 두께 수축이 막혀 \\(\\sigma_z = \\nu(\\sigma_x + \\sigma_y)\\) 구속 응력이 생기므로 같은 면내 변형률에서 면내 응력이 더 큽니다. \\(\\nu=0\\)이면 두 경우의 응력은 같습니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "동일한 면내 변형률을 주면 두께 자유도가 풀린 평면응력과 구속된 평면변형률의 면내 수직응력도 같다고 혼동하기 쉽습니다.",
+        "refutation": "평면변형률은 두께 수축을 막아 구속 응력 \\(\\sigma_z = \\nu(\\sigma_x+\\sigma_y)\\)가 생기므로 푸아송비 \\(\\nu>0\\)일 때 같은 면내 변형률에서 더 큰 수직응력을 냅니다."
+      },
+      {
+        "id": "ch06-ox-02",
+        "type": "ox",
+        "claim": "2차원 평면변형률 해석에서는 모든 변형이 \\(x\\)–\\(y\\) 평면 안에서만 일어나므로, 연성 금속의 폰 미제스 등가응력을 구할 때도 면외 응력 \\(\\sigma_z\\)는 0으로 두고 \\(\\sigma_1, \\sigma_2\\)만 사용합니다.",
+        "prompt": "2차원 평면변형률 해석에서는 모든 변형이 \\(x\\)–\\(y\\) 평면 안에서만 일어나므로, 연성 금속의 폰 미제스 등가응력을 구할 때도 면외 응력 \\(\\sigma_z\\)는 0으로 두고 \\(\\sigma_1, \\sigma_2\\)만 사용합니다.",
+        "answer": "X",
+        "targetAxis": "평면변형률에서 0이 아닌 σ_z의 폰 미제스 반영 필수성",
+        "explanation": "평면변형률은 \\(\\varepsilon_z = 0\\)이지 \\(\\sigma_z = 0\\)이 아니므로, \\(\\sigma_z = \\nu(\\sigma_x + \\sigma_y)\\)를 포함한 3차원 폰 미제스 식을 적용해야 합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "2차원 평면변형률 해석 결과이므로 등가응력 계산에서도 면외 응력 \\(\\sigma_z\\)가 0일 것이라 여겨 빼고 계산하기 쉽습니다.",
+        "refutation": "평면변형률은 변형률 \\(\\varepsilon_z=0\\) 조건일 뿐 응력 \\(\\sigma_z = \\nu(\\sigma_x+\\sigma_y)\\)는 0이 아니므로 3차원 폰 미제스 식에 반드시 포함해야 합니다."
+      },
+      {
+        "id": "ch06-ox-03",
+        "type": "ox",
+        "claim": "반시계 절점 순서로 정의한 CST 요소에서는 좌표 차분 계수의 합 \\(\\sum \\beta_i = 0\\)과 \\(\\sum \\gamma_i = 0\\)이 항상 성립하며, 면적 두 배 \\(2A\\)가 양수여야 합니다.",
+        "prompt": "반시계 절점 순서로 정의한 CST 요소에서는 좌표 차분 계수의 합 \\(\\sum \\beta_i = 0\\)과 \\(\\sum \\gamma_i = 0\\)이 항상 성립하며, 면적 두 배 \\(2A\\)가 양수여야 합니다.",
+        "answer": "O",
+        "targetAxis": "CST 반시계 번호 및 순환 계수 합 0 불변량",
+        "explanation": "순환 좌표차 \\(y_j - y_m\\)과 \\(x_m - x_j\\)를 세 꼭짓점에 대해 합하면 항등적으로 0이며, 반시계 번호에서 \\(2A > 0\\)이 보장됩니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "삼각형 절점 번호를 시계 방향으로 넣거나 \\(\\beta_i, \\gamma_i\\) 부호를 임의로 잡아도 강성행렬이 같게 나온다고 착각하기 쉽습니다.",
+        "refutation": "반시계 절점 순서에서 \\(2A>0\\)이 보장되고 순환 차분 계수 합 \\(\\sum\\beta_i=0\\), \\(\\sum\\gamma_i=0\\) 항등식이 강체 이동 시 변형률 0 조건을 보증합니다."
+      },
+      {
+        "id": "ch06-ox-05",
+        "type": "ox",
+        "claim": "CST 요소는 임의 삼각형으로 분할된 균일 인장 판재 패치 테스트를 정확히 통과하며, 병진 자유도만 갖는 2차원 트러스 봉 요소와 변위 호환성을 유지한 채 직접 결합할 수 있습니다.",
+        "prompt": "CST 요소는 임의 삼각형으로 분할된 균일 인장 판재 패치 테스트를 정확히 통과하며, 병진 자유도만 갖는 2차원 트러스 봉 요소와 변위 호환성을 유지한 채 직접 결합할 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "CST 패치 테스트 통과 및 봉 요소 자유도 호환성",
+        "explanation": "CST는 선형 완비성을 갖춰 상수 응력 패치 테스트를 통과하며, 2D 트러스 봉 요소와 동일한 \\((u, v)\\) 자유도를 공유합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "단순한 3절점 삼각형 CST 요소는 패치 테스트를 통과하지 못하거나 1D 봉 요소와 호환되지 않는다고 오인하기 쉽습니다.",
+        "refutation": "CST는 선형 완전 변위장을 가져 상수 변형률 패치 테스트를 정확히 통과하며, 병진 자유도 \\((u, v)\\)만 가져 2D 봉 요소와 직접 결합됩니다."
+      },
+      {
+        "id": "ch06-ox-04",
+        "type": "ox",
+        "claim": "CST 요소의 모서리 2–3을 따라 압력이 절점 2의 0에서 절점 3의 \\(p_0\\)로 선형 증가할 때, 압력 값이 0인 절점 2에도 삼각형 분포 총 합력의 \\(\\frac{1}{3}\\)에 해당하는 등가절점하중이 분배됩니다.",
+        "prompt": "CST 요소의 모서리 2–3을 따라 압력이 절점 2의 0에서 절점 3의 \\(p_0\\)로 선형 증가할 때, 압력 값이 0인 절점 2에도 삼각형 분포 총 합력의 \\(\\frac{1}{3}\\)에 해당하는 등가절점하중이 분배됩니다.",
+        "answer": "O",
+        "targetAxis": "선형 모서리 표면압력의 \\(\\frac{1}{3}\\) 대 \\(\\frac{2}{3}\\) 비대칭 배분",
+        "explanation": "선형 형상함수 \\(N_2 = 1 - \\frac{s}{L_{23}}\\)와 압력 \\(p(s) = p_0 \\frac{s}{L_{23}}\\)의 경계 적분 \\(\\int_0^{L_{23}} N_2 p(s) t\\,ds = \\frac{1}{6} p_0 t L_{23}\\)은 삼각형 총 합력 \\(F = \\frac{1}{2} p_0 t L_{23}\\)의 \\(\\frac{1}{3}\\)이며, 절점 3에는 \\(\\frac{2}{3}F\\)가 분배됩니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "분포 압력의 값이 절점 2에서 0이므로 그 절점에 할당되는 등가절점하중 역시 0이라고 직관적으로 오판하기 쉽습니다.",
+        "refutation": "일 등가절점하중은 한 점의 압력 값이 아니라 모서리 전체 구간에서 형상함수 \\(N_2\\)와 압력 \\(p(s)\\)를 곱해 적분하므로 0점 절점에도 합력의 \\(\\frac{1}{3}\\)이 배분됩니다."
+      },
+      {
+        "id": "ch06-ox-06",
+        "type": "ox",
+        "claim": "외팔보 순수 굽힘 문제에서도 CST 요소는 요소 내부 변형률이 선형으로 부드럽게 변하므로, 두께 방향으로 1층(2개 삼각형)만 깔아도 오일러 보 해석해에 가까운 처짐을 얻습니다.",
+        "prompt": "외팔보 순수 굽힘 문제에서도 CST 요소는 요소 내부 변형률이 선형으로 부드럽게 변하므로, 두께 방향으로 1층(2개 삼각형)만 깔아도 오일러 보 해석해에 가까운 처짐을 얻습니다.",
+        "answer": "X",
+        "targetAxis": "CST 요소의 상수 변형률과 굽힘 전단 잠김 한계",
+        "explanation": "CST는 변형률이 요소 내 상수이므로 굽힘 시 거짓 전단 변형률 \\(\\gamma_{xy} \\ne 0\\)을 일으켜 전단 잠김으로 처짐을 크게 과소 예측합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "2차원 CST 요소도 1층 메쉬만 깔면 보의 순수 굽힘 처짐을 부드럽게 재현할 수 있다고 과대평가하기 쉽습니다.",
+        "refutation": "CST는 요소 내부 변형률이 상수이므로 굽힘 변형 시 기생 전단 변형률 \\(\\gamma_{xy}\\ne 0\\)이 생겨 전단 잠김으로 처짐을 크게 과소 예측합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch06-bogi-01",
+        "type": "bogi",
+        "stem": "2차원 평면 탄성 구성행렬 \\([D]\\)와 일정변형률 삼각형(CST) 요소의 정식화에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "등방 선형탄성 평면변형률에서 \\(\\nu\\)가 0.5에 가까워지면 체적탄성계수가 커집니다. 요소가 이 비압축 구속을 적절히 표현하지 못하면 수치적으로 지나치게 뻣뻣해지는 체적 잠김이 생길 수 있습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "CST 요소의 변형률-변위 행렬 \\([B]\\)는 좌표 \\((x, y)\\)의 선형 함수이므로 강성행렬을 구할 때 최소 2×2 가우스 수치적분이 필수입니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "CST 요소의 모서리 2–3에 분포 표면압력이 작용할 때 맞은편 꼭짓점 1의 형상함수 \\(N_1\\)은 변 2–3 위에서 0이므로 절점 1의 표면 등가하중은 0입니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "회전 자유도가 있는 보 요소를 CST 판재 모서리의 한 절점에만 그대로 연결하면 CST 절점이 회전 모멘트를 저항하지 못해 힌지처럼 거동합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ, ㄹ",
+          "ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 참입니다: \\(\\nu \\to 0.5\\)에서 \\(1-2\\nu\\)가 0에 가까워져 체적탄성계수는 발산합니다. 체적 잠김은 변위 근사가 비압축 구속을 잘 재현하지 못할 때의 수치 오차입니다. ㄴ은 거짓입니다: CST의 \\([B]\\)는 상수 행렬이므로 적분 없이 \\(tA[B]^T[D][B]\\)로 닫힙니다. ㄷ은 참입니다: \\(N_1\\)은 변 2–3 위에서 항등적으로 0입니다. ㄹ은 참입니다: CST에는 회전 자유도가 없어 한 점 연결 시 모멘트 전달이 불가능합니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "CST 요소의 \\([B]\\) 행렬을 구할 때 수치적분이 필요하다고 오해하거나 회전 자유도를 가진 보와 한 절점에서 바로 연결할 수 있다고 착각하기 쉽습니다.",
+        "refutation": "CST는 \\([B]\\)가 상수여서 \\(tA[B]^T[D][B]\\)로 닫히며 회전 자유도가 없어 보 요소와 1점 연결 시 모멘트를 전달하지 못합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch06-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "길이 방향 변형이 구속된 긴 지하 콘크리트 옹벽의 중앙 단면과 외팔보 브래킷을 CST 요소로 해석하는 과정에서 세 가지 오류가 발견되었습니다: ① 깊이 방향이 매우 긴 옹벽 단면에 평면응력 \\([D]\\)를 쓰고 두께 방향 응력을 \\(\\sigma_z = 0\\)으로 처리했습니다, ② 한 삼각형 요소의 꼭짓점을 시계 방향으로 입력해 \\(2A < 0\\)이 나온 상태에서 절댓값 없이 그대로 강성행렬을 조립했습니다, ③ 외팔보 굽힘 모델을 두께 방향 1층 2-CST로만 나누고 얻은 처짐(이론해의 28 %)을 안전한 결과로 보고했습니다. ① 긴 옹벽 단면의 올바른 평면 가정과 두께 응력과 재료별 파괴 검토 교정, ② 시계 방향 절점 번호가 초래하는 행렬 오류와 사전 검산식, ③ 2-CST 굽힘 처짐 과소 예측의 물리적 원인과 모델 개선책을 각각 서술하시오.",
+        "modelAnswer": "첫째, 길이 방향 변형이 구속된 중앙부에는 평면변형률을 씁니다. 등방 선형 탄성 근사에서 초기 변형률이 없으면 \\(\\varepsilon_z=0\\)으로부터 \\(\\sigma_z=\\nu(\\sigma_x+\\sigma_y)\\)입니다. 면내 순전단처럼 이 값이 0인 경우도 있습니다. 복원한 응력은 인장과 압축 강도가 다른 콘크리트에 알맞은 파괴 기준으로 검토합니다. 둘째, 이 구현에서 음의 부호가 붙은 면적을 그대로 적분 가중치로 쓰면 변형 에너지의 부호가 뒤집힙니다. 반시계 순서로 바꿔 \\(2A>0\\)과 \\(\\sum\\beta_i=\\sum\\gamma_i=0\\)을 확인합니다. 올바른 삼각형도 구속 전에는 강체모드 세 개가 남아 강성이 양의 준정부호입니다. 셋째, 2-CST 외팔보 처짐이 이론해의 28 %에 불과한 이유는 CST가 1차 선형 변위장만 가져 요소 내부 변형률이 상수로 묶이면서 순수 굽힘 시 실제로는 없는 거짓 전단 변형률 \\(\\gamma_{xy} \\ne 0\\)에 에너지를 소모하는 전단 잠김 때문입니다. 이를 개선하려면 두께 방향으로 다층 세분화하거나 \\(Q_4\\)·2차 요소(\\(Q_8\\), LST)로 교체해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [평면변형률과 구속 응력] \\(\\varepsilon_z=0\\)인 조건에서 \\(\\sigma_z=\\nu(\\sigma_x+\\sigma_y)\\)를 복원하고 콘크리트의 인장과 압축 특성에 맞는 기준으로 검토합니다.",
+          "[1점] [면적 부호와 검산] 음의 면적을 적분에 쓰면 변형 에너지 부호가 바뀝니다. 반시계 순서로 \\(2A>0\\)을 확인하고 형상함수 기울기의 합이 0임을 검산합니다.",
+          "[1점] [CST 굽힘 전단 잠김 진단 및 개선책] 1차 변위장의 상수 변형률 한계로 거짓 전단 \\(\\gamma_{xy} \\ne 0\\)이 생겨 과대 강성화(전단 잠김)됨 → 다층 메쉬 세분화 또는 \\(Q_4\\)·고차 요소(\\(Q_8\\), LST) 전환을 제시합니다."
+        ],
+        "acceptedEquivalents": [
+          "면내 순전단과 같이 두께 응력이 0인 특수한 상태를 일반적인 구속 응력과 구분한 답도 인정합니다.",
+          "반시계 검산식으로 외적 \\((x_2-x_1)(y_3-y_1)-(x_3-x_1)(y_2-y_1) > 0\\) 표기 인정",
+          "전단 잠김 대안으로 '기생 전단(parasitic shear)에 따른 비물리적 강성 과대평가' 설명 인정"
+        ],
+        "negativeConstraints": [
+          "평면변형률이면 응력 상태와 관계없이 두께 응력이 항상 0이라고 쓰면 1번 항목 0점 처리",
+          "시계 방향 번호라도 2A 부호가 강성행렬에 영향을 주지 않는다고 쓰면 2번 항목 0점 처리",
+          "2-CST 처짐이 작게 나왔으므로 구조물이 실제로 안전하다고 결론짓거나 전단 잠김을 무시하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "평면변형률",
+          "두께 구속 응력",
+          "반시계 순서",
+          "2A>0",
+          "전단 잠김",
+          "고차 요소"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

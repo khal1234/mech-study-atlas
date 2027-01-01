@@ -1,0 +1,1018 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A2-conservation-balance",
+  "stageLayout": "split-stage",
+  "promptLanguage": "en",
+  "subject": "유체역학",
+  "chapterNumber": 90,
+  "chapterTitle": "과목 요약 – Ch.1–Ch.8",
+  "noTheoryDiagramReason": "이 장의 네 개 통합 도판은 stageAssets의 순수 벡터 마스터 SVG(svg-conservation-matrix, svg-equation-tree, svg-regime-map, svg-decision-map)로 연결되며, 절 내부 중복 diagrams 복제를 두지 않습니다.",
+  "summary": "1장부터 8장까지의 흐름을 두 축으로 다시 엮은 총정리입니다. 축 1은 장이 넘어갈 때마다 어떤 가정이 더해지거나 풀리는지를 추적하고, 축 2는 모든 장을 관통하는 보존 법칙 행렬과 지배방정식 계통도, 무차원 판별 지도, 실전 선택표를 제공합니다.",
+  "keywords": [
+    "검사체적",
+    "레이놀즈 수송정리",
+    "보존법칙",
+    "베르누이 방정식",
+    "차원해석",
+    "내부 유동"
+  ],
+  "chapterIntro": {
+    "summary": "이 장은 새 공식을 더하지 않고 1장부터 8장까지 배운 내용을 두 축으로 묶습니다. 첫 번째 축은 정지 유체에서 운동학 변환기, 검사체적 보존식, 차원 축소와 실제 배관 손실로 이어지는 가정의 확장 지도입니다. 두 번째 축은 레이놀즈 수송정리 단일 모형, 방정식 특수화 경계, 무차원 영역 판별, 문제 유형별 첫 방정식 선택 지도입니다.",
+    "question": "정지한 탱크, 가속하는 노즐, 마찰이 큰 긴 배관 문제를 각각 만났을 때 가장 먼저 결정할 공통 출발점은 무엇인가요?",
+    "prerequisite": "[[ch01:sec-control-volume|1.4절 시스템과 검사체적]]부터 [[ch08:sec-piping-networks|8.7절 배관망]]까지 각 장의 핵심 개념을 한 번 이상 훑은 뒤에 봅니다.",
+    "nextLink": "총정리 평가를 푼 뒤에는 답의 숫자만 고치지 말고, 계와 경계 설정이나 가정 확인 중 어느 단계에서 어긋났는지 찾아 해당 장으로 되돌아가 점검합니다.",
+    "misconception": "유체역학을 장마다 독립된 공식 모음으로 암기하기 쉽지만, 실제로는 하나의 보존 법칙 체계가 정지, 비점성, 비압축, 정상, 완전발달 같은 가정의 켜고 끄기에 따라 분화한 것입니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "1장부터 8장까지 장이 넘어갈 때 어떤 가정이 추가되거나 해제되는지 설명하고 해당 장의 핵심 절과 연결할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis1-foundations",
+        "sec-axis1-applications"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "레이놀즈 수송정리에서 질량, 에너지, 선형운동량, 각운동량 법칙과 정역학 극한이 갈라지는 통합 구조를 판별할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-conservation",
+        "sec-axis2-specialization",
+        "sec-axis2-regimes"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "낯선 문제의 단서를 읽고 가장 먼저 꺼낼 장과 지배방정식을 고른 뒤 압력 기준, 부호, 무차원 가정을 사후 검산할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-decision"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "stageAssets": {
+    "cb-axis1-evolution": {
+      "id": "cb-axis1-evolution",
+      "targetSection": "sec-axis1-foundations",
+      "driver": "causal-board",
+      "tabLabel": "장 순서 가정 확장 보드",
+      "title": "1장에서 8장까지 어떤 가정을 더하고 풀며 도구가 확장되는가",
+      "states": [
+        {
+          "btn": "1단계: 정지 유체 (1~3장)",
+          "chain": "연속체와 점착조건(1장) → 밀도, 점성, 증기압 물성(2장) → 유동 속도 0 또는 강체운동 고정(3장) → 압력과 부력의 평형",
+          "chunks": [
+            "\\tau = \\mu\\frac{du}{dy}, \\qquad \\Delta P = \\rho g h, \\qquad F_{B} = \\rho_{f} g \\mathcal{V}_{\\mathrm{sub}}"
+          ],
+          "note": "유체가 상대적으로 정지해 있으므로 전단응력이 0이고, 모든 힘의 평형이 압력 기울기 하나로 정리됩니다."
+        },
+        {
+          "btn": "2단계: 운동학 변환기 (4장)",
+          "chain": "정지 가정 해제 → 오일러 속도장 도입 → 국소, 대류 가속도와 와도 분리 → 레이놀즈 수송정리(RTT)로 계와 검사체적 연결",
+          "chunks": [
+            "\\frac{D\\vec{V}}{Dt} = \\frac{\\partial\\vec{V}}{\\partial t} + (\\vec{V}\\cdot\\nabla)\\vec{V}, \\qquad \\frac{dB_{\\mathrm{sys}}}{dt} = \\frac{d}{dt}\\int_{CV}\\rho b\\,d\\mathcal{V} + \\int_{CS}\\rho b\\,(\\vec{V}_{r}\\cdot\\vec{n})\\,dA"
+          ],
+          "note": "4장은 새 보존법칙을 추가하지 않고, 입자 기준 법칙을 고정 검사체적 계산식으로 번역하는 변환기 역할을 합니다."
+        },
+        {
+          "btn": "3단계: 보존법칙 전개 (5~6장)",
+          "chain": "RTT에 질량, 에너지, 선형운동량, 각운동량 대입 → 스칼라 장부(연속, Bernoulli, 일반 에너지)와 벡터 장부(반력, 토크) 분화",
+          "chunks": [
+            "\\frac{P_1}{\\rho g} + \\frac{\\alpha_1 V_1^2}{2g} + z_1 + h_p = \\frac{P_2}{\\rho g} + \\frac{\\alpha_2 V_2^2}{2g} + z_2 + h_t + h_L, \\qquad \\sum\\vec{F} = \\sum\\beta\\dot{m}\\vec{V}_{\\mathrm{out}} - \\sum\\beta\\dot{m}\\vec{V}_{\\mathrm{in}}"
+          ],
+          "note": "압력과 동력은 스칼라 에너지 식으로, 벽면 반력과 회전 토크는 벡터 운동량 식으로 나누어 다룹니다."
+        },
+        {
+          "btn": "4단계: 상사와 관 유동 (7~8장)",
+          "chain": "해석해가 막히는 실제 점성 유동 → 무차원 그룹 축소와 상사(7장) → 층류 정확해와 난류 Moody 마찰계수, 배관망(8장)",
+          "chunks": [
+            "k = n - j, \\qquad h_{L,\\mathrm{total}} = \\left(f\\frac{L}{D} + \\sum K_L\\right)\\frac{V^2}{2g}"
+          ],
+          "note": "5장에서 미지 항으로 두었던 손실수두를 8장에서 Reynolds 수와 상대 거칠기의 함수로 닫습니다."
+        }
+      ]
+    },
+    "svg-conservation-matrix": {
+      "id": "svg-conservation-matrix",
+      "targetSection": "sec-axis2-conservation",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "보존 법칙 행렬",
+      "title": "레이놀즈 수송정리 단일 모형과 보존 법칙 행렬",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360' role='img' aria-label='레이놀즈 수송정리 하나에서 질량, 에너지, 선형운동량, 각운동량 보존 법칙이 갈라지고 정역학 극한으로 이어지는 행렬 도판'><g data-layer='bg'><rect x='0' y='0' width='640' height='360' fill='#f7f4ec' rx='10'/><text x='320' y='29' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>레이놀즈 수송정리 단일 모형과 보존 법칙 행렬</text></g><g data-layer='layer-rtt-core'><rect x='50' y='44' width='540' height='62' rx='8' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='1.5'/><text x='320' y='69' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>레이놀즈 수송정리 (RTT, 4.6절)</text><text x='320' y='94' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#e8eff6' text-anchor='middle'>계 변화율 = CV 축적률 + 순유출 플럭스</text><line x1='320' y1='106' x2='320' y2='116' stroke='#2c4a6e' stroke-width='1.9'/><line x1='89' y1='116' x2='551' y2='116' stroke='#2c4a6e' stroke-width='1.9'/><line x1='89' y1='116' x2='89' y2='123' stroke='#2c4a6e' stroke-width='1.9' stroke-linecap='butt'/><path d='M89 134 L84 123 L94 123 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.75' stroke-linejoin='round'/><line x1='243' y1='116' x2='243' y2='123' stroke='#2c4a6e' stroke-width='1.9' stroke-linecap='butt'/><path d='M243 134 L238 123 L248 123 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.75' stroke-linejoin='round'/><line x1='397' y1='116' x2='397' y2='123' stroke='#9c4a1a' stroke-width='1.9' stroke-linecap='butt'/><path d='M397 134 L392 123 L402 123 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.75' stroke-linejoin='round'/><line x1='551' y1='116' x2='551' y2='123' stroke='#9c4a1a' stroke-width='1.9' stroke-linecap='butt'/><path d='M551 134 L546 123 L556 123 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.75' stroke-linejoin='round'/><line x1='243' y1='268' x2='243' y2='275' stroke='#4b5563' stroke-width='1.9' stroke-linecap='butt'/><path d='M243 286 L238 275 L248 275 Z' fill='#4b5563' stroke='#4b5563' stroke-width='0.75' stroke-linejoin='round'/><line x1='397' y1='268' x2='397' y2='275' stroke='#4b5563' stroke-width='1.9' stroke-linecap='butt'/><path d='M397 286 L392 275 L402 275 Z' fill='#4b5563' stroke='#4b5563' stroke-width='0.75' stroke-linejoin='round'/><rect x='20' y='286' width='600' height='60' rx='8' fill='#e7f3ec' stroke='#2d6a4f' stroke-width='1.6'/><text x='320' y='310' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#2d6a4f' text-anchor='middle'>정지·강체 극한 (3장): 유동 0, 전단응력 0</text><text x='320' y='333' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>ΔP = ρgh, 잠긴 면 합력, 부력 평형</text></g><g data-layer='layer-scalar-laws'><rect x='20' y='174' width='138' height='94' fill='#e8eff6' stroke='#2c4a6e' stroke-width='1.5'/><rect x='20' y='134' width='138' height='40' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='1.5'/><text x='89.0' y='159.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>질량 보존</text><text x='89.0' y='201.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>b = 1</text><text x='89.0' y='225.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>5.1~5.2절</text><text x='89.0' y='249.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>V₁A₁=V₂A₂</text><rect x='174' y='174' width='138' height='94' fill='#e8eff6' stroke='#2c4a6e' stroke-width='1.5'/><rect x='174' y='134' width='138' height='40' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='1.5'/><text x='243.0' y='159.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>에너지 보존</text><text x='243.0' y='201.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>b = e</text><text x='243.0' y='225.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>5.3~5.6절</text><text x='243.0' y='249.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>Bernoulli</text></g><g data-layer='layer-vector-laws'><rect x='328' y='174' width='138' height='94' fill='#f9ede6' stroke='#9c4a1a' stroke-width='1.5'/><rect x='328' y='134' width='138' height='40' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='1.5'/><text x='397.0' y='159.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>선형운동량</text><text x='397.0' y='201.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>b = V (벡터)</text><text x='397.0' y='225.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>6.1~6.4절</text><text x='397.0' y='249.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>성분별 반력</text><rect x='482' y='174' width='138' height='94' fill='#f9ede6' stroke='#9c4a1a' stroke-width='1.5'/><rect x='482' y='134' width='138' height='40' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='1.5'/><text x='551.0' y='159.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>각운동량</text><text x='551.0' y='201.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>b = r × V</text><text x='551.0' y='225.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>6.5~6.6절</text><text x='551.0' y='249.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>노즐, 토크</text></g></svg>"
+    },
+    "svg-equation-tree": {
+      "id": "svg-equation-tree",
+      "targetSection": "sec-axis2-specialization",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "방정식 계통도",
+      "title": "지배방정식 특수화 계통도와 가정 경계",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360' role='img' aria-label='일반 에너지 방정식에서 정수압, 베르누이 방정식, 배관 마찰 손실 모델로 갈라지는 가정 조건 계통도'><g data-layer='bg'><rect x='0' y='0' width='640' height='360' fill='#f7f4ec' rx='10'/><text x='320' y='29' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>지배방정식 특수화 계통도와 가정 경계</text></g><g data-layer='layer-general-root'><rect x='50' y='44' width='540' height='62' rx='8' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='1.5'/><text x='320' y='69' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>일반 에너지 방정식 (5.6절)</text><text x='320' y='92' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#e8eff6' text-anchor='middle'>수두 합 + 펌프 양정 = 터빈 + 손실수두</text><line x1='320' y1='106' x2='320' y2='116' stroke='#2c4a6e' stroke-width='1.9'/><line x1='112' y1='116' x2='528' y2='116' stroke='#2c4a6e' stroke-width='1.9'/><line x1='112' y1='116' x2='112' y2='123' stroke='#2d6a4f' stroke-width='1.9' stroke-linecap='butt'/><path d='M112 134 L107 123 L117 123 Z' fill='#2d6a4f' stroke='#2d6a4f' stroke-width='0.75' stroke-linejoin='round'/><line x1='320' y1='116' x2='320' y2='123' stroke='#2c4a6e' stroke-width='1.9' stroke-linecap='butt'/><path d='M320 134 L315 123 L325 123 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.75' stroke-linejoin='round'/><line x1='528' y1='116' x2='528' y2='123' stroke='#9c4a1a' stroke-width='1.9' stroke-linecap='butt'/><path d='M528 134 L523 123 L533 123 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.75' stroke-linejoin='round'/></g><g data-layer='layer-ideal-static'><rect x='20' y='174' width='184' height='62' fill='#e7f3ec' stroke='#2d6a4f' stroke-width='1.5'/><rect x='20' y='134' width='184' height='40' fill='#2d6a4f' stroke='#2d6a4f' stroke-width='1.5'/><text x='112.0' y='159.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>정수압 (3장)</text><text x='112.0' y='197.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>속도 0, 전단 0</text><text x='112.0' y='221.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>ΔP = ρgh, 부력</text><rect x='228' y='174' width='184' height='62' fill='#e8eff6' stroke='#2c4a6e' stroke-width='1.5'/><rect x='228' y='134' width='184' height='40' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='1.5'/><text x='320.0' y='159.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>Bernoulli (5장)</text><text x='320.0' y='197.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>기계, 손실 0</text><text x='320.0' y='221.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>비점성, 한 유선</text><rect x='20' y='258' width='392' height='86' rx='8' fill='#edf0f4' stroke='#4b5563' stroke-width='1.5' stroke-dasharray='5 4'/><text x='216' y='282' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>Bernoulli 금지 신호 (즉시 우회)</text><text x='216' y='307' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>펌프, 터빈 유무 → 일반 에너지식</text><text x='216' y='331' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>긴 관 마찰, 압축성 (Ma ≥ 0.3)</text></g><g data-layer='layer-viscous-loss'><rect x='436' y='174' width='184' height='62' fill='#f9ede6' stroke='#9c4a1a' stroke-width='1.5'/><rect x='436' y='134' width='184' height='40' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='1.5'/><text x='528.0' y='159.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>배관 손실 (8장)</text><text x='528.0' y='197.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>점성 마찰 존재</text><text x='528.0' y='221.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>주손실 + 부차손실</text><line x1='528' y1='236' x2='528' y2='247' stroke='#9c4a1a' stroke-width='1.9' stroke-linecap='butt'/><path d='M528 258 L523 247 L533 247 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.75' stroke-linejoin='round'/><rect x='436' y='258' width='184' height='38' rx='7' fill='#ffffff' stroke='#9c4a1a' stroke-width='1.5'/><text x='528' y='282.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#9c4a1a' text-anchor='middle'>층류: Re &lt; 2300</text><rect x='436' y='306' width='184' height='38' rx='7' fill='#ffffff' stroke='#9c4a1a' stroke-width='1.5'/><text x='528' y='330.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#9c4a1a' text-anchor='middle'>난류: Moody 선도</text></g></svg>"
+    },
+    "svg-regime-map": {
+      "id": "svg-regime-map",
+      "targetSection": "sec-axis2-regimes",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "무차원 영역 지도",
+      "title": "무차원수와 유동 영역 판별 지도",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360' role='img' aria-label='연속체 전제 아래 Reynolds 수, Mach 수, Froude 수, 보조 무차원수가 유동 영역과 실험 상사를 가르는 2x2 지도'><g data-layer='bg'><rect x='0' y='0' width='640' height='360' fill='#f7f4ec' rx='10'/><text x='320' y='29' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>무차원수와 유동 영역 판별 지도</text></g><g data-layer='layer-continuum-re'><rect x='20' y='44' width='600' height='36' rx='7' fill='#edf0f4' stroke='#b9c2cf' stroke-width='1.4'/><text x='320' y='67.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>공통 전제: 연속체 가정 (Kn &lt; 0.01, 2.1절)</text><rect x='20' y='136' width='286' height='74' fill='#e8eff6' stroke='#2c4a6e' stroke-width='1.5'/><rect x='20' y='96' width='286' height='40' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='1.5'/><text x='163.0' y='121.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>Re (관성력 대 점성력)</text><text x='163.0' y='164.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>Re &lt; 2300: 층류 (α = 2.0)</text><text x='163.0' y='190.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>Re &gt; 4000: 난류 (Moody)</text></g><g data-layer='layer-ma-fr'><line x1='320' y1='96' x2='320' y2='344' stroke='#b9c2cf' stroke-width='1.5'/><rect x='334' y='136' width='286' height='74' fill='#f9ede6' stroke='#9c4a1a' stroke-width='1.5'/><rect x='334' y='96' width='286' height='40' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='1.5'/><text x='477.0' y='121.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>Ma (유속 대 음속)</text><text x='477.0' y='164.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>Ma &lt; 0.3: 비압축성 근사</text><text x='477.0' y='190.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>Ma ≥ 0.3: 압축성 필수</text><rect x='20' y='270' width='286' height='74' fill='#e7f3ec' stroke='#2d6a4f' stroke-width='1.5'/><rect x='20' y='230' width='286' height='40' fill='#2d6a4f' stroke='#2d6a4f' stroke-width='1.5'/><text x='163.0' y='255.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>Fr (관성력 대 중력)</text><text x='163.0' y='298.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>자유수면, 파도 저항 지배</text><text x='163.0' y='324.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>동일 물에서 Re 충돌</text></g><g data-layer='layer-aux-groups'><rect x='334' y='270' width='286' height='74' fill='#ffffff' stroke='#4b5563' stroke-width='1.5'/><rect x='334' y='230' width='286' height='40' fill='#4b5563' stroke='#4b5563' stroke-width='1.5'/><text x='477.0' y='255.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>보조: We, Eu, Bi, Bo</text><text x='477.0' y='298.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>We 표면장력, Eu 공동현상</text><text x='477.0' y='324.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>Bi 대류전도, Bo 부력장력</text></g></svg>"
+    },
+    "svg-decision-map": {
+      "id": "svg-decision-map",
+      "targetSection": "sec-axis2-decision",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "문제 판별 지도",
+      "title": "문제 단서에서 첫 식과 검산까지의 흐름",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360' role='img' aria-label='주어진 조건에서 검사체적을 정한 뒤 3장부터 8장 중 맞는 지배식을 고르고 세 가지 검산을 거치는 흐름도'><g data-layer='bg'><rect x='0' y='0' width='640' height='360' fill='#f7f4ec' rx='10'/><text x='320' y='29' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>문제 단서에서 첫 식과 검산까지의 흐름</text></g><g data-layer='layer-flow-start'><rect x='16' y='140' width='94' height='110' rx='8' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='1.5'/><text x='63' y='173' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>1. 단서</text><text x='63' y='200' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#e8eff6' text-anchor='middle'>계와 경계</text><text x='63' y='226' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#e8eff6' text-anchor='middle'>가정 확정</text><line x1='110' y1='195' x2='121' y2='195' stroke='#2c4a6e' stroke-width='1.9'/><line x1='121' y1='73' x2='121' y2='317' stroke='#2c4a6e' stroke-width='1.9'/></g><g data-layer='layer-flow-branch'><line x1='121' y1='73' x2='121' y2='73' stroke='#2d6a4f' stroke-width='1.9' stroke-linecap='butt'/><path d='M132 73 L121 68 L121 78 Z' fill='#2d6a4f' stroke='#2d6a4f' stroke-width='0.75' stroke-linejoin='round'/><line x1='121' y1='134' x2='121' y2='134' stroke='#2c4a6e' stroke-width='1.9' stroke-linecap='butt'/><path d='M132 134 L121 129 L121 139 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.75' stroke-linejoin='round'/><line x1='121' y1='195' x2='121' y2='195' stroke='#2c4a6e' stroke-width='1.9' stroke-linecap='butt'/><path d='M132 195 L121 190 L121 200 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.75' stroke-linejoin='round'/><line x1='121' y1='256' x2='121' y2='256' stroke='#9c4a1a' stroke-width='1.9' stroke-linecap='butt'/><path d='M132 256 L121 251 L121 261 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.75' stroke-linejoin='round'/><line x1='121' y1='317' x2='121' y2='317' stroke='#4b5563' stroke-width='1.9' stroke-linecap='butt'/><path d='M132 317 L121 312 L121 322 Z' fill='#4b5563' stroke='#4b5563' stroke-width='0.75' stroke-linejoin='round'/><rect x='132' y='46' width='142' height='54' rx='7' fill='#e7f3ec' stroke='#2d6a4f' stroke-width='1.5'/><text x='203' y='78.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#2d6a4f' text-anchor='middle'>3장 정역학</text><line x1='274' y1='73.0' x2='285' y2='73.0' stroke='#2d6a4f' stroke-width='1.9' stroke-linecap='butt'/><path d='M296 73.0 L285 68.0 L285 78.0 Z' fill='#2d6a4f' stroke='#2d6a4f' stroke-width='0.75' stroke-linejoin='round'/><rect x='296' y='46' width='168' height='54' rx='7' fill='#ffffff' stroke='#2d6a4f' stroke-width='1.5'/><text x='380' y='78.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>ΔP = ρgh, 부력</text><rect x='132' y='107' width='142' height='54' rx='7' fill='#e8eff6' stroke='#2c4a6e' stroke-width='1.5'/><text x='203' y='139.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#2c4a6e' text-anchor='middle'>4장 운동학</text><line x1='274' y1='134.0' x2='285' y2='134.0' stroke='#2c4a6e' stroke-width='1.9' stroke-linecap='butt'/><path d='M296 134.0 L285 129.0 L285 139.0 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.75' stroke-linejoin='round'/><rect x='296' y='107' width='168' height='54' rx='7' fill='#ffffff' stroke='#2c4a6e' stroke-width='1.5'/><text x='380' y='139.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>물질도함수, RTT</text><rect x='132' y='168' width='142' height='54' rx='7' fill='#e8eff6' stroke='#2c4a6e' stroke-width='1.5'/><text x='203' y='200.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#2c4a6e' text-anchor='middle'>5, 8장 에너지</text><line x1='274' y1='195.0' x2='285' y2='195.0' stroke='#2c4a6e' stroke-width='1.9' stroke-linecap='butt'/><path d='M296 195.0 L285 190.0 L285 200.0 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.75' stroke-linejoin='round'/><rect x='296' y='168' width='168' height='54' rx='7' fill='#ffffff' stroke='#2c4a6e' stroke-width='1.5'/><text x='380' y='200.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>Bernoulli, h<tspan dy='3.6' font-size='70%'>L</tspan><tspan dy='-3.6'> </tspan></text><rect x='132' y='229' width='142' height='54' rx='7' fill='#f9ede6' stroke='#9c4a1a' stroke-width='1.5'/><text x='203' y='261.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#9c4a1a' text-anchor='middle'>6장 운동량</text><line x1='274' y1='256.0' x2='285' y2='256.0' stroke='#9c4a1a' stroke-width='1.9' stroke-linecap='butt'/><path d='M296 256.0 L285 251.0 L285 261.0 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.75' stroke-linejoin='round'/><rect x='296' y='229' width='168' height='54' rx='7' fill='#ffffff' stroke='#9c4a1a' stroke-width='1.5'/><text x='380' y='261.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>성분별 힘, 토크</text><rect x='132' y='290' width='142' height='54' rx='7' fill='#edf0f4' stroke='#4b5563' stroke-width='1.5'/><text x='203' y='322.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#4b5563' text-anchor='middle'>7장 상사</text><line x1='274' y1='317.0' x2='285' y2='317.0' stroke='#4b5563' stroke-width='1.9' stroke-linecap='butt'/><path d='M296 317.0 L285 312.0 L285 322.0 Z' fill='#4b5563' stroke='#4b5563' stroke-width='0.75' stroke-linejoin='round'/><rect x='296' y='290' width='168' height='54' rx='7' fill='#ffffff' stroke='#4b5563' stroke-width='1.5'/><text x='380' y='322.5' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>k = n − j, Π 정리</text></g><g data-layer='layer-flow-verify'><line x1='464' y1='73' x2='473' y2='73' stroke='#4b5563' stroke-width='1.7'/><line x1='464' y1='134' x2='473' y2='134' stroke='#4b5563' stroke-width='1.7'/><line x1='464' y1='195' x2='473' y2='195' stroke='#4b5563' stroke-width='1.7'/><line x1='464' y1='256' x2='473' y2='256' stroke='#4b5563' stroke-width='1.7'/><line x1='464' y1='317' x2='473' y2='317' stroke='#4b5563' stroke-width='1.7'/><line x1='473' y1='73' x2='473' y2='317' stroke='#4b5563' stroke-width='1.7'/><line x1='473' y1='195' x2='477' y2='195' stroke='#2c4a6e' stroke-width='1.9' stroke-linecap='butt'/><path d='M488 195 L477 190 L477 200 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.75' stroke-linejoin='round'/><rect x='488' y='144' width='136' height='138' fill='#e8eff6' stroke='#2c4a6e' stroke-width='1.5'/><rect x='488' y='108' width='136' height='36' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='1.5'/><text x='556.0' y='131.2' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' font-weight='700' fill='#ffffff' text-anchor='middle'>4. 사후 검산</text><text x='556.0' y='192.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>1) 압력 기준</text><text x='556.0' y='217.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>2) 경계 부호</text><text x='556.0' y='242.8' font-family='Pretendard, Malgun Gothic, sans-serif' font-size='15.75' fill='#1c2430' text-anchor='middle'>3) Re, Ma 확인</text></g></svg>"
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-axis1-foundations",
+        "num": "1.1",
+        "heading": "축 1 · 전반 전개: 기본 개념에서 운동학 변환기까지 (1~4장)",
+        "topicTag": "축 1 · 장 순서 확장",
+        "summary": "연속체 가정과 유체 물성을 정의한 뒤 속도가 0인 정역학을 거쳐, 속도를 공간과 시간의 장으로 풀어내는 운동학과 레이놀즈 수송정리로 건너가는 과정을 밟습니다.",
+        "defaultAsset": "cb-axis1-evolution",
+        "assets": [
+          "cb-axis1-evolution",
+          "svg-equation-tree"
+        ],
+        "beats": [
+          {
+            "id": "ax1-f-b1",
+            "anchor": "1장은 유체를 연속체로 묶고 경계와 영역을 나누어 모든 해석의 출발 좌표를 세웁니다.",
+            "prose": "첫 번째 장은 계산 식을 늘리는 대신 해석의 틀을 고정합니다. 고체 벽면에 맞닿은 유체는 벽 속도와 같아지는 경계 조건을 따르며([[ch01:sec-no-slip|1.1절 점착조건과 경계층]]), 이 마찰이 뚜렷한 영역과 무시할 수 있는 영역을 먼저 가릅니다([[ch01:sec-where-to-look|1.2절 점성·비점성 영역과 내부·외부 유동]]). 여기서 점성(흐름에 저항하는 끈적임)이 지배하는 얇은 벽 근처가 경계층입니다.\n\n이어서 유동을 정상 대 비정상, 층류 대 난류, 비압축 대 압축성으로 분류해 불필요한 항을 먼저 지웁니다([[ch01:sec-what-changes|1.3절 유동 분류]]). 해석 대상이 고정 질량인지 열려 있는 공간인지에 따라 시스템과 검사체적을 결정하고([[ch01:sec-control-volume|1.4절 시스템과 검사체적]]), 마지막으로 모든 항의 차원 동차성과 단위를 맞추어 실수를 미리 막습니다([[ch01:sec-dimensions|1.5절 차원과 단위]] 참조).",
+            "stageState": {
+              "assetId": "cb-axis1-evolution",
+              "step": 0
+            }
+          },
+          {
+            "id": "ax1-f-b2",
+            "anchor": "2장은 1장의 기하학적 경계 위에 유체 고유의 물리적 상태량을 얹어 방정식을 닫을 물성을 준비합니다.",
+            "prose": "1장까지는 어떤 경계를 잡을지만 정했으므로, 2장에서는 그 안의 물질이 압력, 온도, 속도 기울기에 얼마나 반응하는지를 정량화합니다. 분자 간격보다 거시 길이가 충분히 커서 밀도와 압력을 점 함수로 정의할 수 있다는 연속체 전제([[ch02:sec-continuum|2.1절 상태량과 연속체]]) 위에 밀도, 비중, 이상기체 상태식을 올립니다([[ch02:sec-density|2.2절 밀도, 비중, 이상기체]]).\n\n이때 상변화와 압축성, 마찰, 계면 효과를 차례로 도입합니다. 국부 압력이 포화 증기압 아래로 떨어지면 공동현상(캐비테이션, 국부 압력이 증기압 아래로 떨어져 기포가 생기고 터지는 현상)이 발생하고([[ch02:sec-vapor|2.3절 증기압과 공동현상]]), 유동 에너지를 다룰 때 쓸 엔탈피와 비열을 정리합니다([[ch02:sec-energy|2.4절 엔탈피와 비열]]). 또한 체적탄성계수(압력 변화에 대한 부피 압축 저항)와 음속에서 \\(Ma < 0.3\\) 비압축성 경계를 얻고([[ch02:sec-compressibility|2.5절 압축성과 Mach 수]]), 뉴턴 유체의 전단 비례식([[ch02:sec-viscosity|2.6절 점성과 뉴턴 유체]]) 및 곡률 계면의 압력 점프를 다루는 표면장력을([[ch02:sec-surface-tension|2.7절 표면장력과 모세관 효과]]) 이어서 도입합니다.",
+            "stageState": {
+              "assetId": "cb-axis1-evolution",
+              "step": 0
+            }
+          },
+          {
+            "id": "ax1-f-b3",
+            "anchor": "3장은 유체 요소 사이의 상대 속도를 0으로 고정해 전단응력을 소거하고 압력 평형만으로 문제를 풉니다.",
+            "prose": "2장의 물성을 곧바로 일반 유동에 넣으면 방정식이 지나치게 복잡해지므로, 3장은 **상대 운동이 없는 상태**라는 강한 제약을 겁니다. 전단응력이 사라지면 압력은 방향에 무관한 스칼라가 되며 절대압력, 계기압력, 진공압력 기준을 명확히 구분해야 합니다([[ch03:sec-pressure|3.1절 압력의 기준]]).\n\n중력만 작용하면 압력은 깊이에 선형으로 증가하므로([[ch03:sec-depth|3.2절 정수압 방정식]]) 여러 층의 액체 기둥 높이를 따라가는 마노미터 경로 추적이 성립합니다([[ch03:sec-manometer|3.3절 기압계와 마노미터]]). 같은 원리를 면적에 적분하면 평면 수문의 도심 합력과 압력중심, 곡면의 수평 및 수직 투영 힘([[ch03:sec-plane-force|3.4절 잠긴 면이 받는 힘]])이 나오고, 닫힌 물체 둘레로 적분하면 부력과 안정성 조건이 도출됩니다([[ch03:sec-buoyancy|3.5절 부력과 안정성]]). 마지막으로 탱크가 등가속도 이동하거나 일정 각속도로 회전해도 유체 입자끼리 미끄러지지 않는다면 유효 가속도를 넣어 같은 정수압 틀로 해결할 수 있습니다([[ch03:sec-rigid-body|3.6절 강체운동 유체]] 내용).",
+            "stageState": {
+              "assetId": "cb-axis1-evolution",
+              "step": 0
+            }
+          },
+          {
+            "id": "ax1-f-b4",
+            "anchor": "4장은 정지 가정을 해제해 속도장을 기술하고, 입자 보존 법칙을 검사체적 적분식으로 바꾸는 변환기를 세웁니다.",
+            "prose": "3장의 정지 제약을 풀면 이제 유체가 공간을 흘러갑니다. 4장은 아직 힘이나 에너지를 계산하지 않고, 움직임을 정확히 표현하는 언어부터 만듭니다. 개별 입자를 추적하는 라그랑주 관점 대신 고정 좌표의 속도장을 보는 오일러 관점을 채택하면([[ch04:sec-description|4.1절 라그랑주와 오일러 기술방법]]), 정상 유동(\\(\\frac{\\partial\\vec{V}}{\\partial t} = 0\\))에서도 입자가 속도 구배를 지나며 가속되는 대류 가속도가 물질도함수에 살아남습니다([[ch04:sec-material-derivative|4.2절 물질도함수]]).\n\n이어서 유선, 유적선(입자 한 개의 시간별 이동 궤적), 유맥선(한 지점을 지나간 입자들을 현재 시각에 이은 선)이 정상 유동에서만 일치한다는 점을 구별하고([[ch04:sec-visualization|4.3절 유동 시각화]]), 유체 요소의 병진, 회전, 변형률([[ch04:sec-motion|4.4절 유체 요소의 운동]])에서 회전성 판정 기준인 와도(유체 입자 회전 속도의 2배)를 정의합니다([[ch04:sec-vorticity|4.5절 와도와 회전성]]). 장의 정점은 1장의 시스템과 검사체적을 수학적으로 잇는 레이놀즈 수송정리([[ch04:sec-rtt|4.6절 레이놀즈 수송정리]])이며, 이 식이 5장과 6장의 모든 보존식을 찍어내는 단일 주형이 됩니다.",
+            "stageState": {
+              "assetId": "cb-axis1-evolution",
+              "step": 1
+            }
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-90-steady-accel",
+            "belief": "정상 유동이면 시간에 따라 변하지 않으므로 유체 입자의 가속도도 0입니다.",
+            "refute": "아닙니다. 정상 유동은 국소 변화율만 0이고 대류 가속도는 남을 수 있습니다.",
+            "why": "정상이라는 표현을 입자 속도가 일정하다는 뜻으로 혼동하기 때문입니다.",
+            "model": "4.2절의 물질도함수는 국소 항과 대류 항의 합이므로, 축소 노즐이나 곡관 안에서는 정상 유동에서도 입자가 가속됩니다.",
+            "note": "정상 유동에서 국소 변화율만 0이고 대류 가속도가 살아남음을 물질도함수로 확인합니다."
+          },
+          {
+            "id": "pit-90-rtt-gauss",
+            "belief": "레이놀즈 수송정리와 Gauss 발산 정리는 같은 법칙을 달리 부르는 이름입니다.",
+            "refute": "아닙니다. 발산 정리는 면적분을 체적분으로 바꾸는 수학 보조 도구입니다.",
+            "why": "수송정리 유도 과정에서 발산 정리가 자주 함께 등장하기 때문입니다.",
+            "model": "레이놀즈 수송정리는 닫힌계와 검사체적 사이의 물리량 변환 법칙이고, Gauss 발산 정리는 그 안의 적분을 변형할 때 쓰는 수학 정리입니다.",
+            "note": "물리 보존 변환 법칙과 벡터미적분 도구를 구분해 적용합니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-axis1-applications",
+        "num": "1.2",
+        "heading": "축 1 · 후반 전개: 보존 법칙에서 차원 축소와 내부 유동까지 (5~8장)",
+        "topicTag": "축 1 · 장 순서 확장",
+        "summary": "4장의 레이놀즈 수송정리에 질량, 에너지, 운동량을 차례로 넣어 해석 도구를 만든 뒤, 닫힌 해가 막히는 난류 마찰을 차원해석과 Moody 선도로 닫습니다.",
+        "defaultAsset": "cb-axis1-evolution",
+        "assets": [
+          "cb-axis1-evolution",
+          "svg-conservation-matrix"
+        ],
+        "beats": [
+          {
+            "id": "ax1-a-b1",
+            "anchor": "5장은 레이놀즈 수송정리에 스칼라 물리량인 질량과 에너지를 대입해 유량, 압력, 동력의 장부를 엽니다.",
+            "prose": "가장 먼저 \\(b = 1\\)을 수송정리에 넣으면 질량보존이 나옵니다. 단면의 불균일 속도 분포를 평균속도로 요약해 질량유량을 계산하고([[ch05:sec-flow-rate|5.1절 질량유량과 체적유량]]), 밀도가 일정한 비압축성 정상 유동에서만 체적유량 보존식 \\(V_1 A_1 = V_2 A_2\\)가 성립한다는 경계를 지킵니다([[ch05:sec-mass-balance|5.2절 질량보존]]).\n\n그다음 에너지 측면에서 열과 마찰을 구분해 기계적 에너지와 펌프, 터빈 효율을 정의하고([[ch05:sec-mechanical-energy|5.3절 기계적 에너지와 효율]]), 마찰, 기계, 압축성, 비정상을 모두 0으로 둔 특수 극한에서 유선 위 Bernoulli 방정식을 유도합니다([[ch05:sec-bernoulli-derivation|5.4절 Bernoulli 방정식 유도]]). 이를 통해 정압, 동압, 정수압, 정체점(유속이 0으로 멈추는 점)에서의 정체압력 관계를 읽고([[ch05:sec-bernoulli-applications|5.5절 압력 성분과 구배선]]), 펌프와 터빈 그리고 소산(점성 마찰로 기계적 에너지가 열로 바뀌어 잃는 것)을 수두(단위중량당 에너지를 유체 기둥 높이로 나타낸 값) 단위로 모두 포함한 일반 에너지 방정식([[ch05:sec-general-energy|5.6절 일반 에너지 방정식]])으로 확장합니다.",
+            "stageState": {
+              "assetId": "cb-axis1-evolution",
+              "step": 2
+            }
+          },
+          {
+            "id": "ax1-a-b2",
+            "anchor": "6장은 스칼라 에너지 식이 알려주지 못하는 벽면 지지 반력과 회전 토크를 벡터 운동량 방정식으로 풀어냅니다.",
+            "prose": "에너지 식은 압력과 동력의 크기만 합산할 뿐 힘의 방향은 소거합니다. 6장은 뉴턴 제2법칙을 출발점으로 잡아([[ch06:sec-momentum-newton|6.1절 뉴턴 제2법칙과 운동량]]) 검사체적 내부와 경계를 가르는 체적력과 표면력(계기압력 처리 포함)을 분리합니다([[ch06:sec-cv-forces|6.2절 검사체적과 힘]]).\n\n수송정리에 \\(b = \\vec{V}\\)를 넣으면 정상 유동의 선형운동량 대수식이 얻어지며, 실제 속도 분포의 불균일을 운동량 플럭스 보정계수 \\(\\beta\\)로 반영합니다([[ch06:sec-momentum-derivation|6.3절 선형운동량 방정식]]). 속도의 크기가 같아도 방향이 꺾이면 반력이 반드시 발생하므로 노즐과 굽은 관에서는 성분별로 식을 세웁니다([[ch06:sec-momentum-applications|6.4절 노즐과 굽은 관]]). 회전 축의 토크를 물을 때는 \\(b = \\vec{r}\\times\\vec{V}\\)를 넣은 각운동량 방정식으로 넘어가고([[ch06:sec-angular-momentum-derivation|6.5절 각운동량 방정식]]), 회전 노즐이나 임펠러에서는 상대속도를 지면 기준 절대 접선속도 \\(V_t = V_r - r\\omega\\)로 바꾼 뒤 대입합니다([[ch06:sec-euler-turbine|6.6절 회전 노즐과 토크]] 내용).",
+            "stageState": {
+              "assetId": "cb-axis1-evolution",
+              "step": 2
+            }
+          },
+          {
+            "id": "ax1-a-b3",
+            "anchor": "7장은 복잡한 점성 유동에서 변수의 수를 무차원 그룹으로 줄여 실험 결과와 축소 모형을 원형으로 옮기는 규칙을 세웁니다.",
+            "prose": "5장과 6장에서 손실항이나 항력계수를 미지 상수로 남겨 둘 수밖에 없는 이유는 난류를 이론식만으로 닫기 어렵기 때문입니다. 7장은 먼저 기본 차원과 단위를 구분하고([[ch07:sec-dimensions-units|7.1절 차원과 단위]]) 모든 항의 차원이 같다는 동차성에서 출발합니다([[ch07:sec-dimensional-homogeneity|7.2절 차원 동차성]]). 방정식을 대표 길이와 속도로 무차원화하면 지배 힘의 비를 뜻하는 척도 매개변수가 자동으로 드러나고([[ch07:sec-nondimensionalization|7.3절 방정식 무차원화]]), 모형과 원형이 기하, 운동, 역학적으로 닮게 되는 상사(모형과 실물의 무차원 지배 조건이 같음) 조건이 성립합니다([[ch07:sec-similarity|7.4절 역학적 상사]]).\n\n지배 방정식이 없을 때는 변수 \\(n\\)개와 독립 기본차원 \\(j\\)개로 그룹 수 \\(k = n - j\\)를 정하는 Buckingham \\(\\Pi\\) 절차와 반복변수법을 쓰며([[ch07:sec-buckingham-pi|7.5절 Buckingham Pi 정리]]), Reynolds, Froude, Weber, Euler 같은 대표 무차원수가 어떤 힘의 비를 재는지 익힙니다([[ch07:sec-established-groups|7.6절 대표 무차원수]]). 마지막으로 두 무차원수를 동시에 맞추지 못하는 불완전 상사의 우회법([[ch07:sec-experimental-testing|7.7절 실험 설계와 불완전 상사]])과 누락 변수 없이 문제를 설정하는 판단 기준을 정리합니다([[ch07:sec-selecting-variables-and-dimensions|7.8절 변수 선정 판단]] 참조).",
+            "stageState": {
+              "assetId": "cb-axis1-evolution",
+              "step": 3
+            }
+          },
+          {
+            "id": "ax1-a-b4",
+            "anchor": "8장은 5장에서 미지 항으로 두었던 손실수두를 Reynolds 수와 벽면 거칠기의 함수로 닫아 실제 배관 설계를 완성합니다.",
+            "prose": "마지막 장은 1~7장의 도구를 원형 배관이라는 가장 대표적인 내부 유동에 총동원합니다. 먼저 Reynolds 수로 층류, 난류, 전이 영역을 가르고 비원형 덕트는 수력직경 \\(D_h = \\frac{4A_c}{p}\\)로 치환한 뒤([[ch08:sec-laminar-turbulent|8.1절 층류, 난류, Reynolds 수]]), 속도 분포가 자리잡는 입구 영역과 완전발달 구간의 차이를 확인합니다([[ch08:sec-entrance-region|8.2절 입구 영역과 완전발달 유동]]). 완전발달 층류에서는 힘의 평형만으로 포물선 분포와 \\(f = \\frac{64}{Re}\\)가 정확히 유도됩니다([[ch08:sec-laminar-derivation|8.3절 완전발달 층류의 유도]]).\n\n반면 난류는 7장의 차원해석 결과에 실험을 결합해 조도(관 벽면의 거칠기 높이) 비 \\(\\frac{\\varepsilon}{D}\\)와 \\(Re\\)의 함수로 나타낸 Moody 선도와 Colebrook, Haaland 식을 쓰고([[ch08:sec-turbulent-friction|8.4절 난류 마찰계수와 Moody 선도]]), 밸브와 엘보 손실을 부차적 손실계수 \\(K_L\\)로 합산합니다([[ch08:sec-minor-losses|8.5절 부차적 손실]]). 미지수가 유량이나 지름이면 \\(Re\\)를 먼저 알 수 없으므로 가정 후 반복 검증하는 세 유형 절차를 따르고([[ch08:sec-piping-applications|8.6절 배관 문제 세 유형]]), 직렬 및 병렬 배관망으로 확장합니다([[ch08:sec-piping-networks|8.7절 직렬과 병렬 배관망]]). 피토관과 장애물 유량계([[ch08:sec-flow-measurement|8.8절 유량 측정]])는 정규 진도 외 복습판 확장 범위로 함께 참고할 수 있습니다.",
+            "stageState": {
+              "assetId": "cb-axis1-evolution",
+              "step": 3
+            }
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-90-laminar-f",
+            "belief": "원형 관이면 Reynolds 수와 관계없이 \\(f = \\frac{64}{Re}\\)로 마찰계수를 계산해도 무방합니다.",
+            "refute": "아닙니다. 이 식은 완전발달 층류 전용이므로 난류에 쓰면 마찰을 크게 과소평가합니다.",
+            "why": "간단한 닫힌 식이 난류의 경험 관계식보다 눈에 먼저 익기 때문입니다.",
+            "model": "반드시 Reynolds 수를 먼저 확인하고, 난류 구간에서는 상대 거칠기까지 반영한 Moody 선도 또는 Colebrook, Haaland 식을 씁니다.",
+            "note": "층류 가정 풀이 뒤에도 Reynolds 수 재계산으로 가정을 검증합니다."
+          },
+          {
+            "id": "pit-90-rotating-vt",
+            "belief": "회전 노즐의 축 토크 식에는 노즐 기준 상대속도를 그대로 넣으면 됩니다.",
+            "refute": "아닙니다. 각운동량 방정식은 지면 기준 절대 접선속도를 요구합니다.",
+            "why": "문제 지문이 주로 노즐 상대 유출 속도를 직접 주어 혼동하기 쉽기 때문입니다.",
+            "model": "회전 노즐 출구 속도에서 원주 속도 \\(r\\omega\\)를 뺀 절대 접선속도를 구한 뒤 각운동량 방정식에 대입합니다.",
+            "note": "상대속도 대입과 절대속도 대입의 방향 부호를 반드시 분리 확인합니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-conservation",
+        "num": "2.1",
+        "heading": "축 2 · 통합 원리 1: 제어체적 수지 단일 틀과 네 가지 보존량",
+        "topicTag": "축 2 · 통합 원리",
+        "summary": "5장과 6장의 서로 다른 네 방정식과 3장의 정역학 공식이 모두 레이놀즈 수송정리 하나의 대입과 극한에서 나옴을 행렬로 한눈에 정리합니다.",
+        "defaultAsset": "svg-conservation-matrix",
+        "assets": [
+          "svg-conservation-matrix"
+        ],
+        "beats": [
+          {
+            "id": "ax2-c-b1",
+            "anchor": "레이놀즈 수송정리는 닫힌 질량 덩어리의 시간 변화율을 검사체적 내부 축적률과 경계 순유출률의 합으로 바꿉니다.",
+            "prose": "전공 과정에서 처음 보는 식이 많을수록 출발점을 하나로 압축해야 합니다. 레이놀즈 수송정리는 임의의 광역 물리량 \\(B\\)와 단위질량당 강도 물리량 \\(b = \\frac{B}{m}\\)에 대해 검사체적 경계를 드나드는 플럭스 항과 내부 시간 변화 항을 분리합니다.\n\n이 구조 덕분에 1~3장의 정지 유체 해석도 별개의 물리 세계가 아니라 유동 속도와 전단응력이 0으로 수렴하면서 유출입 플럭스 적분이 사라진 특수 극한으로 통합됩니다. 아래 표는 각 장이 같은 모형에 어떤 \\(b\\)를 대입해 식을 얻는지 요약한 것입니다.\n\n| 보존 대상 | 대입량 \\(b\\) | 성격 | 대응 장 | 대표 출력량 |\n|---|---|---|---|---|\n| 질량 | \\(1\\) | 스칼라 | 5장 | 질량유량, 평균속도 |\n| 에너지 | \\(e = u + \\frac{V^2}{2} + gz\\) | 스칼라 | 5, 8장 | 압력 변화, 펌프와 터빈 동력, 손실수두 |\n| 선형운동량 | \\(\\vec{V}\\) | 벡터 | 6장 | 지지 반력, 제트 추진력 |\n| 각운동량 | \\(\\vec{r}\\times\\vec{V}\\) | 벡터 | 6장 | 토크, 회전 축동력 |\n| 정지 극한 | \\(\\vec{V}=0,\\;\\tau=0\\) | 평형 | 3장 | 정수압, 합력, 부력 |",
+            "stageState": {
+              "assetId": "svg-conservation-matrix",
+              "focusLayers": [
+                "layer-rtt-core"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ax2-c-b2",
+            "anchor": "스칼라 보존식인 질량과 에너지는 유동 방향이 꺾여도 크기와 부호의 대수합만으로 단면 간 관계를 잇습니다.",
+            "prose": "질량(\\(b = 1\\))과 에너지(\\(b = e\\))는 방향이 없는 스칼라량이므로 굽은 관이든 직관이든 입구와 출구 단면 사이의 균형식 한 줄씩만 세우면 됩니다. 다만 질량보존에서 밀도를 적분 밖으로 꺼내 체적유량 보존으로 줄이려면 **비압축성** 조건을 반드시 확인해야 합니다.\n\n에너지 식 역시 마찰과 축동력이 모두 빠져야 유선을 따라 압력, 속도, 높이 수두의 합이 보존되는 Bernoulli 식이 되며, 단면의 실제 속도 분포를 평균속도로 치환할 때는 운동에너지 보정계수 \\(\\alpha\\)(층류 2.0, 완전 난류 약 1.05)를 고려합니다.",
+            "stageState": {
+              "assetId": "svg-conservation-matrix",
+              "focusLayers": [
+                "layer-scalar-laws"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ax2-c-b3",
+            "anchor": "벡터 보존식인 선형운동량과 각운동량은 속도의 크기가 같더라도 방향이나 반지름이 변하면 외력과 토크를 요구합니다.",
+            "prose": "노즐 지지력이나 엘보 앵커 하중, 회전 스프링클러의 토크처럼 **방향 있는 작용**을 묻는 문제는 스칼라 에너지 식만으로 결코 풀 수 없습니다. 선형운동량은 \\(x, y, z\\) 좌표축마다 식을 따로 세우고, 검사체적 경계를 자르는 모든 단면에 계기압력 힘과 운동량 플럭스(\\(\\beta\\dot{m}\\vec{V}\\))를 포함해야 합니다.\n\n각운동량 방정식에서는 회전축을 지나는 힘의 모멘트 팔이 0임을 활용해 미지 반력을 소거하고, 지면 관성 좌표계 기준의 접선속도 성분 \\(rV_t\\) 차이로 축 토크와 축동력 \\(\\dot{W}_{\\mathrm{shaft}} = \\omega T_{\\mathrm{shaft}}\\)를 계산합니다.",
+            "stageState": {
+              "assetId": "svg-conservation-matrix",
+              "focusLayers": [
+                "layer-vector-laws"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-specialization",
+        "num": "2.2",
+        "heading": "축 2 · 통합 원리 2: 지배방정식 특수화 계통도와 가정 해제 경계",
+        "topicTag": "축 2 · 방정식 계통도",
+        "summary": "일반 에너지 방정식이라는 단일 뿌리에서 어떤 항을 0으로 두느냐에 따라 정수압, Bernoulli 방정식, 배관 손실 모델이 어떻게 갈리는지를 경계와 함께 봅니다.",
+        "defaultAsset": "svg-equation-tree",
+        "assets": [
+          "svg-equation-tree"
+        ],
+        "beats": [
+          {
+            "id": "ax2-s-b1",
+            "anchor": "정상 1차원 일반 에너지 방정식은 유체의 기계적 수두와 외부 축기계, 내부 마찰 손실을 한 줄로 정산합니다.",
+            "prose": "실제 유동 문제를 만났을 때는 좁은 특수식부터 꺼내지 말고 **가장 넓은 뿌리 식**에서 출발해 조건에 맞는 항만 지워 내려가는 습관이 안전합니다. 정상 1차원 유동의 일반 에너지 방정식은 다음과 같습니다.\n\n\\(\\frac{P_1}{\\rho g} + \\frac{\\alpha_1 V_1^2}{2g} + z_1 + h_{\\mathrm{pump}} = \\frac{P_2}{\\rho g} + \\frac{\\alpha_2 V_2^2}{2g} + z_2 + h_{\\mathrm{turbine}} + h_L\\)\n\n이 식의 모든 항은 길이 차원(m)인 수두로 통일되어 있으므로, 펌프가 넣는 양정과 터빈이 뽑는 양정, 그리고 점성 마찰로 열이 되어 잃는 손실수두를 같은 저울 위에서 더하고 뺄 수 있습니다.",
+            "stageState": {
+              "assetId": "svg-equation-tree",
+              "focusLayers": [
+                "layer-general-root"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ax2-s-b2",
+            "anchor": "기계와 손실을 지우면 Bernoulli 식이 나오고 속도까지 지우면 정수압 방정식이 되지만, 단 하나의 전제가 깨져도 즉시 우회해야 합니다.",
+            "prose": "일반 에너지 방정식에서 \\(h_{\\mathrm{pump}} = h_{\\mathrm{turbine}} = h_L = 0\\)으로 두고 \\(\\alpha = 1\\)로 근사하면 Bernoulli 방정식으로 축소됩니다. 여기서 속도와 유선 곡률까지 0으로 내리면 3장의 정수압 식 \\(\\Delta P = \\rho g h\\)가 그대로 복원됩니다.\n\n반대로 펌프나 터빈이 끼어 있거나, 긴 관과 밸브의 마찰이 크거나, 기체 속도가 음속의 0.3배 이상으로 압축성이 드러나거나, 비정상 가속이 크다면 Bernoulli 식은 즉시 무효가 됩니다. 특히 굽은 유선을 가로지르는 법선 방향에서는 정지 유체와 달리 원심력 항이 더해지므로 정수압 분포를 함부로 적용할 수 없습니다.",
+            "stageState": {
+              "assetId": "svg-equation-tree",
+              "focusLayers": [
+                "layer-ideal-static"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ax2-s-b3",
+            "anchor": "실제 배관의 손실수두 항은 주손실과 부차손실의 합으로 닫히며, 마찰계수는 층류와 난류 경계에서 결정식이 완전히 바뀝니다.",
+            "prose": "5장에서 단일 미지수 \\(h_L\\)로 남겨 둔 항을 8장에서는 속도 수두 \\(\\frac{V^2}{2g}\\)에 무차원 저항 계수를 곱한 형태로 구체화합니다.\n\n\\(h_{L,\\mathrm{total}} = \\left(f\\frac{L}{D} + \\sum K_L\\right)\\frac{V^2}{2g}\\)\n\n여기서 \\(Re < 2300\\)인 완전발달 층류는 벽면 거칠기와 무관하게 해석해 \\(f = \\frac{64}{Re}\\)로 닫힙니다. 반면 \\(Re > 4000\\)인 난류에서는 상대 거칠기 \\(\\frac{\\varepsilon}{D}\\)와 \\(Re\\)를 함께 써서 Moody 선도나 Colebrook, Haaland 식을 조회해야 하며, 지름이 변하거나 분기하는 배관은 각 구간마다 고유한 속도 수두로 나누어 계산해야 합니다.",
+            "stageState": {
+              "assetId": "svg-equation-tree",
+              "focusLayers": [
+                "layer-viscous-loss"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-regimes",
+        "num": "2.3",
+        "heading": "축 2 · 통합 원리 3: 무차원수와 유동 영역 · 지배력 판별 지도",
+        "topicTag": "축 2 · 무차원 영역 지도",
+        "summary": "연속체 가정 아래 Reynolds, Mach, Froude 수와 보조 무차원수가 어떤 힘의 비를 측정하며, 어느 장의 근사를 허용하거나 차단하는지 정리합니다.",
+        "defaultAsset": "svg-regime-map",
+        "assets": [
+          "svg-regime-map"
+        ],
+        "beats": [
+          {
+            "id": "ax2-r-b1",
+            "anchor": "Knudsen 수가 연속체 경계를 보증한 위에서 Reynolds 수는 관성력과 점성력의 비로 층류, 난류와 마찰 모델을 가릅니다.",
+            "prose": "모든 거시 유체역학 식은 분자 평균자유행로가 대표 길이보다 훨씬 작아 \\(Kn = \\frac{\\lambda}{L} < 0.01\\)을 만족하는 연속체 영역 위에서만 성립합니다. 이 전제가 확인되면 가장 먼저 꺼내는 무차원수가 **Reynolds 수**(\\(Re = \\frac{\\rho V L}{\\mu}\\))입니다.\n\n\\(Re\\)가 작다는 것은 점성력이 흐름의 교란을 억제한다는 뜻이므로 원형 관 내부에서는 \\(Re < 2300\\)일 때 층류가 유지되어 \\(f = \\frac{64}{Re}\\), \\(\\alpha = 2.0\\), \\(\\beta = \\frac{4}{3}\\)을 씁니다. 반대로 \\(Re > 4000\\)이면 관성력이 지배하는 난류로 넘어가 속도 분포가 평탄해지며(\\(\\alpha \\approx 1.05\\), \\(\\beta \\approx 1.02\\)), 점성 저층의 두께가 거칠기 높이보다 얇아지는 영역에서는 벽면 거칠기가 마찰계수를 좌우합니다.",
+            "stageState": {
+              "assetId": "svg-regime-map",
+              "focusLayers": [
+                "layer-continuum-re"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ax2-r-b2",
+            "anchor": "Mach 수는 압축성 근사의 허용 한계를 결정하고, Froude 수는 자유수면 문제에서 Reynolds 수와의 상사 충돌을 일으킵니다.",
+            "prose": "밀도가 일정하다고 두어도 되는지는 기체와 액체의 이름만 볼 것이 아니라 **Mach 수**(\\(Ma = \\frac{V}{c}\\))로 확인합니다. 보통 \\(Ma < 0.3\\)이면 밀도 변화율이 약 5 % 미만으로 작아 비압축성 근사를 적용해 5장과 8장의 식을 그대로 쓸 수 있지만, 그 이상에서는 압축성 효과와 온도 변화를 반드시 고려해야 합니다.\n\n자유수면이 파도를 만드는 선박이나 수로 문제에서는 관성력과 중력의 비인 **Froude 수**(\\(Fr = \\frac{V}{\\sqrt{gL}}\\))가 핵심입니다. 같은 유체(물)를 써서 축소 모형 시험을 하면 \\(Re\\) 일치는 \\(V_m \\propto L_m^{-1}\\)을, \\(Fr\\) 일치는 \\(V_m \\propto L_m^{1/2}\\)을 요구해 두 조건이 정면충돌합니다. 따라서 실전에서는 지배적인 \\(Fr\\)을 맞추고 점성 항력 차이만 경험식으로 보정하는 불완전 상사 전략을 씁니다.",
+            "stageState": {
+              "assetId": "svg-regime-map",
+              "focusLayers": [
+                "layer-ma-fr"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ax2-r-b3",
+            "anchor": "보조 무차원수는 표면장력, 압력차, 내부 열전도 같은 부가 물리 현상이 무시 가능한지를 한 숫자로 판정합니다.",
+            "prose": "주력 세 무차원수 외에 경계 조건에 따라 네 가지 보조 그룹을 꺼냅니다. 기포나 물방울, 얇은 액막처럼 곡면 계면이 지배하면 관성력과 표면장력의 비인 **Weber 수**(\\(We\\))와 부력 대 표면장력 비인 **Bond 수**(\\(Bo\\))를 점검합니다.\n\n압력 강하와 공동현상 문턱을 비교할 때는 압력력과 관성력의 비인 **Euler 수**(\\(Eu\\))를, 벽면 유동과 고체 내부 열전달이 결합된 문제에서는 대류 대 전도 저항비인 **Biot 수**(\\(Bi\\))를 씁니다. 이처럼 무차원수는 공식 암기가 아니라 **분자의 힘이 분모의 힘보다 얼마나 큰지** 읽는 물리적 저울입니다.\n\n| 무차원수 | 비의 뜻 (분자 / 분모) | ≪ 1 일 때 의미 | ≫ 1 일 때 의미 |\n|---|---|---|---|\n| \\(Re\\) | 관성력 / 점성력 | 점성 지배 (층류) | 관성 지배 (난류) |\n| \\(Ma\\) | 유동 속도 / 음속 | 비압축성 근사 가능 | 압축성, 충격파 영향 |\n| \\(Fr\\) | 관성력 / 중력 | 중력, 파도 지배 | 관성, 고속 흐름 지배 |\n| \\(We\\) | 관성력 / 표면장력 | 계면 장력 지배 | 액적 분열 우세 |\n| \\(Bi\\) | 대류 / 고체 전도 | 내부 온도 균일 근사 | 내부 온도 구배 유의 |",
+            "stageState": {
+              "assetId": "svg-regime-map",
+              "focusLayers": [
+                "layer-aux-groups"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-decision",
+        "num": "2.4",
+        "heading": "축 2 · 실전 판별 지도: 문제를 받았을 때 어느 장·어느 원리를 꺼낼 것인가",
+        "topicTag": "축 2 · 문제 판별 지도",
+        "summary": "문제의 문장에서 단서를 추출해 3~8장 중 알맞은 첫 방정식을 선택하고, 답을 적기 전 반드시 거쳐야 하는 세 가지 사후 검산 절차를 묶습니다.",
+        "defaultAsset": "svg-decision-map",
+        "assets": [
+          "svg-decision-map"
+        ],
+        "beats": [
+          {
+            "id": "ax2-d-b1",
+            "anchor": "문제 제목이 아니라 주어진 물리 조건과 구하는 목표량으로 계와 경계부터 확정해야 잘못된 공식을 피합니다.",
+            "prose": "시험 문제를 볼 때 자주 일어나는 실수는 배관이 보이니 무조건 Moody 선도, 압력이 보이니 Bernoulli처럼 낱말 하나에 반사적으로 공식을 꺼내는 것입니다. 먼저 **유체가 정지해 있는가, 움직이는가**를 가르고, 움직인다면 내가 추적할 대상이 입자 하나인지 고정된 검사체적인지를 종이 맨 위에 한 줄로 고정합니다.\n\n그다음에야 아래의 실전 선택표로 내려옵니다. 한 문제 안에 두 장의 개념이 겹칠 수도 있습니다(예: 엘보 반력을 구하기 위해 5장 에너지식으로 입구 압력을 먼저 찾은 뒤 6장 운동량식을 세움). 그때는 **미지수가 적은 쪽 장부**부터 풀어 다음 장부의 경계 조건을 채웁니다.",
+            "stageState": {
+              "assetId": "svg-decision-map",
+              "focusLayers": [
+                "layer-flow-start"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ax2-d-b2",
+            "anchor": "정지, 운동학, 에너지, 운동량, 상사 다섯 갈래로 첫 방정식을 선택하면 문제 유형별 해법이 일관되게 연결됩니다.",
+            "prose": "다섯 갈래의 대표 단서와 첫 지배식, 그리고 적용 직전 반드시 확인할 조건을 한 표에 모았습니다.\n\n| 문제의 핵심 단서 | 먼저 여는 장 | 첫 지배식 | 적용 전 필수 확인 |\n|---|---|---|---|\n| 정지 액체, 마노미터, 수문, 부력, 등가속 및 회전 탱크 | 2~3장 | \\(\\Delta P = \\rho g h\\), \\(F_R = P_c A\\), \\(F_B = \\rho_f g \\mathcal{V}_{\\mathrm{sub}}\\) | 절대 대 계기 압력, 반대쪽 대기 개방, 상대 정지 여부 |\n| 속도장 \\(\\vec{V}(x,y,z,t)\\), 입자 가속도, 유선과 와도 | 4장 | \\(\\frac{D\\vec{V}}{Dt}\\), \\(\\vec{\\zeta} = \\nabla\\times\\vec{V}\\), RTT | 정상 유동에서도 대류 가속도 생존, 비회전 판별 |\n| 무마찰, 무기계 단면의 압력, 속도, 정체압, 높이 | 5장 | \\(V_1 A_1 = V_2 A_2\\), Bernoulli 방정식 | 한 유선 여부, 압축성(\\(Ma < 0.3\\)), 손실 0 가정 |\n| 펌프 양정, 터빈 동력, 긴 관 마찰, 밸브와 엘보 손실 | 5, 8장 | 일반 에너지식, \\(h_L = \\left(f\\frac{L}{D} + \\sum K_L\\right)\\frac{V^2}{2g}\\) | \\(Re\\) 판별, \\(\\frac{\\varepsilon}{D}\\) 조회, 직렬과 병렬 조건 |\n| 노즐과 굽은 관 지지 반력, 수레 충격, 회전 토크 | 6장 | \\(\\sum\\vec{F} = \\sum\\beta\\dot{m}\\vec{V}_{\\mathrm{out}} - \\sum\\beta\\dot{m}\\vec{V}_{\\mathrm{in}}\\), \\(\\sum\\vec{M}\\) | 검사체적 단면 계기압력, 절대 접선속도 \\(V_t\\) |\n| 축소 모형 시험, 풍동 속도, 변수 목록으로 관계식 도출 | 7장 | \\(k = n - j\\), Buckingham \\(\\Pi\\), 상사 조건 | 기하학적 상사, 지배력(\\((Re, Fr)\\)) 일치 가능성 |\n\n이 표는 공식을 대신 외우는 요약이 아니라 **오른쪽 끝 칸의 금지 조건**을 통과해야만 왼쪽의 식을 쓸 수 있다는 관문 역할을 합니다.",
+            "stageState": {
+              "assetId": "svg-decision-map",
+              "focusLayers": [
+                "layer-flow-branch"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ax2-d-b3",
+            "anchor": "계산이 끝난 뒤 압력 기준, 경계 부호, 가정 무차원수 세 항목을 되짚어야 연쇄 실수를 최종 답 앞에서 잡아냅니다.",
+            "prose": "유체역학 시험에서 가장 아까운 감점은 식을 바르게 고르고도 마지막 세 곳에서 부호나 가정이 어긋나는 경우입니다. 첫째, **압력 기준**입니다. 대기압에 열린 출구는 계기압력 0이지만 이상기체 밀도식과 증기압 비교에는 반드시 절대압력을 넣습니다.\n\n둘째, **경계 부호**입니다. 운동량 방정식에서 외력은 항상 검사체적 **안쪽을 향해 누르는** 계기압력으로 잡고, 반력이 음수로 나오면 처음 그린 화살표와 반대 방향임을 뜻합니다. 셋째, **가정 사후 검증**입니다. 층류로 가정해 얻은 유속으로 \\(Re\\)를 다시 계산해 2300 아래인지, 비압축으로 가정한 기체의 \\(Ma\\)가 0.3 미만인지, 구한 최종 답의 단위와 유효숫자가 물리 규모와 맞는지 확인하고 마무리합니다.",
+            "stageState": {
+              "assetId": "svg-decision-map",
+              "focusLayers": [
+                "layer-flow-verify"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-senior-field-lens",
+        "heading": "시니어 시선 — 힘 줄 핵심 20 %와 현장 경계",
+        "summary": "검사체적 에너지와 운동량 역할 분담 및 무차원 스케일 감각을 체화하고, 복잡한 관망 반복 수렴은 유동 해석 도구에 맡기되 입구 왜곡과 캐비테이션 현장 경계를 관리합니다.",
+        "assets": [
+          "svg-decision-map"
+        ],
+        "defaultAsset": "svg-decision-map",
+        "beats": [
+          {
+            "id": "b-senior-core20",
+            "anchor": "에너지 수두식과 벡터 운동량식의 역할 분담, 베르누이 금지 경계, 레이놀즈수 영역 감각이 핵심 20 %입니다.",
+            "prose": "배관과 유체기계 실무에서는 압력 강하와 펌프 동력을 구할 때 스칼라 일반 에너지 방정식을 꺼내고, 곡관 볼트 반력이나 임펠러 축 토크를 구할 때 벡터 운동량 방정식을 꺼내는 첫 갈림길 판단이 전부입니다. 마찰, 펌프, 급확대 혼합이 낀 구간에 베르누이 식을 잘못 대입하지 않는 감각과 유량이 두 배로 늘면 난류 손실수두가 약 네 배, 요구 펌프 동력이 약 여덟 배로 뛴다는 스케일 법칙은 설계 회의에서 즉석 어림산의 기준이 됩니다. 여기에 레이놀즈수와 마하수로 층류 대 난류, 비압축성 대 압축성 경계를 먼저 가르는 습관이 모든 상위 유동 해석의 안전장치입니다.",
+            "stageState": {
+              "assetId": "svg-decision-map",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-senior-skip80",
+            "anchor": "콜브룩 식의 수작업 반복 수렴이나 다중 루프 배관망의 손계산 연립은 배관 해석 프로그램에 맡길 80 %입니다.",
+            "prose": "무디 선도에서 마찰계수를 자로 대고 읽거나 음함수 형태의 콜브룩 식과 다중 분기 배관망 유량 분배를 손으로 반복 수렴시키는 일은 현업에서 관망 해석 소프트웨어가 대신합니다. 복잡한 곡면 수문의 도심 관성모멘트 적분 공식 역시 형상 모델러나 표준 핸드북 표에서 즉시 조회할 수 있으므로 세세한 도형별 공식 암기에 힘을 뺄 필요가 없습니다. 엔지니어는 계산기 대신 검사체적 절단면의 계기압력 부호가 맞는지와 계산된 유량에서 처음 가정한 난류 영역이 실제로 성립하는지를 사후 검산하는 데 집중해야 합니다.",
+            "stageState": {
+              "assetId": "svg-decision-map",
+              "dimOthers": false,
+              "step": 0
+            }
+          },
+          {
+            "id": "b-senior-field-breaks",
+            "anchor": "교과서의 완전발달 정상 관 유동 가정은 펌프 흡입 캐비테이션, 배관 경년 거칠기 증가, 밸브 수격 현상에서 깨집니다.",
+            "prose": "펌프 흡입구 앞 엘보나 스트레이너 차압으로 국소 정압이 액체 포화 증기압 아래로 떨어지면 유효흡입수두 여유가 무너지며 캐비테이션 기포 붕괴가 임펠러 표면을 파손하고 양정을 급락시킵니다. 새 배관 기준으로 잡은 벽면 거칠기는 몇 년 운전 뒤 부식과 스케일 퇴적으로 수 배 이상 커져 실제 마찰 손실수두를 초기 설계값보다 \\(20\\sim 40\\ \\%\\) 끌어올리고, 유량계 직전 직관부 길이가 직경의 \\(10\\sim 20\\)배보다 짧으면 입구 선회와 속도 왜곡으로 측정 오차가 크게 벌어집니다. 또한 밸브를 급히 닫는 과도 순간에는 정상류 에너지식이 통하지 않고 압력파가 음속으로 왕복하는 수격 현상이 발생해 배관 파열을 일으킵니다.",
+            "stageState": {
+              "assetId": "svg-decision-map",
+              "dimOthers": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [],
+  "problems": [
+    {
+      "id": "ch90-q01",
+      "difficulty": "basic",
+      "promptLanguage": "en",
+      "prompt": "Water is at rest in a tank open to the atmosphere. Find the gauge pressure 4 m below the free surface. Use ρ_w = 1000 \\(\\mathrm{kg/m^3}\\) and g = 9.81 m/s².",
+      "answer": "게이지압: 39.2 kPa",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "\\(h = 4\\,\\mathrm{m}\\), \\(\\rho_{w} = 1000\\,\\mathrm{kg/m^3}\\), \\(g = 9.81\\,\\mathrm{m/s^2}\\)"
+        },
+        {
+          "stage": "assume",
+          "text": "물은 정지해 있고, 탱크는 열려 있어 자유수면의 게이지압은 0입니다."
+        },
+        {
+          "stage": "governing",
+          "text": "정수압 관계를 씁니다.",
+          "equations": [
+            "p_g = \\rho g h"
+          ]
+        },
+        {
+          "stage": "analysis",
+          "text": "유체가 정지했으므로 유동의 에너지식이 아니라 정수압 관계를 엽니다.",
+          "equations": []
+        },
+        {
+          "text": "자유수면에서 아래로 4 m 내려간 압력차를 계산합니다.",
+          "equations": [
+            "p_g = (1000)(9.81)(4)\\times10^{-3} = 39.2\\ \\mathrm{kPa}"
+          ]
+        }
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-90-q01-open-tank-depth",
+          "title": "열린 탱크의 자유수면 아래 4 m 지점",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 29 640 226.5' role='img' aria-label='대기에 열린 탱크에 물이 정지해 있다. 자유수면에서 4 m 아래 한 점의 게이지압이 구할 값이다'><text x='310' y='46' font-size='15.75' fill='#1f2933' text-anchor='middle'>대기에 열린 탱크</text><rect x='201' y='70' width='218' height='180' fill='#dbe6f1' stroke='none'/><line x1='200' y1='58' x2='200' y2='251.2' stroke='#3a4252' stroke-width='2.4'/><line x1='420' y1='58' x2='420' y2='251.2' stroke='#3a4252' stroke-width='2.4'/><line x1='198.8' y1='250' x2='421.2' y2='250' stroke='#3a4252' stroke-width='2.4'/><line x1='201' y1='70' x2='419' y2='70' stroke='#8b929c' stroke-width='1.2'/><path class='guide' d='M422 70 L440 70' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='6 5'/><path class='guide' d='M316 190 L440 190' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='6 5'/><circle cx='310' cy='190' r='5' fill='#b45309' stroke='#1f2933' stroke-width='1.5'/><text x='310' y='222' font-size='15.75' fill='#1f2933' text-anchor='middle'>게이지압 p = <tspan id='slot-ch90-q01-answer'>?</tspan></text><text x='250' y='125' font-size='15.75' fill='#1f2933' text-anchor='middle'>물</text><g data-group=\"dim\" class='dim'><line x1='452.19' y1='70' x2='510.16' y2='70' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><line x1='452.19' y1='190' x2='510.16' y2='190' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><line x1='500.00' y1='84.12' x2='500.00' y2='175.88' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><path d='M500.00 70.00 L504.24 84.12 L495.76 84.12 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M500.00 190.00 L495.76 175.88 L504.24 175.88 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><g transform='rotate(-90 494.33 130)'><text data-reveal='1' x='494.33' y='130' font-size='15.75' fill='#1f2933' text-anchor='middle'>4 m</text></g></g></svg>",
+          "groundClass": "device"
+        }
+      ],
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "figureSlots": [
+        {
+          "slot": "slot-ch90-q01-answer",
+          "value": "39.2 kPa"
+        }
+      ],
+      "ramp": 4
+    },
+    {
+      "id": "ch90-q02",
+      "difficulty": "basic",
+      "promptLanguage": "en",
+      "prompt": "A fluid lies between two parallel plates. The lower plate is fixed; the upper plate moves steadily to the right. State the fluid velocity at each wall.",
+      "answer": "아래 벽 유체의 속도: 0\n\n위 벽 유체의 속도: 움직이는 위 판의 속도와 같음\n\n근거 조건: 점착조건(no-slip condition)",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "아래 판은 고정, 위 판은 오른쪽으로 일정한 속도로 움직임"
+        },
+        {
+          "stage": "assume",
+          "text": "벽에서 유체의 상대 접선속도는 0입니다."
+        },
+        {
+          "stage": "analysis",
+          "text": "벽에서 유체의 상대 접선속도가 0이라는 점착조건을 각 벽에 따로 적용합니다.",
+          "equations": []
+        },
+        {
+          "text": "그래서 고정 벽에서는 유체 속도가 0이고, 움직이는 판에서는 유체 속도가 판 속도와 같습니다. 두 벽을 모두 0으로 두면 움직이는 경계를 지운 셈입니다.",
+          "equations": []
+        }
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-90-q02-two-plates",
+          "title": "아래 판 고정, 위 판 이동 — 두 벽에 닿은 유체",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 35 640 258.5' role='img' aria-label='평행한 두 판 사이에 유체가 있다. 아래 판은 고정이고 위 판은 오른쪽으로 일정하게 움직인다. 두 벽에 닿은 유체의 속도가 구할 값이다'><text x='150' y='52' font-size='15.75' fill='#1f2933' text-anchor='middle'>위 판: 오른쪽으로 일정하게 이동</text><path d='M140 72 L256 72' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M270 72 L256 66 L256 78 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='70' y='106' width='330' height='134' fill='#dbe6f1' stroke='#8b929c' stroke-width='1'/><rect data-group=\"body\" x='70' y='90' width='330' height='16' fill='#cfdcea' stroke='#3a4252' stroke-width='2.4'/><rect data-group=\"body\" x='70' y='240' width='330' height='16' fill='#cfdcea' stroke='#3a4252' stroke-width='2.4'/><text x='100' y='180' font-size='15.75' fill='#1f2933' text-anchor='start'>점성 유체</text><circle cx='360' cy='106' r='5' fill='#b45309' stroke='#1f2933' stroke-width='1.5'/><circle cx='360' cy='240' r='5' fill='#b45309' stroke='#1f2933' stroke-width='1.5'/><path class='guide' d='M366 106 L414 106' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='6 5'/><path class='guide' d='M366 240 L414 240' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='6 5'/><text x='420' y='112' font-size='15.75' fill='#1f2933' text-anchor='start'>위 벽: <tspan id='slot-90-q02-top'>?</tspan></text><text x='420' y='246' font-size='15.75' fill='#1f2933' text-anchor='start'>아래 벽: <tspan id='slot-90-q02-bot'>?</tspan></text><text x='150' y='285' font-size='15.75' fill='#1f2933' text-anchor='middle'>아래 판: 고정</text></svg>",
+          "groundClass": "device"
+        }
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "figureSlots": [
+        {
+          "slot": "slot-90-q02-top",
+          "value": "위 판 속도"
+        },
+        {
+          "slot": "slot-90-q02-bot",
+          "value": "0"
+        }
+      ],
+      "ramp": 4
+    },
+    {
+      "id": "ch90-q03",
+      "difficulty": "intermediate",
+      "promptLanguage": "en",
+      "prompt": "A flow has u(x,t) = 3x + 2t m/s and v = 0. A particle passes x = 2 m at t = 1 s. (a) Select the relevant field and observation frame. (b) Find its x-acceleration.",
+      "answer": "(a) 먼저 고를 장: ch04\n\n관찰 기준: 한 유체 입자를 따라가는 물질도함수\n\n(b) x방향 가속도: 26.0 \\(\\mathrm{m/s^2}\\)",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "\\(u = 3x + 2t\\,\\mathrm{m/s}\\), \\(v = 0\\), \\(x = 2\\,\\mathrm{m}\\), \\(t = 1\\,\\mathrm{s}\\)"
+        },
+        {
+          "stage": "governing",
+          "text": "속도가 시간뿐 아니라 위치에도 따라 달라지고, 묻는 대상이 한 유체 입자이므로 물질도함수를 씁니다.",
+          "equations": [
+            "\\frac{Du}{Dt} = \\frac{\\partial u}{\\partial t} + u\\frac{\\partial u}{\\partial x} + v\\frac{\\partial u}{\\partial y}"
+          ]
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 먼저 고를 장은 물질도함수를 다루는 ch04입니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 주어진 점에서 속도와 편미분을 대입합니다.",
+          "equations": [
+            "u = 3x + 2t = 3(2) + 2(1) = 8\\ \\mathrm{m/s}",
+            "\\frac{\\partial u}{\\partial t} = 2, \\quad \\frac{\\partial u}{\\partial x} = 3, \\quad v = 0",
+            "\\frac{Du}{Dt} = 2 + (8)(3) + 0 = 26.0\\ \\mathrm{m/s^2}"
+          ]
+        }
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-90-q03-velocity-field-particle",
+          "title": "x 를 따라 빨라지는 속도장과 x = 2 m 를 지나는 입자",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 85 640 193.5' role='img' aria-label='x축을 따라 속도 화살표가 오른쪽으로 갈수록 길어진다. 한 유체 입자가 x = 2 m 위치를 t = 1 s 에 지나고 이 입자의 x방향 가속도가 구할 값이다'><text data-reveal='1' x='320' y='102' font-size='15.75' fill='#1f2933' text-anchor='middle'>속도장 u = 3x + 2t (m/s), v = 0</text><text x='270' y='128' font-size='15.75' fill='#b45309' text-anchor='start'>입자의 a<tspan dy='2.5' font-size='83.3%'>x</tspan></text><path d='M160 150 L186 150' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M200 150 L186 144 L186 156 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M270 150 L320 150' fill='none' stroke='#b45309' stroke-width='2.2' stroke-linecap='butt'/><path d='M334 150 L320 144 L320 156 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><path d='M380 150 L454 150' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M468 150 L454 144 L454 156 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M490 150 L588 150' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M602 150 L588 144 L588 156 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path class='guide' d='M270 158 L270 199' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='6 5'/><line x1='40' y1='205' x2='610' y2='205' stroke='#3a4252' stroke-width='2'/><line x1='50' y1='200' x2='50' y2='210' stroke='#3a4252' stroke-width='2'/><line x1='160' y1='200' x2='160' y2='210' stroke='#3a4252' stroke-width='2'/><line x1='380' y1='200' x2='380' y2='210' stroke='#3a4252' stroke-width='2'/><line x1='490' y1='200' x2='490' y2='210' stroke='#3a4252' stroke-width='2'/><circle data-group=\"body\" cx='270' cy='205' r='6' fill='#b45309' stroke='#1f2933' stroke-width='1.5'/><text data-reveal='1' x='50' y='232' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><text data-reveal='1' x='160' y='232' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text data-reveal='1' x='270' y='232' font-size='15.75' fill='#1f2933' text-anchor='middle'>2</text><text data-reveal='1' x='380' y='232' font-size='15.75' fill='#1f2933' text-anchor='middle'>3</text><text data-reveal='1' x='490' y='232' font-size='15.75' fill='#1f2933' text-anchor='middle'>4</text><text x='605' y='232' font-size='15.75' fill='#1f2933' text-anchor='end'>x (m)</text><text data-reveal='1' x='320' y='270' font-size='15.75' fill='#1f2933' text-anchor='middle'>한 입자: x = 2 m, t = 1 s 를 지남</text></svg>",
+          "groundClass": "other"
+        }
+      ],
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "ramp": 4
+    },
+    {
+      "id": "ch90-q05",
+      "difficulty": "intermediate",
+      "promptLanguage": "en",
+      "prompt": "(a) Use Green’s theorem to evaluate \\(\\oint_C (-y\\,dx + x\\,dy)\\) on the counterclockwise unit circle. Use Gauss’s theorem to find the outward flux of \\(\\mathbf{G} = (x, y, z)\\) through the unit sphere. (b) State each theorem’s integration dimensions and explain why neither is another name for the Reynolds transport theorem.",
+      "answer": "(a) Green 정리: curl 성분 2 × 단위원 넓이 π = \\(2\\pi\\) 입니다.\n\nGauss 정리: div G 3 × 단위구 부피 \\(\\frac{4\\pi}{3}\\) = \\(4\\pi\\) 입니다.\n\n(b) 구분: Green은 곡선·이중적분, Gauss는 곡면 플럭스·삼중적분; ch04 레이놀즈 수송 정리의 다른 이름이 아님.",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "\\(F = (-y,\\ x)\\), 반시계방향 단위원 \\(C\\), \\(G = (x,\\ y,\\ z)\\), 단위구 \\(S\\)"
+        },
+        {
+          "stage": "governing",
+          "text": "Green 정리(닫힌 곡선의 선적분을 그 안 영역의 면적분으로)와 Gauss 발산 정리(닫힌 곡면의 면적분을 그 안 부피의 적분으로)를 씁니다.",
+          "equations": [
+            "\\oint_C (P\\,dx + Q\\,dy) = \\iint_{R}\\left(\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}\\right)dx\\,dy",
+            "\\oint_S \\mathbf{G}\\cdot\\mathbf{n}\\,dA = \\iiint_{\\mathcal{V}} \\nabla\\cdot\\mathbf{G}\\,d\\mathcal{V}"
+          ]
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) Green 정리의 영역 적분값은 curl 2에 단위원 넓이 π를 곱한 2π입니다. 매개화 x=cos t, y=sin t로도 같은 값을 직접 적분합니다.",
+          "equations": [
+            "\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}=1-(-1)=2",
+            "\\int_{0}^{2\\pi}1\\,dt=2\\pi"
+          ]
+        },
+        {
+          "text": "Gauss 정리의 부피 적분값은 발산 3에 단위구 부피를 곱한 값입니다.",
+          "equations": [
+            "\\text{div}G=\\frac{\\partial x}{\\partial x}+\\frac{\\partial y}{\\partial y}+\\frac{\\partial z}{\\partial z}=3",
+            "3\\left(\\frac{4\\pi}{3}\\right)=4\\pi"
+          ]
+        },
+        {
+          "text": "(b) 레이놀즈 수송 정리는 계와 제어체적, 경계를 지나는 유량과 물리적 가정을 함께 정해야 합니다. 따라서 실제 적분을 전개하되, ch01~ch04 문제에서 무조건 이 정리를 꺼내는 규칙으로 바꾸지 않습니다.",
+          "equations": []
+        }
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-90-q05-circle-sphere-fields",
+          "title": "반시계 단위원 위의 장 F 와 단위구 바깥으로 향하는 장 G",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 25 640 301.5' role='img' aria-label='왼쪽은 반시계방향 단위원 위의 접선 방향 벡터장 F 이고 오른쪽은 단위구 표면에서 바깥으로 향하는 벡터장 G 이다. 선적분과 바깥 플럭스가 구할 값이다'><text x='160' y='42' font-size='15.75' fill='#1f2933' text-anchor='middle'>평면: F = (−y, x)</text><text x='470' y='42' font-size='15.75' fill='#1f2933' text-anchor='middle'>공간: G = (x, y, z)</text><circle data-group=\"body\" cx='160' cy='175' r='70' fill='#dbe6f1' stroke='#3a4252' stroke-width='2.4'/><path d='M230 175 L230 149' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M230 135 L224 149 L236 149 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M160 105 L134 105' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M120 105 L134 99 L134 111 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M90 175 L90 201' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M90 215 L84 201 L96 201 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M160 245 L186 245' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M200 245 L186 239 L186 251 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='160' y='180' font-size='15.75' fill='#1f2933' text-anchor='middle'>C</text><circle data-group=\"body\" cx='470' cy='175' r='70' fill='#dbe6f1' stroke='#3a4252' stroke-width='2.4'/><ellipse data-group=\"body\" cx='470' cy='175' rx='70' ry='22' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='6 5'/><path d='M540 175 L570 175' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M584 175 L570 169 L570 181 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M470 105 L470 76' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M470 62 L464 76 L476 76 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M470 245 L470 274' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M470 288 L464 274 L476 274 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='470' y='180' font-size='15.75' fill='#1f2933' text-anchor='middle'>S</text><text x='160' y='318' font-size='15.75' fill='#1f2933' text-anchor='middle'>선적분 = <tspan id='slot-90-q05-line'>?</tspan></text><text x='470' y='318' font-size='15.75' fill='#1f2933' text-anchor='middle'>바깥 플럭스 = <tspan id='slot-90-q05-flux'>?</tspan></text></svg>",
+          "groundClass": "other"
+        }
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "figureSlots": [
+        {
+          "slot": "slot-90-q05-line",
+          "value": "2π"
+        },
+        {
+          "slot": "slot-90-q05-flux",
+          "value": "4π"
+        }
+      ],
+      "ramp": 4
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch90-ox-01",
+        "type": "ox",
+        "claim": "시간에 따라 속도장이 변하지 않는 정상 유동의 축소 노즐에서는 국소 변화율이 0이므로, 유체 입자를 따라가는 총 가속도 역시 0이 되어 입구와 출구 압력 차이는 높이 차이로 정해집니다.",
+        "prompt": "시간에 따라 속도장이 변하지 않는 정상 유동의 축소 노즐에서는 국소 변화율이 0이므로, 유체 입자를 따라가는 총 가속도 역시 0이 되어 입구와 출구 압력 차이는 높이 차이로 정해집니다.",
+        "answer": "X",
+        "targetAxis": "4장 물질도함수 대류 가속도와 5장 압력 변화 연결",
+        "explanation": "정상 유동은 국소 가속도(\\(\\frac{\\partial\\vec{V}}{\\partial t}\\))만 0일 뿐, 축소 노즐처럼 위치에 따라 속도가 달라지면 대류 가속도(\\((\\vec{V}\\cdot\\nabla)\\vec{V}\\))가 남아 압력이 동압으로 전환됩니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "정상 유동이면 시간에 따른 변화가 없으므로 유체 입자의 가속도도 0이고 정수압만 작용한다고 오해하기 쉽습니다.",
+        "refutation": "유체 입자는 공간상으로 속도가 커지는 노즐을 통과하며 대류 가속도를 겪으므로 압력이 낮아지며 가속됩니다."
+      },
+      {
+        "id": "ch90-ox-02",
+        "type": "ox",
+        "claim": "자유수면 없이 완전히 잠긴 물체의 비압축성 항력 시험에서 원형과 모형의 점성이 서로 다르더라도, Reynolds 수와 기하학적 상사를 맞추면 항력계수는 그대로 옮길 수 있습니다.",
+        "prompt": "자유수면 없이 완전히 잠긴 물체의 비압축성 항력 시험에서 원형과 모형의 점성이 서로 다르더라도, Reynolds 수와 기하학적 상사를 맞추면 항력계수는 그대로 옮길 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "7장 역학적 상사와 유체 교체 가능성",
+        "explanation": "비압축성 잠수 물체의 지배 무차원수는 Reynolds 수이므로, 공기 원형 대신 물 모형을 쓰더라도 \\(Re_m = Re_p\\)와 기하학적 상사를 만족하면 같은 무차원 항력계수가 나옵니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "원형과 모형에 서로 다른 유체(공기 대 물)를 사용하면 물성이 달라지므로 항력계수를 직접 옮길 수 없다고 생각하기 쉽습니다.",
+        "refutation": "역학적 상사는 개별 물성 값이 아니라 무차원 지배 힘의 비(\\(Re\\))가 같은지를 요구하므로 다른 유체에서도 상사가 성립합니다."
+      },
+      {
+        "id": "ch90-ox-03",
+        "type": "ox",
+        "claim": "수평 배관의 90도 엘보에 걸리는 지지 반력을 구할 때, 입구와 출구의 지름과 평균속도 크기가 같다면 선형운동량 변화량도 0이 되어 지지 반력은 입구와 출구의 압력 차이에서 발생합니다.",
+        "prompt": "수평 배관의 90도 엘보에 걸리는 지지 반력을 구할 때, 입구와 출구의 지름과 평균속도 크기가 같다면 선형운동량 변화량도 0이 되어 지지 반력은 입구와 출구의 압력 차이에서 발생합니다.",
+        "answer": "X",
+        "targetAxis": "6장 운동량의 벡터 성분 변화 대 5장 스칼라 속도 크기",
+        "explanation": "운동량은 벡터이므로 속도의 크기가 같아도 진행 방향이 90도 꺾이면 \\(x\\)방향과 \\(y\\)방향 운동량 플럭스 변화량이 모두 0이 아니며, 지지 반력이 이를 감당해야 합니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "입구와 출구 속도의 크기가 같으면 운동량 차이도 상쇄되어 0이 된다고 에너지 식의 스칼라 감각을 그대로 옮기기 쉽습니다.",
+        "refutation": "선형운동량 방정식은 방향 성분별로 적용되므로 유동 방향 전환 자체가 반드시 힘의 변화를 만듭니다."
+      },
+      {
+        "id": "ch90-ox-04",
+        "type": "ox",
+        "claim": "펌프가 설치된 수평 긴 배관에서 입구와 출구의 지름이 같고 정상 유동이 유지된다면, 속도항과 위치항이 상쇄되므로 펌프가 공급한 양정은 배관 마찰과 무관하게 출구 정압 증가분과 같습니다.",
+        "prompt": "펌프가 설치된 수평 긴 배관에서 입구와 출구의 지름이 같고 정상 유동이 유지된다면, 속도항과 위치항이 상쇄되므로 펌프가 공급한 양정은 배관 마찰과 무관하게 출구 정압 증가분과 같습니다.",
+        "answer": "X",
+        "targetAxis": "5장 일반 에너지 방정식과 8장 손실수두 결합",
+        "explanation": "일반 에너지 방정식에서 \\(h_{\\mathrm{pump}} = \\frac{P_2 - P_1}{\\rho g} + h_L\\)이므로, 긴 배관에서는 펌프 양정의 상당 부분이 마찰 손실수두 \\(h_L\\)을 극복하는 데 소모됩니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "입구와 출구 지름과 높이가 같으면 펌프가 준 에너지가 전부 압력 상승으로 바뀐다고 마찰 손실을 빠뜨리기 쉽습니다.",
+        "refutation": "정상 수평 동일 관경이라도 주손실과 부차손실(\\(h_L\\))이 존재하므로 압력 증가분은 펌프 양정에서 손실수두를 뺀 값에 그칩니다."
+      },
+      {
+        "id": "ch90-ox-05",
+        "type": "ox",
+        "claim": "원형 관의 완전발달 층류 구간에서는 벽면 거칠기를 높이더라도 유동이 층류 임계 아래에 머무는 한, Darcy 마찰계수는 상대 거칠기와 무관하게 Reynolds 수만으로 결정됩니다.",
+        "prompt": "원형 관의 완전발달 층류 구간에서는 벽면 거칠기를 높이더라도 유동이 층류 임계 아래에 머무는 한, Darcy 마찰계수는 상대 거칠기와 무관하게 Reynolds 수만으로 결정됩니다.",
+        "answer": "O",
+        "targetAxis": "8장 층류 정확해 대 난류 거칠기 의존 경계",
+        "explanation": "완전발달 층류에서는 매끄러운 층이 벽면 요철을 덮어 전단응력이 \\(f = \\frac{64}{Re}\\)로만 주어지며, 상대 거칠기 \\(\\frac{\\varepsilon}{D}\\)가 개입하지 않습니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "관이 거칠면 층류든 난류든 마찰계수가 반드시 커진다고 직관적으로 일반화하기 쉽습니다.",
+        "refutation": "Moody 선도에서도 층류 직선(\\(f = \\frac{64}{Re}\\))은 단일 곡선으로만 나타나며 벽면 거칠기는 난류 구간에서만 마찰계수를 올립니다."
+      },
+      {
+        "id": "ch90-ox-06",
+        "type": "ox",
+        "claim": "정상 비점성 유동에서 유선이 수평 곡선을 그리며 급격히 휘어지는 구간이라도, 유선과 수직인 법선 방향 압력 분포는 정지 유체와 동일하게 높이 기준의 정수압 식으로 결정됩니다.",
+        "prompt": "정상 비점성 유동에서 유선이 수평 곡선을 그리며 급격히 휘어지는 구간이라도, 유선과 수직인 법선 방향 압력 분포는 정지 유체와 동일하게 높이 기준의 정수압 식으로 결정됩니다.",
+        "answer": "X",
+        "targetAxis": "3장 정수압 대 5장 유선 법선 방향 압력 기울기",
+        "explanation": "곡선 유선에서는 구심 가속도가 필요하므로 유선 법선 방향 식에 \\(\\frac{\\rho V^2}{R}\\) 항이 더해져 곡률 바깥쪽으로 갈수록 압력이 증가합니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "유선 방향에만 Bernoulli 식이 적용된다는 점을 넘겨, 유선에 수직이면 언제나 정수압 분포라고 단정하기 쉽습니다.",
+        "refutation": "유선 법선 방향으로 정수압이 성립하는 경우는 곡률 반지름이 무한대인 곧고 평행한 유선일 때뿐입니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch90-bogi-01",
+        "type": "bogi",
+        "stem": "1장부터 5장까지의 정역학, 운동학, 레이놀즈 수송정리, 보존 법칙 경계에 관한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "정상 비압축성 유동에서 고정된 검사체적을 잡으면, 단면 위 속도 분포가 균일하지 않더라도 면적평균속도를 써서 유입과 유출 질량유량 합이 같음을 정확히 계산할 수 있습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "유체 입자의 와도가 0이 아닌 회전 영역이라도 같은 유선 위의 두 점 사이에서는 점성 마찰이 존재하더라도 Bernoulli 방정식이 그대로 성립합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "수직 위쪽으로 일정한 가속도 \\(a_z\\)로 올라가는 밀폐 탱크의 액체가 강체운동을 할 때, 내부 두 점 사이의 압력 차이는 중력가속도 \\(g\\) 대신 \\((g + a_z)\\)에 깊이 차이를 곱해 구합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "고정 검사체적에 레이놀즈 수송정리를 적용해 질량보존식을 얻을 때, 내부 밀도가 시간에 따라 변하면 검사면의 유출입 플럭스 합만 0으로 두면 되므로 내부 시간 미분항은 생략됩니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄴ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 2,
+        "explanation": "ㄱ은 참입니다(평균속도 정의 자체가 단면 적분 유량과 같으므로 질량보존에서는 보정계수가 필요 없습니다). ㄴ은 거짓입니다(점성 마찰이 있으면 같은 유선이라도 기계적 에너지가 소실되어 Bernoulli 식이 깨집니다). ㄷ은 참입니다(강체운동 유효 가속도 \\(g + a_z\\)가 깊이 압력 기울기를 결정합니다). ㄹ은 거짓입니다(밀도가 시변이면 내부 축적률 \\(\\frac{d}{dt}\\int_{CV}\\rho\\,d\\mathcal{V}\\)이 0이 아닙니다).",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "평균속도 질량유량에도 에너지 보정계수 같은 오차가 남는다고 보거나, 같은 유선 위라면 마찰이 있어도 Bernoulli 식을 쓸 수 있다고 혼동하기 쉽습니다.",
+        "refutation": "질량보존은 속도 1제곱 적분이라 평균속도 정의만으로 정확하지만, Bernoulli 식은 마찰 손실이 0이어야 하며 시변 밀도 문제에서는 검사체적 시간 미분항을 보존해야 합니다."
+      },
+      {
+        "id": "ch90-bogi-02",
+        "type": "bogi",
+        "stem": "6장부터 8장까지의 운동량 해석, 차원해석과 상사, 내부 배관망 원리에 관한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "일정 각속도로 회전하는 스프링클러 노즐의 축 토크를 각운동량 방정식으로 구할 때, 노즐 기준 상대 접선속도를 그대로 대입해도 지면 기준 절대 접선속도를 쓴 결과와 동일합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "자유수면이 있는 대형 선박의 파도 저항을 같은 물로 만든 축소 모형에서 시험하면 Froude 수와 Reynolds 수를 동시에 일치시킬 수 없으므로, 지배적인 Froude 수를 맞춘 뒤 점성 차이를 별도 보정합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "지름이 서로 다른 두 배관이 직렬로 이어져 정상 유동을 이룰 때, 두 배관의 손실수두가 서로 같고 전체 체적유량은 두 관의 유량을 더한 값으로 계산됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "같은 합류점과 분기점을 공유하는 두 병렬 배관에서는 양쪽 가지의 총 손실수두가 서로 같아지도록 유량이 분배되며, 유압 저항이 더 큰 관으로 더 적은 유량이 흐릅니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄹ",
+          "ㄷ, ㄹ",
+          "ㄴ, ㄹ"
+        ],
+        "answerIndex": 4,
+        "explanation": "ㄱ은 거짓입니다(회전 노즐에서는 원주속도 \\(r\\omega\\)를 뺀 절대 접선속도 \\(V_t = V_r - r\\omega\\)를 대입해야 합니다). ㄴ은 참입니다(동일 유체에서 \\(Fr\\)과 \\(Re\\)의 길이 지수 요구가 충돌하므로 불완전 상사를 씁니다). ㄷ은 거짓입니다(직렬 배관은 유량이 같고 손실수두를 더합니다). ㄹ은 참입니다(병렬 배관은 두 가지의 손실수두가 같아지고 저항이 클수록 유량이 작아집니다).",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "직렬과 병렬 배관의 유량과 손실수두 규칙을 서로 뒤바꾸거나 회전 노즐의 상대속도를 각운동량 식에 직접 넣기 쉽습니다.",
+        "refutation": "직렬은 유량 동일 및 손실 합산, 병렬은 손실 동일 및 유량 분배이며, 각운동량 방정식의 접선속도는 반드시 관성 좌표계 기준 절대속도여야 합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch90-essay-01",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "한 학생이 펌프와 90도 엘보, 그리고 길고 거친 수평 배관이 이어진 물 송수 계통을 해석하면서 (가) 입구와 출구 사이에 \\(\\frac{P_1}{\\rho g} + \\frac{V_1^2}{2g} = \\frac{P_2}{\\rho g} + \\frac{V_2^2}{2g}\\)만 적용해 출구 압력을 구하고, (나) 입구와 출구 지름이 같으므로 속도 크기가 같아 엘보 수평 지지 반력을 0으로 두었으며, (다) Reynolds 수를 확인하지 않은 채 \\(f = \\frac{64}{Re}\\)로 마찰계수를 계산했습니다. ① (가)에서 누락된 두 항과 올바른 방정식 형태, ② (나)의 오류가 발생한 벡터 원리와 올바른 반력 계산 절차, ③ (다)의 오류와 난류 판별 후 올바른 마찰계수 조회 방법 및 사후 검증 기준을 포함하여 5문장 이내로 오류를 진단·교정하시오.",
+        "modelAnswer": "(가) 펌프와 긴 거친 배관이 포함된 계통은 축동력 공급과 점성 마찰이 함께 존재하므로 Bernoulli 식을 쓸 수 없고, 좌변에 펌프 양정 \\(h_{\\mathrm{pump}}\\)을 더하고 우변에 주손실과 부차손실을 합한 \\(h_L = \\left(f\\frac{L}{D} + \\sum K_L\\right)\\frac{V^2}{2g}\\)을 더한 일반 에너지 방정식으로 고쳐야 합니다. (나) 선형운동량은 방향이 있는 벡터량이므로 속도의 크기가 같아도 90도 엘보에서 유동 방향이 바뀌면 각 좌표축 방향의 운동량 유속 변화가 0이 아니며, 검사체적 경계의 계기압력 힘까지 포함해 \\(x, y\\) 성분별 운동량 방정식으로 반력을 구해야 합니다. (다) \\(f = \\frac{64}{Re}\\)는 완전발달 층류(\\(Re < 2300\\)) 전용 식이므로 먼저 Reynolds 수를 계산해 난류(\\(Re > 4000\\))로 확인되면 상대 거칠기 \\(\\frac{\\varepsilon}{D}\\)와 \\(Re\\)를 이용한 Moody 선도 또는 Colebrook, Haaland 식으로 마찰계수를 구해야 합니다. 마지막으로 반복 계산이나 최종 풀이 뒤에는 얻은 유속으로 \\(Re\\)와 압력 기준(절대 대 계기)을 다시 대조해 가정과 결과가 모순되지 않는지 검증해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [에너지식 교정] 펌프와 마찰이 함께 존재해 Bernoulli 식이 무효 → 좌변에 \\(h_{\\mathrm{pump}}\\), 우변에 주손실과 부차손실의 합 \\(h_L\\)을 포함한 일반 에너지 방정식으로 교정합니다.",
+          "[1점] [운동량 벡터 진단] 속도의 크기가 같아도 90도 방향 전환으로 벡터 운동량 변화가 발생 → 검사체적 경계 계기압력 힘과 성분별 운동량 플럭스 차이로 반력을 산출합니다.",
+          "[1점] [마찰계수 및 사후 검증] \\(f = \\frac{64}{Re}\\)는 층류 전용이므로 \\(Re\\) 판별 선행 → 난류 확인 시 상대 거칠기 \\(\\frac{\\varepsilon}{D}\\)를 반영한 Moody 선도나 Colebrook, Haaland 식을 쓰고 최종 \\(Re\\)와 압력 기준을 재검증합니다."
+        ],
+        "acceptedEquivalents": [
+          "\\(h_L\\) 대신 압력 강하 형태 \\(\\Delta P_L = \\rho g h_L\\)로 일반 에너지 방정식을 표현한 동치 서술 인정",
+          "Haaland 식 대신 Colebrook 음함수 식 또는 Moody 선도 도표 조회만을 정확히 제시한 동치 표현 인정"
+        ],
+        "negativeConstraints": [
+          "펌프 양정 \\(h_{\\mathrm{pump}}\\)을 우변 손실과 같은 쪽에 더하거나 마찰 손실 \\(h_L\\)을 좌변에 더하는 부호 역전 서술 시 첫 번째 항목 0점 처리",
+          "엘보 반력이 0이 아닌 이유를 단순히 압력만 있기 때문으로 설명해 방향 전환에 따른 운동량 벡터 변화를 누락하면 두 번째 항목 0점 처리",
+          "층류와 난류를 가르는 기준 없이 Moody 선도를 쓰면 된다고만 적거나 난류 마찰계수가 거칠기와 무관하다고 서술하면 세 번째 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "일반 에너지 방정식",
+          "주손실과 부차손실",
+          "벡터 운동량 변화",
+          "성분별 운동량 방정식",
+          "상대 거칠기",
+          "사후 Reynolds 검증"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ]
+      },
+      {
+        "id": "ch90-essay-02",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "공학자가 (가) 완전히 잠긴 고속 잠수함 선체와 (나) 수면 위를 항해하는 대형 선박에 대해 모두 같은 물을 채운 축소 모형 수조 시험을 계획하고 있습니다. ① 두 계통에서 각각 지배적인 무차원수와 그 힘의 비의 의미, ② (나)에서 동일 유체(물)를 유지한 채 Reynolds 수와 Froude 수를 동시에 일치시킬 수 없는 수식적 이유, ③ (나)의 불완전 상사를 실무 실험에서 처리하는 절차를 포함하여 5문장 이내로 비교·설명하시오.",
+        "modelAnswer": "(가) 자유수면이 없는 잠수 선체는 관성력과 점성력의 비인 Reynolds 수(\\(Re = \\frac{\\rho V L}{\\mu}\\))가 지배하며, (나) 수면을 가르는 선박은 파도 저항을 좌우하는 관성력과 중력의 비인 Froude 수(\\(Fr = \\frac{V}{\\sqrt{gL}}\\))가 추가로 핵심 지배수가 됩니다. (나)에서 동일 유체(\\(\\nu_m = \\nu_p\\))와 동일 중력가속도를 유지하면 \\(Re\\) 일치는 모형 속도를 \\(V_m = V_p \\frac{L_p}{L_m}\\)으로 크게 올릴 것을 요구하지만, \\(Fr\\) 일치는 반대로 \\(V_m = V_p \\sqrt{\\frac{L_m}{L_p}}\\)으로 낮출 것을 요구하므로 길이 축척이 1이 아닌 한 두 조건을 동시에 만족할 수 없습니다. 따라서 실무에서는 지배적인 자유수면 파동 조건인 Froude 수를 먼저 맞춰 모형 시험을 수행하고, 일치시키지 못한 Reynolds 수 차이에서 오는 점성 마찰 항력은 평판 마찰 경험식 등으로 따로 분리해 보정함으로써 원형 전체 저항을 추정합니다.",
+        "atomicCriteria": [
+          "[1점] [지배 무차원수 구별] 잠수 선체는 관성력 대 점성력 비인 \\(Re\\) 지배 → 자유수면 선박은 파도와 중력을 반영하는 관성력 대 중력 비인 \\(Fr\\)가 지배함을 대조합니다.",
+          "[1점] [동시 일치 불가 증명] 동일 유체에서 \\(Re\\)는 \\(V_m \\propto L_m^{-1}\\)을 요구 → \\(Fr\\)는 \\(V_m \\propto L_m^{1/2}\\)을 요구해 축소 비(\\(L_m < L_p\\))에서 요구 속도가 충돌함을 명시합니다.",
+          "[1점] [불완전 상사 처리 절차] 자유수면 모형은 \\(Fr\\)을 우선 일치 → 어긋난 \\(Re\\)에 따른 점성 마찰 저항 차이는 별도 경험식이나 이론식으로 분리 보정해 원형 저항을 예측합니다."
+        ],
+        "acceptedEquivalents": [
+          "속도 비 대신 필요 동점성계수 비 \\(\\frac{\\nu_m}{\\nu_p} = \\left(\\frac{L_m}{L_p}\\right)^{3/2}\\)를 유도해 실존 유체가 없음을 보인 동치 증명 인정",
+          "총 저항에서 잉여(조파) 저항과 마찰 저항을 분리해 외삽하는 ITTC형 절차 언급 인정"
+        ],
+        "negativeConstraints": [
+          "Reynolds 수의 물리적 의미를 중력 대 점성력으로 쓰거나 Froude 수의 분모와 분자를 역전하면 첫 번째 항목 0점 처리",
+          "모형 속도가 길이에 비례하거나 반비례하는 지수 관계 없이 단순히 실험실이 좁아서 어렵다고만 적으면 두 번째 항목 0점 처리",
+          "동일 물 수조에서 속도를 평균값으로 두어 두 무차원수를 절충하거나 보정 없이 모형 저항을 그대로 스케일링하라고 쓰면 세 번째 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "관성력 대 점성력",
+          "관성력 대 중력",
+          "길이 지수 충돌",
+          "Froude 우선 일치",
+          "점성 마찰 분리 보정"
+        ],
+        "objectives": [
+          "lo2",
+          "lo3"
+        ]
+      }
+    ]
+  },
+  "restore": {
+    "title": "유체역학 2축 핵심 백지 복원 단서",
+    "corePropositions": [
+      "유체역학 1~8장은 하나의 레이놀즈 수송정리 체계가 정지(3장), 스칼라 보존(5장), 벡터 보존(6장), 경험 마찰 폐합(7~8장)으로 분화한 구조입니다.",
+      "정상 유동은 국소 변화율만 0이므로 축소 노즐이나 곡관에서는 대류 가속도와 유선 법선 압력 기울기가 그대로 살아남습니다.",
+      "Bernoulli 방정식은 비점성, 비압축성, 정상, 동일 유선, 무기계 다섯 조건 중 하나라도 깨지면 일반 에너지 방정식 또는 압축성 해석으로 우회해야 합니다.",
+      "선형운동량과 각운동량은 벡터 보존식이므로 속도 크기가 같아도 방향 전환이나 회전이 있으면 반드시 성분별 반력과 절대 접선속도 기반 토크가 발생합니다.",
+      "무차원수는 힘의 비를 재는 저울이며, 자유수면 축소 모형에서 동일 유체를 쓰면 Reynolds 수와 Froude 수의 길이 지수 요구가 충돌하므로 불완전 상사 보정이 필요합니다.",
+      "배관 손실 모델은 Reynolds 수로 층류와 난류를 먼저 가른 뒤에만 결정식을 고를 수 있으며, 미지 유량이나 지름 문제는 반드시 사후 Reynolds 재검증으로 닫습니다."
+    ],
+    "cues": [
+      {
+        "axis": "축 1 · 전반",
+        "cue": "1~4장의 가정 변화를 '경계 → 물성 → 정지 → 운동학 변환기' 순서로 적으세요."
+      },
+      {
+        "axis": "축 1 · 후반",
+        "cue": "5~8장에서 'RTT 대입 → 방향 보존 → 무차원 축소 → 손실 폐합' 사다리를 적으세요."
+      },
+      {
+        "axis": "축 2 · 행렬",
+        "cue": "RTT에 b = 1, e, V, r × V를 대입할 때 나오는 네 방정식과 정지 극한을 연결하세요."
+      },
+      {
+        "axis": "축 2 · 계통",
+        "cue": "일반 에너지 방정식에서 Bernoulli 식과 정수압 식으로 내려가는 제거 조건을 쓰세요."
+      },
+      {
+        "axis": "축 2 · 영역",
+        "cue": "Kn, Re, Ma, Fr 네 무차원수의 분자/분모 힘 비와 핵심 경계값을 적으세요."
+      },
+      {
+        "axis": "축 2 · 검산",
+        "cue": "최종 답을 확정하기 전 확인하는 3대 검산(압력 기준, 경계 부호, 가정 재확인)을 말하세요."
+      }
+    ]
+  }
+}

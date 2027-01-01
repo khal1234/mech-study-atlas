@@ -1,0 +1,1880 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 1학기",
+  "subject": "피로파괴 및 소성역학",
+  "chapterNumber": 5,
+  "chapterTitle": "소성변형 거동과 탄소성 해석 (Plasticity & Elastoplastic Analysis)",
+  "summary": "단축 Ramberg-Osgood 구성방정식과 Bauschinger 효과·Masing 2배 이력 곡선, 소성 비압축성(\\(\\nu_p = 0.5\\)) 기반 3차원 변형 소성이론과 Prandtl-Reuss 증분 유동칙, 사각·마름모 보와 중실·중공 원형축의 탄소성 모멘트·토크 및 제하(하중 제거) 잔류응력, 그리고 Neuber 법칙과 Glinka 에너지법을 이용한 노치 국부 변형률 해석을 통합합니다.",
+  "keywords": [
+    "RambergOsgood",
+    "Bauschinger효과",
+    "Masing이력모델",
+    "유효소성변형률",
+    "소성비압축성",
+    "PrandtlReuss유동칙",
+    "탄소성굽힘",
+    "전소성모멘트",
+    "잔류응력",
+    "Neuber법칙"
+  ],
+  "chapterIntro": {
+    "summary": "금속이 항복강도를 넘으면 하중을 치워도 영구 변형이 남고, 경화 거동과 하중 이력에 따라 다음 항복점과 잔류응력이 달라집니다. 이 장에서는 단축 소성 구성방정식(Ramberg-Osgood, Masing 이력), 3차원 유효 소성변형률과 Prandtl-Reuss 유동칙, 사각 보와 원형축의 탄소성 응력·제하(하중 제거) 잔류응력, 그리고 Neuber 법칙을 이용한 노치 국부 변형률 해석을 통합합니다.",
+    "question": "소성 굽힘이나 노치 인장 과부하를 주었다가 하중을 0으로 되돌리면 왜 가장 많이 늘어난 바깥 표면에는 오히려 압축 잔류응력이 남게 될까요?",
+    "prerequisite": "보와 원형축의 탄성·소성 기초([[고체역학@ch07:sec-elastic-plastic|고체역학 7장]], [[고체역학@ch10:sec-flexure-formula|고체역학 10장]]), 전위 슬립 가공경화([[기계재료@ch08:sec-dislocation-motion|기계재료 8장]]), 그리고 [[ch01:sec-true-stress-necking|1장]]·[[ch02:sec-vonmises-oct|2장]]의 Ramberg-Osgood과 von Mises 유효응력을 이어받습니다.",
+    "nextLink": "[[ch06:sec-slab-forging-drawing|6장]]에서는 단조, 압출, 인발 같은 대변형 소성가공의 슬래브 해석, 미끄럼선장, 상계 에너지법 및 판재 이방성 항복조건을 다룹니다.",
+    "misconception": "「단축 인장 상수 \\(H\\)를 순수 비틀림에도 그대로 쓰거나 \\(\\sqrt{3}\\)으로만 나누면 된다」고 착각하기 쉽지만, 전단에서는 \\(H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)로 변환해야 합니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "Ramberg-Osgood 및 지수경화 구성방정식을 해석하고, Bauschinger 효과와 Masing 2배 스케일 이력곡선으로 제하·재하 응답을 계산할 수 있습니다.",
+      "text": "Ramberg-Osgood 및 지수경화 구성방정식을 해석하고, Bauschinger 효과와 Masing 2배 스케일 이력곡선으로 제하·재하 응답을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-plastic-models-masing"
+      ],
+      "relatedFormulas": [
+        "df-05-ro-masing"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "소성 체적 불변(\\(\\nu_p = 0.5\\))으로부터 유효 소성변형률 \\(\\bar{\\varepsilon}_p\\), 소성할선계수 \\(E_p\\), 일반화 포아송비 \\(\\nu_t\\) 를 구하고 증분 유동칙의 물리적 의미를 설명할 수 있습니다.",
+      "text": "소성 체적 불변(\\(\\nu_p = 0.5\\))으로부터 유효 소성변형률 \\(\\bar{\\varepsilon}_p\\), 소성할선계수 \\(E_p\\), 일반화 포아송비 \\(\\nu_t\\) 를 구하고 증분 유동칙의 물리적 의미를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-3d-plasticity-flow"
+      ],
+      "relatedFormulas": [
+        "df-05-3d-plastic"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "사각단면 보의 항복 깊이 \\(y_b\\), 탄소성 굽힘모멘트 \\(M\\), 전소성 모멘트 \\(M_o = 1.5 M_i\\) 및 탄성 제하 후 잔류응력 분포를 계산할 수 있습니다.",
+      "text": "사각단면 보의 항복 깊이 \\(y_b\\), 탄소성 굽힘모멘트 \\(M\\), 전소성 모멘트 \\(M_o = 1.5 M_i\\) 및 탄성 제하 후 잔류응력 분포를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-elastoplastic-bending"
+      ],
+      "relatedFormulas": [
+        "df-05-beam-residual"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "중실 원형축의 전단 항복강도 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\), 순수전단 계수 \\(H_\\tau\\), 탄소성 토크 \\(T\\) 및 제하 잔류 전단응력을 계산할 수 있습니다.",
+      "text": "중실 원형축의 전단 항복강도 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\), 순수전단 계수 \\(H_\\tau\\), 탄소성 토크 \\(T\\) 및 제하 잔류 전단응력을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-elastoplastic-torsion"
+      ],
+      "relatedFormulas": [
+        "df-05-beam-residual"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "Neuber 법칙 \\(\\sigma\\varepsilon = \\frac{(k_t S)^2}{E}\\) 으로 노치 선단의 국부 탄소성 응력·변형률과 과부하 후 압축 잔류응력을 구할 수 있습니다.",
+      "text": "Neuber 법칙 \\(\\sigma\\varepsilon = \\frac{(k_t S)^2}{E}\\) 으로 노치 선단의 국부 탄소성 응력·변형률과 과부하 후 압축 잔류응력을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-neuber-notch-strain"
+      ],
+      "relatedFormulas": [
+        "df-05-neuber"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "5장 소성 구성방정식, 3차원 유동칙, 탄소성 보·축 잔류응력, Neuber 법칙 핵심 참조표",
+    "headers": [
+      "구분·영역",
+      "핵심 식·정의",
+      "물리 기제·적용 조건",
+      "설계 경계·주의점"
+    ],
+    "headersPlain": [
+      "구분·영역",
+      "핵심 식·정의",
+      "물리 기제·적용 조건",
+      "설계 경계·주의점"
+    ],
+    "rows": [
+      [
+        "Ramberg-Osgood과 Masing",
+        "\\(\\varepsilon = \\frac{\\sigma}{E} + \\left(\\frac{\\sigma}{H}\\right)^{1/n},\\ \\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\)",
+        "이동 경화·Bauschinger 효과; 반전 후 2배 스케일",
+        "제하 가지에서 배가 계수 2와 \\(2H\\) 누락 금지"
+      ],
+      [
+        "3차원 소성·Prandtl-Reuss",
+        "\\(\\nu_t = \\frac{\\nu\\bar{\\sigma} + 0.5E\\bar{\\varepsilon}_p}{E\\bar{\\varepsilon}},\\ d\\varepsilon_{ij}^p = \\frac{3}{2}\\frac{d\\bar{\\varepsilon}_p}{\\bar{\\sigma}}s_{ij}\\)",
+        "소성 체적 불변(\\(\\nu_p = 0.5\\)); 비비례 경로는 증분 적분",
+        "닫힌 원통 용기(\\(\\lambda=0.5\\))는 축방향 소성변형률 0"
+      ],
+      [
+        "탄소성 보 굽힘과 잔류응력",
+        "\\(M_o = 1.5M_i,\\ \\sigma_{rc} = -\\frac{\\sigma_o}{2}\\left[1 - \\left(\\frac{\\sigma_o}{E\\varepsilon'_c}\\right)^2\\right]\\)",
+        "형상계수: 사각 1.5, 원형 1.70, 마름모 2.0",
+        "제하 후 \\(\\int\\sigma_r dA = 0,\\ \\int\\sigma_r y dA = 0\\) 및 역항복 확인"
+      ],
+      [
+        "탄소성 비틀림과 전단 변환",
+        "\\(T_o = \\frac{4}{3}T_i,\\ \\tau_{rc} = -\\frac{\\tau_o}{3}\\left[1 - \\left(\\frac{\\tau_o}{G\\gamma'_c}\\right)^3\\right],\\ H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)",
+        "von Mises 순수전단 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\)",
+        "\\(H_\\tau\\)에 \\(\\frac{H}{\\sqrt{3}}\\) 오용 금지 — 지수 \\(\\frac{n+1}{2}\\) 필수"
+      ],
+      [
+        "노치 Neuber와 Glinka",
+        "\\(\\sigma\\varepsilon = \\frac{(k_t S)^2}{E},\\ \\varepsilon_{\\mathrm{Glinka}} = \\frac{\\sigma_o}{2E} + \\frac{(k_t S)^2}{2E\\sigma_o}\\)",
+        "국부 항복 시 \\(k_\\sigma < k_t < k_\\varepsilon\\); 과부하 제하 시 압축 잔류",
+        "전단면 항복 근접 시 Neuber 과대예측 → Glinka, FEA 교차"
+      ]
+    ],
+    "footnote": "5장 공통 원리: 국부 인장 소성 후 주변 탄성 코어의 스프링백이 표면(보 외곽, 축 표면, 노치 뿌리)에 반대 부호(압축) 잔류응력을 가둡니다."
+  },
+  "stageAssets": {
+    "causal-ch05-plasticity": {
+      "id": "causal-ch05-plasticity",
+      "targetSection": "sec-plastic-models-masing",
+      "driver": "causal-board",
+      "tabLabel": "② 경화 이력, 3차원 유동, 잔류응력 인과 보드",
+      "title": "단축 Masing 이력에서 3차원 비압축 유동, 보·축 탄성 제하 잔류응력, Neuber 노치 소성으로 이어지는 사슬",
+      "states": [
+        {
+          "btn": "1. Bauschinger와 Masing 2배",
+          "chain": "인장 소성 → 배응력(이동 경화) → 역방향 조기 항복 → 2배 이력",
+          "chunks": [
+            "\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}"
+          ],
+          "note": "인장 소성 후 압축 반전 시 배응력(이동 경화)으로 탄성 폭 \\(2\\sigma_o\\)가 유지되며 제하·재하 가지가 단조 곡선의 2배 스케일로 전개됩니다. 등방 경화는 압축 항복강도를 과대예측하므로 반복 이력 해석에는 이동 경화와 Masing 법칙을 씁니다."
+        },
+        {
+          "btn": "2. 소성 비압축과 증분 유동",
+          "chain": "소성 비압축(\\(\\nu_p = 0.5\\)) → \\(\\nu_t \\to 0.5\\) → 편차응력 증분 유동",
+          "chunks": [
+            "d\\varepsilon_{ij}^p = \\frac{3}{2}\\frac{d\\bar{\\varepsilon}_p}{\\bar{\\sigma}}s_{ij},\\quad \\nu_t \\to 0.5"
+          ],
+          "note": "전위 슬립은 체적이 변하지 않아 소성이 커질수록 일반화 포아송비 \\(\\nu_t\\)가 \\(0.5\\)에 수렴합니다. 비례 하중에서는 변형 소성이론(할선계수 \\(E_p\\))과 Prandtl-Reuss 증분 유동칙이 일치하지만, 비비례·회전 하중에서는 증분 적분이 필수입니다."
+        },
+        {
+          "btn": "3. 보·축 제하 스프링백 잔류",
+          "chain": "외곽 소성 + 탄성 코어 → 탄성 제하 → 표면 압축 잔류응력",
+          "chunks": [
+            "\\sigma_{rc} = -\\frac{\\sigma_o}{2}\\left[1 - \\left(\\frac{\\sigma_o}{E\\varepsilon'_c}\\right)^2\\right],\\quad \\tau_{rc} = -\\frac{\\tau_o}{3}\\left[1 - \\left(\\frac{\\tau_o}{G\\gamma'_c}\\right)^3\\right]"
+          ],
+          "note": "완전 제하 시 탄성 선형 분포가 차감되면서 인장 항복한 바깥 표면에는 압축 잔류응력이, 탄성 코어 경계 \\(y_b\\)에는 인장 잔류응력이 남아 내부 모멘트 평형을 이룹니다. 사각 보 외곽 잔류응력은 전소성 극한에서도 \\(-0.5\\sigma_o\\)를 넘지 않아 탄성 제하 가정이 성립합니다."
+        },
+        {
+          "btn": "4. 노치 Neuber와 예인장 압축",
+          "chain": "노치 국부 항복 → \\(k_\\sigma < k_t < k_\\varepsilon\\) → 과부하 후 압축 잔류",
+          "chunks": [
+            "\\sigma\\varepsilon = \\frac{(k_t S)^2}{E},\\quad \\Delta\\sigma\\Delta\\varepsilon = \\frac{(k_t\\Delta S)^2}{E}"
+          ],
+          "note": "노치 선단이 항복(\\(k_t S > \\sigma_o\\))하면 응력 집중은 완화되고 변형률 집중은 증폭됩니다. 인장 과부하 제하 시 주변 탄성 구속이 노치 뿌리에 유리한 압축 잔류응력을 가두어 후속 반복 하중의 평균응력을 낮추고 피로수명을 늘립니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-plastic-models-masing",
+        "num": "5.1절",
+        "heading": "단축 소성 구성방정식과 Masing 이력 거동",
+        "topicTag": "Ramberg-Osgood, Bauschinger 효과, 이동 경화, Masing 2배 이력",
+        "defaultAsset": "fig-05-masing-hysteresis",
+        "assets": [
+          "fig-05-masing-hysteresis",
+          "causal-ch05-plasticity"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-masing-hysteresis",
+            "kind": "process",
+            "groundClass": "other",
+            "anchorText": "반복 하중 아래에서",
+            "rationale": "Ramberg-Osgood 모델(E=72 GPa, H=650 MPa, n=0.16, σ_o≈240.5 MPa)로 초기 단조 곡선과 Masing 2배 이력 루프, 이동 경화 탄성 폭 2σ_o 및 Bauschinger 조기 역항복을 정밀 작도했습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 326.0' role='img' aria-label='Ramberg-Osgood 단조 곡선과 Bauschinger 이동 경화 탄성 폭 2σ_o를 포함한 Masing 2배 반복 이력 폐곡선'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>Ramberg-Osgood 단조 곡선과 Masing 2배 이력 루프</text><path d='M340.0 94.0 L339.4 96.5 L338.7 99.0 L338.1 101.5 L337.5 104.0 L336.8 106.5 L336.2 109.0 L335.5 111.5 L334.9 114.0 L334.3 116.5 L333.6 119.0 L333.0 121.5 L332.3 124.0 L331.7 126.5 L331.1 129.0 L330.4 131.5 L329.8 134.0 L329.1 136.5 L328.5 139.0 L327.8 141.5 L327.1 144.0 L326.4 146.5 L325.8 149.0 L325.0 151.5 L324.3 154.0 L323.6 156.5 L322.8 159.0 L322.0 161.5 L321.2 164.0 L320.3 166.5 L319.3 169.0 L318.4 171.5 L317.3 174.0 L316.2 176.5 L315.0 179.0 L313.7 181.5 L312.2 184.0 L310.7 186.5 L309.0 189.0 L307.2 191.5 L305.2 194.0 L303.0 196.5 L300.6 199.0 L298.0 201.5 L295.1 204.0 L291.9 206.5 L288.4 209.0 L284.6 211.5 L280.4 214.0 L275.8 216.5 L270.7 219.0 L265.1 221.5 L259.0 224.0 L252.3 226.5 L245.0 229.0 L237.0 231.5 L228.3 234.0 L218.7 236.5 L208.3 239.0 L197.0 241.5 L184.7 244.0 L171.3 246.5 L156.8 249.0 L141.1 251.5 L124.0 254.0 L124.6 251.5 L125.3 249.0 L125.9 246.5 L126.5 244.0 L127.2 241.5 L127.8 239.0 L128.5 236.5 L129.1 234.0 L129.7 231.5 L130.4 229.0 L131.0 226.5 L131.7 224.0 L132.3 221.5 L132.9 219.0 L133.6 216.5 L134.2 214.0 L134.9 211.5 L135.5 209.0 L136.2 206.5 L136.9 204.0 L137.6 201.5 L138.2 199.0 L139.0 196.5 L139.7 194.0 L140.4 191.5 L141.2 189.0 L142.0 186.5 L142.8 184.0 L143.7 181.5 L144.7 179.0 L145.6 176.5 L146.7 174.0 L147.8 171.5 L149.0 169.0 L150.3 166.5 L151.8 164.0 L153.3 161.5 L155.0 159.0 L156.8 156.5 L158.8 154.0 L161.0 151.5 L163.4 149.0 L166.0 146.5 L168.9 144.0 L172.1 141.5 L175.6 139.0 L179.4 136.5 L183.6 134.0 L188.2 131.5 L193.3 129.0 L198.9 126.5 L205.0 124.0 L211.7 121.5 L219.0 119.0 L227.0 116.5 L235.7 114.0 L245.3 111.5 L255.7 109.0 L267.0 106.5 L279.3 104.0 L292.7 101.5 L307.2 99.0 L322.9 96.5 L340.0 94.0 Z' fill='#dbeafe' fill-opacity='0.24' stroke='none'/><g class='axis'><line x1='98.0' y1='174.0' x2='355.5' y2='174.0' stroke='#3a4252' stroke-width='1.6'/><path d='M366.00 174.00 L355.50 178.40 L355.50 169.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='232.0' y1='274.0' x2='232.0' y2='64.5' stroke='#3a4252' stroke-width='1.6'/><path d='M232.00 54.00 L236.40 64.50 L227.60 64.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='372.0' y='179.0' font-size='15.5' text-anchor='start' fill='#1f2933'>ε</text><text class='axis-name svg-math' x='243.0' y='53.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ</text><path d='M232.0 174.0 L232.5 172.2 L232.9 170.4 L233.4 168.7 L233.8 166.9 L234.3 165.1 L234.7 163.3 L235.2 161.6 L235.6 159.8 L236.1 158.0 L236.5 156.2 L237.0 154.4 L237.5 152.7 L237.9 150.9 L238.4 149.1 L238.9 147.3 L239.4 145.6 L239.9 143.8 L240.4 142.0 L241.0 140.2 L241.6 138.4 L242.3 136.7 L243.0 134.9 L243.7 133.1 L244.6 131.3 L245.6 129.6 L246.6 127.8 L247.8 126.0 L249.2 124.2 L250.8 122.4 L252.5 120.7 L254.6 118.9 L256.9 117.1 L259.6 115.3 L262.6 113.6 L266.1 111.8 L270.0 110.0 L274.5 108.2 L279.7 106.4 L285.5 104.7 L292.1 102.9 L299.5 101.1 L308.0 99.3 L317.4 97.6 L328.1 95.8 L340.0 94.0' fill='none' stroke='#0f766e' stroke-width='2.3' stroke-dasharray='6 4' stroke-linejoin='round'/><path d='M340.0 94.0 L339.4 96.5 L338.7 99.0 L338.1 101.5 L337.5 104.0 L336.8 106.5 L336.2 109.0 L335.5 111.5 L334.9 114.0 L334.3 116.5 L333.6 119.0 L333.0 121.5 L332.3 124.0 L331.7 126.5 L331.1 129.0 L330.4 131.5 L329.8 134.0 L329.1 136.5 L328.5 139.0 L327.8 141.5 L327.1 144.0 L326.4 146.5 L325.8 149.0 L325.0 151.5 L324.3 154.0 L323.6 156.5 L322.8 159.0 L322.0 161.5 L321.2 164.0 L320.3 166.5 L319.3 169.0 L318.4 171.5 L317.3 174.0 L316.2 176.5 L315.0 179.0 L313.7 181.5 L312.2 184.0 L310.7 186.5 L309.0 189.0 L307.2 191.5 L305.2 194.0 L303.0 196.5 L300.6 199.0 L298.0 201.5 L295.1 204.0 L291.9 206.5 L288.4 209.0 L284.6 211.5 L280.4 214.0 L275.8 216.5 L270.7 219.0 L265.1 221.5 L259.0 224.0 L252.3 226.5 L245.0 229.0 L237.0 231.5 L228.3 234.0 L218.7 236.5 L208.3 239.0 L197.0 241.5 L184.7 244.0 L171.3 246.5 L156.8 249.0 L141.1 251.5 L124.0 254.0' fill='none' stroke='#1d4ed8' stroke-width='2.7' stroke-linejoin='round'/><path d='M124.0 254.0 L124.6 251.5 L125.3 249.0 L125.9 246.5 L126.5 244.0 L127.2 241.5 L127.8 239.0 L128.5 236.5 L129.1 234.0 L129.7 231.5 L130.4 229.0 L131.0 226.5 L131.7 224.0 L132.3 221.5 L132.9 219.0 L133.6 216.5 L134.2 214.0 L134.9 211.5 L135.5 209.0 L136.2 206.5 L136.9 204.0 L137.6 201.5 L138.2 199.0 L139.0 196.5 L139.7 194.0 L140.4 191.5 L141.2 189.0 L142.0 186.5 L142.8 184.0 L143.7 181.5 L144.7 179.0 L145.6 176.5 L146.7 174.0 L147.8 171.5 L149.0 169.0 L150.3 166.5 L151.8 164.0 L153.3 161.5 L155.0 159.0 L156.8 156.5 L158.8 154.0 L161.0 151.5 L163.4 149.0 L166.0 146.5 L168.9 144.0 L172.1 141.5 L175.6 139.0 L179.4 136.5 L183.6 134.0 L188.2 131.5 L193.3 129.0 L198.9 126.5 L205.0 124.0 L211.7 121.5 L219.0 119.0 L227.0 116.5 L235.7 114.0 L245.3 111.5 L255.7 109.0 L267.0 106.5 L279.3 104.0 L292.7 101.5 L307.2 99.0 L322.9 96.5 L340.0 94.0' fill='none' stroke='#c2410c' stroke-width='2.7' stroke-linejoin='round'/><line x1='262.0' y1='140.0' x2='282.4' y2='126.9' stroke='#0f766e' stroke-width='1.9'/><path d='M290.00 122.00 L284.32 129.81 L280.54 123.92 Z' fill='#0f766e' stroke='#0f766e' stroke-width='0.75' stroke-linejoin='round'/><line x1='324.0' y1='212.0' x2='307.3' y2='223.8' stroke='#1d4ed8' stroke-width='2.1'/><path d='M300.00 229.00 L305.32 220.94 L309.37 226.65 Z' fill='#1d4ed8' stroke='#1d4ed8' stroke-width='0.75' stroke-linejoin='round'/><line x1='144.0' y1='146.0' x2='160.7' y2='134.2' stroke='#c2410c' stroke-width='2.1'/><path d='M168.00 129.00 L162.68 137.06 L158.63 131.35 Z' fill='#c2410c' stroke='#c2410c' stroke-width='0.75' stroke-linejoin='round'/><line class='guide' x1='64.0' y1='94.0' x2='420.0' y2='94.0' stroke='#94a3b8' stroke-width='1.1' stroke-dasharray='4 3'/><line class='guide' x1='64.0' y1='254.0' x2='124.0' y2='254.0' stroke='#94a3b8' stroke-width='1.1' stroke-dasharray='4 3'/><line class='guide' x1='124.0' y1='254.0' x2='124.0' y2='296.0' stroke='#94a3b8' stroke-width='1.1' stroke-dasharray='4 3'/><line class='guide' x1='340.0' y1='94.0' x2='340.0' y2='296.0' stroke='#94a3b8' stroke-width='1.1' stroke-dasharray='4 3'/><line class='guide' x1='295.2' y1='203.9' x2='420.0' y2='203.9' stroke='#7c3aed' stroke-width='1.2' stroke-dasharray='4 3'/><g class='dim'><line x1='64.0' y1='103.0' x2='64.0' y2='245.0' stroke='#475569' stroke-width='1.4'/><path d='M64.00 94.00 L61.20 103.00 L66.80 103.00 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><path d='M64.00 254.00 L61.20 245.00 L66.80 245.00 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='52.0' y='179.0' font-size='15.5' font-weight='700' text-anchor='end' fill='#475569'>Δσ</text></g><g class='dim'><line x1='133.0' y1='296.0' x2='331.0' y2='296.0' stroke='#475569' stroke-width='1.4'/><path d='M124.00 296.00 L133.00 298.80 L133.00 293.20 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><path d='M340.00 296.00 L331.00 298.80 L331.00 293.20 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='232.0' y='318.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#475569'>Δε</text></g><g class='dim'><line x1='420.0' y1='103.0' x2='420.0' y2='194.9' stroke='#7c3aed' stroke-width='1.5'/><path d='M420.00 94.00 L417.20 103.00 L422.80 103.00 Z' fill='#7c3aed' stroke='#7c3aed' stroke-width='0.75' stroke-linejoin='round'/><path d='M420.00 203.93 L417.20 194.93 L422.80 194.93 Z' fill='#7c3aed' stroke='#7c3aed' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='410.0' y='145.0' font-size='15.5' font-weight='700' text-anchor='end' fill='#7c3aed'>2σ<tspan dy='2.5' font-size='85%'>o</tspan></text></g><circle cx='254.4' cy='119.0' r='4.0' fill='#0f766e' stroke='#ffffff' stroke-width='1.1'/><circle cx='295.2' cy='203.9' r='4.4' fill='#7c3aed' stroke='#ffffff' stroke-width='1.2'/><circle cx='340.0' cy='94.0' r='4.6' fill='#b91c1c' stroke='#ffffff' stroke-width='1.2'/><circle cx='124.0' cy='254.0' r='4.6' fill='#b91c1c' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='340.0' y='78.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#b91c1c'>(ε′, σ′)</text><text class='svg-math' x='116.0' y='278.0' font-size='15.5' font-weight='700' text-anchor='end' fill='#b91c1c'>(−ε′, −σ′)</text><g class='leader'><path d='M160.0 78.0 L198.0 78.0 L254.4 119.0' fill='none' stroke='#0f766e' stroke-width='1.1'/><circle cx='254.4' cy='119.0' r='2.5' fill='#0f766e'/></g><text class='svg-math' x='179.0' y='66.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#0f766e'>σ<tspan dy='2.5' font-size='85%'>o</tspan></text><rect x='442.0' y='56.0' width='182.0' height='238.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><text x='452.0' y='82.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1f2933'>이력 루프 구조</text><line x1='452.0' y1='108.0' x2='472.0' y2='108.0' stroke='#0f766e' stroke-width='2.3' stroke-dasharray='6 4'/><text x='478.0' y='113.0' font-size='15.5' text-anchor='start' fill='#0f766e'>단조 (R-O)</text><line x1='452.0' y1='140.0' x2='472.0' y2='140.0' stroke='#1d4ed8' stroke-width='2.7'/><text x='478.0' y='145.0' font-size='15.5' text-anchor='start' fill='#1d4ed8'>제하 (2배)</text><line x1='452.0' y1='172.0' x2='472.0' y2='172.0' stroke='#c2410c' stroke-width='2.7'/><text x='478.0' y='177.0' font-size='15.5' text-anchor='start' fill='#c2410c'>재부하 (2배)</text><circle cx='462.0' cy='204.0' r='4.2' fill='#7c3aed'/><text x='478.0' y='209.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#7c3aed'>탄성 폭 2σ<tspan dy='2.5' font-size='85%'>o</tspan></text><circle cx='462.0' cy='236.0' r='4.2' fill='#b91c1c'/><text x='478.0' y='241.0' font-size='15.5' text-anchor='start' fill='#b91c1c'>반전점 (ε′, σ′)</text><text x='452.0' y='276.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1f2933'>Bauschinger 역항복</text></svg>",
+            "afterParagraph": 9,
+            "title": "Ramberg-Osgood 단조 곡선과 Masing 2배 이력 루프",
+            "caption": "반전점 이후 제하와 재하 가지는 단조 곡선의 2배 스케일을 따르며, 이동 경화 탄성 폭 2σ_o에서 Bauschinger 조기 역항복이 일어납니다.",
+            "tabLabel": "① Ramberg-Osgood, Masing 이력"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-plastic-models-masing-b1",
+            "anchor": "매끄러운 가공경화 곡선을 표현하는 Ramberg-Osgood 식 \\(\\varepsilon = \\frac{\\sigma}{E} + \\left(\\frac{\\sigma}{H}\\right)^{1/n}\\)은 탄성과 소성 항을 합산하며, 이동 경화는 Bauschinger 역방향 조기 항복을 모사합니다.",
+            "prose": "탄성 구간과 소성 가공경화 구간이 매끄럽게 이어지는 실제 금속의 단축 곡선은 [[ch01:sec-true-stress-necking|1장]]의 **Ramberg-Osgood 식**으로 가장 널리 나타냅니다.\n\n\\(\\varepsilon = \\varepsilon_e + \\varepsilon_p = \\frac{\\sigma}{E} + \\left(\\frac{\\sigma}{H}\\right)^{1/n}\\)\n\n뚜렷한 항복점을 두는 Ludwik 식(\\(\\sigma = \\sigma_o + K\\varepsilon_p^n\\))과 달리 Ramberg-Osgood 식은 0.2 % 오프셋 항복강도를 \\(\\sigma_o = H(0.002)^n\\)으로 줍니다. 한편 금속을 인장 항복시킨 직후 압축으로 반전하면 원래 항복강도보다 낮은 절댓값에서 조기 압축 항복이 일어나는데, 이를 **Bauschinger 효과**라 합니다. 항복 곡면 크기가 커지는 등방 경화는 이를 반영하지 못하지만, 곡면 크기를 유지한 채 중심만 평행 이동하는 **이동 경화(kinematic hardening)**는 역방향 탄성 폭 \\(2\\sigma_o\\)를 보존해 이 현상을 정확히 모사합니다.\n\nBauschinger 효과가 나타나는 미시적 원인은 일차 인장 소성 변형 동안 결정립계와 석출물 앞에 전위들이 한 방향으로 쌓이며 형성하는 내부 **배응력(back stress)** 때문입니다. 하중 방향을 압축으로 뒤집으면 이 내부 배응력이 외부 압축응력과 같은 방향으로 전위를 밀어 주므로, 원래 인장 항복강도 \\(\\sigma_o\\)보다 훨씬 낮은 압축 응력 크기에서 조기 항복이 시작됩니다. 등방 경화(isotropic hardening)는 항복 곡면 중심을 원점에 고정한 채 반지름만 키워 인장·압축 항복 크기가 똑같이 커진다고 가정하므로 반복 하중의 이력 루프를 왜곡합니다. 반면 이동 경화(kinematic hardening)는 항복 곡면 크기를 \\(2\\sigma_o\\)로 유지하면서 중심을 배응력 \\(\\alpha\\)만큼 하중 방향으로 평행 이동시켜 역방향 조기 항복을 충실히 재현합니다.",
+            "stageState": {
+              "assetId": "causal-ch05-plasticity",
+              "step": 0
+            },
+            "rigor": {
+              "title": "Ramberg-Osgood 대 Ludwik 구성식과 Bauschinger 경화 법칙",
+              "chunks": [
+                "\\varepsilon = \\frac{\\sigma}{E} + \\left(\\frac{\\sigma}{H}\\right)^{1/n}, \\qquad \\sigma_o = H(0.002)^n"
+              ],
+              "items": [
+                "구성식 비교: Ludwik 식(\\(\\sigma = \\sigma_o + K\\varepsilon_p^n\\))은 명확한 탄성 한계 \\(\\sigma_o\\)를 경계로 구간을 나누지만, Ramberg-Osgood 식은 전 영역을 단일 매끄러운 식으로 표현해 해석적 미분과 반복 이력 확장에 유리합니다.",
+                "경화 모델 선택: 단조 부하만 다룰 때는 등방 경화로 충분하지만, 저주기 피로나 과부하 후 제하·역부하 잔류응력 해석에서는 반드시 이동 경화(또는 혼합 경화)를 적용해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-plastic-models-masing-b2",
+            "anchor": "하중 반전점 \\((\\varepsilon', \\sigma')\\)에서 출발하는 Masing 제하·재하(다시 하중 가함) 가지는 단조 곡선을 응력과 변형률 모두 2배 확대해 뒤집어 잇는 \\(\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\)을 따릅니다.",
+            "prose": "다단 스프링-슬라이더 모형에서 각 요소의 역방향 항복 폭이 단조 항복의 두 배(\\(2\\sigma_{oi}\\))이므로, 하중 반전점 \\((\\varepsilon', \\sigma')\\)에서 제하하거나 다시 하중을 가하는 **Masing 배가법칙**은 원점을 옮겼을 때 단조 곡선을 정확히 2배 확대해 뒤집은 형태가 됩니다.\n\n\\(\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}, \\qquad \\sigma = \\sigma' - \\Delta\\sigma, \\qquad \\varepsilon = \\varepsilon' - \\Delta\\varepsilon\\)\n\n반복 이력 계산에서 배가 계수 2와 분모 \\(2H\\)를 빠뜨리고 단조 식의 \\(H\\)를 그대로 대입하면 역방향 소성변형률이 크게 틀리므로 반드시 범위 변수(\\(\\Delta\\sigma, \\Delta\\varepsilon\\))와 배가 계수 2를 한 쌍으로 점검해야 합니다.\n\nMasing 배가법칙의 구체적인 수치 적용 과정을 확인해 봅니다. \\(E = 70\\,\\mathrm{GPa},\\ H = 680\\,\\mathrm{MPa},\\ n = 0.15\\)인 알루미늄 합금을 \\(\\sigma' = 320\\,\\mathrm{MPa}\\)까지 인장하면 반전점 변형률은 단조 식으로부터 \\(\\varepsilon' = \\frac{320}{70000} + \\left(\\frac{320}{680}\\right)^{1/0.15} \\approx 0.01114\\)입니다. 이 지점에서 응력 변화 \\(\\Delta\\sigma = 520\\,\\mathrm{MPa}\\)만큼 압축 방향으로 제하하면 Masing 식에서 \\(\\Delta\\varepsilon = \\frac{520}{70000} + 2\\left(\\frac{520}{1360}\\right)^{1/0.15} \\approx 0.01072\\)이 됩니다. 두 값을 반올림하기 전에 빼면, 최종 상태는 \\(\\sigma_{\\min} = 320 - 520 = -200\\,\\mathrm{MPa}\\), \\(\\varepsilon_{\\min} = \\varepsilon' - \\Delta\\varepsilon \\approx 0.000421\\)로 결정됩니다. 아울러 단축 상수 \\((H, n)\\)을 순수전단 구성식으로 변환할 때는 von Mises 축척에 따라 \\(H_\\tau = H\\,3^{-(n+1)/2}\\)를 씁니다.",
+            "stageState": {
+              "assetId": "fig-05-masing-hysteresis",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "Masing 배가법칙의 반전점 좌표 이동과 다단 슬라이더 근거",
+              "chunks": [
+                "\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}, \\qquad \\sigma = \\sigma' - \\Delta\\sigma, \\qquad \\varepsilon = \\varepsilon' - \\Delta\\varepsilon"
+              ],
+              "items": [
+                "2배 확대 기원: 병렬 연결된 다단 스프링-슬라이더 모형에서 각 요소가 양방향으로 미끄러지기까지 필요한 응력 변화가 초기 항복응력의 정확히 2배(\\(2\\sigma_{oi}\\))이므로 제하·재부하 가지가 단조 곡선의 2배 상사형으로 나타납니다.",
+                "반복 안정화 조건: 반복 연화·경화가 끝난 안정 이력 루프에서 가장 정확하며, 반복 사이클 초기에는 단조 \\((H, n)\\) 대신 반복 응력-변형률 상수 \\((H', n')\\)를 대입해 정밀도를 높입니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-masing-01",
+            "title": "Bauschinger 효과를 모사하는 경화 법칙",
+            "prompt": "탄성 구간 크기와 같은 항복 곡면 반지름은 그대로 유지하고 응력 공간 중심만 이동해 Bauschinger 효과를 반영하는 경화 모델을 무엇이라 하나요?",
+            "answer": "이동 경화(kinematic hardening)입니다 — 인장 항복점이 \\(\\sigma'_o\\)로 올라가면 압축 항복점이 \\(\\sigma'_o - 2\\sigma_o\\)로 따라 올라와 탄성 폭 \\(2\\sigma_o\\)를 보존합니다."
+          },
+          {
+            "id": "wu-ch05-masing-02",
+            "title": "Masing 제하 곡선의 배가 계수 2의 기원",
+            "prompt": "안정화된 반복 하중에서 제하 가지가 단조 Ramberg-Osgood 곡선과 같지 않고 \\(2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\)처럼 2배 확대되는 물리적 이유는 무엇인가요?",
+            "answer": "인장 정점에서 반대 방향(압축)으로 역항복하기까지 필요한 탄성 응력 변화 폭이 단조 인장 항복강도의 2배(\\(2\\sigma_o\\))로 펼쳐지기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "반복 하중 경화 법칙 선택과 Masing 이력 반전 적용",
+          "prompt": "인장 소성 후 압축으로 반전되는 반복 하중 시편의 이력 루프를 해석할 때 첫 단계 선택을 고르시오.",
+          "slot1Label": "① 인장-압축 반복 이력에서 압축 역항복 시점을 정확히 포착하기 위한 경화 법칙",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "항복 곡면의 중심은 원점에 고정한 채 곡면 반지름만 키우는 등방 경화(isotropic hardening)"
+            },
+            {
+              "id": "b",
+              "label": "배응력 \\(\\alpha\\)만큼 항복 곡면 중심을 옮기는 이동 경화(kinematic hardening)"
+            },
+            {
+              "id": "c",
+              "label": "항복 경화를 무시하고 소성 구간 접선 기울기 대신 탄성 계수 \\(E\\)만 절반으로 줄인 선형 모델"
+            }
+          ],
+          "slot2Label": "② 반전점 \\((\\varepsilon', \\sigma')\\)에서 \\(\\Delta\\sigma\\)만큼 제하했을 때 소성변형률 변화량 \\(\\Delta\\varepsilon_p\\) 식",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(\\left(\\frac{\\Delta\\sigma}{H}\\right)^{1/n}\\)"
+            },
+            {
+              "id": "y",
+              "label": "\\(2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\)"
+            },
+            {
+              "id": "z",
+              "label": "\\(\\frac{1}{2}\\left(\\frac{2\\Delta\\sigma}{H}\\right)^{1/n}\\)"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "y",
+          "okMsg": "반복 반전에서는 이동 경화로 Bauschinger 조기 항복을 반영하고, Masing 2배 스케일 식 \\(2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\)을 적용합니다.",
+          "errMsg": "등방 경화는 압축 역항복을 과대예측하며, Masing 제하 가지는 반드시 \\(2\\)배 확대 계수와 \\(2H\\)를 함께 써야 합니다.",
+          "objectives": [
+            "lo1"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch05-masing-unload",
+          "title": "Ramberg-Osgood 알루미늄의 인장 부하와 Masing 압축 제하 응답",
+          "given": "알루미늄 합금(\\(E = 70.0\\,\\mathrm{GPa},\\ H = 680\\,\\mathrm{MPa},\\ n = 0.150\\)) 시편을 0에서 인장 응력 \\(\\sigma' = 320\\,\\mathrm{MPa}\\)까지 단조 부하한 뒤, 응력 변화 \\(\\Delta\\sigma = 520\\,\\mathrm{MPa}\\)만큼 압축 방향으로 제하했습니다.",
+          "objectives": [
+            "lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 단조 Ramberg-Osgood 식으로 반전점 변형률을 구하면 \\(\\varepsilon' = \\frac{320}{70000} + \\left(\\frac{320}{680}\\right)^{1/0.150} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(0.01114\\)",
+              "explain": "탄성변형률은 \\(0.00457143\\), 소성변형률은 \\(0.00657063\\)입니다. 두 항의 합은 약 \\(0.01114206\\)입니다."
+            },
+            {
+              "text": "2단계: Masing 2배 스케일 제하식에서 변형률 변화량은 \\(\\Delta\\varepsilon = \\frac{520}{70000} + 2\\left(\\frac{520}{1360}\\right)^{1/0.150} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(0.01072\\)",
+              "explain": "응력 감소 폭의 절반인 \\(260\\,\\mathrm{MPa}\\)에서 단조 곡선의 변형률을 읽고 두 배로 늘립니다. 탄성분 \\(0.00742857\\)과 소성분 \\(0.00329200\\)을 합하면 약 \\(0.01072057\\)입니다."
+            },
+            {
+              "text": "3단계: 제하 끝점의 최소 응력 \\(\\sigma_{\\min} = 320 - 520 = -200\\,\\mathrm{MPa}\\)에서의 변형률은 \\(\\varepsilon_{\\min} = \\varepsilon' - \\Delta\\varepsilon =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(0.000421\\)",
+              "explain": "반올림 전 값으로 빼면 \\(\\varepsilon_{\\min} \\approx 0.01114206 - 0.01072057 \\approx 0.000421\\)입니다. 응력은 압축이지만 시편은 아직 처음보다 약간 늘어나 있습니다."
+            }
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-05-masing-2x",
+            "belief": "반복 제하 곡선에서도 단조 Ramberg-Osgood 식의 H 를 그대로 두고 응력 변화량만 대입하면 됩니다.",
+            "refute": "제하 가지는 단조 곡선을 2배 확대한 형태이므로 반드시 2H 로 나누고 소성 항 앞에 2 를 곱해야 합니다.",
+            "why": "탄성 한계가 인장과 압축 폭으로 2배 펼쳐지기 때문입니다.",
+            "model": "모든 반복 이력 계산에서 범위 변수와 배가 계수 2 를 한 쌍으로 점검합니다.",
+            "note": "Masing 제하 가지에서는 배가 계수 2 를 빼먹으면 소성 변형률이 크게 틀립니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-3d-plasticity-flow",
+        "num": "5.2절",
+        "heading": "3차원 변형 소성이론과 증분 유동칙",
+        "topicTag": "유효 소성변형률, 소성 비압축성, 소성 할선계수, Prandtl-Reuss 증분 유동칙",
+        "defaultAsset": "fig-05-bauschinger-hardening",
+        "assets": [
+          "fig-05-bauschinger-hardening",
+          "causal-ch05-plasticity"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-bauschinger-hardening",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "소성 변형이 누적된 뒤",
+            "rationale": "평면응력 주응력 평면에서 동일한 단축 인장 하중점(\\(\\sigma'_1 = 1.50\\sigma_o,\\ x = 225.0\\))에 내접하도록 등방 경화 팽창 타원(R = 69 px)과 배응력 α = +23 px 이동 경화 타원(R = 46 px, 중심 x = 179.0)을 정확히 작도해 Bauschinger 역항복 감소 효과를 시각화했습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1.5 660 349.0' role='img' aria-label='등방 경화 대 이동 경화 항복면(배응력 α 정의)과 3차원 편차응력 항복면 위 Prandtl-Reuss 소성변형률 증분 법선칙(dε_ij^p ⊥ 항복면)'><text data-emph='title' x='330.0' y='20.0' font-size='18.0' font-weight='700' text-anchor='middle' fill='#1f2933'>항복면 경화(배응력 α)와 Prandtl-Reuss 법선 유동칙</text><rect x='10.0' y='36.0' width='312.0' height='310.0' rx='8' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><text x='166.0' y='62.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#1f2933'>(a) 등방 경화 vs 이동 경화</text><g class='axis'><line x1='56.0' y1='178.0' x2='255.5' y2='178.0' stroke='#3a4252' stroke-width='1.6'/><path d='M266.00 178.00 L255.50 182.40 L255.50 173.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='156.0' y1='264.0' x2='156.0' y2='98.5' stroke='#3a4252' stroke-width='1.6'/><path d='M156.00 88.00 L160.40 98.50 L151.60 98.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='274.0' y='183.0' font-size='16.3' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='70%'>1</tspan></text><text class='axis-name svg-math' x='167.2' y='87.0' font-size='16.3' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='70%'>2</tspan></text><path d='M202.0 132.0 L200.0 130.3 L197.9 128.8 L195.5 127.5 L192.9 126.5 L190.1 125.7 L187.2 125.2 L184.1 124.9 L180.9 124.9 L177.6 125.2 L174.2 125.7 L170.6 126.5 L167.0 127.5 L163.4 128.8 L159.7 130.3 L156.0 132.0 L152.3 134.0 L148.6 136.1 L145.0 138.5 L141.4 141.1 L137.8 143.9 L134.4 146.8 L131.1 149.9 L127.9 153.1 L124.8 156.4 L121.9 159.8 L119.1 163.4 L116.5 167.0 L114.1 170.6 L112.0 174.3 L110.0 178.0 L108.3 181.7 L106.8 185.4 L105.5 189.0 L104.5 192.6 L103.7 196.2 L103.2 199.6 L102.9 202.9 L102.9 206.1 L103.2 209.2 L103.7 212.1 L104.5 214.9 L105.5 217.5 L106.8 219.9 L108.3 222.0 L110.0 224.0 L112.0 225.7 L114.1 227.2 L116.5 228.5 L119.1 229.5 L121.9 230.3 L124.8 230.8 L127.9 231.1 L131.1 231.1 L134.4 230.8 L137.8 230.3 L141.4 229.5 L145.0 228.5 L148.6 227.2 L152.3 225.7 L156.0 224.0 L159.7 222.0 L163.4 219.9 L167.0 217.5 L170.6 214.9 L174.2 212.1 L177.6 209.2 L180.9 206.1 L184.1 202.9 L187.2 199.6 L190.1 196.2 L192.9 192.6 L195.5 189.0 L197.9 185.4 L200.0 181.7 L202.0 178.0 L203.7 174.3 L205.2 170.6 L206.5 167.0 L207.5 163.4 L208.3 159.8 L208.8 156.4 L209.1 153.1 L209.1 149.9 L208.8 146.8 L208.3 143.9 L207.5 141.1 L206.5 138.5 L205.2 136.1 L203.7 134.0 Z' fill='#f1f5f9' fill-opacity='0.45' stroke='#64748b' stroke-width='1.8' stroke-dasharray='5 4' stroke-linejoin='round'/><path d='M225.0 109.0 L222.1 106.4 L218.8 104.1 L215.2 102.2 L211.3 100.7 L207.2 99.5 L202.8 98.8 L198.2 98.4 L193.4 98.4 L188.4 98.8 L183.3 99.5 L178.0 100.7 L172.6 102.2 L167.1 104.1 L161.6 106.4 L156.0 109.0 L150.4 111.9 L144.9 115.2 L139.4 118.8 L134.0 122.7 L128.7 126.8 L123.6 131.2 L118.6 135.8 L113.8 140.6 L109.2 145.6 L104.8 150.7 L100.7 156.0 L96.8 161.4 L93.2 166.9 L89.9 172.4 L87.0 178.0 L84.4 183.6 L82.1 189.1 L80.2 194.6 L78.7 200.0 L77.5 205.3 L76.8 210.4 L76.4 215.4 L76.4 220.2 L76.8 224.8 L77.5 229.2 L78.7 233.3 L80.2 237.2 L82.1 240.8 L84.4 244.1 L87.0 247.0 L89.9 249.6 L93.2 251.9 L96.8 253.8 L100.7 255.3 L104.8 256.5 L109.2 257.2 L113.8 257.6 L118.6 257.6 L123.6 257.2 L128.7 256.5 L134.0 255.3 L139.4 253.8 L144.9 251.9 L150.4 249.6 L156.0 247.0 L161.6 244.1 L167.1 240.8 L172.6 237.2 L178.0 233.3 L183.3 229.2 L188.4 224.8 L193.4 220.2 L198.2 215.4 L202.8 210.4 L207.2 205.3 L211.3 200.0 L215.2 194.6 L218.8 189.1 L222.1 183.6 L225.0 178.0 L227.6 172.4 L229.9 166.9 L231.8 161.4 L233.3 156.0 L234.5 150.7 L235.2 145.6 L235.6 140.6 L235.6 135.8 L235.2 131.2 L234.5 126.8 L233.3 122.7 L231.8 118.8 L229.9 115.2 L227.6 111.9 Z' fill='none' stroke='#1d4ed8' stroke-width='2.3' stroke-linejoin='round'/><path d='M225.0 132.0 L226.7 134.0 L228.2 136.1 L229.5 138.5 L230.5 141.1 L231.3 143.9 L231.8 146.8 L232.1 149.9 L232.1 153.1 L231.8 156.4 L231.3 159.8 L230.5 163.4 L229.5 167.0 L228.2 170.6 L226.7 174.3 L225.0 178.0 L223.0 181.7 L220.9 185.4 L218.5 189.0 L215.9 192.6 L213.1 196.2 L210.2 199.6 L207.1 202.9 L203.9 206.1 L200.6 209.2 L197.2 212.1 L193.6 214.9 L190.0 217.5 L186.4 219.9 L182.7 222.0 L179.0 224.0 L175.3 225.7 L171.6 227.2 L168.0 228.5 L164.4 229.5 L160.8 230.3 L157.4 230.8 L154.1 231.1 L150.9 231.1 L147.8 230.8 L144.9 230.3 L142.1 229.5 L139.5 228.5 L137.1 227.2 L135.0 225.7 L133.0 224.0 L131.3 222.0 L129.8 219.9 L128.5 217.5 L127.5 214.9 L126.7 212.1 L126.2 209.2 L125.9 206.1 L125.9 202.9 L126.2 199.6 L126.7 196.2 L127.5 192.6 L128.5 189.0 L129.8 185.4 L131.3 181.7 L133.0 178.0 L135.0 174.3 L137.1 170.6 L139.5 167.0 L142.1 163.4 L144.9 159.8 L147.8 156.4 L150.9 153.1 L154.1 149.9 L157.4 146.8 L160.8 143.9 L164.4 141.1 L168.0 138.5 L171.6 136.1 L175.3 134.0 L179.0 132.0 L182.7 130.3 L186.4 128.8 L190.0 127.5 L193.6 126.5 L197.2 125.7 L200.6 125.2 L203.9 124.9 L207.1 124.9 L210.2 125.2 L213.1 125.7 L215.9 126.5 L218.5 127.5 L220.9 128.8 L223.0 130.3 Z' fill='none' stroke='#c2410c' stroke-width='2.4' stroke-linejoin='round'/><line x1='156.0' y1='178.0' x2='170.5' y2='178.0' stroke='#b91c1c' stroke-width='2.3'/><path d='M179.00 178.00 L170.50 181.60 L170.50 174.40 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='179.0' y='158.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#b91c1c' paint-order='stroke fill' stroke='#ffffff' stroke-width='4.0' stroke-linejoin='round'>α</text><line x1='24.0' y1='286.0' x2='44.0' y2='286.0' stroke='#1d4ed8' stroke-width='2.3'/><text x='50.0' y='291.0' font-size='16.3' text-anchor='start' fill='#1d4ed8'>등방 경화</text><line x1='154.0' y1='286.0' x2='174.0' y2='286.0' stroke='#c2410c' stroke-width='2.4'/><text x='180.0' y='291.0' font-size='16.3' text-anchor='start' fill='#c2410c'>이동 경화</text><text x='24.0' y='326.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#b91c1c'>α: 배응력 (항복면 중심 이동)</text><rect x='336.0' y='36.0' width='314.0' height='310.0' rx='8' fill='#ffffff' stroke='#0f766e' stroke-width='1.5'/><text x='493.0' y='62.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#0f766e'>(b) Prandtl-Reuss 법선 유동칙</text><circle cx='490.0' cy='166.0' r='54.0' fill='#ecfdf5' fill-opacity='0.50' stroke='#0f766e' stroke-width='2.5'/><circle cx='490.0' cy='166.0' r='3.2' fill='#3a4252'/><line class='guide' x1='559.6' y1='167.4' x2='505.5' y2='98.1' stroke='#64748b' stroke-width='1.4' stroke-dasharray='5 3'/><line x1='540.4' y1='126.6' x2='534.3' y2='118.7' stroke='#3a4252' stroke-width='1.3'/><line x1='534.3' y1='118.7' x2='526.4' y2='124.9' stroke='#3a4252' stroke-width='1.3'/><line x1='490.0' y1='166.0' x2='521.1' y2='141.7' stroke='#1d4ed8' stroke-width='2.2'/><path d='M528.22 136.14 L523.34 144.52 L518.91 138.84 Z' fill='#1d4ed8' stroke='#1d4ed8' stroke-width='0.75' stroke-linejoin='round'/><line x1='536.1' y1='130.0' x2='561.3' y2='110.3' stroke='#b91c1c' stroke-width='2.5'/><path d='M568.80 104.43 L563.78 113.43 L558.85 107.13 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><circle cx='532.6' cy='132.8' r='4.2' fill='#1d4ed8' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='514.0' y='184.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#1d4ed8'>s<tspan dy='2.5' font-size='85%'>ij</tspan></text><text class='svg-math' x='558.0' y='94.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#b91c1c'>dε<tspan dy='-7.8' font-size='84%'>p</tspan><tspan dy='13.2' dx='-7.8' font-size='84%'>ij</tspan></text><text x='490.0' y='248.0' font-size='16.3' text-anchor='middle' fill='#0f766e'>편차응력 항복면 (π-평면)</text><text x='352.0' y='292.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#b91c1c'>dε<tspan dy='-7.8' font-size='84%'>p</tspan><tspan dy='13.2' dx='-7.8' font-size='84%'>ij</tspan><tspan dy='-5.4' font-size='100%'> ⊥ 항복면 (법선 방향)</tspan></text><text x='352.0' y='326.0' font-size='16.3' text-anchor='start' fill='#1d4ed8'>편차응력 s<tspan dy='2.5' font-size='85%'>ij</tspan><tspan dy='-2.5' font-size='100%'> 비례, 체적 불변</tspan></text></svg>",
+            "afterParagraph": 11,
+            "title": "등방 경화와 이동 경화의 항복곡면 이동 및 Bauschinger 효과",
+            "caption": "이동 경화는 항복곡면 크기를 유지한 채 중심을 옮겨 역방향 조기 항복을 모사합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-3d-plasticity-flow-b1",
+            "anchor": "소성 변형은 부피가 보존(\\(\\nu_p = 0.5\\))되므로 변형 소성이론은 탄성 \\((E, \\nu)\\)에 소성 할선계수 \\(E_p = \\frac{\\bar{\\sigma}}{\\bar{\\varepsilon}_p}\\)와 \\(0.5\\)를 더해 전체 변형률을 산출합니다.",
+            "prose": "다축 응력 상태에서 [[ch02:sec-vonmises-oct|2장]]의 von Mises 유효응력 \\(\\bar{\\sigma}\\)에 짝을 이루는 **유효 소성변형률** \\(\\bar{\\varepsilon}_p\\)은 단축 인장 시 \\(\\bar{\\varepsilon}_p = \\varepsilon_{p1}\\)으로 환원되도록 정의합니다.\n\n\\(\\bar{\\varepsilon}_p = \\frac{\\sqrt{2}}{3}\\sqrt{(\\varepsilon_{p1} - \\varepsilon_{p2})^2 + (\\varepsilon_{p2} - \\varepsilon_{p3})^2 + (\\varepsilon_{p3} - \\varepsilon_{p1})^2}\\)\n\n전위 슬립은 체적을 바꾸지 않아(\\(\\varepsilon_{px} + \\varepsilon_{py} + \\varepsilon_{pz} = 0\\)) 소성 포아송비 \\(\\nu_p = 0.5\\)가 성립합니다. 비례 하중의 **변형 소성이론**에서는 탄성 항과 소성 할선계수 \\(E_p = \\frac{\\bar{\\sigma}}{\\bar{\\varepsilon}_p}\\) 항을 합쳐 일반화 포아송비 \\(\\nu_t\\)로 정리합니다.\n\n\\(\\varepsilon_x = \\frac{1}{E}[\\sigma_x - \\nu(\\sigma_y + \\sigma_z)] + \\frac{1}{E_p}[\\sigma_x - 0.5(\\sigma_y + \\sigma_z)] = \\frac{1}{E_t}[\\sigma_x - \\nu_t(\\sigma_y + \\sigma_z)]\\)\n\n여기서 \\(E_t = \\frac{\\bar{\\sigma}}{\\bar{\\varepsilon}}\\), \\(\\nu_t = \\frac{\\nu\\bar{\\sigma} + 0.5E\\bar{\\varepsilon}_p}{E\\bar{\\varepsilon}}\\)이며, 소성 변형이 커질수록 \\(\\nu_t\\)는 \\(\\nu\\)에서 \\(0.5\\)로 수렴합니다.\n\n유효 소성변형률 \\(\\bar{\\varepsilon}_p\\) 앞의 계수가 \\(\\frac{\\sqrt{2}}{3}\\)로 정해지는 이유는 단축 인장 소성 상태(\\(\\varepsilon_{p1} = \\varepsilon_p,\\ \\varepsilon_{p2} = \\varepsilon_{p3} = -0.5\\varepsilon_p\\))를 대입했을 때 \\(\\bar{\\varepsilon}_p = \\frac{\\sqrt{2}}{3}\\sqrt{(1.5\\varepsilon_p)^2 + 0 + (-1.5\\varepsilon_p)^2} = \\varepsilon_p\\)로 정확히 환원되도록 정규화했기 때문입니다. 변형 소성이론의 일반화 포아송비 \\(\\nu_t = \\frac{\\nu\\bar{\\sigma} + 0.5E\\bar{\\varepsilon}_p}{E\\bar{\\varepsilon}}\\)는 탄성 영역(\\(\\bar{\\varepsilon}_p = 0\\))에서 \\(\\nu_t = \\nu\\)로 시작해 소성 변형이 탄성 변형을 압도할수록 비압축 한계인 \\(0.5\\)에 점근합니다. 이때 다축 유효응력-유효변형률 관계 \\(\\bar{\\varepsilon} = f(\\bar{\\sigma})\\)가 단축 인장 곡선과 동일한 함수 형태를 그대로 공유하므로, 비례 하중 문제에서는 3차원 소성 변형률을 대수식만으로 신속히 계산할 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch05-plasticity",
+              "step": 1
+            },
+            "rigor": {
+              "title": "소성 비압축성과 변형 소성이론 할선계수·포아송비 전이",
+              "chunks": [
+                "E_p = \\frac{\\bar{\\sigma}}{\\bar{\\varepsilon}_p}, \\qquad E_t = \\frac{\\bar{\\sigma}}{\\bar{\\varepsilon}}, \\qquad \\nu_t = \\frac{\\nu\\bar{\\sigma} + 0.5E\\bar{\\varepsilon}_p}{E\\bar{\\varepsilon}}"
+              ],
+              "items": [
+                "부피 보존 법칙: 소성 변형은 원자면 전위 슬립에 의한 전단 변형이므로 체적이 변하지 않아 \\(\\varepsilon_{px} + \\varepsilon_{py} + \\varepsilon_{pz} = 0\\)과 \\(\\nu_p = 0.5\\)가 엄밀히 성립합니다.",
+                "적용 한계 경계: 변형 소성이론은 본질적으로 비선형 탄성 모형과 같아서, 응력 성분들이 일정한 비율로 단조 증가하는 **비례 하중**에서만 물리적으로 타당하며 제하나 하중 경로 굴절에는 쓸 수 없습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-3d-plasticity-flow-b2",
+            "anchor": "하중 경로가 꺾이거나 주축이 회전하는 비비례 3차원 하중에서는 편차응력 \\(s_{ij}\\)에 비례하는 Prandtl-Reuss 증분 유동칙 \\(d\\varepsilon_{ij}^p = \\frac{3}{2}\\frac{d\\bar{\\varepsilon}_p}{\\bar{\\sigma}}s_{ij}\\)을 경로 따라 적분합니다.",
+            "prose": "변형 소성이론은 최종 응력만으로 변형률을 결정하므로 응력비와 주축 방향이 고정된 비례 하중에서만 정확합니다. 하중 경로가 중간에 꺾이거나 주축이 회전하는 일반 3차원 소성에서는 매 순간 소성변형률 증분이 현재의 편차응력 \\(s_{ij}\\)에 비례하는 **Prandtl-Reuss 증분 유동칙**을 적분해야 합니다.\n\n\\(d\\varepsilon_{ij}^p = d\\lambda\\, s_{ij} = \\frac{3}{2}\\frac{d\\bar{\\varepsilon}_p}{\\bar{\\sigma}} s_{ij}\\)\n\n예를 들어 양단이 닫힌 원통 압력용기(\\(\\sigma_1 = 2\\sigma_2,\\ \\sigma_3 = 0\\))에서는 축방향 편차응력 \\(s_2 = \\sigma_2 - \\frac{\\sigma_1 + \\sigma_2}{3} = 0\\)이므로 소성 팽창이 진행되는 동안 축방향 소성변형률 \\(\\varepsilon_{p2} = 0\\)이 유지됩니다.\n\nPrandtl-Reuss 증분 유동칙 \\(d\\varepsilon_{ij}^p = d\\lambda\\, s_{ij}\\)은 소성변형률 증분 벡터가 항상 \\(J_2\\) 항복 곡면의 외향 법선 방향(\\(\\frac{\\partial f}{\\partial\\sigma_{ij}} \\propto s_{ij}\\))을 향한다는 **연관 유동칙(associated flow rule)**의 표현입니다. 실제 수치로 양단 밀폐 원통 압력용기의 소성 팽창을 검산해 보면, \\(\\sigma_1 = 360\\,\\mathrm{MPa},\\ \\sigma_2 = 180\\,\\mathrm{MPa},\\ \\sigma_3 = 0\\)이고 \\(E_p = 42\\,\\mathrm{GPa}\\)일 때 축방향 소성변형률은 \\(\\varepsilon_{p2} = \\frac{1}{E_p}(\\sigma_2 - 0.5\\sigma_1) = \\frac{1}{42000}(180 - 180) = 0\\)이 됩니다. 즉 밀폐 원통은 내압으로 소성 팽창하더라도 벽 두께만 얇아지며 반경이 커질 뿐 전체 길이는 소성적으로 늘어나지 않습니다. 또한 반복 다축 소성에서는 등방 경화(항복면 크기 확대)와 이동 경화(항복면 중심을 배응력 \\(\\boldsymbol{\\alpha}\\)만큼 이동)를 구분해 Bauschinger 효과를 반영합니다.",
+            "stageState": {
+              "assetId": "fig-05-bauschinger-hardening",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "Prandtl-Reuss 연관 유동칙과 비비례 경로 적분",
+              "chunks": [
+                "d\\varepsilon_{ij}^p = \\frac{3}{2}\\frac{d\\bar{\\varepsilon}_p}{\\bar{\\sigma}}s_{ij}, \\qquad s_{ij} = \\sigma_{ij} - \\frac{1}{3}\\sigma_{kk}\\delta_{ij}"
+              ],
+              "items": [
+                "비례 하중 환원: 응력 성분비가 경로 내내 고정(\\(\\frac{s_{ij}}{\\bar{\\sigma}} = \\text{const}\\))이면 증분식을 적분한 결과 \\(\\varepsilon_{ij}^p = \\frac{3}{2}\\frac{\\bar{\\varepsilon}_p}{\\bar{\\sigma}}s_{ij}\\)가 되어 앞 Beat의 변형 소성이론과 완전히 일치합니다.",
+                "등방 대 이동 경화: 등방 경화는 항복면 중심이 고정된 채 반지름만 커지지만, 이동 경화는 항복면 크기를 유지하고 중심을 배응력 \\(\\alpha\\)만큼 옮겨 하중 반전 시 조기 항복을 정확히 포착합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-flow-01",
+            "title": "소성 변형 증가 시 일반화 포아송비가 0.5로 수렴하는 이유",
+            "prompt": "탄성 변형과 달리 소성변형률이 커질수록 전체 변형률의 일반화 포아송비 \\(\\nu_t\\)가 \\(0.3\\)에서 \\(0.5\\)로 수렴하는 물리적 이유는 무엇인가요?",
+            "answer": "소성 변형은 전위 슬립으로 일어나 부피 변화가 0(\\(\\nu_p = 0.5\\))이므로, 소성 성분이 탄성 성분보다 압도적으로 커지면 가중 평균인 \\(\\nu_t\\)도 0.5에 수렴하기 때문입니다."
+          },
+          {
+            "id": "wu-ch05-flow-02",
+            "title": "닫힌 원통 압력용기의 소성 팽창 시 축방향 소성변형률",
+            "prompt": "양단이 닫힌 얇은 원통 압력용기(\\(\\sigma_1 = 2\\sigma_2,\\ \\sigma_3 = 0\\))가 항복을 넘어 소성 팽창할 때 축방향 소성변형률 \\(\\varepsilon_{p2}\\)는 얼마인가요?",
+            "answer": "0입니다 — 소성 포아송비 \\(\\nu_p = 0.5\\)에서 \\(\\varepsilon_{p2} = \\frac{1}{E_p}(\\sigma_2 - 0.5\\sigma_1) = 0\\)(편차응력 \\(s_2 = 0\\))이 되어 소성변형은 원주 방향 팽창과 두께 감소로 나타납니다. 축방향 탄성변형은 남을 수 있습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "변형 소성이론과 Prandtl-Reuss 증분 유동칙의 적용 분기",
+          "prompt": "다축 소성 해석에서 비례 하중과 비비례 경로(인장 후 비틀림)를 만났을 때 올바른 이론 선택을 고르시오.",
+          "slot1Label": "① 먼저 축인장 항복을 일으킨 뒤 응력을 유지한 채 비틀림을 추가하는 비비례 경로 해석",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "하중 경로와 무관하게 최종 응력 성분만으로 소성변형률을 구하는 변형 소성이론 적용"
+            },
+            {
+              "id": "b",
+              "label": "응력 이력을 따라 \\(d\\varepsilon_{ij}^p = \\frac{3}{2}\\frac{d\\bar{\\varepsilon}_p}{\\bar{\\sigma}}s_{ij}\\)을 적분하는 Prandtl-Reuss 증분 유동칙 필수"
+            },
+            {
+              "id": "c",
+              "label": "정수압 평균응력 \\(\\sigma_h\\)에 비례하는 체적 변형률 증분 유동칙으로 직접 적분"
+            }
+          ],
+          "slot2Label": "② 소성 변형이 탄성 변형보다 20배 큰 다축 인장 상태에서 전체 포아송비 \\(\\nu_t\\) 근사값",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "재료 고유의 탄성 값 \\(\\nu = 0.30\\) 그대로 유지"
+            },
+            {
+              "id": "y",
+              "label": "소성 비압축성이 지배해 \\(0.50\\)에 매우 근접"
+            },
+            {
+              "id": "z",
+              "label": "소성 팽창이 커지므로 포아송비가 \\(0\\)으로 감소"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "y",
+          "okMsg": "경로가 꺾이는 비비례 하중은 증분 유동칙 적분이 필수이며, 대소성 영역에서는 체적 불변 때문에 일반화 포아송비 \\(\\nu_t \\to 0.5\\)가 됩니다.",
+          "errMsg": "변형 소성이론은 비례 하중 전용이며, 소성 변형이 지배하면 \\(\\nu_t\\)는 0.5로 수렴합니다.",
+          "objectives": [
+            "lo2"
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-05-isotropic-bauschinger",
+            "belief": "반복 하중 해석에 등방 경화 모델만 써도 압축 역항복 응력이 정확히 맞습니다.",
+            "refute": "등방 경화는 압축 항복강도까지 커졌다고 보므로 실제 Bauschinger 조기 항복을 놓치고 변형 폭을 과소평가합니다.",
+            "why": "배응력 이동 효과를 반영하지 않기 때문입니다.",
+            "model": "반복 응력-변형률 이력 해석에는 이동 경화 또는 Masing 모델을 선택합니다.",
+            "note": "역방향 반복 하중에는 등방 경화 대신 이동 경화가 물리적으로 타당합니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-elastoplastic-bending",
+        "num": "5.3절",
+        "heading": "탄소성 굽힘 모멘트와 제하 잔류응력",
+        "topicTag": "사각 보 탄소성 굽힘, 전소성 형상계수, 탄성 제하 잔류응력, 마름모 보 멱경화",
+        "defaultAsset": "fig-05-bending-residual",
+        "assets": [
+          "fig-05-bending-residual",
+          "causal-ch05-plasticity"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-bending-residual",
+            "kind": "structural",
+            "groundClass": "other",
+            "anchorText": "최대 모멘트",
+            "rationale": "사각단면 보에 탄소성 모멘트 σ′ 를 가했다가 탄성 제하 Δσ 로 하중을 0으로 만들 때 외곽에 압축 잔류응력 σrc 가 남고 내측 탄소성 경계 yb 에서 부호가 역전되는 삼단 중첩 구조를 보입니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -7.2 630 278.4' role='img' aria-label='탄소성 굽힘 하중 σ′ 분포, 탄성 제하 Δσ 분포, 그리고 제하 후 보 외곽에 압축이 남는 잔류응력 σr 분포'><text x='315' y='12' font-size='17.5' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>사각 보 탄소성 굽힘과 탄성 제하 잔류응력</text><text x='104.0' y='56' font-size='15.5' text-anchor='middle' fill='#0072B2' font-weight='600'>(a) 최대 하중 σ′</text><text x='308.0' y='56' font-size='15.5' text-anchor='middle' fill='#475569' font-weight='600'>(b) 탄성 제하 -Δσ</text><text x='514.0' y='56' font-size='15.5' text-anchor='middle' fill='#D55E00' font-weight='600'>(c) 잔류응력 σ<tspan dy='2.5' font-size='85%'>r</tspan></text><g class='axis'><line x1='104.0' y1='264.0' x2='104.0' y2='74.0' stroke='#3a4252' stroke-width='1.6'/><path d='M104.00 64.00 L108.25 74.00 L99.75 74.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='308.0' y1='264.0' x2='308.0' y2='74.0' stroke='#3a4252' stroke-width='1.6'/><path d='M308.00 64.00 L312.25 74.00 L303.75 74.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='514.0' y1='264.0' x2='514.0' y2='74.0' stroke='#3a4252' stroke-width='1.6'/><path d='M514.00 64.00 L518.25 74.00 L509.75 74.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><line class='guide' x1='36.0' y1='166.0' x2='172.0' y2='166.0' stroke='#cbd5e1' stroke-width='1.1'/><line class='guide' x1='230.0' y1='166.0' x2='386.0' y2='166.0' stroke='#cbd5e1' stroke-width='1.1'/><line class='guide' x1='450.0' y1='166.0' x2='578.0' y2='166.0' stroke='#cbd5e1' stroke-width='1.1'/><text x='204' y='172' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>+</text><text x='412' y='172' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>=</text><path d='M56.0 252.0 L56.0 194.7 L152.0 137.3 L152.0 80.0' fill='none' stroke='#0072B2' stroke-width='2.8' stroke-linejoin='round'/><path class='guide' d='M377.3 252.0 L238.7 80.0' fill='none' stroke='#475569' stroke-width='2.4' stroke-dasharray='6 4'/><path d='M535.3 252.0 L489.1 194.7 L538.9 137.3 L492.7 80.0' fill='none' stroke='#D55E00' stroke-width='2.8' stroke-linejoin='round'/><text x='92.0' y='80.0' font-size='15.5' fill='#1f2933' text-anchor='end'>+c</text><text x='92.0' y='262.0' font-size='15.5' fill='#1f2933' text-anchor='end'>-c</text><text x='160.0' y='90.0' font-size='15.5' fill='#0072B2' text-anchor='start'>σ<tspan dy='2.5' font-size='85%'>o</tspan></text><text x='478.0' y='90.0' font-size='15.5' fill='#D55E00' text-anchor='end'>σ<tspan dy='2.5' font-size='85%'>rc</tspan><tspan dy='-2.5' font-size='100%'> &lt; 0</tspan></text><text x='550.0' y='142.3' font-size='15.5' fill='#D55E00' text-anchor='start'>y<tspan dy='2.5' font-size='85%'>b</tspan></text><text x='544.0' y='262.0' font-size='15.5' fill='#D55E00' text-anchor='start'>+인장</text></svg>",
+            "afterParagraph": 4,
+            "title": "직사각형 보 탄소성 굽힘 응력과 제하 후 잔류응력 분포",
+            "caption": "탄성 코어 복원력 때문에 인장 항복한 바깥 표면에는 압축 잔류응력이 갇힙니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-elastoplastic-bending-b1",
+            "anchor": "탄성-완전소성 사각 보(폭 \\(t\\), 높이 \\(2c\\))는 항복 경계 \\(y_b = \\frac{\\sigma_o c}{E\\varepsilon_c}\\) 바깥이 \\(\\pm\\sigma_o\\)로 평탄화되어 전소성 모멘트가 초기 항복의 1.5배(\\(M_o = 1.5M_i\\))에 이릅니다.",
+            "prose": "폭 \\(t\\), 높이 \\(2c\\)인 직사각형 보가 탄성-완전소성 거동을 할 때 소성 구간이 생겨도 평면 단면 유지 가정(\\(\\varepsilon = \\frac{y}{c}\\varepsilon_c\\))은 성립합니다([[고체역학@ch07:sec-elastic-plastic|고체역학 7장]]). 외곽 변형률 \\(\\varepsilon_c > \\varepsilon_o = \\frac{\\sigma_o}{E}\\)이면 탄성-소성 경계 깊이 \\(y_b = \\frac{\\sigma_o c}{E\\varepsilon_c}\\) 바깥쪽 응력이 \\(\\pm\\sigma_o\\)로 고정되며 굽힘모멘트는 다음과 같이 적분됩니다.\n\n\\(M_i = \\frac{2}{3} t c^2 \\sigma_o, \\qquad M_o = t c^2 \\sigma_o = 1.5 M_i, \\qquad M = t c^2 \\sigma_o \\left[1 - \\frac{1}{3}\\left(\\frac{\\sigma_o}{E\\varepsilon_c}\\right)^2\\right]\\)\n\n전소성 모멘트 대 초기 항복 모멘트 비인 **형상계수**는 단면 형상에 따라 달라져 사각 단면 1.5, 중실 원형축 약 1.70, 마름모 단면 2.0입니다. 단순 멱경화(\\(\\sigma = H_2\\varepsilon^{n_2}\\)) 마름모 보(폭 \\(b\\), 반높이 \\(c\\))의 모멘트는 \\(M = \\frac{2 b c^2 H_2 \\varepsilon_c^{n_2}}{(n_2 + 2)(n_2 + 3)}\\)으로 닫힙니다.\n\n탄소성 굽힘에서 응력 분포가 탄성 코어(\\(|y| \\le y_b\\))의 선형 구간과 바깥 소성 영역(\\(y_b < |y| \\le c\\))의 평탄 구간(\\(\\pm\\sigma_o\\))으로 꺾이더라도, 단면 기하 운동학인 평면 단면 유지 가정(\\(\\varepsilon(y) = \\frac{y}{c}\\varepsilon_c\\))은 그대로 유지됩니다. 따라서 내력 모멘트 적분 \\(M = 2\\int_0^{y_b} \\left(\\frac{y}{y_b}\\sigma_o\\right) y t\\,dy + 2\\int_{y_b}^{c} \\sigma_o y t\\,dy\\)를 수행하면 탄성 코어 깊이 \\(y_b = \\frac{\\sigma_o c}{E\\varepsilon_c}\\)가 0으로 수렴할 때(\\(\\varepsilon_c \\to \\infty\\)) 전소성 힌지 모멘트 \\(M_o = tc^2\\sigma_o = 1.5M_i\\)에 점근합니다. 형상계수는 중립축 가까이에 단면적이 많이 몰릴수록 커지므로, I형강(약 1.12)은 작고 직사각형(1.5), 중실 원형(약 1.70), 마름모 단면(2.0) 순으로 초기 항복 이후 예비 모멘트 여력이 커집니다.",
+            "stageState": {
+              "assetId": "fig-05-bending-residual",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "탄소성 보 모멘트 적분과 단면 형상계수 비교",
+              "chunks": [
+                "y_b = \\frac{\\sigma_o c}{E\\varepsilon_c}, \\qquad M = tc^2\\sigma_o\\left[1 - \\frac{1}{3}\\left(\\frac{y_b}{c}\\right)^2\\right], \\qquad f_{\\text{shape}} = \\frac{M_o}{M_i}"
+              ],
+              "items": [
+                "형상계수의 물리적 의미: 전소성 힌지 형성까지 초기 항복 이후 추가로 견딜 수 있는 모멘트 비율로, 직사각형 \\(1.5\\), 중실 원형 \\(1.70\\), 마름모 \\(2.0\\) 순으로 소성 예비 강도가 큽니다.",
+                "멱경화 마름모 보 해석: 단순 거듭제곱 경화(\\(\\sigma = H_2\\varepsilon^{n_2}\\))에서 \\(n_2 = 0\\)을 넣으면 완전소성 마름모 모멘트 \\(\\frac{1}{3}bc^2 H_2\\), \\(n_2 = 1\\)을 넣으면 선형 탄성 모멘트 \\(\\frac{1}{6}bc^2 H_2\\varepsilon_c\\)로 정확히 환원되어 형상계수 \\(2.0\\)을 검증할 수 있습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-elastoplastic-bending-b2",
+            "anchor": "소성 굽힘 모멘트 \\(M'\\)을 완전 제하하면 탄성 선형 분포 \\(\\Delta\\sigma_c = \\frac{3M'}{2tc^2}\\)가 차감되어, 인장 항복한 바깥 표면에는 최대 \\(-0.5\\sigma_o\\)의 압축 잔류응력이 남고 코어 경계 \\(y_b\\)에는 인장 잔류응력이 형성됩니다.",
+            "prose": "최대 모멘트 \\(M'\\)까지 소성 굽힘한 뒤 하중을 완전히 제거(\\(M' - \\Delta M = 0\\))하면, 역항복이 없는 한 제하 과정은 순수 탄성 분포 \\(\\Delta\\sigma = \\frac{\\Delta M\\, y}{I}\\)를 따릅니다. 외곽 \\(y = +c\\)에서 \\(\\Delta\\sigma_c = \\frac{3M'}{2tc^2}\\)을 뺀 **잔류응력**과 영구 변형률은 다음과 같습니다.\n\n\\(\\sigma_{rc} = -\\frac{\\sigma_o}{2}\\left[1 - \\left(\\frac{\\sigma_o}{E\\varepsilon'_c}\\right)^2\\right], \\qquad \\varepsilon_{rc} = \\frac{\\sigma_o}{2E}\\left[-3 + 2\\left(\\frac{E\\varepsilon'_c}{\\sigma_o}\\right) + \\left(\\frac{\\sigma_o}{E\\varepsilon'_c}\\right)^2\\right]\\)\n\n인장으로 항복했던 상단 표면은 안쪽 탄성 코어의 복원력(springback) 때문에 압축 잔류응력(\\(\\sigma_{rc} < 0\\), 전소성 극한 최대 \\(-0.5\\sigma_o\\))이 갇히며, 외부 모멘트가 0인 평형 조건(\\(\\int\\sigma_r\\,dA = 0,\\ \\int\\sigma_r y\\,dA = 0\\))을 맞추기 위해 탄성 코어 경계 \\(y = +y_b\\) 지점은 인장 잔류응력 정점을 이룹니다.\n\n실제 사각 보 수치로 소성 굽힘과 제하 잔류응력을 검산해 봅니다. 폭 \\(t = 20\\,\\mathrm{mm}\\), 높이 \\(2c = 40\\,\\mathrm{mm}\\)(\\(c = 20\\,\\mathrm{mm}\\))인 강보(\\(\\sigma_o = 300\\,\\mathrm{MPa},\\ E = 200\\,\\mathrm{GPa},\\ \\varepsilon_o = 0.0015\\))를 외곽 변형률 \\(\\varepsilon'_c = 0.0030 = 2\\varepsilon_o\\)까지 굽히면 탄성 코어 경계는 \\(y_b = \\frac{20}{2} = 10.0\\,\\mathrm{mm}\\), 최대 모멘트는 \\(M' = 0.020(0.020)^2(300\\times 10^6)\\left(1 - \\frac{1}{12}\\right)\\times 10^{-3} = 2.20\\,\\mathrm{kN\\cdot m}\\)입니다. 이 모멘트를 탄성적으로 완전 제하하면 외곽에는 \\(\\Delta\\sigma_c = \\frac{3(2200)}{2(0.020)(0.020)^2} = 412.5\\,\\mathrm{MPa}\\)이 차감되어 상단 표면에 \\(\\sigma_{rc} = 300 - 412.5 = -112.5\\,\\mathrm{MPa}\\)의 압축 잔류응력이 남고, 탄성-소성 경계 \\(y = +10\\,\\mathrm{mm}\\)에는 \\(300 - 206.25 = +93.75\\,\\mathrm{MPa}\\)의 인장 잔류응력 정점이 형성됩니다.",
+            "stageState": {
+              "assetId": "causal-ch05-plasticity",
+              "step": 2
+            },
+            "rigor": {
+              "title": "탄성 제하 중첩 원리와 잔류응력 자가평형 검증",
+              "chunks": [
+                "\\sigma_r(y) = \\sigma'(y) - \\frac{M' y}{I}, \\qquad \\int_A \\sigma_r\\,dA = 0, \\qquad \\int_A \\sigma_r y\\,dA = 0"
+              ],
+              "items": [
+                "역항복 없음 조건: 사각 보의 탄성 제하 최대 응력 변화는 전소성 극한에서도 \\(1.5\\sigma_o < 2\\sigma_o\\)이므로, 탄성-완전소성 사각 보는 완전 제하 중에 역방향 항복이 일어나지 않아 선형 탄성 제하 중첩이 엄밀히 성립합니다.",
+                "스프링백 및 피로 효과: 판재 굽힘 성형 후 목표 각도보다 되돌아오는 스프링백 각도는 \\(\\Delta\\varepsilon_c = \\frac{\\Delta\\sigma_c}{E}\\)에서 계산되며, 인장 측 표면에 남는 압축 잔류응력은 같은 방향 반복 굽힘 피로 수명을 향상시킵니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-bend-01",
+            "title": "굽힘을 제거한 뒤 코어 경계의 잔류응력",
+            "prompt": "직사각형 탄성·완전소성 보에서 인장 쪽 표면까지의 거리는 \\(c\\), 탄성 코어의 반높이는 \\(0<y_b<c\\)입니다. 부분 항복 후 역항복 없이 완전히 제하하면 \\(y=y_b\\)에 남는 응력의 부호는 무엇인가요?",
+            "answer": "인장입니다. \\(u=\\frac{y_b}{c}\\)로 놓으면 코어 경계에서 항복응력에 대한 제하 응력의 비는 \\(\\frac{u(3-u^2)}{2}\\)입니다. 잔류응력의 비는 \\(1-\\frac{u(3-u^2)}{2}=\\frac{1-u)^2(2+u}{2}>0\\)입니다. 단면의 평형만으로는 그 위치의 부호를 정할 수 없습니다."
+          },
+          {
+            "id": "wu-ch05-bend-02",
+            "title": "마름모 단면 형상계수가 사각 단면보다 큰 이유",
+            "prompt": "직사각형 보의 전소성 형상계수는 1.5인데 마름모 단면 보는 왜 2.0으로 더 큰가요?",
+            "answer": "마름모 단면은 면적이 중립축 부근에 집중되어 초기 외곽 항복 모멘트 \\(M_i\\)가 상대적으로 작고, 안쪽 넓은 면적이 뒤늦게 소성 항복에 참여하며 모멘트 여유가 두 배까지 커지기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "탄소성 굽힘 제하 잔류응력 부호와 역항복 검산",
+          "prompt": "사각 강보에 양의 굽힘 모멘트 \\(M'\\)을 가해 상단 인장 항복을 일으킨 뒤 완전 제하할 때 잔류응력 계산의 첫 점검을 고르시오.",
+          "slot1Label": "① 완전 제하 직후 상단 외곽(\\(y = +c\\))의 잔류응력 부호와 크기 상한",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "압축(\\(\\sigma_{rc} < 0\\))이며 전소성 극한에서도 크기 \\(0.5\\sigma_o\\)를 넘지 않음"
+            },
+            {
+              "id": "b",
+              "label": "인장 항복을 겪었던 상단 표면이므로 제하 뒤에도 인장(\\(\\sigma_{rc} > 0\\))으로 \\(+\\sigma_o\\) 유지"
+            },
+            {
+              "id": "c",
+              "label": "전소성 극한에서는 탄성 제하 응력이 커져 \\(-1.5\\sigma_o\\)에 이르므로 역항복이 발생함"
+            }
+          ],
+          "slot2Label": "② 형상계수가 큰 단면(예: 마름모 단면, 2.0)을 전소성 가까이 굽힌 뒤 탄성 제하 공식 적용 전 필수 점검",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "탄성 제하 응력 차 \\(\\Delta\\sigma_c\\)가 \\(2\\sigma_o\\)를 넘어 제하 도중 외곽 역항복이 생기는지 \\(|\\sigma_r(y)| \\le \\sigma_o\\) 확인"
+            },
+            {
+              "id": "y",
+              "label": "형상계수와 무관하게 모든 단면은 역항복이 절대 불가능하므로 점검 생략"
+            },
+            {
+              "id": "z",
+              "label": "탄성 계수 \\(E\\)를 절반으로 줄여 제하 응력 계산"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "사각 보 외곽 잔류응력은 최대 \\(-0.5\\sigma_o\\)라 역항복이 없지만, 형상계수가 2.0 이상이면 탄성 제하 폭이 \\(2\\sigma_o\\)에 닿아 역항복 여부를 반드시 확인해야 합니다.",
+          "errMsg": "인장 항복했던 상단 표면은 스프링백으로 압축 잔류응력이 남으며, 탄성 제하 가정은 항상 \\(|\\sigma_r(y)| \\le \\sigma_o\\) 검산이 필요합니다.",
+          "objectives": [
+            "lo3"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch05-beam-residual",
+          "title": "직사각형 강보의 탄소성 굽힘 항복 깊이와 제하 외곽 잔류응력",
+          "given": "폭 \\(t = 20.0\\,\\mathrm{mm}\\), 높이 \\(2c = 40.0\\,\\mathrm{mm}\\)(\\(c = 20.0\\,\\mathrm{mm}\\))인 탄성-완전소성 직사각형 강보(\\(\\sigma_o = 300\\,\\mathrm{MPa},\\ E = 200\\,\\mathrm{GPa}\\))를 외곽 변형률 \\(\\varepsilon'_c = 0.00300\\)(= \\(2\\varepsilon_o\\))까지 굽혔다가 완전 제하했습니다.",
+          "objectives": [
+            "lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 초기 항복 변형률 \\(\\varepsilon_o = \\frac{300}{200000} = 0.00150\\)이므로 탄성-소성 경계 깊이는 \\(y_b = c\\frac{\\varepsilon_o}{\\varepsilon'_c} = 20.0 \\times \\frac{0.00150}{0.00300} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(10.0\\,\\mathrm{mm}\\)",
+              "explain": "단면 반높이의 정확히 절반(\\(10.0\\,\\mathrm{mm}\\)) 바깥쪽이 소성 항복 상태입니다."
+            },
+            {
+              "text": "2단계: 작용한 최대 탄소성 굽힘모멘트는 \\(M' = t c^2 \\sigma_o\\left[1 - \\frac{1}{3}\\left(\\frac{1}{2}\\right)^2\\right] =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(2.20\\,\\mathrm{kN\\cdot m}\\)",
+              "explain": "\\(0.020(0.020)^2(300\\times 10^6)\\left(1 - \\frac{1}{12}\\right) = 2400 \\times \\frac{11}{12} = 2200\\,\\mathrm{N\\cdot m} = 2.20\\,\\mathrm{kN\\cdot m}\\)입니다."
+            },
+            {
+              "text": "3단계: 완전 제하 후 상단 외곽 표면의 잔류응력은 \\(\\sigma_{rc} = -\\frac{300}{2}\\left[1 - \\left(\\frac{1}{2}\\right)^2\\right] =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(-112.5\\,\\mathrm{MPa}\\)",
+              "explain": "\\(-150 \\times 0.75 = -112.5\\,\\mathrm{MPa}\\)의 압축 잔류응력이 외곽 표면에 남습니다."
+            }
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-05-unloading-reverse-yield",
+            "belief": "제하 뒤 잔류응력도 그냥 처음에 가한 모멘트 \\(M'\\) 이 클수록 똑같이 커져서 사각 보 외곽에 항상 \\(-\\sigma_o\\) 이상의 압축이 남는다고 여깁니다.",
+            "refute": "사각 보 외곽의 탄성 제하 응력 \\(\\Delta\\sigma_c = \\frac{3M'}{2tc^2}\\) 는 전소성 한계 \\(M' \\to M_o = 1.5M_i\\) 일 때도 최대 \\(1.5\\sigma_o\\) 이므로 \\(\\sigma_{rc} = \\sigma_o - 1.5\\sigma_o = -0.5\\sigma_o\\) 를 넘지 않아 탄성 제하 가정이 성립합니다(형상계수 \\(S = \\frac{M_o}{M_i} \\approx 1.15\\) 인 I-형 보도 외곽 잔류응력이 최대 \\(-0.15\\sigma_o\\) 에 그쳐 역항복이 일어나지 않습니다). 반면 형상계수가 \\(S = \\frac{M_o}{M_i} > 2.0\\) 을 초과하는 단면(예: 마름모보다 외곽 폭이 급감하는 단면)이나 비대칭 단면에서는 완전 제하 시 역항복(\\( |\\sigma_r(y)| > \\sigma_o \\))이 발생할 수 있으므로 반드시 \\(|\\sigma_r(y)| \\le \\sigma_o\\) 를 확인해야 합니다.",
+            "why": "탄성 제하 \\(\\Delta\\sigma\\) 는 단면 모양(\\(\\frac{M_o}{M_i}\\))에 따라 크기 한계가 정해져 있어 \\(M'\\) 자리에 잘못된 비례식을 쓰면 평형 조건(\\(\\int \\sigma_r\\,dA = 0,\\ \\int \\sigma_r y\\,dA = 0\\))이 깨지기 때문입니다.",
+            "model": "잔류응력 계산 끝에는 항상 \\(|\\sigma_{rc}| \\le \\sigma_o\\) (역항복 없음)와 내부 모멘트 적분 평형을 점검합니다.",
+            "note": "사각 보의 탄성 제하 잔류응력은 극한 \\(M' \\to M_o\\) 에서도 외곽 크기가 \\(0.5\\sigma_o\\) 로 수렴하며 \\(\\sigma_o\\) 를 넘지 않습니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-elastoplastic-torsion",
+        "num": "5.4절",
+        "heading": "원형축 탄소성 비틀림과 잔류 전단응력",
+        "topicTag": "원형축 탄소성 비틀림, 전소성 형상계수, 순수전단 Ramberg-Osgood 변환, 중공축 토크",
+        "defaultAsset": "fig-05-torsion-residual",
+        "assets": [
+          "fig-05-torsion-residual",
+          "causal-ch05-plasticity"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-torsion-residual",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "내반경",
+            "rationale": "중실 원형축의 탄소성 비틀림 부하 분포, 탄성 제하선, 그리고 자기 평형 잔류 전단응력 분포를 반경비 축에 정확히 계산해 그렸습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 281.0' role='img' aria-label='중실 원형축 탄소성 비틀림 부하 응력 τ/τ_o, 탄성 제하 및 잔류 전단응력 분포(무차원 반경 r/c, 경계 반경 r_b/c)'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>중실 원형축 비틀림 부하, 제하 잔류응력</text><path d='M76.0 198.0 L216.0 168.2 L388.0 219.8 L388.0 198.0 Z' fill='#fee2e2' fill-opacity='0.35' stroke='none'/><g class='axis'><line x1='70.0' y1='198.0' x2='397.5' y2='198.0' stroke='#3a4252' stroke-width='1.6'/><path d='M408.00 198.00 L397.50 202.40 L397.50 193.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='76.0' y1='266.0' x2='76.0' y2='66.5' stroke='#3a4252' stroke-width='1.6'/><path d='M76.00 56.00 L80.40 66.50 L71.60 66.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='frac'><text x='426' y='194.02' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>r</text><line x1='418.45' y1='200' x2='433.55' y2='200' stroke='#1f2933' stroke-width='1.01' stroke-linecap='butt'/><text x='426' y='216.99' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>c</text></g><g class='frac'><text x='102' y='50.02' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>τ</text><line x1='90.64' y1='56' x2='113.36' y2='56' stroke='#1f2933' stroke-width='1.01' stroke-linecap='butt'/><text x='102' y='72.99' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>τ<tspan dy='2.5' font-size='84%'>o</tspan></text></g><text x='128.0' y='62.0' font-size='15.5' text-anchor='start' fill='#475569'>(무차원 전단응력)</text><line x1='70.0' y1='126.0' x2='76.0' y2='126.0' stroke='#1d4ed8' stroke-width='1.5'/><text class='svg-math' x='64.0' y='131.0' font-size='15.5' text-anchor='end' fill='#1d4ed8'>1.0</text><line x1='216.0' y1='198.0' x2='216.0' y2='204.0' stroke='#1d4ed8' stroke-width='1.5'/><g class='frac'><text x='216' y='250.02' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1d4ed8' font-weight='700'>r<tspan dy='2.5' font-size='84%'>b</tspan></text><line x1='204.64' y1='256' x2='227.36' y2='256' stroke='#1d4ed8' stroke-width='1.01' stroke-linecap='butt'/><text x='216' y='272.99' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1d4ed8' font-weight='700'>c</text></g><line x1='388.0' y1='198.0' x2='388.0' y2='204.0' stroke='#3a4252' stroke-width='1.5'/><text class='svg-math' x='388.0' y='262.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#1f2933'>1.0</text><line class='guide' x1='216.0' y1='126.0' x2='216.0' y2='198.0' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='5 4'/><path d='M76.0 198.0 L216.0 126.0 L302.0 126.0 L388.0 126.0' fill='none' stroke='#1d4ed8' stroke-width='2.7' stroke-linejoin='round'/><line class='guide' x1='76.0' y1='198.0' x2='388.0' y2='104.2' stroke='#64748b' stroke-width='2.0' stroke-dasharray='6 4'/><path d='M76.0 198.0 L216.0 168.2 L302.0 194.0 L388.0 219.8' fill='none' stroke='#b91c1c' stroke-width='2.6' stroke-linejoin='round'/><circle cx='216.0' cy='126.0' r='4.2' fill='#1d4ed8' stroke='#ffffff' stroke-width='1.2'/><circle cx='388.0' cy='219.8' r='4.4' fill='#b91c1c' stroke='#ffffff' stroke-width='1.2'/><rect x='446.0' y='54.0' width='176.0' height='216.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line x1='456.0' y1='80.0' x2='478.0' y2='80.0' stroke='#1d4ed8' stroke-width='2.7'/><text x='484.0' y='85.0' font-size='15.5' text-anchor='start' fill='#1d4ed8'>부하 응력</text><line class='guide' x1='456.0' y1='112.0' x2='478.0' y2='112.0' stroke='#64748b' stroke-width='2.0' stroke-dasharray='6 4'/><text x='484.0' y='117.0' font-size='15.5' text-anchor='start' fill='#475569'>탄성 제하</text><line x1='456.0' y1='144.0' x2='478.0' y2='144.0' stroke='#b91c1c' stroke-width='2.6'/><text x='484.0' y='149.0' font-size='15.5' text-anchor='start' fill='#b91c1c'>잔류 응력</text><line x1='456.0' y1='168.0' x2='612.0' y2='168.0' stroke='#e2e8f0' stroke-width='1.2'/><text x='456.0' y='194.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#b91c1c'>잔류 = 부하 − 제하</text><text x='456.0' y='224.0' font-size='15.5' text-anchor='start' fill='#1f2933'>r<tspan dy='2.5' font-size='85%'>b</tspan><tspan dy='-2.5' font-size='100%'>: 탄소성 경계</tspan></text><text x='456.0' y='252.0' font-size='15.5' text-anchor='start' fill='#475569'>c: 원형축 외반경</text></svg>",
+            "afterParagraph": 10,
+            "title": "중실 원형축 탄소성 비틀림 전단응력과 제하 잔류 전단응력",
+            "caption": "탄성 제하 직선을 빼면 외곽 표면은 반대 방향 잔류 전단응력을 갖고 내부와 평형을 이룹니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-elastoplastic-torsion-b1",
+            "anchor": "중실 원형축의 탄성-완전소성 비틀림은 전단 항복강도 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\)에서 전소성 형상계수 \\(\\frac{T_o}{T_i} = \\frac{4}{3}\\)을 가지며, 완전 제하 시 표면 잔류 전단응력은 최대 \\(-\\frac{\\tau_o}{3}\\)입니다.",
+            "prose": "반지름 \\(c\\)인 중실 원형축 순수 비틀림([[고체역학@ch09:sec-torsion-formula|고체역학 9장]])에서는 [[ch02:sec-vonmises-oct|2장]] von Mises 기준에 따라 전단 항복강도가 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\)이며, 전단변형률은 반경에 비례(\\(\\gamma = \\frac{r}{c}\\gamma_c\\))합니다. 표면 변형률 \\(\\gamma_c \\ge \\frac{\\tau_o}{G}\\)일 때 초기 항복 토크 \\(T_i\\), 전소성 토크 \\(T_o\\), 일반 탄소성 토크 \\(T\\), 그리고 완전 제하 후 표면 잔류 전단응력 \\(\\tau_{rc}\\)은 다음과 같습니다.\n\n\\(T_i = \\frac{\\pi}{2} c^3 \\tau_o, \\qquad T_o = \\frac{2\\pi}{3} c^3 \\tau_o = \\frac{4}{3} T_i, \\qquad T = \\frac{\\pi c^3 \\tau_o}{6}\\left[4 - \\left(\\frac{\\tau_o}{G\\gamma_c}\\right)^3\\right]\\)\n\n\\(\\tau_{rc} = \\tau'_c - \\frac{2T'}{\\pi c^3} = -\\frac{\\tau_o}{3}\\left[1 - \\left(\\frac{\\tau_o}{G\\gamma'_c}\\right)^3\\right]\\)\n\n중실 원형축의 비틀림에서도 소성 항복이 바깥 표면(\\(r = c\\))에서 시작해 안쪽으로 퍼져 들어가며, 탄성 코어 경계 반지름은 \\(r_b = \\frac{\\tau_o c}{G\\gamma_c}\\)입니다. 내부 탄성 코어(\\(0 \\le r \\le r_b\\))와 외부 소성 링(\\(r_b < r \\le c\\))의 전단응력 모멘트를 적분 \\(T = \\int_0^{r_b} \\left(\\frac{r}{r_b}\\tau_o\\right) 2\\pi r^2\\,dr + \\int_{r_b}^c \\tau_o 2\\pi r^2\\,dr\\)하면 초기 항복 토크 \\(T_i = \\frac{\\pi}{2}c^3\\tau_o\\) 대비 전소성 토크 \\(T_o = \\frac{2\\pi}{3}c^3\\tau_o = \\frac{4}{3}T_i\\)로 형상계수 \\(1.333\\)이 얻어집니다. 최대 토크 \\(T'\\) 이후 탄성 제하(\\(\\Delta\\tau = \\frac{T' r}{J}\\), \\(J = \\frac{\\pi c^4}{2}\\))를 빼면 바깥 표면에는 최대 \\(-\\frac{\\tau_o}{3}\\)의 역방향 잔류 전단응력이, 내부 경계 \\(r = r_b\\)에는 순방향 잔류 전단응력 정점이 남아 자동차 토션바나 코일 스프링의 프리세팅(presetting) 강화 원리로 활용됩니다.",
+            "stageState": {
+              "assetId": "fig-05-torsion-residual",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "원형축 탄소성 비틀림 적분과 프리세팅 잔류 전단응력",
+              "chunks": [
+                "r_b = \\frac{\\tau_o c}{G\\gamma_c}, \\qquad T = \\frac{\\pi c^3\\tau_o}{6}\\left[4 - \\left(\\frac{r_b}{c}\\right)^3\\right], \\qquad \\tau_{rc} = -\\frac{\\tau_o}{3}\\left[1 - \\left(\\frac{r_b}{c}\\right)^3\\right]"
+              ],
+              "items": [
+                "형상계수 차이: 중실 원형축의 비틀림 형상계수(\\(\\frac{4}{3} \\approx 1.333\\))는 직사각형 보 굽힘(\\(1.50\\))보다 작은데, 원형 단면은 바깥 반경 \\(r^3\\)에 하중 기여가 더 집중되어 있기 때문입니다.",
+                "전단 항복강도 선택: 연성 금속 비틀림에서는 2장의 von Mises 기준 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}} \\approx 0.577\\sigma_o\\)을 쓰는 것이 표준이며, 보수적 Tresca 기준(\\(0.5\\sigma_o\\))을 쓸 때는 기준을 명시합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-elastoplastic-torsion-b2",
+            "anchor": "단축 Ramberg-Osgood 상수 \\((H, n)\\)를 순수전단 비틀림으로 옮길 때는 von Mises 응력·변형률 축척을 함께 반영한 \\(H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)을 써야 합니다.",
+            "prose": "단축 인장 Ramberg-Osgood 물성만 알고 있을 때 순수전단(\\(\\sigma_1 = -\\sigma_2 = \\tau_{xy},\\ \\sigma_3 = 0\\))에 3차원 변형 소성이론을 적용하면, 응력 축척(\\(\\bar{\\sigma} = \\sqrt{3}\\tau\\))과 변형률 축척(\\(\\gamma_p = \\sqrt{3}\\bar{\\varepsilon}_p\\))이 동시에 작용해 전단 경화계수 \\(H_\\tau\\)가 얻어집니다.\n\n\\(\\gamma_{xy} = \\frac{\\tau_{xy}}{G} + \\left(\\frac{\\tau_{xy}}{H_\\tau}\\right)^{1/n}, \\qquad H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)\n\n한편 내반경 \\(c_1\\), 외반경 \\(c_2\\)인 중공 원통축이 단순 멱경화(\\(\\tau = H_3\\gamma^{n_3}\\))를 따를 때 전달 토크는 중실축 식에서 내부 빈 코어 몫을 뺀 닫힌 꼴로 구합니다.\n\n\\(T = \\frac{2\\pi c_2^3 H_3 \\gamma_c^{n_3}}{n_3 + 3}\\left[1 - \\left(\\frac{c_1}{c_2}\\right)^{n_3 + 3}\\right]\\)\n\n단축 인장 Ramberg-Osgood 상수 \\((E, \\nu, H, n)\\)를 순수전단으로 변환하는 과정은 소성 등가 관계의 모범 사례입니다. 순수전단(\\(\\sigma_1 = -\\sigma_2 = \\tau_{xy},\\ \\sigma_3 = 0\\))에서는 von Mises 유효응력이 \\(\\bar{\\sigma} = \\sqrt{3}\\tau_{xy}\\)이고, 소성 비압축성(\\(\\varepsilon_{p1} = -\\varepsilon_{p2} = \\frac{\\gamma_p}{2},\\ \\varepsilon_{p3} = 0\\))에서 유효 소성변형률이 \\(\\bar{\\varepsilon}_p = \\frac{\\gamma_p}{\\sqrt{3}}\\)가 됩니다. 이를 단축 소성식 \\(\\bar{\\varepsilon}_p = \\left(\\frac{\\bar{\\sigma}}{H}\\right)^{1/n}\\)에 대입해 \\(\\gamma_p\\)로 풀면 \\(\\gamma_p = \\sqrt{3}\\left(\\frac{\\sqrt{3}\\tau_{xy}}{H}\\right)^{1/n} = \\left(\\frac{3^{(n+1)/2}\\tau_{xy}}{H}\\right)^{1/n}\\)이 되어 \\(H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)가 엄밀히 유도됩니다. 예컨대 \\(E = 207\\,\\mathrm{GPa},\\ \\nu = 0.29,\\ H = 1050\\,\\mathrm{MPa},\\ n = 0.16\\)인 강은 \\(G = 80.2\\,\\mathrm{GPa}\\), \\(H_\\tau = \\frac{1050}{3^{0.58}} = 555\\,\\mathrm{MPa}\\)입니다.\n\n중실 원형축(반지름 \\(c\\))이 순수전단 Ramberg-Osgood 식 \\(\\gamma = \\frac{\\tau}{G} + \\left(\\frac{\\tau}{H_\\tau}\\right)^{1/n}\\)을 따를 때, 표면 전단응력 \\(\\tau_c\\)에서의 소성-탄성 전단변형률 비를 \\(\\beta_\\tau = \\frac{\\gamma_{pc}}{\\gamma_{ec}}\\)(\\(\\gamma_{ec} = \\frac{\\tau_c}{G},\\ \\gamma_{pc} = \\left(\\frac{\\tau_c}{H_\\tau}\\right)^{1/n}\\))로 두면 평형 적분 \\(T = \\int_0^c 2\\pi r^2\\tau\\,dr\\)에서 아래의 닫힌 토크 다항식이 얻어집니다.\n\n\\(T = \\frac{2\\pi c^3 \\tau_c}{(1 + \\beta_\\tau)^3}\\left(\\frac{1}{4} + \\frac{2n+1}{3n+1}\\beta_\\tau + \\frac{n+2}{2n+2}\\beta_\\tau^2 + \\frac{1}{n+3}\\beta_\\tau^3\\right)\\)",
+            "stageState": {
+              "assetId": "causal-ch05-plasticity",
+              "step": 2
+            },
+            "rigor": {
+              "title": "순수전단 Ramberg-Osgood 축척 유도와 중공축 토크 공식",
+              "chunks": [
+                "\\bar{\\sigma} = \\sqrt{3}\\tau_{xy}, \\qquad \\bar{\\varepsilon}_p = \\frac{\\gamma_p}{\\sqrt{3}} \\;\\Longrightarrow\\; H_\\tau = \\frac{H}{3^{(n+1)/2}}",
+                "\\beta_\\tau = \\frac{\\gamma_{pc}}{\\gamma_{ec}}, \\qquad T = \\frac{2\\pi c^3\\tau_c}{(1+\\beta_\\tau)^3}\\left(\\frac{1}{4} + \\frac{2n+1}{3n+1}\\beta_\\tau + \\frac{n+2}{2n+2}\\beta_\\tau^2 + \\frac{1}{n+3}\\beta_\\tau^3\\right)"
+              ],
+              "items": [
+                "오해 반박: 단순히 응력만 \\(\\sqrt{3}\\)로 나누어 \\(H_\\tau = \\frac{H}{\\sqrt{3}}\\)이라고 착각하기 쉽지만, 전단변형률에도 \\(\\sqrt{3}\\) 축척이 동시에 걸리므로 정확한 지수는 \\(\\frac{n+1}{2}\\)입니다.",
+                "중공축 극한 검증: 중공축 멱경화 식 \\(T = \\frac{2\\pi c_2^3 H_3\\gamma_c^{n_3}}{n_3+3}\\left[1 - \\left(\\frac{c_1}{c_2}\\right)^{n_3+3}\\right]\\)에 \\(n_3 = 1\\)을 넣으면 탄성 비틀림 식 \\(T = \\frac{\\pi H_3\\gamma_c}{2c_2}(c_2^4 - c_1^4)\\)으로, \\(n_3 = 0\\)을 넣으면 완전소성 중공축 토크 \\(\\frac{2\\pi}{3}H_3(c_2^3 - c_1^3)\\)로 정확히 환원됩니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-tor-01",
+            "title": "원형축 비틀림 형상계수가 사각 보보다 작은 이유",
+            "prompt": "탄성-완전소성 사각 보의 전소성 형상계수는 \\(1.50\\)인 반면, 중실 원형축 비틀림의 전소성 형상계수는 왜 더 작은 \\(\\frac{4}{3} \\approx 1.333\\)인가요?",
+            "answer": "원형 단면은 반지름이 클수록 둘레(\\(2\\pi r\\))가 넓어 외곽 면적 비중이 크므로 초기 항복 시점에 이미 단면의 큰 몫이 토크를 분담하고 있어 추가 토크 여유가 33.3 %에 그치기 때문입니다."
+          },
+          {
+            "id": "wu-ch05-tor-02",
+            "title": "순수전단 경화계수에서 지수 \\(\\frac{n+1}{2}\\)이 붙는 이유",
+            "prompt": "단축 Ramberg-Osgood 상수 \\(H\\)를 순수전단으로 변환할 때 단순히 \\(\\frac{H}{\\sqrt{3}}\\)이 아니라 \\(\\frac{H}{3^{(n+1)/2}}\\)로 나누어야 하는 이유는 무엇인가요?",
+            "answer": "von Mises 변환에서 응력(\\(\\bar{\\sigma} = \\sqrt{3}\\tau\\))뿐 아니라 소성 전단변형률(\\(\\gamma_p = \\sqrt{3}\\bar{\\varepsilon}_p\\))도 \\(\\sqrt{3}\\)배가 되어 \\((\\sqrt{3})^n\\)과 \\(\\sqrt{3}\\)이 곱해져 \\(3^{(n+1)/2}\\)이 되기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "순수전단 구성식 변환과 중실 원형축 잔류응력 판정",
+          "prompt": "단축 인장 물성만 주어진 강축의 탄소성 비틀림 회전각과 제하 잔류 전단응력을 구할 때 첫 단계 변환을 고르시오.",
+          "slot1Label": "① 단축 상수 \\((E, \\nu, H, n)\\)에서 순수전단 Ramberg-Osgood 상수 \\((G, H_\\tau)\\) 변환",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(G = \\frac{E}{2(1+\\nu)},\\ H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)"
+            },
+            {
+              "id": "b",
+              "label": "von Mises 전단 항복비와 동일하게 \\(G = \\frac{E}{3},\\ H_\\tau = \\frac{H}{\\sqrt{3}}\\)로 변환"
+            },
+            {
+              "id": "c",
+              "label": "등방 경화 재료에서는 전단 환산이 불필요하므로 \\(G = E,\\ H_\\tau = H\\) 그대로 적용"
+            }
+          ],
+          "slot2Label": "② 탄성-완전소성 중실 원형축을 소성 비틀림 후 완전 제하했을 때 표면 잔류 전단응력 크기 상한",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "전소성 극한에서 최대 \\(\\frac{\\tau_o}{2}\\)"
+            },
+            {
+              "id": "y",
+              "label": "전소성 극한에서 최대 \\(\\frac{\\tau_o}{3}\\)"
+            },
+            {
+              "id": "z",
+              "label": "전소성 극한에서 최대 \\(\\tau_o\\)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "순수전단 변환은 \\(G = \\frac{E}{2(1+\\nu)}\\)와 \\(H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)이 짝이며, 중실 원형축 표면 잔류 전단응력 상한은 \\(-\\frac{\\tau_o}{3}\\)입니다.",
+          "errMsg": "\\(H_\\tau\\)에 \\(\\frac{H}{\\sqrt{3}}\\)을 쓰면 비틀림 변형률을 과소평가하고, 원형축 형상계수는 \\(\\frac{4}{3}\\)이므로 잔류응력 상한은 \\(\\tau_o - \\frac{4}{3}\\tau_o = -\\frac{1}{3}\\tau_o\\)입니다.",
+          "objectives": [
+            "lo4"
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-05-torsion-shear-H",
+            "belief": "비틀림 시험 데이터가 없을 때 인장 시편에서 구한 경화계수 \\(H\\) 를 단지 \\(\\frac{H}{\\sqrt{3}}\\) 으로만 낮춰 비틀림 변형률 식에 넣으면 충분하다고 여깁니다.",
+            "refute": "소성 항의 분모는 \\(\\frac{H}{\\sqrt{3}}\\) 이 아니라 지수 \\(n\\) 이 반영된 \\(\\frac{H}{3^{(n+1)/2}}\\) 여야 하므로, \\(n = 0.16\\) 강재라도 단순 \\(\\sqrt{3}\\) 나눗셈만 하면 회전각과 비틀림 에너지를 실제보다 작게 예측합니다.",
+            "why": "응력 축척(\\(\\bar{\\sigma} = \\sqrt{3}\\tau\\)) 뿐만 아니라 변형률 축척(\\(\\gamma_p = \\sqrt{3}\\bar{\\varepsilon}_p\\)) 이 거듭제곱 역수를 거쳐 동시에 작용하기 때문입니다.",
+            "model": "비틀림 문제 첫 줄에 전단 탄성계수 \\(\\frac{E}{2(1+\\nu)}\\) 와 전단 경화계수 변환식 \\(H_\\tau = \\frac{H}{3^{(n+1)/2}}\\) 을 먼저 계산해 적습니다.",
+            "note": "단축 계수를 전단으로 옮길 때는 \\(3^{(n+1)/2}\\) 로 나누어야 합니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-neuber-notch-strain",
+        "num": "5.5절",
+        "heading": "노치 국부 항복과 Neuber 법칙",
+        "topicTag": "Neuber 법칙, 노치 국부 탄소성, 과부하 압축 잔류응력, Glinka 등가 변형에너지법",
+        "defaultAsset": "fig-05-neuber-hyperbola",
+        "assets": [
+          "fig-05-neuber-hyperbola",
+          "causal-ch05-plasticity"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-neuber-hyperbola",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "1961년 H. Neuber 는 전단면 소성 항복 전의",
+            "rationale": "선형탄성 추정점 \\((\\frac{k_t S}{E},\\ k_t S)\\) 을 지나는 Neuber 쌍곡선 \\(\\sigma\\varepsilon = \\frac{(k_t S)^2}{E}\\) 과 실제 재료의 Ramberg-Osgood 곡선이 만나는 교점 \\((\\sigma, \\varepsilon)\\) 을 비교해 국부 응력 완화와 변형률 증폭을 시각화합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 294.0' role='img' aria-label='노치 국부 탄소성 해 비교: Neuber 쌍곡선 σε = (k_t S)²/E 와 Glinka ESED 등가 변형에너지 등면적 해'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>노치 국부 탄소성 해 (Neuber 대 Glinka ESED)</text><path d='M76.0 260.0 L160.6 173.1 L245.2 86.1 L245.2 260.0 Z' fill='#e2e8f0' fill-opacity='0.55' stroke='none'/><path d='M76.0 260.0 L76.0 260.0 L78.8 257.1 L81.7 254.1 L84.5 251.2 L87.4 248.3 L90.2 245.4 L93.1 242.4 L96.0 239.5 L98.8 236.6 L101.7 233.6 L104.5 230.7 L107.4 227.8 L110.3 224.9 L113.2 221.9 L116.1 219.0 L119.1 216.1 L122.1 213.1 L125.1 210.2 L128.2 207.3 L131.4 204.4 L134.7 201.4 L138.1 198.5 L141.6 195.6 L145.3 192.6 L149.1 189.7 L153.2 186.8 L157.5 183.9 L162.1 180.9 L166.9 178.0 L172.2 175.1 L177.9 172.1 L184.0 169.2 L190.6 166.3 L197.8 163.4 L205.7 160.4 L214.3 157.5 L223.7 154.6 L233.9 151.6 L245.2 148.7 L257.5 145.8 L270.9 142.9 L270.9 260.0 Z' fill='#99f6e4' fill-opacity='0.50' stroke='none'/><g class='axis'><line x1='70.0' y1='260.0' x2='393.5' y2='260.0' stroke='#3a4252' stroke-width='1.6'/><path d='M404.00 260.00 L393.50 264.40 L393.50 255.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='76.0' y1='266.0' x2='76.0' y2='66.5' stroke='#3a4252' stroke-width='1.6'/><path d='M76.00 56.00 L80.40 66.50 L71.60 66.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='412.0' y='265.0' font-size='15.5' text-anchor='start' fill='#1f2933'>ε</text><text class='axis-name svg-math' x='87.2' y='55.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ</text><line class='guide' x1='76.0' y1='260.0' x2='245.2' y2='86.1' stroke='#64748b' stroke-width='1.9' stroke-dasharray='5 4'/><line class='guide' x1='245.2' y1='86.1' x2='245.2' y2='260.0' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='4 3'/><line class='guide' x1='76.0' y1='86.1' x2='245.2' y2='86.1' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='4 3'/><path d='M76.0 260.0 L78.3 257.7 L80.5 255.4 L82.8 253.0 L85.0 250.7 L87.3 248.4 L89.5 246.1 L91.8 243.8 L94.1 241.5 L96.3 239.1 L98.6 236.8 L100.8 234.5 L103.1 232.2 L105.4 229.9 L107.6 227.5 L109.9 225.2 L112.2 222.9 L114.5 220.6 L116.9 218.3 L119.2 215.9 L121.6 213.6 L124.0 211.3 L126.4 209.0 L128.9 206.7 L131.4 204.4 L134.0 202.0 L136.7 199.7 L139.4 197.4 L142.2 195.1 L145.1 192.8 L148.2 190.4 L151.3 188.1 L154.6 185.8 L158.0 183.5 L161.7 181.2 L165.5 178.8 L169.5 176.5 L173.8 174.2 L178.4 171.9 L183.2 169.6 L188.4 167.3 L193.9 164.9 L199.8 162.6 L206.1 160.3 L212.8 158.0 L220.1 155.7 L227.9 153.3 L236.2 151.0 L245.2 148.7 L254.8 146.4 L265.2 144.1 L276.3 141.7 L288.3 139.4 L301.2 137.1 L315.0 134.8 L329.8 132.5 L345.7 130.2 L362.8 127.8 L381.1 125.5' fill='none' stroke='#1d4ed8' stroke-width='2.8' stroke-linejoin='round'/><path d='M228.6 67.2 L231.6 70.9 L234.6 74.5 L237.6 78.0 L240.6 81.3 L243.6 84.5 L246.6 87.5 L249.6 90.5 L252.6 93.4 L255.6 96.2 L258.6 98.9 L261.6 101.5 L264.6 104.0 L267.6 106.4 L270.6 108.8 L273.6 111.1 L276.6 113.3 L279.6 115.5 L282.6 117.5 L285.5 119.6 L288.5 121.6 L291.5 123.5 L294.5 125.4 L297.5 127.2 L300.5 129.0 L303.5 130.7 L306.5 132.4 L309.5 134.0 L312.5 135.6 L315.5 137.1 L318.5 138.7 L321.5 140.1 L324.5 141.6 L327.5 143.0 L330.5 144.4 L333.5 145.7 L336.5 147.0 L339.5 148.3 L342.5 149.6 L345.5 150.8 L348.4 152.0 L351.4 153.2 L354.4 154.3 L357.4 155.5 L360.4 156.6 L363.4 157.6 L366.4 158.7 L369.4 159.7 L372.4 160.7 L375.4 161.7 L378.4 162.7' fill='none' stroke='#c2410c' stroke-width='2.6' stroke-linejoin='round'/><line class='guide' x1='270.9' y1='142.9' x2='270.9' y2='260.0' stroke='#0f766e' stroke-width='1.4' stroke-dasharray='4 3'/><line class='guide' x1='311.9' y1='135.3' x2='311.9' y2='260.0' stroke='#c2410c' stroke-width='1.4' stroke-dasharray='4 3'/><circle cx='245.2' cy='86.1' r='4.2' fill='#475569' stroke='#ffffff' stroke-width='1.2'/><circle cx='270.9' cy='142.9' r='4.8' fill='#0f766e' stroke='#ffffff' stroke-width='1.3'/><circle cx='311.9' cy='135.3' r='4.8' fill='#c2410c' stroke='#ffffff' stroke-width='1.3'/><text class='svg-math' x='64.0' y='91.1' font-size='15.5' text-anchor='end' fill='#475569'>k<tspan dy='2.5' font-size='85%'>t</tspan><tspan dy='-2.5' font-size='100%'>S</tspan></text><text class='svg-math' x='270.9' y='286.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#0f766e'>ε<tspan dy='3.8' font-size='70%'>G</tspan></text><text class='svg-math' x='311.9' y='286.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#c2410c'>ε<tspan dy='3.8' font-size='70%'>N</tspan></text><g class='leader'><path d='M388.0 82.0 L336.0 82.0 L270.9 136.9' fill='none' stroke='#0f766e' stroke-width='1.1'/><circle cx='270.9' cy='136.9' r='2.4' fill='#0f766e'/></g><text x='362.0' y='70.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#0f766e'>Glinka 해</text><g class='leader'><path d='M426.0 234.0 L338.0 234.0 L315.9 141.3' fill='none' stroke='#c2410c' stroke-width='1.1'/><circle cx='315.9' cy='141.3' r='2.4' fill='#c2410c'/></g><text x='388.0' y='220.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#c2410c'>Neuber 해</text><rect x='436.0' y='54.0' width='186.0' height='226.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line x1='446.0' y1='80.0' x2='468.0' y2='80.0' stroke='#1d4ed8' stroke-width='2.8'/><text x='474.0' y='85.0' font-size='15.5' text-anchor='start' fill='#1d4ed8'>재료 σ-ε 곡선</text><line x1='446.0' y1='112.0' x2='468.0' y2='112.0' stroke='#c2410c' stroke-width='2.6'/><text x='474.0' y='117.0' font-size='15.5' text-anchor='start' fill='#c2410c'>Neuber 쌍곡선</text><rect x='446.0' y='136.0' width='20.0' height='12.0' rx='2' fill='#99f6e4' stroke='#0f766e' stroke-width='1.2'/><text x='474.0' y='147.0' font-size='15.5' text-anchor='start' fill='#0f766e'>Glinka 등면적</text><line x1='446.0' y1='172.0' x2='612.0' y2='172.0' stroke='#e2e8f0' stroke-width='1.2'/><g class='frac'><text x='484.57' y='217' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.6' text-anchor='end' fill='#c2410c' font-weight='700'>σε =</text><g class='frac'><text x='524.66' y='207.2' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.6' text-anchor='middle' fill='#c2410c' font-weight='700'>(k<tspan dy='2.5' font-size='84%'>t</tspan><tspan dy='-2.5' font-size='100%'>S</tspan>)<tspan dy='-6.24' font-size='83%'>2</tspan></text><line x1='495.72' y1='213.22' x2='553.61' y2='213.22' stroke='#c2410c' stroke-width='1.01' stroke-linecap='butt'/><text x='524.66' y='230.32' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.6' text-anchor='middle' fill='#c2410c' font-weight='700'>E</text></g></g><text class='svg-math' x='446.0' y='262.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#0f766e'>W<tspan dy='2.5' font-size='85%'>p</tspan><tspan dy='-2.5' font-size='100%'> = W</tspan><tspan dy='2.5' font-size='85%'>e</tspan><tspan dy='-2.5' font-size='100%'> (ESED)</tspan></text></svg>",
+            "afterParagraph": 3,
+            "title": "Neuber 쌍곡선과 Glinka 에너지법의 노치 국부 탄소성 해",
+            "caption": "탄성 집중 해가 항복을 넘으면 Neuber 쌍곡선과 재료 곡선의 교점으로 국부 응력과 변형률을 찾습니다.",
+            "tabLabel": "① Neuber, Glinka 해"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-neuber-notch-strain-b1",
+            "anchor": "노치 뿌리가 국부 항복하면 실제 응력집중은 \\(k_t\\) 아래로 떨어지고 변형률집중은 \\(k_t\\) 위로 치솟으며, Neuber 법칙 \\(\\sigma\\varepsilon = \\frac{(k_t S)^2}{E}\\)이 두 집중계수의 기하평균 보존으로 국부 해를 구합니다.",
+            "prose": "구멍이나 필릿 같은 노치 뿌리는 공칭응력 \\(S\\)가 항복강도보다 낮더라도 탄성 응력집중계수 \\(k_t\\) 때문에 국부 항복하기 쉽습니다. 일단 항복하면 실제 응력집중계수 \\(k_\\sigma = \\frac{\\sigma}{S}\\)는 \\(k_t\\) 아래로 내려가고 실제 변형률집중계수 \\(k_\\varepsilon = \\frac{\\varepsilon}{e}\\)는 급격히 치솟습니다. 전단면 항복 전의 국부 항복(\\(e = \\frac{S}{E}\\))에서 두 계수의 기하평균이 \\(k_t\\)로 유지된다는 식이 **Neuber 법칙**입니다.\n\n\\(\\sqrt{k_\\sigma k_\\varepsilon} = k_t \\qquad \\Longrightarrow \\qquad \\sigma \\varepsilon = \\frac{(k_t S)^2}{E}\\)\n\nRamberg-Osgood 재료는 \\(\\frac{\\sigma^2}{E} + \\sigma\\left(\\frac{\\sigma}{H}\\right)^{1/n} = \\frac{(k_t S)^2}{E}\\)을 수치로 풀고, 탄성-완전소성에서는 \\(\\sigma = \\sigma_o\\)에서 곧바로 \\(\\varepsilon = \\frac{(k_t S)^2}{\\sigma_o E}\\)을 얻습니다.\n\n노치 뿌리에서 탄성 계산값 \\(k_t S\\)가 항복강도 \\(\\sigma_o\\)를 넘어서면 국부 소성 영역이 주변의 거대한 탄성 모재에 둘러싸인 채로 변형합니다. 주변 탄성 모재가 변위를 강하게 잡아 주고 노치 뿌리 재료는 항복 이후 강성이 낮아지므로, 실제 노치 응력 \\(\\sigma\\)는 탄성 예측 \\(k_t S\\)보다 아래로 떨어져 \\(k_\\sigma < k_t\\)가 되는 대신, 실제 노치 변형률 \\(\\varepsilon\\)은 탄성 예측 \\(k_t e\\)보다 크게 뛰어올라 \\(k_\\varepsilon > k_t\\)가 됩니다. Neuber 쌍곡선 \\(\\sigma\\varepsilon = \\frac{(k_t S)^2}{E}\\)은 재료의 실제 응력-변형률 곡선과 만나는 교점 \\((\\sigma, \\varepsilon)\\)으로 국부 상태를 한 번에 찾습니다. 예를 들어 \\(E = 200\\,\\mathrm{GPa},\\ \\sigma_o = 400\\,\\mathrm{MPa}\\) 탄성-완전소성 판재 노치(\\(k_t = 2.50\\))에 \\(S = 240\\,\\mathrm{MPa}\\)이 걸리면 \\(k_t S = 600\\,\\mathrm{MPa} > \\sigma_o\\)이므로 \\(\\varepsilon = \\frac{600^2}{400\\times 200000} = 0.00450\\), \\(k_\\varepsilon = \\frac{0.00450}{0.00120} = 3.75 > k_t\\)가 됩니다.",
+            "stageState": {
+              "assetId": "fig-05-neuber-hyperbola",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "Neuber 쌍곡선 기하 해석과 국부 항복 유효 경계",
+              "chunks": [
+                "\\sqrt{k_\\sigma k_\\varepsilon} = k_t \\;\\Longleftrightarrow\\; \\sigma\\varepsilon = \\frac{(k_t S)^2}{E} \\quad (\\text{공칭 탄성 } e = \\frac{S}{E})"
+              ],
+              "items": [
+                "공칭 단면 탄성 전제: 위 표준 Neuber 식은 노치에서 먼 공칭 단면이 아직 탄성(\\(e = \\frac{S}{E}\\))인 국부 항복 영역에 성립하며, 순단면 전체가 항복하면 일반화 식 \\(\\sigma\\varepsilon = k_t^2 Se\\)에 공칭 탄소성 변형률 \\(e\\)를 대입해야 합니다.",
+                "수치 풀이 실전: Ramberg-Osgood 재료에서는 \\(\\frac{\\sigma^2}{E} + \\sigma\\left(\\frac{\\sigma}{H}\\right)^{1/n} = \\frac{(k_t S)^2}{E}\\)의 좌변이 \\(\\sigma\\)에 대해 단조 증가하므로 이분법이나 Newton-Raphson법으로 유일한 양의 실근을 안정적으로 찾습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-neuber-notch-strain-b2",
+            "anchor": "인장 과부하 후 제하하면 Masing 식과 Neuber 쌍곡선 연립으로 노치 뿌리에 피로수명을 높이는 압축 잔류응력이 남으며, Neuber가 과보수적일 때는 Glinka 에너지법으로 교차 비교합니다.",
+            "prose": "노치 부재에 인장 과부하 \\(S'\\)를 주어 국부 인장 소성을 일으킨 뒤 하중을 0으로 제하(\\(\\Delta S = S'\\))하면, Masing 제하 식과 Neuber 쌍곡선 \\(\\Delta\\sigma\\Delta\\varepsilon = \\frac{(k_t\\Delta S)^2}{E}\\)을 연립해 노치 뿌리에 유리한 **압축 잔류응력** \\(\\sigma_r = \\sigma' - \\Delta\\sigma < 0\\)이 갇히는 것을 계산할 수 있습니다. 이것이 후속 피로 하중의 평균응력을 낮추는 예인장 처리의 원리입니다.\n\n한편 Neuber 법칙은 강한 평면변형률 구속이나 전면 항복 근처에서 변형률을 다소 과대평가할 수 있으므로, 탄성 변형에너지 밀도를 실제 탄소성 에너지 면적과 등치하는 **Glinka 등가 변형에너지법(ESED)**(탄성-완전소성 기준 \\(\\varepsilon = \\frac{\\sigma_o}{2E} + \\frac{(k_t S)^2}{2 E \\sigma_o}\\))이나 유한요소해석으로 교차 확인합니다.\n\n인장 과부하 후 제하 과정에서 압축 잔류응력이 형성되는 원리는 굽힘·비틀림의 스프링백과 똑같습니다. 과부하 \\(S'\\)에서 노치 뿌리가 인장 소성(\\(\\sigma', \\varepsilon'\\))을 겪어 영구히 늘어나면, 하중을 0으로 제하(\\(\\Delta S = S'\\))할 때 주변의 거대한 탄성 모재가 원래 크기로 오므라들며 늘어난 노치 뿌리를 강하게 압착합니다. 이때 Masing 제하 식 \\(\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\)과 Neuber 제하 쌍곡선 \\(\\Delta\\sigma\\Delta\\varepsilon = \\frac{(k_t\\Delta S)^2}{E}\\)을 연립하면 \\(\\Delta\\sigma > \\sigma'\\)이 되어 음의 잔류응력 \\(\\sigma_r = \\sigma' - \\Delta\\sigma < 0\\)이 갇힙니다. 반면 Glinka 등가 변형에너지법(ESED)은 탄성 에너지 밀도 \\(\\frac{(k_t S)^2}{2E}\\)를 실제 탄소성 곡선 아래 면적 \\(\\int_0^\\varepsilon \\sigma\\,d\\varepsilon\\)과 등치하므로, 탄성-완전소성에서 직사각형 소성 에너지를 풀면 \\(\\varepsilon = \\frac{\\sigma_o}{2E} + \\frac{(k_t S)^2}{2E\\sigma_o}\\)로 Neuber의 약 절반 소성 변형률을 예측합니다.",
+            "stageState": {
+              "assetId": "causal-ch05-plasticity",
+              "step": 3
+            },
+            "rigor": {
+              "title": "Masing-Neuber 잔류응력 계산과 Glinka ESED 대비",
+              "chunks": [
+                "\\Delta\\sigma\\Delta\\varepsilon = \\frac{(k_t\\Delta S)^2}{E}, \\qquad \\sigma_r = \\sigma' - \\Delta\\sigma < 0, \\qquad \\varepsilon_{\\text{ESED}} = \\frac{\\sigma_o}{2E} + \\frac{(k_t S)^2}{2E\\sigma_o}"
+              ],
+              "items": [
+                "예인장·냉간확공 공학 응용: 항공기 리벳 구멍의 냉간확공(cold expansion)이나 볼트 노치의 예인장 과부하 처리는 바로 이 압축 잔류응력 \\(\\sigma_r < 0\\)을 심어 후속 운전 피로 하중의 평균응력을 낮추는 기술입니다.",
+                "Neuber 대 Glinka 선택: 평면응력 얇은 판에서는 Neuber가 실험과 잘 맞고 안전 측이지만, 두꺼운 평면변형률 구속 노치에서는 Neuber가 과도하게 보수적일 수 있으므로 Glinka ESED 결과를 하한 기준으로 삼아 범위를 가늠합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-neuber-01",
+            "title": "노치 인장 과부하 후 피로수명이 길어지는 잔류응력 기제",
+            "prompt": "노치가 있는 금속 판재에 단 한 번 큰 인장 과부하(\\(k_t S' > \\sigma_o\\))를 주었다가 제거하면 후속 반복 인장 피로 수명이 길어지는 이유는 무엇인가요?",
+            "answer": "노치 선단의 국부 인장 소성 후 주변 탄성 영역이 스프링백으로 복원되면서 노치 뿌리에 큰 압축 잔류응력(\\(\\sigma_r < 0\\))을 가두어 후속 피로 하중의 평균응력을 낮추기 때문입니다."
+          },
+          {
+            "id": "wu-ch05-neuber-02",
+            "title": "노치 국부 항복 이후 k_sigma, k_t, k_epsilon의 대소 순서",
+            "prompt": "노치 뿌리가 국부 항복을 일으킨 뒤 실제 응력집중계수 \\(k_\\sigma\\), 이론 탄성 계수 \\(k_t\\), 실제 변형률집중계수 \\(k_\\varepsilon\\)를 작은 것부터 순서대로 배열하면 어떻게 되나요?",
+            "answer": "\\(k_\\sigma < k_t < k_\\varepsilon\\)입니다 — 항복으로 응력 상승은 꺾이는 반면 변형률은 급격히 증가하고, Neuber 법칙에서 \\(k_t\\)는 둘의 기하평균에 놓입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "Neuber 대 Glinka 노치 변형률 예측과 과부하 잔류응력 부호",
+          "prompt": "탄성-완전소성 노치 판재(\\(k_t S > \\sigma_o\\))의 국부 변형률 추정과 별도의 압축 과부하를 제거한 뒤의 잔류응력 방향을 고르시오.",
+          "slot1Label": "① 동일 노치 하중에서 탄성-완전소성 Neuber 해와 Glinka(ESED) 해의 변형률 비교",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "Neuber 해가 Glinka 해보다 더 큰(보수적인) 국부 소성 변형률을 예측함"
+            },
+            {
+              "id": "b",
+              "label": "Glinka 해가 소성 에너지를 과대 산정해 Neuber 해보다 큰 변형률을 예측함"
+            },
+            {
+              "id": "c",
+              "label": "두 해는 탄성-완전소성 구간에서 에너지 조건이 같아 완전히 동일함"
+            }
+          ],
+          "slot2Label": "② 노치 판재에 큰 압축 과부하(\\(k_t |S'| > \\sigma_o\\))를 주었다가 제거했을 때 노치 뿌리에 남는 잔류응력 부호",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "인장과 같이 압축 잔류응력이 남아 피로수명이 향상됨"
+            },
+            {
+              "id": "y",
+              "label": "인장 잔류응력이 남아 후속 피로수명에 해롭게 작용함"
+            },
+            {
+              "id": "z",
+              "label": "압축 소성 항복은 균열을 닫히게 해 잔류응력을 남기지 않음"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "첫 판단의 탄성·완전소성 모델에서 Neuber가 예측하는 국부 변형률이 더 큽니다. 두 번째 상황에서는 압축 소성변형을 겪은 노치 주변이 탄성 회복하면서 노치 뿌리에 인장 잔류응력이 남습니다.",
+          "errMsg": "첫 판단은 인장 시 변형률 추정입니다. 둘째 판단에서는 압축으로 짧아진 노치 뿌리를 주변 탄성 영역이 제하 때 다시 늘리는 방향으로 작용합니다.",
+          "objectives": [
+            "lo5"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch05-neuber-glinka",
+          "title": "탄성-완전소성 노치 판재의 Neuber 대 Glinka 국부 변형률 비교",
+          "given": "탄성-완전소성 강판(\\(E = 200\\,\\mathrm{GPa},\\ \\sigma_o = 400\\,\\mathrm{MPa}\\))에 탄성 응력집중계수 \\(k_t = 2.50\\)인 노치가 있고, 공칭 인장응력 \\(S = 240\\,\\mathrm{MPa}\\)이 작용합니다.",
+          "objectives": [
+            "lo5"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 가상 탄성 노치 응력 \\(k_t S = 2.50 \\times 240 = 600\\,\\mathrm{MPa} > \\sigma_o\\)이므로 국부 항복이 일어나며, Neuber 법칙의 국부 변형률은 \\(\\varepsilon_N = \\frac{600^2}{400 \\times 200000} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(0.00450\\)",
+              "explain": "\\(\\frac{360000}{8.0\\times 10^7} = 0.00450\\)입니다."
+            },
+            {
+              "text": "2단계: 공칭 탄성 변형률 \\(e = \\frac{240}{200000} = 0.00120\\)에 대한 실제 변형률집중계수는 \\(k_\\varepsilon = \\frac{0.00450}{0.00120} =\\) ___BLANK_2___ 로 \\(k_t = 2.50\\)보다 큽니다.",
+              "blankId": "B2",
+              "ans": "\\(3.75\\)",
+              "explain": "\\(k_\\sigma = \\frac{400}{240} = 1.667 < 2.50\\), \\(k_\\varepsilon = 3.75 > 2.50\\)이며 \\(\\sqrt{1.667 \\times 3.75} = 2.50 = k_t\\)가 검산됩니다."
+            },
+            {
+              "text": "3단계: 같은 조건에 Glinka 등가 변형에너지법(ESED)을 적용하면 국부 변형률은 \\(\\varepsilon_G = \\frac{400}{2(200000)} + \\frac{600^2}{2(200000)(400)} =\\) ___BLANK_3___ 로 Neuber보다 작게 예측됩니다.",
+              "blankId": "B3",
+              "ans": "\\(0.00325\\)",
+              "explain": "\\(0.00100 + 0.00225 = 0.00325\\)로 탄성 한계 초과 소성분(\\(0.00125\\))이 Neuber(\\(0.00250\\))의 절반입니다."
+            }
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-05-neuber-overestimate",
+            "belief": "Neuber 법칙이 항상 실제 노치 변형률과 정확히 일치하는 절대 해입니다.",
+            "refute": "전면 항복에 가까운 높은 하중이나 강한 평면변형률 구속에서는 Neuber 가 변형률을 크게 과대평가할 수 있습니다.",
+            "why": "단축 응력 가정 기반 근사 에너지 곱 규칙이기 때문입니다.",
+            "model": "정밀 검증이 필요한 부품은 Neuber 와 Glinka 를 함께 비교하고 필요하면 유한요소해석으로 교차 확인합니다.",
+            "note": "Neuber 법칙은 편리한 근사식이므로 전면 항복 근처에서는 유한요소 교차가 필요합니다."
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "df-05-ro-masing",
+        "kind": "derivation",
+        "sectionRef": "sec-plastic-models-masing",
+        "topic": "Ramberg-Osgood 와 Masing 이력",
+        "name": "Ramberg-Osgood 구성식과 Masing 2배 스케일 제하식",
+        "latex": [
+          "\\varepsilon = \\frac{\\sigma}{E} + \\left(\\frac{\\sigma}{H}\\right)^{1/n}",
+          "\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}"
+        ],
+        "appliesTo": "매끄러운 가공경화 금속의 단축 인장 거동과 하중 반전 후 탄성–소성 이력 곡선을 계산할 때 사용합니다.",
+        "assumptions": [
+          "인장과 압축의 단조 응력-변형률 곡선이 대칭이고 이동경화(Bauschinger 효과)를 따릅니다.",
+          "반복 경화나 연화가 안정화된 이후의 정상상태 루프에 적합합니다."
+        ],
+        "notes": "제하 점 (\\(\\varepsilon', \\sigma'\\)) 에서 \\(\\sigma = \\sigma' - \\Delta\\sigma,\\ \\varepsilon = \\varepsilon' - \\Delta\\varepsilon\\) 로 좌표를 옮겨 적용합니다.",
+        "variables": {
+          "E": "탄성계수 (\\(\\mathrm{MPa}\\))",
+          "H": "강도계수 (\\(\\mathrm{MPa}\\))",
+          "n": "가공경화지수 (무차원)",
+          "\\Delta\\sigma": "하중 반전 후 응력 변화량 (\\(\\mathrm{MPa}\\))",
+          "\\Delta\\varepsilon": "하중 반전 후 변형률 변화량 (무차원)"
+        },
+        "derivationSteps": [
+          {
+            "text": "다단 슬라이더 모형에서 각 요소의 역방향 항복 폭이 단조 항복의 두 배(\\(2\\sigma_{oi}\\)) 이므로 단조 곡선 \\(\\varepsilon = f(\\sigma)\\) 를 2배 확대합니다.",
+            "equations": [
+              "\\Delta\\varepsilon = 2 f\\left(\\frac{\\Delta\\sigma}{2}\\right)"
+            ]
+          },
+          {
+            "text": "함수 \\(f\\) 에 Ramberg-Osgood 식을 대입해 탄성 항과 2배 스케일 소성 항을 얻습니다.",
+            "equations": [
+              "\\Delta\\varepsilon = 2\\left[\\frac{\\Delta\\sigma}{2E} + \\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\right] = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}"
+            ]
+          }
+        ],
+        "relatedFormulas": [
+          "df-05-neuber"
+        ]
+      },
+      {
+        "id": "df-05-3d-plastic",
+        "kind": "summary",
+        "sectionRef": "sec-3d-plasticity-flow",
+        "topic": "3차원 변형 소성이론",
+        "name": "유효 소성변형률, 소성할선계수 및 일반화 포아송비",
+        "latex": [
+          "\\bar{\\varepsilon}_p = \\frac{\\sqrt{2}}{3}\\sqrt{(\\varepsilon_{p1} - \\varepsilon_{p2})^2 + (\\varepsilon_{p2} - \\varepsilon_{p3})^2 + (\\varepsilon_{p3} - \\varepsilon_{p1})^2}",
+          "E_p = \\frac{\\bar{\\sigma}}{\\bar{\\varepsilon}_p}",
+          "\\nu_t = \\frac{\\nu\\bar{\\sigma} + 0.5E\\bar{\\varepsilon}_p}{E\\bar{\\varepsilon}}"
+        ],
+        "appliesTo": "비례 하중을 받는 3차원 구조물이나 이축 압력용기의 탄성-소성 전체 변형률 성분을 구할 때 씁니다.",
+        "assumptions": [
+          "소성변형 중 체적 변화가 0(\\(\\nu_p = 0.5\\))이며 주응력 축이 회전하지 않는 비례 하중입니다.",
+          "유효 곡선 \\(\\bar{\\varepsilon} = f(\\bar{\\sigma})\\) 은 단축 인장 곡선과 일치합니다."
+        ],
+        "notes": "일반 경로가 꺾이는 비비례 하중은 증분 유동칙 \\(d\\varepsilon_{ij}^p = d\\lambda\\,s_{ij}\\) 를 적분해야 합니다.",
+        "variables": {
+          "\\bar{\\varepsilon}_p": "유효 소성변형률 (무차원)",
+          "E_p": "소성 할선계수 (\\(\\mathrm{MPa}\\))",
+          "\\nu_t": "일반화 포아송비 (\\(\\nu \\to 0.5\\))"
+        },
+        "derivationSteps": [
+          "탄성 변형률과 소성 비압축성(\\(\\nu_p = 0.5\\)) 소성 변형률을 더하면 \\(\\varepsilon_x = \\frac{1}{E}[\\sigma_x - \\nu(\\sigma_y+\\sigma_z)] + \\frac{1}{E_p}[\\sigma_x - 0.5(\\sigma_y+\\sigma_z)]\\) 가 됩니다.",
+          "위 식을 전체 할선계수 \\(E_t = \\frac{\\bar{\\sigma}}{\\bar{\\varepsilon}}\\) 로 묶어 정리하면 \\(\\nu\\) 와 \\(0.5\\) 의 가중 평균인 일반화 포아송비 \\(\\nu_t\\) 가 얻어집니다."
+        ],
+        "relatedFormulas": [
+          "df-05-ro-masing"
+        ]
+      },
+      {
+        "id": "df-05-beam-residual",
+        "kind": "derivation",
+        "sectionRef": "sec-elastoplastic-bending",
+        "topic": "탄소성 굽힘·비틀림 잔류응력",
+        "name": "사각단면 보 탄소성 모멘트와 탄성 제하 외곽 잔류응력",
+        "latex": [
+          "M = t c^2 \\sigma_o \\left[1 - \\frac{1}{3}\\left(\\frac{\\sigma_o}{E\\varepsilon_c}\\right)^2\\right]",
+          "\\sigma_{rc} = -\\frac{\\sigma_o}{2}\\left[1 - \\left(\\frac{\\sigma_o}{E\\varepsilon'_c}\\right)^2\\right]"
+        ],
+        "appliesTo": "탄성-완전소성 사각단면 보가 외곽 변형률 \\(\\varepsilon'_c > \\frac{\\sigma_o}{E}\\) 까지 굽혀진 뒤 완전 제하되었을 때 모멘트와 잔류응력을 구합니다.",
+        "assumptions": [
+          "평면 단면이 변형 후에도 평면을 유지하며 재료는 탄성-완전소성입니다.",
+          "제하 과정 중 역항복이 일어나지 않아 탄성 중첩이 성립합니다."
+        ],
+        "notes": "중실 원형축 비틀림에서는 굽힘의 \\(\\frac{1}{3}\\) 대신 \\(\\frac{1}{4}\\) 구조인 \\(\\tau_{rc} = -\\frac{\\tau_o}{3}\\left[1 - \\left(\\frac{\\tau_o}{G\\gamma'_c}\\right)^3\\right]\\) 를 씁니다.",
+        "variables": {
+          "M": "탄소성 굽힘모멘트 (\\(\\mathrm{N \\cdot m}\\))",
+          "t": "사각단면 폭 (\\(\\mathrm{m}\\))",
+          "c": "중립축에서 외곽까지 반높이 (\\(\\mathrm{m}\\))",
+          "\\sigma_{rc}": "외곽 표면 잔류응력 (\\(\\mathrm{MPa}\\))"
+        },
+        "derivationSteps": [
+          {
+            "text": "탄성 코어(\\(|y| \\le y_b\\)) 와 소성 영역(\\(y_b \\le |y| \\le c\\)) 의 모멘트를 나누어 적분하고 \\(y_b = \\frac{\\sigma_o c}{E\\varepsilon_c}\\) 를 대입합니다.",
+            "equations": [
+              "M = t c^2 \\sigma_o \\left[1 - \\frac{1}{3}\\left(\\frac{\\sigma_o}{E\\varepsilon_c}\\right)^2\\right]"
+            ]
+          },
+          {
+            "text": "탄성 제하 응력 \\(\\Delta\\sigma_c = \\frac{3M'}{2tc^2}\\) 를 최대 응력 \\(\\sigma_o\\) 에서 빼 외곽 잔류응력을 얻습니다.",
+            "equations": [
+              "\\sigma_{rc} = \\sigma_o - \\frac{\\sigma_o}{2}\\left[3 - \\left(\\frac{\\sigma_o}{E\\varepsilon'_c}\\right)^2\\right] = -\\frac{\\sigma_o}{2}\\left[1 - \\left(\\frac{\\sigma_o}{E\\varepsilon'_c}\\right)^2\\right]"
+            ]
+          }
+        ],
+        "relatedFormulas": []
+      },
+      {
+        "id": "df-05-diamond-bending",
+        "kind": "derivation",
+        "sectionRef": "sec-elastoplastic-bending",
+        "topic": "탄소성 굽힘",
+        "name": "단순 멱경화 마름모 보 굽힘 모멘트",
+        "latex": [
+          "M = \\frac{2 b c^2 H_2 \\varepsilon_c^{n_2}}{(n_2 + 2)(n_2 + 3)}"
+        ],
+        "appliesTo": "대칭 마름모 단면 보가 단순 멱경화 구성식을 따를 때 외곽 변형률과 굽힘 모멘트 관계를 계산합니다.",
+        "variables": {
+          "b, c": "단면 전체 폭 및 반높이",
+          "H_2, n_2": "단순 멱경화 상수",
+          "\\varepsilon_c": "외곽 섬유 변형률"
+        },
+        "derivationSteps": [
+          {
+            "text": "높이 위치 \\(y\\) 에서 단면 폭은 \\(b\\left(1 - \\frac{y}{c}\\right)\\) 로 선형 감소합니다.",
+            "equations": [
+              "M = 2\\int_0^c b\\left(1 - \\frac{y}{c}\\right) H_2\\left(\\frac{y}{c}\\varepsilon_c\\right)^{n_2} y\\,dy"
+            ]
+          },
+          {
+            "text": "무차원 변수 치환으로 적분하면 닫힌 식을 얻습니다.",
+            "equations": [
+              "M = \\frac{2 b c^2 H_2 \\varepsilon_c^{n_2}}{(n_2 + 2)(n_2 + 3)}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "평면 유지 가정",
+          "대칭 순수 굽힘"
+        ],
+        "notes": "완전 소성 극한인 지수 0 에서 형상계수 2 가 정확히 확인됩니다."
+      },
+      {
+        "id": "df-05-neuber",
+        "kind": "derivation",
+        "sectionRef": "sec-neuber-notch-strain",
+        "topic": "노치 국부 탄소성 해",
+        "name": "Neuber 법칙 쌍곡선과 국부 탄소성 연립식",
+        "latex": [
+          "\\sigma \\varepsilon = \\frac{(k_t S)^2}{E}",
+          "\\frac{\\sigma^2}{E} + \\sigma\\left(\\frac{\\sigma}{H}\\right)^{1/n} = \\frac{(k_t S)^2}{E}"
+        ],
+        "appliesTo": "전단면 항복 전에 노치 뿌리만 국부 항복할 때, 유한요소 해석 없이 국부 응력과 변형률을 빠르게 추정할 때 씁니다.",
+        "assumptions": [
+          "공칭 구간은 탄성(\\(e = \\frac{S}{E}\\))이며 전단면 소성 붕괴에 이르지 않았습니다.",
+          "노치 선단 표면은 1축 응력 상태에 가깝습니다."
+        ],
+        "notes": "제하 또는 반복 루프에서는 Masing 식을 연립한 \\(\\Delta\\sigma\\Delta\\varepsilon = \\frac{(k_t\\Delta S)^2}{E}\\) 를 씁니다.",
+        "variables": {
+          "k_t": "이론 탄성 응력집중계수 (무차원)",
+          "S": "공칭응력 (\\(\\mathrm{MPa}\\))",
+          "\\sigma": "노치 선단 국부 응력 (\\(\\mathrm{MPa}\\))",
+          "\\varepsilon": "노치 선단 국부 변형률 (무차원)"
+        },
+        "derivationSteps": [
+          {
+            "text": "Neuber 가정 \\(\\sqrt{k_\\sigma k_\\varepsilon} = k_t\\) 에 정의 \\(k_\\sigma = \\frac{\\sigma}{S},\\ k_\\varepsilon = \\frac{\\varepsilon}{e}\\) 와 탄성 공칭 \\(e = \\frac{S}{E}\\) 를 대입합니다.",
+            "equations": [
+              "\\frac{\\sigma}{S}\\frac{E\\varepsilon}{S} = k_t^2 \\Longrightarrow \\sigma\\varepsilon = \\frac{(k_t S)^2}{E}"
+            ]
+          },
+          {
+            "text": "\\(\\varepsilon\\) 자리에 재료의 Ramberg-Osgood 식을 대입해 \\(\\sigma\\) 에 관한 비선형 방정식을 만듭니다.",
+            "equations": [
+              "\\frac{\\sigma^2}{E} + \\sigma\\left(\\frac{\\sigma}{H}\\right)^{1/n} = \\frac{(k_t S)^2}{E}"
+            ]
+          }
+        ],
+        "relatedFormulas": [
+          "df-05-ro-masing"
+        ]
+      },
+      {
+        "id": "df-05-glinka-esed",
+        "kind": "derivation",
+        "sectionRef": "sec-neuber-notch-strain",
+        "topic": "노치 탄소성 해석",
+        "name": "Glinka 등가 변형에너지법 탄성-완전소성 노치 변형률",
+        "latex": [
+          "\\varepsilon = \\frac{\\sigma_o}{2E} + \\frac{(k_t S)^2}{2 E \\sigma_o}"
+        ],
+        "appliesTo": "노치 선단 국부 소성역이 작고 재료가 탄성-완전소성으로 이상화될 때 노치 변형률을 추정합니다.",
+        "variables": {
+          "k_t S": "가상 탄성 노치 응력",
+          "\\sigma_o, E": "항복강도 및 탄성계수"
+        },
+        "derivationSteps": [
+          {
+            "text": "탄성 변형에너지 밀도를 실제 사다리꼴 탄소성 에너지 면적과 등치합니다.",
+            "equations": [
+              "\\frac{(k_t S)^2}{2E} = \\frac{\\sigma_o^2}{2E} + \\sigma_o\\left(\\varepsilon - \\frac{\\sigma_o}{E}\\right)"
+            ]
+          },
+          {
+            "text": "변형률에 대해 정리합니다.",
+            "equations": [
+              "\\varepsilon = \\frac{\\sigma_o}{2E} + \\frac{(k_t S)^2}{2 E \\sigma_o}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "국부 소성역 구속",
+          "탄성-완전소성 재료"
+        ],
+        "notes": "동일 조건 Neuber 해와 비교해 변형률 예측이 더 작게 나옵니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch05-p01",
+      "section": "sec-3d-plasticity-flow",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-05-3d-plastic"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 2축 평면응력에서 von Mises 유효응력과 변형 소성이론 변형률을 계산하는 대수 문항입니다.",
+      "prompt": "알루미늄 합금(\\(E = 70\\,\\mathrm{GPa},\\ \\nu = 0.33,\\ H = 690\\,\\mathrm{MPa},\\ n = 0.15\\)) 판재에 평면응력 \\(\\sigma_x = 360\\,\\mathrm{MPa},\\ \\sigma_y = 180\\,\\mathrm{MPa}\\) 가 걸립니다. (1) 유효응력 \\(\\bar{\\sigma}\\), (2) 유효 소성변형률 \\(\\bar{\\varepsilon}_p\\), (3) 전체 \\(x\\) 변형률 \\(\\varepsilon_x\\) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(\\bar{\\sigma},\\ \\bar{\\varepsilon}_p,\\ \\varepsilon_x\\) · 조건: \\(\\sigma_x = 360,\\ \\sigma_y = 180,\\ H = 690\\,\\mathrm{MPa},\\ E = 70000\\,\\mathrm{MPa},\\ \\nu = 0.33,\\ n = 0.15\\)\n적용식: \\(\\bar{\\sigma} = \\sqrt{\\sigma_x^2 - \\sigma_x\\sigma_y + \\sigma_y^2},\\ \\bar{\\varepsilon}_p = \\left(\\frac{\\bar{\\sigma}}{H}\\right)^{1/n},\\ \\varepsilon_x = \\frac{\\sigma_x - \\nu\\sigma_y}{E} + \\frac{\\bar{\\varepsilon}_p}{\\bar{\\sigma}}(\\sigma_x - 0.5\\sigma_y)\\)\n\n1. \\(\\bar{\\sigma} = \\sqrt{360^2 - 360\\times 180 + 180^2} =\\) ___BLANK_1___ \\(\\mathrm{MPa}\\) 입니다.\n2. \\(\\bar{\\varepsilon}_p = \\left(\\frac{311.8}{690}\\right)^{1/0.15} =\\) ___BLANK_2___ 입니다.\n3. 탄성 \\(0.004294\\) 와 소성 \\(0.004339\\) 을 합하면 \\(\\varepsilon_x =\\) ___BLANK_3___ 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\sqrt{3}\\times 180\\) 값을 유효숫자에 맞춰 적습니다.",
+          "answer": "312",
+          "explanation": "비율이 \\(2:1\\) 인 평면응력에서는 \\(\\bar{\\sigma} = \\frac{\\sqrt{3}}{2}\\sigma_x\\) 로 줄어듭니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(0.4519^{6.667}\\) 값을 적습니다.",
+          "answer": "0.00501",
+          "explanation": "단축 곡선과 같은 거듭제곱 식을 씁니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(\\varepsilon_{ex} + \\varepsilon_{px}\\) 합을 구합니다.",
+          "answer": "0.00863",
+          "explanation": "탄성 변형률과 소성 변형률이 비슷한 크기입니다."
+        }
+      ],
+      "expectedOutput": "\\(\\bar{\\sigma} = 312\\,\\mathrm{MPa},\\ \\bar{\\varepsilon}_p = 0.00501,\\ \\varepsilon_x = 0.00863\\)"
+    },
+    {
+      "id": "ch05-p02",
+      "section": "sec-elastoplastic-bending",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-05-beam-residual"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 사각단면 보의 탄소성 굽힘모멘트와 제하 후 잔류응력을 계산하는 대수 문제입니다.",
+      "prompt": "폭 \\(t = 20\\,\\mathrm{mm}\\), 높이 \\(2c = 40\\,\\mathrm{mm}\\) 인 직사각형 강보(\\(\\sigma_o = 320\\,\\mathrm{MPa},\\ E = 200\\,\\mathrm{GPa}\\)) 를 외곽 변형률 \\(\\varepsilon'_c = 0.0040\\) 까지 굽혔다가 제하했습니다. (1) 탄성 한계 \\(y_b\\) (\\(\\mathrm{mm}\\)), (2) 최대 모멘트 \\(M'\\) (\\(\\mathrm{kN \\cdot m}\\)), (3) 외곽 잔류응력 \\(\\sigma_{rc}\\) (\\(\\mathrm{MPa}\\)) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(y_b,\\ M',\\ \\sigma_{rc}\\) · 조건: \\(t = 20,\\ c = 20\\,\\mathrm{mm},\\ \\sigma_o = 320\\,\\mathrm{MPa},\\ E = 200000\\,\\mathrm{MPa},\\ \\varepsilon'_c = 0.0040\\)\n적용식: \\(y_b = \\frac{\\sigma_o c}{E\\varepsilon'_c},\\ M' = t c^2 \\sigma_o\\left[1 - \\frac{1}{3}\\left(\\frac{\\sigma_o}{E\\varepsilon'_c}\\right)^2\\right],\\ \\sigma_{rc} = -\\frac{\\sigma_o}{2}\\left[1 - \\left(\\frac{\\sigma_o}{E\\varepsilon'_c}\\right)^2\\right]\\)\n\n1. \\(\\frac{\\sigma_o}{E\\varepsilon'_c} = 0.400\\) 이므로 탄성 코어 반높이는 \\(y_b = 20\\times 0.400 =\\) ___BLANK_1___ \\(\\mathrm{mm}\\) 입니다.\n2. \\(M_o = 2.56\\,\\mathrm{kN \\cdot m}\\) 에서 최대 모멘트는 \\(2.56\\left(1 - \\frac{0.16}{3}\\right) =\\) ___BLANK_2___ \\(\\mathrm{kN \\cdot m}\\) 입니다.\n3. 외곽 인장 측 잔류응력은 \\(-160(1 - 0.16) =\\) ___BLANK_3___ \\(\\mathrm{MPa}\\) 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(20 \\times 0.40\\) 을 계산합니다.",
+          "answer": "8.00",
+          "explanation": "단면의 안쪽 \\(8.0\\,\\mathrm{mm}\\) 까지만 탄성으로 남았습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(2.56 \\times (1 - 0.0533)\\) 을 구합니다.",
+          "answer": "2.42",
+          "explanation": "전소성 모멘트의 약 94.7 % 까지 도달했습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "부호(음수)를 포함해 \\(-160 \\times 0.84\\) 값을 적습니다.",
+          "answer": "-134.4",
+          "explanation": "인장 항복했던 외곽에 \\(-134.4\\,\\mathrm{MPa}\\) 의 압축 잔류응력이 남습니다."
+        }
+      ],
+      "expectedOutput": "\\(y_b = 8.00\\,\\mathrm{mm},\\ M' = 2.42\\,\\mathrm{kN \\cdot m},\\ \\sigma_{rc} = -134.4\\,\\mathrm{MPa}\\)"
+    },
+    {
+      "id": "ch05-p03",
+      "section": "sec-elastoplastic-torsion",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-05-beam-residual"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 중실 원형축 탄소성 비틀림 토크와 제하 잔류 전단응력을 계산하는 대수 문제입니다.",
+      "prompt": "반지름 \\(c = 25\\,\\mathrm{mm}\\) 인 중실 강축(\\(\\sigma_o = 360\\,\\mathrm{MPa},\\ G = 78\\,\\mathrm{GPa}\\)) 을 표면 전단변형률 \\(\\gamma'_c = 0.0080\\) 까지 비틀었다가 놓았습니다. (1) \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\), (2) 토크 \\(T'\\) (\\(\\mathrm{kN \\cdot m}\\)), (3) 표면 잔류 전단응력 \\(\\tau_{rc}\\) (\\(\\mathrm{MPa}\\)) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(\\tau_o,\\ T',\\ \\tau_{rc}\\) · 조건: \\(c = 0.025\\,\\mathrm{m},\\ \\sigma_o = 360\\,\\mathrm{MPa},\\ G = 78000\\,\\mathrm{MPa},\\ \\gamma'_c = 0.0080\\)\n적용식: \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}},\\ T' = \\frac{\\pi c^3 \\tau_o}{6}\\left[4 - \\left(\\frac{\\tau_o}{G\\gamma'_c}\\right)^3\\right],\\ \\tau_{rc} = \\tau_o - \\frac{2T'}{\\pi c^3}\\)\n\n1. von Mises 전단 항복강도는 \\(\\frac{360}{\\sqrt{3}} =\\) ___BLANK_1___ \\(\\mathrm{MPa}\\) 입니다.\n2. \\(\\frac{\\tau_o}{G\\gamma'_c} = 0.3331\\) 이므로 최대 토크는 \\(T' =\\) ___BLANK_2___ \\(\\mathrm{kN \\cdot m}\\) 입니다.\n3. 탄성 복원 후 표면 잔류 전단응력은 \\(\\tau_{rc} =\\) ___BLANK_3___ \\(\\mathrm{MPa}\\) 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(360\\) 을 \\(\\sqrt{3}\\) 으로 나눕니다.",
+          "answer": "208",
+          "explanation": "약 208 MPa 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{\\pi(0.025)^3(207.8)}{6}(4 - 0.3331^3)\\) 을 \\(\\mathrm{kN \\cdot m}\\) 로 적습니다.",
+          "answer": "6.74",
+          "explanation": "전소성 토크 \\(6.80\\,\\mathrm{kN \\cdot m}\\) 의 약 99 % 에 가깝습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "부호를 포함해 \\(\\tau_o - \\frac{2T'}{\\pi c^3}\\) 을 계산합니다.",
+          "answer": "-66.7",
+          "explanation": "표면에는 \\(-66.7\\,\\mathrm{MPa}\\) 의 반대 방향 잔류 전단응력이 남습니다."
+        }
+      ],
+      "expectedOutput": "\\(\\tau_o = 208\\,\\mathrm{MPa},\\ T' = 6.74\\,\\mathrm{kN \\cdot m},\\ \\tau_{rc} = -66.7\\,\\mathrm{MPa}\\)"
+    },
+    {
+      "id": "ch05-p04",
+      "section": "sec-plastic-models-masing",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-05-ro-masing"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 단축 Ramberg-Osgood 상수의 순수전단 계수 환산입니다.",
+      "prompt": "단축 Ramberg-Osgood 상수가 \\(H = 900\\,\\mathrm{MPa},\\ n = 0.16\\) 인 금속의 순수전단 강도계수 \\(H_\\tau\\) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(H_\\tau\\)\n\n1. von Mises 순수전단 환산 지수 \\(\\frac{n+1}{2} =\\) ___BLANK_1___\n2. \\(H_\\tau = \\frac{900}{3^{0.58}} =\\) ___BLANK_2___ MPa",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "answer": "0.58",
+          "hint": "1.16 의 절반입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "answer": "475.9",
+          "hint": "단축 계수보다 약 절반 수준입니다."
+        }
+      ],
+      "expectedOutput": "\\(\\frac{n+1}{2} = 0.58,\\ H_\\tau = 475.9\\,\\mathrm{MPa}\\)"
+    },
+    {
+      "id": "ch05-p05",
+      "section": "sec-neuber-notch-strain",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "df-05-neuber"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 이선형 경화 재료 Neuber 닫힌 해 대입입니다.",
+      "prompt": "이선형 경화 강재(\\(E = 200\\,\\mathrm{GPa},\\ \\sigma_o = 420\\,\\mathrm{MPa}\\), 항복 후 접선계수 \\(E_2 = \\delta E\\) 인 구성식 \\(\\sigma = \\sigma_o + \\delta E\\left(\\varepsilon - \\frac{\\sigma_o}{E}\\right)\\), \\(\\delta = 0.10\\))의 노치 부재(\\(k_t = 2.80\\))에 공칭응력 \\(S = 210\\,\\mathrm{MPa}\\) 가 가해졌습니다. Neuber 법칙(\\(\\sigma\\varepsilon = \\frac{(k_t S)^2}{E}\\)) 닫힌 해로 국부 노치 응력 \\(\\sigma\\) 와 변형률 \\(\\varepsilon\\) 을 구하세요.",
+      "solutionTemplate": "구할 것: \\(\\sigma, \\varepsilon\\) · 조건: \\(E = 200,000\\,\\mathrm{MPa},\\ \\sigma_o = 420\\,\\mathrm{MPa},\\ \\delta = 0.10,\\ k_t = 2.80,\\ S = 210\\,\\mathrm{MPa}\\)\n\n1. 이선형 구성식과 Neuber 법칙을 연립한 판별식 \\(D = \\sqrt{(1-\\delta)^2 + 4\\delta\\left(\\frac{k_t S}{\\sigma_o}\\right)^2} =\\) ___BLANK_1___\n2. 국부 응력 \\(\\sigma = \\frac{\\sigma_o}{2}(1 - \\delta + D) =\\) ___BLANK_2___ MPa\n3. 국부 변형률 \\(\\varepsilon = \\frac{(k_t S)^2}{E\\sigma} =\\) ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "answer": "1.2625",
+          "hint": "탄성 노치 응력비는 1.40 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "answer": "454.1",
+          "hint": "항복강도보다 약간 높습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "answer": "0.00381",
+          "hint": "Neuber 곱을 응력으로 나누어 검산하세요."
+        }
+      ],
+      "expectedOutput": "\\(D = 1.2625,\\ \\sigma = 454.1\\,\\mathrm{MPa},\\ \\varepsilon = 0.00381\\)"
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch05-q01",
+      "section": "sec-plastic-models-masing",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-05-ro-masing"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Ramberg-Osgood 인장 후 Masing 제하 응력 변화량으로부터 최소 변형률을 계산하는 문제입니다.",
+      "prompt": "알루미늄 합금(\\(E = 72\\,\\mathrm{GPa},\\ H = 650\\,\\mathrm{MPa},\\ n = 0.16\\)) 시편을 0에서 \\(\\sigma_{\\max} = 340\\,\\mathrm{MPa}\\) 까지 인장한 뒤 응력을 \\(\\Delta\\sigma = 560\\,\\mathrm{MPa}\\) 만큼 낮추었습니다. Masing 모형으로 (a) 최대 변형률 \\(\\varepsilon_{\\max}\\), (b) 최소 응력 \\(\\sigma_{\\min}\\) 및 변형률 변화 \\(\\Delta\\varepsilon\\), (c) 최소 변형률 \\(\\varepsilon_{\\min}\\) 을 구하세요.",
+      "answer": "(a) \\(\\varepsilon_{\\max} = 0.0221\\), (b) \\(\\sigma_{\\min} = -220\\,\\mathrm{MPa},\\ \\Delta\\varepsilon = 0.01813\\), (c) \\(\\varepsilon_{\\min} = 0.00401\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 단조 Ramberg-Osgood 식에 \\(\\sigma_{\\max} = 340\\,\\mathrm{MPa}\\) 를 대입합니다.",
+          "equations": [
+            "\\varepsilon_{\\max} = \\frac{340}{72000} + \\left(\\frac{340}{650}\\right)^{1/0.16} = 0.02214"
+          ]
+        },
+        {
+          "text": "(b) Masing 제하 식에 \\(\\Delta\\sigma = 560\\,\\mathrm{MPa}\\) 를 대입해 \\(\\Delta\\varepsilon\\) 을 구합니다.",
+          "equations": [
+            "\\sigma_{\\min} = 340 - 560 = -220\\,\\mathrm{MPa}",
+            "\\Delta\\varepsilon = \\frac{560}{72000} + 2\\left(\\frac{560}{1300}\\right)^{1/0.16} = 0.01813"
+          ]
+        },
+        {
+          "text": "(c) 반전점 \\(\\varepsilon_{\\max}\\) 에서 변화량 \\(\\Delta\\varepsilon\\) 을 빼 최소 변형률을 구합니다.",
+          "equations": [
+            "\\varepsilon_{\\min} \\approx 0.02214168 - 0.01813061 \\approx 0.00401"
+          ]
+        }
+      ],
+      "parTimeSec": 150
+    },
+    {
+      "id": "ch05-q02",
+      "section": "sec-3d-plasticity-flow",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-05-3d-plastic"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 닫힌 원통 압력용기의 2축 탄소성 변형률과 일반화 포아송비를 계산하는 문제입니다.",
+      "prompt": "닫힌 원통 압력용기(\\(E = 205\\,\\mathrm{GPa},\\ \\nu = 0.30,\\ H = 950\\,\\mathrm{MPa},\\ n = 0.18\\)) 벽에 원주응력 \\(\\sigma_\\theta = 420\\,\\mathrm{MPa}\\), 축응력 \\(\\sigma_x = 210\\,\\mathrm{MPa}\\) 가 걸립니다. (a) 유효응력 \\(\\bar{\\sigma}\\), (b) 유효 소성변형률 \\(\\bar{\\varepsilon}_p\\), (c) 일반화 포아송비 \\(\\nu_t\\) 와 원주 변형률 \\(\\varepsilon_\\theta\\) 를 구하세요.",
+      "answer": "(a) \\(\\bar{\\sigma} = 364\\,\\mathrm{MPa}\\), (b) \\(\\bar{\\varepsilon}_p = 0.00483\\), (c) \\(\\nu_t = 0.446,\\ \\varepsilon_\\theta = 0.00592\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 평면응력 \\(2:1\\) 비율(\\(\\lambda = 0.5\\)) 의 von Mises 유효응력을 구합니다.",
+          "equations": [
+            "\\bar{\\sigma} = 420\\sqrt{1 - 0.5 + 0.25} = 364\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 단축 곡선과 같은 거듭제곱 항으로 유효 소성변형률과 총 유효변형률을 구합니다.",
+          "equations": [
+            "\\bar{\\varepsilon}_p = \\left(\\frac{364}{950}\\right)^{1/0.18} = 0.00483,\\qquad \\bar{\\varepsilon} = \\frac{364}{205000} + 0.00483 = 0.00660"
+          ]
+        },
+        {
+          "text": "(c) 일반화 포아송비 \\(\\nu_t\\) 와 전체 할선계수 \\(E_t = \\frac{\\bar{\\sigma}}{\\bar{\\varepsilon}}\\) 로 원주 변형률을 계산합니다.",
+          "equations": [
+            "\\nu_t = \\frac{0.30(364) + 0.5(205000)(0.00483)}{205000(0.00660)} = 0.446",
+            "\\varepsilon_\\theta = \\frac{1}{55100}(420 - 0.446\\times 210) = 0.00592"
+          ]
+        }
+      ],
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch05-q03",
+      "section": "sec-elastoplastic-bending",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-05-beam-residual"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 주어진 목표 굽힘모멘트 비율에서 보의 외곽 변형률과 잔류응력을 역산하는 문제입니다.",
+      "prompt": "폭 \\(t = 24\\,\\mathrm{mm}\\), 높이 \\(2c = 60\\,\\mathrm{mm}\\) 인 직사각형 연강 보(\\(E = 200\\,\\mathrm{GPa},\\ \\sigma_o = 300\\,\\mathrm{MPa}\\)) 에 전소성 모멘트의 \\(92\\,\\%\\) (\\(M' = 0.92 M_o\\)) 를 가했다가 제하했습니다. (a) \\(M_i, M_o, M'\\) (\\(\\mathrm{kN \\cdot m}\\)), (b) 최대 외곽 변형률 \\(\\varepsilon'_c\\) 와 탄성 한계 \\(y_b\\) (\\(\\mathrm{mm}\\)), (c) 제하 후 외곽 잔류응력 \\(\\sigma_{rc}\\) 를 구하세요.",
+      "answer": "(a) \\(M_i = 4.32,\\ M_o = 6.48,\\ M' = 5.96\\,\\mathrm{kN \\cdot m}\\), (b) \\(\\varepsilon'_c = 0.00306,\\ y_b = 14.70\\,\\mathrm{mm}\\), (c) \\(\\sigma_{rc} = -114.0\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 사각단면의 초기 항복 모멘트, 전소성 모멘트, 작용 모멘트를 차례로 구합니다.",
+          "equations": [
+            "M_o = 0.024(0.030)^2(300\\times 10^6)\\times 10^{-3} = 6.48\\,\\mathrm{kN \\cdot m},\\qquad M_i = \\frac{2}{3}M_o = 4.32,\\qquad M' = 5.96\\,\\mathrm{kN \\cdot m}"
+          ]
+        },
+        {
+          "text": "(b) 모멘트 비율식 \\(1 - \\frac{1}{3}\\left(\\frac{\\varepsilon_o}{\\varepsilon'_c}\\right)^2 = 0.92\\) 에서 외곽 변형률과 \\(y_b\\) 를 역산합니다.",
+          "equations": [
+            "\\frac{\\varepsilon'_c}{\\varepsilon_o} = \\frac{1}{\\sqrt{0.24}} = 2.04,\\qquad \\varepsilon'_c = 0.00306,\\qquad y_b = \\frac{30}{2.04} = 14.70\\,\\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "(c) 탄성 제하 식에 대입해 외곽 잔류응력을 구합니다.",
+          "equations": [
+            "\\sigma_{rc} = -\\frac{300}{2}(1 - 0.24) = -114.0\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "parTimeSec": 210
+    },
+    {
+      "id": "ch05-q04",
+      "section": "sec-elastoplastic-bending",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-05-beam-residual"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 외곽 잔류응력뿐만 아니라 탄소성 경계 내부 잔류응력 정점과 영구 잔류변형률까지 구해 역항복 여부를 검증하는 문제입니다.",
+      "prompt": "폭 \\(t = 18\\,\\mathrm{mm}\\), 높이 \\(2c = 36\\,\\mathrm{mm}\\) 인 사각 강보(\\(\\sigma_o = 360\\,\\mathrm{MPa},\\ E = 200\\,\\mathrm{GPa}\\)) 를 \\(\\varepsilon'_c = 3\\varepsilon_o\\) 까지 굽혔다가 제하했습니다. (a) 외곽 잔류응력 \\(\\sigma_{rc}\\), (b) 탄소성 경계 \\(y_b\\) 에서의 내부 최대 인장 잔류응력 \\(\\sigma_r(y_b)\\), (c) 외곽 영구 잔류변형률 \\(\\varepsilon_{rc}\\) 를 구하세요.",
+      "answer": "(a) \\(\\sigma_{rc} = -160.0\\,\\mathrm{MPa}\\), (b) \\(\\sigma_r(y_b) = 186.7\\,\\mathrm{MPa}\\), (c) \\(\\varepsilon_{rc} = 0.00280\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 제하 응력 진폭 \\(\\Delta\\sigma_c = \\frac{360}{2}\\left(3 - \\frac{1}{9}\\right) = 520\\,\\mathrm{MPa}\\) 를 외곽 응력에서 뺍니다.",
+          "equations": [
+            "\\sigma_{rc} = 360 - 520 = -160.0\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 선형 제하 응력은 \\(y_b = \\frac{c}{3}\\) 지점에서 \\(\\frac{1}{3}\\Delta\\sigma_c\\) 만큼만 내려가므로 내부 잔류응력 정점이 형성됩니다.",
+          "equations": [
+            "\\sigma_r(y_b) = 360 - \\frac{520}{3} = 186.7\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 두 값 모두 절댓값이 \\(360\\,\\mathrm{MPa}\\) 이하이므로 역항복이 없으며, 외곽 영구 변형률을 구합니다.",
+          "equations": [
+            "\\varepsilon_{rc} = \\frac{0.0018}{2}\\left(-3 + 6 + \\frac{1}{9}\\right) = 0.00280"
+          ]
+        }
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch05-q05",
+      "section": "sec-elastoplastic-torsion",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-05-ro-masing"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 단축 Ramberg-Osgood 상수를 순수전단 계수로 변환해 중실 원형축 토크를 적분하는 문제입니다.",
+      "prompt": "단축 물성이 \\(E = 207\\,\\mathrm{GPa},\\ \\nu = 0.29,\\ H = 1050\\,\\mathrm{MPa},\\ n = 0.16\\) 인 반지름 \\(c = 22\\,\\mathrm{mm}\\) 중실 축 표면에 전단응력 \\(\\tau_c = 240\\,\\mathrm{MPa}\\) 가 걸립니다. (a) \\(G\\) 와 \\(H_\\tau\\), (b) 표면 전단변형률 \\(\\gamma_c = \\gamma_{ec} + \\gamma_{pc}\\) 및 소성-탄성 비 \\(\\beta_\\tau = \\frac{\\gamma_{pc}}{\\gamma_{ec}}\\), (c) Ramberg-Osgood 중실 원형축 토크 적분식 \\(T = \\frac{2\\pi c^3\\tau_c}{(1+\\beta_\\tau)^3}\\left(\\frac{1}{4} + \\frac{2n+1}{3n+1}\\beta_\\tau + \\frac{n+2}{2n+2}\\beta_\\tau^2 + \\frac{1}{n+3}\\beta_\\tau^3\\right)\\) 의 토크 \\(T\\) (\\(\\mathrm{kN \\cdot m}\\)) 를 구하세요.",
+      "answer": "(a) \\(G = 80.2\\,\\mathrm{GPa},\\ H_\\tau = 555\\,\\mathrm{MPa}\\), (b) \\(\\gamma_c = 0.00828,\\ \\beta_\\tau = 1.768\\), (c) \\(T = 4.91\\,\\mathrm{kN \\cdot m}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 탄성 전단계수와 순수전단 경화계수 변환식을 적용합니다.",
+          "equations": [
+            "G = \\frac{207}{2(1.29)} = 80.2\\,\\mathrm{GPa},\\qquad H_\\tau = \\frac{1050}{3^{0.58}} = 555\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 표면 탄성·소성 전단변형률을 구해 비 \\(\\beta_\\tau = \\frac{\\gamma_{pc}}{\\gamma_{ec}}\\) 를 계산합니다.",
+          "equations": [
+            "\\gamma_{ec} = 0.00299,\\qquad \\gamma_{pc} = \\left(\\frac{240}{555}\\right)^{1/0.16} = 0.00529,\\qquad \\beta_\\tau = 1.768"
+          ]
+        },
+        {
+          "text": "(c) \\(n = 0.16,\\ \\beta_\\tau = 1.7684\\) 를 다항식에 대입하면 계수 \\(\\frac{0.25 + 0.8919(1.7684) + 0.9310(1.7684)^2 + 0.3165(1.7684)^3}{(1 + 1.7684)^3} = 0.30583\\) 이 얻어지며, 이를 토크 식에 대입합니다.",
+          "equations": [
+            "T = 2\\pi(0.022)^3(240\\times 10^6)(0.30583)\\times 10^{-3} = 4.91\\,\\mathrm{kN \\cdot m}"
+          ]
+        }
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch05-q06",
+      "section": "sec-neuber-notch-strain",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "df-05-neuber"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Ramberg-Osgood 재료 노치에 Neuber 쌍곡선을 연립해 국부 응력과 변형률 집중 변화를 푸는 문제입니다.",
+      "prompt": "노치(\\({k_t = 2.40}\\)) 를 가진 강판(\\(E = 205\\,\\mathrm{GPa},\\ H = 1100\\,\\mathrm{MPa},\\ n = 0.15\\)) 에 공칭응력 \\(S = 260\\,\\mathrm{MPa}\\) 가 걸립니다. Neuber 법칙으로 (a) 쌍곡선 상수 \\(\\sigma\\varepsilon\\), (b) 국부 응력 \\(\\sigma\\) 와 변형률 \\(\\varepsilon\\), (c) 집중계수 \\(k_\\sigma\\) 와 \\(k_\\varepsilon\\) 를 구하세요.",
+      "answer": "(a) \\(\\sigma\\varepsilon = 1.899\\,\\mathrm{MPa}\\), (b) \\(\\sigma = 439\\,\\mathrm{MPa},\\ \\varepsilon = 0.00433\\), (c) \\(k_\\sigma = 1.688,\\ k_\\varepsilon = 3.41\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) Neuber 쌍곡선 우변 값을 먼저 구합니다.",
+          "equations": [
+            "\\sigma\\varepsilon = \\frac{(2.40\\times 260)^2}{205000} = 1.899\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) \\(\\frac{\\sigma^2}{205000} + \\sigma\\left(\\frac{\\sigma}{1100}\\right)^{1/0.15} = 1.899\\) 을 반복 해법으로 풀어 교점을 찾습니다.",
+          "equations": [
+            "\\sigma = 439\\,\\mathrm{MPa},\\qquad \\varepsilon = \\frac{1.899}{439} = 0.00433"
+          ]
+        },
+        {
+          "text": "(c) 탄성 공칭 변형률 \\(e = \\frac{260}{205000} = 0.001268\\) 을 써서 집중계수를 검증합니다(\\(\\sqrt{k_\\sigma k_\\varepsilon} = 2.40\\)).",
+          "equations": [
+            "k_\\sigma = \\frac{439}{260} = 1.688,\\qquad k_\\varepsilon = \\frac{0.00433}{0.001268} = 3.41"
+          ]
+        }
+      ],
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch05-q07",
+      "section": "sec-neuber-notch-strain",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "df-05-ro-masing",
+        "df-05-neuber"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 노치 부재의 인장 과부하 후 Masing-Neuber 제하 연립으로 잔류응력과 잔류변형률을 구하는 고난도 문제입니다.",
+      "prompt": "알루미늄 노치 판재(\\(k_t = 2.60,\\ E = 72\\,\\mathrm{GPa},\\ H = 680\\,\\mathrm{MPa},\\ n = 0.14\\)) 를 공칭응력 \\(S' = 220\\,\\mathrm{MPa}\\) 까지 인장 과부하했다가 완전히 제하(\\(\\Delta S = 220\\,\\mathrm{MPa}\\)) 했습니다. (a) 과부하 시 노치 \\((\\sigma', \\varepsilon')\\), (b) Masing-Neuber 제하 변화량 \\((\\Delta\\sigma, \\Delta\\varepsilon)\\), (c) 제하 후 노치 뿌리 잔류응력 \\(\\sigma_r\\) 과 잔류변형률 \\(\\varepsilon_r\\) 를 구하세요.",
+      "answer": "(a) \\(\\sigma' = 347\\,\\mathrm{MPa},\\ \\varepsilon' = 0.01308\\), (b) \\(\\Delta\\sigma = 510\\,\\mathrm{MPa},\\ \\Delta\\varepsilon = 0.00891\\), (c) \\(\\sigma_r = -162.8\\,\\mathrm{MPa},\\ \\varepsilon_r = 0.00417\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) Neuber 상수 \\(\\frac{(2.60\\times 220)^2}{72000} = 4.544\\,\\mathrm{MPa}\\) 에 단조 Ramberg-Osgood 식을 연립합니다.",
+          "equations": [
+            "\\sigma' = 347\\,\\mathrm{MPa},\\qquad \\varepsilon' = 0.01308"
+          ]
+        },
+        {
+          "text": "(b) 제하 과정(\\(\\Delta\\sigma\\Delta\\varepsilon = 4.544\\,\\mathrm{MPa}\\)) 에 Masing 식 \\(\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\) 을 연립합니다.",
+          "equations": [
+            "\\Delta\\sigma = 510\\,\\mathrm{MPa},\\qquad \\Delta\\varepsilon = 0.00891"
+          ]
+        },
+        {
+          "text": "(c) 과부하 상태에서 제하 변화량을 빼 압축 잔류응력과 인장 영구 변형률을 얻습니다.",
+          "equations": [
+            "\\sigma_r = 347.41 - 510.25 \\approx -162.8\\,\\mathrm{MPa},\\qquad \\varepsilon_r = 0.01308 - 0.00891 = 0.00417"
+          ]
+        }
+      ],
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch05-q08",
+      "section": "sec-elastoplastic-bending",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-05-diamond-bending"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 마름모 단면 멱경화 굽힘 모멘트 공식 적용입니다.",
+      "prompt": "대칭 마름모 단면 보(폭 \\(b = 30\\,\\mathrm{mm}\\), 반높이 \\(c = 40\\,\\mathrm{mm}\\))가 단순 멱경화(\\(H_2 = 820\\,\\mathrm{MPa},\\ n_2 = 0.18\\))를 따릅니다. 외곽 변형률이 \\(\\varepsilon_c = 0.012\\) 일 때 필요한 굽힘 모멘트 \\(M\\) 을 구하세요.",
+      "answer": "\\(M = 5.12\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        {
+          "text": "마름모 단면 멱경화 적분식에 값을 대입합니다.",
+          "equations": [
+            "M = \\frac{2(0.030)(0.040)^2(820\\times 10^6)(0.012)^{0.18}}{2.18 \\times 3.18}\\times 10^{-3} = 5.12\\,\\mathrm{kN\\cdot m}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 210
+    },
+    {
+      "id": "ch05-q09",
+      "section": "sec-elastoplastic-bending",
+      "difficulty": "basic",
+      "level": 4,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-05-beam-residual"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 직사각형 보 초기 항복 모멘트와 완전소성 모멘트 비교입니다.",
+      "prompt": "폭 \\(t = 30\\,\\mathrm{mm}\\), 높이 \\(2c = 80\\,\\mathrm{mm}\\), 항복강도 \\(\\sigma_o = 340\\,\\mathrm{MPa}\\) 인 완전소성 직사각형 보의 초기 항복 모멘트 \\(M_i\\) 와 완전 소성 모멘트 \\(M_o\\) 를 구하세요.",
+      "answer": "\\(M_i = 10.88\\,\\mathrm{kN\\cdot m},\\ M_o = 16.32\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        {
+          "text": "직사각형 단면 형상계수 1.5 관계를 적용합니다.",
+          "equations": [
+            "M_o = t c^2 \\sigma_o = 16.32\\,\\mathrm{kN\\cdot m}",
+            "M_i = \\frac{2}{3} M_o = 10.88\\,\\mathrm{kN\\cdot m}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch05-q10",
+      "section": "sec-elastoplastic-torsion",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-05-ro-masing"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 두꺼운 원통축 멱경화 비틀림 토크 계산입니다.",
+      "prompt": "내반경 \\(c_1 = 20\\,\\mathrm{mm}\\), 외반경 \\(c_2 = 32\\,\\mathrm{mm}\\) 인 두꺼운 강관이 단순 멱경화 전단식(\\(H_3 = 540\\,\\mathrm{MPa},\\ n_3 = 0.20\\))을 따릅니다. 외곽 전단변형률 \\(\\gamma_c = 0.015\\) 일 때 전달 토크 \\(T\\) 를 구하세요.",
+      "answer": "\\(T = 11.67\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        {
+          "text": "두꺼운 원통 멱경화 비틀림 토크 공식에 대입합니다.",
+          "equations": [
+            "T = \\frac{2\\pi(0.032)^3(540\\times 10^6)(0.015)^{0.20}}{3.20}\\left[1 - \\left(\\frac{20}{32}\\right)^{3.20}\\right]\\times 10^{-3} = 11.67\\,\\mathrm{kN\\cdot m}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch05-q11",
+      "section": "sec-neuber-notch-strain",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "df-05-glinka-esed",
+        "df-05-neuber"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 동일 노치 부재에서 Glinka 와 Neuber 변형률 비교입니다.",
+      "prompt": "탄성-완전소성 강재(\\(E = 207\\,\\mathrm{GPa},\\ \\sigma_o = 480\\,\\mathrm{MPa}\\))의 노치 부재(\\(k_t = 3.0\\))에 \\(S = 240\\,\\mathrm{MPa}\\) 가 걸립니다. (a) Glinka 등가 변형에너지법 변형률과 (b) Neuber 법칙 변형률을 구해 비교하세요.",
+      "answer": "(a) Glinka \\(\\varepsilon = 0.00377\\), (b) Neuber \\(\\varepsilon = 0.00522\\)로 Neuber 예측값이 더 큽니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) Glinka 에너지 등치 식에 대입합니다.",
+          "equations": [
+            "\\varepsilon_{GL} = \\frac{480}{2(207000)} + \\frac{(720)^2}{2(207000)(480)} = 0.00377"
+          ]
+        },
+        {
+          "text": "(b) Neuber 곱 규칙에서는 항복응력과 변형률의 곱을 맞춥니다. 이 조건에서는 Glinka보다 큰 변형률을 예측합니다.",
+          "equations": [
+            "\\varepsilon_{NB} = \\frac{(720)^2}{207000(480)} = 0.00522"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 300
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch05-ox-01",
+        "type": "ox",
+        "claim": "인장 항복 후 압축으로 하중을 반전할 때 나타나는 Bauschinger 조기 역항복은 항복 곡면 크기를 키우는 등방 경화가 아니라 중심이 이동하는 이동 경화로 모사합니다.",
+        "prompt": "인장 항복 후 압축으로 하중을 반전할 때 나타나는 Bauschinger 조기 역항복은 항복 곡면 크기를 키우는 등방 경화가 아니라 중심이 이동하는 이동 경화로 모사합니다.",
+        "answer": "O",
+        "targetAxis": "Bauschinger 효과와 이동 경화 대 등방 경화",
+        "explanation": "등방 경화는 압축 항복강도까지 커졌다고 예측해 Bauschinger 효과를 놓치지만, 이동 경화는 배응력만큼 곡면 중심을 이동해 역방향 조기 항복을 반영합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "등방 경화가 가공경화 현상을 모두 표현할 수 있으므로 인장 뒤 압축으로 반전하는 Bauschinger 효과 역시 등방 경화로 모사된다고 오해하기 쉽습니다.",
+        "refutation": "항복 곡면 반지름만 키우는 등방 경화는 압축 항복강도까지 함께 올리므로, 항복 곡면 중심을 배응력만큼 이동시켜 역방향 조기 항복을 포착하는 이동 경화가 필요합니다."
+      },
+      {
+        "id": "ch05-ox-02",
+        "type": "ox",
+        "claim": "단축 Ramberg-Osgood 상수 \\(H\\)를 순수 비틀림 전단 구성식으로 변환할 때는 von Mises 전단 항복비와 같게 단순히 \\(H_\\tau = \\frac{H}{\\sqrt{3}}\\)으로 나누어 씁니다.",
+        "prompt": "단축 Ramberg-Osgood 상수 \\(H\\)를 순수 비틀림 전단 구성식으로 변환할 때는 von Mises 전단 항복비와 같게 단순히 \\(H_\\tau = \\frac{H}{\\sqrt{3}}\\)으로 나누어 씁니다.",
+        "answer": "X",
+        "targetAxis": "순수전단 Ramberg-Osgood 경화계수 H_tau 지수 변환",
+        "explanation": "응력(\\(\\sqrt{3}\\tau\\))과 변형률(\\(\\gamma_p = \\sqrt{3}\\bar{\\varepsilon}_p\\)) 축척이 함께 작용해 \\(H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)로 나누어야 회전각 과소평가를 피합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "von Mises 전단 항복강도 관계식 \\(\\tau_o = \\frac{\\sigma_o}{\\sqrt{3}}\\)과 혼동해 Ramberg-Osgood 경화계수 \\(H_\\tau\\) 역시 \\(\\frac{H}{\\sqrt{3}}\\)이면 충분하다고 착각하기 쉽습니다.",
+        "refutation": "순수전단에서는 유효응력 \\(\\sqrt{3}\\tau\\)와 유효 소성변형률 \\(\\frac{\\gamma_p}{\\sqrt{3}}\\)의 두 축척이 지수 \\(n\\)을 통해 함께 걸리므로 \\(H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)로 환산해야 합니다."
+      },
+      {
+        "id": "ch05-ox-03",
+        "type": "ox",
+        "claim": "탄성-완전소성 직사각형 보를 전소성 모멘트 \\(M_o = 1.5M_i\\) 가까이 굽혔다가 완전 제하하더라도 바깥 표면 잔류응력의 절댓값은 \\(0.5\\sigma_o\\)를 넘지 않으므로 제하 도중 역항복 없이 탄성 제하 가정이 그대로 성립합니다.",
+        "prompt": "탄성-완전소성 직사각형 보를 전소성 모멘트 \\(M_o = 1.5M_i\\) 가까이 굽혔다가 완전 제하하더라도 바깥 표면 잔류응력의 절댓값은 \\(0.5\\sigma_o\\)를 넘지 않으므로 제하 도중 역항복 없이 탄성 제하 가정이 그대로 성립합니다.",
+        "answer": "O",
+        "targetAxis": "사각 보 전소성 제하 잔류응력 상한과 역항복 부재",
+        "explanation": "사각 보 외곽의 탄성 제하 응력 변화가 최대 \\(1.5\\sigma_o\\)이므로 \\(\\sigma_{rc} = \\sigma_o - 1.5\\sigma_o = -0.5\\sigma_o\\)로 역항복(\\( -\\sigma_o \\))에 도달하지 않습니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "보가 전소성 모멘트에 도달할 정도로 크게 항복한 뒤 하중을 풀면 제하 과정에서도 반대 방향으로 다시 항복할 것이라고 추측하기 쉽습니다.",
+        "refutation": "직사각형 단면은 형상계수가 1.5이므로 전소성 뒤 완전 탄성 제하 시 외곽 응력 변화량이 \\(1.5\\sigma_o\\)에 그쳐 잔류응력이 \\(-0.5\\sigma_o\\)로 역항복 한계에 닿지 않습니다."
+      },
+      {
+        "id": "ch05-ox-05",
+        "type": "ox",
+        "claim": "인장 과부하로 노치 뿌리만 소성 변형하고 주변은 탄성 상태에 남습니다. 과부하 자체의 손상과 잔류응력 완화를 무시하면 제하 후 생긴 압축 잔류응력이 후속 반복 인장의 평균응력을 낮춰 피로수명을 늘릴 수 있습니다.",
+        "prompt": "인장 과부하로 노치 뿌리만 소성 변형하고 주변은 탄성 상태에 남습니다. 과부하 자체의 손상과 잔류응력 완화를 무시하면 제하 후 생긴 압축 잔류응력이 후속 반복 인장의 평균응력을 낮춰 피로수명을 늘릴 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "노치 인장 과부하 제하 후 압축 잔류응력과 피로수명 향상",
+        "explanation": "노치 선단의 국부 인장 소성 후 주변 탄성 영역이 복원되며 노치 뿌리를 눌러 압축 잔류응력(\\(\\sigma_r < 0\\))을 가둡니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "과부하가 가해지면 재료에 추가 손상만 남으므로 인장 과부하 역시 후속 인장 피로수명을 줄일 뿐이라고 단정하기 쉽습니다.",
+        "refutation": "인장 과부하로 노치 선단이 국부 소성 신장된 뒤 제하되면 주변 탄성 영역이 이를 눌러 압축 잔류응력을 형성하므로 후속 인장 평균응력을 낮추어 균열 진전을 지연시킵니다."
+      },
+      {
+        "id": "ch05-ox-04",
+        "type": "ox",
+        "claim": "양단이 닫힌 원통 압력용기(\\(\\sigma_1 = 2\\sigma_2,\\ \\sigma_3 = 0\\))가 항복을 넘어 소성 팽창할 때 소성 포아송비 \\(\\nu_p = 0.5\\) 때문에 축방향으로 크게 늘어납니다.",
+        "prompt": "양단이 닫힌 원통 압력용기(\\(\\sigma_1 = 2\\sigma_2,\\ \\sigma_3 = 0\\))가 항복을 넘어 소성 팽창할 때 소성 포아송비 \\(\\nu_p = 0.5\\) 때문에 축방향으로 크게 늘어납니다.",
+        "answer": "X",
+        "targetAxis": "닫힌 원통 압력용기의 소성 비압축 축변형률 0",
+        "explanation": "이 비례하중 모델에서는 축방향 소성변형률이 \\(\\varepsilon_{p2}=\\frac{\\sigma_2-0.5\\sigma_1}{E_p}=0\\)입니다. 탄성변형률 \\(\\varepsilon_{e2}=\\frac{\\sigma_2-\\nu\\sigma_1}{E}\\)은 일반적으로 0이 아니므로 실제 축 길이까지 일정하다는 뜻은 아닙니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "원주응력이 축응력의 2배인 밀폐 원통이 소성 변형하면 푸아송 효과로 인해 축방향으로도 눈에 띄게 늘어나거나 줄어든다고 오해하기 쉽습니다.",
+        "refutation": "소성 포아송비 \\(\\nu_p = 0.5\\) 조건에서는 \\(\\sigma_2 - 0.5\\sigma_1 = 0\\)이 되어 축방향 소성변형률이 0으로 상쇄되므로 반경과 원주 방향으로만 소성 팽창이 진행됩니다."
+      },
+      {
+        "id": "ch05-ox-06",
+        "type": "ox",
+        "claim": "노치 뿌리가 국부 항복을 시작하면 Neuber 법칙에 따라 실제 응력집중계수 \\(k_\\sigma\\)는 탄성 계수 \\(k_t\\)보다 커지고 변형률집중계수 \\(k_\\varepsilon\\)는 \\(k_t\\)보다 작아집니다.",
+        "prompt": "노치 뿌리가 국부 항복을 시작하면 Neuber 법칙에 따라 실제 응력집중계수 \\(k_\\sigma\\)는 탄성 계수 \\(k_t\\)보다 커지고 변형률집중계수 \\(k_\\varepsilon\\)는 \\(k_t\\)보다 작아집니다.",
+        "answer": "X",
+        "targetAxis": "국부 항복 시 응력집중 완화와 변형률집중 증폭 방향",
+        "explanation": "항복으로 응력 상승이 억제되어 \\(k_\\sigma < k_t\\)가 되고 반대로 변형률이 크게 늘어나 \\(k_\\varepsilon > k_t\\)가 되며 \\(\\sqrt{k_\\sigma k_\\varepsilon} = k_t\\)를 유지합니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "국부 항복이 일어나 노치가 위험해지므로 응력집중계수 \\(k_\\sigma\\)와 변형률집중계수 \\(k_\\varepsilon\\)이 함께 \\(k_t\\)보다 커진다고 혼동하기 쉽습니다.",
+        "refutation": "항복이 시작되면 재료가 더 이상 탄성 구배대로 응력을 올리지 못해 \\(k_\\sigma\\)는 \\(k_t\\)보다 낮아지는 대신, 기하곱 \\(\\sqrt{k_\\sigma k_\\varepsilon} = k_t\\)을 맞추기 위해 \\(k_\\varepsilon\\)이 급증합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch05-bogi-01",
+        "type": "bogi",
+        "stem": "단축·다축 소성 구성방정식과 탄소성 보, 축, 노치 해석에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "안정화된 반복 하중에서 Masing 제하 가지는 원점을 옮길 때 단조 Ramberg-Osgood 곡선을 응력과 변형률 모두 2배 확대해 뒤집은 \\(\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\)을 따릅니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "탄성-완전소성 사각 보의 전소성 형상계수 \\(\\frac{M_o}{M_i}\\)는 \\(\\frac{4}{3}\\)이고, 중실 원형축 비틀림의 전소성 형상계수 \\(\\frac{T_o}{T_i}\\)는 \\(1.50\\)입니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "하중 경로가 중간에 꺾이고 주응력 축이 회전하는 비비례 3차원 소성에서는 최종 응력만 대입하는 변형 소성이론이 Prandtl-Reuss 증분 유동칙과 항상 같은 결과를 줍니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "탄성-완전소성 노치 부재에서 Glinka 등가 변형에너지법(ESED)은 동일 하중 조건의 Neuber 법칙보다 더 작은 노치 국부 소성 변형률을 예측합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ, ㄹ",
+          "ㄴ",
+          "ㄹ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄱ과 ㄹ은 참입니다. ㄴ은 거짓입니다: 사각 보가 1.50, 중실 원형축 비틀림이 \\(\\frac{4}{3}\\)로 값이 뒤바뀌었습니다. ㄷ은 거짓입니다: 비비례 하중에서는 경로 의존성 때문에 변형 소성이론과 증분 유동칙이 갈라지며 증분 유동칙 적분이 필요합니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3",
+          "lo4",
+          "lo5"
+        ],
+        "misconception": "사각 보와 중실 원형축의 전소성 형상계수(1.5 대 \\(\\frac{4}{3}\\))를 서로 뒤바꾸거나, 비비례 다축 경로에서 변형 소성이론과 증분 유동칙이 같다고 오해하기 쉽습니다.",
+        "refutation": "형상계수는 사각 보가 1.50이고 원형축 비틀림이 \\(\\frac{4}{3}\\)이며, 주응력 방향이 회전하는 비비례 하중에서는 경로 적분이 필요한 증분 유동칙만이 물리적 이력을 정확히 추적합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch05-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "탄소성 구조 해석 검토에서 담당자가 ① '단조 Ramberg-Osgood 곡선과 같은 식 \\(\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + \\left(\\frac{\\Delta\\sigma}{H}\\right)^{1/n}\\)으로 반복 제하 곡선을 계산했다', ② '같은 토크를 받는 중실 원형축의 탄소성 비틀림(\\(n>0\\))에서 단축 경화계수 \\(H\\)를 \\(\\frac{H}{\\sqrt{3}}\\)으로만 나누어 넣었다', ③ '이상 탄소성 직사각형 단면 보의 상단이 인장 항복한 뒤 완전 제하했으므로 상단 표면에는 인장 잔류응력이, 안쪽 탄성 코어 경계에도 인장 잔류응력이 남는다'고 보고했습니다. ① Masing 배가 계수 2의 물리적 근거와 수식 교정, ② 순수전단 경화계수 \\(H_\\tau\\)의 올바른 지수 변환과 오차 방향, ③ 제하 후 내부 평형 조건에 근거한 사각 보 상단·코어 경계 잔류응력 부호 교정을 각각 설명하시오.",
+        "modelAnswer": "첫째, Masing 이력 거동에서는 인장 정점에서 반대 방향 역항복까지의 탄성 폭이 단조 항복의 2배(\\(2\\sigma_o\\))로 펼쳐지므로 제하 가지는 단조 곡선을 응력·변형률 모두 2배 확대해 뒤집은 \\(\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\)을 써야 합니다. 배가 계수 2를 빠뜨리면 역방향 소성변형률을 잘못 산출합니다. 둘째, 단축 상수를 순수전단으로 옮길 때는 von Mises 응력 축척(\\(\\sqrt{3}\\))과 소성 변형률 축척(\\(\\sqrt{3}\\))이 동시에 작용하므로 \\(H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)로 나누어야 하며, 단순히 \\(\\frac{H}{\\sqrt{3}}\\)만 쓰면 \\(H_\\tau\\)를 과대평가해 같은 토크에서 비틀림각을 과소평가합니다. 반대로 각을 고정하면 필요한 토크를 과대평가합니다. 셋째, 완전 제하 상태에서는 외부 모멘트가 0이므로 잔류응력의 단면 합력과 합모멘트가 모두 0이어야 합니다. 인장 항복했던 상단 표면(\\(y = +c\\))은 안쪽 탄성 코어의 스프링백 복원력에 눌려 압축 잔류응력(이상 탄소성 모델의 완전 소성 극한에서 \\(-0.5\\sigma_o\\))이 남고, 이를 상쇄하기 위해 탄성 코어 경계(\\(y = +y_b\\))에 인장 잔류응력이 형성됩니다.",
+        "atomicCriteria": [
+          "[1점] [Masing 배가 계수 2 교정] 역방향 탄성 폭이 \\(2\\sigma_o\\)로 2배 펼쳐지는 이동 경화 근거를 밝힘 → \\(\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E} + 2\\left(\\frac{\\Delta\\sigma}{2H}\\right)^{1/n}\\)로 교정합니다.",
+          "[1점] [전단 경화계수 H_tau 교정] 응력과 변형률 \\(\\sqrt{3}\\) 축척의 동시 작용을 밝힘 → \\(H_\\tau = \\frac{H}{3^{(n+1)/2}}\\)로 교정하고 \\(\\frac{H}{\\sqrt{3}}\\) 오용 시 같은 토크에서 비틀림각 과소평가를 지적합니다.",
+          "[1점] [사각 보 잔류응력 부호·평형 교정] 제하 후 합력·합모멘트 0 평형 조건과 코어 스프링백을 근거로 제시 → 인장 항복한 상단 표면은 압축 잔류, 코어 경계 \\(y_b\\)는 인장 잔류로 교정합니다."
+        ],
+        "acceptedEquivalents": [
+          "Masing: 다단 스프링-슬라이더 2배 스케일 또는 \\(\\Delta\\varepsilon = 2f\\left(\\frac{\\Delta\\sigma}{2}\\right)\\) 표현 인정",
+          "전단 변환: \\(H_\\tau = H\\,3^{-(n+1)/2}\\) 표기 및 \\(\\gamma_p = \\sqrt{3}\\bar{\\varepsilon}_p\\) 언급 인정",
+          "잔류응력 평형: \\(\\int\\sigma_r\\,dA = 0,\\ \\int\\sigma_r y\\,dA = 0\\)과 최대 \\(-0.5\\sigma_o\\) 언급 인정"
+        ],
+        "negativeConstraints": [
+          "제하 가지가 단조 식과 동일하거나 분모에 2H가 필요 없다고 적으면 1번 항목 0점",
+          "\\(H_\\tau = \\frac{H}{\\sqrt{3}}\\)이 맞거나 비틀림각을 과대평가한다고 방향을 뒤집으면 2번 항목 0점",
+          "인장 항복한 상단 표면에 인장 잔류응력이 남는다고 동조하면 3번 항목 0점"
+        ],
+        "gradingKeywords": [
+          "Masing 배가 계수 2",
+          "순수전단 H_tau 지수",
+          "굽힘 제하 압축 잔류 평형"
+        ],
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

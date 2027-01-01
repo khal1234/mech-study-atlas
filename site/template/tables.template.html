@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>{{SUBJECT}} · {{TABLES_LABEL}}</title>
+<style>
+  :root{
+    --paper:#f6f3ec; --paper-raised:#fffdf8; --ink:#20242b; --sub:#6b6558;
+    --blue:#2c4a66; --blue-soft:#e6ecf1; --copper:#b85f28; --copper-soft:#f3e2d3;
+    --line:#ded6c2; --line-strong:#c9bfa5; --code-bg:#ece6d6;
+    --shadow:0 1px 2px rgba(32,36,43,.06),0 6px 18px -8px rgba(32,36,43,.14);
+    --head-row-height:42px;
+    --row-alt:#f5f0e4; --line-group:#8a9aab;
+  }
+  :root[data-theme="dark"]{
+    --paper:#14171b; --paper-raised:#1b1f24; --ink:#e9e4d8; --sub:#a39c8a;
+    --blue:#8fb3d1; --blue-soft:#1f2c37; --copper:#e2915a; --copper-soft:#332318;
+    --line:#31363d; --line-strong:#3d444d; --code-bg:#20252b;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.55);
+    --row-alt:#20252b; --line-group:#5d7a93;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]):not([data-study-theme="light"]){
+      --paper:#14171b; --paper-raised:#1b1f24; --ink:#e9e4d8; --sub:#a39c8a;
+      --blue:#8fb3d1; --blue-soft:#1f2c37; --copper:#e2915a; --copper-soft:#332318;
+      --line:#31363d; --line-strong:#3d444d; --code-bg:#20252b;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.55);
+      --row-alt:#20252b; --line-group:#5d7a93;
+    }
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0; padding:0; max-width:100%; overflow-x:hidden;}
+  [hidden]{display:none!important;}
+  body{
+    min-width:0; background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;}
+  a:focus-visible,button:focus-visible,tr:focus-visible{outline:2px solid var(--copper); outline-offset:2px;}
+  .shell{width:min(100%,1400px); margin:0 auto; padding:34px 24px 72px; min-width:0;}
+  .topline{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:8px;}
+  .eyebrow{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--sub); font-weight:700;}
+  h1{font-family:"Nanum Myeongjo","Noto Serif KR","Batang",Georgia,serif; font-size:32px; letter-spacing:0; margin:0;}
+  .metadata{color:var(--sub); font-size:12.5px;}
+  .source{margin-top:2px; color:var(--sub); font-size:11.5px;}
+  .shell{padding-top:20px;}
+  .head-row{display:flex; align-items:baseline; gap:18px; flex-wrap:wrap;}
+  .head-note{flex:1 1 320px; min-width:0; text-align:right;}
+  @media (max-width:700px){ .head-note{text-align:left;} }
+  /* 줄 사이 여백은 좁게 — 머리글·물질 줄·표 종류 줄이 연달아 오는데 예전 값(26/22px)은 화면 한 판을
+     세 줄이 차지했다(2026-09-20 사용자 「여기 사이 여백 줄여」·「여기도」). */
+  .tabs{
+    position:sticky; top:0; z-index:20; display:flex; gap:5px; margin:10px 0 14px;
+    padding:6px 0; overflow-x:auto; background:var(--paper); border-bottom:1px solid var(--line);
+    scrollbar-width:thin;
+  }
+  .tab-button{
+    flex:none; min-height:44px; padding:9px 14px; border:1px solid transparent; border-radius:8px;
+    background:none; color:var(--sub); cursor:pointer; font-size:13px; font-weight:700;
+  }
+  /* ★ 물질 줄은 **고정(sticky)하지 않는다** — 표 종류 줄이 이미 `top:0` 에 붙어 있어서
+     둘 다 붙이면 스크롤 중에 겹친다. 물질은 한 번 고르고 마는 것이라 따라다닐 이유도 없다. */
+  .tabs.substances{position:static; margin:10px 0 0; padding:2px 0 0; border-bottom:0;}
+  /* 폰 폭에서는 탭 줄을 접는다 — 한 줄로 두면 물질 탭 627px 이 351px 상자 안에서 가로로 흘렀다(2026-11-26 V2 전수 375px). */
+  @media (max-width:700px){ .tabs{flex-wrap:wrap; overflow-x:visible;} }
+  .tab-button:hover{color:var(--ink); background:var(--paper-raised);}
+  .tab-button.active{color:var(--copper); background:var(--copper-soft); border-color:var(--copper);}
+  .table-panel{min-width:0;}
+  .panel-heading{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px;}
+  .panel-heading h2{font-family:"Nanum Myeongjo","Noto Serif KR","Batang",Georgia,serif; font-size:20px; margin:0;}
+  .panel-note{font-size:12px; color:var(--sub); margin:0;}
+  /* ★ 표는 **자기 상자 안에서** 세로로도 스크롤한다 (2026-09-20, 사용자 「화면 아래로 내리면 머릿말 위에
+     보였음 하는데 뭐가 비체적이고 내부에너지인지 모르잖아」). 머리글의 `position:sticky` 는 가장 가까운
+     스크롤 상자를 기준으로 붙는데, 이 상자가 가로만 스크롤하면 기준이 되어 버려 페이지를 내려도 머리가
+     따라오지 않았다. 높이를 화면에 맞춰 두면 머리글이 상자 위에 붙은 채 몸만 흐른다. */
+  /* ★ 스크롤 막대는 숨긴다 (2026-09-20 사용자 「상태량 표에 스크롤 키 나타내는거 못없애?」) — 세로 스크롤
+     상자로 바꾸면서 막대가 표 오른쪽에 늘 떠 있었다. 스크롤 자체는 그대로 된다(휠·터치·키보드). */
+  .table-scroll{scrollbar-width:none; -ms-overflow-style:none;}
+  .table-scroll::-webkit-scrollbar{width:0; height:0;}
+  .table-scroll{width:100%; max-width:100%; overflow:auto; max-height:calc(100vh - 150px); border:1px solid var(--line); border-radius:8px; background:var(--paper-raised); box-shadow:var(--shadow); overscroll-behavior-x:contain;}
+  .data-table{width:max-content; min-width:100%; border-collapse:separate; border-spacing:0; font-variant-numeric:tabular-nums; font-size:12.5px;}
+  .data-table th,.data-table td{height:44px; padding:9px 12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); text-align:right; white-space:nowrap;}
+  .data-table th:last-child,.data-table td:last-child{border-right:0;}
+  .data-table tbody tr:last-child td{border-bottom:0;}
+  .data-table thead th{position:sticky; z-index:4; background:var(--blue-soft); color:var(--blue); font-weight:700; text-align:center;}
+  .data-table thead tr:first-child th{top:0; height:var(--head-row-height);}
+  .data-table thead tr:nth-child(2) th{top:var(--head-row-height); height:var(--head-row-height);}
+  .data-table tbody tr{cursor:pointer;}
+  /* 줄마다 바탕을 번갈아 · 성질 묶음(비체적 · 내부에너지 …) 경계는 굵은 세로선 (2026-09-25 사용자 「행마다 색을
+     약간 다르게, 비체적·내부에너지 같은 열 경계를 넘어갈 때 수직선 색이 명확히 보이게」). hover·선택보다 앞에 둔다. */
+  .data-table tbody tr:nth-child(even) td{background:var(--row-alt);}
+  .data-table .grp-start{border-left:2px solid var(--line-group);}
+  .data-table tbody tr:hover td{background:var(--blue-soft);}
+  .data-table tbody tr.selected td{background:var(--copper-soft); color:var(--ink);}
+  /* ★★ **세로(열)도 고를 수 있다** (신설 2026-08-19, 사용자: *"수증기표 세로도 클릭할 수
+     있게 했음 좋겠는데"*). 표를 읽는 동작이 실제로 둘이라서다 — 아는 값으로 **줄**을 찾고,
+     읽을 성질로 **칸**을 따라 내려간다. 가로만 고를 수 있으면 그 절반만 도와주는 셈이다.
+     · 고르는 자리는 **머리글**이다 — 본문 셀 클릭은 이미 줄 선택이 쓰고 있고, 한 클릭에
+       두 뜻을 얹으면 어느 쪽이 켜졌는지 사람이 못 가린다.
+     · 묶음 머리글(비체적·엔탈피 …)을 누르면 그 아래 칸이 **함께** 켜진다. 표가 그렇게 묶여
+       있으니 고르는 단위도 그래야 한다.
+     · 순서를 뒤에 둔다 — 줄 hover 보다 뒤여야 «칸을 켜 둔 채 줄을 훑는» 것이 보인다. */
+  .data-table thead th[data-cols]{cursor:pointer;}
+  .data-table tbody tr td.col-selected{background:var(--copper-soft); color:var(--ink);}
+  .data-table thead th.col-selected{background:var(--copper-soft); color:var(--copper);}
+  .data-table .sticky-first{position:sticky; left:0; z-index:3; background:var(--paper-raised); font-weight:700; color:var(--ink);}
+  .data-table thead .sticky-first{z-index:8; background:var(--blue-soft); color:var(--blue);}
+  .data-table tbody tr:hover .sticky-first{background:var(--blue-soft);}
+  .data-table tbody tr.selected .sticky-first{background:var(--copper-soft);}
+  /* ★ 압력 칩은 **줄을 바꿔 쌓는다** (2026-09-20 사용자 「과열증기표 저거 한줄 넘어가잖아 2줄 정도 해도되지 않나」).
+     한 줄로 두고 가로 스크롤을 걸면 오른쪽 칩이 화면 밖에 숨어 몇 개가 있는지 안 보였다. */
+  .pressure-chips{display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 10px; margin-bottom:8px;}
+  .pressure-chip{
+    flex:none; min-height:44px; padding:8px 13px; border:1px solid var(--line-strong); border-radius:8px;
+    background:var(--paper-raised); color:var(--sub); cursor:pointer; font-size:12.5px; font-weight:700;
+  }
+  .pressure-chip:hover{border-color:var(--blue); color:var(--blue);}
+  .pressure-chip.active{border-color:var(--copper); background:var(--copper-soft); color:var(--copper);}
+  .pressure-nav{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0;}
+  .nav-button{min-height:44px; padding:9px 14px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper-raised); color:var(--ink); cursor:pointer; font-size:13px; font-weight:700;}
+  .nav-button:hover:not(:disabled){border-color:var(--copper); color:var(--copper);}
+  .nav-button:disabled{opacity:.35; cursor:default;}
+  .block-heading{font-family:"Nanum Myeongjo","Noto Serif KR","Batang",Georgia,serif; font-size:19px; font-weight:700; text-align:center;}
+  .sat-tag{display:inline-block; margin-left:7px; padding:2px 6px; border-radius:5px; background:var(--copper-soft); color:var(--copper); font-size:10px; font-weight:700; vertical-align:middle;}
+  /* 이중보간 계산기 — 두 압력 블록 × 두 온도 줄의 네 값을 격자로 두고 단계를 편다 */
+  .interp{margin-top:18px; padding:14px 16px; border:1px solid var(--line); border-radius:8px; background:var(--paper-raised); box-shadow:var(--shadow);}
+  .interp h3{margin:0 0 8px; font-size:15px;}
+  .interp-inputs{display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:13px;}
+  .interp-inputs input,.interp-inputs select{min-height:40px; padding:6px 8px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink); font:inherit; width:7.5em;}
+  .interp-scroll{margin-top:8px; overflow-x:auto;}
+  .interp-leg{margin-top:12px; font-size:12px; font-weight:700; color:var(--blue);}
+  .interp-grid{margin-top:12px; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:13px;}
+  .interp-grid th,.interp-grid td{padding:6px 12px; border:1px solid var(--line); text-align:right;}
+  .interp-grid th{background:var(--blue-soft); color:var(--blue);}
+  .interp-grid td.mid{background:var(--copper-soft); color:var(--copper); font-weight:700;}
+  .interp-steps{margin:10px 0 0; padding-left:1.4em; font-size:13px; line-height:1.9; font-variant-numeric:tabular-nums;}
+  .interp-final{margin-top:6px; font-weight:700; color:var(--copper);}
+  .interp-note{margin-top:6px; font-size:12px; color:var(--sub);}
+  .chart-box{border:1px solid var(--line); border-radius:8px; background:var(--paper-raised); box-shadow:var(--shadow); padding:8px;}
+  .chart-box svg{display:block; width:100%; height:auto; touch-action:none; cursor:crosshair;}
+  .chart-read{margin-top:6px; padding:6px 10px; border-top:1px solid var(--line); font-size:13px; color:var(--sub); font-variant-numeric:tabular-nums;}
+  .chart-read b{color:var(--copper);}
+  .chart-read.pinned{color:var(--ink);}
+  @media (max-width:768px){
+    .shell{padding:24px 16px 56px;}
+    h1{font-size:28px;}
+    .panel-heading{display:block;}
+    .panel-note{margin-top:3px;}
+    .data-table th,.data-table td{padding:9px 10px;}
+  }
+  @media (max-width:420px){
+    .shell{padding:20px 12px 48px;}
+    .topline{align-items:flex-start;}
+    h1{font-size:25px;}
+    .metadata{font-size:12px;}
+    .pressure-nav{align-items:stretch; flex-wrap:wrap;}
+    .pressure-nav .block-heading{order:-1; width:100%; text-align:left; font-size:17px;}
+    .nav-button{flex:1;}
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <!-- `data-tut-host` — 「설명 다시 보기」 버튼이 붙을 자리를 **이 화면이 선언한다**
+       (튜토리얼 층은 공유 조각이라 화면마다 다른 선택자를 알면 안 된다). -->
+  <div class="topline" data-tut-host>
+    <!-- ★ 과목 이름을 박지 않는다 (2026-09-08). 두 과목이 이 템플릿을 함께 쓰는데 제목과
+         눈썹글이 「열역학」으로 박혀 있어, 응용열역학 표를 열어도 **탭 제목이 열역학**이었다.
+         빌드가 채운다(`render.build_tables_page`). -->
+    <!-- 돌아갈 길 — 링크가 0개라 뒤로가기뿐이었다(2층 QA 2026-11-23). 표는 과목 폴더 안이라 홈은 ../ 다. -->
+    <div class="eyebrow"><a href="../index.html">전공 정리 홈</a> · <a href="./ch00.html">{{SUBJECT}}</a> 부록</div>
+  </div>
+  <!-- ★ 머리는 **두 칸 한 줄**이다 (2026-09-20 사용자 「위쪽 영역이 최대한 적었음 좋겠는데 스크롤 덜 내리게」·
+       「이거 프로판 표 옆쪽으로 못 넣나」). 제목이 왼쪽, 단위와 출처가 오른쪽에 붙어 세 줄이 한 줄이 된다. -->
+  <div class="head-row">
+    <h1 id="pageTitle">수증기 표</h1>
+    <div class="head-note">
+      <div class="metadata" id="unitsLine"></div>
+      <div class="source" id="sourceLine">IAPWS-95 상태식 계산값 · 유효숫자 5자리</div>
+    </div>
+  </div>
+
+  <!-- 물질 선택기 — 데이터에 `substances` 가 있을 때만 채운다. -->
+  <nav class="tabs substances" id="substanceTabs" aria-label="물질" hidden></nav>
+
+  <nav class="tabs" aria-label="표 종류">
+    <button class="tab-button active" data-table="saturation_T">포화 (온도 기준)</button>
+    <button class="tab-button" data-table="saturation_P">포화 (압력 기준)</button>
+    <button class="tab-button" data-table="superheated">과열증기</button>
+    <button class="tab-button" data-table="compressed_liquid">압축액</button>
+    <button class="tab-button" data-table="hs_chart">h-s 선도</button>
+  </nav>
+  <section class="table-panel" id="tablePanel"></section>
+</main>
+
+<script>
+var STEAM = {{STEAM_JSON}};
+var COMPRESS = {{COMPRESS_JSON}};     // 일반화 압축성 선도 격자 — 없으면 null 이고 탭이 숨는다
+var PSYCHRO = {{PSYCHRO_JSON}};       // 습공기선도 선언(data/<과목>/tables/psychro.json) — 없으면 null 이고 탭이 안 뜬다
+/* 단위와 임계압력은 데이터가 정한다(kPa·bar 겸용). 포화압력표 마지막 행이 임계점이다. */
+function UNITS(){ return (SRC() && SRC().units) || STEAM.units || {}; }
+function PUNIT(){ return UNITS().P || 'kPa'; }
+var activeTable = 'saturation_T';
+var activePressureIndex = 0;
+
+/* 물질 선택(물 + 냉매·이상기체) — 모든 참조가 `SRC()`를 지나며 냉매에는 압축액 탭을 숨긴다. */
+var SUBSTANCES = STEAM.substances || null;
+var activeSubstance = '';                       // '' = 물(최상위)
+function SRC(){ return (activeSubstance && activeSubstance !== '__z' && activeSubstance !== '__psy') ? SUBSTANCES[activeSubstance] : STEAM; }   // 선도 칸(압축성 · 습공기)은 물질이 아니다
+function CRITICAL_PRESSURE_OF(src){
+  var rows = src.saturation_P.rows;
+  return rows[rows.length - 1][0];
+}
+
+function esc(value){
+  return String(value).replace(/[&<>]/g,function(character){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;'}[character];
+  });
+}
+function textNumber(value){ return String(value); }
+function unitLine(){
+  if(activeSubstance === '__z') return 'p_R · T_R · Z (무차원, 대응상태원리)';
+  if(activeSubstance === '__psy') return 'T [°C] · ω [kg/kg 건공기] · φ [%] · h [kJ/kg] · v [m³/kg] (' + psyP() + ' kPa)';
+  var src = SRC();
+  if(src && src.ideal_gas){
+    var iu = src.units || {};
+    return 'T [' + (iu.T || 'K') + '] · h [' + (iu.h || 'kJ/kg') + '] · u [' + (iu.u || 'kJ/kg') + '] · s° [' + (iu.s || 'kJ/(kg·K)') + ']';
+  }
+  var units = UNITS();
+  return 'T [' + units.T + '] · P [' + units.P + '] · v [' + units.v + '] · u [' + units.u + '] · h [' + units.h + '] · s [' + units.s + ']';
+}
+document.getElementById('unitsLine').textContent = unitLine();
+
+// ★ 열 번호를 **머리글에 박아 둔다**(`data-cols`). 클릭 때 표 구조(rowspan·colspan)를 거꾸로
+//   푸는 것보다 이쪽이 안전하다 — 머리를 만드는 자리에서는 어느 칸인지가 이미 정해져 있고,
+//   푸는 쪽에 두면 표 모양이 바뀔 때마다 그 계산이 조용히 어긋난다.
+/* 표 머리는 데이터의 `columns` 배열에서 생성한다(11칸·13칸 배열 자동 대응). */
+var GROUP_LABEL = {
+  v: '비체적 m³/kg', u: '내부에너지 kJ/kg',
+  h: '엔탈피 kJ/kg', s: '엔트로피 kJ/(kg·K)'
+};
+function saturationHeader(columns,firstLabel,secondLabel){
+  var groups = [];
+  columns.slice(2).forEach(function(name,offset){
+    var index = offset + 2;
+    var cut = name.indexOf('_');
+    var key = cut < 0 ? name : name.slice(0,cut);
+    var sub = cut < 0 ? '' : name.slice(cut + 1);
+    var last = groups[groups.length - 1];
+    if(last && last.key === key){ last.cols.push(index); last.subs.push(sub); }
+    else { groups.push({key:key, cols:[index], subs:[sub]}); }
+  });
+  var top = groups.map(function(group){
+    return '<th class="grp-start" colspan="' + group.cols.length + '" tabindex="0" data-cols="' + group.cols.join(' ') + '">' +
+      esc(GROUP_LABEL[group.key] || group.key) + '</th>';
+  }).join('');
+  var bottom = groups.map(function(group){
+    return group.cols.map(function(index,slot){
+      return '<th' + (slot === 0 ? ' class="grp-start"' : '') + ' tabindex="0" data-cols="' + index + '">' + esc(group.subs[slot]) + '</th>';
+    }).join('');
+  }).join('');
+  return '<thead><tr>' +
+    '<th class="sticky-first" rowspan="2" tabindex="0" data-cols="0">' + esc(firstLabel) + '</th>' +
+    '<th rowspan="2" tabindex="0" data-cols="1">' + esc(secondLabel) + '</th>' +
+    top + '</tr><tr>' + bottom + '</tr></thead>';
+}
+function simpleHeader(){
+  return '<thead><tr><th class="sticky-first" tabindex="0" data-cols="0">T (°C)</th><th tabindex="0" data-cols="1">v (m³/kg)</th><th tabindex="0" data-cols="2">u (kJ/kg)</th><th tabindex="0" data-cols="3">h (kJ/kg)</th><th tabindex="0" data-cols="4">s (kJ/(kg·K))</th></tr></thead>';
+}
+// 성질 묶음의 첫 칸 번호 — 머리글 `saturationHeader` 와 같은 규칙(이름의 밑줄 앞이 바뀌는 자리).
+function groupStarts(columns){
+  var starts = {}, prev = null;
+  (columns || []).forEach(function(name,index){
+    if(index < 2) return;
+    var cut = name.indexOf('_');
+    var key = cut < 0 ? name : name.slice(0,cut);
+    if(key !== prev) starts[index] = true;
+    prev = key;
+  });
+  return starts;
+}
+function rowHtml(row,isSaturated,starts){
+  return '<tr tabindex="0">' + row.map(function(value,index){
+    var tag = isSaturated && index === 0 ? '<span class="sat-tag">포화</span>' : '';
+    var cls = index === 0 ? 'sticky-first' : (starts && starts[index] ? 'grp-start' : '');
+    return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(textNumber(value)) + tag + '</td>';
+  }).join('') + '</tr>';
+}
+function saturationTableHtml(kind){
+  var table = SRC()[kind];
+  var temperatureBased = kind === 'saturation_T';
+  var heading = (activeSubstance ? esc(activeSubstance) + ' 포화표' : '포화수 표') +
+    (temperatureBased ? ' · 온도 기준' : ' · 압력 기준');
+  var pu = typeof PUNIT === 'function' ? PUNIT() : PRESSURE_UNIT;
+  var firstLabel = temperatureBased ? 'T (°C)' : 'P (' + pu + ')';
+  var secondLabel = temperatureBased ? 'P_sat (' + pu + ')' : 'T_sat (°C)';
+  return '<div class="panel-heading"><h2>' + heading + '</h2><p class="panel-note">행을 탭하면 그 줄이, 열 머리를 탭하면 그 칸이 켜집니다 — 켜 둔 채로 훑으면 됩니다.</p></div>' +
+    '<div class="table-scroll" data-scroll-intent="물성표 열이 많아 머리를 고정한 채 상자 안에서 흐른다(사용자 2026-09-20)"><table class="data-table">' + saturationHeader(table.columns,firstLabel,secondLabel) +
+    '<tbody>' + table.rows.map(function(row){ return rowHtml(row,false,groupStarts(table.columns)); }).join('') + '</tbody></table></div>';
+}
+
+/* ★ 이 사전은 **물질마다 다시 만든다** (2026-09-08). 옛 판은 모듈이 뜰 때 물 표로 한 번만
+   만들었는데, 물질을 바꾸면 「P = 4 bar 블록의 포화온도」를 **물의 표에서** 찾아 와
+   냉매 화면에 물의 온도가 찍힌다. 조용히 틀리는 자리라 사전을 상태에 묶는다. */
+function saturationTemperatureForBlock(block){
+  var rows = SRC().saturation_P.rows;
+  for(var i = 0; i < rows.length; i++){
+    if(rows[i][0] === block.P) return rows[i][1];
+  }
+  return block.rows[0][0];
+}
+/* ★ 압력 라벨도 데이터가 정한다 (2026-09-08). 옛 판은 호출부가 `'kPa'`·`'MPa'` 를 손으로
+   넘겼고, 압축액만 MPa 였던 이유는 **kPa 로 적으면 `50000 kPa` 처럼 길어져서**다.
+   그 축약은 kPa 일 때만 뜻이 있다 — bar 는 `300 bar` 로 이미 짧다. 그래서 판정을
+   「단위가 kPa 이고 1000 이상인가」로 좁히고, 나머지는 데이터의 단위를 그대로 쓴다. */
+function pressureLabelOf(block){
+  var pu = PUNIT();
+  if(pu === 'kPa' && block.P >= 1000) return textNumber(block.P / 1000) + ' MPa';
+  return textNumber(block.P) + ' ' + pu;
+}
+function pressureChipHtml(block,index){
+  var label = pressureLabelOf(block);
+  return '<button class="pressure-chip' + (index === activePressureIndex ? ' active' : '') + '" data-pressure-index="' + index + '">' + esc(label) + '</button>';
+}
+function pressureNavHtml(block,position,blocks,stateLabel){
+  var last = blocks.length - 1;
+  var pressureLabel = pressureLabelOf(block);
+  return '<div class="pressure-nav ' + position + '">' +
+    '<button class="nav-button" data-pressure-step="-1"' + (activePressureIndex === 0 ? ' disabled' : '') + '>이전 압력</button>' +
+    '<div class="block-heading">P = ' + esc(pressureLabel) + ' (' + esc(stateLabel || 'T_sat = ' + textNumber(saturationTemperatureForBlock(block)) + ' °C') + ')</div>' +
+    '<button class="nav-button" data-pressure-step="1"' + (activePressureIndex === last ? ' disabled' : '') + '>다음 압력</button>' +
+    '</div>';
+}
+function superheatedHtml(){
+  var blocks = SRC().superheated.blocks;
+  var block = blocks[activePressureIndex];
+  return '<div class="panel-heading"><h2>과열증기 표</h2><p class="panel-note">압력 블록을 선택하고 이웃 블록과 직접 비교하세요.</p></div>' +
+    '<div class="pressure-chips" aria-label="압력 블록">' + blocks.map(function(item,index){ return pressureChipHtml(item,index); }).join('') + '</div>' +
+    pressureNavHtml(block,'top',blocks) +
+    '<div class="table-scroll" data-scroll-intent="물성표 열이 많아 머리를 고정한 채 상자 안에서 흐른다(사용자 2026-09-20)"><table class="data-table">' + simpleHeader() + '<tbody>' +
+    block.rows.map(function(row,index){ return rowHtml(row,index === 0); }).join('') +
+    '</tbody></table></div>';
+}
+function compressedLiquidHtml(){
+  var blocks = SRC().compressed_liquid.blocks;
+  var block = blocks[activePressureIndex];
+  var stateLabel = block.P < CRITICAL_PRESSURE_OF(SRC()) ? 'T < T_sat = ' + textNumber(saturationTemperatureForBlock(block)) + ' °C' : 'T ≤ 360 °C';
+  return '<div class="panel-heading"><h2>압축액 표</h2><p class="panel-note">같은 온도의 포화액 근사와 직접 비교하세요.</p></div>' +
+    '<div class="pressure-chips" aria-label="압력 블록">' + blocks.map(function(item,index){ return pressureChipHtml(item,index); }).join('') + '</div>' +
+    pressureNavHtml(block,'top',blocks,stateLabel) +
+    '<div class="table-scroll" data-scroll-intent="물성표 열이 많아 머리를 고정한 채 상자 안에서 흐른다(사용자 2026-09-20)"><table class="data-table">' + simpleHeader() + '<tbody>' +
+    block.rows.map(function(row){ return rowHtml(row,false); }).join('') +
+    '</tbody></table></div>';
+}
+/* ★ 이상기체 표(공기)는 **포화·과열이라는 갈래가 없다** — 온도 하나로 줄이 정해진다.
+   그래서 표 종류 탭을 통째로 숨기고 한 장만 그린다. 칸 이름은 데이터가 준다. */
+/* 기호는 기울임 글자 + 아래첨자로 그리며, 단위질량당 비열은 소문자 c_p로 표기한다. */
+var SUB = function(base, sub, unit){
+  return '<i>' + base + '</i><sub>' + sub + '</sub>' + (unit ? ' (' + unit + ')' : '');
+};
+var PLAIN_LABEL = {
+  T: '<i>T</i> (K)', h: '<i>h</i> (kJ/kg)', u: '<i>u</i> (kJ/kg)',
+  s0: '<i>s</i>° (kJ/(kg·K))', p_r: SUB('p', 'r'), v_r: SUB('v', 'r')
+};
+/* ★ `기체_성질` 꼴(`공기_cp`)은 밑줄에서 갈라 「기체 성질」로 읽는다 — 비열표가 19칸이라
+   기체 이름을 칸마다 적어야 어느 열인지 안 헷갈린다. 아래첨자 숫자는 보기 좋게 내린다. */
+function gasName(text){ return text.replace(/([A-Za-z])(\d)/g, '$1<sub>$2</sub>'); }
+function propLabel(name){
+  if(name === 'k') return '<i>k</i>';
+  var cut = name.indexOf('_');
+  return cut < 0 ? '<i>' + name + '</i>' : SUB(name.slice(0, cut), name.slice(cut + 1));
+}
+function plainLabel(name){
+  if(PLAIN_LABEL[name]) return PLAIN_LABEL[name];
+  var cut = name.indexOf('_');
+  if(cut < 0) return name;
+  return gasName(name.slice(0, cut)) + ' ' + propLabel(name.slice(cut + 1));
+}
+/* ★ 기체마다 칸이 셋(c_p·c_v·k)이면 **기체 이름을 위 줄에 한 번** 쓰고 아래 줄에 성질을 둔다
+   (2026-09-20 사용자 「공기를 위쪽으로 두고 아래로 Cp Cv k 로」). 19칸에 기체 이름을 매 칸 적으면
+   글자가 칸 폭을 정해 표가 가로로 늘어난다. 묶을 수 없는 표(공기 이상기체표)는 한 줄 그대로다. */
+function plainHeader(columns){
+  var groups = [];
+  columns.forEach(function(name, index){
+    var cut = name.indexOf('_');
+    var gas = cut < 0 ? '' : name.slice(0, cut);
+    var last = groups[groups.length - 1];
+    if(gas && last && last.gas === gas){ last.cols.push(index); last.props.push(name.slice(cut + 1)); }
+    else { groups.push({gas: gas, cols: [index], props: [cut < 0 ? name : name.slice(cut + 1)], plain: !gas}); }
+  });
+  var grouped = groups.some(function(g){ return g.cols.length > 1; });
+  if(!grouped){
+    return '<thead><tr>' + columns.map(function(name, index){
+      return '<th' + (index === 0 ? ' class="sticky-first"' : '') +
+        ' tabindex="0" data-cols="' + index + '">' + plainLabel(name) + '</th>';
+    }).join('') + '</tr></thead>';
+  }
+  var top = groups.map(function(g){
+    var first = g.cols[0] === 0 ? ' class="sticky-first"' : '';
+    if(g.plain) return '<th' + first + ' rowspan="2" tabindex="0" data-cols="' + g.cols.join(' ') + '">' + plainLabel(columns[g.cols[0]]) + '</th>';
+    return '<th' + first + ' colspan="' + g.cols.length + '" tabindex="0" data-cols="' + g.cols.join(' ') + '">' + gasName(g.gas) + '</th>';
+  }).join('');
+  var bottom = groups.filter(function(g){ return !g.plain; }).map(function(g){
+    return g.cols.map(function(index, slot){
+      return '<th tabindex="0" data-cols="' + index + '">' + propLabel(g.props[slot]) + '</th>';
+    }).join('');
+  }).join('');
+  return '<thead><tr>' + top + '</tr><tr>' + bottom + '</tr></thead>';
+}
+/* ★ 기체가 여럿인 표(비열표)는 **한 기체씩** 보인다 (2026-09-20 사용자 「기체가 종류별로 다 뜨니까 별로네
+   선택하는 칸부터 나타나게 하면 안돼?」) — 여섯 기체 열여덟 칸이 한 번에 뜨면 가로로 끝없이 늘어난다.
+   고른 기체의 칸만 남기고 T 칸은 언제나 남긴다. 「전부」 칸은 두지 않는다 — 사용자 「하나씩만 나와도 될 것 같은데」. */
+var activeGas = '';
+/* ★ 「기체 묶음」은 **같은 앞머리가 두 칸 이상**일 때만이다 (2026-09-20 사용자 「이상기체표인데 왜 저것들 다
+   안보이게 해 pr아니면 vr만 나타나는건 이상한데」) — `p_r`·`v_r` 은 밑줄이 있어도 기체 이름이 아니라
+   성질 이름이라, 앞머리 하나를 기체로 세면 공기표가 두 칸으로 쪼개진다. */
+function gasesOf(columns){
+  var count = {}, order = [];
+  columns.forEach(function(name){
+    var cut = name.indexOf('_');
+    if(cut <= 0) return;
+    var gas = name.slice(0, cut);
+    if(!count[gas]){ count[gas] = 0; order.push(gas); }
+    count[gas] += 1;
+  });
+  return order.filter(function(g){ return count[g] >= 2; });
+}
+function gasChipsHtml(gases){
+  if(!gases.length) return '';
+  return '<div class="pressure-chips" aria-label="기체">' + gases.map(function(g){
+    return '<button class="pressure-chip' + (g === activeGas ? ' active' : '') + '" data-gas="' + esc(g) + '">' +
+      gasName(g) + '</button>';
+  }).join('') + '</div>';
+}
+function idealGasHtml(){
+  var table = SRC().ideal_gas;
+  var gases = gasesOf(table.columns);
+  var pick = gases.length > 0;
+  if(pick && gases.indexOf(activeGas) < 0) activeGas = gases[0];
+  var keep = table.columns.map(function(name, i){
+    if(!pick || i === 0) return i;
+    return name.indexOf(activeGas + '_') === 0 ? i : -1;
+  }).filter(function(i){ return i >= 0; });
+  var columns = keep.map(function(i){ return table.columns[i]; });
+  var rows = table.rows.map(function(row){ return keep.map(function(i){ return row[i]; }); });
+  return '<div class="panel-heading"><h2>이상기체 표</h2><p class="panel-note">온도만으로 줄이 정해집니다 — ' + SUB('p', 'r') + ' 과 ' + SUB('v', 'r') + ' 은 등엔트로피 과정에서 비로 씁니다.</p></div>' +
+    '<div class="table-scroll" data-scroll-intent="물성표 열이 많아 머리를 고정한 채 상자 안에서 흐른다(사용자 2026-09-20)"><table class="data-table">' + plainHeader(columns) +
+    '<tbody>' + rows.map(function(row){ return rowHtml(row,false); }).join('') +
+    '</tbody></table></div>';
+}
+/* ★★ 이중보간 계산기 (신설 2026-09-20, 사용자 「압력 2개와 온도 2개가지고 비교할 때도 있는데 … 보간법 하기
+   편하게 좀 구조 하고 싶은데」). 1회독용 — 손으로 셈하는 대신 **어느 네 값을 어떤 순서로 쓰는지**를 보인다.
+   순서: 두 압력 블록 각각에서 온도로 한 번씩 → 그 두 값을 압력으로 한 번. 블록마다 온도 눈금이 달라
+   (첫 줄이 포화온도) 온도 두 줄은 블록마다 따로 고른다.
+   못 보는 것: 압력 블록 사이에서 포화 경계를 넘는 경우(한 블록엔 그 온도가 과열인데 다른 블록엔 없다)는
+   보간하지 않고 알린다 — 그 자리는 상 경계라 직선 보간이 뜻이 없다. */
+var INTERP = {P:'', T:'', x:'', prop:'h'};
+var SUPER_PROPS = ['v', 'u', 'h', 's'];   // 과열·압축액 블록의 칸 차례(줄의 1~4번)
+function sig5(x){ return Number(x.toPrecision(5)); }
+function bracket(rows, x){
+  for(var i = 0; i < rows.length; i++){
+    if(rows[i][0] === x) return [i, i];
+    if(i + 1 < rows.length && rows[i][0] < x && x < rows[i + 1][0]) return [i, i + 1];
+  }
+  return null;
+}
+function interpOnce(x, x1, x2, y1, y2){ return x1 === x2 ? y1 : y1 + (x - x1) * (y2 - y1) / (x2 - x1); }
+/* 보간 한 걸음의 글 — 찾는 값이 표의 줄과 같으면(x1 = x2) 식을 안 쓰고 「표의 줄 그대로」만 쓴다.
+   「(100 − 100)/(100 − 100)」 처럼 0/0 꼴이 그대로 찍혔다(2층 QA 2026-11-23). */
+function interpStepText(y1, x, x1, x2, y2, y){
+  if(x1 === x2) return y1 + ' (표의 줄 그대로) = <b>' + sig5(y) + '</b>';
+  return y1 + ' + (' + x + ' − ' + x1 + ')/(' + x2 + ' − ' + x1 + ') × (' + y2 + ' − ' + y1 + ') = <b>' + sig5(y) + '</b>';
+}
+/* ★★ 결과는 **표와 같은 세로 줄**로 낸다 (2026-09-20 사용자 *"T h s … 등 다 나오게 해 열별로"*).
+   아래 줄 · 찾는 줄 · 위 줄을 위에서 아래로 쌓고 **칸은 그 표가 가진 것을 다** 낸다.
+   그전에는 고른 성질 하나만 가로 다섯 칸(아래 T · 값 · 위 T · 값 · 결과)으로 냈는데,
+   h 를 본 뒤 s 를 보려면 계산기를 다시 돌려야 했다 — 표를 읽을 때 눈이 가는 모양과도 달랐다.
+   `mid` 는 찾는 줄이고, 표의 줄과 정확히 같으면 그 줄 하나만 낸다. */
+function interpRowsHtml(head, rows){
+  return '<div class="interp-scroll"><table class="interp-grid"><thead><tr>' +
+    head.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    rows.map(function(r){
+      return '<tr>' + r.cells.map(function(c){
+        return '<td' + (r.mid ? ' class="mid"' : '') + '>' + c + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+}
+/* 아래·찾는·위 세 줄을 만든다. `cells(row)` 는 표의 줄을, `mid` 는 보간값을 글자로 돌려준다. */
+function interpStack(r1, r2, midCells, cells){
+  if(r1 === r2) return [{cells: midCells, mid: true}];
+  return [{cells: cells(r1)}, {cells: midCells, mid: true}, {cells: cells(r2)}];
+}
+/* ★ 이상기체 표는 **줄 하나만 보간한다** (2026-09-20 사용자 「공기도 그리고 이중보간 넣어주고」) —
+   온도가 줄을 정하므로 압력 방향이 없다. 쓰는 자리는 같다: 어느 두 줄을 쓰는지와 그 사이 비를 보인다. */
+function interpIdealHtml(){
+  var table = SRC().ideal_gas, rows = table.rows, cols = table.columns;
+  var gases = gasesOf(cols);
+  var use = [0];
+  for(var i = 1; i < cols.length; i++){
+    if(!gases.length || cols[i].indexOf(activeGas + '_') === 0) use.push(i);
+  }
+  var ci = cols.indexOf(INTERP.prop) >= 0 ? cols.indexOf(INTERP.prop) : use[1];
+  var T = parseFloat(INTERP.T);
+  if(!isFinite(T)) return '<div class="interp-note">온도를 넣으면 쓰는 두 줄과 비를 보입니다.</div>';
+  var bt = bracket(rows, T);
+  if(!bt) return '<div class="interp-note">표의 온도 범위 밖입니다(' + rows[0][0] + ' ~ ' + rows[rows.length - 1][0] + ' K).</div>';
+  var r1 = rows[bt[0]], r2 = rows[bt[1]];
+  var y = interpOnce(T, r1[0], r2[0], r1[ci], r2[ci]);
+  var head = use.map(function(k){ return k === 0 ? 'T (K)' : plainLabel(cols[k]); });
+  var mid = use.map(function(k){ return k === 0 ? T : sig5(interpOnce(T, r1[0], r2[0], r1[k], r2[k])); });
+  var pick = function(r){ return use.map(function(k){ return r[k]; }); };
+  return interpRowsHtml(head, interpStack(r1, r2, mid, pick)) +
+    '<ol class="interp-steps"><li>' + plainLabel(cols[ci]) + ': ' + interpStepText(r1[ci], T, r1[0], r2[0], r2[ci], y) + '</li></ol>';
+}
+/* ★ 칸 이름은 **밑줄이 아니라 아래첨자로 조판한다** (2026-09-20 사용자 「v_f 아 왜 자꾸 언더바 넣지
+   보기 안좋게」). `v_f` 는 데이터에 적는 방식이지 읽는 방식이 아니다 — 본표 머리글이 이미
+   `propLabel` 로 내리고 있었는데 계산기만 날것을 냈다. 단위는 밑글자로 찾는다(`P_sat` → P). */
+/* `<option>` 안에는 태그가 안 살아 아래첨자를 못 쓴다 — 그래서 첨자를 **말로 편다**.
+   `plainLabel` 은 밑줄 왼쪽을 기체 이름으로 읽어 `v_f` 를 「v f」로 내던 자리다. */
+var SAT_SUFFIX = {f: '포화액', g: '포화증기', fg: '증발', sat: '포화'};
+function satOptionLabel(name){
+  var cut = name.indexOf('_');
+  if(cut < 0) return name;
+  var tail = name.slice(cut + 1);
+  return name.slice(0, cut) + ' (' + (SAT_SUFFIX[tail] || tail) + ')';
+}
+function satColLabel(name){
+  var cut = name.indexOf('_');
+  var base = cut < 0 ? name : name.slice(0, cut);
+  var unit = UNITS()[base];
+  return propLabel(name) + (unit ? ' [' + esc(unit) + ']' : '');
+}
+/* ★★ 포화표는 **건도도 받는다** (2026-09-20 사용자 「포화는 건도 기준도 중요한데 건도 몇이냐도
+   입력하게 해야하는데」). 습증기의 상태량은 표에 없다 — 포화액·포화증기 두 값을 건도로 섞어야 나온다.
+       y = y_f + x(y_g − y_f),  h 는 표에 h_fg 가 있으면 그것을 그대로 쓴다.
+   못 보는 것: x 가 0~1 밖이면 습증기가 아니므로 섞지 않고 알린다(과열·압축액은 다른 표다). */
+function mixtureHtml(cols, midNum, x){
+  var at = function(n){ var k = cols.indexOf(n); return k < 0 ? null : midNum[k]; };
+  var head = [], cells = [];
+  ['v', 'u', 'h', 's'].forEach(function(p){
+    var f = at(p + '_f'), g = at(p + '_g'), fg = at(p + '_fg');
+    if(f === null) return;
+    var val = fg !== null ? f + x * fg : (g === null ? null : f + x * (g - f));
+    if(val === null) return;
+    head.push(satColLabel(p + '_f').replace(/<sub>f<\/sub>/, ''));
+    cells.push(sig5(val));
+  });
+  if(!cells.length) return '';
+  return '<div class="interp-leg">건도 x = ' + x + ' 에서 (습증기)</div>' +
+    interpRowsHtml(head, [{cells: cells, mid: true}]);
+}
+/* ★ 포화표도 보간한다 (2026-09-20 사용자 「포화수라던가 얘네도 보간 넣었음 하는데」) — 여기는 기준 칸이
+   하나(온도 기준 표는 T, 압력 기준 표는 P)라 줄 둘 사이 한 번만 보간한다. */
+function interpSatHtml(kind){
+  var table = SRC()[kind], rows = table.rows, cols = table.columns;
+  var ci = cols.indexOf(INTERP.prop) > 0 ? cols.indexOf(INTERP.prop) : 1;
+  var byT = kind === 'saturation_T';
+  var x = parseFloat(byT ? INTERP.T : INTERP.P);
+  var unit = byT ? '°C' : PUNIT();
+  if(!isFinite(x)) return '<div class="interp-note">' + (byT ? '온도' : '압력') + '를 넣으면 쓰는 두 줄과 비를 보입니다.</div>';
+  var bt = bracket(rows, x);
+  if(!bt) return '<div class="interp-note">표 범위 밖입니다(' + rows[0][0] + ' ~ ' + rows[rows.length - 1][0] + ' ' + esc(unit) + ').</div>';
+  var r1 = rows[bt[0]], r2 = rows[bt[1]];
+  var y = interpOnce(x, r1[0], r2[0], r1[ci], r2[ci]);
+  var head = cols.map(satColLabel);
+  var midNum = cols.map(function(c, k){ return k === 0 ? x : interpOnce(x, r1[0], r2[0], r1[k], r2[k]); });
+  var mid = midNum.map(function(v, k){ return k === 0 ? x : sig5(v); });
+  var pick = function(r){ return cols.map(function(c, k){ return r[k]; }); };
+  var q = parseFloat(INTERP.x);
+  var mix = !isFinite(q) ? ''
+    : (q < 0 || q > 1) ? '<div class="interp-note">건도는 0 ~ 1 입니다 — 그 밖이면 습증기가 아니라 과열증기·압축액 표를 봅니다.</div>'
+    : mixtureHtml(cols, midNum, q);
+  return interpRowsHtml(head, interpStack(r1, r2, mid, pick)) + mix +
+    '<ol class="interp-steps"><li>' + satColLabel(cols[ci]) + ': ' + interpStepText(r1[ci], x, r1[0], r2[0], r2[ci], y) + '</li>' +
+    (isFinite(q) && q >= 0 && q <= 1 ? '<li>습증기: ' + propLabel('y_x') + ' = ' + propLabel('y_f') + ' + x(' + propLabel('y_g') + ' − ' + propLabel('y_f') + ') — h 는 표의 ' + propLabel('h_fg') + ' 를 그대로 씁니다</li>' : '') +
+    '</ol>';
+}
+function interpResultHtml(kind){
+  if(kind === 'ideal_gas') return interpIdealHtml();
+  if(kind === 'saturation_T' || kind === 'saturation_P') return interpSatHtml(kind);
+  var blocks = SRC()[kind].blocks;
+  var col = {v:1, u:2, h:3, s:4}[INTERP.prop];
+  var P = parseFloat(INTERP.P), T = parseFloat(INTERP.T);
+  if(!(isFinite(P) && isFinite(T))) return '<div class="interp-note">압력과 온도를 넣으면 쓰는 네 값과 순서를 보입니다.</div>';
+  var bp = bracket(blocks.map(function(b){ return [b.P]; }), P);
+  var pu = PUNIT(), uMap = UNITS();
+  if(!bp) return '<div class="interp-note">이 표의 압력 범위 밖입니다(' + blocks[0].P + ' ~ ' + blocks[blocks.length - 1].P + ' ' + pu + ').</div>';
+  var legs = [bp[0], bp[1]].filter(function(v, i, a){ return a.indexOf(v) === i; }).map(function(bi){
+    var block = blocks[bi], bt = bracket(block.rows, T);
+    if(!bt) return {P: block.P, missing: true, lo: block.rows[0][0], hi: block.rows[block.rows.length - 1][0]};
+    var r1 = block.rows[bt[0]], r2 = block.rows[bt[1]];
+    return {P: block.P, r1: r1, r2: r2, T1: r1[0], T2: r2[0], y1: r1[col], y2: r2[col],
+            all: SUPER_PROPS.map(function(p, k){ return interpOnce(T, r1[0], r2[0], r1[k + 1], r2[k + 1]); }),
+            y: interpOnce(T, r1[0], r2[0], r1[col], r2[col])};
+  });
+  var miss = legs.filter(function(l){ return l.missing; });
+  if(miss.length) return '<div class="interp-note">' + miss.map(function(l){
+    return 'P = ' + l.P + ' ' + pu + ' 블록에는 ' + T + ' °C 가 없습니다(' + l.lo + ' ~ ' + l.hi + ' °C) — 상 경계를 넘는 자리라 보간하지 않습니다.';
+  }).join('<br>') + '</div>';
+  var unit = uMap[INTERP.prop];
+  // 블록마다 세로 세 줄(아래 T · 찾는 T · 위 T)을 내고 칸은 v·u·h·s 넷을 다 낸다.
+  var head = ['T [' + esc(uMap.T) + ']'].concat(SUPER_PROPS.map(function(p){
+    return propLabel(p) + ' [' + esc(uMap[p]) + ']';
+  }));
+  var grid = legs.map(function(l){
+    var mid = [T].concat(l.all.map(sig5));
+    var pick = function(r){ return [r[0], r[1], r[2], r[3], r[4]]; };
+    return '<div class="interp-leg">P = ' + l.P + ' ' + esc(pu) + ' 블록</div>' +
+      interpRowsHtml(head, interpStack(l.r1, l.r2, mid, pick));
+  }).join('');
+  var steps = legs.map(function(l, i){
+    return '<li>P = ' + l.P + ' ' + pu + ' 에서 온도로: ' + interpStepText(l.y1, T, l.T1, l.T2, l.y2, l.y) + '</li>';
+  });
+  var result = legs[0].y, finalAll = legs[0].all;
+  if(legs.length === 2){
+    var a = legs[0], b = legs[1];
+    finalAll = SUPER_PROPS.map(function(p, k){ return interpOnce(P, a.P, b.P, a.all[k], b.all[k]); });
+    result = interpOnce(P, a.P, b.P, a.y, b.y);
+    steps.push('<li>두 값을 압력으로: ' + interpStepText(sig5(a.y), P, a.P, b.P, sig5(b.y), result) + '</li>');
+    // 압력까지 보간한 줄도 **칸을 다 채워** 낸다 — 성질 하나만 내면 다른 칸을 또 돌려야 한다
+    grid += '<div class="interp-leg">P = ' + P + ' ' + esc(pu) + ' · T = ' + T + ' ' + esc(uMap.T) + '</div>' +
+      interpRowsHtml(head, [{cells: [T].concat(finalAll.map(sig5)), mid: true}]);
+  }
+  return grid + '<ol class="interp-steps">' + steps.join('') + '</ol>' +
+    '<div class="interp-final">' + INTERP.prop + ' ≈ ' + sig5(result) + ' ' + esc(unit) + '</div>';
+}
+function interpPanelHtml(kind){
+  var ideal = kind === 'ideal_gas';
+  var sat = kind === 'saturation_T' || kind === 'saturation_P';
+  // 기체가 여럿인 표에서는 **고른 기체의 성질만** 목록에 둔다 (2026-09-20 사용자 「저렇게 목록 다 뜨면 별론데
+  // 공기 한번 그 다음 cp 누르게 하던가」) — 여섯 기체 × 세 성질이 한 목록에 들어가면 열여덟 줄이 된다.
+  var idealCols = ideal ? (SRC().ideal_gas.columns || []) : [];
+  var gases = ideal ? gasesOf(idealCols) : [];
+  var props = ideal ? idealCols.slice(1).filter(function(c){ return !gases.length || c.indexOf(activeGas + '_') === 0; })
+    : sat ? (SRC()[kind].columns || []).slice(1) : ['v', 'u', 'h', 's'];
+  if(props.indexOf(INTERP.prop) < 0) INTERP.prop = props[0];
+  var opt = props.map(function(p){
+    var cut = gases.length ? p.indexOf('_') : -1;
+    return '<option value="' + esc(p) + '"' + (p === INTERP.prop ? ' selected' : '') + '>' +
+      (sat ? esc(satOptionLabel(p)) : cut > 0 ? propLabel(p.slice(cut + 1)) : plainLabel(p)) + '</option>';
+  }).join('');
+  var wantP = !ideal && kind !== 'saturation_T';
+  var wantT = !sat || kind === 'saturation_T';
+  return '<section class="interp" data-interp-kind="' + kind + '"><h3>' +
+      (ideal || sat ? '보간 — 표의 두 줄 사이' : '이중보간 — 압력 둘 × 온도 둘') + '</h3>' +
+    '<div class="interp-inputs">' +
+      (wantP ? '<label>P <input type="number" step="any" inputmode="decimal" data-interp="P" value="' + esc(INTERP.P) + '"> ' + esc(PUNIT()) + '</label>' : '') +
+      (wantT ? '<label>T <input type="number" step="any" inputmode="decimal" data-interp="T" value="' + esc(INTERP.T) + '"> ' + (ideal ? 'K' : '°C') + '</label>' : '') +
+      // 건도는 포화표에만 — 과열·압축액·이상기체에는 습증기가 없다
+      (sat ? '<label>x <input type="number" step="any" min="0" max="1" inputmode="decimal" data-interp="x" value="' + esc(INTERP.x) + '"> 건도</label>' : '') +
+      // 표는 칸을 다 내므로 이 고르개는 **풀이 줄에 쓸 성질** 하나만 정한다
+      '<label>풀이 <select data-interp="prop">' + opt + '</select></label>' +
+    '</div><div class="interp-out">' + interpResultHtml(kind) + '</div></section>';
+}
+/* ★ h-s 선도 (신설 2026-09-20, 사용자 「압축성 선도나 h-s선도같은 교재에 나오는 것들도 그려주면 안돼?」).
+   교재 그림을 옮기지 않고 **이 화면이 가진 표 값으로** 그린다 — 포화 돔은 온도 기준 포화표의 (s_f,h_f)·(s_g,h_g),
+   등압선은 과열표 블록의 (s,h) 와 그 압력의 습증기 구간(포화액 → 포화증기 직선).
+   못 보는 것: 표 눈금 사이의 곡률(점을 직선으로 잇는다) · 압축액 쪽 등압선(포화액선과 거의 겹쳐 생략). */
+/* ★ 선도 공통 틀 (2026-09-20 사용자 「선도 진짜 못생겼다 너무 투박해 / 약간만 줄여봐 한 화면에 다 안들어와 /
+   이거 지점 누르게 했으 좋겠는데 s나 h 하나 누르면 다른 하나 구하려고 쓰는거잖아」).
+   ⑴ 높이를 340 으로 줄여 제목·설명과 함께 한 화면에 들어온다 ⑵ 격자는 옅게·선은 가늘게·글자는 작게
+   ⑶ **좌표 읽기** — 그림 위에서 움직이면 십자선과 값이 따라오고, 누르면 그 자리에 고정된다.
+   값 ↔ 화면 좌표 환산에 필요한 수는 `data-*` 로 SVG 에 싣는다(핸들러가 그림 종류를 몰라도 된다). */
+var CHART = {W: 640, H: 340, L: 56, R: 26, T: 14, B: 40};
+/* 눈금 간격 — 범위를 8칸 안팎으로 가르는 1·2·2.5·5 배수. 손으로 박으면 물질마다 어긋난다(냉매는 s 가 0~2). */
+function niceStep(range){
+  if(!(range > 0)) return 1;
+  var raw = range / 8, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), n = raw / mag;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+}
+function fmtTick(step){
+  var dec = step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log(step) / Math.LN10) + 1);
+  return function(v){ return dec ? v.toFixed(dec) : String(Math.round(v)); };
+}
+function chartScale(x0, x1, y0, y1, chart){
+  var c = chart || CHART;
+  return {
+    X: function(v){ return c.L + (v - x0) / (x1 - x0) * (c.W - c.L - c.R); },
+    Y: function(v){ return c.H - c.B - (v - y0) / (y1 - y0) * (c.H - c.T - c.B); }
+  };
+}
+function chartGrid(s, x0, x1, xstep, y0, y1, ystep, xfmt, yfmt, chart){
+  var c = chart || CHART, out = '', v;
+  for(v = x0; v <= x1 + 1e-9; v += xstep){
+    out += '<line x1="' + s.X(v).toFixed(1) + '" y1="' + c.T + '" x2="' + s.X(v).toFixed(1) + '" y2="' + (c.H - c.B) + '" stroke="var(--line)" stroke-width="0.5" opacity="0.7"/>' +
+      '<text x="' + s.X(v).toFixed(1) + '" y="' + (c.H - c.B + 15) + '" font-size="11" fill="var(--sub)" text-anchor="middle">' + xfmt(v) + '</text>';
+  }
+  for(v = y0; v <= y1 + 1e-9; v += ystep){
+    out += '<line x1="' + c.L + '" y1="' + s.Y(v).toFixed(1) + '" x2="' + (c.W - c.R) + '" y2="' + s.Y(v).toFixed(1) + '" stroke="var(--line)" stroke-width="0.5" opacity="0.7"/>' +
+      '<text x="' + (c.L - 6) + '" y="' + (s.Y(v) + 4).toFixed(1) + '" font-size="11" fill="var(--sub)" text-anchor="end">' + yfmt(v) + '</text>';
+  }
+  return out;
+}
+/* 선분 양끝이 상자 밖이어도 중간이 가로지르면 충돌이다. 끝점만 재면 대각선 등압선이 압력 숫자를
+   관통한 채 통과한다. Liang-Barsky의 t 구간을 써서 수평·수직·대각선 모두 같은 기준으로 잰다. */
+function segmentHitsBox(a, b, box, pad){
+  var xmin = box.x - pad, xmax = box.x + box.w + pad, ymin = box.y - pad, ymax = box.y + box.h + pad;
+  var dx = b[0] - a[0], dy = b[1] - a[1], lo = 0, hi = 1;
+  function clip(p, q){
+    if(p === 0) return q >= 0;
+    var t = q / p;
+    if(p < 0){ if(t > hi) return false; if(t > lo) lo = t; }
+    else { if(t < lo) return false; if(t < hi) hi = t; }
+    return true;
+  }
+  return clip(-dx, a[0] - xmin) && clip(dx, xmax - a[0]) &&
+    clip(-dy, a[1] - ymin) && clip(dy, ymax - a[1]);
+}
+function pathsHitBox(paths, box, pad){
+  return paths.some(function(points){
+    for(var i = 1; i < points.length; i++) if(segmentHitsBox(points[i - 1], points[i], box, pad)) return true;
+    return false;
+  });
+}
+/* ★ 이름표는 **곡선 위 빈자리**에 둔다 (2026-09-20 사용자 「숫자 한쪽으로 몰아넣으면 불편한데 … 그래프가
+   위쪽으로 빠지면 위쪽 어딘가로 숫자 안겹치게 배치하는게 더 보기 좋잖아」). 곡선 끝에서 거슬러 올라가며
+   앞서 놓인 이름표·모든 선분과 안 겹치는 첫 자리를 고른다 — 한쪽 기둥에 몰면 어느 선의 값인지 다시 못 찾는다. */
+function placeLabel(placed, curves, points, text, size){
+  var w = String(text).length * (size * 0.62) + 4, h = size + 2;
+  /* 위쪽 여백은 h-s에서 hmax를 조금 늘려 확보한다. 같은 점에만 매달리면 고밀도 냉매 표에서
+     이름을 빼게 되므로, 곡선의 다른 빈자리와 좌·우/아래도 차례로 찾는다. */
+  var offsets = [[6, -6], [6, -18], [-w - 6, -6], [6, 13], [-w - 6, 13]];
+  for(var i = points.length - 1; i >= 0; i--){
+    for(var j = 0; j < offsets.length; j++){
+      var x = points[i][0] + offsets[j][0], y = points[i][1] + offsets[j][1];
+      if(x < CHART.L || x + w > CHART.W - CHART.R || y - h < CHART.T || y > CHART.H - CHART.B) continue;
+      var box = {x: x, y: y - h, w: w, h: h};
+      var labelHit = placed.some(function(b){
+        return box.x < b.x + b.w + 3 && b.x < box.x + box.w + 3 && box.y < b.y + b.h + 3 && b.y < box.y + box.h + 3;
+      });
+      if(!labelHit && !pathsHitBox(curves, box, 2)){ placed.push(box); return {x: x, y: y}; }
+    }
+  }
+  return null;
+}
+/* h-s 등압선은 끝점이 꼭대기에 촘촘히 모인다. 중간 빈자리로 피하면 숫자는 겹치지 않아도 어느 선의
+   값인지 끊긴다. 끝점 x 순서를 보존하되, 각 숫자는 자기 끝점 바로 위에 놓아 안내선을 데이터 선으로
+   오독할 만큼 길게 만들지 않는다. */
+function placeHsTopLabels(items, size, chart){
+  var c = chart || CHART, plan = [], gap = 3, topY = c.T + 16, nextX = c.L, right = c.W - c.R;
+  var sorted = items.slice().sort(function(a, b){
+    return a.screen[a.screen.length - 1][0] - b.screen[b.screen.length - 1][0];
+  });
+  sorted.forEach(function(item){
+    var point = item.screen[item.screen.length - 1];
+    // 실제 SVG 글꼴의 획·흰 테두리까지 남길 수 있게 문자 폭 계수를 넉넉히 둔다.
+    var w = String(item.b.P).length * (size * 0.70) + 4;
+    // 숫자를 각자 좌·우 빈자리로 보내면 곡선 끝점 순서가 뒤집혀 지시선이 서로 교차한다.
+    // 그래서 한 꼭대기 줄에서 끝점 x 순서를 보존하고, 필요한 최소 글자 간격만 오른쪽으로 민다.
+    var x = Math.max(point[0] - w / 2, nextX);
+    plan.push({item:item, x:x, y:topY, w:w, point:point});
+    nextX = x + w + gap;
+  });
+  // 밀집 냉매도 한 덩어리로만 좌·우 이동한다. 개별 라벨을 되돌리면 순서·교차 보장이 깨진다.
+  var shift = Math.max(0, plan[plan.length - 1].x + plan[plan.length - 1].w - right);
+  if(shift) plan.forEach(function(at){ at.x -= shift; });
+  shift = Math.max(0, c.L - plan[0].x);
+  if(shift) plan.forEach(function(at){ at.x += shift; });
+  // 물처럼 한 줄 안에서 끝점 가까이에 머물면 이것이 가장 읽기 쉽다. 반대로 R-134a처럼
+  // 여덟 끝점이 한 점 근처에 몰리면 줄 하나를 강제하는 순간 먼 대각선이 생긴다. 그때만
+  // 가까운 후보를 쓰되 앞 지시선과 교차하는 후보는 버린다.
+  var longest = Math.max.apply(null, plan.map(function(at){
+    return Math.hypot(at.point[0] - (at.x + at.w / 2), at.point[1] - (at.y + 6));
+  }));
+  if(longest <= 65) return plan;
+  var placed = [], leaders = [], local = [];
+  function crossed(a, b, c, d){
+    function side(p, q, r){ return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }
+    var ab1 = side(a, b, c), ab2 = side(a, b, d), cd1 = side(c, d, a), cd2 = side(c, d, b);
+    return ab1 * ab2 < 0 && cd1 * cd2 < 0;
+  }
+  sorted.forEach(function(item){
+    var point = item.screen[item.screen.length - 1], w = String(item.b.P).length * (size * 0.70) + 4;
+    var raw = [[point[0] + 6, point[1] - 14], [point[0] - w - 6, point[1] - 14],
+               [point[0] - w - 44, point[1] - 14], [point[0] - w - 6, point[1] + 16],
+               [point[0] - w - 44, point[1] + 16], [point[0] + 6, point[1] + 16],
+               [point[0] - w - 82, point[1] - 14]], box, x, y, end;
+    for(var candidate = 0; candidate < raw.length; candidate += 1){
+      x = Math.max(c.L, Math.min(raw[candidate][0], c.W - c.R - w));
+      y = Math.max(c.T + 16, Math.min(raw[candidate][1], c.H - c.B - 4));
+      box = {x:x, y:y - 11, w:w, h:13}; end = [x + w / 2, y + 6];
+      if(!placed.some(function(other){ return box.x < other.x + other.w && box.x + box.w > other.x && box.y < other.y + other.h && box.y + box.h > other.y; }) &&
+         !leaders.some(function(old){ return crossed(point, end, old.point, old.end); })) break;
+    }
+    placed.push(box); leaders.push({point:point, end:end});
+    local.push({item:item, x:x, y:y, w:w, point:point});
+  });
+  return local;
+}
+/* R-134a처럼 끝점이 한곳에 몰리면, 그래프 안의 빈자리 찾기는 결국 다른 등압선을 가로지른다.
+   플롯 오른쪽을 비워 끝점 y 순서를 보존한 전용 라벨열로 보낸다. 라벨 상자는 플롯 바깥에만
+   있으므로 파란 등압선과 겹칠 수 없고, 지시선은 자기 끝점에서 그 여백으로만 짧게 나간다. */
+function placeHsGutterLabels(items, size, chart){
+  var c = chart || CHART, gutter = c.W - c.R, textX = gutter + 8, lastY = c.T + 16;
+  return items.slice().sort(function(a, b){
+    return a.screen[a.screen.length - 1][1] - b.screen[b.screen.length - 1][1];
+  }).map(function(item){
+    var point = item.screen[item.screen.length - 1], w = String(item.b.P).length * (size * 0.70) + 4;
+    var y = Math.max(point[1] - 8, lastY);
+    lastY = y + 14;
+    return {item:item, x:textX, y:y, w:w, point:point,
+      leaderEnd:[gutter + 3, y - 5]};
+  });
+}
+function chartLegend(items, chart){
+  var c = chart || CHART;
+  return '<g>' + items.map(function(it, i){
+    var y = c.T + 12 + i * 15, x = c.L + 10;
+    return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 18) + '" y2="' + y + '" stroke="' + it.color +
+        '" stroke-width="' + (it.width || 1.6) + '"' + (it.dash ? ' stroke-dasharray="' + it.dash + '"' : '') + '/>' +
+      '<text x="' + (x + 24) + '" y="' + (y + 4) + '" font-size="11" fill="var(--sub)" paint-order="stroke" stroke="var(--paper-raised)" stroke-width="3">' + it.text + '</text>';
+  }).join('') + '</g>';
+}
+function chartSvg(o){
+  var c = o.chart || CHART;
+  return '<svg viewBox="0 0 ' + c.W + ' ' + c.H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(o.aria) + '"' +
+      ' data-x0="' + o.x0 + '" data-x1="' + o.x1 + '" data-y0="' + o.y0 + '" data-y1="' + o.y1 +
+      '" data-chart-l="' + c.L + '" data-chart-r="' + c.R + '" data-chart-t="' + c.T + '" data-chart-b="' + c.B +
+      '" data-xl="' + esc(o.xname) + '" data-yl="' + esc(o.yname) + '" data-xd="' + o.xdec + '" data-yd="' + o.ydec + '">' +
+    o.body +
+    '<rect x="' + c.L + '" y="' + c.T + '" width="' + (c.W - c.L - c.R) + '" height="' + (c.H - c.T - c.B) + '" fill="none" stroke="var(--line-strong)" stroke-width="0.8"/>' +
+    '<g class="xhair" hidden><line class="xh-v" y1="' + c.T + '" y2="' + (c.H - c.B) + '" stroke="var(--copper)" stroke-width="0.8" stroke-dasharray="4 3"/>' +
+      '<line class="xh-h" x1="' + c.L + '" x2="' + (c.W - c.R) + '" stroke="var(--copper)" stroke-width="0.8" stroke-dasharray="4 3"/>' +
+      // 찍은 자리는 **십자 표시**다 (2026-09-20 사용자 「십자가로 떴음 하는데 어떤 점 찍으면」) — 점 하나는
+      // 곡선과 겹치면 안 보이고, 십자는 가로·세로 눈금 어디에 걸리는지까지 함께 읽힌다.
+      '<path class="xh-mark" fill="none" stroke="var(--copper)" stroke-width="1.6"/></g>' +
+    '<text x="' + ((c.W + c.L - c.R) / 2) + '" y="' + (c.H - 6) + '" font-size="12" fill="var(--ink)" text-anchor="middle">' + o.xaxis + '</text>' +
+    '<text x="13" y="' + ((c.H - c.B + c.T) / 2) + '" font-size="12" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 13 ' + ((c.H - c.B + c.T) / 2) + ')">' + o.yaxis + '</text></svg>';
+}
+function hsChartHtml(){
+  var src = SRC(), sat = src.saturation_T, satP = src.saturation_P;
+  // R-134a는 선택한 여덟 등압선 끝이 한 덩어리라, 플롯 바깥 라벨열을 위해 오른쪽만 넓힌다.
+  // 다른 물질과 물의 한 줄 배치는 기존 CHART를 그대로 쓴다.
+  var hsChart = activeSubstance === 'R-134a' ? {W:640,H:340,L:56,R:120,T:14,B:40} : CHART;
+  var ci = function(t, n){ return t.columns.indexOf(n); };
+  var sf = ci(sat, 's_f'), sg = ci(sat, 's_g'), hf = ci(sat, 'h_f'), hg = ci(sat, 'h_g');
+  var pts = [];
+  (src.superheated.blocks || []).forEach(function(b){ b.rows.forEach(function(r){ pts.push([r[4], r[3]]); }); });
+  sat.rows.forEach(function(r){ pts.push([r[sf], r[hf]]); pts.push([r[sg], r[hg]]); });
+  /* ★ 축은 **데이터가 있는 자리**에 맞춘다 (2026-09-20 사용자 「책에 R-134a가 이렇게 나와있어? 0과 1 근처로
+     더 확대하면 안되나」) — 0 부터 그리면 냉매처럼 s 가 0~2 인 물질은 그림의 한 귀퉁이에만 선이 몰린다.
+     눈금 간격도 범위에 맞춰 고른다(사용자 「수평선 더 촘촘히 안해? 0.1 같이」). */
+  var sLo = Math.min.apply(null, pts.map(function(p){ return p[0]; }));
+  var sHi = Math.max.apply(null, pts.map(function(p){ return p[0]; }));
+  var hLo = Math.min.apply(null, pts.map(function(p){ return p[1]; }));
+  var hHi = Math.max.apply(null, pts.map(function(p){ return p[1]; }));
+  var sStep = niceStep(sHi - sLo), hStep = niceStep(hHi - hLo);
+  var smin = Math.floor(sLo / sStep) * sStep, smax = Math.ceil(sHi / sStep) * sStep;
+  var hmin = Math.floor(hLo / hStep) * hStep, hmax = Math.ceil(hHi / hStep) * hStep;
+  // 꼭대기 데이터 바로 위에 한 줄 이름표를 둘 최소 여백만 둔다. 과한 빈 축 범위는
+  // 안내선을 데이터 곡선의 연장처럼 보이게 하므로, 눈금 한 칸의 1/4를 넘기지 않는다.
+  hmax += hStep * 0.25;
+  var sc = chartScale(smin, smax, hmin, hmax, hsChart), X = sc.X, Y = sc.Y;
+  var path = function(list){ return list.map(function(p, i){ return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(''); };
+  var dome = sat.rows.map(function(r){ return [r[sf], r[hf]]; }).concat(sat.rows.slice().reverse().map(function(r){ return [r[sg], r[hg]]; }));
+  var blocks = src.superheated.blocks, pick = [];
+  var step = Math.max(1, Math.round(blocks.length / 7));
+  for(var i = 0; i < blocks.length; i += step) pick.push(blocks[i]);
+  // 모든 곡선을 먼저 화면 좌표로 만든다. 앞 라벨이 **아직 그리지 않은** 뒤 곡선을 못 보고
+  // 그 위에 올라가는 순서 의존을 없앤다.
+  var isobarData = pick.map(function(b){
+    var row = null;
+    satP.rows.forEach(function(r){ if(r[0] === b.P) row = r; });
+    var wet = row ? [[row[ci(satP, 's_f')], row[ci(satP, 'h_f')]], [row[ci(satP, 's_g')], row[ci(satP, 'h_g')]]] : [];
+    var dry = b.rows.map(function(r){ return [r[4], r[3]]; });
+    var full = wet.concat(dry);
+    return {b: b, full: full, screen: full.map(function(p){ return [X(p[0]), Y(p[1])]; })};
+  });
+  var isobars = isobarData.map(function(item){
+    return '<path d="' + path(item.full) + '" fill="none" stroke="var(--blue)" stroke-width="1.1" stroke-linejoin="round"/>';
+  }).join('');
+  var labelPlan = activeSubstance === 'R-134a' ? placeHsGutterLabels(isobarData, 11, hsChart) : placeHsTopLabels(isobarData, 11, hsChart);
+  var hsLabels = labelPlan.map(function(at){
+    var endX = at.leaderEnd ? at.leaderEnd[0] : at.x + at.w / 2, endY = at.leaderEnd ? at.leaderEnd[1] : at.y + 6;
+    return '<path class="hs-label-leader" d="M' + at.point[0].toFixed(1) + ' ' + at.point[1].toFixed(1) +
+      ' L' + endX.toFixed(1) + ' ' + endY.toFixed(1) + '" fill="none" stroke="var(--sub)" stroke-width="0.7" stroke-dasharray="2 1" opacity="0.8"/>' +
+      '<text x="' + at.x.toFixed(1) + '" y="' + at.y.toFixed(1) + '" font-size="11" fill="var(--blue)"' +
+      ' paint-order="stroke" stroke="var(--paper-raised)" stroke-width="3">' + at.item.b.P + '</text>';
+  }).join('');
+  var uMap = UNITS(), pu = PUNIT();
+  var body = chartGrid(sc, smin, smax, sStep, hmin, hmax, hStep, fmtTick(sStep), fmtTick(hStep), hsChart) +
+    '<path d="' + path(dome) + '" fill="none" stroke="var(--copper)" stroke-width="1.7" stroke-linejoin="round"/>' + isobars + hsLabels +
+    chartLegend([{color: 'var(--copper)', text: '포화 돔(왼쪽 액체선 · 오른쪽 증기선)'},
+                 {color: 'var(--blue)', width: 1.1, text: '등압선 — 숫자는 압력 ' + esc(pu)}], hsChart);
+  var svg = chartSvg({body: body, aria: 'h-s 선도 — 포화 돔과 등압선', x0: smin, x1: smax, y0: hmin, y1: hmax,
+    xname: 's', yname: 'h', xdec: 3, ydec: 0,
+    xaxis: '<tspan font-style="italic">s</tspan> [' + esc(uMap.s) + ']',
+    yaxis: '<tspan font-style="italic">h</tspan> [' + esc(uMap.h) + ']', chart:hsChart});
+  return '<div class="panel-heading"><h2>h-s 선도</h2><p class="panel-note">주황 = 포화 돔 · 파랑 = 등압선(숫자는 압력 ' + esc(pu) + ') · 그림 위에서 움직이면 그 자리의 s 와 h 가 읽히고, 누르면 고정됩니다.</p></div>' +
+    '<div class="chart-box">' + svg + '<div class="chart-read">그림 위로 커서를 옮기면 값이 나옵니다.</div></div>';
+}
+/* ★ 일반화 압축성 선도 (신설 2026-09-20) — Lee-Kesler 단순유체 식으로 계산한 격자(`compressibility.json`)를 그린다.
+   가로 p_R · 세로 Z · 곡선마다 T_R. 물질과 무관한 선도라 어느 물질 탭에서 열어도 같다.
+   못 보는 것: T_R < 1 의 액체 쪽과 포화선(격자에 없다) · 편심인자 보정. */
+function zChartHtml(){
+  /* ★ 액체 가지는 **안 그린다** (2026-09-20 사용자 「보라는거야 말라는거야 뭐이렇게 그리냐」) — 직선에 가까운
+     여덟 줄이 등온선 골을 통째로 가로질러 읽을 수가 없었다. 읽는 목적(기체의 Z 를 찾는다)에 쓰이는 것은
+     T_R ≥ 1 곡선과 포화 증기선이고, 액체 쪽은 표로 읽는다. 격자에는 남아 있어 되살리려면 이 줄만 되돌린다. */
+  var pmax = 10, zmin = 0.2, zmax = 1.2;
+  var sc = chartScale(0, pmax, zmin, zmax), X = sc.X, Y = sc.Y;
+  var clip = function(list){ return (list || []).filter(function(q){ return q[1] >= zmin && q[1] <= zmax; }); };
+  var path = function(list){ return list.map(function(q, i){ return (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1); }).join(''); };
+  // 곡선(T_R)마다 색을 달리한다 — 한 색 여덟 줄은 골에서 어느 선인지 안 갈렸다(2026-09-25 사용자 「대표적인 선마다 색을
+  //   약간씩 다르게」). 이름표도 같은 색. 밝고 어두운 바탕 둘 다에서 읽히는 중간 명도 열 가지를 돌려 쓴다.
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var PALETTE = dark
+    ? ['#60a5fa', '#f59e0b', '#34d399', '#c084fc', '#f472b6', '#22d3ee', '#eab308', '#818cf8', '#fb7185', '#4ade80']
+    : ['#2f6690', '#b45309', '#1f7a5c', '#7c3aed', '#be185d', '#0e7490', '#a16207', '#4338ca', '#9f1239', '#15803d'];
+  var plotBot = CHART.H - CHART.B - 6;
+  var curves = COMPRESS.curves.map(function(c, ci){
+    var col = PALETTE[ci % PALETTE.length];
+    var pts = clip(c.points);
+    if(pts.length < 2) return '';
+    // 이름 자리 — 골이 깊은 곡선은 골 아래(하단 테두리 침범 금지), 얕은 곡선은 p_R 2.5 위.
+    var low = pts.reduce(function(m, q){ return q[1] < m[1] ? q : m; }, pts[0]);
+    var deep = low[1] < 0.9;
+    var at = deep ? low : (pts.filter(function(q){ return q[0] >= 2.5; })[0] || pts[pts.length - 1]);
+    var lx = X(at[0]) + (deep && low[1] < 0.35 ? 12 : 0);
+    var ly = deep ? Math.min(plotBot, Y(at[1]) + 14) : (Y(at[1]) - 6);
+    return '<path d="' + path(pts) + '" fill="none" stroke="' + col + '" stroke-width="1.3" stroke-linejoin="round"/>' +
+      '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="11" fill="' + col + '" text-anchor="middle" paint-order="stroke" stroke="var(--paper-raised)" stroke-width="3">' + c.Tr + '</text>';
+  }).join('');
+  var subs = (COMPRESS.sub_curves || []).map(function(c){
+    var pts = clip(c.vapor);
+    return pts.length < 2 ? '' : '<path d="' + path(pts) + '" fill="none" stroke="var(--blue)" stroke-width="0.8" opacity="0.75"/>';
+  }).join('');
+  var sat = clip((COMPRESS.saturation || {}).vapor);
+  var satLine = sat.length < 2 ? '' : '<path d="' + path(sat) + '" fill="none" stroke="var(--copper)" stroke-width="1.7" stroke-linejoin="round"/>';
+  var body = chartGrid(sc, 0, pmax, 1, zmin, zmax, 0.2, function(v){ return v; }, function(v){ return v.toFixed(1); }) +
+    '<line x1="' + CHART.L + '" y1="' + Y(1).toFixed(1) + '" x2="' + (CHART.W - CHART.R) + '" y2="' + Y(1).toFixed(1) + '" stroke="var(--copper)" stroke-width="0.9" stroke-dasharray="5 4"/>' +
+    subs + satLine + curves;
+  var svg = chartSvg({body: body, aria: '일반화 압축성 선도 — 환산압력에 따른 압축성 인자', x0: 0, x1: pmax, y0: zmin, y1: zmax,
+    xname: 'p_R', yname: 'Z', xdec: 2, ydec: 3,
+    xaxis: '환산압력 <tspan font-style="italic">p</tspan><tspan baseline-shift="sub" font-size="9">R</tspan>',
+    yaxis: '<tspan font-style="italic">Z</tspan> = <tspan font-style="italic">pv</tspan> / <tspan font-style="italic">RT</tspan>'});
+  return '<div class="panel-heading"><h2>일반화 압축성 선도</h2><p class="panel-note">어느 기체든 같은 그림입니다 — 대응상태원리로 p_R · T_R 만 있으면 Z 가 정해집니다. 굵은 주황 = 포화 증기선 · 점선 = Z 1 · 가는 선 = T_R &lt; 1 증기 쪽. 누르면 그 자리의 값이 고정됩니다.</p></div>' +
+    '<div class="chart-box">' + svg + '<div class="chart-read">그림 위로 커서를 옮기면 값이 나옵니다.</div></div>';
+}
+/* ★ 습공기선도 (신설 2026-12-06 사용자 「상태량 표 처럼 로컬도 하나 만들어놔줘 축같은거 클릭하든 점 찍든 해서 값 내가 찾아볼 수 있게」).
+   교재 Fig. A-9 처럼 가로 건구온도 · 오른쪽 세로 습도비 · 상대습도 곡선 · 습구선(점선) · 비체적선을 그리고,
+   그림을 누르거나 두 값을 넣으면 그 점의 T · ω · φ · T_wb · T_dp · h · v 를 다 읽어 준다.
+   식은 뷰어 습공기 위젯(widgets.js wgPsy*)과 같다 — 포화압 Hyland-Wexler 물 위 식, ω = 0.622 p_v/(p − p_v),
+   h = 1.005T + ω(2501 + 1.82T), v = R_a T/(p − p_v), 습구 = 단열 포화 온도(교재 식). 압력은 선언 파일의 P_kPa.
+   못 보는 것: 0 °C 아래(얼음 위 포화) · 선언 밖 압력 · 교재 선도의 손 읽기 오차(이 값은 식으로 셈한 값이다). */
+var PSY_TAB = '__psy';
+var PSY_TMIN = -10, PSY_TMAX = 55, PSY_WMAX = 0.030;   // 교재 Fig. A-9 의 창(건구 −10 ~ 55 °C, 습도비 0 ~ 0.030)
+var PSY_CHART = {W: 760, H: 540, L: 18, R: 66, T: 14, B: 40};
+var PSY_IN = {T: '30', kind: 'twb', val: '22'};
+function psyP(){ return (PSYCHRO && PSYCHRO.P_kPa) || 101.325; }
+function psyPg(T){ var K = T + 273.15; return Math.exp(-5.8002206e3 / K + 1.3914993 - 4.8640239e-2 * K + 4.1764768e-5 * K * K - 1.4452093e-8 * K * K * K + 6.5459673 * Math.log(K)) / 1000; }
+function psyW(T, phi){ var pv = phi * psyPg(T); return 0.622 * pv / (psyP() - pv); }
+function psyPv(w){ return psyP() * w / (0.622 + w); }
+function psyBis(f, lo, hi){ for(var i = 0; i < 80; i++){ var m = (lo + hi) / 2; if(f(m) < 0) lo = m; else hi = m; } return (lo + hi) / 2; }
+function psyTonWb(tw, w){ var ws = psyW(tw, 1), hf = 4.186 * tw, hfg = 2501 + 1.82 * tw - hf; return (1.005 * tw + ws * hfg - w * (2501 - hf)) / (1.005 + 1.82 * w); }
+function psyState(T, w){
+  var pv = psyPv(w);
+  return {T: T, w: w, phi: pv / psyPg(T), h: 1.005 * T + w * (2501 + 1.82 * T), v: 0.287 * (T + 273.15) / (psyP() - pv),
+    tdp: w > 0 ? psyBis(function(t){ return psyPg(t) - pv; }, -80, 80) : NaN, twb: psyBis(function(t){ return psyTonWb(t, w) - T; }, -25, T)};
+}
+/* 두 값 → (T, ω). T 와 하나(φ · T_wb · ω · T_dp · h)를 받는다. 못 풀면 null. */
+function psySolve(T, kind, v){
+  if(!isFinite(T) || !isFinite(v)) return null;
+  if(kind === 'phi') return v >= 0 && v <= 100 ? psyW(T, v / 100) : null;
+  if(kind === 'twb') return (v <= T && T <= psyTonWb(v, 0) + 1e-6) ? psyBis(function(w){ return T - psyTonWb(v, w); }, 0, psyW(v, 1)) : null;
+  if(kind === 'w') return v >= 0 ? v : null;
+  if(kind === 'tdp') return v <= T ? psyW(v, 1) : null;
+  if(kind === 'h'){ var w = (v - 1.005 * T) / (2501 + 1.82 * T); return w >= 0 ? w : null; }
+  return null;
+}
+var PSY_KINDS = [['twb', '습구온도 T_wb [°C]'], ['phi', '상대습도 φ [%]'], ['w', '습도비 ω [kg/kg 건공기]'], ['tdp', '이슬점 T_dp [°C]'], ['h', '엔탈피 h [kJ/kg 건공기]']];
+function psyReadHtml(T, w){
+  var st = psyState(T, w);
+  if(st.phi > 1.0005) return '건구 <b>' + T.toFixed(1) + '</b> °C · ω <b>' + w.toFixed(4) + '</b> — 포화선 위쪽(과포화)이라 선도 밖입니다.';
+  return 'T = <b>' + T.toFixed(1) + '</b> °C · ω = <b>' + w.toFixed(4) + '</b> kg/kg · φ = <b>' + (st.phi * 100).toFixed(1) + '</b> % · ' +
+    'T<sub>wb</sub> = <b>' + st.twb.toFixed(1) + '</b> °C · T<sub>dp</sub> = <b>' + (isFinite(st.tdp) ? st.tdp.toFixed(1) : '—') + '</b> °C · ' +
+    'h = <b>' + st.h.toFixed(1) + '</b> kJ/kg · v = <b>' + st.v.toFixed(3) + '</b> m³/kg <span class="panel-note">(건공기 1 kg 당)</span>';
+}
+function psyChartHtml(){
+  /* 교재 Fig. A-9 꼴: 주선(진함, 이름 붙음)과 부선(연함)을 나눈다.
+     건구 부선 1 °C · 주선 5 °C(이름 10 °C) · 습도비 부선 0.001 · 주선 0.002 · 엔탈피 부선 2 · 주선 10 kJ/kg(왼쪽 위 비스듬한 눈금자) ·
+     습구 부선 1 °C · 주선 5 °C(포화선 위 이름) · 상대습도 10 ~ 90 %(가운데 비스듬히 이름) · 비체적 부선 0.01 · 주선 0.05 m³/kg.
+     격자 · 곡선은 포화선 아래(clipPath)에만 — 위쪽 빈 곳은 엔탈피 눈금자 자리다. 0 °C 아래도 물 위 포화식(교재 선도와 1 % 안쪽). */
+  var c = PSY_CHART, sc = chartScale(PSY_TMIN, PSY_TMAX, 0, PSY_WMAX, c), X = sc.X, Y = sc.Y, out = '', t, w, i, k;
+  var xr = c.W - c.R, yb = c.H - c.B, MAJ = 'var(--ink)', MIN = 'var(--line-strong)';
+  function pt(T, ww){ return X(T).toFixed(1) + ' ' + Y(ww).toFixed(1); }
+  function ln(a, b, col, wd, extra){ return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + col + '" stroke-width="' + wd + '"' + (extra || '') + '/>'; }
+  function lbl(x, y, txt, col, size, anchor, rot){
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + (size || 10) + '" fill="' + (col || 'var(--sub)') + '" text-anchor="' + (anchor || 'middle') + '"' +
+      (rot ? ' transform="rotate(' + rot.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"' : '') + ' paint-order="stroke" stroke="var(--paper-raised)" stroke-width="3">' + txt + '</text>';
+  }
+  // 포화선 (−10 °C → ω 0.030 이 되는 온도)
+  var tSatTop = psyBis(function(tt){ return psyW(tt, 1) - PSY_WMAX; }, 0, 60), sat = [];
+  for(t = PSY_TMIN; t < tSatTop; t += 0.25) sat.push([t, psyW(t, 1)]);
+  sat.push([tSatTop, PSY_WMAX]);
+  var clip = 'M' + pt(PSY_TMIN, 0) + sat.map(function(q){ return 'L' + pt(q[0], q[1]); }).join('') + 'L' + pt(PSY_TMAX, PSY_WMAX) + 'L' + pt(PSY_TMAX, 0) + 'Z';
+  var under = '';   // 포화선 아래에만 그릴 것
+  // 건구 · 습도비 격자
+  for(t = PSY_TMIN; t <= PSY_TMAX; t += 1){ var mj = t % 5 === 0; under += ln([X(t), c.T], [X(t), yb], mj ? MAJ : MIN, mj ? 0.6 : 0.3, mj ? '' : ' opacity="0.55"'); }
+  for(i = 0; i <= 30; i++){ w = i * 0.001; var mw = i % 2 === 0; under += ln([c.L, Y(w)], [xr, Y(w)], mw ? MAJ : MIN, mw ? 0.6 : 0.3, mw ? '' : ' opacity="0.55"'); }
+  // 비체적선 — v 일정이면 T = v(p − p_v)/R_a − 273.15
+  for(k = 75; k <= 96; k++){
+    var v = k / 100, d = '', vm = k % 5 === 0;
+    for(i = 0; i <= 24; i++){ w = PSY_WMAX * i / 24; t = v * (psyP() - psyPv(w)) / 0.287 - 273.15; d += (d ? 'L' : 'M') + pt(t, w); }
+    under += '<path d="' + d + '" fill="none" stroke="#1f7a5c" stroke-width="' + (vm ? 1.1 : 0.45) + '"' + (vm ? '' : ' opacity="0.6"') + '/>';
+  }
+  // 습구선 — 포화선 위 (T_wb, ω_s) 에서 ω 0 까지(곧은 선)
+  for(var tw = PSY_TMIN; tw <= 32; tw += 1){
+    var ws = psyW(tw, 1), wm = tw % 5 === 0;
+    if(ws > PSY_WMAX) break;
+    under += ln([X(tw), Y(ws)], [X(psyTonWb(tw, 0)), Y(0)], 'var(--blue)', wm ? 0.9 : 0.4, wm ? '' : ' opacity="0.55"');
+  }
+  // 상대습도 곡선 10 ~ 90 %
+  for(k = 1; k <= 9; k++){
+    var phi = k / 10, d2 = '';
+    for(t = PSY_TMIN; t <= PSY_TMAX + 1e-9; t += 0.5){ w = psyW(t, phi); d2 += (d2 ? 'L' : 'M') + pt(t, Math.min(w, PSY_WMAX + 0.002)); if(w > PSY_WMAX) break; }
+    under += '<path d="' + d2 + '" fill="none" stroke="var(--copper)" stroke-width="0.9"/>';
+  }
+  out += '<defs><clipPath id="psyClip"><path d="' + clip + '"/></clipPath></defs><g clip-path="url(#psyClip)">' + under + '</g>';
+  // 엔탈피선 — 습공기 엔탈피 h 가 일정한 선(포화점에서 ω 0 까지) + 왼쪽 위 비스듬한 눈금자(교재 꼴). 습구선과 거의 나란하다
+  var scaleDx = -34, scaleDy = -34, hScale = [];
+  for(var h = -10; h <= 110; h += 2){
+    var tS = psyBis(function(tt){ return (1.005 * tt + psyW(tt, 1) * (2501 + 1.82 * tt)) - h; }, PSY_TMIN - 30, 70);
+    var wS = psyW(tS, 1), t0 = h / 1.005, hm = h % 10 === 0;
+    if(wS > PSY_WMAX){ wS = PSY_WMAX; tS = (h - 2501 * wS) / (1.005 + 1.82 * wS); }
+    if(tS < PSY_TMIN - 1e-9) continue;
+    var a = [X(tS), Y(wS)], b = [X(t0), Y(0)];
+    if(t0 > PSY_TMAX){ var wE = (h - 1.005 * PSY_TMAX) / (2501 + 1.82 * PSY_TMAX); b = [X(PSY_TMAX), Y(wE)]; }
+    // 선의 방향(포화점 → ω 0)과 반대로 눈금자까지 늘인다
+    var dx = a[0] - b[0], dy = a[1] - b[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    var tip = [a[0] + ux * (hm ? 44 : 38), a[1] + uy * (hm ? 44 : 38)];
+    out += ln(b, a, 'var(--sub)', hm ? 0.7 : 0.3, hm ? '' : ' opacity="0.55"') + ln(a, tip, 'var(--sub)', hm ? 0.7 : 0.3, hm ? '' : ' opacity="0.55"');
+    hScale.push(tip);
+    if(hm) out += lbl(tip[0] + ux * 9, tip[1] + uy * 9 + 3, String(h), 'var(--ink)', 10);
+  }
+  if(hScale.length > 1){
+    out += '<path d="M' + hScale.map(function(q){ return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + '" fill="none" stroke="var(--ink)" stroke-width="0.9"/>';
+    var m0 = hScale[Math.floor(hScale.length * 0.68)], m1 = hScale[Math.floor(hScale.length * 0.68) + 1];
+    var ang = Math.atan2(m1[1] - m0[1], m1[0] - m0[0]) * 180 / Math.PI;
+    out += lbl(m0[0] - 26, m0[1] - 16, '습공기 엔탈피 h [kJ/kg 건공기]', 'var(--ink)', 11, 'middle', ang);
+  }
+  // 포화선(100 %)과 이름들
+  out += '<path d="M' + sat.map(function(q){ return pt(q[0], q[1]); }).join('L') + '" fill="none" stroke="var(--copper)" stroke-width="1.8"/>';
+  for(tw = PSY_TMIN + 10; tw <= 30; tw += 10){ var wq = psyW(tw, 1); out += lbl(X(tw) - 6, Y(wq) - 5, String(tw), 'var(--blue)', 10, 'end'); }
+  var satMid = sat[Math.floor(sat.length * 0.45)], satNext = sat[Math.floor(sat.length * 0.45) + 4];
+  out += lbl(X(satMid[0]) - 30, Y(satMid[1]) - 14, '습구(포화) 온도 °C', 'var(--blue)', 10.5, 'middle', Math.atan2(Y(satNext[1]) - Y(satMid[1]), X(satNext[0]) - X(satMid[0])) * 180 / Math.PI);
+  for(k = 1; k <= 9; k++){ var tl = 31 - k; out += lbl(X(tl), Y(psyW(tl, k / 10)) + 3.5, (k * 10) + '%', 'var(--copper)', 9.5); }
+  out += lbl(X(31.5), Y(psyW(31.5, 0.1)) + 16, '상대습도', 'var(--copper)', 10, 'start');
+  for(k = 80; k <= 95; k += 5){ var tv = (k / 100) * (psyP() - psyPv(0.003)) / 0.287 - 273.15; if(tv > PSY_TMIN && tv < PSY_TMAX) out += lbl(X(tv) + 2, Y(0.003), (k / 100).toFixed(2), '#1f7a5c', 9.5); }
+  out += lbl(xr - 6, Y(0.0105), '비체적 m³/kg 건공기', '#1f7a5c', 10, 'end');
+  // 축 눈금 이름 — 건구 10 °C · 습도비 0.002 (교재와 같게)
+  for(t = PSY_TMIN; t <= PSY_TMAX; t += 5) out += '<text x="' + X(t).toFixed(1) + '" y="' + (yb + 15) + '" font-size="' + (t % 10 === 0 ? 11 : 9.5) + '" fill="var(--sub)" text-anchor="middle">' + t + '</text>';
+  for(i = 0; i <= 15; i++){ w = i * 0.002; out += '<text x="' + (xr + 6) + '" y="' + (Y(w) + 4).toFixed(1) + '" font-size="11" fill="var(--sub)">' + w.toFixed(3) + '</text>'; }
+  // 세로축 이름은 오른쪽(교재 선도처럼 습도비 눈금이 오른쪽) — chartSvg 의 왼쪽 이름 자리는 비운다(2026-12-06 사용자 「세로축이 뭔지 왜 안나오노」)
+  var ym = (c.T + yb) / 2;
+  // 아래에서 위로 읽게(rotate −90 — 세로축 이름 관례, 교재 선도도 같은 방향). +90 은 글자가 거꾸로 섰고 글자 몸이 viewBox 오른쪽 밖으로 나가 잘렸다
+  //   (2026-12-06 사용자 「이거 잘렸어 그리고 180도 돌아가야지」).
+  out += '<text x="' + (c.W - 5) + '" y="' + ym.toFixed(1) + '" font-size="12" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 ' + (c.W - 5) + ' ' + ym.toFixed(1) + ')">습도비 <tspan font-style="italic">ω</tspan> [kg 수증기 / kg 건공기]</text>';
+  var svg = chartSvg({body: out, chart: c, aria: '습공기선도 — 건구온도와 습도비, 상대습도 · 습구 · 엔탈피 · 비체적선', x0: PSY_TMIN, x1: PSY_TMAX, y0: 0, y1: PSY_WMAX,
+    xname: 'T', yname: 'ω', xdec: 1, ydec: 4,
+    xaxis: '건구온도 <tspan font-style="italic">T</tspan> [°C]', yaxis: ''}).replace('<svg ', '<svg data-psy="1" ');
+  var opts = PSY_KINDS.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === PSY_IN.kind ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
+  var calc = '<div class="interp psy-calc"><span>건구 T [°C] <input data-psy="T" inputmode="decimal" size="6" value="' + esc(PSY_IN.T) + '"></span> ' +
+    '<span>+ <select data-psy="kind">' + opts + '</select> <input data-psy="val" inputmode="decimal" size="8" value="' + esc(PSY_IN.val) + '"></span> ' +
+    '<span class="panel-note">→ 넣으면 그림에 십자로 찍힙니다</span></div>';
+  return '<div class="panel-heading"><h2>습공기선도 (' + esc(String(psyP())) + ' kPa)</h2><p class="panel-note">교재 Fig. A-9 꼴 — 진한 선이 주선, 연한 선이 부선입니다. 주황 = 상대습도(굵은 선 = 포화) · 파랑 = 습구온도 · 회색 비스듬한 선 = 습공기 엔탈피(왼쪽 위 눈금자) · 초록 = 비체적 · 오른쪽 축 = 습도비. ' +
+    '그림 위에서 움직이면 그 자리의 상태가 다 읽히고, 누르면 고정됩니다(다시 누르면 풀림). 두 값을 알면 아래 칸에 넣어도 됩니다.</p></div>' +
+    calc + '<div class="chart-box">' + svg + '<div class="chart-read">그림 위로 커서를 옮기면 값이 나옵니다.</div></div>';
+}
+/* 계산 칸 → 그림에 십자 고정. T 와 ω 를 화면 좌표로 바꿔 chartReadout 과 같은 십자를 그린다. */
+function psyPinFromInputs(){
+  var svg = document.querySelector('svg[data-psy="1"]'), read = svg && svg.parentNode.querySelector('.chart-read');
+  if(!svg) return;
+  var T = parseFloat(PSY_IN.T), w = psySolve(T, PSY_IN.kind, parseFloat(PSY_IN.val));
+  if(w === null || !(T >= PSY_TMIN && T <= PSY_TMAX)){ if(read) read.innerHTML = '두 값으로 상태를 못 잡았습니다 — 건구는 ' + PSY_TMIN + ' ~ ' + PSY_TMAX + ' °C, 습구 · 이슬점은 건구 이하, φ 는 0 ~ 100 % 로 넣어 주세요.'; return; }
+  var c = PSY_CHART, sc = chartScale(PSY_TMIN, PSY_TMAX, 0, PSY_WMAX, c);
+  svg.dataset.pinned = '1';
+  chartXhair(svg, sc.X(T), sc.Y(Math.min(w, PSY_WMAX)));
+  if(read){ read.classList.add('pinned'); read.innerHTML = psyReadHtml(T, w) + (w > PSY_WMAX ? ' (ω 가 그림 위 변을 넘어 십자는 위 변에)' : '') + ' (고정 — 그림을 누르면 풀립니다)'; }
+}
+/* 마지막으로 본 칸(물질 · 표 종류)을 기억해 새로고침 때 그 칸으로 연다(2026-12-06 사용자 「테이블 새로고침하면 자꾸 물로 가네」).
+   주소에 표 요청(?substance= · ?table=)이 있으면 그쪽이 먼저다. 못 보는 것: 스크롤 위치 · 계산 칸 입력값. */
+var TABLES_LAST_KEY = 'tables-last:' + location.pathname;
+function saveLastTable(){ try { localStorage.setItem(TABLES_LAST_KEY, JSON.stringify({s: activeSubstance, t: activeTable})); } catch(e){} }
+function loadLastTable(){
+  var v = null;
+  try { v = JSON.parse(localStorage.getItem(TABLES_LAST_KEY) || 'null'); } catch(e){}
+  if(!v || typeof v.s !== 'string' || typeof v.t !== 'string') return null;
+  var okS = v.s === '' || (v.s === Z_TAB && COMPRESS) || (v.s === PSY_TAB && PSYCHRO) || (SUBSTANCES && Object.prototype.hasOwnProperty.call(SUBSTANCES, v.s));
+  return okS && ['saturation_T','saturation_P','superheated','compressed_liquid','ideal_gas','hs_chart'].indexOf(v.t) >= 0 ? v : null;
+}
+function renderTable(){
+  saveLastTable();
+  if(activeSubstance === PSY_TAB && PSYCHRO){ document.getElementById('tablePanel').innerHTML = psyChartHtml(); selectedColumns = {}; psyPinFromInputs(); return; }
+  if(activeSubstance === Z_TAB && COMPRESS){ document.getElementById('tablePanel').innerHTML = zChartHtml(); selectedColumns = {}; return; }
+  // 계산기는 **표 위**에 둔다 (2026-09-20 사용자 「이중보간을 과열증기표 위쪽으로 둬줘」) — 표가 길어
+  // 아래에 두면 매번 끝까지 내려야 닿는다.
+  if(SRC().ideal_gas){
+    // 기체 칩이 계산기보다 위다 — 계산기의 성질 목록이 고른 기체에 딸리므로 고르는 차례가 먼저다.
+    var gs = gasesOf(SRC().ideal_gas.columns || []);
+    if(gs.length && gs.indexOf(activeGas) < 0) activeGas = gs[0];
+    document.getElementById('tablePanel').innerHTML = gasChipsHtml(gs) + interpPanelHtml('ideal_gas') + idealGasHtml();
+    selectedColumns = {};
+    return;
+  }
+  var html = activeTable === 'superheated' ? interpPanelHtml('superheated') + superheatedHtml()
+    : activeTable === 'compressed_liquid' ? interpPanelHtml('compressed_liquid') + compressedLiquidHtml()
+    : activeTable === 'hs_chart' ? hsChartHtml()
+    : interpPanelHtml(activeTable) + saturationTableHtml(activeTable);
+  document.getElementById('tablePanel').innerHTML = html;
+  selectedColumns = {};        // 표가 바뀌면 비운다 — 표마다 몇 번째 칸이 무엇인지가 다르다
+}
+
+/* ★ 물질 선택기 — 데이터가 `substances` 를 선언했을 때만 그린다. */
+/* ★ 압축성 선도는 **물질 줄의 한 칸**이다 (2026-09-20 사용자 「압축성 선도를 물 이런 헤더의 하나로 따로 빼라고
+   물 내에 압축성 선도를 넣어둘 이유가 없잖아 다 동일한건데」). 대응상태원리라 물질과 무관한데 물질 안에
+   두면 물질마다 같은 그림이 한 벌씩 있는 꼴이 된다. 고르면 표 종류 줄을 숨기고 선도만 그린다. */
+var Z_TAB = '__z';
+function renderSubstanceTabs(){
+  var host = document.getElementById('substanceTabs');
+  if(!SUBSTANCES){ return; }                      // 열역학 화면은 여기서 끝난다
+  var names = [''].concat(Object.keys(SUBSTANCES)).concat(COMPRESS ? [Z_TAB] : []).concat(PSYCHRO ? [PSY_TAB] : []);
+  host.innerHTML = names.map(function(name){
+    return '<button class="tab-button' + (name === activeSubstance ? ' active' : '') +
+      '" data-substance="' + esc(name) + '">' + esc(name === Z_TAB ? '압축성 선도' : name === PSY_TAB ? '습공기선도' : ((name && SUBSTANCES[name] && SUBSTANCES[name].label) || name || '물')) + '</button>';
+  }).join('');
+  host.hidden = false;
+}
+// 출처 줄은 표 데이터의 `source` 가 정한다 — 첫 화면(주소에 표 요청이 없을 때)도 이 함수를 거친다.
+//   2026-11-22 결함: 첫 화면이 applySubstance 를 안 거쳐 교재 기준 로컬 표 위에 공개판 표의 정적 출처 문구가 남았다.
+// 압축성 선도는 물 표가 아니다 — 물의 출처 줄(교재 기준 로컬 표면 교재 이름)이 그대로 뜨지 않게 선도 자신의 설명 첫 문장을 쓴다.
+function applySourceLine(){
+  var src = SRC();
+  var description = activeSubstance === PSY_TAB ? String((PSYCHRO && PSYCHRO.source) || '')
+    : activeSubstance === Z_TAB
+    ? String((COMPRESS && COMPRESS.description) || '').split('. ')[0]
+    : (src.source || 'IAPWS-95 상태식 계산값 · 유효숫자 5자리');
+  document.getElementById('sourceLine').textContent = description.replace(/\*\*([^*\n]+)\*\*/g, '$1');
+}
+function applySubstance(){
+  var src = SRC();
+  var zOnly = activeSubstance === Z_TAB || activeSubstance === PSY_TAB;
+  // 이상기체 표와 압축성 선도는 갈래가 없다 — 표 종류 줄을 통째로 숨긴다.
+  var kindNav = document.querySelector('nav.tabs[aria-label="표 종류"]');
+  if(kindNav) kindNav.hidden = !!src.ideal_gas || zOnly;
+  // 냉매에는 압축액 표가 없다 — 그 탭을 숨기고, 거기 서 있었으면 포화 온도표로 돌린다.
+  var hasCompressed = !!src.compressed_liquid;
+  var tab = document.querySelector('.tab-button[data-table="compressed_liquid"]');
+  if(tab) tab.hidden = !hasCompressed;
+  if(!hasCompressed && activeTable === 'compressed_liquid') activeTable = 'saturation_T';
+  document.querySelectorAll('.tab-button[data-table]').forEach(function(item){
+    item.classList.toggle('active', item.getAttribute('data-table') === activeTable);
+  });
+  document.getElementById('pageTitle').textContent =
+    activeSubstance === PSY_TAB ? '습공기선도' : zOnly ? '일반화 압축성 선도' : src.ideal_gas ? activeSubstance + ' 표' : (activeSubstance || '수증기') + ' 표';
+  document.getElementById('unitsLine').textContent = unitLine();
+  applySourceLine();
+  activePressureIndex = 0;
+  renderSubstanceTabs();
+  renderTable();
+}
+
+// Same-subject table links select an existing dataset; invalid requests are explicit.
+function resolveTableRequest(search, steam){
+  var params = new URLSearchParams(search);
+  var requested = params.has('substance') || params.has('table');
+  if(!requested) return {ok:true,requested:false,substance:'',table:'saturation_T'};
+  var name = params.get('substance') || 'water';
+  var substance = name === 'water' ? '' : name;
+  var source = !substance ? steam :
+    (steam.substances && Object.prototype.hasOwnProperty.call(steam.substances,substance) ? steam.substances[substance] : null);
+  if(!source) return {ok:false,requested:true};
+  var table = params.get('table') || (source.ideal_gas ? 'ideal_gas' : 'saturation_T');
+  if(['saturation_T','saturation_P','superheated','compressed_liquid','ideal_gas','hs_chart'].indexOf(table) < 0) return {ok:false,requested:true};
+  var present = table === 'hs_chart' ? !!source.superheated : Object.prototype.hasOwnProperty.call(source,table);
+  if(!present) return {ok:false,requested:true};
+  return {ok:true,requested:true,substance:substance,table:table};
+}
+
+var initialTableRequest = resolveTableRequest(location.search, STEAM);
+if(initialTableRequest.ok && initialTableRequest.requested){
+  activeSubstance = initialTableRequest.substance;
+  activeTable = initialTableRequest.table;
+  applySubstance();
+}else if(initialTableRequest.ok && loadLastTable()){
+  var lastTable = loadLastTable();
+  activeSubstance = lastTable.s;
+  activeTable = lastTable.t;
+  applySubstance();
+}else{
+  applySourceLine();
+  renderSubstanceTabs();
+  renderTable();
+  if(!initialTableRequest.ok){
+    var tableNotice = document.createElement('p');
+    tableNotice.setAttribute('role','status');
+    tableNotice.textContent = '요청한 상태량 표를 찾지 못했습니다. 기본 물 표를 표시합니다.';
+    var tablePanel = document.getElementById('tablePanel');
+    tablePanel.parentNode.insertBefore(tableNotice,tablePanel);
+  }
+}
+
+// ★★ 세로(열) 고르기 — 켜진 칸을 표 전체에 다시 칠한다.
+//   상태는 **인덱스 집합 하나**이고 칠은 그 집합에서만 나온다. 셀에 직접 토글을 걸면
+//   새로 그린 표에서 상태가 사라져 «켜 놓았는데 안 켜진» 자리가 생긴다.
+var selectedColumns = {};
+function applySelectedColumns(){
+  var table = document.querySelector('.data-table');
+  if(!table) return;
+  [].forEach.call(table.querySelectorAll('tbody tr'), function(tr){
+    [].forEach.call(tr.children, function(cell,index){
+      cell.classList.toggle('col-selected', !!selectedColumns[index]);
+    });
+  });
+  [].forEach.call(table.querySelectorAll('thead th[data-cols]'), function(th){
+    var cols = th.getAttribute('data-cols').split(' ');
+    th.classList.toggle('col-selected', cols.every(function(col){ return !!selectedColumns[col]; }));
+  });
+}
+function toggleColumns(th){
+  var cols = th.getAttribute('data-cols').split(' ');
+  // 묶음 머리글은 **다 켜져 있을 때만** 끈다 — 반만 켜진 상태에서 누르면 나머지를 켜는 것이
+  // 사람이 기대하는 동작이다(부분 선택에서 누르면 꺼지는 토글은 매번 두 번 누르게 만든다).
+  var turnOn = !cols.every(function(col){ return !!selectedColumns[col]; });
+  cols.forEach(function(col){
+    if(turnOn) selectedColumns[col] = true; else delete selectedColumns[col];
+  });
+  applySelectedColumns();
+}
+
+document.getElementById('substanceTabs').addEventListener('click',function(event){
+  var button = event.target.closest('.tab-button');
+  if(!button) return;
+  activeSubstance = button.getAttribute('data-substance');
+  applySubstance();
+});
+document.querySelector('nav.tabs[aria-label="표 종류"]').addEventListener('click',function(event){
+  var button = event.target.closest('.tab-button');
+  if(!button) return;
+  activeTable = button.getAttribute('data-table');
+  activePressureIndex = 0;
+  document.querySelectorAll('.tab-button[data-table]').forEach(function(item){ item.classList.toggle('active',item === button); });
+  renderTable();
+});
+document.getElementById('tablePanel').addEventListener('click',function(event){
+  var gasChip = event.target.closest('.pressure-chip[data-gas]');
+  if(gasChip){ activeGas = gasChip.getAttribute('data-gas'); renderTable(); return; }
+  var chip = event.target.closest('.pressure-chip');
+  if(chip){ activePressureIndex = Number(chip.getAttribute('data-pressure-index')); renderTable(); return; }
+  var nav = event.target.closest('.nav-button');
+  if(nav && !nav.disabled){
+    activePressureIndex += Number(nav.getAttribute('data-pressure-step'));
+    renderTable();
+    return;
+  }
+  var head = event.target.closest('thead th[data-cols]');
+  if(head){ toggleColumns(head); return; }
+  var row = event.target.closest('tbody tr');
+  if(row) row.classList.toggle('selected');
+});
+/* ★ 선도 좌표 읽기 — 커서(또는 손가락) 자리의 두 값을 읽어 준다. 「s 하나 누르면 다른 하나」가 이 화면의
+   쓰임이라(2026-09-20 사용자), 십자선과 숫자를 함께 둔다. 누르면 그 자리에 고정되고 다시 누르면 풀린다.
+   환산에 필요한 수는 SVG 의 `data-*` 에 실려 있어 이 핸들러는 어느 선도인지 몰라도 된다. */
+function chartXhair(svg, inx, iny){
+  var g = svg.querySelector('.xhair');
+  g.removeAttribute('hidden');   // SVG 요소엔 .hidden 속성이 없어 속성 직접 제거로 십자를 켠다(2026-12-06 화면 실측)
+  g.querySelector('.xh-v').setAttribute('x1', inx); g.querySelector('.xh-v').setAttribute('x2', inx);
+  g.querySelector('.xh-h').setAttribute('y1', iny); g.querySelector('.xh-h').setAttribute('y2', iny);
+  g.querySelector('.xh-mark').setAttribute('d',
+    'M' + (inx - 8).toFixed(1) + ' ' + iny.toFixed(1) + 'H' + (inx + 8).toFixed(1) +
+    'M' + inx.toFixed(1) + ' ' + (iny - 8).toFixed(1) + 'V' + (iny + 8).toFixed(1));
+}
+function chartReadout(svg, event){
+  var box = svg.getBoundingClientRect();
+  var vb = svg.viewBox && svg.viewBox.baseVal, vw = (vb && vb.width) || CHART.W, vh = (vb && vb.height) || CHART.H;
+  var px = (event.clientX - box.left) / box.width * vw;
+  var py = (event.clientY - box.top) / box.height * vh;
+  var x0 = +svg.dataset.x0, x1 = +svg.dataset.x1, y0 = +svg.dataset.y0, y1 = +svg.dataset.y1;
+  var cl = +(svg.dataset.chartL || CHART.L), cr = +(svg.dataset.chartR || CHART.R);
+  var ct = +(svg.dataset.chartT || CHART.T), cb = +(svg.dataset.chartB || CHART.B);
+  var inx = Math.min(Math.max(px, cl), vw - cr);
+  var iny = Math.min(Math.max(py, ct), vh - cb);
+  var xv = x0 + (inx - cl) / (vw - cl - cr) * (x1 - x0);
+  var yv = y0 + (vh - cb - iny) / (vh - ct - cb) * (y1 - y0);
+  chartXhair(svg, inx, iny);
+  var read = svg.parentNode.querySelector('.chart-read');
+  if(read && svg.dataset.psy === '1'){ read.innerHTML = psyReadHtml(xv, yv) + (svg.dataset.pinned === '1' ? ' (고정 — 다시 누르면 풀립니다)' : ''); return; }
+  if(read) read.innerHTML = svg.dataset.xl + ' = <b>' + xv.toFixed(+svg.dataset.xd) + '</b> · ' +
+    svg.dataset.yl + ' = <b>' + yv.toFixed(+svg.dataset.yd) + '</b>' +
+    (svg.dataset.pinned === '1' ? ' (고정 — 다시 누르면 풀립니다)' : '');
+}
+document.getElementById('tablePanel').addEventListener('pointermove', function(event){
+  var svg = event.target.closest ? event.target.closest('svg[data-x0]') : null;
+  if(!svg || svg.dataset.pinned === '1') return;
+  chartReadout(svg, event);
+});
+document.getElementById('tablePanel').addEventListener('pointerdown', function(event){
+  var svg = event.target.closest ? event.target.closest('svg[data-x0]') : null;
+  if(!svg) return;
+  var pinned = svg.dataset.pinned === '1';
+  svg.dataset.pinned = pinned ? '0' : '1';
+  var read = svg.parentNode.querySelector('.chart-read');
+  if(read) read.classList.toggle('pinned', !pinned);
+  chartReadout(svg, event);
+});
+// 계산기 입력은 결과 칸만 다시 그린다 — 표 전체를 다시 그리면 입력 칸의 초점이 날아간다.
+function onInterpInput(event){
+  var field = event.target.getAttribute && event.target.getAttribute('data-interp');
+  if(!field) return;
+  INTERP[field] = event.target.value;
+  var box = event.target.closest('.interp');
+  box.querySelector('.interp-out').innerHTML = interpResultHtml(box.getAttribute('data-interp-kind'));
+}
+document.getElementById('tablePanel').addEventListener('input', onInterpInput);
+function onPsyInput(event){
+  var f = event.target.getAttribute && event.target.getAttribute('data-psy');
+  if(!f) return;
+  PSY_IN[f] = event.target.value;
+  psyPinFromInputs();
+}
+document.getElementById('tablePanel').addEventListener('input', onPsyInput);
+document.getElementById('tablePanel').addEventListener('change', onPsyInput);
+document.getElementById('tablePanel').addEventListener('change', onInterpInput);
+document.getElementById('tablePanel').addEventListener('keydown',function(event){
+  if(event.key !== 'Enter' && event.key !== ' ') return;
+  var head = event.target.closest('thead th[data-cols]');
+  if(head){ event.preventDefault(); toggleColumns(head); return; }
+  var row = event.target.closest('tbody tr');
+  if(row){
+    event.preventDefault();
+    row.classList.toggle('selected');
+  }
+});
+</script>
+
+<!-- ★★ 표 읽는 법 스포트라이트 (신설 2026-08-18) — 사용자: *"상태표 별도 링크 만든거
+     거기로 이어져서 설명하는거 말하는거였어"*. 즉 설명이 붙을 자리는 챕터 본문이 아니라
+     **이 화면**이다.
+     ★ 무엇을 가리킬지는 `data/<과목>/tables/tutorial.json` 이 선언하고 빌드가 여기 넣는다 —
+       선언이 없으면 `null` 이고 아래 조각은 **DOM 을 하나도 안 만든다.** -->
+<script>
+window.TUTORIAL = {{TUTORIAL_JSON}};
+</script>
+<!--@part tutorial-->
+</body>
+</html>

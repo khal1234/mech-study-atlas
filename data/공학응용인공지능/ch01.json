@@ -1,0 +1,2013 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A5-algorithm-ml",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 1학기",
+  "subject": "공학응용인공지능",
+  "chapterNumber": 1,
+  "chapterTitle": "머신러닝 개론과 지도학습 기초 — k-NN과 선형, 릿지, 라쏘 회귀",
+  "summary": "지도, 비지도, 강화학습의 분류와 지도학습 3요소(모형, 손실함수, 최적화) 및 귀납적 편향을 세우고, 훈련, 검증, 시험 3분할과 K-겹 교차검증, 편향-분산 분해(\\(E_{\\mathrm{expected}} = \\sigma^{2} + \\mathrm{Bias}^{2} + \\mathrm{Var}\\))를 정립합니다. 이어서 비모수 거리 기반 학습인 k-최근접 이웃(k-NN)과 표준화·차원의 저주, 그리고 최소제곱(OLS), 릿지(L2), 라쏘(L1) 규제 회귀의 닫힌 해와 희소성을 통합합니다.",
+  "keywords": [
+    "지도학습",
+    "일반화",
+    "과적합",
+    "편향-분산 절충",
+    "교차검증",
+    "k-최근접 이웃",
+    "특성 표준화",
+    "최소제곱 회귀",
+    "릿지 회귀",
+    "라쏘 회귀"
+  ],
+  "chapterIntro": {
+    "summary": "기계학습에서 가장 먼저 부딪히는 질문은 '보지 못한 데이터에서도 잘 맞으려면 어떻게 해야 하는가'입니다. 1장에서는 지도, 비지도, 강화학습의 구분과 함께 지도학습 알고리즘을 이루는 세 요소(모형, 손실함수, 최적화)를 세웁니다. 이어서 훈련, 검증, 시험 분할과 편향-분산 절충을 짚고, 비모수 대표인 k-최근접 이웃(k-NN)과 모수 대표인 선형, 릿지, 라쏘 회귀를 나란히 익힙니다.",
+    "question": "훈련 데이터의 오차를 0으로 만드는 복잡한 모형이 왜 새로운 시험 데이터에서는 오히려 실패하며, k-NN의 이웃 수 k와 회귀의 규제 강도 λ는 이 문제를 어떻게 조절하나요?",
+    "prerequisite": "최소제곱 직선 회귀의 잔차 제곱합과 정규방정식([[수치해석@ch14:sec-normal-equations|수치해석 14장]]), 그리고 행렬 곱과 역행렬([[공학수학 2@ch08:sec-why-matrix|공학수학 2 8장]])을 전제합니다.",
+    "nextLink": "[[ch02:sec-bayes-posterior|2장]]에서는 입력 특성을 확률분포로 모형화하는 베이즈 결정이론으로 넘어갑니다. 이 장에서 손실함수로만 다루던 분류를 사후확률과 최소 위험 규칙으로 재해석하고 최대우도추정(MLE)을 유도합니다.",
+    "misconception": "「훈련 정확도가 100 % 이면 가장 좋은 모델이다」라고 생각하기 쉽습니다. 훈련 집합의 잡음까지 외워 버린 과적합 모형은 훈련 오차가 0에 가까워도 검증·시험 오차가 급격히 나빠집니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "지도학습, 비지도학습, 강화학습을 출력 정보와 학습 목표로 구분하고, 지도학습 모형, 손실함수, 최적화의 세 요소를 설명할 수 있습니다.",
+      "text": "지도학습, 비지도학습, 강화학습을 출력 정보와 학습 목표로 구분하고, 지도학습 모형, 손실함수, 최적화의 세 요소를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-ml-taxonomy"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "훈련, 검증, 시험 집합의 역할을 구분하고, 모형 복잡도에 따른 편향-분산 절충과 과적합을 진단할 수 있습니다.",
+      "text": "훈련, 검증, 시험 집합의 역할을 구분하고, 모형 복잡도에 따른 편향-분산 절충과 과적합을 진단할 수 있습니다.",
+      "relatedSections": [
+        "sec-eval-split"
+      ],
+      "relatedFormulas": [
+        "f-ai01-bv-decomp",
+        "f-ai01-summary"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "유클리드 거리를 이용해 k-NN 분류와 회귀 예측값을 손계산하고, k 선택 및 특성 스케일 표준화가 결과에 미치는 영향을 설명할 수 있습니다.",
+      "text": "유클리드 거리를 이용해 k-NN 분류와 회귀 예측값을 손계산하고, k 선택 및 특성 스케일 표준화가 결과에 미치는 영향을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-knn"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "선형 회귀(OLS) 정규방정식과 릿지(L2), 라쏘(L1) 규제 회귀의 목적함수를 세우고, 계수 축소와 희소성(변수 선택)의 차이를 계산으로 보일 수 있습니다.",
+      "text": "선형 회귀(OLS) 정규방정식과 릿지(L2), 라쏘(L1) 규제 회귀의 목적함수를 세우고, 계수 축소와 희소성(변수 선택)의 차이를 계산으로 보일 수 있습니다.",
+      "relatedSections": [
+        "sec-linear-ridge-lasso"
+      ],
+      "relatedFormulas": [
+        "f-ai01-ols",
+        "f-ai01-ridge",
+        "f-ai01-lasso-soft",
+        "f-ai01-summary"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "1장 기계학습 3요소, 편향-분산, k-NN, OLS, 릿지, 라쏘 핵심 참조표",
+    "headers": [
+      "영역",
+      "핵심 식·정의",
+      "판정 기준·기하",
+      "설계 경계·주의점"
+    ],
+    "headersPlain": [
+      "영역",
+      "핵심 식·정의",
+      "판정 기준·기하",
+      "설계 경계·주의점"
+    ],
+    "rows": [
+      [
+        "지도학습 3요소·손실",
+        "\\(E(\\boldsymbol{\\theta}|X) = \\sum_{t=1}^{N} L(r^{t}, g(\\mathbf{x}^{t}|\\boldsymbol{\\theta}))\\)",
+        "\\(L_2\\)(이차) 대 \\(L_1\\)(절댓값) 대 후버(절충)",
+        "가설 공간 제약(귀납적 편향) 없이는 일반화 불가; 스파이크 잡음 시 \\(L_2\\) 취약"
+      ],
+      [
+        "데이터 3분할·편향-분산",
+        "\\(E_{\\mathrm{expected}} = \\sigma^{2} + \\mathrm{Bias}^{2} + \\mathrm{Var}\\)",
+        "복잡도 \\(\\uparrow\\) ⇒ 편향 \\(\\downarrow\\), 분산 \\(\\uparrow\\) (U자 검증 곡선)",
+        "시험 집합은 최종 1회만 개봉; 시계열·동일 시편은 그룹 또는 시간 분할 필수"
+      ],
+      [
+        "k-NN, 표준화, 차원의 저주",
+        "\\(\\bar{P}(C_i|\\mathbf{x}) = \\frac{k_i}{k},\\ \\ell = f^{\\frac{1}{d}},\\ z_j = \\frac{x_j - \\mu_{j,\\mathrm{train}}}{\\sigma_{j,\\mathrm{train}}}\\)",
+        "\\(k=1\\) 고분산(과적합) 대 큰 \\(k\\) 고편향(과소적합)",
+        "표준화 통계는 반드시 훈련 집합에서만 산출(데이터 누출 차단)"
+      ],
+      [
+        "OLS, 릿지(L2), 라쏘(L1)",
+        "\\(\\mathbf{w}_{\\mathrm{ridge}} = (\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I})^{-1}\\mathbf{X}^{T}\\mathbf{r}\\), 직교 라쏘 연성임계값",
+        "L2 원 접점(축소) 대 L1 마름모 꼭짓점(희소해 \\(w_j = 0\\))",
+        "규제 전 입력 표준화 필수, 절편 \\(w_0\\) 는 벌점 제외"
+      ]
+    ],
+    "footnote": "1장 실전 3단 사다리: 1단 학습 유형과 손실함수 선정 → 2단 교차검증과 편향-분산 진단 → 3단 표준화 후 k-NN 또는 릿지·라쏘 규제 강도 튜닝."
+  },
+  "stageAssets": {
+    "causal-ch01-ml": {
+      "id": "causal-ch01-ml",
+      "targetSection": "sec-ml-taxonomy",
+      "driver": "causal-board",
+      "tabLabel": "1장 일반화, k-NN, 규제 인과 보드",
+      "title": "귀납적 편향에서 편향-분산 절충, k-NN 표준화, 릿지·라쏘 규제까지 이어지는 지도학습 설계 사슬",
+      "states": [
+        {
+          "btn": "1. 3요소와 귀납적 편향",
+          "chain": "명시적 물리식 부재 → 가설 공간 \\(H\\)(귀납적 편향) + 손실함수 \\(L\\) + 최적화 결합 → 불량조건 문제에서 일반화 가능한 규칙 도출",
+          "chunks": [
+            "E(\\boldsymbol{\\theta}|X) = \\sum_{t=1}^{N} L(r^{t}, g(\\mathbf{x}^{t}|\\boldsymbol{\\theta}))"
+          ],
+          "note": "센서 스파이크 이상치가 섞인 회귀 데이터에서는 제곱오차 대신 절댓값 또는 후버 손실이 기울기 폭주를 막습니다."
+        },
+        {
+          "btn": "2. 3분할과 편향-분산",
+          "chain": "훈련, 검증, 시험 역할 분리 → 복잡도 증가 시 편향 감소·분산 급증 → K-겹 교차검증과 1-표준오차 규칙으로 최적 복잡도 선택",
+          "chunks": [
+            "E_{\\mathrm{expected}} = \\sigma^{2} + \\mathrm{Bias}^{2} + \\mathrm{Var}"
+          ],
+          "note": "훈련 오차와 검증 오차가 모두 크면 고편향(과소적합), 훈련은 낮고 검증만 크면 고분산(과적합)으로 진단합니다."
+        },
+        {
+          "btn": "3. k-NN과 차원의 저주",
+          "chain": "전역 모형 미가정 → 훈련 통계 기반 표준화 → 국소 \\(k\\)개 이웃 투표/평균 → 차원 \\(d\\) 증가 시 필요 변 길이 \\(\\ell = f^{\\frac{1}{d}} \\to 1\\) 급증",
+          "chunks": [
+            "\\bar{P}(C_i|\\mathbf{x}) = \\frac{k_i}{k},\\qquad \\ell = f^{\\frac{1}{d}}"
+          ],
+          "note": "표준화 평균과 표준편차는 반드시 훈련 집합에서만 계산해 검증·시험 데이터에 적용해야 누출을 막습니다."
+        },
+        {
+          "btn": "4. 다중공선성과 L2, L1 규제",
+          "chain": "강한 특성 상관 → \\(\\mathbf{X}^{T}\\mathbf{X}\\) 조건수 폭증·OLS 불안정 → 릿지(고유값 \\(\\mu_j + \\lambda\\) 안정화) 또는 라쏘(마름모 꼭짓점 희소해)",
+          "chunks": [
+            "\\mathbf{w}_{\\mathrm{ridge}} = (\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I})^{-1}\\mathbf{X}^{T}\\mathbf{r}"
+          ],
+          "note": "절편 \\(w_0\\) 를 벌점 합에 포함하면 출력 기준선이 0 쪽으로 억지 이동하므로 반드시 벌점에서 제외합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-ml-taxonomy",
+        "num": "1.1절",
+        "heading": "기계학습의 유형과 지도학습의 세 요소",
+        "topicTag": "지도, 비지도, 강화학습, 모형, 손실, 최적화, 이상치 손실함수, 귀납적 편향, 불변 특징",
+        "defaultAsset": "fig-01-ml-types",
+        "assets": [
+          "fig-01-ml-types",
+          "fig-01-ml-taxonomy",
+          "causal-ch01-ml"
+        ],
+        "exampleWaiver": "도입 개념 절이라 별도 손계산 예제를 면제하고 워밍업과 첫 수 잡기로 핵심 판별을 다룹니다.",
+        "beats": [
+          {
+            "id": "sec-ml-taxonomy-b1",
+            "anchor": "기계학습은 훈련 중 제공되는 피드백의 성격에 따라 지도, 비지도, 강화학습으로 나뉘며, 지도학습은 정답 자료형에 따라 분류와 회귀로 갈립니다.",
+            "prose": "명시적인 물리 방정식을 모두 세우기 어렵거나 운전 조건에 따라 시스템 특성이 변하는 공학 문제를 데이터로부터 근사하는 방법론이 **기계학습(machine learning)**입니다. 학습 알고리즘은 훈련 과정에서 외부로부터 어떤 형태의 피드백을 받는지에 따라 크게 세 갈래로 구분됩니다.\n\n| 학습 유형 | 훈련 데이터 형태 | 피드백 성격 | 기계공학 문제 예시 |\n|---|---|---|---|\n| **지도학습(supervised)** | 입력 \\(\\mathbf{x}^{t}\\) 와 정답 \\(r^{t}\\) 쌍 | 즉각적인 정답 오차 신호 | 베어링 결함 분류, 절삭 공구 마모량 예측 |\n| **비지도학습(unsupervised)** | 정답 없이 입력 \\(\\mathbf{x}^{t}\\) 만 존재 | 분포 구조·유사도 기준 | 다채널 센서 차원축소(PCA), 이상 상태 군집화 |\n| **강화학습(reinforcement)** | 상태, 행동, 스칼라 보상 시퀀스 | 지연된 누적 보상 신호 | 로봇 팔 경로 제어, 공조 설비 에너지 최적 운전 |\n\n이 가운데 **지도학습**은 정답 \\(r^{t}\\) 의 자료형에 따라 다시 두 유형으로 나뉩니다.\n\n- **분류(classification):** 정답 \\(r^{t}\\) 이 유한한 \\(K\\) 개 이산 범주 가운데 하나에 속하는 과제입니다. 이진 분류에서는 \\(r^{t} = 0\\) 또는 \\(1\\) 로 표기하고, 다중 클래스 분류에서는 정답 클래스 성분만 \\(1\\) 이고 나머지는 \\(0\\) 인 \\(K\\) 차원 **원-핫 벡터(one-hot vector)**를 사용합니다.\n- **회귀(regression):** 정답 \\(r^{t}\\) 이 연속 실수로 주어지는 과제입니다. 공작기계 스핀들 온도, 피로 수명, 잔여유효수명(RUL) 예측이 대표적인 공학 사례입니다.\n\n예를 들어 절삭 실험에서 스핀들 전류와 진동 신호로 공구의 연속적인 마모량(mm)을 예측하는 과제는 정답 수치가 주어지므로 지도학습(회귀)에 해당합니다. 반면 정답 레이블 없이 수집된 진동 스펙트럼을 유사한 운전 구간끼리 묶는 과제는 데이터 내부의 분포 구조를 찾는 비지도학습(군집화)으로 구분됩니다.",
+            "stageState": {
+              "assetId": "fig-01-ml-types",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "지도학습 표기와 출력 자료형 판별 기준",
+              "chunks": [
+                "X = \\{(\\mathbf{x}^{t}, r^{t})\\}_{t=1}^{N},\\qquad r^{t} \\in \\{0, 1\\}^{K}\\ (\\text{분류})\\quad \\text{또는}\\quad r^{t} \\in \\mathbb{R}\\ (\\text{회귀})"
+              ],
+              "items": [
+                "다중 클래스 원-핫 벡터 \\(\\mathbf{r}^{t} = (r_1^{t}, \\ldots, r_K^{t})^{T}\\) 는 \\(\\sum_{i=1}^{K} r_i^{t} = 1\\) 을 만족합니다.",
+                "레이블이 없는 입력 \\(\\{\\mathbf{x}^{t}\\}_{t=1}^{N}\\) 만 있으면 밀도 추정, 차원축소, 군집화 같은 비지도학습으로 정식화합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-ml-taxonomy-b2",
+            "anchor": "지도학습 알고리즘의 수학적 정식화는 가설 모형 \\(g(\\mathbf{x}|\\boldsymbol{\\theta})\\), 손실함수 \\(L(r^{t}, g)\\), 경험 오차 최소화 최적화의 세 요소로 완결됩니다.",
+            "prose": "선형 회귀, 근접 이웃 규칙, 의사결정나무, 신경망처럼 겉모습이 전혀 달라 보이는 지도학습 알고리즘도 내부를 들여다보면 동일한 세 가지 설계 결정으로 이루어집니다.\n\n- **모형(model)** \\(g(\\mathbf{x}|\\boldsymbol{\\theta})\\): 입력을 출력으로 사상하는 함수 가족인 **가설 공간(hypothesis class)** \\(H\\) 의 형태(직선, 다항식, 근접 이웃 규칙, 신경망 등)와 데이터로부터 결정할 학습 매개변수 \\(\\boldsymbol{\\theta}\\) 를 지정합니다.\n- **손실함수(loss function)** \\(L(r^{t}, g(\\mathbf{x}^{t}|\\boldsymbol{\\theta}))\\): 모형의 예측값과 실제 정답 사이의 어긋남을 비음의 실수 숫자로 측정하는 평가 잣대입니다.\n- **최적화(optimization):** 주어진 훈련 집합 \\(X = \\{(\\mathbf{x}^{t}, r^{t})\\}_{t=1}^{N}\\) 에 대해 전체 표본의 손실을 합산한 **총 경험 오차(empirical error)** \\(E(\\boldsymbol{\\theta}|X)\\) 를 최소로 만드는 최적 매개변수 \\(\\boldsymbol{\\theta}^{*}\\) 를 탐색하는 계산 절차입니다.\n\n\\(E(\\boldsymbol{\\theta}|X) = \\sum_{t=1}^{N} L(r^{t}, g(\\mathbf{x}^{t}|\\boldsymbol{\\theta})),\\qquad \\boldsymbol{\\theta}^{*} = \\mathrm{argmin}_{\\boldsymbol{\\theta}} E(\\boldsymbol{\\theta}|X)\\)\n\n가설 공간이 선형이고 손실함수가 제곱오차이면 미분 방정식만으로 닫힌 해를 한 번에 얻을 수 있지만, 비선형 모형이나 미분 불가능한 손실함수를 택하면 경사하강법이나 좌표하강법 같은 반복 최적화 알고리즘이 필요해집니다. 따라서 공학 문제를 정식화할 때는 모형의 표현력, 손실함수의 통계적 강건성, 최적화 계산 비용 세 축의 균형을 함께 검토해야 합니다.",
+            "stageState": {
+              "assetId": "fig-01-ml-taxonomy",
+              "focusLayers": [
+                "three-elements"
+              ],
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "경험 오차 최소화 정식화와 세 요소 결합",
+              "chunks": [
+                "E(\\boldsymbol{\\theta}|X) = \\sum_{t=1}^{N} L(r^{t}, g(\\mathbf{x}^{t}|\\boldsymbol{\\theta})),\\qquad \\boldsymbol{\\theta}^{*} = \\mathrm{argmin}_{\\boldsymbol{\\theta}} E(\\boldsymbol{\\theta}|X)"
+              ],
+              "items": [
+                "손실함수 선택은 이상치 민감도뿐 아니라 목적함수의 볼록성과 미분 가능성을 동시에 좌우합니다.",
+                "평균 경험 오차 \\(\\frac{1}{N}E(\\boldsymbol{\\theta}|X)\\) 를 최소화해도 양의 상수배이므로 최적해 \\(\\boldsymbol{\\theta}^{*}\\) 위치는 변하지 않습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-ml-taxonomy-b3",
+            "anchor": "센서 스파이크 이상치가 섞인 회귀에서는 잔차에 비례해 기울기가 커지는 제곱오차(\\(L_2\\)) 대신 꼬리 기울기가 유계인 \\(L_1\\) 또는 후버 손실이 강건합니다.",
+            "prose": "실제 기계공학 현장 데이터에는 센서 순간 튀김이나 통신 오류로 인한 **이상치(outlier)**가 흔히 섞입니다. 따라서 모형을 세울 때는 손실함수가 큰 잔차 \\(e^{t} = r^{t} - g(\\mathbf{x}^{t})\\) 에 얼마나 강한 벌점을 주고, 미분 기울기가 어떻게 변하는지 반드시 비교해야 합니다.\n\n| 손실함수 | 수식 \\(L(r, g)\\) (잔차 \\(e = r - g\\)) | 미분(기울기) 특성 | 공학적 쓰임과 장단점 |\n|---|---|---|---|\n| **0-1 손실** | \\(\\mathbf{1}[r \\neq g]\\) | 불연속(미분 불가) | 분류 오답 개수 직접 계수, 연속 회귀 부적합 |\n| **제곱오차**(\\(L_2\\)) | \\(e^{2}\\) 또는 \\(\\frac{1}{2}e^{2}\\) | 기울기가 \\(e\\) 에 비례 | 가우스 잡음 하 최적, 큰 이상치에 매우 취약 |\n| **절댓값 오차**(\\(L_1\\)) | 잔차 절댓값 | 크기가 \\(\\pm 1\\) 로 일정 | 이상치에 강건하나 \\(e = 0\\) 에서 미분 불가 |\n| **후버(Huber) 손실** | 작은 오차 이차, 큰 오차 선형 | 원점 부근 매끄럽고 꼬리는 일정 | \\(L_2\\) 수렴성과 \\(L_1\\) 강건성의 절충 |\n\n구체적인 수치로 잔차 벡터 \\(\\mathbf{e} = (0.5, -0.5, 1.0, -1.0, 10.0)\\) 를 비교해 보겠습니다. 제곱오차(\\(e^{2}\\)) 합은 \\(0.25 + 0.25 + 1.0 + 1.0 + 100.0 = 102.5\\) 가 되어 이상치 하나(\\(e = 10.0\\))가 전체 손실의 97.6 % 를 독점하며 회귀선을 비정상적으로 끌어당깁니다. 반면 절댓값 오차(\\(L_1\\)) 합에서는 같은 이상치가 \\(10.0\\) 만 더해 총합 \\(13.0\\) 내에서 영향이 크게 제한됩니다. **후버(Huber) 손실**은 임계값 \\(\\delta\\) 안쪽의 정상 잡음 구간(\\( |e| \\le \\delta \\))에는 매끄러운 이차 벌점 \\(\\frac{1}{2}e^{2}\\) 을, 바깥쪽 스파이크 구간(\\( |e| > \\delta \\))에는 선형 벌점 \\(\\delta(|e| - \\frac{1}{2}\\delta)\\) 을 부과해 원점 부근의 안정적 수렴과 이상치 강건성을 동시에 확보합니다.",
+            "stageState": {
+              "assetId": "fig-01-ml-taxonomy",
+              "focusLayers": [
+                "loss-curves"
+              ],
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "후버 손실의 구간 정의와 기울기 유계성",
+              "chunks": [
+                "L_{\\delta}(e) = \\begin{cases} \\frac{1}{2}e^{2}, & |e| \\le \\delta \\\\ \\delta\\left(|e| - \\frac{1}{2}\\delta\\right), & |e| > \\delta \\end{cases},\\qquad \\left|\\frac{dL_{\\delta}}{de}\\right| \\le \\delta"
+              ],
+              "items": [
+                "경계 \\(|e| = \\delta\\) 에서 함숫값과 1차 도함수가 모두 연속이므로 경사 기반 최적화에서 진동이 줄어듭니다.",
+                "잔차 \\(\\mathbf{e} = (0.5, -0.5, 1.0, -1.0, 10.0)\\) 에 \\(\\delta = 1.0\\) 후버 손실을 적용하면 총손실은 \\(0.125 + 0.125 + 0.5 + 0.5 + 9.5 = 10.75\\) 로 이상치 영향이 선형으로 제어됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-ml-taxonomy-b4",
+            "anchor": "유한 표본만으로는 미관측 구간의 함수가 유일하게 정해지지 않는 불량조건 문제이므로, 가설 공간 제약인 귀납적 편향과 버전 공간 경계가 필수입니다.",
+            "prose": "유한한 \\(N\\) 개의 훈련 표본만으로는 표본 사이의 값을 정하는 무한히 많은 함수 가운데 단 하나를 골라낼 수 없습니다. 이처럼 주어진 데이터만으로 해가 유일하게 결정되지 않는 성질을 **불량조건 문제(ill-posed problem)**라 부릅니다. 따라서 학습을 시작하기 전에 가설 공간 \\(H\\) 의 함수 형태를 미리 제한하는 행위 자체가 알고리즘에 **귀납적 편향(inductive bias)**을 부여하는 필수 절차입니다.\n\n예를 들어 훈련 데이터가 \\(N = 10\\) 개뿐인 회귀 과제에서 이차 다항식과 칠차 다항식을 비교하면, 가설 공간의 자유도가 훨씬 작은 이차 다항식이 데이터에 더 강한 형태 제약(귀납적 편향)을 부과합니다. 이진 개념 학습에서는 가설 공간을 기하학적 영역으로 직관적으로 해석할 수 있습니다. 모든 양성 표본을 포함하면서 가장 좁은 가설을 **가장 특수한 가설(\\(S\\))**, 음성 표본을 하나도 포함하지 않으면서 가장 넓은 가설을 **가장 일반적인 가설(\\(G\\))**이라 부르며, \\(S\\) 와 \\(G\\) 사이에 놓여 훈련 데이터와 완전히 일관된 모든 가설의 집합을 **버전 공간(version space)**이라 합니다.\n\n새 훈련 표본이 들어올 때마다 \\(S\\) 는 바깥으로 확장되고 \\(G\\) 는 안쪽으로 수축하며 버전 공간이 좁아집니다. 결국 어떤 가설 공간과 규제를 선택하느냐가 미관측 구간에서의 일반화 성패를 결정하는 출발점이 됩니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 0
+            },
+            "rigor": {
+              "title": "버전 공간 경계와 귀납적 편향의 역할",
+              "chunks": [
+                "S \\subseteq h \\subseteq G\\quad (\\forall h \\in \\text{Version Space})"
+              ],
+              "items": [
+                "가설 공간 \\(H\\) 에 아무런 제약(귀납적 편향)을 두지 않으면 훈련 점 바깥에서는 어떤 출력도 일관되므로 일반화 보장이 불가능합니다.",
+                "훈련 데이터가 적을수록 높은 자유도의 모형보다 물리적으로 타당한 강한 귀납적 편향이 예측 분산을 줄여 줍니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-ml-taxonomy-b5",
+            "anchor": "가설 공간의 기하학적 자유도, 거짓 양성·거짓 음성의 비대칭 비용, 측정·숨은 변수·라벨링의 세 잡음 근원이 실제 결정 경계의 위치와 복잡도를 제한합니다.",
+            "prose": "버전 공간의 이상적 그림을 공학 현장에 옮길 때는 가설 기하, 오류 비용, 그리고 데이터 잡음의 세 현실 조건을 함께 고려해야 합니다.\n\n- **가설 공간 형태와 자유도:** 2차원 평면에서 축에 평행한 직사각형은 경계값 4개로, 원은 중심 좌표와 반지름 3개 매개변수(\\(c_1, c_2, R\\))로 영역이 결정됩니다. 그러나 가격과 엔진 출력처럼 두 입력 특성의 단위·스케일이 다르거나 서로 상관관계가 있으면 원보다 축별 반축이 다른 타원, 나아가 회전해 기울어진 타원이 훨씬 자연스러운 경계를 이룹니다.\n- **거짓 양성과 거짓 음성 비용:** 결정 경계를 가장 특수한 가설 \\(S\\) 쪽으로 좁히면 정상품을 불량으로 오판하는 **거짓 양성(FP)**은 \\(0\\) 에 가까워지지만 실제 결함을 놓치는 **거짓 음성(FN)**이 늘어납니다. 반대로 가장 일반적인 가설 \\(G\\) 쪽으로 넓히면 FN은 줄고 FP가 늘어나므로, 두 오류의 경제적·안전 비용이 다를 때는 비싼 오류를 피하는 방향으로 최적 가설을 이동시켜야 합니다.\n- **잡음(noise)의 세 근원:** 실제 공학 측정에서는 ① 센서 자체의 측정 오차, ② 기록되지 않은 숨은 운전 변수(윤활유 온도, 주변 습도 등), ③ 작업자의 라벨링 실수 때문에 동일한 입력 \\(\\mathbf{x}\\) 에서도 출력 \\(r\\) 이 확률적으로 흩어집니다.\n\n이 세 잡음 근원이 존재하는 한 훈련 집합에서 오차를 \\(0\\) 으로 만드는 지나치게 복잡한 가설은 진짜 물리 법칙이 아니라 우연한 잡음까지 외워 버리기 쉽습니다. 따라서 버전 공간 내부에서 억지로 완벽한 분류를 고집하기보다, 잡음을 허용하면서 매끄러운 경계를 유지하는 모형이 실전 일반화에서 우위를 보입니다.",
+            "stageState": {
+              "assetId": "fig-01-ml-taxonomy",
+              "focusLayers": [
+                "three-elements"
+              ],
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "가설 자유도와 잡음 환경의 경계 선택 점검",
+              "chunks": [
+                "r = f(\\mathbf{x}) + \\epsilon,\\qquad \\mathrm{Var}(\\epsilon) = \\sigma^{2} > 0"
+              ],
+              "items": [
+                "축 평행 직사각형(매개변수 4개)이나 원(매개변수 3개)은 두 특성 간 상관을 반영하지 못해 기울어진 분포에서 체계적 편향을 일으킵니다.",
+                "숨은 운전 변수가 많을수록 동일 입력에서 클래스 영역이 겹치므로, 완벽 분리 가설 대신 확률적·규제 모형이 필요합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-ml-taxonomy-b6",
+            "anchor": "원시 영상이나 진동 파형의 고정 템플릿 비교는 미세 이동에도 붕괴하므로, 시간 정렬과 정규화를 거친 물리적 불변 특징 추출이 학습 성능을 좌우합니다.",
+            "prose": "아무리 정교한 학습 알고리즘을 고르더라도 입력 데이터를 어떤 형태로 표현하느냐에 따라 성능이 극적으로 갈립니다. 기계학습 실무에서 반복해 확인되는 핵심 원칙은 **원시 입력의 표현(representation)이 학습 성능을 좌우한다**는 사실입니다.\n\n예를 들어 \\(100 \\times 100\\) 크기의 부품 검사 영상이나 고속 샘플링된 베어링 진동 파형을 픽셀 단위·시점 단위 그대로 비교하는 **고정 템플릿 매칭(template matching)**을 생각해 보겠습니다. 글꼴이나 조명이 조금만 달라지거나, 진동 파형의 시작 위상이 단 \\(1\\) 칸만 밀려도 각 시점의 수치 차이가 누적되어 거리 벡터가 완전히 달라지므로 분류가 즉시 실패합니다. 이는 원시 좌표 공간이 회전, 평행이동, 위상 지연, 진폭 스케일 변화에 전혀 불변하지 않기 때문입니다.\n\n따라서 기계공학 상태 진단에서는 원시 시계열이나 화소 배열을 그대로 모형에 넣기 전에 **시간 정렬(time alignment)**과 **정규화(normalization)**를 수행하고, 진동 실효값(RMS), 첨도(kurtosis), 파고율, 주파수 영역 피크 같은 **물리적으로 불변인 특징(feature)**을 먼저 추출해야 합니다. 도메인 물리 지식에 기반한 불변 특징 표현은 학습 모형이 풀어야 할 가설 공간을 대폭 단순화해 적은 표본으로도 안정적인 일반화를 이끌어 냅니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 0
+            },
+            "rigor": {
+              "title": "원시 파형 매칭 대 물리적 불변 특징 표현",
+              "chunks": [
+                "x_{\\mathrm{RMS}} = \\sqrt{\\frac{1}{M}\\sum_{n=1}^{M} s[n]^{2}},\\qquad \\mathbf{x} = \\boldsymbol{\\phi}(\\mathbf{s})"
+              ],
+              "items": [
+                "위상이 \\(1\\) 샘플만 밀린 주기 신호도 시점별 유클리드 거리는 크게 변하지만, RMS와 주파수 스펙트럼 크기는 위상 이동에 불변입니다.",
+                "불변 특징 추출은 불필요한 변동을 사전에 제거해 모형에 물리적으로 타당한 귀납적 편향을 심어 줍니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-01-ml-types",
+            "tabLabel": "기계학습 3유형",
+            "title": "피드백 성격에 따른 기계학습 3유형과 지도학습 분기",
+            "caption": "훈련 데이터의 피드백 형태에 따라 지도, 비지도, 강화학습이 나뉘며, 지도학습은 정답 자료형에 따라 분류와 회귀로 갈립니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.8 640 378.0' role='img' aria-label='훈련 데이터의 피드백 형태에 따라 지도학습(분류, 회귀), 비지도학습(차원축소, 군집화), 강화학습(정책, 제어)으로 나뉘는 기계학습 3유형 비교입니다.'><text x='320.0' y='22.0' font-size='17.5' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>피드백 성격에 따른 기계학습 3유형과 지도학습 분기</text><rect data-group='body' x='16' y='42' width='192' height='42' rx='6' fill='#dce8f5' stroke='#0072B2' stroke-width='1.8'/><text x='112.0' y='69.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle' font-weight='700'>1. 지도학습</text><rect data-group='body' x='16' y='96' width='192' height='98' rx='6' fill='#f8fafc' stroke='#93c5fd' stroke-width='1.4'/><text x='112.0' y='124.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>입력 x<tspan dy='-4' font-size='13.5'>t</tspan><tspan dy='4'>, 정답 r</tspan><tspan dy='-4' font-size='13.5'>t</tspan></text><text x='112.0' y='152.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>즉각 정답 오차</text><text x='112.0' y='180.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>정답형으로 분기</text><line x1='62.0' y1='194.0' x2='62.0' y2='218.5' stroke='#0072B2' stroke-width='1.8' stroke-linecap='butt'/><path d='M62.00 228.00 L57.80 218.50 L66.20 218.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='162.0' y1='194.0' x2='162.0' y2='218.5' stroke='#0072B2' stroke-width='1.8' stroke-linecap='butt'/><path d='M162.00 228.00 L157.80 218.50 L166.20 218.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><rect data-group='body' x='16' y='228' width='92' height='104' rx='6' fill='#eef5fc' stroke='#0072B2' stroke-width='1.5'/><text x='62.0' y='254.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle' font-weight='700'>분류</text><text x='62.0' y='291.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>이산 범주</text><text x='62.0' y='315.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>결함 판별</text><rect data-group='body' x='116' y='228' width='92' height='104' rx='6' fill='#eef5fc' stroke='#0072B2' stroke-width='1.5'/><text x='162.0' y='254.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle' font-weight='700'>회귀</text><text x='162.0' y='291.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>연속 실수</text><text x='162.0' y='315.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>마모 예측</text><rect data-group='body' x='224' y='42' width='192' height='42' rx='6' fill='#e6f4ea' stroke='#059669' stroke-width='1.8'/><text x='320.0' y='69.0' font-size='15.75' fill='#065f46' text-anchor='middle' font-weight='700'>2. 비지도학습</text><rect data-group='body' x='224' y='96' width='192' height='98' rx='6' fill='#f8fafc' stroke='#86efac' stroke-width='1.4'/><text x='320.0' y='124.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>입력 x<tspan dy='-4' font-size='13.5'>t</tspan><tspan dy='4'> 만 존재</tspan></text><text x='320.0' y='152.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>분포·유사도 기준</text><text x='320.0' y='180.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>잠재 구조 탐색</text><line x1='320.0' y1='194.0' x2='320.0' y2='218.5' stroke='#059669' stroke-width='1.8' stroke-linecap='butt'/><path d='M320.00 228.00 L315.80 218.50 L324.20 218.50 Z' fill='#059669' stroke='#059669' stroke-width='0.75' stroke-linejoin='round'/><rect data-group='body' x='224' y='228' width='192' height='104' rx='6' fill='#f0faf4' stroke='#059669' stroke-width='1.5'/><text x='320.0' y='254.0' font-size='15.75' fill='#065f46' text-anchor='middle' font-weight='700'>차원축소 · 군집화</text><text x='320.0' y='291.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>다채널 센서 PCA</text><text x='320.0' y='315.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>이상 상태 군집화</text><rect data-group='body' x='432' y='42' width='192' height='42' rx='6' fill='#fef3c7' stroke='#d97706' stroke-width='1.8'/><text x='528.0' y='69.0' font-size='15.75' fill='#92400e' text-anchor='middle' font-weight='700'>3. 강화학습</text><rect data-group='body' x='432' y='96' width='192' height='98' rx='6' fill='#f8fafc' stroke='#fcd34d' stroke-width='1.4'/><text x='528.0' y='124.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>상태, 행동, 보상</text><text x='528.0' y='152.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>지연 누적 보상</text><text x='528.0' y='180.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>환경 시행착오</text><line x1='528.0' y1='194.0' x2='528.0' y2='218.5' stroke='#d97706' stroke-width='1.8' stroke-linecap='butt'/><path d='M528.00 228.00 L523.80 218.50 L532.20 218.50 Z' fill='#d97706' stroke='#d97706' stroke-width='0.75' stroke-linejoin='round'/><rect data-group='body' x='432' y='228' width='192' height='104' rx='6' fill='#fffbeb' stroke='#d97706' stroke-width='1.5'/><text x='528.0' y='254.0' font-size='15.75' fill='#92400e' text-anchor='middle' font-weight='700'>정책 최적화 · 제어</text><text x='528.0' y='291.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>로봇 팔 경로 제어</text><text x='528.0' y='315.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>공조 에너지 운전</text><text x='320.0' y='372.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>정답 유무와 피드백 시점이 지도, 비지도, 강화학습을 가릅니다</text></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-01-ml-taxonomy",
+            "kind": "concept",
+            "groundClass": "other",
+            "title": "지도학습 3요소 순환과 잔차별 손실함수(L2, L1, 후버)",
+            "caption": "지도학습은 모형, 손실함수, 최적화로 구성되며, 큰 이상치에서는 제곱오차보다 절댓값·후버 손실이 안정적입니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.8 640 350.4' role='img' aria-label='왼쪽은 지도학습의 모형, 손실함수, 최적화 3요소와 매개변수 θ 갱신 순환이고, 오른쪽은 잔차 e에 따른 L2(0.5e^2), L1(|e|), 후버(δ=1) 손실 곡선과 ±δ 경계 비교입니다.'><text x='320.0' y='22.0' font-size='17.5' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>지도학습 3요소 순환과 잔차별 손실함수(L<tspan dy='4' font-size='14.0'>2</tspan><tspan dy='-4'>, L</tspan><tspan dy='4' font-size='14.0'>1</tspan><tspan dy='-4'>, 후버)</tspan></text><g data-layer='three-elements'><text x='136.0' y='54.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>(a) 지도학습 3요소 순환</text><rect data-group='body' x='4' y='78' width='214' height='48' rx='6' fill='#dce8f5' stroke='#2f6690' stroke-width='1.8'/><text x='111.0' y='108.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1. 모형 g(<tspan font-weight='700'>x</tspan>|<tspan font-weight='700'>θ</tspan>) — 가설</text><rect data-group='body' x='4' y='160' width='214' height='48' rx='6' fill='#fef3c7' stroke='#d97706' stroke-width='1.8'/><text x='111.0' y='190.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>2. 손실 L(r<tspan dy='-4' font-size='13.5'>t</tspan><tspan dy='4'>, g(</tspan><tspan font-weight='700'>x</tspan><tspan dy='-4' font-size='13.5'>t</tspan><tspan dy='4'>|</tspan><tspan font-weight='700'>θ</tspan>))</text><rect data-group='body' x='4' y='242' width='214' height='48' rx='6' fill='#e6f4ea' stroke='#059669' stroke-width='1.8'/><text x='111.0' y='272.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>3. 최적화 — E(<tspan font-weight='700'>θ</tspan>) 최소</text><line x1='111.0' y1='126.0' x2='111.0' y2='150.5' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M111.00 160.00 L106.80 150.50 L115.20 150.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='111.0' y1='208.0' x2='111.0' y2='232.5' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M111.00 242.00 L106.80 232.50 L115.20 232.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='218.0' y1='266.0' x2='244.0' y2='266.0' stroke='#059669' stroke-width='2.0' stroke-linecap='butt'/><line x1='244.0' y1='266.0' x2='244.0' y2='102.0' stroke='#059669' stroke-width='2.0' stroke-linecap='butt'/><line x1='244.0' y1='102.0' x2='227.5' y2='102.0' stroke='#059669' stroke-width='2.0' stroke-linecap='butt'/><path d='M218.00 102.00 L227.50 97.80 L227.50 106.20 Z' fill='#059669' stroke='#059669' stroke-width='0.75' stroke-linejoin='round'/><text x='268.0' y='178.0' font-size='15.75' fill='#065f46' text-anchor='middle' font-weight='700'>θ</text><text x='268.0' y='198.0' font-size='15.75' fill='#065f46' text-anchor='middle' font-weight='700'>갱신</text></g><line x1='292' y1='42' x2='292' y2='324' stroke='#e5e7eb' stroke-width='1.5'/><g data-layer='loss-curves'><text x='462.0' y='54.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>(b) 잔차 e별 손실 (δ = 1)</text><line x1='298' y1='76' x2='314' y2='76' stroke='#D55E00' stroke-width='2.5'/><text x='318.0' y='81.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>L<tspan dy='4' font-size='13.5'>2</tspan><tspan dy='-4'>=0.5e</tspan><tspan dy='-4' font-size='13.5'>2</tspan></text><line x1='412' y1='76' x2='428' y2='76' stroke='#0072B2' stroke-width='2.3' stroke-dasharray='5 3'/><text x='432.0' y='81.0' font-size='15.75' fill='#1e3a8a' text-anchor='start' font-weight='700'>L<tspan dy='4' font-size='13.5'>1</tspan><tspan dy='-4'>=|e|</tspan></text><line x1='504' y1='76' x2='520' y2='76' stroke='#059669' stroke-width='2.5'/><text x='524.0' y='81.0' font-size='15.75' fill='#065f46' text-anchor='start' font-weight='700'>후버 (δ=1)</text><line x1='318.0' y1='286.0' x2='598.5' y2='286.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M608.00 286.00 L598.50 290.20 L598.50 281.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='462.0' y1='290.0' x2='462.0' y2='123.5' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M462.00 114.00 L466.20 123.50 L457.80 123.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='616.0' y='291.0' font-size='15.75' fill='#1f2933' text-anchor='start' class='axis-name'>e</text><text x='462.0' y='106.0' font-size='15.75' fill='#1f2933' text-anchor='middle' class='axis-name'>L(e)</text><line x1='378.0' y1='286.0' x2='378.0' y2='292.0' stroke='#3a4252' stroke-width='1.3'/><text x='378.0' y='312.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>−2</text><line x1='420.0' y1='286.0' x2='420.0' y2='292.0' stroke='#065f46' stroke-width='1.3'/><text x='420.0' y='312.0' font-size='15.75' fill='#065f46' text-anchor='middle' font-weight='700'>−δ</text><line x1='504.0' y1='286.0' x2='504.0' y2='292.0' stroke='#065f46' stroke-width='1.3'/><text x='504.0' y='312.0' font-size='15.75' fill='#065f46' text-anchor='middle' font-weight='700'>+δ</text><line x1='546.0' y1='286.0' x2='546.0' y2='292.0' stroke='#3a4252' stroke-width='1.3'/><text x='546.0' y='312.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>2</text><line x1='458.0' y1='218.0' x2='466.0' y2='218.0' stroke='#3a4252' stroke-width='1.2'/><text x='450.0' y='223.0' font-size='15.75' fill='#5a6472' text-anchor='end'>2</text><line x1='458.0' y1='150.0' x2='466.0' y2='150.0' stroke='#3a4252' stroke-width='1.2'/><text x='450.0' y='155.0' font-size='15.75' fill='#5a6472' text-anchor='end'>4</text><line x1='420.0' y1='132' x2='420.0' y2='286.0' stroke='#059669' stroke-width='1.2' stroke-dasharray='4 3' class='guide'/><line x1='504.0' y1='132' x2='504.0' y2='286.0' stroke='#059669' stroke-width='1.2' stroke-dasharray='4 3' class='guide'/><path d='M342.3 147.9 L344.4 152.7 L346.5 157.4 L348.6 162.1 L350.7 166.6 L352.8 171.1 L354.9 175.5 L357.0 179.8 L359.1 184.0 L361.2 188.1 L363.3 192.1 L365.4 196.1 L367.5 199.9 L369.6 203.7 L371.7 207.4 L373.8 211.0 L375.9 214.6 L378.0 218.0 L380.1 221.4 L382.2 224.6 L384.3 227.8 L386.4 230.9 L388.5 233.9 L390.6 236.9 L392.7 239.7 L394.8 242.5 L396.9 245.2 L399.0 247.8 L401.1 250.3 L403.2 252.7 L405.3 255.0 L407.4 257.3 L409.5 259.4 L411.6 261.5 L413.7 263.5 L415.8 265.4 L417.9 267.3 L420.0 269.0 L422.1 270.7 L424.2 272.2 L426.3 273.7 L428.4 275.1 L430.5 276.4 L432.6 277.7 L434.7 278.8 L436.8 279.9 L438.9 280.9 L441.0 281.8 L443.1 282.6 L445.2 283.3 L447.3 283.9 L449.4 284.5 L451.5 284.9 L453.6 285.3 L455.7 285.6 L457.8 285.8 L459.9 286.0 L462.0 286.0 L464.1 286.0 L466.2 285.8 L468.3 285.6 L470.4 285.3 L472.5 284.9 L474.6 284.5 L476.7 283.9 L478.8 283.3 L480.9 282.6 L483.0 281.8 L485.1 280.9 L487.2 279.9 L489.3 278.8 L491.4 277.7 L493.5 276.4 L495.6 275.1 L497.7 273.7 L499.8 272.2 L501.9 270.7 L504.0 269.0 L506.1 267.3 L508.2 265.4 L510.3 263.5 L512.4 261.5 L514.5 259.4 L516.6 257.3 L518.7 255.0 L520.8 252.7 L522.9 250.3 L525.0 247.7 L527.1 245.2 L529.2 242.5 L531.3 239.7 L533.4 236.9 L535.5 233.9 L537.6 230.9 L539.7 227.8 L541.8 224.6 L543.9 221.4 L546.0 218.0 L548.1 214.6 L550.2 211.0 L552.3 207.4 L554.4 203.7 L556.5 199.9 L558.6 196.1 L560.7 192.1 L562.8 188.1 L564.9 184.0 L567.0 179.8 L569.1 175.5 L571.2 171.1 L573.3 166.6 L575.4 162.1 L577.5 157.4 L579.6 152.7 L581.7 147.9' fill='none' stroke='#D55E00' stroke-width='2.3' stroke-linejoin='round'/><path d='M342.3 189.1 L344.4 190.8 L346.5 192.5 L348.6 194.2 L350.7 195.9 L352.8 197.6 L354.9 199.3 L357.0 201.0 L359.1 202.7 L361.2 204.4 L363.3 206.1 L365.4 207.8 L367.5 209.5 L369.6 211.2 L371.7 212.9 L373.8 214.6 L375.9 216.3 L378.0 218.0 L380.1 219.7 L382.2 221.4 L384.3 223.1 L386.4 224.8 L388.5 226.5 L390.6 228.2 L392.7 229.9 L394.8 231.6 L396.9 233.3 L399.0 235.0 L401.1 236.7 L403.2 238.4 L405.3 240.1 L407.4 241.8 L409.5 243.5 L411.6 245.2 L413.7 246.9 L415.8 248.6 L417.9 250.3 L420.0 252.0 L422.1 253.7 L424.2 255.4 L426.3 257.1 L428.4 258.8 L430.5 260.5 L432.6 262.2 L434.7 263.9 L436.8 265.6 L438.9 267.3 L441.0 269.0 L443.1 270.7 L445.2 272.4 L447.3 274.1 L449.4 275.8 L451.5 277.5 L453.6 279.2 L455.7 280.9 L457.8 282.6 L459.9 284.3 L462.0 286.0 L464.1 284.3 L466.2 282.6 L468.3 280.9 L470.4 279.2 L472.5 277.5 L474.6 275.8 L476.7 274.1 L478.8 272.4 L480.9 270.7 L483.0 269.0 L485.1 267.3 L487.2 265.6 L489.3 263.9 L491.4 262.2 L493.5 260.5 L495.6 258.8 L497.7 257.1 L499.8 255.4 L501.9 253.7 L504.0 252.0 L506.1 250.3 L508.2 248.6 L510.3 246.9 L512.4 245.2 L514.5 243.5 L516.6 241.8 L518.7 240.1 L520.8 238.4 L522.9 236.7 L525.0 235.0 L527.1 233.3 L529.2 231.6 L531.3 229.9 L533.4 228.2 L535.5 226.5 L537.6 224.8 L539.7 223.1 L541.8 221.4 L543.9 219.7 L546.0 218.0 L548.1 216.3 L550.2 214.6 L552.3 212.9 L554.4 211.2 L556.5 209.5 L558.6 207.8 L560.7 206.1 L562.8 204.4 L564.9 202.7 L567.0 201.0 L569.1 199.3 L571.2 197.6 L573.3 195.9 L575.4 194.2 L577.5 192.5 L579.6 190.8 L581.7 189.1' fill='none' stroke='#0072B2' stroke-width='2.2' stroke-linejoin='round' stroke-dasharray='6 4'/><path d='M342.3 206.1 L344.4 207.8 L346.5 209.5 L348.6 211.2 L350.7 212.9 L352.8 214.6 L354.9 216.3 L357.0 218.0 L359.1 219.7 L361.2 221.4 L363.3 223.1 L365.4 224.8 L367.5 226.5 L369.6 228.2 L371.7 229.9 L373.8 231.6 L375.9 233.3 L378.0 235.0 L380.1 236.7 L382.2 238.4 L384.3 240.1 L386.4 241.8 L388.5 243.5 L390.6 245.2 L392.7 246.9 L394.8 248.6 L396.9 250.3 L399.0 252.0 L401.1 253.7 L403.2 255.4 L405.3 257.1 L407.4 258.8 L409.5 260.5 L411.6 262.2 L413.7 263.9 L415.8 265.6 L417.9 267.3 L420.0 269.0' fill='none' stroke='#059669' stroke-width='2.5' stroke-linejoin='round'/><path d='M504.0 269.0 L506.1 267.3 L508.2 265.6 L510.3 263.9 L512.4 262.2 L514.5 260.5 L516.6 258.8 L518.7 257.1 L520.8 255.4 L522.9 253.7 L525.0 252.0 L527.1 250.3 L529.2 248.6 L531.3 246.9 L533.4 245.2 L535.5 243.5 L537.6 241.8 L539.7 240.1 L541.8 238.4 L543.9 236.7 L546.0 235.0 L548.1 233.3 L550.2 231.6 L552.3 229.9 L554.4 228.2 L556.5 226.5 L558.6 224.8 L560.7 223.1 L562.8 221.4 L564.9 219.7 L567.0 218.0 L569.1 216.3 L571.2 214.6 L573.3 212.9 L575.4 211.2 L577.5 209.5 L579.6 207.8 L581.7 206.1' fill='none' stroke='#059669' stroke-width='2.5' stroke-linejoin='round'/><path d='M420.0 269.0 L422.1 270.7 L424.2 272.2 L426.3 273.7 L428.4 275.1 L430.5 276.4 L432.6 277.7 L434.7 278.8 L436.8 279.9 L438.9 280.9 L441.0 281.8 L443.1 282.6 L445.2 283.3 L447.3 283.9 L449.4 284.5 L451.5 284.9 L453.6 285.3 L455.7 285.6 L457.8 285.8 L459.9 286.0 L462.0 286.0 L464.1 286.0 L466.2 285.8 L468.3 285.6 L470.4 285.3 L472.5 284.9 L474.6 284.5 L476.7 283.9 L478.8 283.3 L480.9 282.6 L483.0 281.8 L485.1 280.9 L487.2 279.9 L489.3 278.8 L491.4 277.7 L493.5 276.4 L495.6 275.1 L497.7 273.7 L499.8 272.2 L501.9 270.7 L504.0 269.0' fill='none' stroke='#059669' stroke-width='2.7' stroke-dasharray='6 5' stroke-linejoin='round'/><circle cx='420.0' cy='269.0' r='4.0' fill='#059669' stroke='#ffffff' stroke-width='1.3'/><circle cx='504.0' cy='269.0' r='4.0' fill='#059669' stroke='#ffffff' stroke-width='1.3'/><text x='320.0' y='346.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>후버(δ=1): |e|≤δ 이차 0.5e<tspan dy='-4' font-size='13.5'>2</tspan><tspan dy='4'>, |e|&gt;δ 선형 |e|−0.5 (L</tspan><tspan dy='4' font-size='13.5'>1</tspan><tspan dy='-4'>과 평행)</tspan></text></g></svg>",
+            "tabLabel": "지도학습 3요소와 손실"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ai01-inductive-bias",
+            "note": "「아무런 가정(귀납적 편향)을 두지 않는 범용 학습 알고리즘이 모든 문제에서 가장 좋다」고 생각하기 쉽습니다. 그렇지 않습니다 — 유한한 표본만으로는 미지의 구간을 예측할 수 없으므로 어떤 가설 공간이나 규제 규칙도 없이 일반화는 성립하지 않습니다. 이렇게 믿기 쉬운 까닭은 '데이터가 스스로 말하게 한다'는 표현을 가정 제거로 오해하기 때문입니다. 바르게 보면 학습 문제의 물리적 특성(단조성, 평활성, 스케일 불변성, 선형성 등)에 맞는 귀납적 편향을 의도적으로 골라야 합니다.",
+            "belief": "「아무런 가정(귀납적 편향)을 두지 않는 범용 학습 알고리즘이 모든 문제에서 가장 좋다」",
+            "refute": "가정 없는 알고리즘은 훈련 점 바깥에서 어떤 함수와도 일관되므로 일반화 성능이 보장되지 않습니다.",
+            "why": "데이터 기반 학습을 사전 지식이나 모형 제약이 전혀 없는 절차로 오해하기 때문입니다.",
+            "model": "문제의 물리 구조(연속성, 희소성, 상관 구조)에 부합하는 가설 공간과 손실함수, 규제를 명시적으로 선택하고 검증 집합으로 타당성을 확인합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch01-s1-01",
+            "title": "절삭 마모량 예측과 무레이블 스펙트럼 군집의 학습 유형",
+            "prompt": "절삭 실험에서 (가) 스핀들 전류와 진동으로 공구의 마모량(mm)을 예측하는 과제와 (나) 레이블 없는 진동 스펙트럼을 유사한 운전 구간끼리 묶는 과제는 각각 어떤 학습 유형인가요?",
+            "answer": "(가)는 연속 수치 정답이 있으므로 지도학습(회귀), (나)는 정답 레이블 없이 분포 구조를 찾으므로 비지도학습(군집화)입니다."
+          },
+          {
+            "id": "wu-ch01-s1-02",
+            "title": "다항식 차수와 귀납적 편향의 강도 비교",
+            "prompt": "두 후보 모형 중 하나는 이차 다항식이고 다른 하나는 칠차 다항식입니다. 같은 소표본 훈련 데이터에서 어느 모형의 귀납적 편향이 더 강한가요?",
+            "answer": "이차 다항식입니다. 가설 공간의 자유도가 작아 데이터에 부과하는 형태 제약(귀납적 편향)이 더 강합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "이상치 포함 회귀의 손실함수 선택과 전처리 전략",
+          "prompt": "베어링 온도 회귀에서는 작은 오차를 제곱으로 구분하되 스파이크 하나의 영향은 제한하려 합니다. 진동 분류에서는 같은 주기 파형의 관측 시작점이 매번 달라집니다. 두 설계를 고르시오.",
+          "slot1Label": "① 스파이크 이상치가 혼입된 연속 온도 회귀의 손실함수",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "후버 손실"
+            },
+            {
+              "id": "b",
+              "label": "평균절대오차"
+            },
+            {
+              "id": "c",
+              "label": "평균제곱오차"
+            }
+          ],
+          "slot2Label": "② 한 주기의 정수배를 담은 창에서 시작 위상 변화에 둔감한 표현",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "창별 RMS, 첨도, 주요 주파수 추출"
+            },
+            {
+              "id": "y",
+              "label": "진폭을 표준화한 뒤 같은 시점끼리 비교"
+            },
+            {
+              "id": "z",
+              "label": "인접 샘플 차분 뒤 시점별 고정 틀과 비교"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "후버 손실은 문턱 안에서 이차, 밖에서 선형으로 커져 큰 잔차의 기울기를 제한합니다. 같은 주기 신호를 원형 이동해도 RMS, 첨도, 주파수 스펙트럼의 크기는 그대로입니다.",
+          "errMsg": "절대오차는 작은 잔차도 선형으로 다루고 제곱오차는 큰 잔차의 영향이 계속 커집니다. 진폭을 표준화해도 시작 위상이 달라지면 같은 시점의 값이 서로 어긋납니다."
+        }
+      },
+      {
+        "id": "sec-eval-split",
+        "num": "1.2절",
+        "heading": "일반화, 데이터 분할, 편향-분산 절충",
+        "topicTag": "훈련, 검증, 시험 분할, K-겹 교차검증, 1-표준오차 규칙, 편향-분산 분해, 학습 곡선 진단",
+        "defaultAsset": "fig-01-bias-variance",
+        "assets": [
+          "fig-01-bias-variance",
+          "fig-01-kfold-cv",
+          "causal-ch01-ml"
+        ],
+        "beats": [
+          {
+            "id": "sec-eval-split-b1",
+            "anchor": "일반화 성능을 정직하게 측정하려면 매개변수 학습용 훈련 집합, 초매개변수 선택용 검증 집합, 최종 1회 보고용 시험 집합을 철저히 분리해야 합니다.",
+            "prose": "기계학습의 궁극 목표는 이미 본 훈련 데이터를 완벽하게 외우는 것이 아니라, 학습 중 한 번도 보지 못한 새로운 데이터에서도 오차가 작은 **일반화(generalization)**를 달성하는 것입니다. 일반화 성능을 정직하게 평가하고 후보 모형을 공정하게 고르려면 전체 데이터를 역할이 서로 다른 세 집합으로 철저히 분리해야 합니다.\n\n| 데이터 집합 | 역할 | 결정하는 대상 | 재사용 허용 여부 |\n|---|---|---|---|\n| **훈련 집합(training set)** | 목적함수 최소화 | 모형 매개변수 \\(\\boldsymbol{\\theta}\\) (가중치 \\(\\mathbf{w}\\) 등) | 학습 반복 중 여러 번 사용 |\n| **검증 집합(validation set)** | 모형 선택·튜닝 | 초매개변수(\\(M, k, \\lambda\\)), 알고리즘 비교 | 후보 비교에 사용 (과적합 주의) |\n| **시험 집합(test set)** | 최종 일반화 보고 | 확정된 단일 모형의 기대 오차 추정치 | **최종 보고 시 단 1회만 사용** |\n\n만약 어떤 모형의 훈련 정확도가 \\(99.5\\,\\%\\) 에 달하는데 검증 정확도는 \\(68.0\\,\\%\\) 에 머문다면, 이는 모형이 훈련 데이터의 잡음까지 외워 버린 전형적인 **과적합(overfitting)** 신호입니다. 이때는 검증 오차를 낮추기 위해 모형 복잡도를 줄이거나 정규화를 강화해야 하며, 검증 점수를 높이기 위해 시험 집합을 미리 열어 결과를 엿보면 최종 일반화 추정치의 공정성이 즉시 무너집니다.",
+            "stageState": {
+              "assetId": "fig-01-kfold-cv",
+              "step": 1
+            },
+            "rigor": {
+              "title": "훈련, 검증, 시험 3분할의 정보 격리 원칙",
+              "chunks": [
+                "D = D_{\\mathrm{train}} \\cup D_{\\mathrm{val}} \\cup D_{\\mathrm{test}},\\qquad D_{\\mathrm{train}} \\cap D_{\\mathrm{val}} = D_{\\mathrm{val}} \\cap D_{\\mathrm{test}} = D_{\\mathrm{train}} \\cap D_{\\mathrm{test}} = \\emptyset"
+              ],
+              "items": [
+                "검증 집합을 수십~수백 번 반복해 초매개변수를 튜닝하면 검증 집합에도 간접 과적합이 생기므로 독립된 시험 집합이 반드시 남아 있어야 합니다.",
+                "모든 전처리 통계(표준화 평균·표준편차, 특징 선택 기준) 역시 훈련 집합 내부에서만 계산해 검증·시험 집합에 적용해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-eval-split-b2",
+            "anchor": "소표본 공학 실험에서는 단일 홀드아웃의 분할 편차를 줄이기 위해 K-겹 교차검증, 층화 분할, LOOCV 전략으로 평균 검증 오차와 표본 표준편차를 산출합니다.",
+            "prose": "기계공학 실험 데이터는 시편 가공과 파괴 시험 비용이 크기 때문에 전체 표본 수 \\(N\\) 이 수십~수백 개에 불과한 경우가 많습니다. 이런 소표본 환경에서 데이터를 한 번만 나누는 단일 홀드아웃(hold-out) 방식은 우연한 분할 운에 따라 검증 점수가 크게 요동치므로, 개발 집합을 \\(K\\) 개 폴드(fold)로 나누어 번갈아 검증하는 **K-겹 교차검증(\\(K\\)-fold CV)** 전략을 사용합니다.\n\n| 검증 방법 | 작동 방식 | 장점 | 주의점 |\n|---|---|---|---|\n| **홀드아웃(Hold-out)** | 개발/검증 1회 분할 (예: 60 : 20 : 20) | 계산이 빠름 | 소표본에서 분할 운에 크게 좌우됨 |\n| **\\(K\\)-겹 교차검증** | \\(K\\) 폴드 중 1개를 검증으로 \\(K\\) 회 순환 평균 | 데이터 활용률 극대화, 분산 저감 | 학습 비용이 \\(K\\) 배 증가 (통상 \\(K=5, 10\\)) |\n| **층화 \\(K\\)-겹(Stratified)** | 각 폴드의 클래스 비율을 전체와 동일 유지 | 불균형 결함 데이터에 필수 | 회귀 문제에는 구간화 필요 |\n| **LOOCV** (\\(K=N\\)) | 1개만 검증, \\(N-1\\) 개로 훈련 | 극소표본에서 훈련 편향 최소 | 계산량 큼, 회귀 외 추정 분산이 클 수 있음 |\n\n각 폴드 \\(i\\) 에서 측정한 검증 오차를 \\(E_{\\mathrm{val}, i}\\) 라 할 때, 전체 평균 검증 오차 \\(\\bar{E}_{\\mathrm{val}}\\) 와 폴드 간 흩어짐을 재는 표본 표준편차 \\(s_{\\mathrm{val}}\\) 는 다음과 같이 계산합니다.\n\n\\(\\bar{E}_{\\mathrm{val}} = \\frac{1}{K}\\sum_{i=1}^{K} E_{\\mathrm{val}, i},\\qquad s_{\\mathrm{val}} = \\sqrt{\\frac{1}{K - 1}\\sum_{i=1}^{K} (E_{\\mathrm{val}, i} - \\bar{E}_{\\mathrm{val}})^{2}}\\)\n\n교차검증으로 최적 초매개변수를 확정한 뒤에는 검증에 떼어 두었던 폴드를 포함한 개발 집합 전체로 모형을 다시 학습하고, 최종 일반화 성능은 따로 봉인해 둔 시험 집합에서 단 한 번만 측정합니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 1
+            },
+            "rigor": {
+              "title": "K-겹 교차검증 추정량과 표준오차 계산",
+              "chunks": [
+                "\\bar{E}_{\\mathrm{val}} = \\frac{1}{K}\\sum_{i=1}^{K} E_{\\mathrm{val}, i},\\qquad \\mathrm{SE}(\\bar{E}_{\\mathrm{val}}) = \\frac{s_{\\mathrm{val}}}{\\sqrt{K}}"
+              ],
+              "items": [
+                "불균형 결함 진단에서 일반 무작위 분할을 쓰면 특정 폴드에 결함 표본이 0개 들어갈 수 있으므로 층화 K-겹 분할이 필수입니다.",
+                "LOOCV는 매 폴드의 훈련 집합이 \\(N-2\\) 개 표본을 공유하므로 폴드 오차 간 양의 상관이 커져 분류 문제에서 추정 분산이 커질 수 있습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-eval-split-b3",
+            "anchor": "실전 모형 선택에서는 1-표준오차 규칙으로 단순 모형을 우선 채택하고, 시계열이나 반복 시편 자료는 반드시 그룹 또는 시간 순서로 분할해야 합니다.",
+            "prose": "교차검증 곡선에서 평균 검증 오차 \\(\\bar{E}_{\\mathrm{val}}\\) 의 최솟값만 기계적으로 고르면, 미세한 표본 우연 때문에 불필요하게 복잡한 모형이 선택되는 경우가 잦습니다. 이를 방지하기 위해 실전에서는 최소 평균 오차 \\(\\bar{E}_{\\min}\\) 에 평균의 1표준오차(\\(\\frac{s_{\\mathrm{val}}}{\\sqrt{K}}\\))를 더한 허용 상한 안에서 **가장 단순한 모형**을 채택하는 **1-표준오차 규칙(one-standard-error rule)**을 적용합니다. 통계적으로 유의미한 성능 차이가 없는 구간에서는 자유도가 작은 모형을 택함으로써 과적합 위험과 현장 배포 비용을 동시에 낮출 수 있습니다.\n\n또한 분할 단위 설계에서 가장 치명적인 함정은 **시계열 및 반복 실험 데이터의 무작위 분할**입니다. 예를 들어 동일한 베어링 수명 시험에서 \\(1\\,\\mathrm{s}\\) 간격으로 추출한 진동 프레임을 무작위로 훈련 집합과 검증 집합에 섞어 넣으면, 바로 앞뒤 시점의 거의 동일한 파형이 양쪽에 나누어 들어가 검증 점수가 비현실적으로 높게 나오는 데이터 누출이 발생합니다. 따라서 동일 시편이나 동일 설비에서 얻은 연속 측정 구간은 반드시 하나의 덩어리로 묶어 나누는 **그룹 분할(group split)**을 적용하거나, 과거 구간으로 훈련하고 미래 구간으로 평가하는 **시간 순서 분할(time-series split)**을 사용해야 합니다.",
+            "stageState": {
+              "assetId": "fig-01-kfold-cv",
+              "step": 1
+            },
+            "rigor": {
+              "title": "1-표준오차 규칙 채택 조건과 누출 방지 분할",
+              "chunks": [
+                "\\bar{E}_{\\mathrm{val}}(\\mathcal{M}) \\le \\bar{E}_{\\min} + \\frac{s_{\\mathrm{val}}(\\mathcal{M}_{\\min})}{\\sqrt{K}}"
+              ],
+              "items": [
+                "허용 범위 \\(\\bar{E}_{\\min} + \\mathrm{SE}\\) 를 만족하는 후보 모형 중 차수 \\(M\\) 이 가장 작거나 규제 \\(\\lambda\\) 가 가장 크거나 이웃 수 \\(k\\) 가 가장 큰 모형을 고릅니다.",
+                "동일 베어링·동일 시편 ID가 훈련 폴드와 검증 폴드에 동시에 등장하면 미지 설비에 대한 일반화 오차를 심각하게 과소추정하게 됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-eval-split-b4",
+            "anchor": "제곱오차 회귀의 기대 오차는 제거 불가능한 잡음 \\(\\sigma^{2}\\), 모형 단순성의 편향 제곱 \\(\\mathrm{Bias}^{2}\\), 표본 변동의 분산 \\(\\mathrm{Var}\\) 세 항의 합으로 정확히 분해됩니다.",
+            "prose": "모형 복잡도를 높일수록 훈련 오차는 단조 감소하지만 검증 오차는 U자형으로 내려갔다 다시 반등합니다. 이 현상을 수학적으로 해부하는 핵심 도구가 **편향-분산 분해(bias-variance decomposition)**입니다. 잡음이 섞인 참 함수가 \\(r = f(\\mathbf{x}) + \\epsilon\\) (단, \\(E[\\epsilon] = 0,\\ \\mathrm{Var}(\\epsilon) = \\sigma^{2}\\))로 주어질 때, 크기 \\(N\\) 인 서로 다른 훈련 집합 \\(X\\) 마다 학습한 추정 함수 \\(g(\\mathbf{x}|X)\\) 의 기대 제곱오차는 다음과 같이 정확히 세 항으로 분해됩니다.\n\n\\(E_{\\mathrm{expected}} = E_{X,\\epsilon}[(r - g(\\mathbf{x}|X))^{2}] = \\sigma^{2} + \\left(E_{X}[g(\\mathbf{x})] - f(\\mathbf{x})\\right)^{2} + E_{X}\\left[\\left(g(\\mathbf{x}) - E_{X}[g(\\mathbf{x})]\\right)^{2}\\right]\\)\n\n- **제거 불가능한 오차(\\(\\sigma^{2}\\)):** 센서 측정 잡음과 미관측 변동에서 비롯되므로 어떤 정교한 모형을 써도 그 아래로 줄일 수 없는 이론적 오차 하한입니다.\n- **편향 제곱(\\(\\mathrm{Bias}^{2}\\)):** 여러 훈련 집합으로 반복 학습한 평균 예측 \\(E_{X}[g(\\mathbf{x})]\\) 이 참 함수 \\(f(\\mathbf{x})\\) 에서 체계적으로 벗어난 정도를 제곱한 항으로, 모형이 너무 단순해 참 함수의 굴곡을 따르지 못하는 **과소적합(underfitting)**을 반영합니다.\n- **분산(\\(\\mathrm{Var}\\)):** 훈련 표본 \\(X\\) 이 바뀔 때마다 추정 곡선 \\(g(\\mathbf{x}|X)\\) 이 평균 예측 주위로 얼마나 크게 출렁이는지를 재는 항으로, 표본 잡음에 과민 반응하는 **과적합(overfitting)**을 나타냅니다.",
+            "stageState": {
+              "assetId": "fig-01-bias-variance",
+              "focusLayers": [
+                "opt-point"
+              ],
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "기대 제곱오차의 편향-분산 분해 유도",
+              "chunks": [
+                "E[(f + \\epsilon - g)^{2}] = E[\\epsilon^{2}] + E[(f - g)^{2}]",
+                "E[(f - g)^{2}] = (f - E[g])^{2} + E[(g - E[g])^{2}] + 2(f - E[g])E[E[g] - g] = \\mathrm{Bias}^{2} + \\mathrm{Var}"
+              ],
+              "items": [
+                "잡음 \\(\\epsilon\\) 이 훈련 집합 \\(X\\) 과 독립이고 \\(E[\\epsilon] = 0\\) 이므로 교차항 \\(2E[\\epsilon(f - g)]\\) 이 \\(0\\) 으로 소거됩니다.",
+                "\\(E[E[g] - g] = 0\\) 이 성립해 편향과 분산 사이의 교차항도 정확히 사라지며 깔끔한 덧셈 분해가 완성됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-eval-split-b5",
+            "anchor": "복잡도 증가는 편향을 줄이는 대신 분산을 키우고, 표본 수 증가는 분산을 \\(\\frac{1}{N}\\) 규모로 억제하며, 분류 0-1 손실에서는 편향과 분산이 비선형으로 작용합니다.",
+            "prose": "편향-분산 분해는 모형 복잡도, 훈련 표본 크기, 그리고 손실함수 유형에 따라 최적 설계가 어떻게 달라지는지 명확한 지침을 줍니다.\n\n- **복잡도 증가의 절충:** 다항 회귀 차수 \\(M\\) 을 높이거나 k-NN 이웃 수 \\(k\\) 를 줄이거나 규제 계수 \\(\\lambda\\) 를 낮추어 모형 복잡도를 키우면 편향 제곱은 줄어들지만 분산이 급격히 커집니다. 총 기대오차가 최소가 되는 지점이 곧 편향 감소 이득과 분산 증가 손실이 균형을 이루는 U자 곡선의 바닥입니다.\n- **표본 수 \\(N\\) 의 영향:** 같은 모형이라도 훈련 표본 수 \\(N\\) 이 늘어나면 추정 분산이 대체로 \\(\\frac{1}{N}\\) 규모로 줄어들므로, 데이터가 풍부할수록 더 복잡한 모형이 유리해집니다. 반대로 표본이 적은 공학 실험에서는 참 물리 관계가 비선형임을 알고 있더라도 분산 폭주를 막기 위해 약간 편향된 더 단순한 모형을 택하는 편이 총 기대오차를 더 작게 만듭니다.\n- **분류 0-1 손실에서의 주의:** 앞서 유도한 깔끔한 덧셈 분해(\\(\\sigma^{2} + \\mathrm{Bias}^{2} + \\mathrm{Var}\\))는 **제곱오차 회귀**에서만 정확히 성립합니다. 분류의 0-1 손실에서는 참 사후확률이 \\(0.7\\) 인 점을 \\(0.8\\) 로 틀리게 추정하더라도 결정 경계 \\(0.5\\) 만 넘지 않으면 오분류 손실이 여전히 \\(0\\) 이므로, 편향과 분산이 경계 부근에서 비선형적으로 상호작용합니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 1
+            },
+            "rigor": {
+              "title": "표본 수 스케일링과 회귀 대 분류 손실 경계",
+              "chunks": [
+                "\\mathrm{Var}(g(\\mathbf{x}|X)) \\propto \\frac{d_{\\mathrm{eff}}}{N},\\qquad E_{\\mathrm{01}} \\neq \\sigma^{2} + \\mathrm{Bias}^{2} + \\mathrm{Var}"
+              ],
+              "items": [
+                "유효 자유도 \\(d_{\\mathrm{eff}}\\) 가 커질수록 분산이 늘어나고 표본 수 \\(N\\) 이 커질수록 분산이 억제되므로, 최적 복잡도는 항상 데이터 규모에 비례해 조정해야 합니다.",
+                "분류 문제에서는 경계 안쪽의 편향은 오차를 늘리지 않는 반면, 경계 반대쪽으로 넘어가는 순간 분산이 오히려 정답 쪽으로 되돌리는 비직관적 효과도 나타날 수 있습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-eval-split-b6",
+            "anchor": "학습 곡선에서 훈련·검증 오차가 함께 크면 고편향 처방(특성·복잡도 확충)을, 훈련은 낮고 검증만 크면 고분산 처방(데이터 증대·규제 강화)을 적용해야 합니다.",
+            "prose": "실제 모델 개발에서 검증 오차가 목표 기준에 못 미칠 때, 무작정 실험 데이터를 더 모으거나 다항 차수를 키우면 시간과 비용만 낭비하기 쉽습니다. 조치를 고르기 전에 반드시 훈련 오차와 검증 오차의 **절대 크기와 두 곡선 사이의 간격**을 학습 곡선(learning curve)으로 판독해야 합니다.\n\n| 진단 증상 | 원인 | 효과적인 조치 | 효과가 낮은 조치 |\n|---|---|---|---|\n| 훈련 오차 높음 + 검증 오차 높음(간격 좁음) | **고편향(과소적합)** | 특성 추가, 모형 복잡도 증가, \\(\\lambda\\) 축소 | 훈련 데이터만 무작정 늘리기 |\n| 훈련 오차 매우 낮음 + 검증 오차 높음(간격 넓음) | **고분산(과적합)** | 데이터 증대, 규제(\\(\\lambda\\)) 강화, 특성 선택, 차수 축소 | 모형 복잡도 더 키우기 |\n| 훈련 오차 낮음 + 검증 오차도 잡음 하한 근접 | **최적 균형** | 시험 집합 1회 평가 후 배포 | 불필요한 튜닝 반복 |\n\n고편향 상태에서는 데이터가 이미 가설 공간의 표현 한계에 닿아 있으므로 표본을 두 배로 늘려도 두 곡선이 높은 수준에 평행하게 머뭅니다. 반대로 고분산 상태에서는 모형이 훈련 표본을 이미 충분히 설명하고 있으므로 복잡도를 더 높이면 간격만 벌어지며, 규제 강화나 추가 시편 확보로 분산을 눌러야 검증 오차가 내려옵니다.",
+            "stageState": {
+              "assetId": "fig-01-bias-variance",
+              "focusLayers": [
+                "opt-point"
+              ],
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "학습 곡선 진단 기준과 처방 선택",
+              "chunks": [
+                "\\Delta E_{\\mathrm{gap}} = E_{\\mathrm{val}} - E_{\\mathrm{train}}"
+              ],
+              "items": [
+                "\\(E_{\\mathrm{train}}\\) 자체가 허용 오차보다 크고 \\(\\Delta E_{\\mathrm{gap}}\\) 이 작으면 모형 표현력 부족(고편향)이 주원인입니다.",
+                "\\(E_{\\mathrm{train}}\\) 은 매우 작은데 \\(\\Delta E_{\\mathrm{gap}}\\) 이 크게 벌어지면 과적합(고분산)이 주원인이므로 규제, 차원축소, 데이터 확충이 우선입니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-01-bias-variance",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.8 640 320.4' role='img' aria-label='모형 복잡도에 따른 편향 제곱(Bias^2) 감소, 분산(Var) 증가, 제거 불가능한 잡음 하한 σ^2, 훈련 오차 감소, 검증 오차 U곡선과 일반화 최적점입니다.'><text x='320.0' y='22.0' font-size='17.5' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>편향-분산 분해(E = σ² + Bias² + Var)와 최적점</text><line x1='84.0' y1='290.0' x2='532.5' y2='290.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M542.00 290.00 L532.50 294.20 L532.50 285.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='84.0' y1='290.0' x2='84.0' y2='73.5' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M84.00 64.00 L88.20 73.50 L79.80 73.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='548.0' y='295.0' font-size='15.75' fill='#1f2933' text-anchor='start' class='axis-name'>모형 복잡도</text><text x='84.0' y='56.0' font-size='15.75' fill='#1f2933' text-anchor='middle' class='axis-name'>오차</text><text x='150.9' y='316.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>단순(과소적합)</text><text x='307.0' y='316.0' font-size='15.75' fill='#065f46' text-anchor='middle' font-weight='700'>최적</text><text x='467.6' y='316.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>복잡(과적합)</text><text x='72.0' y='259.2' font-size='15.75' fill='#5a6472' text-anchor='end'>낮음</text><text x='72.0' y='118.5' font-size='15.75' fill='#5a6472' text-anchor='end'>높음</text><line x1='84.0' y1='247.6' x2='520' y2='247.6' stroke='#5a6472' stroke-width='1.5' stroke-dasharray='6 4' class='guide'/><text x='532.0' y='251.6' font-size='15.75' fill='#5a6472' text-anchor='start' font-weight='700'>잡음 σ²</text><path d='M101.8 174.7 L106.4 180.2 L111.0 185.5 L115.5 190.5 L120.1 195.2 L124.6 199.8 L129.2 204.1 L133.8 208.2 L138.3 212.1 L142.9 215.8 L147.4 219.4 L152.0 222.8 L156.5 226.0 L161.1 229.1 L165.7 232.0 L170.2 234.8 L174.8 237.4 L179.3 239.9 L183.9 242.3 L188.5 244.6 L193.0 246.8 L197.6 248.8 L202.1 250.8 L206.7 252.7 L211.3 254.5 L215.8 256.2 L220.4 257.8 L224.9 259.3 L229.5 260.8 L234.1 262.2 L238.6 263.5 L243.2 264.8 L247.7 266.0 L252.3 267.2 L256.8 268.3 L261.4 269.3 L266.0 270.3 L270.5 271.2 L275.1 272.1 L279.6 273.0 L284.2 273.8 L288.8 274.6 L293.3 275.3 L297.9 276.0 L302.4 276.7 L307.0 277.3 L311.6 277.9 L316.1 278.5 L320.7 279.1 L325.2 279.6 L329.8 280.1 L334.4 280.6 L338.9 281.0 L343.5 281.4 L348.0 281.8 L352.6 282.2 L357.2 282.6 L361.7 283.0 L366.3 283.3 L370.8 283.6 L375.4 283.9 L379.9 284.2 L384.5 284.5 L389.1 284.8 L393.6 285.0 L398.2 285.2 L402.7 285.5 L407.3 285.7 L411.9 285.9 L416.4 286.1 L421.0 286.3 L425.5 286.5 L430.1 286.6 L434.7 286.8 L439.2 286.9 L443.8 287.1 L448.3 287.2 L452.9 287.4 L457.5 287.5 L462.0 287.6 L466.6 287.7 L471.1 287.8 L475.7 287.9 L480.2 288.0 L484.8 288.1 L489.4 288.2 L493.9 288.3 L498.5 288.4 L503.0 288.5 L507.6 288.5 L512.2 288.6' fill='none' stroke='#7c3aed' stroke-width='2.0' stroke-linejoin='round' stroke-dasharray='5 4'/><path d='M101.8 287.1 L106.4 287.1 L111.0 287.1 L115.5 287.1 L120.1 287.1 L124.6 287.0 L129.2 287.0 L133.8 287.0 L138.3 286.9 L142.9 286.9 L147.4 286.8 L152.0 286.8 L156.5 286.7 L161.1 286.6 L165.7 286.5 L170.2 286.4 L174.8 286.3 L179.3 286.1 L183.9 286.0 L188.5 285.8 L193.0 285.6 L197.6 285.4 L202.1 285.2 L206.7 284.9 L211.3 284.6 L215.8 284.3 L220.4 284.0 L224.9 283.7 L229.5 283.3 L234.1 282.9 L238.6 282.5 L243.2 282.0 L247.7 281.6 L252.3 281.1 L256.8 280.5 L261.4 279.9 L266.0 279.3 L270.5 278.7 L275.1 278.0 L279.6 277.3 L284.2 276.6 L288.8 275.8 L293.3 274.9 L297.9 274.1 L302.4 273.2 L307.0 272.2 L311.6 271.2 L316.1 270.2 L320.7 269.1 L325.2 268.0 L329.8 266.8 L334.4 265.5 L338.9 264.3 L343.5 262.9 L348.0 261.5 L352.6 260.1 L357.2 258.6 L361.7 257.1 L366.3 255.5 L370.8 253.8 L375.4 252.1 L379.9 250.3 L384.5 248.4 L389.1 246.5 L393.6 244.5 L398.2 242.5 L402.7 240.4 L407.3 238.2 L411.9 236.0 L416.4 233.7 L421.0 231.3 L425.5 228.9 L430.1 226.3 L434.7 223.7 L439.2 221.1 L443.8 218.3 L448.3 215.5 L452.9 212.6 L457.5 209.6 L462.0 206.5 L466.6 203.4 L471.1 200.1 L475.7 196.8 L480.2 193.4 L484.8 189.9 L489.4 186.3 L493.9 182.6 L498.5 178.9 L503.0 175.0 L507.6 171.1 L512.2 167.0' fill='none' stroke='#059669' stroke-width='2.0' stroke-linejoin='round' stroke-dasharray='5 4'/><path d='M101.8 177.0 L106.4 180.6 L111.0 184.0 L115.5 187.4 L120.1 190.6 L124.6 193.7 L129.2 196.7 L133.8 199.6 L138.3 202.3 L142.9 205.0 L147.4 207.7 L152.0 210.2 L156.5 212.6 L161.1 214.9 L165.7 217.2 L170.2 219.4 L174.8 221.5 L179.3 223.6 L183.9 225.5 L188.5 227.4 L193.0 229.3 L197.6 231.1 L202.1 232.8 L206.7 234.4 L211.3 236.0 L215.8 237.6 L220.4 239.1 L224.9 240.5 L229.5 241.9 L234.1 243.3 L238.6 244.6 L243.2 245.8 L247.7 247.0 L252.3 248.2 L256.8 249.3 L261.4 250.4 L266.0 251.5 L270.5 252.5 L275.1 253.5 L279.6 254.4 L284.2 255.4 L288.8 256.2 L293.3 257.1 L297.9 257.9 L302.4 258.7 L307.0 259.5 L311.6 260.2 L316.1 261.0 L320.7 261.7 L325.2 262.3 L329.8 263.0 L334.4 263.6 L338.9 264.2 L343.5 264.8 L348.0 265.4 L352.6 265.9 L357.2 266.4 L361.7 266.9 L366.3 267.4 L370.8 267.9 L375.4 268.4 L379.9 268.8 L384.5 269.2 L389.1 269.7 L393.6 270.0 L398.2 270.4 L402.7 270.8 L407.3 271.2 L411.9 271.5 L416.4 271.8 L421.0 272.2 L425.5 272.5 L430.1 272.8 L434.7 273.1 L439.2 273.4 L443.8 273.6 L448.3 273.9 L452.9 274.1 L457.5 274.4 L462.0 274.6 L466.6 274.9 L471.1 275.1 L475.7 275.3 L480.2 275.5 L484.8 275.7 L489.4 275.9 L493.9 276.1 L498.5 276.3 L503.0 276.4 L507.6 276.6 L512.2 276.8' fill='none' stroke='#0072B2' stroke-width='2.4' stroke-linejoin='round'/><path d='M101.8 129.4 L106.4 134.9 L111.0 140.2 L115.5 145.1 L120.1 149.9 L124.6 154.4 L129.2 158.7 L133.8 162.8 L138.3 166.7 L142.9 170.3 L147.4 173.8 L152.0 177.2 L156.5 180.3 L161.1 183.3 L165.7 186.1 L170.2 188.8 L174.8 191.3 L179.3 193.7 L183.9 195.9 L188.5 198.0 L193.0 200.0 L197.6 201.8 L202.1 203.6 L206.7 205.2 L211.3 206.7 L215.8 208.1 L220.4 209.4 L224.9 210.6 L229.5 211.7 L234.1 212.7 L238.6 213.6 L243.2 214.5 L247.7 215.2 L252.3 215.8 L256.8 216.4 L261.4 216.8 L266.0 217.2 L270.5 217.5 L275.1 217.8 L279.6 217.9 L284.2 218.0 L288.8 218.0 L293.3 217.9 L297.9 217.7 L302.4 217.5 L307.0 217.1 L311.6 216.8 L316.1 216.3 L320.7 215.8 L325.2 215.1 L329.8 214.5 L334.4 213.7 L338.9 212.9 L343.5 212.0 L348.0 211.0 L352.6 209.9 L357.2 208.8 L361.7 207.6 L366.3 206.4 L370.8 205.0 L375.4 203.6 L379.9 202.1 L384.5 200.5 L389.1 198.9 L393.6 197.2 L398.2 195.4 L402.7 193.5 L407.3 191.5 L411.9 189.5 L416.4 187.4 L421.0 185.2 L425.5 182.9 L430.1 180.6 L434.7 178.1 L439.2 175.6 L443.8 173.0 L448.3 170.3 L452.9 167.5 L457.5 164.7 L462.0 161.7 L466.6 158.7 L471.1 155.6 L475.7 152.3 L480.2 149.0 L484.8 145.6 L489.4 142.1 L493.9 138.5 L498.5 134.9 L503.0 131.1 L507.6 127.2 L512.2 123.2' fill='none' stroke='#D55E00' stroke-width='2.8' stroke-linejoin='round'/><g data-layer='opt-point'><line x1='284.2' y1='218.0' x2='284.2' y2='290.0' stroke='#065f46' stroke-width='1.6' stroke-dasharray='5 4' class='guide'/><circle cx='284.2' cy='218.0' r='5.5' fill='#D55E00' stroke='#ffffff' stroke-width='1.8'/><text x='284.2' y='200.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>일반화 최적점</text></g><text x='182.1' y='170.5' font-size='15.75' fill='#7c3aed' text-anchor='start' font-weight='700'>Bias²</text><text x='532.0' y='174.4' font-size='15.75' fill='#065f46' text-anchor='start' font-weight='700'>Var</text><text x='532.0' y='274.0' font-size='15.75' fill='#1e3a8a' text-anchor='start' font-weight='700'>훈련 오차</text><text x='414.0' y='103.1' font-size='15.75' fill='#D55E00' text-anchor='end' font-weight='700'>검증 오차</text></svg>",
+            "title": "모형 복잡도에 따른 편향-분산과 검증 오차 U곡선",
+            "caption": "훈련 오차는 복잡도 증가에 따라 단조 감소하지만, 검증 오차는 편향과 분산이 균형을 이루는 최적점을 지나면 과적합으로 반등합니다.",
+            "tabLabel": "복잡도별 편향-분산과 오차"
+          },
+          {
+            "id": "fig-01-kfold-cv",
+            "kind": "process",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.8 640 390.6' role='img' aria-label='개발 집합 80%를 5개 폴드로 나누어 교차검증 평균으로 하이퍼파라미터를 선택한 뒤 개발 집합 재학습과 잠긴 시험 집합 20% 최종 1회 평가를 거쳐 성능을 보고하는 흐름입니다.'><text x='320.0' y='22.0' font-size='17.5' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>5-겹 교차검증(K-Fold CV)과 잠긴 시험 집합 평가 흐름</text><text x='238.0' y='54.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>개발 집합 (80 %)</text><text x='562.0' y='54.0' font-size='15.75' fill='#dc2626' text-anchor='middle' font-weight='700'>시험 (20 %)</text><text x='52.0' y='90.0' font-size='15.75' fill='#3a4252' text-anchor='end'>1회</text><rect data-group='body' x='62' y='66' width='64' height='36' rx='4' fill='#fef3c7' stroke='#d97706' stroke-width='1.4'/><text x='94.0' y='90.0' font-size='15.75' fill='#92400e' text-anchor='middle'>검증</text><rect data-group='body' x='131' y='66' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='163.0' y='90.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='200' y='66' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='232.0' y='90.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='269' y='66' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='301.0' y='90.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='338' y='66' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='370.0' y='90.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><text x='411.0' y='90.0' font-size='15.75' fill='#3a4252' text-anchor='start'>E1</text><text x='52.0' y='133.0' font-size='15.75' fill='#3a4252' text-anchor='end'>2회</text><rect data-group='body' x='62' y='109' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='94.0' y='133.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='131' y='109' width='64' height='36' rx='4' fill='#fef3c7' stroke='#d97706' stroke-width='1.4'/><text x='163.0' y='133.0' font-size='15.75' fill='#92400e' text-anchor='middle'>검증</text><rect data-group='body' x='200' y='109' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='232.0' y='133.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='269' y='109' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='301.0' y='133.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='338' y='109' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='370.0' y='133.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><text x='411.0' y='133.0' font-size='15.75' fill='#3a4252' text-anchor='start'>E2</text><text x='52.0' y='176.0' font-size='15.75' fill='#3a4252' text-anchor='end'>3회</text><rect data-group='body' x='62' y='152' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='94.0' y='176.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='131' y='152' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='163.0' y='176.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='200' y='152' width='64' height='36' rx='4' fill='#fef3c7' stroke='#d97706' stroke-width='1.4'/><text x='232.0' y='176.0' font-size='15.75' fill='#92400e' text-anchor='middle'>검증</text><rect data-group='body' x='269' y='152' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='301.0' y='176.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='338' y='152' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='370.0' y='176.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><text x='411.0' y='176.0' font-size='15.75' fill='#3a4252' text-anchor='start'>E3</text><text x='52.0' y='219.0' font-size='15.75' fill='#3a4252' text-anchor='end'>4회</text><rect data-group='body' x='62' y='195' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='94.0' y='219.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='131' y='195' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='163.0' y='219.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='200' y='195' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='232.0' y='219.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='269' y='195' width='64' height='36' rx='4' fill='#fef3c7' stroke='#d97706' stroke-width='1.4'/><text x='301.0' y='219.0' font-size='15.75' fill='#92400e' text-anchor='middle'>검증</text><rect data-group='body' x='338' y='195' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='370.0' y='219.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><text x='411.0' y='219.0' font-size='15.75' fill='#3a4252' text-anchor='start'>E4</text><text x='52.0' y='262.0' font-size='15.75' fill='#3a4252' text-anchor='end'>5회</text><rect data-group='body' x='62' y='238' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='94.0' y='262.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='131' y='238' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='163.0' y='262.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='200' y='238' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='232.0' y='262.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='269' y='238' width='64' height='36' rx='4' fill='#dce8f5' stroke='#2f6690' stroke-width='1.4'/><text x='301.0' y='262.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>훈련</text><rect data-group='body' x='338' y='238' width='64' height='36' rx='4' fill='#fef3c7' stroke='#d97706' stroke-width='1.4'/><text x='370.0' y='262.0' font-size='15.75' fill='#92400e' text-anchor='middle'>검증</text><text x='411.0' y='262.0' font-size='15.75' fill='#3a4252' text-anchor='start'>E5</text><rect data-group='body' x='502' y='66' width='124' height='174' rx='6' fill='#fee2e2' stroke='#dc2626' stroke-width='1.8' stroke-dasharray='6 4'/><text x='564.0' y='124.0' font-size='15.75' fill='#991b1b' text-anchor='middle' font-weight='700'>잠김</text><text x='564.0' y='158.0' font-size='15.75' fill='#991b1b' text-anchor='middle'>최종 1회</text><text x='564.0' y='188.0' font-size='15.75' fill='#991b1b' text-anchor='middle'>평가 전용</text><line x1='136.0' y1='276.0' x2='136.0' y2='294.5' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M136.00 304.00 L131.80 294.50 L140.20 294.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group='body' x='12' y='304' width='248' height='86' rx='6' fill='#fef3c7' stroke='#d97706' stroke-width='1.6'/><text x='68.0' y='342.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'>평균 =</text><g class='frac'><text x='88' y='329.92' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='700'>1</text><line x1='80.33' y1='336' x2='95.67' y2='336' stroke='#1f2933' stroke-width='1.02' stroke-linecap='butt'/><text x='88' y='353.26' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='700'>5</text></g><text x='108.0' y='342.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>Σ E<tspan dy='4' font-size='13.5'>i</tspan><tspan dy='-4'> (i=1..5)</tspan></text><text x='136.0' y='376.0' font-size='15.75' fill='#92400e' text-anchor='middle' font-weight='700'>λ, k 선택</text><line x1='260.0' y1='347.0' x2='276.5' y2='347.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M286.00 347.00 L276.50 351.20 L276.50 342.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group='body' x='286' y='304' width='154' height='86' rx='6' fill='#dce8f5' stroke='#2f6690' stroke-width='1.6'/><text x='363.0' y='338.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle' font-weight='700'>개발(80%)</text><text x='363.0' y='368.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle'>전체 재학습</text><line x1='440' y1='347.0' x2='468' y2='347.0' stroke='#dc2626' stroke-width='1.8'/><line x1='468' y1='347.0' x2='468' y2='196' stroke='#dc2626' stroke-width='1.8'/><line x1='468.0' y1='196.0' x2='492.5' y2='196.0' stroke='#dc2626' stroke-width='1.8' stroke-linecap='butt'/><path d='M502.00 196.00 L492.50 200.20 L492.50 191.80 Z' fill='#dc2626' stroke='#dc2626' stroke-width='0.75' stroke-linejoin='round'/><line x1='564.0' y1='240.0' x2='564.0' y2='294.5' stroke='#dc2626' stroke-width='1.8' stroke-linecap='butt'/><path d='M564.00 304.00 L559.80 294.50 L568.20 294.50 Z' fill='#dc2626' stroke='#dc2626' stroke-width='0.75' stroke-linejoin='round'/><rect data-group='body' x='502' y='304' width='124' height='86' rx='6' fill='#e6f4ea' stroke='#059669' stroke-width='1.6'/><text x='564.0' y='338.0' font-size='15.75' fill='#065f46' text-anchor='middle' font-weight='700'>최종 일반화</text><text x='564.0' y='368.0' font-size='15.75' fill='#065f46' text-anchor='middle' font-weight='700'>성능 보고</text></svg>",
+            "title": "5-겹 교차검증과 잠긴 최종 시험 집합 분할",
+            "caption": "개발 집합을 5개 폴드로 순환 검증해 초매개변수를 고르고, 잠긴 시험 집합은 최종 성능 보고에 단 1회만 사용합니다.",
+            "tabLabel": "5-겹 교차검증과 시험 분할"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ai01-test-leak",
+            "note": "「검증 집합 대신 시험 집합으로 차수나 \\(\\lambda\\) 를 여러 번 고르면 더 정확한 모델을 얻는다」고 생각하기 쉽습니다. 그렇지 않습니다 — 시험 집합을 모형 선택에 쓰는 순간 그 집합도 사실상 훈련 과정에 편입되어 일반화 성능을 과대평가하게 됩니다. 이렇게 믿기 쉬운 까닭은 시험 집합을 아껴 두고 따로 평가하는 일이 번거롭게 느껴지기 때문입니다. 바르게 보면 초매개변수 튜닝은 반드시 교차검증이나 검증 집합에서 끝내고, 시험 집합은 최종 보고 시 단 한 번만 열어야 합니다.",
+            "belief": "「검증 집합 대신 시험 집합으로 차수나 \\(\\lambda\\) 를 여러 번 고르면 더 정확한 모델을 얻는다」",
+            "refute": "시험 집합을 모형 선택에 쓰는 순간 일반화 성능을 과대평가하는 데이터 누출이 생깁니다.",
+            "why": "시험 집합을 따로 떼어 두고 교차검증을 돌리는 절차가 번거롭게 느껴지기 때문입니다.",
+            "model": "초매개변수 선택은 반드시 훈련 데이터 내부의 검증 분할(또는 교차검증)에서 마치고, 시험 집합은 최종 선정된 단 하나의 모형을 평가할 때만 씁니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch01-s2-01",
+            "title": "훈련과 검증의 정확도 차이",
+            "prompt": "결함 분류 모형의 훈련 정확도는 99.5 %, 검증 정확도는 68.0 %입니다. 두 자료의 분포와 전처리 조건이 비슷하다면 무엇을 의심하고 어떤 조정을 시험하겠나요?",
+            "answer": "과적합을 의심해 모형 복잡도를 줄이거나 규제를 강화하고 검증 성능을 다시 비교합니다. 자료를 다른 공장에서 수집했거나 전처리가 다르면 그 차이도 원인일 수 있습니다."
+          },
+          {
+            "id": "wu-ch01-s2-02",
+            "title": "고편향 상태에서 데이터만 늘릴 때의 한계",
+            "prompt": "훈련 오차와 검증 오차가 모두 높고 두 오차의 간격이 매우 좁을 때, 단순 선형 모형을 그대로 둔 채 훈련 표본 수만 10배로 늘리면 오차가 크게 줄어들까요?",
+            "answer": "아닙니다. 고편향(과소적합) 상태에서는 모형 표현력이 부족해 표본을 늘려도 체계적 오차가 남으므로, 특성 추가나 차수 확대처럼 복잡도를 높여야 합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "연속 진동 시계열 데이터의 교차검증 분할과 모형 선택 기준",
+          "prompt": "베어링 수명 시험 시편 10개에서 1초 간격으로 수집한 진동 프레임 데이터로 초매개변수를 고르고 최종 일반화 성능을 보고하는 절차를 고르시오.",
+          "slot1Label": "① 인접 시점 데이터 누출을 막는 분할 방식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "동일 시편 단위로 묶는 그룹 K-겹 분할(또는 과거→미래 시계열 분할)을 적용하고 시험 시편은 최종 1회만 평가"
+            },
+            {
+              "id": "b",
+              "label": "전체 1초 프레임을 시편 구분 없이 무작위로 섞어 80:20 분할한 뒤 시험 집합으로 최적 차수를 반복 선택하며 튜닝"
+            },
+            {
+              "id": "c",
+              "label": "훈련 오차가 0이 될 때까지 다항 차수를 계속 높이고 별도의 시험 집합 없이 훈련 집합 내부 정확도만 보고"
+            }
+          ],
+          "slot2Label": "② 검증 오차 평균이 비슷한 후보 중 과적합을 줄이는 선택 규칙",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "최소 평균 검증 오차 + 1표준오차 범위 안에서 가장 단순한 모형(1-표준오차 규칙) 채택"
+            },
+            {
+              "id": "y",
+              "label": "평균 검증 오차가 비슷할수록 훈련 오차를 더 낮추는 자유도가 가장 큰 고차 모형을 우선적으로 채택"
+            },
+            {
+              "id": "z",
+              "label": "훈련 오차와 검증 오차의 크기 차이가 가장 큰 모형을 골라 일반화 여유 폭을 최대로 확보"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "시편 단위 그룹 분할로 인접 프레임 누출을 차단하고, 1-표준오차 규칙으로 분산이 낮은 단순 모형을 선택하는 것이 정석입니다.",
+          "errMsg": "연속 프레임 무작위 분할이나 시험 집합 재사용은 성능 과대평가를 유발하며, 비슷한 검증 오차에서는 더 단순한 모형이 안전합니다."
+        }
+      },
+      {
+        "id": "sec-knn",
+        "num": "1.3절",
+        "heading": "거리 기반 비모수 학습 — k-최근접 이웃(k-NN)",
+        "topicTag": "비모수 학습, 민코프스키, 유클리드, 맨해튼 거리, k-NN 사후확률, 훈련 통계 표준화, 차원의 저주",
+        "defaultAsset": "fig-01-knn-boundary",
+        "assets": [
+          "fig-01-knn-boundary",
+          "fig-01-distance-metrics",
+          "causal-ch01-ml"
+        ],
+        "beats": [
+          {
+            "id": "sec-knn-b1",
+            "anchor": "비모수 k-NN은 전역 함수 꼴을 가정하지 않고 질의점 주변 k개 이웃으로 예측하며, 민코프스키 거리 차수 p에 따라 단위 등고선 기하가 달라집니다.",
+            "prose": "모수적 방법이 데이터 전체가 직선이나 정규분포 같은 고정된 전역 함수 꼴을 따른다고 가정한다면, **비모수(nonparametric) 방법**은 사전에 전역 함수 꼴을 가정하지 않고 질의점 \\(\\mathbf{x}\\) 주변의 지역(local) 훈련 표본만으로 예측합니다. 그 대표 알고리즘이 **k-최근접 이웃(k-NN, k-nearest neighbor)**이며, 두 \\(d\\) 차원 특성 벡터 \\(\\mathbf{x}, \\mathbf{x}^{t}\\) 의 유사도는 일반화된 **민코프스키(\\(L_p\\)) 거리**로 측정합니다.\n\n\\(d_{p}(\\mathbf{x}, \\mathbf{x}^{t}) = \\left(\\sum_{j=1}^{d} |x_{j} - x_{j}^{t}|^{p}\\right)^{\\frac{1}{p}}\\)\n\n매개변수 \\(p\\) 의 선택에 따라 공학에서 자주 쓰는 세 가지 대표 거리 지표와 단위 거리 등고선의 기하 형태가 결정됩니다.\n\n| 거리 이름 | 수식 | 단위 등고선 기하 | 특징 및 공학 쓰임 |\n|---|---|---|---|\n| **맨해튼**(\\(L_1\\)) | 좌표 차이 절댓값의 합 | 마름모 | 축 방향 이동 비용, 이상치 차원에 상대적으로 강건 |\n| **유클리드**(\\(L_2\\)) | \\(d_{2} = \\sqrt{\\sum_{j=1}^{d} (x_{j} - x_{j}^{t})^{2}}\\) | 원(구) | 표준 직선 거리, 회전 불변, 스케일 차이에 매우 민감 |\n| **체비쇼프**(\\(L_\\infty\\)) | 좌표 차이 절댓값의 최댓값 | 정사각형(초입방체) | 가장 크게 벗어난 단일 센서 오차 기준으로 판정 |\n\n\\(d_{1} = \\sum_{j=1}^{d} |x_{j} - x_{j}^{t}|,\\qquad d_{\\infty} = \\max_{j} |x_{j} - x_{j}^{t}|\\)\n\n회전 불변성이 필요한 물리 좌표 공간에서는 유클리드 거리가 기본이지만, 여러 센서 중 특정 한 채널의 돌발 오차가 큰 환경에서는 맨해튼 거리가, 어느 한 센서라도 허용 공차를 넘는지 감시하는 검사에서는 체비쇼프 거리가 유리합니다.",
+            "stageState": {
+              "assetId": "fig-01-distance-metrics",
+              "focusLayers": [
+                "curse-dim"
+              ],
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "민코프스키 거리 가족과 특수 극한",
+              "chunks": [
+                "d_{1} = \\sum_{j=1}^{d} |x_{j} - x_{j}^{t}|,\\qquad d_{2} = \\sqrt{\\sum_{j=1}^{d} (x_{j} - x_{j}^{t})^{2}},\\qquad d_{\\infty} = \\lim_{p \\to \\infty} d_{p} = \\max_{j} |x_{j} - x_{j}^{t}|"
+              ],
+              "items": [
+                "\\(p \\ge 1\\) 일 때 민코프스키 거리는 비음성, 대칭성, 삼각부등식을 모두 만족하는 정식 거리(metric)입니다.",
+                "유클리드 거리는 직교 회전 변환에 불변하지만 각 축의 단위 배율 변환에는 매우 민감합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-knn-b2",
+            "anchor": "k-NN 분류의 다수결 규칙 \\(\\bar{P}(C_i|\\mathbf{x}) = \\frac{k_i}{k}\\) 은 동일 반경 부피의 비모수 밀도 추정치를 베이즈 정리에 대입해 부피와 클래스 표본 수를 약분한 결과입니다.",
+            "prose": "k-NN 분류의 이웃 다수결 규칙은 단순한 경험적 직관이 아니라 비모수 밀도 추정과 베이즈 정리의 직접적 귀결입니다. 질의점 \\(\\mathbf{x}\\) 를 중심으로 정확히 \\(k\\) 개의 훈련 표본을 품는 최소 초구(또는 거리 영역)의 부피를 \\(V^{k}(\\mathbf{x})\\) 라 하고, 그 영역 안에 속한 클래스 \\(C_i\\) 의 표본 수를 \\(k_i\\) (\\(\\sum_{i} k_i = k\\)), 전체 훈련 집합의 클래스 \\(C_i\\) 표본 수를 \\(N_i\\) (\\(\\sum_{i} N_i = N\\))라 둡니다.\n\n이때 각 클래스의 조건부 확률밀도와 사전확률에 대한 비모수 추정치는 다음과 같이 세워집니다.\n\n\\(\\bar{p}(\\mathbf{x}|C_i) = \\frac{k_i}{N_i V^{k}(\\mathbf{x})},\\qquad \\bar{P}(C_i) = \\frac{N_i}{N}\\)\n\n두 추정치를 베이즈 정리에 대입하면 분자와 분모에서 \\(N_i\\), \\(N\\), 그리고 모든 클래스에 공통인 최소 부피 \\(V^{k}(\\mathbf{x})\\) 가 남김없이 소거되어 깔끔한 다수결 사후확률 추정치를 얻습니다.\n\n\\(\\bar{P}(C_i|\\mathbf{x}) = \\frac{\\bar{p}(\\mathbf{x}|C_i)\\bar{P}(C_i)}{\\sum_{j} \\bar{p}(\\mathbf{x}|C_j)\\bar{P}(C_j)} = \\frac{k_i}{\\sum_{j} k_j} = \\frac{k_i}{k}\\)\n\n따라서 k-NN **분류**는 사후확률 추정치 \\(\\frac{k_i}{k}\\) 가 가장 큰 클래스, 즉 가장 가까운 \\(k\\) 개 이웃 중 다수표를 얻은 클래스를 선택하며, 이진 분류에서는 동점을 피하기 위해 주로 홀수 \\(k\\) 를 사용합니다.",
+            "stageState": {
+              "assetId": "fig-01-knn-boundary",
+              "focusLayers": [
+                "vote-summary"
+              ],
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "k-NN 비모수 밀도 추정과 베이즈 정리 약분",
+              "chunks": [
+                "\\bar{p}(\\mathbf{x}|C_i)\\bar{P}(C_i) = \\left(\\frac{k_i}{N_i V^{k}(\\mathbf{x})}\\right)\\left(\\frac{N_i}{N}\\right) = \\frac{k_i}{N V^{k}(\\mathbf{x})},\\qquad \\bar{P}(C_i|\\mathbf{x}) = \\frac{k_i}{k}"
+              ],
+              "items": [
+                "모든 클래스에 동일한 질의점 반경 부피 \\(V^{k}(\\mathbf{x})\\) 를 적용해야 분자·분모에서 부피가 정확히 약분됩니다.",
+                "분류 경계에서 동점이 생길 때는 홀수 \\(k\\) 선택, 거리 가중 투표, 또는 최근접 \\(1\\) 개 이웃 우선 규칙으로 타이브레이크를 정의합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-knn-b3",
+            "anchor": "k-NN 회귀는 최근접 k개 이웃 출력의 산술평균 또는 역거리 가중 평균 \\(r_{\\mathrm{w}}(\\mathbf{x})\\) 을 쓰며, 일치점에서는 해당 표본의 값을 직접 반환합니다.",
+            "prose": "정답 \\(r^{t}\\) 이 연속 실수인 **k-NN 회귀**에서는 질의점 \\(\\mathbf{x}\\) 와 가장 가까운 \\(k\\) 개 이웃의 출력값 \\(r^{(1)}, \\ldots, r^{(k)}\\) 을 평균 내어 예측합니다. 모든 이웃에 같은 비중을 주는 **단순 평균**과, 질의점에 가까울수록 큰 가중치 \\(w_t = \\frac{1}{d_t}\\) 를 부여하는 **거리 가중 회귀(distance-weighted k-NN)** 두 가지가 널리 쓰입니다.\n\n\\(r_{\\mathrm{pred}}(\\mathbf{x}) = \\frac{1}{k} \\sum_{t=1}^{k} r^{(t)},\\qquad r_{\\mathrm{w}}(\\mathbf{x}) = \\frac{\\sum_{t=1}^{k} w_t r^{(t)}}{\\sum_{t=1}^{k} w_t}\\)\n\n거리 가중 회귀에서 질의점이 특정 훈련 표본과 정확히 일치해 거리 \\(d_t = 0\\) 이 되면 분모가 발산하므로 그 표본의 출력값 \\(r^{(t)}\\) 을 그대로 반환하며, 수치 계산 구현에서는 작은 양수 \\(\\epsilon\\) 을 더해 \\(w_t = \\frac{1}{d_t + \\epsilon}\\) 로 안정화합니다.\n\n구체적인 1차원 계산으로 차이를 확인해 보겠습니다. 훈련 점 \\((x, r)\\) 이 \\((1, 10),\\ (2, 14),\\ (5, 24),\\ (7, 30)\\) 일 때 질의점 \\(x = 3\\) 과의 거리 \\(|3 - x|\\) 는 차례로 \\(2,\\ 1,\\ 2,\\ 4\\) 이므로 \\(k = 3\\) 최근접 이웃은 \\(x = 1, 2, 5\\) 입니다. 단순 평균 예측값은 \\(r_{\\mathrm{pred}}(3) = \\frac{10 + 14 + 24}{3} = 16.0\\) 이지만, 역거리 가중치 \\((\\frac{1}{2}, 1, \\frac{1}{2})\\) 를 적용하면 더 가까운 \\(x = 2\\) 쪽의 비중이 커져 \\(r_{\\mathrm{w}}(3) = \\frac{0.5(10) + 1.0(14) + 0.5(24)}{0.5 + 1.0 + 0.5} = \\frac{31}{2} = 15.5\\) 를 얻습니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 2
+            },
+            "rigor": {
+              "title": "단순 평균 대 역거리 가중 k-NN 회귀 비교",
+              "chunks": [
+                "w_t = \\frac{1}{d_t}\\ (d_t > 0),\\qquad w_t = \\frac{1}{d_t + \\epsilon}\\ (\\text{수치 안정화})"
+              ],
+              "items": [
+                "거리 가중 회귀는 \\(k\\) 를 다소 크게 잡아도 멀리 떨어진 이웃의 영향이 자동으로 줄어 경계 뭉개짐을 완화합니다.",
+                "다만 질의점이 훈련 데이터 범위를 벗어난 외삽 구간에 놓이면 k-NN 회귀는 가장 가까운 경계 표본들의 평균 범위 밖으로 값을 추론하지 못합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-knn-b4",
+            "anchor": "단위와 분산이 다른 특성을 그대로 유클리드 거리에 넣으면 큰 스케일 축이 거리를 독점하므로, 반드시 훈련 집합 통계만으로 표준화하거나 정규화해야 합니다.",
+            "prose": "유클리드 거리는 입력 특성 사이의 단위 차이에 무방비합니다. 예를 들어 회전기계 진단에서 회전속도(1000~3000 rpm)와 진동 속도(0.1~0.5 mm/s)를 원시 값 그대로 거리 식에 투입하면, 회전속도의 사소한 변화(20 rpm)가 제곱항 \\(20^{2} = 400\\) 을 만드는 반면 진동 속도의 치명적 급증(0.6 mm/s)은 \\(0.6^{2} = 0.36\\) 에 불과해 회전속도 축이 거리를 천 배 이상 지배하게 됩니다. 따라서 거리 계산 전에 모든 특성을 동등한 척도로 맞추는 **표준화(\\(z\\)-score)** 또는 **최소-최대 정규화(min-max scaling)**가 필수입니다.\n\n\\(z_{j} = \\frac{x_{j} - \\mu_{j,\\mathrm{train}}}{\\sigma_{j,\\mathrm{train}}},\\qquad x_{\\mathrm{mm},j} = \\frac{x_{j} - x_{j,\\min,\\mathrm{train}}}{x_{j,\\max,\\mathrm{train}} - x_{j,\\min,\\mathrm{train}}}\\)\n\n이때 반드시 지켜야 할 원칙은 **평균 \\(\\mu_j\\), 표준편차 \\(\\sigma_j\\), 최소·최댓값을 오직 훈련 집합에서만 계산**해 검증 집합, 시험 집합, 그리고 현장 새 질의점에 그대로 적용하는 것입니다. 전체 데이터를 합쳐 통계를 산출하면 시험 데이터의 분포 정보가 학습 단계로 미리 스며드는 **데이터 누출(data leakage)**이 발생해 일반화 성능이 과대평가됩니다. 표준화는 축별 스케일만 보정하므로, 두 센서 사이의 강한 상관관계까지 동시에 보정해야 하는 문제에서는 뒤 단원(3장)에서 다루는 마할라노비스 거리로 확장합니다.",
+            "stageState": {
+              "assetId": "fig-01-knn-boundary",
+              "focusLayers": [
+                "vote-summary"
+              ],
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "훈련 통계 고정 스케일링과 데이터 누출 차단",
+              "chunks": [
+                "z_{j}^{\\mathrm{test}} = \\frac{x_{j}^{\\mathrm{test}} - \\mu_{j,\\mathrm{train}}}{\\sigma_{j,\\mathrm{train}}}"
+              ],
+              "items": [
+                "표준화는 이상치가 있을 때도 구간 전체가 압축되지 않아 실전 센서 데이터에서 최소-최대 정규화보다 안정적입니다.",
+                "K-겹 교차검증에서는 매 폴드마다 훈련 폴드만으로 \\(\\mu_j, \\sigma_j\\) 를 새로 계산해 검증 폴드에 적용해야 누출이 완전히 차단됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-knn-b5",
+            "anchor": "이웃 수 k가 작을수록 과적합되고 차원 d가 커질수록 국소 이웃이 멀어지는 차원의 저주(\\(\\ell = f^{\\frac{1}{d}}\\))가 나타나 k-NN의 국소 근사가 무너집니다.",
+            "prose": "이웃 수 \\(k\\) 는 비모수 k-NN에서 편향-분산 절충을 조절하는 핵심 손잡이입니다. \\(k = 1\\) 이면 보로노이(Voronoi) 결정 경계가 모든 훈련 점을 정확히 통과해 훈련 오차는 \\(0\\) 이 되지만, 경계 근처에 섞인 잡음 표본 하나마다 섬 모양의 오분류 영역이 생기는 고분산(과적합) 모형이 됩니다. 반대로 \\(k\\) 가 지나치게 커져 \\(N\\) 에 가까워지면 지역적인 분포 패턴이 모두 뭉개지고 항상 전체 다수 클래스만 고르는 고편향(과소적합) 모형으로 퇴화합니다.\n\n여기에 고차원 입력 공간의 근본적 한계인 **차원의 저주(curse of dimensionality)**가 겹칩니다. 단위 초입방체 \\([0, 1]^{d}\\) 에 데이터가 균일하게 분포할 때 전체 부피의 비율 \\(f\\) (예: \\(f = 0.10\\))를 담는 부분 초입방체의 한 변 길이 \\(\\ell\\) 는 부피 식 \\(\\ell^{d} = f\\) 로부터 다음과 같이 결정됩니다.\n\n\\(\\ell = f^{\\frac{1}{d}}\\)\n\n\\(f = 0.10\\) 을 대입하면 2차원에서는 \\(\\ell = 0.10^{\\frac{1}{2}} \\approx 0.316\\) 으로 각 축 범위의 약 32 % 만 덮으면 되지만, 5차원에서는 \\(\\ell = 0.10^{\\frac{1}{5}} \\approx 0.631\\), 10차원에서는 \\(\\ell = 0.10^{\\frac{1}{10}} \\approx 0.794\\) 로 뛰어오릅니다. 즉 10차원 공간에서는 각 센서 범위의 약 80 % 를 훑어야 겨우 전체의 10 % 이웃을 찾을 수 있어 '가까운 이웃'조차 실제로는 멀리 떨어지며 국소 근사가 붕괴합니다.",
+            "stageState": {
+              "assetId": "fig-01-distance-metrics",
+              "focusLayers": [
+                "curse-dim"
+              ],
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "차원의 저주 지수 법칙과 표본 밀도 희박화",
+              "chunks": [
+                "\\ell^{d} = f \\Longrightarrow \\ell = f^{\\frac{1}{d}},\\qquad \\lim_{d \\to \\infty} f^{\\frac{1}{d}} = 1\\ (0 < f < 1)"
+              ],
+              "items": [
+                "동일한 국소 이웃 간격 \\(\\ell\\) 을 유지하려면 필요한 훈련 표본 수가 차원 \\(d\\) 에 대해 \\(\\ell^{-d}\\) 로 지수 폭발합니다.",
+                "고차원 센서 배열에서는 k-NN 적용 전 특징 선택이나 주성분분석(PCA)으로 유효 차원을 먼저 낮추어야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-knn-b6",
+            "anchor": "지연 학습인 k-NN은 추론마다 O(Nd) 비교가 들므로 압축 최근접 이웃(CNN)으로 경계 표본만 남기되, k > 1에서는 과반표 확보를 위한 경계 중복 저장을 주의해야 합니다.",
+            "prose": "모수적 모델이 훈련 단계에서 소수의 가중치만 구해 저장하고 추론을 즉시 끝내는 것과 달리, k-NN은 훈련 단계가 데이터를 메모리에 그대로 저장하는 것뿐인 **지연 학습(lazy learning)**입니다. 그 대가로 새 질의점 \\(1\\) 개를 예측할 때마다 저장된 \\(N\\) 개의 훈련 표본과 \\(d\\) 차원 거리를 모두 계산해야 하므로 추론 시간 복잡도가 \\(O(Nd)\\) 에 달하며, 대규모 실시간 제어 시스템에서는 메모리와 응답 지연이 큰 부담이 됩니다.\n\n이 계산 비용과 저장 공간을 줄이기 위해 결정 경계 형성에 기여하지 않는 클래스 내부의 중복 표본을 제거하고 경계 부근의 핵심 표본만 남기는 **압축 최근접 이웃(CNN, condensed nearest neighbor)** 기법을 활용합니다. CNN은 초기 부분집합 \\(Z\\) 에 표본을 하나씩 검사해 현재 \\(Z\\) 로 오분류되는 표본만 추가하는 반복 절차를 통해 원래 \\(1\\)-NN 분류 성능을 유지하는 작은 대표 집합을 구성합니다.\n\n다만 \\(k > 1\\) 인 k-NN에서 CNN으로 훈련 오차 \\(0\\) 을 달성하려 할 때는 중요한 주의점이 생깁니다. 결정 경계 바로 옆의 어떤 표본 주변에 타 클래스 대표 표본이 다수 몰려 있으면 해당 표본을 \\(Z\\) 에 한 번만 추가해서는 여전히 다수결에서 패배할 수 있으므로, 과반표를 확보하기 위해 경계 표본을 중복 저장하거나 별도 편집 규칙을 병행해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 2
+            },
+            "rigor": {
+              "title": "지연 학습 추론 복잡도와 CNN 압축 원리",
+              "chunks": [
+                "T_{\\mathrm{query}} = O(Nd),\\qquad |Z_{\\mathrm{CNN}}| \\ll N"
+              ],
+              "items": [
+                "저차원 공간에서는 KD-트리나 볼-트리로 탐색을 가속할 수 있으나, 차원 \\(d\\) 가 커지면 트리 분할 효율도 떨어져 결국 선형 탐색에 근접합니다.",
+                "CNN은 표본 입력 순서에 따라 최종 압축 집합 \\(Z\\) 가 달라질 수 있으며, 잡음 표본을 먼저 제거하는 편집(edited) NN과 결합하면 일반화가 개선됩니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-01-knn-boundary",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.8 640 354.4' role='img' aria-label='1:1 등축척 평면 위에서 질의점 x=(2.5, 3.5)를 중심으로 k=1 원은 B(정상)만 포함하고 k=3 원은 B, C, E를 포함해 결함 2 대 정상 1로 판정합니다.'><text x='320.0' y='22.0' font-size='17.5' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>k-최근접 이웃: 등축척 유클리드 원과 k=1 대 k=3</text><line x1='76.0' y1='294.0' x2='362.3' y2='294.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M371.80 294.00 L362.30 298.20 L362.30 289.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='76.0' y1='294.0' x2='76.0' y2='75.7' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M76.00 66.20 L80.20 75.70 L71.80 75.70 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='381.8' y='299.0' font-size='15.75' fill='#1f2933' text-anchor='start' class='axis-name'>x₁</text><text x='76.0' y='58.2' font-size='15.75' fill='#1f2933' text-anchor='middle' class='axis-name'>x₂</text><line x1='123.6' y1='294.0' x2='123.6' y2='300.0' stroke='#3a4252' stroke-width='1.3'/><text x='123.6' y='320.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>1</text><line x1='191.6' y1='294.0' x2='191.6' y2='300.0' stroke='#3a4252' stroke-width='1.3'/><text x='191.6' y='320.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>2</text><line x1='259.6' y1='294.0' x2='259.6' y2='300.0' stroke='#3a4252' stroke-width='1.3'/><text x='259.6' y='320.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>3</text><line x1='327.6' y1='294.0' x2='327.6' y2='300.0' stroke='#3a4252' stroke-width='1.3'/><text x='327.6' y='320.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>4</text><line x1='70.0' y1='226.0' x2='76.0' y2='226.0' stroke='#3a4252' stroke-width='1.3'/><text x='64.0' y='231.0' font-size='15.75' fill='#3a4252' text-anchor='end'>3</text><line x1='70.0' y1='158.0' x2='76.0' y2='158.0' stroke='#3a4252' stroke-width='1.3'/><text x='64.0' y='163.0' font-size='15.75' fill='#3a4252' text-anchor='end'>4</text><line x1='70.0' y1='90.0' x2='76.0' y2='90.0' stroke='#3a4252' stroke-width='1.3'/><text x='64.0' y='95.0' font-size='15.75' fill='#3a4252' text-anchor='end'>5</text><circle cx='225.6' cy='192.0' r='88.4' fill='#f6e6d4' fill-opacity='0.24' stroke='#D55E00' stroke-width='1.8' stroke-dasharray='6 4'/><circle cx='225.6' cy='192.0' r='39.7' fill='#dce8f5' fill-opacity='0.44' stroke='#0072B2' stroke-width='2.0'/><text x='229.6' y='220.7' font-size='15.75' fill='#1e3a8a' text-anchor='middle' font-weight='700'>k=1</text><text x='326.0' y='244.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>k=3</text><circle cx='123.6' cy='226.0' r='5.8' fill='#0072B2' stroke='#ffffff' stroke-width='1.5'/><text x='120.0' y='266.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>A(정상)</text><circle cx='191.6' cy='212.4' r='5.8' fill='#0072B2' stroke='#ffffff' stroke-width='1.5'/><text x='218.0' y='262.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>B(정상)</text><circle cx='259.6' cy='124.0' r='5.8' fill='#D55E00' stroke='#ffffff' stroke-width='1.5'/><text x='310.0' y='134.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>C(결함)</text><circle cx='327.6' cy='90.0' r='5.8' fill='#D55E00' stroke='#ffffff' stroke-width='1.5'/><text x='342.0' y='95.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>D(결함)</text><circle cx='225.6' cy='103.6' r='5.8' fill='#D55E00' stroke='#ffffff' stroke-width='1.5'/><text x='225.6' y='86.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>E(결함)</text><rect x='220.6' y='187.0' width='10' height='10' fill='#1f2933' stroke='#ffffff' stroke-width='1.5' transform='rotate(45 225.6 192.0)'/><text x='239.6' y='182.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>x</text><g data-layer='vote-summary'><rect data-group='body' x='446' y='114' width='184' height='146' rx='7' fill='#f8fafc' stroke='#3a4252' stroke-width='1.5'/><text x='538.0' y='142.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>다수결 판정 비교</text><line x1='458' y1='154' x2='618' y2='154' stroke='#e5e7eb' stroke-width='1.2'/><text x='538.0' y='182.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle' font-weight='700'>k=1: B → 정상</text><text x='538.0' y='212.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>k=3: B, C, E</text><text x='538.0' y='240.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>결함 (2 vs 1)</text></g><text x='260.0' y='350.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>1:1 등축척 좌표계 위 유클리드 거리 원</text></svg>",
+            "title": "k-최근접 이웃에서 k=1과 k=3의 판정 차이",
+            "caption": "질의점 x=(2.5, 3.5)에서 k=1이면 정상 B 1표이지만, k=3으로 넓히면 결함 2표 대 정상 1표로 판정이 바뀝니다.",
+            "tabLabel": "k-NN: k=1과 k=3 판정"
+          },
+          {
+            "id": "fig-01-distance-metrics",
+            "kind": "comparative",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.8 640 336.6' role='img' aria-label='왼쪽은 단위 등고선 ||x||_p=1의 L1 마름모, L2 원, L∞ 정사각형 비교이고, 오른쪽은 10% 부피를 담는 축 비율 ℓ=0.1^(1/d) 곡선입니다.'><text x='320.0' y='22.0' font-size='17.5' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>노름 단위 등고선(‖x‖<tspan dy='4' font-size='14.0'>p</tspan><tspan dy='-4'>=1)과 고차원 국소성 붕괴</tspan></text><text x='148.0' y='54.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>(a) 단위 등고선 (‖x‖<tspan dy='4' font-size='13.5'>p</tspan><tspan dy='-4'> = 1)</tspan></text><line x1='56.0' y1='194.0' x2='234.5' y2='194.0' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M244.00 194.00 L234.50 198.20 L234.50 189.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='148.0' y1='284.0' x2='148.0' y2='109.5' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M148.00 100.00 L152.20 109.50 L143.80 109.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='252.0' y='199.0' font-size='15.75' fill='#1f2933' text-anchor='start' class='axis-name'>x₁</text><text x='148.0' y='92.0' font-size='15.75' fill='#1f2933' text-anchor='middle' class='axis-name'>x₂</text><rect x='86.0' y='132.0' width='124.0' height='124.0' fill='none' stroke='#059669' stroke-width='2.0' stroke-dasharray='6 4'/><circle cx='148.0' cy='194.0' r='62.0' fill='#dce8f5' fill-opacity='0.35' stroke='#0072B2' stroke-width='2.2'/><path d='M148.0 132.0 L210.0 194.0 L148.0 256.0 L86.0 194.0 Z' fill='#fef3c7' fill-opacity='0.45' stroke='#D55E00' stroke-width='2.2' stroke-linejoin='round'/><text x='222.0' y='220.0' font-size='15.75' fill='#3a4252' text-anchor='start'>+1</text><text x='74.0' y='220.0' font-size='15.75' fill='#3a4252' text-anchor='end'>−1</text><text x='134.0' y='120.0' font-size='15.75' fill='#3a4252' text-anchor='end'>+1</text><text x='134.0' y='280.0' font-size='15.75' fill='#3a4252' text-anchor='end'>−1</text><line x1='36' y1='318' x2='56' y2='318' stroke='#D55E00' stroke-width='2.4'/><text x='64.0' y='323.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>L₁</text><line x1='112' y1='318' x2='132' y2='318' stroke='#0072B2' stroke-width='2.4'/><text x='140.0' y='323.0' font-size='15.75' fill='#1e3a8a' text-anchor='start' font-weight='700'>L₂</text><line x1='188' y1='318' x2='208' y2='318' stroke='#059669' stroke-width='2.2' stroke-dasharray='5 3'/><text x='216.0' y='323.0' font-size='15.75' fill='#065f46' text-anchor='start' font-weight='700'>L∞</text><line x1='300' y1='42' x2='300' y2='336' stroke='#e5e7eb' stroke-width='1.5'/><g data-layer='curse-dim'><text x='474.0' y='54.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>(b) 10 % 부피 축 비율 ℓ</text><line x1='366.0' y1='272.0' x2='588.5' y2='272.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M598.00 272.00 L588.50 276.20 L588.50 267.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='366.0' y1='272.0' x2='366.0' y2='115.5' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M366.00 106.00 L370.20 115.50 L361.80 115.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='606.0' y='277.0' font-size='15.75' fill='#1f2933' text-anchor='start' class='axis-name'>d</text><text x='366.0' y='94.5' font-size='15.75' fill='#1f2933' text-anchor='middle' class='axis-name'>ℓ</text><line x1='366.0' y1='132.0' x2='586' y2='132.0' stroke='#e5e7eb' stroke-width='1.3' stroke-dasharray='5 4' class='guide'/><line x1='361.0' y1='272.0' x2='366.0' y2='272.0' stroke='#3a4252' stroke-width='1.3'/><text x='354.0' y='277.0' font-size='15.75' fill='#3a4252' text-anchor='end'>0</text><line x1='361.0' y1='202.0' x2='366.0' y2='202.0' stroke='#3a4252' stroke-width='1.3'/><text x='354.0' y='207.0' font-size='15.75' fill='#3a4252' text-anchor='end'>0.5</text><line x1='361.0' y1='132.0' x2='366.0' y2='132.0' stroke='#3a4252' stroke-width='1.3'/><text x='354.0' y='137.0' font-size='15.75' fill='#3a4252' text-anchor='end'>1.0</text><line x1='377.0' y1='272.0' x2='377.0' y2='278.0' stroke='#3a4252' stroke-width='1.3'/><text x='377.0' y='298.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>1</text><line x1='476.0' y1='272.0' x2='476.0' y2='278.0' stroke='#3a4252' stroke-width='1.3'/><text x='476.0' y='298.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>10</text><line x1='586.0' y1='272.0' x2='586.0' y2='278.0' stroke='#3a4252' stroke-width='1.3'/><text x='586.0' y='298.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>20</text><path d='M377.0 258.0 L379.6 250.2 L382.2 242.6 L384.8 235.5 L387.4 229.0 L390.1 223.1 L392.7 217.8 L395.3 213.0 L397.9 208.7 L400.5 204.8 L403.1 201.2 L405.7 198.0 L408.4 195.0 L411.0 192.3 L413.6 189.8 L416.2 187.5 L418.8 185.3 L421.4 183.4 L424.0 181.5 L426.6 179.8 L429.2 178.2 L431.9 176.7 L434.5 175.3 L437.1 174.0 L439.7 172.7 L442.3 171.5 L444.9 170.4 L447.5 169.4 L450.1 168.4 L452.8 167.4 L455.4 166.5 L458.0 165.7 L460.6 164.9 L463.2 164.1 L465.8 163.4 L468.4 162.7 L471.1 162.0 L473.7 161.3 L476.3 160.7 L478.9 160.1 L481.5 159.6 L484.1 159.0 L486.7 158.5 L489.3 158.0 L491.9 157.5 L494.6 157.0 L497.2 156.6 L499.8 156.1 L502.4 155.7 L505.0 155.3 L507.6 154.9 L510.2 154.5 L512.9 154.2 L515.5 153.8 L518.1 153.5 L520.7 153.1 L523.3 152.8 L525.9 152.5 L528.5 152.2 L531.1 151.9 L533.8 151.6 L536.4 151.3 L539.0 151.1 L541.6 150.8 L544.2 150.5 L546.8 150.3 L549.4 150.1 L552.0 149.8 L554.6 149.6 L557.3 149.4 L559.9 149.1 L562.5 148.9 L565.1 148.7 L567.7 148.5 L570.3 148.3 L572.9 148.1 L575.5 147.9 L578.2 147.8 L580.8 147.6 L583.4 147.4 L586.0 147.2' fill='none' stroke='#dc2626' stroke-width='2.5' stroke-linejoin='round'/><text x='552.0' y='254.0' font-size='15.75' fill='#991b1b' text-anchor='end' font-weight='700'>ℓ = 0.1</text><g class='frac'><text x='561' y='216.92' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#991b1b' font-weight='700'><tspan font-size='13.2'>1</tspan></text><line x1='553.33' y1='223' x2='568.67' y2='223' stroke='#991b1b' stroke-width='1.02' stroke-linecap='butt'/><text x='561' y='240.26' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#991b1b' font-weight='700'><tspan font-size='13.2'>d</tspan></text></g><circle cx='388.0' cy='227.7' r='4.8' fill='#dc2626' stroke='#ffffff' stroke-width='1.5'/><text x='398.0' y='245.7' font-size='15.75' fill='#991b1b' text-anchor='start' font-weight='700'>d=2: 0.32</text><circle cx='476.0' cy='160.8' r='4.8' fill='#dc2626' stroke='#ffffff' stroke-width='1.5'/><text x='484.0' y='192.8' font-size='15.75' fill='#991b1b' text-anchor='start' font-weight='700'>d=10: 0.79</text><text x='474.0' y='324.0' font-size='15.75' fill='#5a6472' text-anchor='middle'>차원 d가 커질수록 ℓ → 1</text></g></svg>",
+            "title": "거리 노름 단위 등고선과 차원의 저주 곡선",
+            "caption": "왼쪽은 L1 마름모·L2 원·L∞ 정사각형 단위 등고선이고, 오른쪽은 차원 d 증가에 따라 10 % 부피 확보에 필요한 축 비율 ℓ이 1에 수렴하는 모습입니다.",
+            "tabLabel": "거리 노름과 차원의 저주"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ai01-knn-scale",
+            "note": "「유클리드 거리는 물리량이 무엇이든 원시 단위 그대로 계산하면 된다」고 생각하기 쉽습니다. 그렇지 않습니다 — 특성 단위가 다르면 분산이 큰 특성이 거리 계산을 독점합니다. 이렇게 믿기 쉬운 까닭은 거리 공식 자체에는 단위를 맞추는 항이 보이지 않기 때문입니다. 바르게 보면 회전속도(1000~3000 rpm)와 진동 속도(0.1~0.5 mm/s)처럼 척도가 다를 때는 훈련 집합의 평균과 표준편차로 \\(z_{j} = \\frac{x_{j} - \\mu_{j}}{\\sigma_{j}}\\) 표준화(standardization)를 먼저 해야 합니다.",
+            "belief": "「유클리드 거리는 물리량이 무엇이든 원시 단위 그대로 계산하면 된다」",
+            "refute": "척도가 큰 특성이 거리를 지배하므로 표준화 없이 계산하면 다른 특성의 정보가 묻힙니다.",
+            "why": "유클리드 거리 공식 자체에는 단위나 척도를 보정하는 계수가 드러나지 않기 때문입니다.",
+            "model": "훈련 집합의 표본 평균 \\(\\mu_j\\) 와 표준편차 \\(\\sigma_j\\) 로 \\(z_j = \\frac{x_j - \\mu_j}{\\sigma_j}\\) 를 구해 모든 특성의 스케일을 맞춘 뒤 거리를 잽니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch01-s3-01",
+            "title": "이진 k-NN에서 홀수 k 선택 이유",
+            "prompt": "이진 분류에 k-NN을 적용할 때 이웃 수 k를 짝수보다 홀수로 고르는 실무적 까닭은 무엇인가요?",
+            "answer": "두 클래스의 이웃 투표수가 같아지는 동점(tie) 상황을 구조적으로 피하기 위해서입니다."
+          },
+          {
+            "id": "wu-ch01-s3-02",
+            "title": "세 거리 노름의 단위 등고선 기하 비교",
+            "prompt": "2차원 평면에서 원점으로부터 거리가 1인 점들의 집합(단위 등고선)은 맨해튼(L1), 유클리드(L2), 체비쇼프(L∞) 거리에서 각각 어떤 도형이 되나요?",
+            "answer": "L1은 축에 꼭짓점이 놓인 마름모, L2는 원, L∞는 축에 평행한 정사각형입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "이종 스케일 센서 데이터의 k-NN 전처리와 고차원 대응",
+          "prompt": "회전속도(\\(\\mathrm{rpm}\\))와 진동(\\(\\mathrm{mm/s}\\))을 함께 쓰는 k-NN 진단기에서 전처리 통계 산출 범위와, 센서가 20개로 늘어 성능이 급락할 때의 원인을 고르시오.",
+          "slot1Label": "① k-NN 유클리드 거리 계산 전 표준화 통계 산출 범위",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "훈련 집합에서만 각 특성의 평균과 표준편차를 구해 검증, 시험, 새 질의점에 동일하게 적용"
+            },
+            {
+              "id": "b",
+              "label": "훈련 집합과 시험 집합 데이터를 모두 합쳐 전체 평균과 표준편차를 먼저 구한 뒤 교차검증 분할 수행"
+            },
+            {
+              "id": "c",
+              "label": "단위 규모 차이는 이웃 수 k를 홀수로 고르면 거리 순위에서 자동 상쇄되므로 원시 값을 그대로 투입"
+            }
+          ],
+          "slot2Label": "② 차원 d가 커질수록 k-NN 국소 근사가 무너지는 핵심 이유",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "일정 부피 비율 \\(f\\) 를 담는 초입방체 한 변 길이 \\(\\ell = f^{\\frac{1}{d}}\\) 가 1에 가까워져 최근접 이웃조차 멀리 떨어짐"
+            },
+            {
+              "id": "y",
+              "label": "고차원에서는 유클리드 거리 공식의 제곱합이 음수가 되어 거리가 정의되지 않음"
+            },
+            {
+              "id": "z",
+              "label": "차원이 커질수록 k=1의 훈련 오차가 0보다 커져 과소적합이 심화됨"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "훈련 집합 통계만으로 표준화해야 데이터 누출과 스케일 지배를 동시에 막고, 차원의 저주에서는 특성 선택·차원축소가 필요합니다.",
+          "errMsg": "전체 데이터 통계 사용은 시험 정보 누출이며, 차원이 커질수록 일정 이웃 확보를 위해 각 축 범위 대부분을 탐색해야 해 국소성이 깨집니다."
+        }
+      },
+      {
+        "id": "sec-linear-ridge-lasso",
+        "num": "1.4절",
+        "heading": "선형 회귀와 규제 — OLS, 릿지(L2), 라쏘(L1)",
+        "topicTag": "OLS 정규방정식, 다항 회귀, 회귀 지표(RMSE, R²), 다중공선성, 릿지(L2), 라쏘(L1) 연성임계값",
+        "defaultAsset": "fig-01-ridge-lasso",
+        "assets": [
+          "fig-01-ridge-lasso",
+          "causal-ch01-ml"
+        ],
+        "beats": [
+          {
+            "id": "sec-linear-ridge-lasso-b1",
+            "anchor": "선형 및 다항 회귀는 입력에 대한 비선형 거듭제곱을 포함하더라도 매개변수 w에 대해 선형이므로, 1차원 제곱오차 편미분으로 닫힌 직선 해를 바로 얻습니다.",
+            "prose": "모수 선형 회귀는 출력이 입력 특성의 일차결합에 평균 \\(0\\) 인 가우스 잡음이 더해진 꼴(\\(r = \\mathbf{w}^{T}\\mathbf{x} + \\epsilon\\))이라 가정합니다. 여기서 핵심 통찰은 **다항 회귀(polynomial regression)** \\(g(x) = w_0 + w_1 x + w_2 x^{2} + \\cdots + w_M x^{M}\\) 역시 입력 \\(x\\) 에 대해서는 곡선(비선형)이지만 **매개변수 \\(\\mathbf{w} = (w_0, w_1, \\ldots, w_M)^{T}\\) 에 대해서는 완벽히 선형**이라는 점입니다. 따라서 설계행렬 \\(\\mathbf{D}\\) 에 거듭제곱 열 \\([1, x, x^{2}, \\ldots, x^{M}]\\) 만 기저함수로 붙이면 직선 회귀와 동일한 선형 대수 도구로 닫힌 해를 한 번에 구할 수 있습니다.\n\n가장 단순한 1차원 직선 모형 \\(g(x) = w_1 x + w_0\\) 에서 평균 제곱오차 목적함수 \\(E(w_1, w_0) = \\frac{1}{N}\\sum_{t=1}^{N} [r^{t} - (w_1 x^{t} + w_0)]^{2}\\) 를 \\(w_0\\) 과 \\(w_1\\) 로 각각 편미분해 \\(0\\) 으로 놓으면 다음 닫힌 해를 얻습니다.\n\n\\(w_1 = \\frac{\\sum_{t=1}^{N} x^{t} r^{t} - N\\bar{x}\\bar{r}}{\\sum_{t=1}^{N} (x^{t})^{2} - N\\bar{x}^{2}},\\qquad w_0 = \\bar{r} - w_1 \\bar{x}\\)\n\n절편 식 \\(w_0 = \\bar{r} - w_1\\bar{x}\\) 은 최적 최소제곱 직선이 항상 데이터의 무게중심 \\((\\bar{x}, \\bar{r})\\) 을 통과함을 뜻하며, 기울기 \\(w_1\\) 은 입력과 출력의 표본 공분산을 입력의 표본 분산으로 나눈 비율과 정확히 일치합니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 3
+            },
+            "rigor": {
+              "title": "1차원 최소제곱 편미분과 무게중심 통과 성질",
+              "chunks": [
+                "\\frac{\\partial E}{\\partial w_0} = 0 \\Longrightarrow w_0 + w_1\\bar{x} = \\bar{r},\\qquad w_1 = \\frac{\\sum_{t=1}^{N} (x^{t} - \\bar{x})(r^{t} - \\bar{r})}{\\sum_{t=1}^{N} (x^{t} - \\bar{x})^{2}}"
+              ],
+              "items": [
+                "분모 \\(\\sum_{t=1}^{N} (x^{t} - \\bar{x})^{2} > 0\\) 이려면 입력 표본들이 모두 같은 값에 몰려 있지 않아야 합니다.",
+                "다항 차수 \\(M\\) 을 키울수록 훈련 오차는 줄어들지만 \\(M = N - 1\\) 에 가까워지면 룽게(Runge) 진동처럼 구간 밖·사이에서 극심한 과적합이 일어납니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-linear-ridge-lasso-b2",
+            "anchor": "일반 d차원 최소제곱 회귀는 잔차 제곱합 기울기를 영벡터로 두어 정규방정식 \\(\\mathbf{D}^{T}\\mathbf{D}\\mathbf{w} = \\mathbf{D}^{T}\\mathbf{r}\\) 의 닫힌 해를 얻습니다.",
+            "prose": "입력 특성이 \\(d\\) 개인 일반 다중 선형 회귀에서는 절편항을 포함하기 위해 첫 번째 열이 모두 상수 \\(1\\) 인 \\(N \\times (d + 1)\\) 크기의 **설계행렬(design matrix)** \\(\\mathbf{D}\\) 와 \\(N\\) 차원 목표 벡터 \\(\\mathbf{r}\\) 을 구성합니다. 이때 **최소제곱(OLS, ordinary least squares)** 손실함수는 잔차 벡터 \\(\\mathbf{r} - \\mathbf{D}\\mathbf{w}\\) 의 유클리드 노름 제곱으로 간결하게 쓰입니다.\n\n\\(E(\\mathbf{w}) = \\frac{1}{2}\\sum_{t=1}^{N} (r^{t} - \\mathbf{w}^{T}\\mathbf{x}^{t})^{2} = \\frac{1}{2}\\|\\mathbf{r} - \\mathbf{D}\\mathbf{w}\\|_{2}^{2}\\)\n\n목적함수를 매개변수 벡터 \\(\\mathbf{w}\\) 에 대해 미분해 기울기 벡터를 \\(\\mathbf{0}\\) 으로 두면 [[수치해석@ch14:sec-normal-equations|수치해석 14장]]에서 배운 정규방정식의 다차원 일반화 식을 얻습니다.\n\n\\(\\nabla_{\\mathbf{w}} E(\\mathbf{w}) = -\\mathbf{D}^{T}(\\mathbf{r} - \\mathbf{D}\\mathbf{w}) = \\mathbf{0} \\Longrightarrow \\mathbf{D}^{T}\\mathbf{D}\\mathbf{w} = \\mathbf{D}^{T}\\mathbf{r} \\Longrightarrow \\mathbf{w}_{\\mathrm{OLS}} = (\\mathbf{D}^{T}\\mathbf{D})^{-1}\\mathbf{D}^{T}\\mathbf{r}\\)\n\n기하학적으로 \\(\\mathbf{D}^{T}(\\mathbf{r} - \\mathbf{D}\\mathbf{w}_{\\mathrm{OLS}}) = \\mathbf{0}\\) 은 최종 잔차 벡터가 설계행렬 \\(\\mathbf{D}\\) 의 모든 열벡터가 생성하는 열공간에 수직임을 뜻합니다. 즉 OLS 해는 목표 벡터 \\(\\mathbf{r}\\) 을 가설 열공간 위로 직교 정사영(orthogonal projection)한 최단 거리 점입니다.",
+            "stageState": {
+              "assetId": "fig-01-ridge-lasso",
+              "focusLayers": [
+                "lasso-geom"
+              ],
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "행렬 정규방정식 유도와 직교 정사영 조건",
+              "chunks": [
+                "\\mathbf{H} = \\nabla^{2}_{\\mathbf{w}} E(\\mathbf{w}) = \\mathbf{D}^{T}\\mathbf{D} \\succeq \\mathbf{0},\\qquad \\mathbf{w}_{\\mathrm{OLS}} = (\\mathbf{D}^{T}\\mathbf{D})^{-1}\\mathbf{D}^{T}\\mathbf{r}"
+              ],
+              "items": [
+                "헤시안 \\(\\mathbf{D}^{T}\\mathbf{D}\\) 가 대칭 양의 정부호(열 독립, \\(N \\ge d + 1\\))이면 정규방정식의 해는 유일한 전역 최솟값입니다.",
+                "실제 수치 계산에서는 역행렬 \\((\\mathbf{D}^{T}\\mathbf{D})^{-1}\\) 을 직접 구하지 않고 QR 분해나 특이값 분해(SVD)를 써서 조건수 제곱 악화를 피합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-linear-ridge-lasso-b3",
+            "anchor": "회귀 적합도는 잔차 제곱합 \\(SS_E\\) 와 총 제곱합 \\(SS_T\\) 기반의 MSE, RMSE, MAE, \\(E_{\\mathrm{RSE}}\\), \\(R^{2}\\) 로 평가하며, 훈련 \\(R^{2}\\) 만으로 모형을 선택하면 과적합을 부릅니다.",
+            "prose": "회귀 모형을 학습한 뒤에는 출력의 물리 단위와 이상치 민감도를 고려해 적합한 평가 지표를 선택해야 합니다. 모든 핵심 회귀 지표는 모형의 잔차 제곱합 \\(SS_{E} = \\sum_{t=1}^{N} (r^{t} - g(\\mathbf{x}^{t}))^{2}\\) 과 상수 평균 예측의 총 제곱합 \\(SS_{T} = \\sum_{t=1}^{N} (r^{t} - \\bar{r})^{2}\\) 을 바탕으로 정의됩니다.\n\n| 지표 | 수식 | 단위 | 해석과 주의점 |\n|---|---|---|---|\n| **MSE** | \\(\\frac{1}{N} SS_{E}\\) | \\([\\text{출력}]^{2}\\) | 미분·최적화에 표준, 이상치에 민감 |\n| **RMSE** | \\(\\sqrt{\\frac{1}{N} SS_{E}}\\) | \\([\\text{출력}]\\) | 출력과 같은 단위라 공학적 허용오차 비교 용이 |\n| **MAE** | 평균 절댓값 잔차 | \\([\\text{출력}]\\) | 이상치 영향이 작음 |\n| **상대제곱오차** \\(E_{\\mathrm{RSE}}\\) | \\(\\frac{SS_{E}}{SS_{T}}\\) | 무차원 | 상수 평균 예측 대비 잔차 비율 (작을수록 우수) |\n| **결정계수** \\(R^{2}\\) | \\(1 - \\frac{SS_{E}}{SS_{T}}\\) | 무차원 | 훈련에서 변수를 추가하면 항상 증가함(검증 필수) |\n\n예를 들어 어떤 공구 마모 회귀 모형에서 잔차 제곱합이 \\(SS_{E} = 12\\) 이고 총 제곱합이 \\(SS_{T} = 60\\) 이라면, 상대제곱오차는 \\(E_{\\mathrm{RSE}} = \\frac{12}{60} = 0.200\\) 이고 결정계수는 \\(R^{2} = 1 - 0.200 = 0.800\\) 으로 전체 출력 분산의 \\(80\\,\\%\\) 를 모형이 설명한다는 뜻입니다. 주의할 점은 훈련 집합에서는 무관한 센서 변수를 아무리 추가해도 \\(SS_{E}\\) 가 결코 커지지 않아 훈련 \\(R^{2}\\) 가 항상 올라가므로, 모형 비교는 반드시 검증 집합의 RMSE 또는 \\(R^{2}\\) 로 수행해야 한다는 사실입니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 3
+            },
+            "rigor": {
+              "title": "무차원 적합도 지표와 검증 R²의 음수 가능성",
+              "chunks": [
+                "E_{\\mathrm{RSE}} = \\frac{SS_{E}}{SS_{T}},\\qquad R^{2} = 1 - E_{\\mathrm{RSE}}"
+              ],
+              "items": [
+                "훈련 집합에서 절편 포함 OLS는 항상 \\(0 \\le R^{2} \\le 1\\) 을 만족하지만, 심하게 과적합된 모형을 검증·시험 집합에 적용하면 \\(SS_{E} > SS_{T}\\) 가 되어 \\(R^{2} < 0\\) 이 나올 수 있습니다.",
+                "공학적 허용 공차가 \\(\\pm 2.0\\,^{\\circ}\\mathrm{C}\\) 처럼 출력 단위로 주어질 때는 MSE보다 RMSE와 MAE를 나란히 보고하는 것이 직관적입니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-linear-ridge-lasso-b4",
+            "anchor": "다중공선성으로 \\(\\mathbf{D}^{T}\\mathbf{D}\\) 조건수가 폭증하면 OLS 계수가 거대 상쇄되며, 이를 막는 규제 적용 전에는 입력 표준화와 절편 벌점 제외가 필수입니다.",
+            "prose": "특성 수 \\(d\\) 가 표본 수 \\(N\\) 에 가깝거나, 구조물에 나란히 부착한 두 가속도계처럼 입력 특성 사이에 강한 선형 상관관계가 존재하는 상황을 **다중공선성(multicollinearity)**이라 합니다. 다중공선성이 심해지면 정규방정식 행렬 \\(\\mathbf{D}^{T}\\mathbf{D}\\) 의 최소 고유값 \\(\\mu_{\\min}\\) 이 \\(0\\) 에 가까워지고 **조건수(condition number)** \\(\\kappa = \\frac{\\mu_{\\max}}{\\mu_{\\min}}\\) 가 폭증합니다. 그 결과 OLS 가중치 \\(w_j\\) 들은 서로 반대 부호의 거대한 값으로 상쇄되면서 훈련 표본의 작은 잡음 변동에도 예측치가 극도로 흔들리게 됩니다.\n\n이 불안정성을 억제하기 위해 목적함수에 가중치 크기에 대한 벌점 항을 추가하는 기법이 **규제(regularization)**입니다. 규제 회귀를 적용하기 전에는 두 가지 전처리 규칙을 반드시 지켜야 합니다.\n\n- **입력 특성 표준화(\\(z\\)-score):** 규제 벌점은 모든 기울기 가중치 \\(w_j\\) 에 동일한 벌점 계수 \\(\\lambda\\) 를 부과하므로, 단위 크기가 다른 특성을 표준화하지 않으면 단위가 작은 특성(가중치 수치가 크게 나오는 축)이 불공정하게 과도한 벌점을 받습니다.\n- **절편 \\(w_0\\) 의 벌점 제외:** 절편 \\(w_0\\) 는 출력의 평균 기준선만 이동시키는 상수이므로 벌점 합에서 반드시 제외하거나, 입력과 출력을 미리 평균 중심화(\\(\\bar{x}_j = 0,\\ \\bar{r} = 0\\))해 두어야 합니다. 절편까지 벌점을 주면 온도 단위를 섭씨에서 켈빈으로 바꾸는 것처럼 좌표 원점을 옮기는 것만으로 최적 모형이 달라지는 물리적 오류가 발생합니다.",
+            "stageState": {
+              "assetId": "fig-01-ridge-lasso",
+              "focusLayers": [
+                "lasso-geom"
+              ],
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "다중공선성 조건수 폭증과 규제 전처리 규칙",
+              "chunks": [
+                "\\kappa(\\mathbf{D}^{T}\\mathbf{D}) = \\frac{\\mu_{\\max}}{\\mu_{\\min}} \\gg 1,\\qquad \\mathrm{Cov}(\\mathbf{w}_{\\mathrm{OLS}}) = \\sigma^{2}(\\mathbf{D}^{T}\\mathbf{D})^{-1}"
+              ],
+              "items": [
+                "\\(\\mu_{\\min} \\to 0\\) 이면 역행렬 고유값 \\(\\frac{1}{\\mu_{\\min}} \\to \\infty\\) 가 되어 OLS 추정량의 분산이 폭발합니다.",
+                "평균 중심화된 자료 \\(\\mathbf{X}\\) 와 \\(\\mathbf{r} - \\bar{r}\\mathbf{1}\\) 을 쓰면 절편은 \\(w_0 = \\bar{r}\\) 로 분리되고 기울기 벡터 \\(\\mathbf{w}\\) 에만 규제가 공정하게 걸립니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-linear-ridge-lasso-b5",
+            "anchor": "릿지 회귀(L2 규제)는 대각선 항 \\(\\lambda\\mathbf{I}\\) 를 더해 모든 고유값을 \\(\\mu_j + \\lambda\\) 로 끌어올림으로써 조건수를 안정화하고 주성분 방향 가중치를 부드럽게 축소합니다.",
+            "prose": "**릿지 회귀(Ridge regression, \\(L_2\\) 규제)**는 최소제곱 손실에 기울기 가중치의 제곱합 벌점 \\(\\frac{\\lambda}{2}\\sum_{j=1}^{d} w_j^{2}\\) 을 더한 목적함수를 최소화합니다. 평균 중심화된 자료 행렬 \\(\\mathbf{X}\\) 에 대해 목적함수를 미분해 \\(\\mathbf{0}\\) 으로 두면 역행렬이 항상 존재하는 안정적인 닫힌 해를 얻습니다.\n\n\\(E_{\\mathrm{ridge}}(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{r} - \\mathbf{X}\\mathbf{w}\\|_{2}^{2} + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_{2}^{2} \\Longrightarrow \\mathbf{w}_{\\mathrm{ridge}} = (\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I})^{-1}\\mathbf{X}^{T}\\mathbf{r}\\)\n\n릿지 회귀의 수치적 안정화 원리는 고유값 분해로 명확히 드러납니다. 대칭 양의 준정부호 행렬 \\(\\mathbf{X}^{T}\\mathbf{X}\\) 의 고유값을 \\(\\mu_j \\ge 0\\) 라 하면, 항등행렬 배수 \\(\\lambda\\mathbf{I}\\) (\\(\\lambda > 0\\))를 더한 행렬 \\(\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I}\\) 의 고유값은 모두 \\(\\mu_j + \\lambda > 0\\) 으로 이동합니다. 따라서 특이 행렬(\\(\\mu_{\\min} = 0\\))이라도 가역이 되고 조건수가 \\(\\frac{\\mu_{\\max} + \\lambda}{\\mu_{\\min} + \\lambda}\\) 로 극적으로 줄어들며, 각 주성분 방향의 OLS 가중치는 \\(\\frac{\\mu_j}{\\mu_j + \\lambda}\\) 비율만큼 부드럽게 축소됩니다. 분산이 큰 핵심 방향(\\(\\mu_j \\gg \\lambda\\))은 거의 보존하고 잡음이 지배하는 작은 고유값 방향(\\(\\mu_j \\ll \\lambda\\))만 강하게 눌러 주는 영리한 축소가 일어납니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 3
+            },
+            "rigor": {
+              "title": "릿지 회귀의 고유값 이동과 주성분 축소 인자",
+              "chunks": [
+                "\\kappa_{\\mathrm{ridge}} = \\frac{\\mu_{\\max} + \\lambda}{\\mu_{\\min} + \\lambda},\\qquad \\alpha_j = \\frac{\\mu_j}{\\mu_j + \\lambda} \\in (0, 1)"
+              ],
+              "items": [
+                "기하학적으로 \\(L_2\\) 제약 영역 \\(\\|\\mathbf{w}\\|_{2}^{2} \\le t\\) 은 매끄러운 원(초구)이므로 등고선과의 접점이 좌표축 위에 정확히 떨어지지 않아 계수를 \\(0\\) 근처로 줄일 뿐 정확히 \\(0\\) 으로 만들지는 않습니다.",
+                "서로 강하게 상관된 두 센서 변수에 대해서는 두 계수를 비슷한 크기로 나누어 함께 축소·보존하는 안정적 성질을 보입니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-linear-ridge-lasso-b6",
+            "anchor": "라쏘 회귀(L1 규제)는 마름모 제약의 꼭짓점 접점 기하로 불필요한 계수를 정확히 0으로 만들어 변수 선택을 수행하며, 직교 입력에서는 연성임계값 닫힌 해를 줍니다.",
+            "prose": "**라쏘 회귀(Lasso regression, \\(L_1\\) 규제)**는 가중치 제곱합 대신 절댓값 합 벌점 \\(\\lambda\\sum_{j=1}^{d} |w_j|\\) 을 목적함수에 더합니다.\n\n\\(E_{\\mathrm{lasso}}(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{r} - \\mathbf{X}\\mathbf{w}\\|_{2}^{2} + \\lambda\\sum_{j=1}^{d} |w_{j}|\\)\n\n절댓값 항은 \\(w_j = 0\\) 에서 뾰족한 모서리를 가져 미분이 불가능하므로, 일반적인 상관 입력 행렬에서는 닫힌 해가 존재하지 않고 **좌표하강법(coordinate descent)** 같은 반복 최적화 알고리즘으로 해를 구합니다. 그러나 입력 열들이 서로 직교하고 표준화(\\(\\mathbf{z}_j^{T}\\mathbf{z}_k = 0,\\ \\|\\mathbf{z}_j\\|_{2}^{2} = N\\))되어 있으면 각 변수별 부미분(subdifferential) 조건으로부터 정확한 **연성임계값(soft-thresholding)** 닫힌 해를 얻을 수 있습니다.\n\n\\(w_{j}^{\\mathrm{lasso}} = \\frac{\\mathrm{sign}(\\mathbf{z}_{j}^{T}\\mathbf{r})\\,\\max(|\\mathbf{z}_{j}^{T}\\mathbf{r}| - \\lambda,\\ 0)}{N}\\)\n\n이 식은 입력 특성과 출력의 내적 크기 \\(|\\mathbf{z}_j^{T}\\mathbf{r}|\\) 가 임계값 \\(\\lambda\\) 보다 작으면 해당 가중치가 **정확히 \\(0\\)**으로 눌리고, \\(\\lambda\\) 를 넘는 경우에도 \\(\\lambda\\) 만큼 원점 쪽으로 당겨짐을 보여 줍니다. 기하학적으로 \\(L_1\\) 제약 영역은 축 위에 뾰족한 꼭짓점을 가진 마름모(초팔면체)이므로 오차 타원 등고선이 꼭짓점에서 먼저 만나기 쉬우며, 이 **희소성(sparsity)** 덕분에 불필요한 센서를 자동으로 제거하는 변수 선택 효과를 얻습니다.",
+            "stageState": {
+              "assetId": "fig-01-ridge-lasso",
+              "focusLayers": [
+                "lasso-geom"
+              ],
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "직교 입력 라쏘의 부미분 조건과 연성임계값",
+              "chunks": [
+                "0 \\in -\\mathbf{z}_{j}^{T}\\mathbf{r} + N w_j + \\lambda\\,\\partial |w_j|,\\qquad \\partial |0| = [-1, 1]"
+              ],
+              "items": [
+                "\\(|\\mathbf{z}_{j}^{T}\\mathbf{r}| \\le \\lambda\\) 이면 \\(-1 \\le \\frac{\\mathbf{z}_{j}^{T}\\mathbf{r}}{\\lambda} \\le 1\\) 이 성립하므로 \\(w_j = 0\\) 이 정확히 최적 조건을 만족합니다.",
+                "다수의 센서 중 핵심 결함 인자 몇 개만 추려 해석 가능한 진단식을 만들 때 라쏘의 자동 변수 선택이 특히 유용합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-linear-ridge-lasso-b7",
+            "anchor": "OLS, 릿지, 라쏘, 엘라스틱넷은 상관 특성 처리와 희소성에서 역할이 갈리며, 규제 강도 λ는 편향-분산 절충 손잡이로서 교차검증으로 최적값을 찾아야 합니다.",
+            "prose": "공학 문제의 차원 수, 센서 간 상관 구조, 그리고 변수 선택 필요성에 따라 네 가지 선형 회귀 전략을 체계적으로 비교해 선택할 수 있습니다.\n\n| 구분 | 벌점 형태 | 닫힌 해 존재 | 상관 특성 처리 | 주요 효과 |\n|---|---|---|---|---|\n| **OLS** | 없음 | \\((\\mathbf{D}^{T}\\mathbf{D})^{-1}\\mathbf{D}^{T}\\mathbf{r}\\) | 계수 폭주·부호 반전 위험 | 비편향이나 다중공선성에 취약 |\n| **릿지(L2)** | 제곱합 \\(\\frac{\\lambda}{2}\\sum w_{j}^{2}\\) | \\((\\mathbf{X}^{T}\\mathbf{X}+\\lambda\\mathbf{I})^{-1}\\mathbf{X}^{T}\\mathbf{r}\\) | 상관된 센서 계수를 함께 축소·보존 | 계수 크기 축소, 조건수 개선 |\n| **라쏘(L1)** | 가중치 절댓값 합(\\(\\lambda\\) 배) | 일반적 닫힌 해 없음(직교 시 연성임계값) | 상관 특성 중 하나만 선택하는 경향 | 불필요 계수를 0으로 만드는 희소해 |\n| **엘라스틱넷** | \\(L_1 + L_2\\) 혼합 | 일반적 닫힌 해 없음 | 상관 특성 그룹 유지와 희소성 절충 | 고차원·상관 센서 데이터에 강점 |\n\n라쏘는 강하게 상관된 센서 묶음 중 임의의 하나만 남기고 나머지를 \\(0\\) 으로 지워 버리는 경향이 있는데, **엘라스틱넷(Elastic Net)**은 \\(L_1\\) 벌점과 \\(L_2\\) 벌점을 함께 섞어 상관된 물리 센서 그룹을 함께 유지하면서도 무관한 변수를 제거합니다. 어느 규제를 쓰든 규제 계수 \\(\\lambda\\) 는 편향-분산 절충의 연속 손잡이 역할을 합니다. \\(\\lambda = 0\\) 이면 비편향 고분산 상태인 OLS가 되고, \\(\\lambda \\to \\infty\\) 이면 모든 기울기가 \\(0\\) 으로 수축한 상수 평균 모형(고편향 저분산)이 되므로, 최적 \\(\\lambda\\) 는 반드시 검증 집합 또는 \\(K\\)-겹 교차검증으로 로그 격자 탐색을 거쳐 확정해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch01-ml",
+              "step": 3
+            },
+            "rigor": {
+              "title": "규제 강도 극한 거동과 엘라스틱넷 목적함수",
+              "chunks": [
+                "E_{\\mathrm{EN}}(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{r} - \\mathbf{X}\\mathbf{w}\\|_{2}^{2} + \\lambda_1\\|\\mathbf{w}\\|_{1} + \\frac{\\lambda_2}{2}\\|\\mathbf{w}\\|_{2}^{2}"
+              ],
+              "items": [
+                "\\(\\lambda = 0\\) 극한은 최소 편향·최대 분산(OLS), \\(\\lambda \\to \\infty\\) 극한은 최대 편향·최소 분산(\\(\\mathbf{w} = \\mathbf{0}\\), \\(g(\\mathbf{x}) = \\bar{r}\\))에 대응합니다.",
+                "초매개변수 \\(\\lambda\\) 는 \\(10^{-4}\\) 부터 \\(10^{3}\\) 같은 대수(로그) 스케일 후보군으로 탐색한 뒤 1-표준오차 규칙으로 최종 선택하는 것이 실무 표준입니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-01-ridge-lasso",
+            "kind": "comparative",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.8 640 342.6' role='img' aria-label='왼쪽 릿지 L2 원 제약(w1²+w2²≤t)과 오른쪽 라쏘 L1 마름모 제약(|w1|+|w2|≤t)이 OLS 손실(SSE) 등고선과 접하는 최적점 기하 비교입니다.'><text x='320.0' y='22.0' font-size='17.5' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>릿지(‖w‖₂² ≤ t)와 라쏘(‖w‖₁ ≤ t)의 제약 해 기하</text><line x1='48.0' y1='200.0' x2='248.5' y2='200.0' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M258.00 200.00 L248.50 204.20 L248.50 195.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='150.0' y1='292.0' x2='150.0' y2='101.5' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M150.00 92.00 L154.20 101.50 L145.80 101.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='265.0' y='205.0' font-size='15.75' fill='#1f2933' text-anchor='start' class='axis-name'>w₁</text><text x='150.0' y='84.0' font-size='15.75' fill='#1f2933' text-anchor='middle' class='axis-name'>w₂</text><circle data-group='body' cx='150.0' cy='200.0' r='46.0' fill='#dce8f5' stroke='#0072B2' stroke-width='2.1'/><text x='96.0' y='276.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle' font-weight='700'>w₁²+w₂² ≤ t</text><ellipse cx='216.0' cy='158.0' rx='19' ry='11' fill='none' stroke='#5a6472' stroke-width='1.35' transform='rotate(-25 216.0 158.0)' stroke-dasharray='5 4' class='guide'/><ellipse cx='216.0' cy='158.0' rx='34' ry='21' fill='none' stroke='#5a6472' stroke-width='1.35' transform='rotate(-25 216.0 158.0)' stroke-dasharray='5 4' class='guide'/><circle cx='216.0' cy='158.0' r='4.2' fill='#3a4252' stroke='#ffffff' stroke-width='1.4'/><text x='218.0' y='120.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>OLS(SSE 등고선)</text><circle cx='189.8' cy='177.0' r='5.4' fill='#0072B2' stroke='#ffffff' stroke-width='1.6'/><text x='213.8' y='228.0' font-size='15.75' fill='#1e3a8a' text-anchor='start' font-weight='700'>w* 접점</text><text x='150.0' y='336.0' font-size='15.75' fill='#1e3a8a' text-anchor='middle' font-weight='700'>릿지(L₂): 계수 축소</text><line x1='314' y1='42' x2='314' y2='342' stroke='#e5e7eb' stroke-width='1.4'/><g data-layer='lasso-geom'><line x1='366.0' y1='200.0' x2='566.5' y2='200.0' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M576.00 200.00 L566.50 204.20 L566.50 195.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='468.0' y1='292.0' x2='468.0' y2='101.5' stroke='#3a4252' stroke-width='1.5' stroke-linecap='butt'/><path d='M468.00 92.00 L472.20 101.50 L463.80 101.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='583.0' y='205.0' font-size='15.75' fill='#1f2933' text-anchor='start' class='axis-name'>w₁</text><text x='468.0' y='84.0' font-size='15.75' fill='#1f2933' text-anchor='middle' class='axis-name'>w₂</text><path d='M514.0 200.0 L468.0 154.0 L422.0 200.0 L468.0 246.0 Z' fill='#f6e6d4' stroke='#D55E00' stroke-width='2.1' stroke-linejoin='round'/><text x='414.0' y='276.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>|w₁|+|w₂| ≤ t</text><ellipse cx='534.0' cy='158.0' rx='23' ry='14' fill='none' stroke='#5a6472' stroke-width='1.35' transform='rotate(-25 534.0 158.0)' stroke-dasharray='5 4' class='guide'/><ellipse cx='534.0' cy='158.0' rx='44' ry='27' fill='none' stroke='#5a6472' stroke-width='1.35' transform='rotate(-25 534.0 158.0)' stroke-dasharray='5 4' class='guide'/><circle cx='534.0' cy='158.0' r='4.2' fill='#3a4252' stroke='#ffffff' stroke-width='1.4'/><text x='536.0' y='120.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>OLS(SSE 등고선)</text><circle cx='514.0' cy='200.0' r='5.4' fill='#D55E00' stroke='#ffffff' stroke-width='1.6'/><text x='526.0' y='228.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>w*(w₂=0)</text><text x='468.0' y='336.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>라쏘(L₁): 희소해</text></g></svg>",
+            "title": "릿지 L2 원과 라쏘 L1 마름모 제약의 해 기하",
+            "caption": "동일한 최소제곱 오차 타원이 L2 원의 둥근 경계에서는 계수 축소에 그치지만, L1 마름모의 축 꼭짓점에서 만나면 w2=0 희소해를 만듭니다.",
+            "tabLabel": "릿지 L2 원과 라쏘 L1 마름모"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ai01-reg-scale-intercept",
+            "note": "「릿지·라쏘 회귀에서는 입력 단위가 달라도 괜찮고, 절편 \\(w_0\\) 도 다른 계수와 함께 벌점을 주면 더 깔끔하다」고 생각하기 쉽습니다. 그렇지 않습니다 — 단위가 큰 특성은 가중치가 작게 나와 벌점을 거의 안 받는 반면 단위가 작은 특성은 과도하게 축소되며, 절편 \\(w_0\\) 에 벌점을 주면 출력 기준선을 0 쪽으로 억지로 끌어내려 편향이 커집니다. 이렇게 믿기 쉬운 까닭은 선형식에서 모든 계수가 수학적으로 대등해 보이기 때문입니다. 바르게 보면 특성을 먼저 표준화하고, 절편은 벌점 합 \\(\\sum_{j=1}^{d}\\) 에서 제외하거나 입력과 출력을 평균 중심화해 계산해야 합니다.",
+            "belief": "「릿지·라쏘 회귀에서는 입력 단위가 달라도 괜찮고, 절편 \\(w_0\\) 도 함께 벌점을 주면 된다」",
+            "refute": "단위 차이로 벌점 강도가 왜곡되고 절편에 벌점을 주면 출력 평균 기준선이 0 쪽으로 편향됩니다.",
+            "why": "회귀 목적함수에서 절편과 기울기, 서로 다른 단위의 특성이 한 벡터에 섞여 보이기 때문입니다.",
+            "model": "훈련 집합 기준으로 입력 특성을 표준화하고, 절편 \\(w_0\\) 는 규제 합에서 제외(또는 평균 중심화로 제거)한 뒤 \\(\\lambda\\) 를 교차검증으로 고릅니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch01-s4-01",
+            "title": "릿지 회귀의 역행렬 안정화 원리",
+            "prompt": "다중공선성으로 \\(\\mathbf{X}^{T}\\mathbf{X}\\) 가 특이행렬에 가까울 때 릿지 회귀의 \\(\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I}\\) 가 항상 가역이 되는 대수적 까닭은 무엇인가요?",
+            "answer": "대칭 양의 준정부호 행렬 \\(\\mathbf{X}^{T}\\mathbf{X}\\) 의 모든 고유값 \\(\\mu_j \\ge 0\\) 에 \\(\\lambda > 0\\) 이 더해져 최소 고유값이 \\(\\lambda\\) 이상인 양의 정부호 행렬이 되기 때문입니다."
+          },
+          {
+            "id": "wu-ch01-s4-02",
+            "title": "규제 회귀에서 절편을 벌점 제외하는 이유",
+            "prompt": "릿지나 라쏘 회귀에서 절편 \\(w_0\\) 를 벌점 합에 포함하면 어떤 물리적·기하적 오류가 생기나요?",
+            "answer": "출력 값의 기준선(평균)을 0 쪽으로 억지로 끌어내려 체계적 편향이 커지고, 좌표 원점만 평행이동해도 최적 모형이 달라지는 오류가 생깁니다."
+          }
+        ],
+        "firstMove": {
+          "title": "다중공선성 센서 회귀의 규제 선택과 전처리 규율",
+          "prompt": "강하게 상관된 진동·온도 센서 12개로 하중을 예측할 때, (1) 불필요한 센서를 제거해 해석 가능한 희소 모형을 얻는 규제와 (2) 규제 적용 전 필수 전처리를 고르시오.",
+          "slot1Label": "① 계수를 정확히 0으로 눌러 자동 변수 선택을 수행하는 규제",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "L1 마름모 제약 영역의 축 꼭짓점에서 접해 희소해를 만드는 라쏘(L1) 규제(상관 그룹 보존이 필요하면 엘라스틱넷)"
+            },
+            {
+              "id": "b",
+              "label": "모든 고유값에 λ를 더해 계수를 0이 아닌 작은 값으로만 축소하는 릿지(L2) 단독 규제"
+            },
+            {
+              "id": "c",
+              "label": "규제 없이 다항 차수를 높여 훈련 R²를 1.0에 가깝게 맞추는 OLS"
+            }
+          ],
+          "slot2Label": "② 모든 계수에 공정한 규제 벌점을 매기기 위한 전처리와 절편 규칙",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "훈련 집합 기준으로 입력 특성을 표준화하고 절편 w0 는 벌점 합에서 제외(또는 입출력 평균 중심화)"
+            },
+            {
+              "id": "y",
+              "label": "물리 단위를 맞출 필요 없이 원시 측정값 그대로 투입하고 절편 w0 도 다른 가중치와 동일하게 λ 벌점 부과"
+            },
+            {
+              "id": "z",
+              "label": "시험 집합까지 포함한 전체 표본의 평균과 분산으로 입력을 표준화한 뒤 규제 없는 OLS 정규방정식 적용"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "라쏘(L1)는 축 꼭짓점 접점으로 계수를 정확히 0으로 만들고, 훈련 기준 표준화와 절편 제외가 규제 왜곡을 막습니다.",
+          "errMsg": "릿지(L2)는 계수를 0에 가깝게 줄일 뿐 정확히 0으로 만들지 못하며, 표준화 누락·절편 벌점은 단위 편향을 낳습니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-ai01-bv-decomp",
+        "sectionRef": "sec-eval-split",
+        "anchorText": "**편향-분산 분해(Bias-Variance Decomposition)**",
+        "kind": "derivation",
+        "topic": "일반화와 복잡도",
+        "name": "편향-분산 분해 유도",
+        "latex": "E_{X,\\epsilon}[(r - g(\\mathbf{x}))^{2}] = \\sigma^{2} + (E_{X}[g(\\mathbf{x})] - f(\\mathbf{x}))^{2} + E_{X}[(g(\\mathbf{x}) - E_{X}[g(\\mathbf{x})])^{2}]",
+        "appliesTo": "제곱오차 회귀에서 기대 일반화 오차를 잡음, 편향 제곱, 분산 세 성분으로 가를 때 씁니다.",
+        "assumptions": [
+          "참 출력은 \\(r = f(\\mathbf{x}) + \\epsilon\\) 이고 잡음은 \\(E[\\epsilon]=0,\\ \\mathrm{Var}(\\epsilon)=\\sigma^{2}\\) 입니다.",
+          "새 측정 잡음 \\(\\epsilon\\) 은 훈련 집합 \\(X\\) 와 독립입니다."
+        ],
+        "variables": {
+          "f(\\mathbf{x})": "잡음 없는 참 함수",
+          "g(\\mathbf{x})": "훈련 집합으로 학습된 예측 함수",
+          "\\sigma^{2}": "제거 불가능한 측정 잡음 분산"
+        },
+        "derivationSteps": [
+          {
+            "text": "제곱 안에 참 함수 \\(f(\\mathbf{x})\\) 를 더하고 빼서 전개합니다. \\(E[\\epsilon]=0\\) 이고 독립이므로 교차항이 사라집니다.",
+            "equations": [
+              "E[(r - g)^{2}] = E[(f + \\epsilon - g)^{2}] = E[\\epsilon^{2}] + E[(f - g)^{2}] + 2E[\\epsilon]E[f - g] = \\sigma^{2} + E[(g - f)^{2}]"
+            ]
+          },
+          {
+            "text": "둘째 항 안에 평균 예측 \\(\\bar{g} = E_{X}[g(\\mathbf{x})]\\) 를 더하고 빼서 다시 전개합니다.",
+            "equations": [
+              "E[(g - f)^{2}] = E[((g - \\bar{g}) + (\\bar{g} - f))^{2}] = (\\bar{g} - f)^{2} + E[(g - \\bar{g})^{2}] + 2(\\bar{g} - f)E[g - \\bar{g}]"
+            ]
+          },
+          {
+            "text": "\\(E[g - \\bar{g}] = \\bar{g} - \\bar{g} = 0\\) 이므로 교차항이 소거되어 세 항 분해가 완성됩니다.",
+            "equations": [
+              "E[(r - g)^{2}] = \\sigma^{2} + (\\bar{g} - f)^{2} + E[(g - \\bar{g})^{2}]"
+            ]
+          }
+        ],
+        "notes": "분류의 0-1 손실에는 이 덧셈 분해가 그대로 성립하지 않으며, 제곱오차 회귀에서 정확히 성립합니다."
+      },
+      {
+        "id": "f-ai01-ols",
+        "sectionRef": "sec-linear-ridge-lasso",
+        "anchorText": "**1차원 닫힌 해와 행렬 정규방정식(OLS)**",
+        "kind": "derivation",
+        "topic": "선형 회귀와 규제",
+        "name": "OLS 정규방정식 유도",
+        "latex": "\\mathbf{w}_{\\mathrm{OLS}} = (\\mathbf{D}^{T}\\mathbf{D})^{-1}\\mathbf{D}^{T}\\mathbf{r}",
+        "appliesTo": "선형 매개변수 모형에서 제곱오차 합을 최소화하는 닫힌 해를 구할 때 씁니다.",
+        "assumptions": [
+          "오차 \\(\\epsilon\\) 은 평균 0, 등분산 가우스 분포를 따릅니다.",
+          "설계행렬의 열이 선형독립이어서 \\(\\mathbf{D}^{T}\\mathbf{D}\\) 가 가역입니다."
+        ],
+        "variables": {
+          "\\mathbf{D}": "\\(N\\times(d+1)\\) 설계행렬",
+          "\\mathbf{r}": "\\(N\\times 1\\) 목표값 벡터",
+          "\\mathbf{w}": "가중치 벡터"
+        },
+        "derivationSteps": [
+          {
+            "text": "제곱오차 합 목적함수에서 출발합니다.",
+            "equations": [
+              "E(\\mathbf{w}) = \\frac{1}{2}(\\mathbf{r} - \\mathbf{D}\\mathbf{w})^{T}(\\mathbf{r} - \\mathbf{D}\\mathbf{w})"
+            ]
+          },
+          {
+            "text": "행렬 내적을 전개합니다.",
+            "equations": [
+              "E(\\mathbf{w}) = \\frac{1}{2}(\\mathbf{r}^{T}\\mathbf{r} - 2\\mathbf{w}^{T}\\mathbf{D}^{T}\\mathbf{r} + \\mathbf{w}^{T}\\mathbf{D}^{T}\\mathbf{D}\\mathbf{w})"
+            ]
+          },
+          {
+            "text": "가중치 벡터 \\(\\mathbf{w}\\) 로 기울기를 구해 \\(\\mathbf{0}\\) 으로 둡니다.",
+            "equations": [
+              "\\nabla_{\\mathbf{w}} E = -\\mathbf{D}^{T}\\mathbf{r} + \\mathbf{D}^{T}\\mathbf{D}\\mathbf{w} = \\mathbf{0}"
+            ]
+          },
+          {
+            "text": "양변 왼쪽에 \\((\\mathbf{D}^{T}\\mathbf{D})^{-1}\\) 을 곱해 닫힌 해를 얻습니다.",
+            "equations": [
+              "\\mathbf{w}_{\\mathrm{OLS}} = (\\mathbf{D}^{T}\\mathbf{D})^{-1}\\mathbf{D}^{T}\\mathbf{r}"
+            ]
+          }
+        ],
+        "notes": "표본 수보다 특성이 많거나 중복 특성이 있으면 역행렬이 불안정해지므로 릿지 규제로 넘어갑니다."
+      },
+      {
+        "id": "f-ai01-ridge",
+        "sectionRef": "sec-linear-ridge-lasso",
+        "anchorText": "**릿지 회귀**",
+        "kind": "derivation",
+        "topic": "선형 회귀와 규제",
+        "name": "릿지 회귀 닫힌 해 유도",
+        "latex": "\\mathbf{w}_{\\mathrm{ridge}} = (\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I})^{-1}\\mathbf{X}^{T}\\mathbf{r}",
+        "appliesTo": "평균 중심화된 입력 행렬 \\(\\mathbf{X}\\) 에 L2 벌점 \\(\\lambda > 0\\) 을 더해 계수를 축소할 때 씁니다.",
+        "assumptions": [
+          "입력 열과 출력 벡터는 평균이 0으로 중심화되어 절편이 0입니다.",
+          "규제 하이퍼파라미터 \\(\\lambda > 0\\) 입니다."
+        ],
+        "variables": {
+          "\\mathbf{X}": "중심화된 \\(N\\times d\\) 입력 행렬",
+          "\\lambda": "L2 규제 강도",
+          "\\mathbf{I}": "\\(d\\times d\\) 단위행렬"
+        },
+        "derivationSteps": [
+          {
+            "text": "제곱오차에 L2 벌점 항을 더한 증강 오차함수를 씁니다.",
+            "equations": [
+              "E_{\\mathrm{ridge}}(\\mathbf{w}) = \\frac{1}{2}\\|\\mathbf{r} - \\mathbf{X}\\mathbf{w}\\|_{2}^{2} + \\frac{\\lambda}{2}\\mathbf{w}^{T}\\mathbf{w}"
+            ]
+          },
+          {
+            "text": "가중치 벡터 \\(\\mathbf{w}\\) 에 대한 기울기를 0으로 둡니다.",
+            "equations": [
+              "\\nabla_{\\mathbf{w}} E_{\\mathrm{ridge}} = -\\mathbf{X}^{T}\\mathbf{r} + \\mathbf{X}^{T}\\mathbf{X}\\mathbf{w} + \\lambda\\mathbf{w} = \\mathbf{0}"
+            ]
+          },
+          {
+            "text": "\\(\\mathbf{w}\\) 로 묶어 선형 연립방정식을 세웁니다.",
+            "equations": [
+              "(\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I})\\mathbf{w} = \\mathbf{X}^{T}\\mathbf{r}"
+            ]
+          },
+          {
+            "text": "역행렬을 곱해 닫힌 해를 구합니다.",
+            "equations": [
+              "\\mathbf{w}_{\\mathrm{ridge}} = (\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I})^{-1}\\mathbf{X}^{T}\\mathbf{r}"
+            ]
+          }
+        ],
+        "notes": "\\(\\lambda = 0\\) 이면 OLS 해와 같고, \\(\\lambda \\to \\infty\\) 이면 모든 계수가 0으로 수축합니다."
+      },
+      {
+        "id": "f-ai01-lasso-soft",
+        "sectionRef": "sec-linear-ridge-lasso",
+        "anchorText": "**라쏘 회귀**",
+        "kind": "derivation",
+        "topic": "선형 회귀와 규제",
+        "name": "라쏘(L1) 연성임계값 유도",
+        "latex": "w_{j}^{\\mathrm{lasso}} = \\frac{\\mathrm{sign}(c_{j})\\,\\max(|c_{j}| - \\lambda,\\ 0)}{N},\\quad c_{j} = \\mathbf{z}_{j}^{T}\\mathbf{r}",
+        "appliesTo": "열 벡터가 직교 표준화된(\\(\\mathbf{z}_j^T\\mathbf{z}_k = 0,\\ \\|\\mathbf{z}_j\\|^2 = N\\)) 선형 회귀에 L1 벌점을 적용할 때 닫힌 해를 구합니다.",
+        "assumptions": [
+          "입력 열이 서로 직교하고 \\(\\mathbf{z}_{j}^{T}\\mathbf{z}_{j} = N\\) 으로 정규화되어 있습니다.",
+          "출력 \\(\\mathbf{r}\\) 은 평균 중심화되어 절편이 0입니다."
+        ],
+        "variables": {
+          "c_{j} = \\mathbf{z}_{j}^{T}\\mathbf{r}": "j번째 특성과 출력의 내적",
+          "\\lambda": "L1 규제 강도 (\\(\\lambda > 0\\))",
+          "N": "표본 수"
+        },
+        "derivationSteps": [
+          {
+            "text": "직교성을 이용하면 목적함수가 좌표별로 완전히 분리됩니다.",
+            "equations": [
+              "E_{\\mathrm{lasso}}(\\mathbf{w}) = \\frac{1}{2}\\mathbf{r}^{T}\\mathbf{r} + \\sum_{j=1}^{d}\\left(\\frac{N}{2}w_{j}^{2} - c_{j}w_{j} + \\lambda|w_{j}|\\right)"
+            ]
+          },
+          {
+            "text": "\\(w_j > 0\\) 인 구간에서 미분을 0으로 두면 \\(N w_j - c_j + \\lambda = 0\\) 이 되어 \\(c_j > \\lambda\\) 일 때 해가 존재합니다.",
+            "equations": [
+              "w_{j} = \\frac{c_{j} - \\lambda}{N}\\quad (c_{j} > \\lambda)"
+            ]
+          },
+          {
+            "text": "\\(w_j < 0\\) 인 구간에서는 \\(N w_j - c_j - \\lambda = 0\\) 이므로 \\(c_j < -\\lambda\\) 일 때 해가 존재합니다.",
+            "equations": [
+              "w_{j} = \\frac{c_{j} + \\lambda}{N}\\quad (c_{j} < -\\lambda)"
+            ]
+          },
+          {
+            "text": "\\(|c_j| \\le \\lambda\\) 이면 부미분 구간 \\([-\\lambda, \\lambda]\\) 안에 기울기 0 조건이 들어가므로 \\(w_j = 0\\) 이 최적입니다.",
+            "equations": [
+              "w_{j}^{\\mathrm{lasso}} = \\frac{\\mathrm{sign}(c_{j})\\,\\max(|c_{j}| - \\lambda,\\ 0)}{N}"
+            ]
+          }
+        ],
+        "notes": "릿지 해 \\(w_j^{\\mathrm{ridge}} = \\frac{c_j}{N + \\lambda}\\) 는 항상 비례 축소하지만, 라쏘는 문턱 \\(|c_j| \\le \\lambda\\) 에서 계수를 정확히 0으로 자릅니다."
+      },
+      {
+        "id": "f-ai01-summary",
+        "kind": "summary",
+        "topic": "선형 회귀와 규제",
+        "name": "1장 핵심 공식 정리",
+        "appliesTo": "1장에서 다룬 편향-분산 분해, k-NN 거리와 회귀, OLS 및 규제 회귀의 핵심 식을 한곳에 모았습니다.",
+        "latex": [
+          "E_{\\mathrm{expected}} = \\sigma^{2} + \\mathrm{Bias}^{2} + \\mathrm{Var}",
+          "d_{p}(\\mathbf{x}, \\mathbf{x}^{t}) = \\left(\\sum_{j=1}^{d} |x_{j} - x_{j}^{t}|^{p}\\right)^{\\frac{1}{p}},\\quad \\bar{P}(C_i|\\mathbf{x}) = \\frac{k_i}{k},\\quad r_{\\mathrm{w}}(\\mathbf{x}) = \\frac{\\sum w_t r^{(t)}}{\\sum w_t}",
+          "\\mathbf{w}_{\\mathrm{OLS}} = (\\mathbf{D}^{T}\\mathbf{D})^{-1}\\mathbf{D}^{T}\\mathbf{r},\\quad R^{2} = 1 - \\frac{SS_{E}}{SS_{T}},\\quad \\mathrm{RMSE} = \\sqrt{\\frac{SS_{E}}{N}}",
+          "\\mathbf{w}_{\\mathrm{ridge}} = (\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I})^{-1}\\mathbf{X}^{T}\\mathbf{r}",
+          "w_{j}^{\\mathrm{lasso}} = \\frac{\\mathrm{sign}(c_j)\\,\\max(|c_j| - \\lambda,\\ 0)}{N}\\quad (\\text{직교 입력})"
+        ],
+        "variables": {
+          "\\sigma^{2}": "제거 불가능한 관측 잡음 분산",
+          "k": "최근접 이웃 개수",
+          "\\lambda": "규제 강도 초매개변수",
+          "R^{2}": "결정계수",
+          "c_j": "직교 입력 열과 출력의 내적",
+          "\\ell": "초입방체 부피 비율 축 길이"
+        },
+        "derivationSteps": [
+          "기대 제곱오차는 잡음 분산, 편향 제곱, 추정량 분산의 합으로 분해됩니다.",
+          "k-NN은 유클리드 거리 순위로 k개 이웃을 골라 다수결 또는 평균으로 예측합니다.",
+          "릿지는 대각에 λI를 더해 가역성을 보장하고, 라쏘는 L1 벌점으로 희소해를 만듭니다."
+        ],
+        "assumptions": [
+          "수치 거리 계산 전 특성 스케일 차이를 확인해야 합니다."
+        ],
+        "notes": "2장에서는 최소제곱과 규제를 확률 모형(최대우도추정 및 사전분포)으로 다시 해석합니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch01-p01",
+      "section": "sec-eval-split",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "다항 회귀에서 차수 \\(M=5\\) 의 훈련 MSE는 \\(0.080\\), 검증 MSE는 \\(1.420\\) 이고, 차수 \\(M=2\\) 의 훈련 MSE는 \\(0.240\\), 검증 MSE는 \\(0.310\\) 입니다. \\(M=5\\) 의 일반화 격차(\\(E_{\\mathrm{val}} - E_{\\mathrm{train}}\\))를 구하세요.",
+      "noDiagramReason": "두 수치의 차를 계산해 과적합 크기를 확인하는 기초 빈칸이라 별도 그림이 필요 없습니다.",
+      "solutionTemplate": "구할 것: \\(M=5\\) 의 일반화 격차\n조건: \\(E_{\\mathrm{train}} = 0.080\\), \\(E_{\\mathrm{val}} = 1.420\\)\n➜ 일반화 격차 계산\n\\Delta E = E_{\\mathrm{val}} - E_{\\mathrm{train}} = 1.420 - 0.080 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "검증 MSE에서 훈련 MSE를 뺍니다.",
+          "answer": "1.340",
+          "explanation": "\\(1.420 - 0.080 = 1.340\\) 으로 훈련 대비 검증 오차가 크게 벌어져 과적합이 일어났으므로, 검증 오차가 더 작은 \\(M=2\\) 를 선택해야 합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch01-p02",
+      "section": "sec-knn",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "베어링 상태 훈련 점 \\(A(1.0, 3.0)\\to 0\\), \\(B(2.0, 3.2)\\to 0\\), \\(C(3.0, 4.5)\\to 1\\), \\(D(4.0, 5.0)\\to 1\\), \\(E(2.5, 4.8)\\to 1\\) 이 있습니다. 질의점 \\(\\mathbf{x}_{q}=(2.5, 3.5)\\) 와 점 \\(C\\) 사이의 유클리드 거리와 \\(k=3\\) 판정 클래스를 구하세요.",
+      "noDiagramReason": "본문 fig-01-knn-boundary가 같은 다섯 점과 질의점 반경을 이미 시각화하고 있으므로 중복 그림을 두지 않습니다.",
+      "solutionTemplate": "구할 것: 점 \\(C\\) 까지의 거리 \\(d_C\\), \\(k=3\\) 판정 클래스\n조건: \\(\\mathbf{x}_q = (2.5, 3.5)\\), \\(C = (3.0, 4.5)\\)\n➜ 점 \\(C\\) 와의 유클리드 거리 계산\nd_C = \\sqrt{(2.5 - 3.0)^2 + (3.5 - 4.5)^2} = \\sqrt{1.25} = ___BLANK_1___\n➜ 가까운 3개 이웃 선택 (\\(d_B \\approx 0.583,\\ d_E = 1.300,\\ d_A \\approx 1.581\\))\n상위 3개는 \\(B(0),\\ C(1),\\ E(1)\\) 이므로 다수결 클래스 = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0.25 + 1.00 = 1.25의 제곱근을 유효숫자 4자리로 구합니다.",
+          "answer": "1.118",
+          "explanation": "\\(\\sqrt{0.25 + 1.00} = \\sqrt{1.25} \\approx 1.118\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "B(0), C(1), E(1) 중 2표 이상을 얻은 클래스 번호(0 또는 1)를 씁니다.",
+          "answer": "1",
+          "explanation": "결함(1)이 2표(C, E), 정상(0)이 1표(B)이므로 다수결로 클래스 1(결함)으로 분류됩니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch01-p03",
+      "section": "sec-linear-ridge-lasso",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "평균 중심화된 1차원 데이터 \\(x = (-2, -1, 1, 2)\\), \\(r = (-3.8, -2.2, 1.8, 4.2)\\) 에 대해 OLS 기울기 \\(w_{\\mathrm{OLS}}\\) 와 규제 계수 \\(\\lambda = 2.5\\) 인 릿지 회귀 기울기 \\(w_{\\mathrm{ridge}}\\) 를 구하세요.",
+      "noDiagramReason": "1차원 중심화 데이터의 합과 정규방정식 대입 절차이므로 그림이 값을 만들지 않습니다.",
+      "solutionTemplate": "구할 것: \\(w_{\\mathrm{OLS}}\\), \\(w_{\\mathrm{ridge}}\\)\n조건: \\(\\sum x_t^2 = 10\\), \\(\\sum x_t r_t = 20.0\\), \\(\\lambda = 2.5\\)\n➜ OLS 기울기 계산\nw_{\\mathrm{OLS}} = \\frac{\\sum x_t r_t}{\\sum x_t^2} = \\frac{20.0}{10} = ___BLANK_1___\n➜ 릿지 기울기 계산\nw_{\\mathrm{ridge}} = \\frac{\\sum x_t r_t}{\\sum x_t^2 + \\lambda} = \\frac{20.0}{10 + 2.5} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "20.0을 10으로 나눕니다.",
+          "answer": "2.00",
+          "explanation": "\\(w_{\\mathrm{OLS}} = \\frac{20.0}{10} = 2.00\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "분모에 λ=2.5를 더한 12.5로 나눕니다.",
+          "answer": "1.600",
+          "explanation": "\\(w_{\\mathrm{ridge}} = \\frac{20.0}{12.5} = 1.600\\) 으로 OLS 대비 기울기 크기가 20 % 축소되었습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-ai01-ols",
+        "f-ai01-ridge"
+      ],
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch01-p04",
+      "section": "sec-knn",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "보일러 운전 데이터의 두 특성(온도 \\(x_1\\) [°C], 압력 \\(x_2\\) [\\(\\mathrm{kPa}\\)])에 대한 훈련 통계가 \\(\\mu_1 = 50.0,\\ \\sigma_1 = 10.0,\\ \\mu_2 = 200.0,\\ \\sigma_2 = 40.0\\) 입니다. 훈련 점 \\(A(60.0, 280.0)\\) 과 질의점 \\(Q(45.0, 220.0)\\) 를 \\(z\\)-점수로 표준화한 뒤, 맨해튼 거리 \\(d_1(\\mathbf{z}_A, \\mathbf{z}_Q)\\) 와 유클리드 거리 \\(d_2(\\mathbf{z}_A, \\mathbf{z}_Q)\\) 를 차례로 구하세요.",
+      "noDiagramReason": "본문 fig-01-distance-metrics 가 L1, L2 거리 등고선을 이미 시각화하고 있어 표준화 수치 대입 절차에 집중합니다.",
+      "solutionTemplate": "구할 것: 표준화 벡터 \\(\\mathbf{z}_A, \\mathbf{z}_Q\\) 와 거리 \\(d_1, d_2\\)\n조건: \\(\\mu=(50.0, 200.0),\\ \\sigma=(10.0, 40.0),\\ A=(60.0, 280.0),\\ Q=(45.0, 220.0)\\)\n➜ 표준화 좌표 계산\n\\mathbf{z}_A = \\left(\\frac{60-50}{10}, \\frac{280-200}{40}\\right) = (1.00, 2.00),\\quad \\mathbf{z}_Q = \\left(\\frac{45-50}{10}, \\frac{220-200}{40}\\right) = (-0.50, 0.50)\n➜ 표준화 거리 계산\nd_1 = |1.00 - (-0.50)| + |2.00 - 0.50| = ___BLANK_1___\nd_2 = \\sqrt{1.50^{2} + 1.50^{2}} = \\sqrt{4.50} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "두 축의 절댓값 차이 1.50 과 1.50 을 더합니다.",
+          "answer": "3.00",
+          "explanation": "\\(|1.50| + |1.50| = 3.00\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "4.50 의 제곱근을 유효숫자 4자리로 구합니다.",
+          "answer": "2.121",
+          "explanation": "\\(\\sqrt{4.50} = 1.5\\sqrt{2} \\approx 2.121\\) 이며, 같은 두 점에서도 \\(L_1 \\ge L_2\\) 관계가 성립합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-ai01-summary"
+      ],
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch01-p05",
+      "section": "sec-linear-ridge-lasso",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "직교 표준화된 두 특성(\\(N = 4,\\ \\|\\mathbf{z}_j\\|^{2} = 4\\))과 평균 중심화된 출력의 내적이 \\(c_1 = \\mathbf{z}_1^{T}\\mathbf{r} = 11.0\\), \\(c_2 = \\mathbf{z}_2^{T}\\mathbf{r} = 2.0\\) 입니다. 규제 계수 \\(\\lambda = 3.0\\) 일 때, 라쏘 가중치 \\(w_1^{\\mathrm{lasso}}, w_2^{\\mathrm{lasso}}\\) 와 릿지 가중치 \\(w_1^{\\mathrm{ridge}}\\) 를 차례로 구하세요.",
+      "noDiagramReason": "본문 fig-01-ridge-lasso 가 L1, L2 기하 차이를 이미 보여 주므로 연성임계값과 축소 공식을 직접 적용합니다.",
+      "solutionTemplate": "구할 것: \\(w_1^{\\mathrm{lasso}},\\ w_2^{\\mathrm{lasso}},\\ w_1^{\\mathrm{ridge}}\\)\n조건: \\(N=4,\\ \\lambda=3.0,\\ c_1=11.0,\\ c_2=2.0\\)\n➜ 라쏘 연성임계값 적용\nw_1^{\\mathrm{lasso}} = \\frac{11.0 - 3.0}{4} = ___BLANK_1___\nw_2^{\\mathrm{lasso}} = \\frac{\\mathrm{sign}(2.0)\\,\\max(|2.0| - 3.0,\\ 0)}{4} = ___BLANK_2___\n➜ 릿지 축소 공식 적용\nw_1^{\\mathrm{ridge}} = \\frac{11.0}{4 + 3.0} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "(11.0 - 3.0)을 표본 수 4로 나눕니다.",
+          "answer": "2.00",
+          "explanation": "\\(\\frac{8.0}{4} = 2.00\\) 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "|c_2|가 λ보다 작을 때 연성임계값 출력을 씁니다.",
+          "answer": "0",
+          "explanation": "\\(|c_2| = 2.0 \\le \\lambda = 3.0\\) 이므로 정확히 0으로 제거됩니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "11.0을 (4 + 3.0) = 7.0으로 나눈 값을 유효숫자 4자리로 씁니다.",
+          "answer": "1.571",
+          "explanation": "\\(\\frac{11.0}{7.0} \\approx 1.571\\) 로, 라쏘와 달리 비례 축소가 일어납니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-ai01-ridge",
+        "f-ai01-lasso-soft"
+      ],
+      "objectives": [
+        "lo4"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch01-q01",
+      "level": 3,
+      "difficulty": "basic",
+      "ramp": 1,
+      "prompt": "스핀들 베어링 온도 예측 데이터(진동 \\(x_1\\) [\\(\\mathrm{mm/s}\\)], 하중 \\(x_2\\) [\\(\\mathrm{kN}\\)], 온도 \\(r\\) [°C]) 5개 \\((1.0, 2.0, 42.0)\\), \\((2.0, 3.0, 48.0)\\), \\((3.5, 4.0, 57.0)\\), \\((5.0, 5.0, 69.0)\\), \\((2.5, 5.0, 61.0)\\) 이 있습니다. 새로운 조건 \\((3.0, 3.5)\\) 의 온도를 \\(k=3\\) 최근접 이웃 회귀로 예측하세요.",
+      "answer": "예측 온도 \\(r_{\\mathrm{pred}} = 55.3\\) °C 입니다.",
+      "noDiagramReason": "5개 2차원 점과의 거리를 순위 매겨 상위 3개 온도를 평균 내는 기본 계산 문항입니다.",
+      "solutionOutline": [
+        {
+          "text": "질의점 \\((3.0, 3.5)\\) 에서 각 훈련 점까지의 유클리드 거리를 구합니다.",
+          "equations": [
+            "d_1 = \\sqrt{2.0^2 + 1.5^2} = 2.500,\\quad d_2 = \\sqrt{1.0^2 + 0.5^2} \\approx 1.118",
+            "d_3 = \\sqrt{0.5^2 + 0.5^2} \\approx 0.707,\\quad d_4 = \\sqrt{2.0^2 + 1.5^2} = 2.500,\\quad d_5 = \\sqrt{0.5^2 + 1.5^2} \\approx 1.581"
+          ]
+        },
+        {
+          "text": "가장 가까운 3개 이웃(3번, 2번, 5번)의 온도를 평균 냅니다.",
+          "equations": [
+            "r_{\\mathrm{pred}} = \\frac{57.0 + 48.0 + 61.0}{3} = \\frac{166.0}{3} \\approx 55.3\\,\\mathrm{°C}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q02",
+      "level": 4,
+      "difficulty": "basic",
+      "ramp": 1,
+      "prompt": "서보 모터 전류 \\(x = (2, 4, 6, 8)\\) [\\(\\mathrm{A}\\)] 에 대해 측정된 토크가 \\(r = (5.2, 8.8, 13.4, 16.6)\\) [\\(\\mathrm{N\\times m}\\)] 입니다. 최소제곱 직선 \\(g(x) = w_0 + w_1 x\\) 의 기울기 \\(w_1\\), 절편 \\(w_0\\), 결정계수 \\(R^{2}\\) 를 구하세요.",
+      "answer": "기울기 \\(w_1 = 1.940\\) [\\(\\mathrm{N\\times m/A}\\)], 절편 \\(w_0 = 1.300\\) [\\(\\mathrm{N\\times m}\\)], 결정계수 \\(R^{2} = 0.996\\) 입니다.",
+      "noDiagramReason": "4쌍 자료의 합과 정규방정식 행렬 풀이이므로 그림이 값을 만들지 않습니다.",
+      "solutionOutline": [
+        {
+          "text": "표본 수 \\(N=4\\) 에 대해 필요한 합을 구합니다.",
+          "equations": [
+            "\\sum x_t = 20,\\quad \\sum r_t = 44.0,\\quad \\sum x_t^2 = 120,\\quad \\sum x_t r_t = 258.8"
+          ]
+        },
+        {
+          "text": "정규방정식(f-ai01-ols)에 대입해 \\(w_1, w_0\\) 을 구합니다.",
+          "equations": [
+            "\\begin{bmatrix} 4 & 20 \\\\ 20 & 120 \\end{bmatrix} \\begin{bmatrix} w_0 \\\\ w_1 \\end{bmatrix} = \\begin{bmatrix} 44.0 \\\\ 258.8 \\end{bmatrix}",
+            "w_1 = \\frac{4(258.8) - 20(44.0)}{4(120) - 20^2} = \\frac{155.2}{80} = 1.940,\\quad w_0 = 11.0 - 1.940(5) = 1.300"
+          ]
+        },
+        {
+          "text": "잔차 제곱합 \\(SS_E\\) 와 총 제곱합 \\(SS_T\\) 로 결정계수를 계산합니다.",
+          "equations": [
+            "SS_E = (5.2-5.18)^2 + (8.8-9.06)^2 + (13.4-12.94)^2 + (16.6-16.82)^2 = 0.328",
+            "SS_T = (5.2-11)^2 + (8.8-11)^2 + (13.4-11)^2 + (16.6-11)^2 = 75.60",
+            "R^2 = 1 - \\frac{0.328}{75.60} \\approx 0.996"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-ai01-ols"
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q03",
+      "level": 5,
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "prompt": "공작기계 축의 회전속도 \\(x_1\\) [\\(\\mathrm{rpm}\\)] 과 진동 \\(x_2\\) [\\(\\mathrm{mm/s}\\)] 에 대해 훈련 점 \\(A(1000, 0.20)\\to 0\\)(정상), \\(B(1060, 0.80)\\to 1\\)(결함), \\(C(1340, 0.20)\\to 0\\) 이 있고, 훈련 통계가 \\(\\mu_1=1200,\\ \\sigma_1=200,\\ \\mu_2=0.50,\\ \\sigma_2=0.30\\) 입니다. 질의점 \\(Q(1040, 0.20)\\) 에 대해 표준화 전과 후의 1-NN 판정이 어떻게 달라지는지 계산하세요.",
+      "answer": "표준화 전에는 \\(d_{\\mathrm{raw}}(Q,B) = 20.0 < d_{\\mathrm{raw}}(Q,A) = 40.0\\) 이라 결함(1)으로 오판하지만, 표준화 후에는 \\(d_{z}(Q,A) = 0.200 < d_{z}(Q,B) = 2.00\\) 이 되어 정상(0)으로 바르게 분류됩니다.",
+      "noDiagramReason": "원시 거리와 표준화 거리의 수치 크기 역전을 비교하는 계산 문항입니다.",
+      "solutionOutline": [
+        {
+          "text": "표준화 전 원시 유클리드 거리를 비교합니다.",
+          "equations": [
+            "d_{\\mathrm{raw}}(Q,A) = \\sqrt{(1040-1000)^2 + (0.20-0.20)^2} = 40.0",
+            "d_{\\mathrm{raw}}(Q,B) = \\sqrt{(1040-1060)^2 + (0.20-0.80)^2} = \\sqrt{400.36} \\approx 20.0"
+          ]
+        },
+        {
+          "text": "훈련 집합 평균과 표준편차로 각 점을 \\(z\\)-점수 변환합니다.",
+          "equations": [
+            "\\mathbf{z}_A = (-1.0, -1.0),\\quad \\mathbf{z}_B = (-0.7, +1.0),\\quad \\mathbf{z}_Q = (-0.8, -1.0)"
+          ]
+        },
+        {
+          "text": "표준화된 공간의 거리를 다시 계산합니다.",
+          "equations": [
+            "d_z(Q,A) = \\sqrt{(-0.8+1.0)^2 + 0^2} = 0.200,\\quad d_z(Q,B) = \\sqrt{(-0.8+0.7)^2 + (-2.0)^2} = \\sqrt{4.01} \\approx 2.00"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q04",
+      "level": 6,
+      "difficulty": "advanced",
+      "ramp": 2,
+      "prompt": "평균 중심화된 2특성 열전대 보정 데이터 \\(\\mathbf{X} = \\begin{bmatrix} 2 & 1 \\\\ 0 & 1 \\\\ -2 & -1 \\\\ 0 & -1 \\end{bmatrix}\\), \\(\\mathbf{r} = \\begin{bmatrix} 5 \\\\ 1 \\\\ -5 \\\\ -1 \\end{bmatrix}\\) 에 대해 OLS 가중치 \\(\\mathbf{w}_{\\mathrm{OLS}}\\) 와 \\(\\lambda = 4.0\\) 인 릿지 회귀 가중치 \\(\\mathbf{w}_{\\mathrm{ridge}}\\), 그리고 증강 목적함수 값 \\(E_{\\mathrm{ridge}}(\\mathbf{w}_{\\mathrm{ridge}})\\) 를 구하세요.",
+      "answer": "\\(\\mathbf{w}_{\\mathrm{OLS}} = [2.00, 1.000]^{T}\\), \\(\\mathbf{w}_{\\mathrm{ridge}} = [1.400, 0.800]^{T}\\), 증강 오차 \\(E_{\\mathrm{ridge}} = 7.20\\) 입니다.",
+      "noDiagramReason": "2×2 행렬 정규방정식과 증강 목적함수 수치 대입 문항입니다.",
+      "solutionOutline": [
+        {
+          "text": "\\(\\mathbf{X}^{T}\\mathbf{X}\\) 와 \\(\\mathbf{X}^{T}\\mathbf{r}\\) 을 계산합니다.",
+          "equations": [
+            "\\mathbf{X}^{T}\\mathbf{X} = \\begin{bmatrix} 8 & 4 \\\\ 4 & 4 \\end{bmatrix},\\quad \\mathbf{X}^{T}\\mathbf{r} = \\begin{bmatrix} 20 \\\\ 12 \\end{bmatrix}"
+          ]
+        },
+        {
+          "text": "OLS와 \\(\\lambda=4.0\\) 릿지 정규방정식(f-ai01-ridge)을 풉니다.",
+          "equations": [
+            "\\mathbf{w}_{\\mathrm{OLS}} = \\frac{1}{16}\\begin{bmatrix} 4 & -4 \\\\ -4 & 8 \\end{bmatrix}\\begin{bmatrix} 20 \\\\ 12 \\end{bmatrix} = \\begin{bmatrix} 2.00 \\\\ 1.000 \\end{bmatrix}",
+            "(\\mathbf{X}^{T}\\mathbf{X} + 4\\mathbf{I}) = \\begin{bmatrix} 12 & 4 \\\\ 4 & 8 \\end{bmatrix},\\quad \\mathbf{w}_{\\mathrm{ridge}} = \\frac{1}{80}\\begin{bmatrix} 8 & -4 \\\\ -4 & 12 \\end{bmatrix}\\begin{bmatrix} 20 \\\\ 12 \\end{bmatrix} = \\begin{bmatrix} 1.400 \\\\ 0.800 \\end{bmatrix}"
+          ]
+        },
+        {
+          "text": "예측값 \\(\\mathbf{X}\\mathbf{w}_{\\mathrm{ridge}} = [3.6, 0.8, -3.6, -0.8]^{T}\\) 로 증강 목적함수를 구합니다.",
+          "equations": [
+            "E_{\\mathrm{ridge}} = \\frac{1}{2}(1.4^2 + 0.2^2 + (-1.4)^2 + (-0.2)^2) + \\frac{4.0}{2}(1.4^2 + 0.8^2) = 2.00 + 5.20 = 7.20"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-ai01-ols",
+        "f-ai01-ridge"
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q05",
+      "level": 6,
+      "difficulty": "advanced",
+      "ramp": 2,
+      "prompt": "공정 센서 잡음 분산이 \\(\\sigma^{2} = 0.250\\) 인 시뮬레이션에서 세 모형의 추정 결과가 (A) 선형: \\(\\mathrm{Bias}=0.90,\\ \\mathrm{Var}=0.04\\), (B) 삼차: \\(\\mathrm{Bias}=0.20,\\ \\mathrm{Var}=0.15\\), (C) 칠차: \\(\\mathrm{Bias}=0.05,\\ \\mathrm{Var}=0.95\\) 입니다. 각 모형의 기대 제곱오차를 구하고 과소적합, 최적, 과적합 모형을 판정하세요.",
+      "answer": "기대 제곱오차는 (A) \\(1.100\\)(과소적합), (B) \\(0.440\\)(최적), (C) \\(1.203\\)(과적합)이며, 편향 제곱과 분산의 합이 최소인 (B) 삼차 모형을 선택합니다.",
+      "noDiagramReason": "본문 fig-01-bias-variance가 편향-분산 절충 곡선을 이미 보이고 있어 수치 계산에 집중합니다.",
+      "solutionOutline": [
+        {
+          "text": "기대 제곱오차 분해식 \\(E_{\\mathrm{expected}} = \\sigma^2 + \\mathrm{Bias}^2 + \\mathrm{Var}\\) 에 대입합니다.",
+          "equations": [
+            "E_A = 0.250 + 0.90^2 + 0.04 = 1.100",
+            "E_B = 0.250 + 0.20^2 + 0.15 = 0.440",
+            "E_C = 0.250 + 0.05^2 + 0.95 = 1.2025 \\approx 1.203"
+          ]
+        },
+        "판정 — (A)는 편향 제곱(0.810)이 지배적인 과소적합, (C)는 분산(0.950)이 지배적인 과적합이며, 총 기대 제곱오차가 가장 작은 (B)가 최적입니다."
+      ],
+      "relatedFormulas": [
+        "f-ai01-summary"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q06",
+      "level": 7,
+      "difficulty": "advanced",
+      "ramp": 2,
+      "prompt": "직교 표준화된 두 입력 \\(\\mathbf{z}_1 = [1, 1, -1, -1]^{T}\\), \\(\\mathbf{z}_2 = [1, -1, 1, -1]^{T}\\) (\\(N=4\\)) 과 출력 \\(\\mathbf{r} = [1.8, 1.2, -1.2, -1.8]^{T}\\) 에 대해 \\(\\lambda = 2.00\\) 을 적용할 때, 릿지(L2) 가중치 \\((w_1^{\\mathrm{ridge}}, w_2^{\\mathrm{ridge}})\\) 와 라쏘(L1) 가중치 \\((w_1^{\\mathrm{lasso}}, w_2^{\\mathrm{lasso}})\\) 를 각각 구하고 왜 특성 선택 차이가 나는지 설명하세요.",
+      "answer": "릿지 가중치는 \\((1.000, 0.200)\\) 이고 라쏘 가중치는 \\((1.000, 0)\\) 입니다. 라쏘는 \\(|\\mathbf{z}_2^{T}\\mathbf{r}| = 1.200 < \\lambda = 2.00\\) 인 약한 특성의 계수를 정확히 0으로 눌러 특성을 자동 제거합니다.",
+      "noDiagramReason": "본문 fig-01-ridge-lasso의 기하적 해석(마름모 꼭짓점 접점)을 직교 좌표 닫힌 식으로 직접 검산하는 심화 문항입니다.",
+      "solutionOutline": [
+        {
+          "text": "직교성 \\(\\mathbf{z}_1^{T}\\mathbf{z}_2 = 0\\) 과 \\(\\|\\mathbf{z}_j\\|^2 = 4\\) 를 이용해 내적을 구합니다.",
+          "equations": [
+            "\\mathbf{z}_1^{T}\\mathbf{r} = 1.8 + 1.2 + 1.2 + 1.8 = 6.0,\\quad \\mathbf{z}_2^{T}\\mathbf{r} = 1.8 - 1.2 - 1.2 + 1.8 = 1.2"
+          ]
+        },
+        {
+          "text": "릿지(L2)는 각 좌표가 독립이므로 \\(w_j^{\\mathrm{ridge}} = \\frac{\\mathbf{z}_j^{T}\\mathbf{r}}{N + \\lambda}\\) 를 씁니다.",
+          "equations": [
+            "w_1^{\\mathrm{ridge}} = \\frac{6.0}{4 + 2.0} = 1.000,\\quad w_2^{\\mathrm{ridge}} = \\frac{1.2}{4 + 2.0} = 0.200"
+          ]
+        },
+        {
+          "text": "라쏘(L1)는 부미분 조건 \\(-\\mathbf{z}_j^{T}\\mathbf{r} + N w_j + \\lambda\\,\\mathrm{sign}(w_j) = 0\\) (연성임계값)을 풉니다.",
+          "equations": [
+            "w_1^{\\mathrm{lasso}} = \\frac{6.0 - 2.0}{4} = 1.000,\\quad |\\mathbf{z}_2^{T}\\mathbf{r}| = 1.200 < \\lambda = 2.00 \\Longrightarrow w_2^{\\mathrm{lasso}} = 0"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-ai01-ridge",
+        "f-ai01-summary"
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q07",
+      "level": 8,
+      "difficulty": "advanced",
+      "ramp": 2,
+      "prompt": "터빈 진동 센서 \\(d=12\\) 개로 베어링 하중을 예측하는 팀이 시험 집합에서 \\(\\lambda\\) 를 여럿 바꿔 가장 좋은 값(\\({SS}_E = 18.0,\\ {SS}_T = 150.0\\))을 골라 보고하려 합니다. 이 평가 절차의 결함을 짚고, 결정계수 \\(R^{2}\\) 를 계산한 뒤, 상관된 가속도계 쌍의 계수를 모두 보존해야 할 때 \\(L_1\\) 과 \\(L_2\\) 중 무엇이 적절한지 판정하세요.",
+      "answer": "절차 결함: 시험 집합으로 \\(\\lambda\\) 를 고른 것은 데이터 누출이므로 교차검증(검증 집합)으로 \\(\\lambda\\) 를 골라야 합니다.\n\n결정계수: \\(R^{2} = 0.880\\)\n\n규제 선택: 상관된 두 센서의 계수를 모두 살려 안정화하려면 \\(L_2\\)(릿지) 규제가 적절합니다(\\(L_1\\) 은 둘 중 하나만 남기고 다른 하나를 0으로 끄는 경향이 있습니다).",
+      "noDiagramReason": "실험 설계 누출 진단, R² 계산, L1과 L2 규제 선택 판단을 종합하는 방법 미지정 문항입니다.",
+      "solutionOutline": [
+        "평가 결함 진단 — 시험 집합을 초매개변수 선택에 쓰면 시험 오차가 낙관적으로 편향되므로, 훈련 내부의 검증 분할 또는 k-겹 교차검증에서 λ를 정해야 합니다.",
+        {
+          "text": "주어진 제곱합으로 상대제곱오차와 결정계수를 계산합니다.",
+          "equations": [
+            "E_{\\mathrm{RSE}} = \\frac{SS_E}{SS_T} = \\frac{18.0}{150.0} = 0.120,\\quad R^2 = 1 - 0.120 = 0.880"
+          ]
+        },
+        "규제 판정 — 상관된 두 센서 가중치를 함께 줄여 분산을 낮추고 계수를 모두 유지하려면 L2(릿지) 규제가 적합하며, L1(라쏘)은 한쪽을 임의로 0으로 만드는 희소 선택이 일어납니다."
+      ],
+      "relatedFormulas": [
+        "f-ai01-ridge",
+        "f-ai01-summary"
+      ],
+      "objectives": [
+        "lo1",
+        "lo2",
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q08",
+      "level": 3,
+      "difficulty": "basic",
+      "ramp": 2,
+      "prompt": "유압 압력 센서 회귀 모형의 5개 잔차가 스파이크 오류 1개를 포함해 \\(\\mathbf{e} = (0.5, -0.5, 1.0, -1.0, 10.0)\\) [\\(\\mathrm{MPa}\\)] 입니다. 평균 제곱오차(\\(\\mathrm{MSE}\\)), 평균 절댓값 오차(\\(\\mathrm{MAE}\\)), 그리고 임계값 \\(\\delta = 2.0\\) 인 평균 후버 손실(\\(L_{\\mathrm{Huber}}\\))을 각각 계산하고 이상치에 덜 민감한 손실함수를 판정하세요.",
+      "answer": "\\(\\mathrm{MSE} = 20.5\\), \\(\\mathrm{MAE} = 2.60\\), 평균 후버 손실 \\(L_{\\mathrm{Huber}} = 3.85\\) 입니다. 이상치 잔차(10.00)에 선형 벌점만 주는 \\(\\mathrm{MAE}\\) 와 후버 손실이 \\(\\mathrm{MSE}\\) 보다 훨씬 강건합니다.",
+      "noDiagramReason": "5개 잔차 값에 세 손실함수 정의식을 대입해 이상치 증폭 효과를 비교하는 기본 문항입니다.",
+      "solutionOutline": [
+        {
+          "text": "제곱오차와 절댓값 오차의 평균을 계산합니다.",
+          "equations": [
+            "\\mathrm{MSE} = \\frac{0.25 + 0.25 + 1.0 + 1.0 + 100.0}{5} = \\frac{102.5}{5} = 20.50",
+            "\\mathrm{MAE} = \\frac{0.5 + 0.5 + 1.0 + 1.0 + 10.0}{5} = \\frac{13.0}{5} = 2.60"
+          ]
+        },
+        {
+          "text": "\\(\\delta = 2.0\\) 기준으로 \\(|e| \\le 2\\) 인 4개 항은 \\(\\frac{1}{2}e^{2}\\), 이상치 1개 항은 \\(\\delta(|e| - \\frac{1}{2}\\delta)\\) 로 계산합니다.",
+          "equations": [
+            "L_{\\mathrm{Huber}} = \\frac{0.125 + 0.125 + 0.50 + 0.50 + 2.0(10.0 - 1.0)}{5} = \\frac{19.25}{5} = 3.85"
+          ]
+        },
+        "판정 — MSE 는 이상치 하나가 전체 손실의 97.6 % (\\(\\frac{100}{102.5}\\))를 지배하지만, MAE 와 후버 손실은 기울기가 제한되어 스파이크 영향이 크게 완화됩니다."
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo1"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q09",
+      "level": 4,
+      "difficulty": "basic",
+      "ramp": 2,
+      "prompt": "열전대 보정에서 (a) 차원 \\(d=2\\) 와 \\(d=10\\) 일 때 단위 초입방체 부피의 10 % 를 담는 데 필요한 각 축 비율 \\(\\ell = 0.10^{\\frac{1}{d}}\\) 를 비교하세요. (b) 질의점과 가장 가까운 3개 이웃의 거리가 \\(d = (1.0, 2.0, 4.0)\\), 출력 온도가 \\(r = (50.0, 62.0, 74.0)\\) [°C] 일 때 단순 평균과 역거리 가중(\\(w_t = \\frac{1}{d_t}\\)) k-NN 회귀 예측값을 각각 구하세요.",
+      "answer": "(a) \\(d=2\\) 에서 \\(\\ell_{2} = 0.316\\), \\(d=10\\) 에서 \\(\\ell_{10} = 0.794\\) 입니다. (b) 단순 평균은 \\(62.0\\) °C 이고, 역거리 가중 예측값은 \\(56.9\\) °C 입니다.",
+      "noDiagramReason": "본문 fig-01-distance-metrics 가 차원의 저주 곡선을 이미 보여 주고 있어 수치 비교에 집중합니다.",
+      "solutionOutline": [
+        {
+          "text": "각 차원에서 10 % 부피 확보에 필요한 변 길이를 구합니다.",
+          "equations": [
+            "\\ell_{2} = 0.10^{\\frac{1}{2}} \\approx 0.3162,\\qquad \\ell_{10} = 0.10^{\\frac{1}{10}} \\approx 0.7943"
+          ]
+        },
+        {
+          "text": "단순 평균과 역거리 가중평균(\\(w = 1, 0.5, 0.25\\))을 계산합니다.",
+          "equations": [
+            "r_{\\mathrm{unw}} = \\frac{50.0 + 62.0 + 74.0}{3} = 62.0\\,\\mathrm{°C}",
+            "r_{\\mathrm{w}} = \\frac{1.0(50.0) + 0.5(62.0) + 0.25(74.0)}{1.0 + 0.5 + 0.25} = \\frac{99.5}{1.75} \\approx 56.86\\,\\mathrm{°C}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-ai01-summary"
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q10",
+      "level": 5,
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "prompt": "보 엔진 회전수 편차 \\(x = (-2, -1, 0, 1, 2)\\) 에 대해 측정 출력이 \\(r = (9.0, 3.0, 1.0, 5.0, 13.0)\\) 입니다. 이차 다항 모형 \\(g(x) = w_0 + w_1 x + w_2 x^{2}\\) 의 최소제곱 계수 \\((w_0, w_1, w_2)\\), 잔차 기반 \\(\\mathrm{RMSE}\\), 결정계수 \\(R^{2}\\) 를 구하세요.",
+      "answer": "\\(w_0 = 1.343\\), \\(w_1 = 1.000\\), \\(w_2 = 2.43\\) 이고, \\(\\mathrm{RMSE} = 0.214\\), \\(R^{2} = 0.998\\) 입니다.",
+      "noDiagramReason": "대칭 입력 점 덕분에 정규방정식이 블록 대각 형태로 정리되는 매개변수 선형 회귀 계산입니다.",
+      "solutionOutline": [
+        {
+          "text": "설계행렬 \\(\\mathbf{D} = [\\mathbf{1}, \\mathbf{x}, \\mathbf{x}^{2}]\\) 로 정규방정식을 세우면 대칭성 때문에 홀수 차수 합이 모두 0이 됩니다.",
+          "equations": [
+            "\\mathbf{D}^{T}\\mathbf{D} = \\begin{bmatrix} 5 & 0 & 10 \\\\ 0 & 10 & 0 \\\\ 10 & 0 & 34 \\end{bmatrix},\\qquad \\mathbf{D}^{T}\\mathbf{r} = \\begin{bmatrix} 31.0 \\\\ 10.0 \\\\ 96.0 \\end{bmatrix}"
+          ]
+        },
+        {
+          "text": "가운데 행에서 \\(w_1\\) 을 바로 구하고 나머지 2×2 연립방정식을 풉니다.",
+          "equations": [
+            "w_1 = \\frac{10.0}{10} = 1.000,\\quad 5w_0 + 10w_2 = 31.0,\\quad 10w_0 + 34w_2 = 96.0",
+            "14w_2 = 34.0 \\Longrightarrow w_2 = \\frac{17}{7} \\approx 2.43,\\quad w_0 = \\frac{47}{35} \\approx 1.343"
+          ]
+        },
+        {
+          "text": "예측값 \\(\\mathbf{r}_{\\mathrm{pred}} = (9.057, 2.771, 1.343, 4.771, 13.057)\\) 으로 \\(\\mathrm{RMSE}\\) 와 \\(R^{2}\\) 를 구합니다.",
+          "equations": [
+            "SS_{E} = 0.2286,\\quad SS_{T} = 92.80,\\quad \\mathrm{RMSE} = \\sqrt{0.0457} \\approx 0.214,\\quad R^{2} = 1 - \\frac{0.2286}{92.80} \\approx 0.998"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-ai01-ols",
+        "f-ai01-summary"
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q11",
+      "level": 7,
+      "difficulty": "advanced",
+      "ramp": 2,
+      "prompt": "그람 행렬이 \\(\\mathbf{X}^{T}\\mathbf{X} = \\begin{bmatrix} 10 & 9 \\\\ 9 & 10 \\end{bmatrix}\\) 일 때 OLS 와 \\(\\lambda = 1.000\\) 릿지 회귀의 고유값 및 조건수 \\(\\kappa\\) 를 비교하세요. 5-겹 교차검증 MSE 가 \\(\\lambda=1.000\\) 에서 \\((0.42, 0.38, 0.45, 0.40, 0.35)\\), \\(\\lambda=10.00\\) 에서 \\((0.52, 0.48, 0.56, 0.50, 0.44)\\) 일 때 최적 \\(\\lambda\\) 를 고르세요.",
+      "answer": "(a) OLS 고유값은 \\(1.000, 19.00\\)(\\(\\kappa_{\\mathrm{OLS}} = 19.00\\))이고, \\(\\lambda=1.000\\) 릿지 고유값은 \\(2.00, 20.0\\)(\\(\\kappa_{\\mathrm{ridge}} = 10.00\\))으로 조건수가 거의 절반으로 줄어듭니다. (b) \\(\\lambda=1.000\\) 평균은 \\(0.400\\)(\\(s=0.0381\\)), \\(\\lambda=10.00\\) 평균은 \\(0.500\\)(\\(s=0.0447\\))이므로 \\(\\lambda = 1.000\\) 을 선택합니다.",
+      "noDiagramReason": "본문 fig-01-kfold-cv 가 교차검증 구조를 보이고 있어 행렬 고유값과 폴드 통계 판정에 집중합니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 2×2 대칭 행렬의 고유값과 조건수를 계산합니다.",
+          "equations": [
+            "\\mu_{\\mathrm{OLS}} = 10 \\pm 9 = \\{1, 19\\} \\Longrightarrow \\kappa_{\\mathrm{OLS}} = \\frac{19}{1} = 19.0",
+            "\\mu_{\\mathrm{ridge}} = \\{1 + 1, 19 + 1\\} = \\{2, 20\\} \\Longrightarrow \\kappa_{\\mathrm{ridge}} = \\frac{20}{2} = 10.0"
+          ]
+        },
+        {
+          "text": "(b) 5개 폴드 검증 오차의 평균과 표본 표준편차(\\(K-1=4\\) 나눔)를 계산합니다.",
+          "equations": [
+            "\\lambda = 1.0:\\ \\bar{E}_{\\mathrm{val}} = 0.400,\\quad s = \\sqrt{\\frac{0.0058}{4}} \\approx 0.0381",
+            "\\lambda = 10.0:\\ \\bar{E}_{\\mathrm{val}} = 0.500,\\quad s = \\sqrt{\\frac{0.0080}{4}} \\approx 0.0447"
+          ]
+        },
+        "(종합) 판정 — \\(\\lambda=10.00\\) 은 과도한 규제(고편향)로 평균 오차가 커졌으며 표준오차 범위(\\(0.400 + \\frac{0.0381}{\\sqrt{5}} \\approx 0.417\\))도 벗어나므로 \\(\\lambda=1.000\\) 을 채택합니다."
+      ],
+      "relatedFormulas": [
+        "f-ai01-ridge",
+        "f-ai01-summary"
+      ],
+      "objectives": [
+        "lo2",
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q12",
+      "level": 8,
+      "difficulty": "advanced",
+      "ramp": 2,
+      "prompt": "전체 데이터로 표준화한 뒤 분할하려는 파이프라인에서, 직교 센서 3개(\\(N=5\\))의 출력 내적이 \\(c_1 = 12.0,\\ c_2 = 4.0,\\ c_3 = 1.5\\) 이고 잡음 분산은 \\(\\sigma^{2} = 0.160\\) 입니다. 후보 \\(M_1\\)(OLS: \\(\\mathrm{Bias}=0.10,\\ \\mathrm{Var}=0.64\\))과 \\(M_2\\)(라쏘 \\(\\lambda=3.0\\): \\(\\mathrm{Bias}=0.30,\\ \\mathrm{Var}=0.12\\))의 기대 제곱오차, \\(\\lambda=3.0\\) 라쏘 계수, 절차 결함을 판정하세요.",
+      "answer": "결함: 전체 데이터로 표준화하면 시험 집합 통계가 스며드는 데이터 누출이므로 훈련 집합에서만 \\(\\mu_j, \\sigma_j\\) 를 구해야 합니다.\n\n라쏘 계수: \\(\\mathbf{w}_{\\mathrm{lasso}} = [1.800, 0.200, 0]^{T}\\) (3번 센서 자동 제거).\n\n기대 제곱오차: \\(E_{M_1} = 0.810\\), \\(E_{M_2} = 0.370\\) 이므로 분산이 크게 줄어든 \\(M_2\\)(라쏘)를 선택합니다.",
+      "noDiagramReason": "데이터 누출 진단, 라쏘 연성임계값 계산, 편향-분산 모형 선택을 아우르는 방법 미지정 종합 문항입니다.",
+      "solutionOutline": [
+        "결함 진단 — 표준화 통계는 반드시 훈련 집합 내부에서만 추정해 검증·시험 집합에 적용해야 합니다. 전체 데이터 기준 표준화는 데이터 누출입니다.",
+        {
+          "text": "연성임계값 공식(f-ai01-lasso-soft)에 \\(N=5,\\ \\lambda=3.0\\) 을 대입합니다.",
+          "equations": [
+            "w_1 = \\frac{12.0 - 3.0}{5} = 1.800,\\quad w_2 = \\frac{4.0 - 3.0}{5} = 0.200,\\quad |c_3| = 1.5 < 3.0 \\Longrightarrow w_3 = 0"
+          ]
+        },
+        {
+          "text": "편향-분산 분해식(f-ai01-bv-decomp)으로 두 모형의 기대 제곱오차를 비교합니다.",
+          "equations": [
+            "E_{M_1} = 0.160 + 0.10^{2} + 0.64 = 0.810,\\qquad E_{M_2} = 0.160 + 0.30^{2} + 0.12 = 0.370"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-ai01-bv-decomp",
+        "f-ai01-lasso-soft",
+        "f-ai01-summary"
+      ],
+      "objectives": [
+        "lo1",
+        "lo2",
+        "lo3",
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch01-ox-01",
+        "type": "ox",
+        "claim": "표본 수가 매우 적은 공학 실험에서는 실제 물리 관계가 비선형임을 알고 있더라도, 분산 폭주를 억제하는 더 단순한 모형이 총 기대 제곱오차를 줄일 수 있습니다.",
+        "prompt": "표본 수가 매우 적은 공학 실험에서는 실제 물리 관계가 비선형임을 알고 있더라도, 분산 폭주를 억제하는 더 단순한 모형이 총 기대 제곱오차를 줄일 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "소표본 편향-분산 절충의 반직관적 성질",
+        "explanation": "소표본에서는 복잡한 모형의 추정 분산이 편향 감소폭보다 훨씬 크게 증가하므로, 약간의 편향을 감수하는 단순 모형이 총 기대오차를 낮춥니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "실제 물리 관계가 비선형이면 표본이 적어도 비선형 고차 모형을 쓰는 편이 오차가 항상 작을 것이라는 직관적 오개념을 점검합니다.",
+        "refutation": "기대 제곱오차는 편향 제곱과 분산의 합으로 분해되므로, 소표본에서는 고차 모형의 추정 분산 폭주가 편향 감소를 압도해 단순 모형이 유리합니다."
+      },
+      {
+        "id": "ch01-ox-02",
+        "type": "ox",
+        "claim": "이차 다항 회귀 모형 \\(g(x) = w_0 + w_1 x + w_2 x^{2}\\) 은 입력 \\(x\\) 에 대한 비선형 곡선이므로 정규방정식으로 닫힌 해를 구할 수 없고 반복 최적화만 가능합니다.",
+        "prompt": "이차 다항 회귀 모형 \\(g(x) = w_0 + w_1 x + w_2 x^{2}\\) 은 입력 \\(x\\) 에 대한 비선형 곡선이므로 정규방정식으로 닫힌 해를 구할 수 없고 반복 최적화만 가능합니다.",
+        "answer": "X",
+        "targetAxis": "다항 회귀의 매개변수 선형성과 OLS 닫힌 해",
+        "explanation": "다항 회귀는 입력 \\(x\\) 에 대해 비선형이지만 학습 매개변수 \\(w_0, w_1, w_2\\) 에 대해서는 선형이므로 설계행렬 정규방정식으로 닫힌 해를 구합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "입력 변수에 대한 거듭제곱 항이 들어가면 회귀 모형 전체가 비선형 최적화 대상이 되어 닫힌 해가 없다고 착각하는 오류를 겨냥합니다.",
+        "refutation": "선형 회귀의 선형성은 입력 \\(x\\) 가 아니라 가중치 \\(\\mathbf{w}\\) 에 대한 선형성을 뜻하므로 다항 기저 확장 후에도 정규방정식으로 닫힌 해를 얻습니다."
+      },
+      {
+        "id": "ch01-ox-03",
+        "type": "ox",
+        "claim": "분류 문제의 0-1 손실에서도 제곱오차 회귀와 마찬가지로 총 기대 오차가 제거 불가능한 잡음, 편향 제곱, 분산의 정확한 덧셈 분해로 성립합니다.",
+        "prompt": "분류 문제의 0-1 손실에서도 제곱오차 회귀와 마찬가지로 총 기대 오차가 제거 불가능한 잡음, 편향 제곱, 분산의 정확한 덧셈 분해로 성립합니다.",
+        "answer": "X",
+        "targetAxis": "편향-분산 덧셈 분해의 손실함수 성립 경계",
+        "explanation": "제곱오차 회귀의 편향과 분산 분해를 0-1 손실에 그대로 적용할 수 없습니다. 예측 확률이 변해도 판정이 같으면 손실의 변화가 0입니다. 예를 들어 정답이 1이고 문턱이 0.5일 때 예측 확률이 0.2에서 0.3으로 바뀌어도 오분류 손실은 1입니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "회귀 제곱오차의 편향 제곱과 분산 덧셈 분해 공식이 분류 문제의 불연속 0-1 손실에도 동일하게 성립한다고 일반화하는 함정을 테스트합니다.",
+        "refutation": "0-1 손실에서는 결정 경계 같은 편에 머무는 한 분산 증가가 오차를 키우지 않거나 오히려 경계 반대편으로 넘겨 오차를 줄이는 비가법적 상호작용이 일어납니다."
+      },
+      {
+        "id": "ch01-ox-04",
+        "type": "ox",
+        "claim": "k-NN 분류에서 질의점 주변 k개 이웃을 담는 최소 부피 \\(V^{k}(\\mathbf{x})\\) 를 모든 클래스에 공통으로 적용하면, 베이즈 정리의 사후확률 추정식이 다수결 비율 \\(\\frac{k_i}{k}\\) 로 귀결됩니다.",
+        "prompt": "k-NN 분류에서 질의점 주변 k개 이웃을 담는 최소 부피 \\(V^{k}(\\mathbf{x})\\) 를 모든 클래스에 공통으로 적용하면, 베이즈 정리의 사후확률 추정식이 다수결 비율 \\(\\frac{k_i}{k}\\) 로 귀결됩니다.",
+        "answer": "O",
+        "targetAxis": "k-NN 밀도 추정과 베이즈 다수결 유도",
+        "explanation": "클래스별 밀도 \\(\\frac{k_i}{N_i V^{k}(\\mathbf{x})}\\) 와 사전확률 \\(\\frac{N_i}{N}\\) 을 대입하면 \\(N_i, N, V^{k}(\\mathbf{x})\\) 가 분자·분모에서 모두 소거되어 \\(\\frac{k_i}{k}\\) 만 남습니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "비모수 방법인 k-NN 다수결 규칙이 확률적 베이즈 정리와 무관한 단순 휴리스틱일 뿐이라고 생각하는 오해를 점검합니다.",
+        "refutation": "국소 부피 \\(V^{k}(\\mathbf{x})\\) 와 표본 밀도 추정을 베이즈 정리에 대입하면 공통 인수가 모두 약분되어 사후확률 추정치가 정확히 \\(\\frac{k_i}{k}\\) 로 귀결됩니다."
+      },
+      {
+        "id": "ch01-ox-05",
+        "type": "ox",
+        "claim": "입력 특성 열들이 직교 표준화된 선형 회귀에서 라쏘(L1) 규제를 적용하면, 내적 크기 \\(|\\mathbf{z}_j^{T}\\mathbf{r}|\\) 가 규제 강도 \\(\\lambda\\) 보다 작은 특성의 가중치는 정확히 0이 됩니다.",
+        "prompt": "입력 특성 열들이 직교 표준화된 선형 회귀에서 라쏘(L1) 규제를 적용하면, 내적 크기 \\(|\\mathbf{z}_j^{T}\\mathbf{r}|\\) 가 규제 강도 \\(\\lambda\\) 보다 작은 특성의 가중치는 정확히 0이 됩니다.",
+        "answer": "O",
+        "targetAxis": "직교 라쏘 연성임계값과 희소성 조건",
+        "explanation": "직교 입력에서 라쏘 해는 연성임계값 \\(\\frac{\\mathrm{sign}(c_j)\\max(|c_j|-\\lambda,0)}{N}\\) 이므로 \\(|c_j| < \\lambda\\) 인 특성의 계수는 정확히 0으로 눌립니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "릿지와 마찬가지로 라쏘 규제 역시 계수를 0에 가깝게만 축소할 뿐 정확히 0으로 만들지는 못한다는 혼동을 검증합니다.",
+        "refutation": "직교 표준화 조건에서 라쏘 목적함수의 서브그래디언트 조건은 내적 크기가 \\(\\lambda\\) 이하인 계수를 정확히 0으로 절단하는 연성 임계값 해를 만듭니다."
+      },
+      {
+        "id": "ch01-ox-06",
+        "type": "ox",
+        "claim": "k-겹 교차검증으로 센서 모형의 초매개변수를 고를 때는, 각 폴드 안에서 훈련 부분집합의 평균과 표준편차만 계산해 해당 검증 폴드에 적용해야 합니다.",
+        "prompt": "k-겹 교차검증으로 센서 모형의 초매개변수를 고를 때는, 각 폴드 안에서 훈련 부분집합의 평균과 표준편차만 계산해 해당 검증 폴드에 적용해야 합니다.",
+        "answer": "O",
+        "targetAxis": "표준화 통계 산출 범위와 데이터 누출",
+        "explanation": "전체 훈련 데이터를 한 번에 표준화한 뒤 폴드를 나누면 검증 폴드 분포 정보가 학습 폴드 정규화 통계에 섞이는 데이터 누출이 발생하므로 폴드마다 훈련 부분집합 통계만 써야 합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "시험 집합만 분리되어 있으면 교차검증 전 전체 훈련 데이터로 표준화를 한 번에 끝내도 결과에 영향이 없다는 오개념을 테스트합니다.",
+        "refutation": "각 검증 폴드는 미지의 평가 데이터 역할을 하므로, 폴드 분할 이후 해당 훈련 부분집합에서만 평균과 표준편차를 추정해 누출을 차단해야 합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch01-bogi-01",
+        "type": "bogi",
+        "stem": "회전 기계에서 수집한 12개 센서 채널 데이터로 하중 회귀 및 결함 분류 모형을 개발하는 상황에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "규제 회귀에서는 절편 \\(w_0\\) 까지 벌점 합에 포함해야 좌표 원점 이동에 관계없이 일관된 최소 편향 해를 얻습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "절편을 제외하고 중심화한 설명변수 행렬 \\(X\\)에서 다중공선성으로 \\(\\mathbf{X}^{T}\\mathbf{X}\\) 의 조건수가 매우 클 때 릿지(L2) 규제는 모든 고유값에 \\(\\lambda > 0\\) 을 더해 역행렬 계산을 안정화합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "베어링 수명 시험에서 1초 간격으로 뽑은 진동 프레임을 무작위로 훈련·검증에 섞으면 인접 시점 유사성 때문에 검증 성능이 과대평가됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "유클리드 거리 기반 k-NN에서 센서 차원 \\(d\\) 가 커질수록 일정 부피 비율을 담는 초입방체 한 변 길이가 줄어들어 국소 근사 정확도가 높아집니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄴ, ㄷ",
+          "ㄴ",
+          "ㄷ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄱ은 거짓입니다: 절편에 벌점을 주면 출력 기준선이 0 쪽으로 편향되므로 벌점에서 제외해야 합니다. ㄴ은 참입니다: 절편 열을 제외한 행렬에 릿지를 적용하면 \\(\\mathbf{X}^{T}\\mathbf{X}\\) 고유값을 \\(\\mu_j + \\lambda\\) 로 높여 조건수를 줄입니다. ㄷ은 참입니다: 연속 시계열 프레임 무작위 분할은 인접 시점 누출로 검증 성능을 과대평가합니다. ㄹ은 거짓입니다: 차원 \\(d\\) 가 커지면 \\(\\ell = f^{\\frac{1}{d}} \\to 1\\) 로 커져 국소 근사가 무너지는 차원의 저주가 발생합니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "절편 \\(w_0\\) 에도 규제 벌점을 매겨야 일관성이 유지되고 시계열 무작위 분할이 검증 표본을 넓히며 고차원 k-NN의 초입방체 변 길이가 줄어든다는 복합 오개념을 검증합니다.",
+        "refutation": "규제 회귀에서 절편을 벌점화하면 기준선이 편향되고, 시계열 무작위 분할은 인접 누출을 일으키며, 고차원에서는 \\(\\ell = f^{1/d} \\to 1\\) 로 커져 국소 근사가 붕괴하는 차원의 저주가 나타납니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch01-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "신규 공작기계 스핀들 하중 예측 프로젝트에서 담당자가 다음 세 가지 결정을 내렸습니다: (1) 전체 데이터(훈련과 시험 합산)의 평균과 표준편차로 입력을 표준화한 뒤 시험 집합에서 \\(\\lambda\\) 를 여러 번 바꿔 가장 높은 \\(R^{2}\\) 를 기록한 모형을 최종 성능으로 보고한다는 결정, (2) 간헐적 센서 스파이크 이상치가 잦은데도 제곱오차(\\(L_2\\))만 고집하며 훈련 오차가 0에 가까운 9차 다항식을 채택한다는 결정, (3) 강하게 상관된 10개 센서에서 핵심 센서만 추려 내고 싶은데 절편 \\(w_0\\) 에도 벌점을 매기는 릿지(L2) 회귀를 적용한다는 결정입니다. ① 데이터 누출과 평가 절차 위반 관점에서 결정 (1)의 두 가지 오류를 교정하고, ② 손실함수 기울기 특성과 편향-분산 절충 관점에서 결정 (2)의 문제와 대안을 진단하며, ③ L1 대 L2 기하·희소성과 절편 규제 규칙 관점에서 결정 (3)을 교정하시오.",
+        "modelAnswer": "첫째, 전체 데이터로 표준화 통계를 산출하면 시험 집합 분포 정보가 학습 전처리에 스며드는 데이터 누출이 생기고, 시험 집합을 초매개변수 λ 선택에 재사용하면 일반화 성능이 과대평가됩니다. 표준화 평균·표준편차는 반드시 훈련 집합에서만 구해 검증·시험에 적용하고, λ 선택은 K-겹 교차검증에서 마친 뒤 잠긴 시험 집합은 최종 1회만 평가해야 합니다. 둘째, 제곱오차의 기울기는 잔차 크기에 비례하므로 센서 스파이크 이상치 하나가 회귀 계수를 강하게 왜곡합니다. 또한 훈련 오차 0에 가까운 9차 다항식은 잡음까지 맞출 위험이 있으나 훈련 오차만으로 과적합을 확정할 수 없으므로, 이상치 꼬리 기울기를 제한하는 후버(또는 L1) 손실로 바꾸고 차수를 낮추거나 규제를 강화해 편향-분산 균형을 맞춰야 합니다. 셋째, 릿지(L2)는 둥근 원 제약 경계에서 접해 계수를 함께 축소하며 일부가 0이 될 수는 있어도 일반적으로 희소성을 유도하지 않으므로, 핵심 센서 선택이 목적이라면 축 꼭짓점에서 희소해를 만드는 라쏘(L1) 또는 엘라스틱넷을 써야 합니다. 아울러 절편 w0에 벌점을 매기면 출력 평균 기준선이 0 쪽으로 왜곡되므로 절편은 반드시 규제 합에서 제외하거나 입출력을 중심화해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [누출·평가 절차 교정] 전체 데이터 표준화와 시험 집합 λ 튜닝이 데이터 누출·과대평가를 유발함 → 훈련 집합 통계만 표준화에 적용하고, 교차검증으로 λ를 정한 뒤 시험 집합은 최종 1회만 사용하도록 교정합니다.",
+          "[1점] [이상치 손실·과적합 진단] 제곱오차 기울기가 잔차에 비례해 스파이크에 취약하고 9차 다항식의 과적합 위험은 검증 오차로 확인해야 함 → 기울기가 제한되는 후버(또는 L1) 손실 전환과 차수 축소·규제 강화 대안을 제시합니다.",
+          "[1점] [규제 기하·절편 규칙 교정] 릿지(L2)는 계수를 축소하지만 일반적으로 희소성을 유도하지 않으며 절편 벌점은 기준선 편향을 낳음 → L1 마름모 꼭짓점 희소성(라쏘/엘라스틱넷) 채택과 절편 w0 벌점 제외를 명시합니다."
+        ],
+        "acceptedEquivalents": [
+          "결정 (1)에서 '검증 분할 또는 K-겹 교차검증과 1-표준오차 규칙으로 λ 선택' 서술 인정",
+          "결정 (2)에서 '편향 제곱은 줄지만 분산이 급증해 기대 제곱오차가 커짐' 표현 인정",
+          "결정 (3)에서 '상관된 센서 그룹을 함께 살리면서 희소화를 원하면 엘라스틱넷 사용' 및 '입출력 평균 중심화로 절편 제거' 인정"
+        ],
+        "negativeConstraints": [
+          "전체 데이터 표준화가 표본이 많아 더 정확하다고 쓰거나 시험 집합으로 λ를 골라도 된다고 서술하면 1번 항목 0점 처리",
+          "제곱오차가 이상치에 가장 강건하다거나 9차 다항식이 고편향(과소적합) 상태라고 서술하면 2번 항목 0점 처리",
+          "릿지(L2)가 일반적으로 희소한 해를 유도해 변수 선택을 한다거나 절편 w0에도 벌점을 매겨야 한다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "데이터 누출",
+          "교차검증",
+          "후버 손실",
+          "고분산 과적합",
+          "라쏘 희소성",
+          "절편 제외"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

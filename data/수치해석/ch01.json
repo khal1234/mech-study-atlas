@@ -1,0 +1,1482 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A5-numerical-algorithm",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "subject": "수치해석",
+  "chapterNumber": 1,
+  "chapterTitle": "수학적 모델링과 수치해석, 문제 해결 (Mathematical Modeling, Numerical Methods, and Problem Solving)",
+  "summary": "뉴턴 제2법칙과 보존법칙으로 물리 현상을 미분방정식 모델로 정식화하고, 해석해를 얻기 어려운 문제를 유한차분 기반의 오일러법으로 반복 근사하는 수치해석의 기본 틀을 세웁니다. 아울러 시변 계산과 정상상태 종단속도의 일치성을 확인하고, 상승·하강처럼 운동 방향이 바뀔 때 항력 부호 모델을 검증하는 모델 타당성 원칙을 익힙니다.",
+  "keywords": [
+    "수학적 모델",
+    "힘의 평형",
+    "미분방정식",
+    "오일러법",
+    "해석해와 수치해",
+    "보존법칙",
+    "정상상태와 시변상태",
+    "항력"
+  ],
+  "chapterIntro": {
+    "summary": "이 장은 낙하하는 물체 모델 하나로 수치해석 전체의 사고 흐름을 미리 보여 줍니다. 힘의 평형에서 미분방정식을 세우고, 닫힌 식을 구하기 어렵거나 번거로울 때 컴퓨터로 반복 계산하는 **오일러법**으로 근사해를 얻습니다. 이때 스텝 크기와 정확도의 맞교환, 정상상태와 시변상태의 관계, 그리고 물리 부호를 놓치지 않는 모델 검증까지 함께 다룹니다.",
+    "question": "손으로 풀기 어려운 미분방정식을 컴퓨터가 반복할 수 있는 단순 산술 절차로 어떻게 바꿀 수 있을까요?",
+    "prerequisite": "이 과목의 첫 본문 장이므로 별도 선수 단원은 없습니다. 뉴턴 제2법칙(\\(F = ma\\))과 미분·적분의 기본 개념만 기억하면 충분합니다.",
+    "nextLink": "[[ch02:sec-env|2장]]과 [[ch03:sec-script-scope|3장]]은 이 장에서 손으로 계산한 오일러법을 Python 배열, 함수, 반복문으로 구현하고 일반화합니다. 이어서 [[ch04:sec-error-defs|4장]]은 수치 근사에 필연적으로 따라오는 반올림오차와 절단오차를 정량적으로 분석합니다.",
+    "misconception": "「수치해는 정확한 해를 모를 때 쓰는 대충의 어림값이다」라고 생각하기 쉽습니다. 수치해는 오차의 차수를 정량적으로 통제할 수 있는 근사 절차이므로, 스텝 크기를 체계적으로 줄이면 원하는 정확도까지 해석해에 접근할 수 있습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "힘의 평형에서 낙하 물체의 속도에 대한 미분방정식을 세울 수 있습니다.",
+      "text": "힘의 평형에서 낙하 물체의 속도에 대한 미분방정식을 세울 수 있습니다.",
+      "relatedSections": [
+        "sec-intro"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "오일러법이 유한차분 근사에서 어떻게 나오는지 유도하고, 해석해와 비교해 그 오차를 설명할 수 있습니다.",
+      "text": "오일러법이 유한차분 근사에서 어떻게 나오는지 유도하고, 해석해와 비교해 그 오차를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-euler"
+      ],
+      "relatedFormulas": [
+        "f-numeth-euler",
+        "f-numeth-analytic"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "보존법칙의 일반형에서 정상상태 계산과 시변 계산을 구분할 수 있습니다.",
+      "text": "보존법칙의 일반형에서 정상상태 계산과 시변 계산을 구분할 수 있습니다.",
+      "relatedSections": [
+        "sec-conservation"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "이 책이 다루는 수치해법들이 왜 오일러법과 같은 부류로 묶이는지 설명할 수 있습니다.",
+      "text": "이 책이 다루는 수치해법들이 왜 오일러법과 같은 부류로 묶이는지 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-overview"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo5",
+      "statement": "속도의 부호를 놓치면 모델이 물리적으로 틀린 결과를 낼 수 있다는 것을 설명하고, 그 개선 방법을 말할 수 있습니다.",
+      "text": "속도의 부호를 놓치면 모델이 물리적으로 틀린 결과를 낼 수 있다는 것을 설명하고, 그 개선 방법을 말할 수 있습니다.",
+      "relatedSections": [
+        "sec-case-study"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "1장 수학적 모델링과 오일러 수치 근사 핵심 참조표",
+    "headers": [
+      "핵심 개념",
+      "지배식과 절차",
+      "물리적 의미",
+      "적용 전제와 주의점"
+    ],
+    "headersPlain": [
+      "핵심 개념",
+      "지배식과 절차",
+      "물리적 의미",
+      "적용 전제와 주의점"
+    ],
+    "rows": [
+      [
+        "낙하 운동 방정식",
+        "\\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2\\)",
+        "아래 방향 중력과 위 방향 항력의 힘 평형",
+        "아래를 양(+)으로 잡은 하강 전용 모델(\\(v \\ge 0\\))"
+      ],
+      [
+        "닫힌 해석해",
+        "\\(v(t) = \\sqrt{\\frac{gm}{c_d}}\\,\\tanh\\!\\left(\\sqrt{\\frac{gc_d}{m}}\\,t\\right)\\)",
+        "초기 정지(\\(v(0)=0\\)) 낙하 속도의 엄밀 해",
+        "\\(g, m, c_d\\) 상수 조건; 비선형 복잡 모델에서는 부재"
+      ],
+      [
+        "오일러법 갱신식",
+        "\\(v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t\\)",
+        "시작점 접선 기울기로 한 스텝 직선 외삽",
+        "전역 절단오차 \\(O(\\Delta t)\\); 간격 절반화 수렴 점검 필수"
+      ],
+      [
+        "보존법칙 정상상태",
+        "\\(\\text{변화량} = 0 \\Rightarrow v_t = \\sqrt{\\frac{gm}{c_d}}\\)",
+        "유입과 유출이 평형을 이루는 수렴 극한값",
+        "시변 풀이의 \\(t \\to \\infty\\) 극한과 일치해야 검산 통과"
+      ],
+      [
+        "방향 반영 항력식",
+        "\\(F_U = -c_d v|v|\\)",
+        "상승과 하강 모두 운동 반대 방향의 항력 보장",
+        "\\(-c_d v^2\\)는 상승(\\(v < 0\\)) 시 운동을 가속하는 치명적 오류 유발"
+      ]
+    ],
+    "footnote": "1장 핵심 흐름: 물리 법칙으로 지배방정식 수립 → 해석해·정상상태 기준 확보 → 유한차분 반복(오일러법) 실행 → 부호·극한으로 모델 타당성 검산."
+  },
+  "stageAssets": {
+    "causal-ch01-modeling": {
+      "id": "causal-ch01-modeling",
+      "targetSection": "sec-intro",
+      "driver": "causal-board",
+      "tabLabel": "1장 모델링과 수치 근사 인과 보드",
+      "title": "힘 평형 정식화에서 오일러 이산화, 보존법칙 평형, 항력 부호 검증까지의 설계 흐름",
+      "states": [
+        {
+          "btn": "1. 힘 평형 → 미분방정식",
+          "chain": "아래 방향 중력(\\(mg\\)) + 위 방향 항력(\\(-c_d v^2\\)) → 뉴턴 제2법칙(\\(m\\frac{dv}{dt} = F_D + F_U\\)) → 우변에 미지수 \\(v\\)가 포함된 비선형 미분방정식 도출",
+          "chunks": [
+            "\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2,\\qquad v(t) = \\sqrt{\\frac{gm}{c_d}}\\,\\tanh\\!\\left(\\sqrt{\\frac{gc_d}{m}}\\,t\\right)"
+          ],
+          "note": "우변에 종속변수 v 자체가 들어 있으므로 단순 대입이 아니라 적분 또는 수치 근사 절차가 필요합니다."
+        },
+        {
+          "btn": "2. 도함수 → 오일러 반복",
+          "chain": "연속 미분(\\(\\frac{dv}{dt}\\)) → 유한차분 할선 기울기(\\(\\frac{v_{i+1}-v_i}{\\Delta t}\\)) 치환 → 시작점 기울기 × 스텝 크기로 순차 외삽 → \\(\\Delta t\\) 축소 시 정확도 상승·계산량 증가",
+          "chunks": [
+            "v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t,\\qquad E_{\\mathrm{global}} \\propto \\Delta t"
+          ],
+          "note": "한 구간에서 시작점 기울기를 고정해 외삽하므로 곡률이 큰 구간에서는 간격이 넓을수록 오차가 커집니다."
+        },
+        {
+          "btn": "3. 보존법칙 → 정상 vs 시변",
+          "chain": "변화량 = 유입 − 유출 → 시간에 따라 추적하면 시변(과도) 계산 / 변화량 = 0으로 놓으면 정상상태 대수 방정식(종단속도 \\(v_t\\)) → \\(t \\to \\infty\\)에서 두 해 일치",
+          "chunks": [
+            "\\frac{dv}{dt} = 0 \\Rightarrow v_t = \\sqrt{\\frac{gm}{c_d}}"
+          ],
+          "note": "정상상태 계산은 시변 수치해가 장시간 뒤 수렴해야 할 목표값을 독립적으로 검산하는 기준이 됩니다."
+        },
+        {
+          "btn": "4. 부호 검증 → 모델 보완",
+          "chain": "하강 전용 \\(-c_d v^2\\)에 상향 속도(\\(v < 0\\)) 대입 → 제곱으로 부호 소실 → 항력이 상승을 가속하는 물리 오류 → \\(-c_d v|v|\\)로 수정해 전 구간 타당성 복원",
+          "chunks": [
+            "F_U = -c_d v|v| \\quad (v > 0 \\Rightarrow F_U < 0,\\; v < 0 \\Rightarrow F_U > 0)"
+          ],
+          "note": "수치 알고리즘이 매끄럽게 수렴해도 지배 모델의 부호나 가정이 틀리면 물리적으로 그릇된 답이 나옵니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-intro",
+        "num": "1.1절",
+        "heading": "낙하하는 물체의 힘의 평형에서 모델을 세운다",
+        "topicTag": "수학적 모델, 뉴턴 제2법칙, 자유물체도, 항력, 닫힌 해석해",
+        "defaultAsset": "fig-01-fbd",
+        "assets": [
+          "fig-01-fbd",
+          "causal-ch01-modeling"
+        ],
+        "beats": [
+          {
+            "id": "sec-intro-b1",
+            "anchor": "수학적 모델은 물리 법칙을 입력 조건과 출력 종속변수의 관계식으로 정식화한 표현입니다.",
+            "prose": "**수학적 모델**이란 물리 현상의 핵심 인과관계를 수식으로 옮긴 것입니다. 가장 기본적인 출발점은 뉴턴의 제2법칙 \\(F = ma\\)입니다.\n\n이 식을 구하려는 종속변수인 가속도 중심으로 정리하면 \\(a = \\frac{F}{m}\\)이 됩니다. 외력 \\(F\\)와 질량 \\(m\\)이라는 계의 조건이 주어지면 결과인 가속도 \\(a\\)가 결정되므로, 이 한 줄 자체가 이미 완결된 수학적 모델입니다.",
+            "stageState": {
+              "assetId": "fig-01-fbd",
+              "focusLayers": [
+                "body-core",
+                "velocity"
+              ],
+              "dimOthers": false,
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-intro-b2",
+            "anchor": "낙하 물체의 자유물체도에서 아래 방향 중력과 위 방향 속도 제곱 항력을 합하면 1계 미분방정식이 됩니다.",
+            "prose": "이제 공기 중을 낙하하는 물체에 이 법칙을 적용합니다. 아래 방향을 양(+)으로 잡으면 물체에는 두 힘이 작용합니다.\n\n- **아래 방향 중력:** \\(F_D = mg\\)\n- **위 방향 항력:** \\(F_U = -c_d v^2\\) (운동 방향을 방해하며 속도의 제곱에 비례)\n\n여기서 \\(c_d\\)는 물체의 형상, 표면 상태, 공기 밀도를 한데 묶은 **항력계수**입니다. 가속도를 속도의 시간 변화율 \\(\\frac{dv}{dt}\\)로 치환해 알짜힘 식에 넣으면 다음 지배방정식을 얻습니다.\n\n\\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2\\)",
+            "stageState": {
+              "assetId": "fig-01-fbd",
+              "focusLayers": [
+                "gravity",
+                "drag"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-intro-b3",
+            "anchor": "우변에 미지수 속도가 들어 있는 미분방정식은 정지 출발 조건에서 쌍곡탄젠트 형태의 해석해를 가집니다.",
+            "prose": "위 식은 단순 대수식이 아니라 **미분방정식**입니다. 우변에 미지수인 속도 \\(v\\) 자체가 포함되어 있어서 값을 한 번 대입하는 것만으로 임의 시각의 속도를 얻을 수 없고 적분이나 근사가 필요합니다.\n\n\\(g, m, c_d\\)가 상수이고 초기조건이 정지 상태(\\(v(0) = 0\\))라면 분리변수법으로 적분하여 닫힌 **해석해**를 구할 수 있습니다.\n\n\\(v(t) = \\sqrt{\\frac{gm}{c_d}}\\,\\tanh\\!\\left(\\sqrt{\\frac{gc_d}{m}}\\,t\\right)\\)\n\n이 하나의 미분방정식은 1장 전체의 공통 재료입니다. 이어지는 오일러 수치 근사, 보존법칙 정상상태 계산, 상승 운동의 항력 부호 보완까지 모두 이 식에서 출발합니다.",
+            "stageState": {
+              "assetId": "causal-ch01-modeling",
+              "step": 0
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-01-fbd",
+            "title": "낙하 물체에 작용하는 중력과 항력의 자유물체도",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply3-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 35.5 640 239.0' role='img' aria-label='질량 m 인 낙하 물체. 아래로 주황 화살표 중력 mg, 위로 파랑 화살표 항력(속도 제곱에 비례)이 걸린다. 왼쪽 회색 화살표는 아래로 떨어지는 속도 v 다'><g data-layer='body-core'><circle data-group=\"body\" cx='300.0' cy='150.0' r='34' fill='#eef1f5' stroke='#3a4252' stroke-width='1.8'/><text x='300.0' y='156.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>m</text></g><g data-layer='gravity'><line x1='300.0' y1='190.0' x2='300.0' y2='256.0' stroke='#D55E00' stroke-width='2.6'/><path d='M300.00 270.00 L293.00 256.00 L307.00 256.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='316.0' y='250.0' font-size='15.75' fill='#D55E00' text-anchor='start'>F<tspan dy='2.5' font-size='84%'>D</tspan><tspan dy='-2.5'> = mg  (중력)</tspan></text></g><g data-layer='drag'><line x1='300.0' y1='110.0' x2='300.0' y2='54.0' stroke='#0072B2' stroke-width='2.6'/><path d='M300.00 40.00 L307.00 54.00 L293.00 54.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='316.0' y='66.0' font-size='15.75' fill='#0072B2' text-anchor='start'>F<tspan dy='2.5' font-size='84%'>U</tspan><tspan dy='-2.5'> = −</tspan>c<tspan dy='2.5' font-size='84%'>d</tspan><tspan dy='-2.5'>v²  (항력)</tspan></text></g><g data-layer='velocity'><line x1='190.0' y1='120.0' x2='190.0' y2='176.0' stroke='#8b929c' stroke-width='2.0'/><path d='M190.00 190.00 L183.00 176.00 L197.00 176.00 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><text x='176.0' y='160.0' font-size='15.75' fill='#8b929c' text-anchor='end'>v</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch01-intro-01",
+            "title": "낙하 물체의 두 힘과 부호 규약",
+            "prompt": "아래 방향을 양(+)으로 잡은 자유낙하 모델에서 물체에 작용하는 두 힘은 무엇이며, 항력에 음의 부호가 붙는 물리적 이유는 무엇인가요?",
+            "answer": "아래로 당기는 중력 \\(mg\\)와 운동을 방해하는 위 방향 항력 \\(-c_d v^2\\)입니다. 하강 속도가 양(+)이므로 이를 거스르는 항력은 반대 방향인 음(-)의 부호를 가집니다."
+          },
+          {
+            "id": "wu-ch01-intro-02",
+            "title": "미분방정식과 대수방정식의 구조적 차이",
+            "prompt": "\\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2\\)이 단순 대수식과 달라 한 번의 대입으로 임의 시각의 속도를 구할 수 없는 까닭은 무엇인가요?",
+            "answer": "구하려는 미지 함수인 속도 \\(v\\)가 도함수와 함께 우변에도 들어 있으므로, 시간에 따른 변화율을 적분하거나 짧은 구간으로 쪼개어 반복 근사해야 하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "낙하 물체 모델링의 좌표 부호와 해법 경로 판정",
+          "prompt": "공기저항이 속력 제곱에 비례하는 낙하 물체 문제를 처음 만났을 때, 지배방정식 수립과 해법 선택의 첫 수를 고르시오.",
+          "slot1Label": "① 아래 방향을 양(+)으로 잡을 때 힘 평형식 구성",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "중력 \\(mg\\)는 양(+), 운동 반대 방향 항력 \\(c_d v^2\\)는 음(-)으로 두어 \\(m\\frac{dv}{dt} = mg - c_d v^2\\) 수립"
+            },
+            {
+              "id": "b",
+              "label": "중력과 항력이 모두 아래로 작용하므로 \\(m\\frac{dv}{dt} = mg + c_d v^2\\) 수립"
+            },
+            {
+              "id": "c",
+              "label": "항력은 속도에 무관한 상수이므로 가속도 \\(a = g - \\frac{c_d}{m}\\)으로 고정"
+            }
+          ],
+          "slot2Label": "② 항력계수나 외력이 시간에 따라 변해 적분이 막힐 때의 전략",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "미분방정식의 도함수를 짧은 시간 간격의 유한차분으로 바꾸어 단계별 수치 근사로 전환"
+            },
+            {
+              "id": "y",
+              "label": "비선형 항력 항을 생략한 채 진공 자유낙하 해석해 v = gt로 근사하고 차분 전개를 건너뜀"
+            },
+            {
+              "id": "z",
+              "label": "닫힌 해석해가 없으면 수치해의 정확도를 검증할 수 없으므로 물리 모델 수립 자체를 보류함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. 좌표 양의 방향을 먼저 고정해 중력과 항력의 부호를 세우고, 닫힌 적분이 어려운 경우에는 유한차분 기반의 수치해법으로 전환합니다.",
+          "errMsg": "아래가 양(+)이면 운동을 방해하는 항력은 음(-)이며, 닫힌 해석해가 없는 복잡한 모델은 수치 근사 절차로 풀어냅니다."
+        },
+        "workedExample": {
+          "id": "we-ch01-analytic",
+          "title": "정지 출발 낙하 물체의 닫힌 해석해 속도 계산",
+          "given": "질량 \\(m = 75\\,\\mathrm{kg}\\), 항력계수 \\(c_d = 0.30\\,\\mathrm{kg/m}\\)인 물체가 \\(g = 9.81\\,\\mathrm{m/s^2}\\) 환경에서 정지 상태(\\(v(0) = 0\\))로 낙하합니다. 닫힌 해석해를 이용해 \\(t = 4.0\\,\\mathrm{s}\\)에서의 속도를 구합니다.",
+          "objectives": [
+            "lo1"
+          ],
+          "steps": [
+            {
+              "blankId": "B1",
+              "text": "1단계 — 해석해 앞 계수(종단속도 척도) \\(\\sqrt{\\frac{gm}{c_d}} = \\sqrt{\\frac{9.81 \\times 75}{0.30}} = \\sqrt{2452.5} \\approx\\) ___BLANK_1___ \\(\\,\\mathrm{m/s}\\)입니다.",
+              "ans": "49.52",
+              "explain": "\\(\\frac{9.81 \\times 75}{0.30} = 2452.5\\)의 제곱근은 \\(49.5227\\ldots \\approx 49.52\\,\\mathrm{m/s}\\)입니다."
+            },
+            {
+              "blankId": "B2",
+              "text": "2단계 — 쌍곡탄젠트 안의 무차원 인자 \\(\\sqrt{\\frac{gc_d}{m}}\\,t = \\sqrt{\\frac{9.81 \\times 0.30}{75}} \\times 4.0 \\approx\\) ___BLANK_2___ 입니다.",
+              "ans": "0.7924",
+              "explain": "\\(\\sqrt{0.03924} = 0.19809\\)에 \\(4.0\\)을 곱하면 \\(0.7924\\)입니다."
+            },
+            {
+              "blankId": "B3",
+              "text": "3단계 — \\(\\tanh(0.7924) \\approx 0.6597\\)을 곱해 \\(t = 4.0\\,\\mathrm{s}\\)에서의 해석해 속도를 구하면 \\(v(4.0) \\approx\\) ___BLANK_3___ \\(\\,\\mathrm{m/s}\\)입니다.",
+              "ans": "32.67",
+              "explain": "\\(49.5227 \\times \\tanh(0.79236) \\approx 32.67\\,\\mathrm{m/s}\\)로 종단속도 49.52 \\(\\mathrm{m/s}\\)의 약 66 %까지 가속된 상태입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-euler",
+        "num": "1.2절",
+        "heading": "손으로 못 풀면 오일러법으로 근사한다",
+        "topicTag": "유한차분 근사, 할선 기울기, 오일러법, 스텝 크기와 정확도 맞교환",
+        "defaultAsset": "fig-01-secant",
+        "assets": [
+          "fig-01-secant",
+          "causal-ch01-modeling"
+        ],
+        "beats": [
+          {
+            "id": "sec-euler-b1",
+            "anchor": "오일러법은 순간 도함수를 짧은 구간의 할선 기울기로 근사해 적분 없이도 미분방정식을 풀어내는 방법입니다.",
+            "prose": "\\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2\\)는 변수를 분리해 적분할 수 있는 형태([[공학수학 1@ch01:sec-separable|공학수학 1 1장]])이지만, 실제 공학 모델이 조금만 복잡해져도 닫힌 적분은 금세 불가능해집니다.\n\n**오일러법(Euler's method)**은 미분을 직접 적분하는 대신, 극한을 취하기 전의 짧은 구간 변화율(할선 기울기) \\(\\frac{dv}{dt} \\approx \\frac{v_{i+1} - v_i}{\\Delta t}\\)로 근사하여 우변 기울기 \\(f(t_i, v_i)\\)와 맞놓습니다.",
+            "stageState": {
+              "assetId": "fig-01-secant",
+              "focusLayers": [
+                "curve",
+                "tangent"
+              ],
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-euler-b2",
+            "anchor": "오일러법의 한 걸음은 이전 값에 구간 시작점 기울기와 스텝 크기의 곱을 더해 다음 시각의 값을 추정합니다.",
+            "prose": "유한차분 식을 다음 시각의 속도 \\(v_{i+1}\\)에 대해 정리하면 반복 갱신 공식을 얻습니다.\n\n\\(v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t\\)\n\n즉 **새 값 = 이전 값 + (현재 순간 기울기 × 스텝 크기)**라는 단순 산술을 되풀이하면 임의의 시각까지 속도를 계산할 수 있습니다. 예를 들어 질량 50 kg, 항력계수 0.1 \\(\\mathrm{kg/m}\\)인 물체가 정지 상태에서 낙하할 때 \\(\\Delta t = 1\\,\\mathrm{s}\\)이면, 첫 스텝 기울기 \\(9.81\\)로 \\(v_1 = 9.81\\,\\mathrm{m/s}\\)를 얻고, 둘째 스텝에는 \\(v_1\\)을 우변에 넣어 기울기 \\(9.6175\\)와 새 속도 \\(v_2 = 19.4275\\,\\mathrm{m/s}\\)를 얻습니다.",
+            "stageState": {
+              "assetId": "fig-01-secant",
+              "focusLayers": [
+                "secant"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-euler-b3",
+            "anchor": "스텝 크기를 줄이면 할선 기울기가 참 접선에 가까워져 정확도가 높아지지만 반복 계산 횟수가 반비례로 늘어납니다.",
+            "prose": "오일러법은 구간 전체에서 시작점의 기울기가 일정하다고 가정하므로, 곡률이 큰 구간에서 스텝 크기 \\(\\Delta t\\)를 크게 잡으면 참 곡선에서 크게 벗어나 오차가 누적됩니다. \\(\\Delta t\\)를 줄일수록 근사해는 해석해에 접근하지만, 같은 시간 구간을 덮는 데 필요한 반복 횟수는 \\(N = \\frac{\\text{구간 길이}}{\\Delta t}\\)로 늘어납니다.\n\n**정확도와 계산 비용 사이의 트레이드오프**는 이 과목의 모든 수치해법을 관통하는 핵심 원칙입니다.\n\n| 구분 | 해석해 (닫힌 공식) | 수치해 (이산 스텝 근사) |\n|---|---|---|\n| 적용 대상 | 선형 미분방정식·단순 기하 | 비선형·복잡 경계·이산 데이터 |\n| 강점 | 매개변수 인과를 한눈에 파악 | 닫힌 식이 없어도 계산 가능 |\n| 핵심 한계 | 모델이 조금만 복잡해져도 풀이 불가 | 절단오차·반올림오차 관리 필수 |",
+            "stageState": {
+              "assetId": "causal-ch01-modeling",
+              "step": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-01-secant",
+            "title": "참 접선 도함수와 유한차분 할선 기울기 근사",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply3-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 7 640 297.5' role='img' aria-label='검은 곡선은 낙하 속도 v(t). 시각 t_i 에서 그은 주황 파선이 참 접선(도함수 dv/dt)이고, t_i 와 t_{i+1} 두 점을 잇는 파랑 실선이 할선이다. 회색 파선이 가로 Δt 와 세로 Δv 를 이루고, Δv 를 Δt 로 나눈 할선 기울기로 접선 기울기를 근사한다.'><g data-layer='axes'><line x1='104.0' y1='270.0' x2='541.0' y2='270.0' stroke='#3a4252' stroke-width='1.6'/><path d='M552.00 270.00 L541.00 275.50 L541.00 264.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='110.0' y1='276.0' x2='110.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 18.00 L115.50 29.00 L104.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='230.0' y1='270.0' x2='230.0' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='230.0' y='296.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>t<tspan dy='3.5' font-size='13.2'>i</tspan><tspan dy='-3.5'></tspan></text><line x1='410.0' y1='270.0' x2='410.0' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='410.0' y='296.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>t<tspan dy='3.5' font-size='13.2'>i+1</tspan><tspan dy='-3.5'></tspan></text><text x='562.0' y='276.0' font-size='15.75' fill='#1f2933' text-anchor='start'>t</text><text x='124.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='start'>v</text></g><g data-layer='curve'><path d='M110.0 270.0 L113.4 266.6 L116.8 263.3 L120.2 259.9 L123.6 256.6 L127.0 253.2 L130.4 249.9 L133.8 246.5 L137.2 243.2 L140.6 239.9 L144.0 236.6 L147.4 233.4 L150.8 230.1 L154.2 226.9 L157.6 223.7 L161.0 220.5 L164.4 217.3 L167.8 214.2 L171.2 211.0 L174.6 207.9 L178.0 204.9 L181.4 201.8 L184.8 198.8 L188.2 195.9 L191.6 192.9 L195.0 190.0 L198.4 187.2 L201.8 184.3 L205.2 181.5 L208.6 178.8 L212.0 176.1 L215.4 173.4 L218.8 170.7 L222.2 168.1 L225.6 165.6 L229.0 163.0 L232.4 160.5 L235.8 158.1 L239.2 155.7 L242.6 153.3 L246.0 151.0 L249.4 148.7 L252.8 146.5 L256.2 144.3 L259.6 142.1 L263.0 140.0 L266.4 137.9 L269.8 135.9 L273.2 133.9 L276.6 131.9 L280.0 130.0 L283.4 128.1 L286.8 126.3 L290.2 124.5 L293.6 122.7 L297.0 121.0 L300.4 119.3 L303.8 117.7 L307.2 116.1 L310.6 114.5 L314.0 113.0 L317.4 111.5 L320.8 110.0 L324.2 108.6 L327.6 107.2 L331.0 105.8 L334.4 104.5 L337.8 103.2 L341.2 101.9 L344.6 100.7 L348.0 99.5 L351.4 98.3 L354.8 97.2 L358.2 96.1 L361.6 95.0 L365.0 93.9 L368.4 92.9 L371.8 91.9 L375.2 90.9 L378.6 90.0 L382.0 89.0 L385.4 88.1 L388.8 87.3 L392.2 86.4 L395.6 85.6 L399.0 84.8 L402.4 84.0 L405.8 83.2 L409.2 82.5 L412.6 81.8 L416.0 81.1 L419.4 80.4 L422.8 79.7 L426.2 79.1 L429.6 78.5 L433.0 77.8 L436.4 77.3 L439.8 76.7 L443.2 76.1 L446.6 75.6 L450.0 75.1 L453.4 74.5 L456.8 74.0 L460.2 73.6 L463.6 73.1 L467.0 72.6 L470.4 72.2 L473.8 71.8 L477.2 71.4 L480.6 71.0 L484.0 70.6 L487.4 70.2 L490.8 69.8 L494.2 69.5 L497.6 69.1 L501.0 68.8 L504.4 68.4 L507.8 68.1 L511.2 67.8 L514.6 67.5 L518.0 67.2' fill='none' stroke='#3a4252' stroke-width='2.4'/></g><g data-layer='tangent'><path d='M155.0 217.3 L380.0 52.2' fill='none' stroke='#D55E00' stroke-width='2' stroke-dasharray='7 4' class='guide'/><text x='354.0' y='48.2' font-size='15.75' fill='#D55E00' text-anchor='end'>참 접선</text></g><g data-layer='secant'><path d='M206.0 173.0 L434.0 71.7' fill='none' stroke='#0072B2' stroke-width='2.2'/><circle cx='230.0' cy='162.3' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='410.0' cy='82.3' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line class='guide' x1='230.0' y1='162.3' x2='410.0' y2='162.3' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='7 4'/><line class='guide' x1='410.0' y1='162.3' x2='410.0' y2='82.3' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='7 4'/><text x='320.0' y='186.3' font-size='15.75' fill='#8b929c' text-anchor='middle'>Δt</text><text x='396.0' y='128.3' font-size='15.75' fill='#8b929c' text-anchor='end'>Δv</text><g class='frac'><text x='474.46' y='126.32' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#0072B2'>할선</text><g class='frac'><text x='498.01' y='116.43' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#0072B2'>Δv</text><line x1='485.72' y1='122.51' x2='510.29' y2='122.51' stroke='#0072B2' stroke-width='1.02' stroke-linecap='butt'/><text x='498.01' y='139.77' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#0072B2'>Δt</text></g></g></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n1-euler-step-overshoot",
+            "belief": "오일러법은 근사일 뿐 시간 간격 \\(\\Delta t\\)가 커져도 언제나 실제 종단속도 아래에서 단조롭게 수렴한다고 여깁니다.",
+            "refute": "\\(\\Delta t\\)가 시스템 시정수보다 크면 한 걸음에 종단속도를 훌쩍 넘어 진동하거나 발산하며, 전역 절단오차는 \\(\\Delta t\\)에 비례하므로 간격 검증이 필수입니다.",
+            "why": "오일러법은 구간 시작점의 기울기 하나로 구간 전체를 직선 외삽하므로, 곡률이 큰 구간에서 간격이 넓으면 실제 곡선을 크게 벗어나기 때문입니다.",
+            "model": "오일러법을 쓸 때는 시간 간격 \\(\\Delta t\\)를 절반으로 줄여 결과가 안정되는지 수렴성을 반드시 확인합니다.",
+            "note": "시간 간격 Δt가 너무 크면 오일러 근사가 종단속도를 넘겨 진동하거나 발산할 수 있습니다."
+          },
+          {
+            "id": "pf-n1-euler-step-growth",
+            "belief": "오일러법은 매 단계 미분식만 정확하면 시간 간격 \\(\\Delta t\\)가 커도 최종 수렴값은 같다고 생각합니다.",
+            "refute": "기울기를 구간 시작점 값으로만 고정하므로 곡률이 큰 구간에서 \\(\\Delta t\\)가 크면 오차가 누적되어 심하면 발산합니다.",
+            "why": "국부 1단계 오차 \\(O(\\Delta t^2)\\)만 보고 전체 구간 누적 오차 \\(O(\\Delta t)\\)를 놓치기 때문입니다.",
+            "model": "\\(\\Delta t\\)를 반으로 줄여 두 해의 차이가 허용오차 이내인지 수렴 시험으로 먼저 확인합니다.",
+            "note": "오일러법의 전역오차는 \\(O(\\Delta t)\\)이므로 간격 절반화 비교로 수렴을 검증합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch01-euler-01",
+            "title": "오일러법 갱신 규칙의 언어화",
+            "prompt": "오일러법에서 현재 값으로부터 다음 시각의 값을 얻는 한 걸음 규칙을 말로 표현하면 무엇인가요?",
+            "answer": "새 값은 이전 값에, 구간 시작점의 순간 기울기와 스텝 크기를 곱한 값을 더해서 구합니다."
+          },
+          {
+            "id": "wu-ch01-euler-02",
+            "title": "스텝 크기 축소와 반복 횟수 배율",
+            "prompt": "고정된 시간 구간에서 스텝 크기 \\(\\Delta t\\)를 5분의 1로 줄이면 정확도와 전체 반복 계산 횟수는 각각 어떻게 변하나요?",
+            "answer": "각 구간의 직선 외삽이 참 곡선에 가까워져 정확도는 높아지지만, 같은 구간을 채우는 데 필요한 반복 횟수는 5배로 늘어납니다."
+          },
+          {
+            "id": "wu-ch01-euler-03",
+            "title": "선형 감쇠 모델의 오일러 1스텝 암산",
+            "prompt": "\\(\\frac{dy}{dt} = -2y\\), \\(y(0) = 1\\)에 스텝 크기 \\(h = 0.1\\)로 오일러법을 한 번 적용하면 \\(y(0.1)\\)의 근삿값은 얼마인가요?",
+            "answer": "시작점 기울기가 \\(-2(1) = -2\\)이므로 \\(y_1 = 1 + (-2)(0.1) = 0.8\\)입니다. 참값 \\(e^{-0.2} \\approx 0.8187\\)과의 차이가 한 걸음 절단오차입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "오일러법 적용 시 기울기 평가 시점과 수렴 검증 선택",
+          "prompt": "비선형 1계 미분방정식을 오일러법으로 전진 계산할 때 올바른 기울기 평가 방식과 결과 신뢰도 검증 절차를 고르시오.",
+          "slot1Label": "① 구간 \\([t_i, t_{i+1}]\\) 전진 시 기울기 \\(f\\) 계산 지점",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "구간 시작점 \\((t_i, v_i)\\)의 기울기 \\(f(t_i, v_i)\\)를 구해 스텝 \\(\\Delta t\\)와 곱한 뒤 \\(v_i\\)에 더함"
+            },
+            {
+              "id": "b",
+              "label": "초기 시각 \\(t = 0\\)의 기울기 \\(f(0, v_0)\\)를 끝 시각까지 매 스텝 그대로 재사용"
+            },
+            {
+              "id": "c",
+              "label": "아직 구하지 않은 다음 시각 값 \\(v_{i+1}\\)을 먼저 대입해 기울기를 계산"
+            }
+          ],
+          "slot2Label": "② 해석해를 모르는 상태에서 선택한 Δt의 타당성을 점검하는 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "Δt를 절반으로 줄여 다시 계산한 뒤 두 수치해의 차이가 허용오차 안으로 수렴하는지 비교"
+            },
+            {
+              "id": "y",
+              "label": "시간 간격 Δt를 두 배로 키워 계산 실행 시간이 절반 이하로 단축되었는지만 점검해 합격 판정"
+            },
+            {
+              "id": "z",
+              "label": "파이썬 코드가 구문 오류나 예외 경고 없이 정상 종료되면 Δt 크기와 관계없이 정확한 해로 확정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "맞습니다. 오일러법은 매 스텝 시작점의 갱신된 값으로 기울기를 다시 계산하며, Δt 절반화 비교로 수렴 안정성을 검증해야 합니다.",
+          "errMsg": "오일러법은 매 스텝 시작점 (t_i, v_i)의 기울기를 새로 평가해야 하며, 해석해가 없을 때는 Δt를 줄여 결과가 안정되는지 확인합니다."
+        },
+        "workedExample": {
+          "id": "we-ch01-euler-step",
+          "title": "스텝 크기 2초로 낙하 물체 오일러법 2스텝 전진",
+          "given": "질량 \\(m = 80\\,\\mathrm{kg}\\), 항력계수 \\(c_d = 0.20\\,\\mathrm{kg/m}\\)인 물체가 \\(g = 9.81\\,\\mathrm{m/s^2}\\)에서 정지 상태(\\(v(0) = 0\\))로 낙하합니다. 시간 간격 \\(\\Delta t = 2.0\\,\\mathrm{s}\\)로 두 스텝 전진하여 \\(v(4.0)\\)을 구합니다.",
+          "objectives": [
+            "lo2"
+          ],
+          "steps": [
+            {
+              "blankId": "B1",
+              "text": "1단계 — \\(t_0 = 0\\)에서 \\(v_0 = 0\\)이므로 기울기 \\(f_0 = 9.81\\,\\mathrm{m/s^2}\\)이고, 첫 스텝 속도 \\(v_1 = 0 + 9.81(2.0) =\\) ___BLANK_1___ \\(\\,\\mathrm{m/s}\\)입니다.",
+              "ans": "19.62",
+              "explain": "초기 속도가 0이라 항력 항이 사라지므로 \\(v_1 = 9.81 \\times 2.0 = 19.62\\,\\mathrm{m/s}\\)입니다."
+            },
+            {
+              "blankId": "B2",
+              "text": "2단계 — \\(t_1 = 2.0\\,\\mathrm{s}\\)의 기울기는 \\(f_1 = 9.81 - \\frac{0.20}{80}(19.62)^2 = 9.81 - 0.0025(384.9444) \\approx\\) ___BLANK_2___ \\(\\,\\mathrm{m/s^2}\\)입니다.",
+              "ans": "8.848",
+              "explain": "\\(0.0025 \\times 384.9444 = 0.9624\\)이므로 \\(f_1 = 9.81 - 0.9624 = 8.8476 \\approx 8.848\\,\\mathrm{m/s^2}\\)입니다."
+            },
+            {
+              "blankId": "B3",
+              "text": "3단계 — 둘째 스텝 속도 \\(v_2 = 19.62 + 8.8476(2.0) \\approx\\) ___BLANK_3___ \\(\\,\\mathrm{m/s}\\)입니다.",
+              "ans": "37.32",
+              "explain": "\\(19.62 + 17.6953 = 37.3153 \\approx 37.32\\,\\mathrm{m/s}\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-conservation",
+        "num": "1.3절",
+        "heading": "보존법칙 — 정상상태와 시변상태",
+        "topicTag": "보존법칙 일반형, 정상상태, 시변상태, 종단속도, 유량 균형",
+        "defaultAsset": "fig-01-junction",
+        "assets": [
+          "fig-01-junction",
+          "causal-ch01-modeling"
+        ],
+        "beats": [
+          {
+            "id": "sec-conservation-b1",
+            "anchor": "공학의 보존법칙은 계 내부의 변화량이 늘어나는 양에서 줄어드는 양을 뺀 값이라는 공통 수지로 귀결됩니다.",
+            "prose": "낙하 물체의 힘 평형식은 더 넓은 공학 원리의 한 사례입니다. 질량, 운동량, 에너지, 전하 보존 등 수많은 지배방정식은 다음 일반형으로 요약됩니다.\n\n**변화량 = 늘어나는 양 − 줄어드는 양**\n\n예를 들어 비정상 탱크 수위 시뮬레이션에서는 시간당 유입과 유출의 차이가 곧 내부 저장량의 변화로 쌓입니다. 미세한 불균형도 장시간 누적되면 전체 예측을 크게 왜곡하므로, 정상상태 단서가 있는지 먼저 살피고 초기량과 순유입 합이 최종 저장량과 맞는지 대조해야 합니다.",
+            "stageState": {
+              "assetId": "fig-01-junction",
+              "focusLayers": [
+                "inflow",
+                "outflow"
+              ],
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-conservation-b2",
+            "anchor": "시변 계산은 시간에 따른 변화량을 추적하고, 정상상태 계산은 변화량을 0으로 놓아 평형점을 곧바로 구합니다.",
+            "prose": "보존법칙을 계산에 적용하는 방식은 두 갈래로 나뉩니다.\n\n- **시변(과도) 계산:** 변화량이 0이 아닌 상태에서 오일러법처럼 매 스텝 물리량의 시간 변화를 추적합니다.\n- **정상상태 계산:** 변화량이 0이라고 놓고 유입 합과 유출 합이 일치하는 대수 방정식으로 평형값을 바로 구합니다.\n\n관 접합부 도판처럼 정상상태에서는 들어온 유량 합(\\(5 + 3 = 8\\,\\mathrm{L/s}\\))과 나간 유량 합(\\(6 + Q_4\\))이 같아 미지 유량 \\(Q_4 = 2\\,\\mathrm{L/s}\\)가 즉시 결정됩니다.",
+            "stageState": {
+              "assetId": "fig-01-junction",
+              "focusLayers": [
+                "balance"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-conservation-b3",
+            "anchor": "낙하 모델에 가속도 0 조건을 대입해 얻은 정상상태 종단속도는 시변 해석해의 무한 시간 극한과 정확히 일치합니다.",
+            "prose": "낙하 물체 모델에서 정상상태는 가속도가 0인 순간(\\(\\frac{dv}{dt} = 0\\))입니다. 이를 지배방정식 \\(g - \\frac{c_d}{m}v^2 = 0\\)에 대입해 풀면 **종단속도**를 얻습니다.\n\n\\(v_t = \\sqrt{\\frac{gm}{c_d}}\\)\n\n시간이 무한히 흐르면 1.1절의 쌍곡탄젠트 해석해도 \\(\\tanh(\\infty) = 1\\)이 되어 정확히 같은 \\(v_t\\)로 수렴합니다. 서로 다른 경로인 시변 계산과 정상상태 계산이 동일한 극한 해에 도달한다는 사실은 수치 시뮬레이션 결과를 검증하는 강력한 기준이 됩니다.",
+            "stageState": {
+              "assetId": "causal-ch01-modeling",
+              "step": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-01-junction",
+            "title": "관 접합부 정상상태 유량 균형",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply3-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 35.5 640 273' role='img' aria-label='관 네 개가 만나는 접합부. 왼쪽에서 5 L/s, 위에서 3 L/s 가 들어오고(파랑), 오른쪽으로 6 L/s 와 아래로 Q4 가 나간다(주황). 정상상태라 변화량이 0 이므로 들어온 합 8 과 나간 합이 같아 Q4 = 2 L/s'><g data-layer='axes'><line x1='120.0' y1='150.0' x2='480.0' y2='150.0' stroke='#dcebf6' stroke-width='26'/><line x1='300.0' y1='40.0' x2='300.0' y2='260.0' stroke='#dcebf6' stroke-width='26'/><circle data-group=\"body\" cx='300.0' cy='150.0' r='20' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/></g><g data-layer='inflow'><line x1='130.0' y1='120.0' x2='216.0' y2='120.0' stroke='#0072B2' stroke-width='2.2'/><path d='M230.00 120.00 L216.00 127.00 L216.00 113.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='330.0' y1='50.0' x2='330.0' y2='96.0' stroke='#0072B2' stroke-width='2.2'/><path d='M330.00 110.00 L323.00 96.00 L337.00 96.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='180.0' y='98.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>5 L/s 들어옴</text><text x='344.0' y='64.0' font-size='15.8' fill='#0072B2' text-anchor='start'>3 L/s 들어옴</text></g><g data-layer='outflow'><line x1='370.0' y1='120.0' x2='456.0' y2='120.0' stroke='#D55E00' stroke-width='2.2'/><path d='M470.00 120.00 L456.00 127.00 L456.00 113.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='330.0' y1='190.0' x2='330.0' y2='236.0' stroke='#D55E00' stroke-width='2.2'/><path d='M330.00 250.00 L323.00 236.00 L337.00 236.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='420.0' y='98.0' font-size='15.8' fill='#D55E00' text-anchor='middle'>6 L/s 나감</text><text x='344.0' y='226.0' font-size='15.8' fill='#D55E00' text-anchor='start'>Q<tspan dy='2.5' font-size='84%'>4</tspan><tspan dy='-2.5'> = ?</tspan></text></g><g data-layer='balance'><text x='300.0' y='300.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>정상상태: 변화량 0 = (5 + 3) − (6 + Q<tspan dy='2.5' font-size='84%'>4</tspan><tspan dy='-2.5'>) → Q</tspan><tspan dy='2.5' font-size='84%'>4</tspan><tspan dy='-2.5'> = 2 L/s</tspan></text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch01-cons-01",
+            "title": "정상상태 계산과 시변 계산의 방정식 형태 차이",
+            "prompt": "보존법칙에서 정상상태 계산과 시변 계산은 변화량 항을 어떻게 다루며, 각각 어떤 수학 문제로 귀결되나요?",
+            "answer": "시변 계산은 변화량 항을 살려 미분방정식으로 시간 궤적을 추적하고, 정상상태 계산은 변화량을 0으로 두어 대수방정식으로 평형값을 바로 구합니다."
+          },
+          {
+            "id": "wu-ch01-cons-02",
+            "title": "일정한 수위 탱크의 유입·유출 평형 판정",
+            "prompt": "바닥에서 물이 계속 새는데도 탱크 수위가 일정하게 유지되고 있습니다. 다른 출구가 없다면 공급 유량과 누수 유량은 어떤 관계인가요?",
+            "answer": "공급 유량과 누수 유량이 같습니다. 수위가 변하지 않는다는 것은 내부 저장량의 시간 변화량이 0인 정상상태를 뜻하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "보존 수지 문제의 정상상태 대 시변상태 판별",
+          "prompt": "유입과 유출이 동시에 일어나는 공학 계에서 계산 방법을 고르기 전에 먼저 확인해야 할 조건과 검증 기준을 고르시오.",
+          "slot1Label": "① 대수 평형식만으로 풀 수 있는지 가르는 핵심 단서",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "계 내부 저장량이나 속도의 시간 변화율이 0인 정상상태 조건이 성립하는지 먼저 확인"
+            },
+            {
+              "id": "b",
+              "label": "유입량과 유출량의 단위가 같은지만 확인하고 과도 응답 구간 없이 변화량을 0으로 두어 즉시 풀이"
+            },
+            {
+              "id": "c",
+              "label": "초기 시각 t = 0에서의 계 내부 저장량이 0이면 이후 모든 시각에서도 정상상태가 유지된다고 판정"
+            }
+          ],
+          "slot2Label": "② 입력이 일정하고 해가 안정한 평형에 접근하는 모형의 장시간 검산",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "시간이 충분히 지난 시변 계산값이 변화량 = 0으로 구한 정상상태 해에 수렴하는지 대조"
+            },
+            {
+              "id": "y",
+              "label": "초기 1스텝 직후의 순간 변화율이 0에 가까운지만 확인하고 시간 적분의 장기 거동 점검은 생략"
+            },
+            {
+              "id": "z",
+              "label": "시변 미분방정식 해와 정상상태 대수해는 출발 가정이 다르므로 극한값 비교로 검증할 수 없다고 판단"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정상상태에서는 저장량 변화율이 0입니다. 안정한 평형에 접근하는 조건이면 장시간 수치해를 그 값과 대조합니다. 주기적인 유입이면 수지가 정확해도 저장량이 계속 진동할 수 있습니다.",
+          "errMsg": "변화율을 유입·유출의 차와 비교하세요. 장시간 극한값으로 검산하려면 해가 수렴해야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch01-tank-balance",
+          "title": "혼합 탱크의 시변 저장량 추적과 정상상태 유출량 산출",
+          "given": "초기 저장량 \\(V_0 = 200\\,\\mathrm{L}\\)인 탱크에 유입관으로 \\(Q_{\\mathrm{in}} = 12\\,\\mathrm{L/min}\\)이 들어오고, 두 유출관으로 각각 \\(Q_{\\mathrm{out},1} = 7\\,\\mathrm{L/min}\\), \\(Q_{\\mathrm{out},2} = 3\\,\\mathrm{L/min}\\)이 빠져나갑니다.",
+          "objectives": [
+            "lo3"
+          ],
+          "steps": [
+            {
+              "blankId": "B1",
+              "text": "1단계 — 보존법칙으로 탱크 부피의 순변화율 \\(\\frac{dV}{dt} = Q_{\\mathrm{in}} - (Q_{\\mathrm{out},1} + Q_{\\mathrm{out},2})\\)을 구하면 ___BLANK_1___ \\(\\,\\mathrm{L/min}\\)입니다.",
+              "ans": "2.00",
+              "explain": "\\(12 - (7 + 3) = 2.00\\,\\mathrm{L/min}\\)로 매분 2 L씩 저장량이 늘어나는 시변상태입니다."
+            },
+            {
+              "blankId": "B2",
+              "text": "2단계 — 이 유량이 15분 동안 유지될 때 시변 계산으로 구한 탱크 저장량 \\(V(15) = V_0 + \\frac{dV}{dt}\\Delta t =\\) ___BLANK_2___ \\(\\,\\mathrm{L}\\)입니다.",
+              "ans": "230",
+              "explain": "\\(200 + 2.00 \\times 15 = 230\\,\\mathrm{L}\\)입니다."
+            },
+            {
+              "blankId": "B3",
+              "text": "3단계 — \\(Q_{\\mathrm{in}} = 12\\,\\mathrm{L/min}\\), \\(Q_{\\mathrm{out},1} = 7\\,\\mathrm{L/min}\\)이 고정된 채 정상상태(\\(\\frac{dV}{dt} = 0\\))를 이루려면 둘째 유출관의 유량 \\(Q_{\\mathrm{out},2}\\)는 ___BLANK_3___ \\(\\,\\mathrm{L/min}\\)이어야 합니다.",
+              "ans": "5.00",
+              "explain": "\\(0 = 12 - (7 + Q_{\\mathrm{out},2})\\)에서 \\(Q_{\\mathrm{out},2} = 5.00\\,\\mathrm{L/min}\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-overview",
+        "num": "1.4절",
+        "heading": "이 책이 다루는 수치해법들의 공통점",
+        "topicTag": "수치해법 분류 지도, 근 구하기, 최적화, 선형연립, 회귀, 수치적분",
+        "defaultAsset": "fig-01-problem-map",
+        "assets": [
+          "fig-01-problem-map"
+        ],
+        "beats": [
+          {
+            "id": "sec-overview-b1",
+            "anchor": "모든 수치해법은 연속 수학 연산을 컴퓨터가 반복 실행할 수 있는 유한 대수·논리 연산으로 바꾸는 공통 설계를 따릅니다.",
+            "prose": "오일러법이 이 과목의 첫 예제로 선택된 이유는 분명합니다. 이 과목에서 배우는 거의 모든 수치해법은 **해석적으로 풀기 어렵거나 불가능한 수학 문제를 컴퓨터가 반복하기 좋은 단순 대수·논리 연산으로 변환한다**는 공통 발상을 공유하며, 오일러법이 그 가장 투명한 전형이기 때문입니다.",
+            "stageState": {
+              "assetId": "fig-01-problem-map",
+              "focusLayers": [
+                "root-opt"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-overview-b2",
+            "anchor": "공학 수치 문제는 목적에 따라 근 구하기, 최적화, 선형연립방정식, 회귀와 보간, 푸리에 해석, 수치적분·미분으로 갈라집니다.",
+            "prose": "이후 장들이 다루는 문제 부류는 구하려는 대상에 따라 체계적으로 나뉩니다.\n\n- **방정식의 근 탐색(5~6장)과 최적화(7장):** \\(f(x) = 0\\)의 해나 함수의 최댓값·최솟값을 찾습니다.\n- **연립 선형방정식과 고유값(8~13장):** 다변수 선형계 \\(Ax = b\\)와 계의 고유진동·고유값을 풉니다.\n- **곡선 맞춤(14장 회귀 · 18장 스플라인 보간):** 측정 잡음이 섞인 데이터에는 추세 회귀를, 정밀한 표 데이터에는 구간별 보간을 적용합니다.",
+            "stageState": {
+              "assetId": "fig-01-problem-map",
+              "focusLayers": [
+                "linear-fit"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-overview-b3",
+            "anchor": "주파수 분해와 수치적분·수치미분까지 모든 부류가 이산화와 오차 통제라는 동일한 뼈대 위에 서 있습니다.",
+            "prose": "마지막 축은 신호의 주기 성분을 분해하는 **푸리에 해석(16장)**과, 곡선 아래 넓이 및 변화율을 이산 표본점으로 계산하는 **수치적분(19장)과 수치미분(21장)**입니다.\n\n각 부류의 수학 도구는 달라도 「연속 문제를 이산 절차로 옮기고, 간격과 반복 횟수로 오차를 관리한다」는 뼈대는 같습니다.",
+            "stageState": {
+              "assetId": "fig-01-problem-map",
+              "focusLayers": [
+                "integration"
+              ],
+              "dimOthers": false
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-01-problem-map",
+            "title": "수치해석 주요 문제 부류 지도",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1.5 640 533' role='img' aria-label='수치해석 8대 문제 부류 지도: 근(5~6장), 최적화(7장), 연립방정식(8~13장), 회귀(14장), 스플라인 보간(18장), 푸리에 해석(16장), 수치적분(19장), 수치미분(21장)의 축과 대표 수식, 핵심 마커'><g data-layer='root-opt'><rect x='10.0' y='6.0' width='200.0' height='168.0' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.3'/><text x='110.0' y='31.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>근 (5~6장)</text><text x='110.0' y='161.0' font-size='15.75' font-weight='600' fill='#D55E00' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>f(x) = 0</text><line x1='50.0' y1='98.0' x2='163.0' y2='98.0' stroke='#64748b' stroke-width='1.3'/><path d='M172.00 98.00 L163.00 102.50 L163.00 93.50 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='54.0' y1='132.0' x2='54.0' y2='61.0' stroke='#64748b' stroke-width='1.3'/><path d='M54.00 52.00 L58.50 61.00 L49.50 61.00 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text x='182.0' y='103.0' font-size='15.75' fill='#475569' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>x</text><text x='42.0' y='62.0' font-size='15.75' fill='#475569' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>f</text><path d='M64.0 122.8 L66.3 120.9 L68.6 119.0 L70.9 117.1 L73.2 115.3 L75.5 113.5 L77.8 111.7 L80.1 110.0 L82.4 108.3 L84.7 106.7 L87.0 105.1 L89.3 103.6 L91.6 102.2 L93.9 100.9 L96.2 99.6 L98.5 98.4 L100.8 97.3 L103.1 96.2 L105.4 95.3 L107.7 94.4 L110.0 93.6 L112.3 92.8 L114.6 92.1 L116.9 91.5 L119.2 91.0 L121.5 90.5 L123.8 90.0 L126.1 89.6 L128.4 89.2 L130.7 88.8 L133.0 88.5 L135.3 88.2 L137.6 87.8 L139.9 87.5 L142.2 87.2 L144.5 86.8 L146.8 86.4 L149.1 86.0 L151.4 85.5 L153.7 85.0 L156.0 84.5' fill='none' stroke='#3a4252' stroke-width='2.1'/><circle cx='99.3' cy='98.0' r='4.6' fill='#D55E00' stroke='#ffffff' stroke-width='1.4'/><rect x='220.0' y='6.0' width='200.0' height='168.0' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.3'/><text x='320.0' y='31.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>최적화 (7장)</text><text x='320.0' y='161.0' font-size='15.75' font-weight='600' fill='#D55E00' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>f'(x) = 0</text><line x1='260.0' y1='128.0' x2='373.0' y2='128.0' stroke='#64748b' stroke-width='1.3'/><path d='M382.00 128.00 L373.00 132.50 L373.00 123.50 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='264.0' y1='132.0' x2='264.0' y2='61.0' stroke='#64748b' stroke-width='1.3'/><path d='M264.00 52.00 L268.50 61.00 L259.50 61.00 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text x='392.0' y='133.0' font-size='15.75' fill='#475569' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>x</text><text x='252.0' y='62.0' font-size='15.75' fill='#475569' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>f</text><path d='M274.0 68.0 L276.3 72.3 L278.6 76.4 L280.9 80.3 L283.2 84.0 L285.5 87.5 L287.8 90.7 L290.1 93.8 L292.4 96.6 L294.7 99.2 L297.0 101.6 L299.3 103.8 L301.6 105.8 L303.9 107.5 L306.2 109.1 L308.5 110.4 L310.8 111.6 L313.1 112.5 L315.4 113.2 L317.7 113.7 L320.0 113.9 L322.3 114.0 L324.6 113.8 L326.9 113.5 L329.2 112.9 L331.5 112.1 L333.8 111.1 L336.1 109.9 L338.4 108.5 L340.7 106.9 L343.0 105.0 L345.3 102.9 L347.6 100.7 L349.9 98.2 L352.2 95.5 L354.5 92.6 L356.8 89.4 L359.1 86.1 L361.4 82.5 L363.7 78.8 L366.0 74.8' fill='none' stroke='#3a4252' stroke-width='2.1'/><line class='guide' x1='297.8' y1='114.0' x2='345.8' y2='114.0' stroke='#D55E00' stroke-width='1.3' stroke-dasharray='4 3'/><circle cx='321.8' cy='114.0' r='4.6' fill='#D55E00' stroke='#ffffff' stroke-width='1.4'/></g><g data-layer='linear-fit'><rect x='430.0' y='6.0' width='200.0' height='168.0' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.3'/><text x='530.0' y='31.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>연립방정식 (8~13장)</text><text x='530.0' y='161.0' font-size='15.75' font-weight='600' fill='#0072B2' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>Ax = b</text><line x1='470.0' y1='128.0' x2='583.0' y2='128.0' stroke='#64748b' stroke-width='1.3'/><path d='M592.00 128.00 L583.00 132.50 L583.00 123.50 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='132.0' x2='474.0' y2='61.0' stroke='#64748b' stroke-width='1.3'/><path d='M474.00 52.00 L478.50 61.00 L469.50 61.00 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text x='602.0' y='133.0' font-size='15.75' fill='#475569' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>x₁</text><text x='462.0' y='62.0' font-size='15.75' fill='#475569' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>x₂</text><line x1='486.0' y1='116.0' x2='576.0' y2='70.0' stroke='#0072B2' stroke-width='2.1'/><line x1='486.0' y1='76.0' x2='576.0' y2='112.0' stroke='#D55E00' stroke-width='2.1'/><circle cx='529.9' cy='93.6' r='4.6' fill='#1f2933' stroke='#ffffff' stroke-width='1.4'/><rect x='10.0' y='184.0' width='200.0' height='168.0' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.3'/><text x='110.0' y='209.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>회귀 (14장)</text><text x='110.0' y='339.0' font-size='15.75' font-weight='600' fill='#0072B2' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>min Σ eᵢ²</text><line x1='50.0' y1='306.0' x2='163.0' y2='306.0' stroke='#64748b' stroke-width='1.3'/><path d='M172.00 306.00 L163.00 310.50 L163.00 301.50 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='54.0' y1='310.0' x2='54.0' y2='239.0' stroke='#64748b' stroke-width='1.3'/><path d='M54.00 230.00 L58.50 239.00 L49.50 239.00 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text x='182.0' y='311.0' font-size='15.75' fill='#475569' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>x</text><text x='42.0' y='240.0' font-size='15.75' fill='#475569' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>y</text><line x1='64.0' y1='294.0' x2='158.0' y2='246.0' stroke='#0072B2' stroke-width='2.1'/><circle cx='75.3' cy='288.3' r='3.2' fill='#3a4252'/><circle cx='90.3' cy='275.3' r='3.2' fill='#3a4252'/><circle cx='105.4' cy='279.6' r='3.2' fill='#3a4252'/><circle cx='120.4' cy='262.4' r='3.2' fill='#3a4252'/><circle cx='135.4' cy='264.5' r='3.2' fill='#3a4252'/><circle cx='148.6' cy='250.5' r='3.2' fill='#3a4252'/><rect x='220.0' y='184.0' width='200.0' height='168.0' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.3'/><text x='320.0' y='209.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>스플라인 보간 (18장)</text><text x='320.0' y='339.0' font-size='15.75' font-weight='600' fill='#0072B2' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>s(xᵢ) = yᵢ</text><line x1='260.0' y1='306.0' x2='373.0' y2='306.0' stroke='#64748b' stroke-width='1.3'/><path d='M382.00 306.00 L373.00 310.50 L373.00 301.50 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='264.0' y1='310.0' x2='264.0' y2='239.0' stroke='#64748b' stroke-width='1.3'/><path d='M264.00 230.00 L268.50 239.00 L259.50 239.00 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text x='392.0' y='311.0' font-size='15.75' fill='#475569' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>x</text><text x='252.0' y='240.0' font-size='15.75' fill='#475569' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>y</text><path d='M279.7 289.4 L281.5 286.3 L283.3 283.2 L285.2 280.2 L287.0 277.3 L288.8 274.5 L290.7 271.8 L292.5 269.3 L294.3 266.9 L296.2 264.8 L298.0 262.9 L299.8 261.3 L301.7 260.0 L303.5 258.9 L305.3 258.3 L307.2 258.0 L309.0 258.1 L310.8 258.5 L312.7 259.1 L314.5 260.1 L316.3 261.2 L318.2 262.4 L320.0 263.7 L321.8 265.1 L323.7 266.5 L325.5 267.8 L327.3 269.0 L329.2 270.1 L331.0 271.0 L332.8 271.7 L334.7 272.0 L336.5 272.1 L338.3 271.8 L340.2 271.2 L342.0 270.3 L343.8 269.1 L345.7 267.8 L347.5 266.2 L349.3 264.4 L351.2 262.5 L353.0 260.5 L354.8 258.3 L356.7 256.1 L358.5 253.9 L360.3 251.6' fill='none' stroke='#0072B2' stroke-width='2.1'/><circle cx='279.7' cy='289.4' r='3.8' fill='#D55E00' stroke='#ffffff' stroke-width='1.3'/><circle cx='306.6' cy='258.0' r='3.8' fill='#D55E00' stroke='#ffffff' stroke-width='1.3'/><circle cx='335.4' cy='272.1' r='3.8' fill='#D55E00' stroke='#ffffff' stroke-width='1.3'/><circle cx='360.3' cy='251.6' r='3.8' fill='#D55E00' stroke='#ffffff' stroke-width='1.3'/></g><g data-layer='integration'><rect x='430.0' y='184.0' width='200.0' height='168.0' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.3'/><text x='530.0' y='209.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>푸리에 해석 (16장)</text><text x='530.0' y='339.0' font-size='15.75' font-weight='600' fill='#0072B2' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>f(t) ↔ Cₖ</text><line x1='470.0' y1='306.0' x2='583.0' y2='306.0' stroke='#64748b' stroke-width='1.3'/><path d='M592.00 306.00 L583.00 310.50 L583.00 301.50 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='310.0' x2='474.0' y2='239.0' stroke='#64748b' stroke-width='1.3'/><path d='M474.00 230.00 L478.50 239.00 L469.50 239.00 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text x='602.0' y='311.0' font-size='15.75' fill='#475569' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>f</text><text x='462.0' y='240.0' font-size='15.75' fill='#475569' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>C</text><line x1='497.0' y1='306.0' x2='497.0' y2='287.0' stroke='#0072B2' stroke-width='2.4'/><circle cx='497.0' cy='287.0' r='3.5' fill='#0072B2'/><line x1='514.0' y1='306.0' x2='514.0' y2='259.0' stroke='#D55E00' stroke-width='2.4'/><circle cx='514.0' cy='259.0' r='3.5' fill='#D55E00'/><line x1='530.9' y1='306.0' x2='530.9' y2='292.6' stroke='#0072B2' stroke-width='2.4'/><circle cx='530.9' cy='292.6' r='3.5' fill='#0072B2'/><line x1='547.8' y1='306.0' x2='547.8' y2='274.6' stroke='#0072B2' stroke-width='2.4'/><circle cx='547.8' cy='274.6' r='3.5' fill='#0072B2'/><line x1='562.8' y1='306.0' x2='562.8' y2='295.9' stroke='#0072B2' stroke-width='2.4'/><circle cx='562.8' cy='295.9' r='3.5' fill='#0072B2'/><rect x='115.0' y='362.0' width='200.0' height='168.0' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.3'/><text x='215.0' y='387.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>수치적분 (19장)</text><text x='215.0' y='517.0' font-size='15.75' font-weight='600' fill='#0072B2' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>∫ f(x) dx</text><line x1='155.0' y1='484.0' x2='268.0' y2='484.0' stroke='#64748b' stroke-width='1.3'/><path d='M277.00 484.00 L268.00 488.50 L268.00 479.50 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='159.0' y1='488.0' x2='159.0' y2='417.0' stroke='#64748b' stroke-width='1.3'/><path d='M159.00 408.00 L163.50 417.00 L154.50 417.00 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text x='287.0' y='489.0' font-size='15.75' fill='#475569' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>x</text><text x='147.0' y='418.0' font-size='15.75' fill='#475569' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>f</text><path d='M171.0 484.0 L171.0 466.0 L173.2 466.0 L175.4 465.9 L177.6 465.8 L179.8 465.6 L182.0 465.4 L184.2 465.1 L186.4 464.8 L188.6 464.4 L190.8 464.0 L193.0 463.5 L195.2 463.0 L197.4 462.4 L199.6 461.8 L201.8 461.1 L204.0 460.4 L206.2 459.6 L208.4 458.8 L210.6 457.9 L212.8 457.0 L215.0 456.0 L217.2 455.0 L219.4 453.9 L221.6 452.8 L223.8 451.6 L226.0 450.4 L228.2 449.1 L230.4 447.8 L232.6 446.4 L234.8 445.0 L237.0 443.5 L239.2 442.0 L241.4 440.4 L243.6 438.8 L245.8 437.1 L248.0 435.4 L250.2 433.6 L252.4 431.8 L254.6 429.9 L256.8 428.0 L259.0 426.0 L259.0 484.0 Z' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><line class='guide' x1='193.0' y1='484.0' x2='193.0' y2='463.5' stroke='#0072B2' stroke-width='1.0' stroke-dasharray='3 2'/><line class='guide' x1='215.0' y1='484.0' x2='215.0' y2='456.0' stroke='#0072B2' stroke-width='1.0' stroke-dasharray='3 2'/><line class='guide' x1='237.0' y1='484.0' x2='237.0' y2='443.5' stroke='#0072B2' stroke-width='1.0' stroke-dasharray='3 2'/><path d='M171.0 466.0 L173.2 466.0 L175.4 465.9 L177.6 465.8 L179.8 465.6 L182.0 465.4 L184.2 465.1 L186.4 464.8 L188.6 464.4 L190.8 464.0 L193.0 463.5 L195.2 463.0 L197.4 462.4 L199.6 461.8 L201.8 461.1 L204.0 460.4 L206.2 459.6 L208.4 458.8 L210.6 457.9 L212.8 457.0 L215.0 456.0 L217.2 455.0 L219.4 453.9 L221.6 452.8 L223.8 451.6 L226.0 450.4 L228.2 449.1 L230.4 447.8 L232.6 446.4 L234.8 445.0 L237.0 443.5 L239.2 442.0 L241.4 440.4 L243.6 438.8 L245.8 437.1 L248.0 435.4 L250.2 433.6 L252.4 431.8 L254.6 429.9 L256.8 428.0 L259.0 426.0' fill='none' stroke='#3a4252' stroke-width='2.1'/><rect x='325.0' y='362.0' width='200.0' height='168.0' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.3'/><text x='425.0' y='387.0' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>수치미분 (21장)</text><text x='425.0' y='517.0' font-size='15.75' font-weight='600' fill='#D55E00' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>f'(x) (접선 기울기)</text><line x1='365.0' y1='484.0' x2='478.0' y2='484.0' stroke='#64748b' stroke-width='1.3'/><path d='M487.00 484.00 L478.00 488.50 L478.00 479.50 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='369.0' y1='488.0' x2='369.0' y2='417.0' stroke='#64748b' stroke-width='1.3'/><path d='M369.00 408.00 L373.50 417.00 L364.50 417.00 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text x='497.0' y='489.0' font-size='15.75' fill='#475569' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>x</text><text x='357.0' y='418.0' font-size='15.75' fill='#475569' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>f</text><path d='M379.0 472.0 L381.3 471.9 L383.6 471.6 L385.9 471.3 L388.2 470.8 L390.5 470.3 L392.8 469.7 L395.1 469.1 L397.4 468.3 L399.7 467.6 L402.0 466.7 L404.3 465.8 L406.6 464.9 L408.9 463.9 L411.2 462.8 L413.5 461.7 L415.8 460.5 L418.1 459.3 L420.4 458.1 L422.7 456.8 L425.0 455.4 L427.3 454.0 L429.6 452.6 L431.9 451.1 L434.2 449.6 L436.5 448.1 L438.8 446.5 L441.1 444.8 L443.4 443.1 L445.7 441.4 L448.0 439.7 L450.3 437.9 L452.6 436.0 L454.9 434.1 L457.2 432.2 L459.5 430.3 L461.8 428.3 L464.1 426.3 L466.4 424.2 L468.7 422.1 L471.0 420.0' fill='none' stroke='#3a4252' stroke-width='2.1'/><line x1='402.0' y1='470.1' x2='457.2' y2='435.2' stroke='#0072B2' stroke-width='2.1'/><circle cx='429.6' cy='452.6' r='4.4' fill='#D55E00' stroke='#ffffff' stroke-width='1.4'/></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch01-over-01",
+            "title": "연속 미분방정식의 디지털 변환 핵심",
+            "prompt": "연속적인 미분방정식을 디지털 컴퓨터에서 풀기 위해 오일러법이 보여 준 가장 본질적인 변환 방식은 무엇인가요?",
+            "answer": "연속적인 순간 변화율을 유한 간격의 단순 대수 기울기 계산으로 치환해 단계별로 값을 반복 갱신하는 방식입니다."
+          },
+          {
+            "id": "wu-ch01-over-02",
+            "title": "잡음 데이터와 정밀 표 데이터의 곡선 맞춤 구분",
+            "prompt": "측정 잡음이 크게 섞인 풍동 실험 데이터와 오차가 거의 없는 정밀 물성표 데이터에는 각각 회귀와 보간 중 어느 방법을 적용해야 하나요?",
+            "answer": "잡음이 큰 실험 데이터는 모든 점을 억지로 지나지 않고 전체 추세를 잡는 회귀를 쓰고, 오차가 거의 없는 표 데이터는 점 사이 값을 매끄럽게 잇는 보간을 씁니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-case-study",
+        "num": "1.5절",
+        "heading": "케이스 스터디 — 속도의 부호를 놓치면 모델이 틀린다",
+        "topicTag": "항력 부호 모델, 속도 절댓값 곱, 모델 타당성 검증",
+        "defaultAsset": "fig-drag-sign-up-down",
+        "assets": [
+          "fig-drag-sign-up-down",
+          "causal-ch01-modeling"
+        ],
+        "beats": [
+          {
+            "id": "sec-case-study-b1",
+            "anchor": "제곱 항력식 \\(-c_d v^2\\)은 속도의 부호 정보를 지워 버려 물체가 위로 올라갈 때 항력이 운동을 가속하는 물리 오류를 낳습니다.",
+            "prose": "지금까지 쓴 항력 모델 \\(F_U = -c_d v^2\\)에는 숨은 결함이 있습니다. 속도를 제곱하면 양수든 음수든 항상 양수가 되어 **속도의 방향(부호) 정보가 사라지기 때문**입니다.\n\n아래를 양(+)으로 잡았을 때 낙하 구간(\\(v > 0\\))에서는 \\(F_U < 0\\)이 위쪽을 향해 운동을 바르게 방해합니다. 그러나 물체가 위로 솟아오르는 구간(\\(v < 0\\))에서는 실제 항력이 아래쪽(양의 방향)으로 작용해야 하는데도 제곱 식은 여전히 음수(위쪽)를 내놓아 **항력이 상승 운동을 오히려 밀어 가속시키는** 비물리적 결과를 만듭니다.",
+            "stageState": {
+              "assetId": "fig-drag-sign-up-down",
+              "focusLayers": [
+                "downward",
+                "upward-wrong"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-case-study-b2",
+            "anchor": "제곱 대신 \\(F_U = -c_d v|v|\\)를 쓰면 속도가 양수일 때와 음수일 때 모두 항력이 운동 반대 방향으로 작용합니다.",
+            "prose": "이 결함은 제곱 항 \\(v^2\\)을 속도와 절댓값의 곱 \\(v|v|\\)로 바꾸어 해결합니다.\n\n\\(F_U = -c_d v|v|\\)\n\n크기는 여전히 \\(c_d v^2\\)으로 같지만, \\(v > 0\\)이면 \\(F_U < 0\\)(위쪽), \\(v < 0\\)이면 \\(F_U > 0\\)(아래쪽)이 되어 방향이 바뀌는 순간에도 항력이 항상 운동을 방해합니다. 이 보완된 식을 오일러법에 넣으면 위로 던져 올린 물체가 정점에서 방향을 바꿔 재낙하하는 전 과정을 단일 방정식으로 계산할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-drag-sign-up-down",
+              "focusLayers": [
+                "upward-fixed"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-case-study-b3",
+            "anchor": "수치 계산이 오류 없이 끝나더라도 지배 모델의 부호와 물리 가정이 틀리면 그럴듯한 오답이 나옵니다.",
+            "prose": "이 사례가 강조하는 핵심은 **모델 자체의 물리적 타당성**입니다. 컴퓨터가 오류 메시지 없이 매끄러운 곡선을 출력했다고 해서 물리적으로 옳은 해라는 보장은 없습니다.\n\n경계 조건, 부호 규약, 해석해가 알려진 극한 조건으로 모델을 먼저 검증해야 겉보기에 그럴듯한 치명적 오답을 막을 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch01-modeling",
+              "step": 3
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-drag-sign-up-down",
+            "title": "하강과 상승에서 제곱 항력식과 부호 보존 항력식 비교",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -6 612 320.5' role='img' aria-label='아래를 양의 방향으로 잡고 물체에 걸리는 속도 v 와 항력 F_U 의 방향을 세 경우로 그렸다. 떨어질 때는 v 가 아래, 항력이 위라서 운동을 방해한다. 올라갈 때 속도와 절댓값의 곱을 쓰면 v 가 위, 항력이 아래라서 운동을 방해한다. 올라갈 때 제곱 식을 쓰면 v 도 항력도 위를 향해 운동을 가속시켜 틀린 결과가 된다'><g data-layer='axes'><rect x='0' y='-6' width='612' height='320.5' fill='#f2f5ee' rx='10'/><text x='306' y='10' font-size='15.06' font-weight='700' fill='#2c3a44' text-anchor='middle'>아래를 양(+)으로 잡은 항력의 방향</text><path d='M16 124 L16 194' fill='none' stroke='#2c3a44' stroke-width='2.4'/><path d='M16 206 L10 194 L22 194 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='24' y='168' font-size='15.06' fill='#2c3a44' text-anchor='start'>아래 +</text><text x='306' y='285' font-size='12.97' fill='#6b6558' text-anchor='middle'>위로 올라가면 v 는 음수입니다</text><text x='306' y='307' font-size='12.97' fill='#6b6558' text-anchor='middle'>제곱 식은 올라갈 때도 위쪽 힘을 내놓아 운동을 가속시킵니다</text></g><g data-layer='downward'><text x='140' y='58' font-size='15.06' font-weight='700' fill='#2f6690' text-anchor='middle'>떨어질 때  v &gt; 0</text><text x='140' y='90' font-size='15.06' fill='#2c3a44' text-anchor='middle'>−c<tspan dy='2.5' font-size='12.55'>d</tspan><tspan dy='-2.5'> v²</tspan></text><circle data-group=\"body\" cx='140' cy='176' r='16' fill='#dbe7f3' stroke='#2c3a44' stroke-width='2.4'/><path d='M90 136 L90 202' fill='none' stroke='#2f6690' stroke-width='3'/><path d='M90 216 L83 202 L97 202 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M190 216 L190 150' fill='none' stroke='#a8442a' stroke-width='3'/><path d='M190 136 L197 150 L183 150 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><text x='76' y='182' font-size='15.06' font-style='italic' fill='#2f6690' text-anchor='end'>v</text><text x='204' y='182' font-size='15.06' fill='#a8442a' text-anchor='start'>F<tspan dy='2.5' font-size='12.55'>U</tspan><tspan dy='-2.5'></tspan></text><text x='140' y='252' font-size='15.06' fill='#2c3a44' text-anchor='middle'>운동을 방해</text></g><g data-layer='upward-fixed'><text x='322' y='58' font-size='15.06' font-weight='700' fill='#2f6690' text-anchor='middle'>올라갈 때  v &lt; 0</text><text x='322' y='90' font-size='15.06' fill='#2c3a44' text-anchor='middle'>−c<tspan dy='2.5' font-size='12.55'>d</tspan><tspan dy='-2.5'> v|v|</tspan></text><circle data-group=\"body\" cx='322' cy='176' r='16' fill='#dbe7f3' stroke='#2c3a44' stroke-width='2.4'/><path d='M272 216 L272 150' fill='none' stroke='#2f6690' stroke-width='3'/><path d='M272 136 L279 150 L265 150 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M372 136 L372 202' fill='none' stroke='#a8442a' stroke-width='3'/><path d='M372 216 L365 202 L379 202 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><text x='258' y='182' font-size='15.06' font-style='italic' fill='#2f6690' text-anchor='end'>v</text><text x='386' y='182' font-size='15.06' fill='#a8442a' text-anchor='start'>F<tspan dy='2.5' font-size='12.55'>U</tspan><tspan dy='-2.5'></tspan></text><text x='322' y='252' font-size='15.06' fill='#2c3a44' text-anchor='middle'>운동을 방해</text></g><g data-layer='upward-wrong'><text x='504' y='58' font-size='15.06' font-weight='700' fill='#2f6690' text-anchor='middle'>올라갈 때  v &lt; 0</text><text x='504' y='90' font-size='15.06' fill='#2c3a44' text-anchor='middle'>−c<tspan dy='2.5' font-size='12.55'>d</tspan><tspan dy='-2.5'> v²</tspan></text><circle data-group=\"body\" cx='504' cy='176' r='16' fill='#dbe7f3' stroke='#2c3a44' stroke-width='2.4'/><path d='M454 216 L454 150' fill='none' stroke='#2f6690' stroke-width='3'/><path d='M454 136 L461 150 L447 150 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M554 216 L554 150' fill='none' stroke='#a8442a' stroke-width='3'/><path d='M554 136 L561 150 L547 150 Z' fill='#a8442a' stroke='#a8442a' stroke-width='0.75' stroke-linejoin='round'/><text x='440' y='182' font-size='15.06' font-style='italic' fill='#2f6690' text-anchor='end'>v</text><text x='568' y='182' font-size='15.06' fill='#a8442a' text-anchor='start'>F<tspan dy='2.5' font-size='12.55'>U</tspan><tspan dy='-2.5'></tspan></text><text x='504' y='252' font-size='15.06' font-weight='700' fill='#a8442a' text-anchor='middle'>운동을 가속 (틀림)</text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n1-sign",
+            "note": "「낙하에서 맞았던 항력 식이니 위로 던져 올리는 문제에도 그대로 맞다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 계속 낙하만 하는 문제에서만 옳고, 방향이 바뀌는 문제에 그대로 쓰면 부호가 틀립니다. 이렇게 믿기 쉬운 까닭은 낙하 문제에서는 v²을 써도 한 번도 틀린 답이 나오지 않기 때문입니다. 바르게 보면 **방향이 바뀌는 운동에는 부호를 남기는 v|v|를 써야** 합니다.",
+            "belief": "「낙하에서 맞았던 항력 식이니 위로 던져 올리는 문제에도 그대로 맞다」",
+            "refute": "계속 낙하만 하는 문제에서만 옳고, 방향이 바뀌는 문제에 그대로 쓰면 부호가 틀립니다.",
+            "why": "낙하 문제에서는 v²을 써도 한 번도 틀린 답이 나오지 않기 때문입니다.",
+            "model": "**방향이 바뀌는 운동에는 부호를 남기는 v|v|를 써야** 합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch01-case-01",
+            "title": "상승 운동에서 v² 모델의 물리적 모순",
+            "prompt": "아래 방향을 양(+)으로 잡은 좌표계에서 물체가 위로 움직일 때(\\(v < 0\\)) \\(F_U = -c_d v^2\\)가 만드는 항력의 방향은 운동을 감속시키나요, 가속시키나요?",
+            "answer": "운동을 가속시킵니다. \\(v < 0\\)이어도 \\(v^2 > 0\\)이므로 \\(F_U\\)가 음수(위쪽)가 되어 상향 속도와 같은 방향으로 물체를 밀기 때문입니다."
+          },
+          {
+            "id": "wu-ch01-case-02",
+            "title": "부호 보존 항력식 v|v|의 정점 통과 거동",
+            "prompt": "항력식을 \\(F_U = -c_d v|v|\\)로 바꾸면 물체가 최고점(\\(v = 0\\))을 지나 상승에서 하강으로 전환할 때 항력의 부호는 어떻게 변하나요?",
+            "answer": "상승(\\(v < 0\\))에서는 양(+)(아래쪽), 최고점(\\(v = 0\\))에서는 0, 하강(\\(v > 0\\))에서는 음(-)(위쪽)으로 자연스럽게 뒤집혀 전 구간에서 운동을 방해합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "방향 전환 운동 모델링의 항력식 선택과 극한 검증",
+          "prompt": "위로 쏘아 올린 뒤 정점을 거쳐 다시 낙하하는 발사체의 1차원 수직 운동을 수치 모델링할 때 첫 수와 검증 전략을 고르시오.",
+          "slot1Label": "① 상승과 하강을 단일 식으로 처리하기 위한 항력 모델 선택",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "속도 부호를 보존하는 F_U = −c_d v|v|를 채택해 전 구간에서 운동 반대 방향 저항을 보장"
+            },
+            {
+              "id": "b",
+              "label": "하강 운동에 맞춘 F_U = −c_d v² 식을 상승 구간에도 속도 부호 변환 없이 그대로 유지해 적용"
+            },
+            {
+              "id": "c",
+              "label": "정점을 지나 하강으로 전환되는 순간만 항력계수 c_d의 부호를 음수로 바꾸고 속력 제곱 항을 유지"
+            }
+          ],
+          "slot2Label": "② 새로 짠 수치 코드의 물리적 타당성을 가장 먼저 확인하는 시험 조건",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "항력계수 c_d = 0으로 둔 진공 포물선 등 엄밀한 해석해가 알려진 극한 조건과 대조"
+            },
+            {
+              "id": "y",
+              "label": "스텝 크기 Δt를 계산 속도가 빠를 정도로 크게 잡은 뒤 최고점 높이 값이 양수로 나오는지만 확인"
+            },
+            {
+              "id": "z",
+              "label": "초기 속도의 방향 부호를 따지지 않고 계산된 속도 곡선이 매끄럽게 이어지는지만 눈으로 확인해 판정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. v|v|로 방향 정보를 보존해야 정점 전후가 모두 물리적으로 옳으며, 해석해가 알려진 극한 조건으로 코드를 먼저 검산합니다.",
+          "errMsg": "v²는 방향 전환 시 항력 부호가 뒤집히지 않으므로 v|v|를 써야 하며, c_d = 0 같은 해석해 극한 검증이 모델·코드 점검의 첫걸음입니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-numeth-analytic",
+        "sectionRef": "sec-intro",
+        "kind": "derivation",
+        "topic": "미분방정식",
+        "name": "힘 평형식의 해석해를 분리변수법으로 얻는다",
+        "latex": "v(t) = \\sqrt{\\frac{gm}{c_d}}\\,\\tanh\\!\\left(\\sqrt{\\frac{gc_d}{m}}\\,t\\right)",
+        "appliesTo": "\\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2\\), 초기조건 \\(v(0) = 0\\)인 경우입니다.",
+        "assumptions": [
+          "g, c_d, m이 상수입니다",
+          "초기 속도가 0입니다(정지 상태에서 낙하를 시작합니다)",
+          "하강 구간 \\(0 \\le v < v_t\\)에서 운동합니다"
+        ],
+        "variables": {
+          "v": "속도",
+          "t": "시간",
+          "g": "중력가속도",
+          "c_d": "항력계수",
+          "m": "질량"
+        },
+        "derivationSteps": [
+          {
+            "text": "변수를 분리합니다. 좌변에 v만, 우변에 t만 남깁니다.",
+            "equations": [
+              "\\frac{m\\,dv}{mg - c_d v^2} = dt"
+            ]
+          },
+          {
+            "text": "종단속도 \\(v_t = \\sqrt{\\frac{gm}{c_d}}\\)를 도입해 좌변을 표준적인 적분 공식의 형태로 바꿉니다.",
+            "equations": [
+              "\\frac{m}{c_d}\\frac{dv}{v_t^2 - v^2} = dt"
+            ]
+          },
+          {
+            "text": "좌변은 쌍곡탄젠트 역함수의 적분 공식과 같은 형태입니다. 양변을 적분합니다.",
+            "equations": [
+              "\\frac{m}{c_d}\\frac{1}{v_t}\\tanh^{-1}\\!\\left(\\frac{v}{v_t}\\right) = t + C"
+            ]
+          },
+          {
+            "text": "초기조건 \\(v(0) = 0\\) 에서 \\(C = 0\\) 이고, v 에 대해 정리합니다.",
+            "equations": [
+              "v(t) = v_t\\tanh\\!\\left(\\frac{v_t c_d}{m}t\\right) = \\sqrt{\\frac{gm}{c_d}}\\,\\tanh\\!\\left(\\sqrt{\\frac{gc_d}{m}}\\,t\\right)"
+            ]
+          },
+          {
+            "text": "tanh 는 인자가 커지면 1로 가므로 극한에 종단속도가 남습니다.",
+            "equations": [
+              "\\lim_{t \\to \\infty} v(t) = \\sqrt{\\frac{gm}{c_d}} = v_t"
+            ]
+          }
+        ],
+        "notes": "이 극한이 보존법칙 절의 정상상태 종단속도와 같아, 시변 풀이와 정상상태 지름길이 같은 답에 닿습니다."
+      },
+      {
+        "id": "f-numeth-euler",
+        "sectionRef": "sec-euler",
+        "kind": "derivation",
+        "topic": "수치해법",
+        "name": "유한차분에서 오일러법 공식을 얻는다",
+        "latex": "v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t",
+        "appliesTo": "1계 상미분방정식 \\(\\frac{dv}{dt} = f(t, v)\\)의 수치해입니다. f는 우변 전체(이 장에서는 \\(g - \\frac{c_d}{m}v^2\\))를 가리킵니다.",
+        "assumptions": [
+          "스텝 구간 안에서 기울기를 그 구간 시작점의 값으로 근사합니다",
+          "스텝 크기가 충분히 작습니다"
+        ],
+        "variables": {
+          "v": "속도(종속변수)",
+          "t": "시간(독립변수)",
+          "f(t, v)": "미분방정식의 우변",
+          "\\Delta t": "스텝 크기",
+          "v_i": "i번째 스텝에서의 속도"
+        },
+        "derivationSteps": [
+          {
+            "text": "미분의 정의에서 출발합니다.",
+            "equations": [
+              "\\frac{dv}{dt} = \\lim_{\\Delta t \\to 0} \\frac{\\Delta v}{\\Delta t}"
+            ]
+          },
+          {
+            "text": "극한을 취하지 않고 유한한 스텝 크기로 근사합니다. 이것이 유한차분 근사입니다.",
+            "equations": [
+              "\\frac{dv}{dt} \\approx \\frac{v_{i+1} - v_i}{\\Delta t}"
+            ]
+          },
+          {
+            "text": "미분방정식의 우변을 대입합니다.",
+            "equations": [
+              "\\frac{dv}{dt} = f(t, v)",
+              "\\frac{v_{i+1} - v_i}{\\Delta t} = f(t_i, v_i)"
+            ]
+          },
+          {
+            "text": "\\(v_{i+1}\\)에 대해 정리합니다.",
+            "equations": [
+              "v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t"
+            ]
+          },
+          {
+            "text": "스텝 크기를 0으로 보내면 미분의 정의로 돌아갑니다.",
+            "equations": [
+              "\\lim_{\\Delta t \\to 0} \\frac{v_{i+1} - v_i}{\\Delta t} = \\frac{dv}{dt}"
+            ]
+          }
+        ],
+        "notes": "상미분방정식 수치해법의 가장 단순한 꼴로, f(t, v) 만 바꾸면 다른 미분방정식에도 그대로 쓰입니다."
+      },
+      {
+        "id": "f-numeth-summary",
+        "kind": "summary",
+        "topic": "수학적 모델과 오일러법",
+        "name": "낙하 물체 모델의 식 모음",
+        "appliesTo": "낙하 물체의 힘 평형에서 미분방정식을 세우고, 해석해와 종단속도를 읽고, 오일러법으로 한 스텝씩 근사할 때",
+        "latex": [
+          "\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2",
+          "v(t) = \\sqrt{\\frac{gm}{c_d}}\\,\\tanh\\!\\left(\\sqrt{\\frac{gc_d}{m}}\\,t\\right)",
+          "v_t = \\sqrt{\\frac{gm}{c_d}}",
+          "F_U = -c_d v|v|",
+          "v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t"
+        ],
+        "variables": {
+          "v": "낙하 속도",
+          "t": "시간",
+          "g": "중력가속도",
+          "c_d": "항력계수",
+          "m": "질량",
+          "v_t": "종단속도 — 가속도가 0 일 때의 속도",
+          "F_U": "항력",
+          "f(t_i, v_i)": "미분방정식의 우변",
+          "\\Delta t": "스텝 크기",
+          "v_i": "i번째 스텝에서의 속도"
+        },
+        "derivationSteps": [
+          "중력과 항력의 합이 첫 식이고, 분리변수법으로 푼 해석해가 둘째 식입니다.",
+          "가속도가 0 인 평형을 놓으면 셋째 식의 종단속도가 나옵니다.",
+          "속도의 방향까지 지키려면 항력은 \\(v^2\\) 대신 \\(v|v|\\) 로 씁니다.",
+          "해석해 없이도 같은 미분방정식의 우변을 \\(f\\) 로 두고 한 스텝씩 나아가면 수치해가 됩니다."
+        ],
+        "notes": "항력이 속도 제곱에 비례하는 모델에서 위 식들이 성립합니다.",
+        "assumptions": [
+          "항력이 \\(v^2\\) 에 비례하는 모델을 전제"
+        ]
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch01-p-intro-basic",
+      "section": "sec-intro",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "질량 50 kg, 항력계수 \\(0.25\\,\\mathrm{kg/m}\\) 인 물체가 속도 20 m/s 로 떨어질 때(\\(g = 9.81\\,\\mathrm{m/s^2}\\)) 순간 가속도 [m/s²]를 구하시오.",
+      "solutionTemplate": "구할 것: 순간 가속도 \\(\\frac{dv}{dt}\\ [\\mathrm{m/s^2}]\\)\n\\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2 = 9.81 - \\frac{0.25}{50}(20)^2 =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "중력가속도에서 단위 질량당 항력을 뺍니다.",
+          "answer": "7.81 m/s^2",
+          "explanation": "항력 항이 \\(\\frac{0.25}{50}(400) = 2.00\\) 이므로 순간 가속도는 \\(9.81 - 2.00 = 7.81\\,\\mathrm{m/s^2}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 운동방정식 대입 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo1"
+      ]
+    },
+    {
+      "id": "ch01-p01",
+      "ramp": 1,
+      "section": "sec-euler",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 영문 문항이다 — 둘째 스텝이 v₁ 제곱(96.24)을 거치는 오일러 계산이라 계산기를 전제로 둔다"
+      },
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "질량 50 kg, 항력계수 \\(0.1\\,\\mathrm{kg/m}\\) 인 물체가 정지 상태에서 떨어질 때(\\(g = 9.81\\,\\mathrm{m/s^2}\\)) 시간 간격 1 s 오일러법으로 t = 1 s 와 t = 2 s 의 속도를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: \\(v(1),\\ v(2)\\;[\\mathrm{m/s}]\\)\n조건: \\(m = 50\\,\\mathrm{kg}\\), \\(c_d = 0.1\\,\\mathrm{kg/m}\\), \\(g = 9.81\\,\\mathrm{m/s^2}\\), \\(v(0) = 0\\), \\(\\Delta t = 1\\,\\mathrm{s}\\)\n표: 시간 격자 | 초기 \\(t_0 = 0\\,\\mathrm{s}\\) | 1스텝 \\(t_1 = 1\\,\\mathrm{s}\\) | 2스텝 \\(t_2 = 2\\,\\mathrm{s}\\) // 속도 \\(v(t)\\;[\\mathrm{m/s}]\\) | \\(0\\) (정지 출발) | \\(v_1\\) 산출 대상 | \\(v_2\\) 산출 대상\n기호: \\(m\\): 질량 · \\(c_d\\): 항력계수 · \\(\\Delta t\\): 시간 간격\n➜ 첫 스텝의 기울기 — 초기 속도가 0이라 항력 항이 사라집니다\n f_0 = g - \\left(\\frac{c_d}{m}\\right)v_0^2 = ___BLANK_1___\n➜ 오일러 공식으로 t=1초의 속도를 구합니다\n v_1 = 0 + ___@BLANK_1___ \\times 1 = ___BLANK_2___\n➜ 두 번째 스텝의 기울기 — 이번엔 v_1을 대입합니다\n f_1 = 9.81 - \\left(\\frac{0.1}{50}\\right)(___@BLANK_2___)^2 = ___BLANK_3___\n➜ 오일러 공식으로 t=2초의 속도를 구합니다\n v_2 = ___@BLANK_2___ + ___@BLANK_3___ \\times 1 = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "속도가 0이면 항력 항 전체가 0입니다",
+          "answer": "9.81",
+          "explanation": "\\(v=0\\)이면 \\(\\frac{c_d}{m}v^2 = 0\\)이므로 기울기는 중력가속도 그대로 9.81 \\(\\mathrm{m/s^2}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "0에 9.81과 1을 곱한 것을 더합니다",
+          "answer": "9.81",
+          "explanation": "\\(v_1 = 0 + 9.81 \\times 1 = 9.81\\,\\mathrm{m/s}\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(\\frac{c_d}{m} = \\frac{0.1}{50} = 0.002\\)이고, \\(v_1^2 \\approx 96.24\\)입니다",
+          "answer": "9.6175",
+          "explanation": "\\(9.81 - 0.002 \\times 96.2361 = 9.81 - 0.192472 \\approx 9.6175\\,\\mathrm{m/s^2}\\)입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "9.81에 9.6175를 더합니다",
+          "answer": "19.43",
+          "explanation": "\\(v_2 = 9.81 + 9.6175 \\times 1 = 19.4275 \\approx 19.43\\) m/s — 같은 절차를 되풀이하면 임의의 시각까지 속도가 나옵니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "기준 ⑷ — 질량, 항력계수, 초기조건이 전부 숫자로 주어지고 답은 오일러 공식을 두 번 반복 적용하는 계산이라, 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-numeth-euler"
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch01-p02",
+      "ramp": 1,
+      "section": "sec-conservation",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 영문 문항이다 — 종단속도 식의 제곱근이 식 자체라 계산기를 전제로 둔다"
+      },
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "질량 90 kg, 항력계수 \\(0.6\\,\\mathrm{kg/m}\\) 인 낙하산 병사의 종단속도를 정상상태 계산으로 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: \\(v_t\\;[\\mathrm{m/s}]\\)\n조건: \\(m = 90\\,\\mathrm{kg}\\), \\(c_d = 0.6\\,\\mathrm{kg/m}\\)\n기호: \\(v_t\\): 종단속도 · \\(m\\): 질량 · \\(c_d\\): 항력계수\n➜ 종단속도 공식에 값을 대입합니다\n v_t = \\sqrt{\\frac{gm}{c_d}} = \\sqrt{\\frac{9.81 \\times 90}{0.6}} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{9.81 \\times 90}{0.6}\\)을 먼저 계산하고 제곱근을 취합니다",
+          "answer": "38.4",
+          "explanation": "9.81 × 90 = 882.9이고 \\(\\frac{882.9}{0.6} = 1471.5\\)입니다. 그 제곱근은 약 38.4 \\(\\mathrm{m/s}\\)입니다. 이 값은 힘의 평형(\\(\\frac{dv}{dt}=0\\))만으로 구한 것이라, 낙하 과정 전체를 오일러법으로 계산하지 않고도 최종 속도를 바로 알 수 있습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "기준 ⑷ — 공식에 두 숫자를 대입하는 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch01-p-case-basic",
+      "section": "sec-case-study",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "아래를 양(+)으로 잡고 항력계수가 \\(0.2\\,\\mathrm{kg/m}\\) 인 물체가 위로 10 m/s(\\(v = -10\\,\\mathrm{m/s}\\))로 움직일 때 부호를 반영한 항력 \\(F_U = -c_d v|v|\\) [N]을 구하시오.",
+      "solutionTemplate": "구할 것: 부호 반영 항력 \\(F_U\\ [\\mathrm{N}]\\)\n\\(F_U = -c_d v|v| = -(0.2)(-10)|-10| =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "음수 속도의 절댓값은 양수 10이며, 앞의 음수 부호와 곱하면 양수가 됩니다.",
+          "answer": "20 N",
+          "explanation": "\\(v|v| = (-10)(10) = -100\\) 이므로 항력은 \\(F_U = -0.2(-100) = 20\\,\\mathrm{N}\\)(아래 방향, 운동 방해)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 부호 반영 항력식 대입 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo5"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch01-q05",
+      "section": "sec-overview",
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "기준 ⑷ — 수치해법 갈래를 문제 특성에 맞춰 분류하는 개념 문항이라 그림이 값을 만들지 않는다.",
+      "prompt": "다음 세 공학 문제를 이 책의 수치해법 갈래(근 구하기, 회귀, 보간, 수치적분) 중 가장 알맞은 방법에 하나씩 연결하고, 이들이 1.1절의 오일러법과 같은 부류로 묶이는 까닭을 한 문장으로 설명하시오. (a) 명시적으로 못 푸는 항력계수 방정식 풀이 (b) 측정 잡음이 큰 풍동 시험 데이터의 추세 파악 (c) 정밀한 물성표의 두 행 사이 값 추정",
+      "answer": "(a) 근 구하기, (b) 회귀, (c) 보간입니다. 모두 해석해 대신 컴퓨터로 반복 실행 가능한 단순 대수 근사를 쌓아 답을 얻는 절차라는 공통점을 가집니다.",
+      "solutionOutline": [
+        "(a) 방정식을 \\(f(x) = 0\\) 꼴로 바꿔 해를 찾는 문제는 근 구하기입니다.",
+        "(b) 오차가 섞인 자료의 경향을 구할 때는 점을 모두 지나지 않는 회귀를 씁니다.",
+        "(c) 오차가 거의 없는 표 자료 사이의 값을 찾을 때는 보간을 씁니다.",
+        "공통점: 해석적 폐형 해를 구하기 어려울 때 유한 번의 산술·반복 연산으로 근사해를 만듭니다."
+      ],
+      "relatedFormulas": [],
+      "diagrams": [],
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch01-q01",
+      "ramp": 3,
+      "difficulty": "basic",
+      "prompt": "모터가 꺼진 질량 3 kg, 항력계수 \\(0.02\\,\\mathrm{kg/m}\\)인 드론이 정지 상태에서 자유낙하합니다(\\(g = 9.81\\,\\mathrm{m/s^2}\\)). 시간 간격 \\(\\Delta t = 0.5\\,\\mathrm{s}\\)의 오일러법을 적용하여 \\(t = 1\\,\\mathrm{s}\\)에서의 속도를 구하시오.",
+      "answer": "t=0.5초에서 속도는 4.91 \\(\\mathrm{m/s}\\)이고, t=1초에서 속도는 약 9.73 \\(\\mathrm{m/s}\\)입니다.",
+      "solutionOutline": [
+        "조건은 m=3 kg, c_d=0.02\\(\\mathrm{kg/m}\\), v(0)=0, Δt=0.5초이고, 구할 것은 t=1초(두 스텝 뒤)의 속도입니다.",
+        {
+          "text": "첫 스텝의 기울기를 냅니다. 초기 속도가 0이므로 항력 항이 사라집니다.",
+          "equations": [
+            "f_0 = 9.81 - \\frac{0.02}{3}(0)^2 = 9.81"
+          ]
+        },
+        {
+          "text": "오일러 공식으로 t=0.5초의 속도를 얻습니다.",
+          "equations": [
+            "v_1 = 0 + 9.81 \\times 0.5 = 4.905"
+          ]
+        },
+        {
+          "text": "두 번째 스텝의 기울기를 냅니다(\\(\\frac{c_d}{m} = \\frac{0.02}{3} \\approx 0.0066667\\), \\(v_1^2 \\approx 24.059\\)).",
+          "equations": [
+            "f_1 = 9.81 - 0.0066667 \\times 24.059 \\approx 9.81 - 0.1604 = 9.6496"
+          ]
+        },
+        {
+          "text": "오일러 공식으로 t=1초의 속도를 얻습니다.",
+          "equations": [
+            "v_2 = 4.905 + 9.6496 \\times 0.5 \\approx 9.730"
+          ]
+        },
+        "확인 — 스텝을 0.25초로 줄여 다시 풀면 근사가 정확해지는지(1.1절 의 논지) 스스로 볼 수 있습니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 질량, 항력계수, 초기조건이 숫자로 주어지고 답은 오일러 공식의 반복 계산이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-numeth-euler"
+      ],
+      "diagrams": [],
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q02",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "prompt": "질량 4 kg인 기상 관측 기구에 일정한 상향 부력 50 N이 작용하며, 상승 중에는 속도 제곱에 비례하는 항력(항력계수 \\(0.05\\,\\mathrm{kg/m}\\))이 운동을 방해합니다(\\(g = 9.81\\,\\mathrm{m/s^2}\\)). 정지 상태에서 출발할 때 (a) 위쪽을 양(+)으로 잡아 힘 평형에서 속도에 대한 미분방정식을 세우고, (b) 시간 간격 1 s의 오일러법으로 \\(t = 1\\,\\mathrm{s}\\)에서의 속도를 구하시오.",
+      "answer": "(a) \\(\\frac{dv}{dt} = \\frac{F_b - mg - c_d v^2}{m}\\)입니다. (b) t=1초에서 속도는 약 2.69 \\(\\mathrm{m/s}\\)입니다.",
+      "solutionOutline": [
+        "조건은 부력 F_b=50N, m=4 kg, c_d=0.05\\(\\mathrm{kg/m}\\), v(0)=0이고, 구할 것은 (a) 미분방정식 자체와 (b) t=1초의 속도입니다.",
+        {
+          "text": "(a) 상승 방향을 양으로 두면 부력은 더하고, 중력과 상승을 방해하는 항력은 뺍니다.",
+          "equations": [
+            "ma = F_b - mg - c_d v^2",
+            "\\frac{dv}{dt} = \\frac{F_b - mg - c_d v^2}{m}"
+          ]
+        },
+        {
+          "text": "(b) t=0 의 기울기 — v=0이라 항력 항이 사라집니다.",
+          "equations": [
+            "f_0 = \\frac{50 - 4 \\times 9.81 - 0}{4} = \\frac{50 - 39.24}{4} = \\frac{10.76}{4} = 2.69"
+          ]
+        },
+        {
+          "text": "오일러 공식으로 t=1초의 속도를 얻습니다.",
+          "equations": [
+            "v_1 = 0 + 2.69 \\times 1 = 2.69"
+          ]
+        },
+        "확인 — (a) 식에 v=0 을 넣은 값이 (b) 첫 스텝의 2.69 와 같습니다(같은 식을 두 번 쓴 것)."
+      ],
+      "noDiagramReason": "기준 ⑷ — 부력, 질량, 항력계수가 숫자로 주어지고 (a)는 식을 세우는 판단, (b)는 그 식에 대입하는 계산이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-numeth-euler"
+      ],
+      "diagrams": [],
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q04",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "prompt": "앞선 자유낙하 조건(\\(m = 3\\,\\mathrm{kg}\\), \\(c_d = 0.02\\,\\mathrm{kg/m}\\), 정지 출발, \\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2\\), \\(g = 9.81\\,\\mathrm{m/s^2}\\))에서 \\(\\Delta t = 0.5\\,\\mathrm{s}\\) 오일러법은 \\(t = 1\\,\\mathrm{s}\\)에서 9.73 \\(\\mathrm{m/s}\\)를 주었습니다. (a) \\(t = 1\\,\\mathrm{s}\\)에서의 닫힌 해석해를 구하고, (b) 오일러 결과의 백분율 오차를 계산한 뒤, (c) \\(\\Delta t = 0.25\\,\\mathrm{s}\\)로 다시 계산하여 오차 변화가 드러내는 성질을 설명하시오.",
+      "answer": "(a) 해석해: 9.60 \\(\\mathrm{m/s}\\)\n\n(b) 오일러 결과 9.73 \\(\\mathrm{m/s}\\) 의 백분율 오차: 1.335 퍼센트\n\n(c) 스텝 0.250 초: 9.67 \\(\\mathrm{m/s}\\), 오차 0.723 퍼센트로 **거의 절반**\n\n뜻: 오차가 스텝 크기에 **1제곱으로** 걸려 있어 오일러법이 1차 정확도임이 드러납니다",
+      "solutionOutline": [
+        "조건은 m=3 kg, c_d=0.02\\(\\mathrm{kg/m}\\), v(0)=0 이고, 구할 것은 해석해의 값과 두 스텝 크기에서의 오차입니다.",
+        {
+          "text": "(a) 유도 카드가 분리변수로 얻은 해석해의 두 상수를 먼저 냅니다.",
+          "equations": [
+            "\\sqrt{\\frac{gm}{c_d}} = \\sqrt{\\frac{9.81 \\times 3}{0.02}} = \\sqrt{1471.5} = 38.36",
+            "\\sqrt{\\frac{g c_d}{m}} = \\sqrt{\\frac{9.81 \\times 0.02}{3}} = \\sqrt{0.0654} = 0.2557"
+          ]
+        },
+        {
+          "text": "t = 1 초를 넣습니다.",
+          "equations": [
+            "v(1) = \\sqrt{1471.5}\\,\\tanh(\\sqrt{0.0654}) \\approx 9.601592\\ \\mathrm{m/s}"
+          ]
+        },
+        "38.36 \\(\\mathrm{m/s}\\) 는 종단속도라, 1 초 뒤 속도가 그 사분의 일쯤이면 아직 가속 중이라는 가늠과 맞습니다",
+        {
+          "text": "(b) 오일러 결과와 견줍니다.",
+          "equations": [
+            "v_2=4.905+0.5\\left(9.81-\\frac{0.02}{3}(4.905)^2\\right)\\approx9.729803,\\quad \\frac{9.729803-9.601592}{9.601592}\\approx1.335\\ \\%"
+          ]
+        },
+        {
+          "text": "(c) 스텝 0.25 초로 네 번 돌립니다(매번 그 순간 속도로 기울기를 다시 냄).",
+          "equations": [
+            "v_1 = 2.4525, \\quad v_2 \\approx 4.894975, \\quad v_3 \\approx 7.307541, \\quad v_4 \\approx 9.671041"
+          ]
+        },
+        {
+          "text": "새 오차를 냅니다.",
+          "equations": [
+            "\\frac{9.671041-9.601592}{9.601592}\\approx 0.723\\ \\%"
+          ]
+        },
+        "확인 — 스텝을 절반으로 줄이자 오차도 대략 절반(1.335 → 0.723)이니 1차 정확도입니다(2차라면 사분의 일)"
+      ],
+      "noDiagramReason": "기준 ⑷ — 닫힌 식에 값을 넣고 두 수치해와 견주는 계산이라 그림이 값을 만들지 않는다. 오차가 스텝에 따라 줄어드는 모습은 그래프로 그릴 수 있지만 점 둘로는 선이 서지 않는다.",
+      "relatedFormulas": [
+        "f-numeth-analytic",
+        "f-numeth-euler"
+      ],
+      "diagrams": [],
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-cp01",
+      "section": "sec-case-study",
+      "checkpoint": {
+        "range": "1~5절",
+        "minutes": 9,
+        "sections": [
+          "sec-intro",
+          "sec-euler",
+          "sec-conservation",
+          "sec-overview",
+          "sec-case-study"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "prompt": "질량 \\(m = 40\\,\\mathrm{kg}\\), 항력계수 \\(c_d = 0.25\\,\\mathrm{kg/m}\\)인 물체가 \\(g = 10\\,\\mathrm{m/s^2}\\) 환경에서 정지 상태(\\(v(0) = 0\\))로 낙하합니다. (a) 시간 간격 \\(\\Delta t = 2.0\\,\\mathrm{s}\\)의 오일러법으로 \\(v(2)\\)와 \\(v(4)\\) [m/s]를 구하시오. (b) 종단속도 \\(v_t\\) [m/s]를 구하시오. (c) 상승 운동까지 다루려면 \\(-c_d v^2\\) 대신 \\(-c_d v|v|\\)를 써야 하는 이유를 설명하시오.",
+      "answer": "(a) 오일러 2걸음 결과는 \\(v(2) = 20.0\\,\\mathrm{m/s}\\), \\(v(4) = 35.0\\,\\mathrm{m/s}\\)입니다. (b) 해석적 종단속도는 \\(v_t = 40.0\\,\\mathrm{m/s}\\)입니다. (c) 아래쪽이 양(+)일 때 상승(\\(v < 0\\))에서 \\(-c_d v^2\\)는 여전히 음수(위쪽)라 운동을 가속하지만, \\(-c_d v|v|\\)는 양수(아래쪽)가 되어 운동을 방해하는 물리 법칙을 지킵니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 첫 걸음(t=0 → 2 s)과 둘째 걸음(t=2 → 4 s)의 오일러 갱신을 계산합니다.",
+          "equations": [
+            "v(2) = 0 + 10(2.0) = 20.0\\,\\mathrm{m/s}",
+            "\\left.\\frac{dv}{dt}\\right|_{t=2} = 10 - \\frac{0.25}{40}(20.0)^2 = 7.50\\,\\mathrm{m/s^2}",
+            "v(4) = 20.0 + 7.50(2.0) = 35.0\\,\\mathrm{m/s}"
+          ]
+        },
+        {
+          "text": "(b) 가속도가 0이 되는 힘 평형에서 종단속도를 구합니다.",
+          "equations": [
+            "v_t = \\sqrt{\\frac{mg}{c_d}} = \\sqrt{\\frac{40(10)}{0.25}} = 40.0\\,\\mathrm{m/s}"
+          ]
+        },
+        "(c) 상승 중 \\(v < 0\\)일 때 \\(-c_d v|v| > 0\\)은 아래쪽 방향이므로 위로 향하는 속도를 감속시킵니다.",
+        "(종합) \\(v(4) = 35.0\\,\\mathrm{m/s} < v_t = 40.0\\,\\mathrm{m/s}\\)이며 힘 평형 검산 \\(c_d v_t^2 = 0.25(1600) = 400\\,\\mathrm{N} = mg\\)가 일치합니다."
+      ],
+      "noDiagramReason": "1차원 낙하 힘 평형과 오일러 2스텝 수계산 및 부호 판정 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "objectives": [
+        "lo2",
+        "lo5"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch01-q03",
+      "ramp": 4,
+      "difficulty": "advanced",
+      "prompt": "하강 중인 잠수정의 무게(\\(mg\\))는 11.772 kN, 부력은 9.000 kN, 항력계수는 3 \\(\\mathrm{kg/m}\\)이며 항력은 속도 제곱에 비례해 위쪽(하강 방해 방향)으로 작용합니다. 중력가속도는 \\(9.81\\,\\mathrm{m/s^2}\\)입니다. 제시한 수치를 그대로 사용합니다. 현재 하강 속도가 30.4 \\(\\mathrm{m/s}\\)일 때, 이 순간 이후에도 속도가 계속 변하는지 판정하시오. 변한다면 시간 간격 1 s의 오일러법으로 1초 뒤 속도를 구하고, 변하지 않는다면 힘 평형으로 이유를 설명하시오.",
+      "answer": "하강 속도는 1초 동안 \\(0.000400\\,\\mathrm{m/s}\\) 감소합니다. 오일러법으로 구한 1초 뒤 하강 속도는 소수 첫째 자리까지 \\(30.4\\,\\mathrm{m/s}\\)입니다.",
+      "solutionOutline": [
+        "아래쪽을 양으로 둡니다. 무게를 중력가속도로 나누면 질량은 1200 kg입니다.",
+        {
+          "text": "오일러법 전에 정상상태(순 힘=0)의 종단속도부터 구합니다.",
+          "equations": [
+            "v_t = \\sqrt{\\frac{mg - F_b}{c_d}} = \\sqrt{\\frac{11772 - 9000}{3}} = \\sqrt{924} \\approx 30.39737\\,\\mathrm{m/s}"
+          ]
+        },
+        {
+          "text": "현재 하강 속도는 종단속도보다 조금 큽니다. 힘의 합으로 가속도의 부호를 확인합니다.",
+          "equations": [
+            "F=11772-9000-3(30.4)^2=-0.48\\,\\mathrm{N}",
+            "a=-\\frac{0.48}{1200}=-0.0004\\,\\mathrm{m/s^2}"
+          ]
+        },
+        {
+          "text": "한 걸음 계산한 뒤 반올림합니다. 표시값이 같아도 순힘이 0이 아니므로 정상상태에 도달하지 않았습니다.",
+          "equations": [
+            "v_1=v_0+a_0\\Delta t=30.4-0.0004(1)=30.3996\\,\\mathrm{m/s}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 무게, 부력, 항력계수, 현재 속도가 전부 숫자로 주어지고 답은 종단속도 계산과 순 힘 계산으로 나오는 판단이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [
+        "f-numeth-euler"
+      ],
+      "diagrams": [],
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch01-ox-01",
+        "type": "ox",
+        "claim": "오일러법에서 한 스텝의 국소 절단오차는 시간 간격의 제곱 \\(O(\\Delta t^2)\\)에 비례하지만, 고정된 종료 시각까지의 전역 누적 절단오차는 \\(O(\\Delta t)\\) 차수에 그쳐 간격을 절반으로 줄여도 오차는 약 절반만 감소합니다.",
+        "prompt": "오일러법에서 한 스텝의 국소 절단오차는 시간 간격의 제곱 \\(O(\\Delta t^2)\\)에 비례하지만, 고정된 종료 시각까지의 전역 누적 절단오차는 \\(O(\\Delta t)\\) 차수에 그쳐 간격을 절반으로 줄여도 오차는 약 절반만 감소합니다.",
+        "answer": "O",
+        "targetAxis": "오일러법 국소오차 O(Δt²) 대 전역 누적오차 O(Δt) 구별",
+        "explanation": "한 걸음의 국소 절단오차는 \\(O(\\Delta t^2)\\)이지만 고정 구간 \\([0, T]\\)를 채우는 스텝 수가 \\(\\frac{T}{\\Delta t}\\)배로 늘어나므로, 누적된 전역 절단오차는 \\(O(\\Delta t)\\)가 되어 \\(\\Delta t\\)를 절반으로 줄이면 오차도 약 절반으로 줄어듭니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "한 스텝의 국소 절단오차가 \\(O(\\Delta t^2)\\)이므로, 전체 구간을 끝까지 적분한 전역 오차 역시 2차 정확도로 4분의 1씩 줄어든다고 혼동하기 쉽습니다.",
+        "refutation": "고정 시간 구간을 채우는 반복 횟수가 \\(\\frac{1}{\\Delta} t\\)에 비례해 증가하므로 국소 오차의 차수에서 1차수가 깎여 전역 오차는 \\(O(\\Delta t)\\)로 선형 감소합니다."
+      },
+      {
+        "id": "ch01-ox-02",
+        "type": "ox",
+        "claim": "아래를 양(+)으로 잡은 좌표계에서 정지 출발 낙하 물체의 속도가 아직 종단속도보다 작더라도, 스텝 크기 \\(\\Delta t\\)를 지나치게 크게 잡으면 오일러 수치해가 종단속도를 넘겨 진동하거나 발산할 수 있습니다.",
+        "prompt": "아래를 양(+)으로 잡은 좌표계에서 정지 출발 낙하 물체의 속도가 아직 종단속도보다 작더라도, 스텝 크기 \\(\\Delta t\\)를 지나치게 크게 잡으면 오일러 수치해가 종단속도를 넘겨 진동하거나 발산할 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "오일러 전진 외삽의 큰 스텝 크기 오버슈트 및 불안정성",
+        "explanation": "정지 출발에서 첫 가속도가 \\(g\\)이면 오일러법의 첫 속도는 \\(v_1=g\\Delta t\\)입니다. 따라서 \\(\\Delta t>\\frac{v_\\infty}{g}\\)이면 첫 걸음부터 종단속도를 넘어섭니다. 이렇게 긴 간격에서 기울기가 번갈아 바뀌면 수치해가 진동하거나 발산할 수 있습니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "초기 속도가 종단속도보다 작으면 오일러법으로 계산한 첫 단계 값도 종단속도 아래에 머물며 단조 수렴할 것이라 착각하기 쉽습니다.",
+        "refutation": "오일러법은 시작점의 큰 기울기 \\(g\\)로 외삽하므로 \\(\\Delta t > \\frac{v_\\infty}{g}\\)이면 단 한 걸음 만에 종단속도를 초과해 진동이나 발산이 일어날 수 있습니다."
+      },
+      {
+        "id": "ch01-ox-03",
+        "type": "ox",
+        "claim": "보존법칙의 일반형에서 유입량과 유출량의 차이가 매우 작더라도 그 불균형이 장시간 지속되면, 내부 저장량 변화가 누적되어 정상상태 가정을 쓴 예측과 크게 벌어집니다.",
+        "prompt": "보존법칙의 일반형에서 유입량과 유출량의 차이가 매우 작더라도 그 불균형이 장시간 지속되면, 내부 저장량 변화가 누적되어 정상상태 가정을 쓴 예측과 크게 벌어집니다.",
+        "answer": "O",
+        "targetAxis": "시변 누적 효과와 정상상태 가정의 경계 조건",
+        "explanation": "변화량 = 유입 − 유출이므로 순유입이 0이 아닌 계에서는 작은 불균형이라도 시간에 걸쳐 적분되어 누적 저장량 오차가 커집니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "유입과 유출의 순간 차이가 작으면 시간 변화율이 0에 가까우므로 계 전체를 정상상태로 근사해도 무방하다고 오판하기 쉽습니다.",
+        "refutation": "순유입률이 작더라도 장시간 적분되면 내부 저장량의 누적 변화량이 커져 정상상태 대수 모델과 크게 벌어집니다."
+      },
+      {
+        "id": "ch01-ox-04",
+        "type": "ox",
+        "claim": "아래 방향을 양(+)으로 잡은 수직 운동에서 위로 던져 올린 물체(\\(v < 0\\))에 \\(F_U = -c_d v^2\\)를 적용하면 항력이 양(+)의 값을 내어 상승 속도를 정상적으로 감속시킵니다.",
+        "prompt": "아래 방향을 양(+)으로 잡은 수직 운동에서 위로 던져 올린 물체(\\(v < 0\\))에 \\(F_U = -c_d v^2\\)를 적용하면 항력이 양(+)의 값을 내어 상승 속도를 정상적으로 감속시킵니다.",
+        "answer": "X",
+        "targetAxis": "상승 운동에서 제곱 항력식의 부호 소실 오류",
+        "explanation": "\\(v < 0\\)이어도 \\(v^2 > 0\\)이므로 \\(-c_d v^2 < 0\\)(위 방향)이 되어 상승 운동을 감속시키는 대신 가속시킵니다. 감속시키려면 \\(-c_d v|v|\\)를 써야 합니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "제곱 항력식 \\(-c_d v^2\\) 앞에 음의 부호가 붙어 있으므로 속도 부호와 무관하게 운동 방향을 반대로 거슬러 감속시킬 것이라 오해하기 쉽습니다.",
+        "refutation": "아래 방향이 양(+)인 좌표계에서 상승(\\(v<0\\)) 중 \\(-c_d v^2\\)는 여전히 음수(위 방향)가 되어 물체를 위로 더 가속시키므로 \\(-c_d v|v|\\)로 부호를 살려야 합니다."
+      },
+      {
+        "id": "ch01-ox-05",
+        "type": "ox",
+        "claim": "초기 정지 상태의 낙하 물체에서 가속도를 0으로 놓아 구한 정상상태 종단속도는, 미분방정식의 닫힌 해석해에서 시간 \\(t\\)를 무한대로 보낸 극한값과 정확히 일치합니다.",
+        "prompt": "초기 정지 상태의 낙하 물체에서 가속도를 0으로 놓아 구한 정상상태 종단속도는, 미분방정식의 닫힌 해석해에서 시간 \\(t\\)를 무한대로 보낸 극한값과 정확히 일치합니다.",
+        "answer": "O",
+        "targetAxis": "정상상태 대수해와 시변 해석해 극한의 일치성",
+        "explanation": "\\(\\lim_{t \\to \\infty} \\tanh\\!\\left(\\sqrt{\\frac{gc_d}{m}}\\,t\\right) = 1\\)이므로 시변 해석해의 극한은 \\(\\sqrt{\\frac{gm}{c_d}}\\)로 정상상태 종단속도와 일치합니다.",
+        "objectives": [
+          "lo1",
+          "lo3"
+        ],
+        "misconception": "대수식으로 푼 정상상태 해와 미분방정식의 시변 해석해는 접근법이 달라 극한에서도 서로 다른 값을 낼 수 있다고 의심하기 쉽습니다.",
+        "refutation": "\\(t\\to\\infty\\) 극한에서 \\(\\tanh\\) 항이 1로 수렴해 시변 해석해가 \\(\\sqrt{\\frac{gm}{c_d}}\\)에 도달하며, 이는 \\(\\frac{dv}{dt}=0\\)으로 구한 정상상태 종단속도와 일치합니다."
+      },
+      {
+        "id": "ch01-ox-06",
+        "type": "ox",
+        "claim": "측정 잡음이 크게 섞인 실험 데이터에서 전체 경향을 파악할 때는 모든 측정점을 오차 없이 통과하도록 강제하는 보간이 회귀보다 물리적으로 타당한 곡선 맞춤입니다.",
+        "prompt": "측정 잡음이 크게 섞인 실험 데이터에서 전체 경향을 파악할 때는 모든 측정점을 오차 없이 통과하도록 강제하는 보간이 회귀보다 물리적으로 타당한 곡선 맞춤입니다.",
+        "answer": "X",
+        "targetAxis": "잡음 데이터에 대한 회귀와 정밀 표 데이터 보간의 구분",
+        "explanation": "측정 오차가 큰 데이터에 모든 점을 통과하는 보간을 쓰면 잡음까지 그대로 따라가 진동하므로, 전체 추세를 대표하는 회귀를 적용해야 합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "모든 측정점을 오차 없이 정확히 통과하는 곡선이 잡음이 섞인 데이터에서도 가장 정밀한 물리 모델이라고 혼동하기 쉽습니다.",
+        "refutation": "측정 잡음이 큰 자료를 모든 점 통과 보간으로 이으면 잡음까지 따라가 심하게 진동하므로, 오차 제곱합을 줄여 추세를 추출하는 회귀를 써야 합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch01-bogi-01",
+        "type": "bogi",
+        "stem": "질량 \\(m\\), 항력계수 \\(c_d\\)인 물체가 아래 방향을 양(+)으로 잡은 1차원 수직 공간에서 운동할 때, 힘 평형 모델과 오일러 수치 근사에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "상승과 하강을 하나의 식으로 다루려면 항력 항을 \\(-c_d v|v|\\)로 두어야 \\(v < 0\\) 구간에서도 항력이 아래 방향(+)으로 작용해 운동을 방해합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "정지 출발 낙하 구간에서 오일러법으로 \\(t = 0\\)부터 \\(t = 2\\Delta t\\)까지 계산할 때, 시작점 기울기를 고정해 외삽하므로 실제 오목한 속도 곡선보다 항상 아래쪽으로 과소추정합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "중력과 일정한 상향 부력 \\(F_b\\)(\\(F_b < mg\\))가 함께 작용하며 하강할 때 정상상태 종단속도는 \\(v_t = \\sqrt{\\frac{mg - F_b}{c_d}}\\)로 결정됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "오일러법은 시작점의 기울기만 사용하므로 닫힌 해석해가 존재하는 미분방정식에서는 스텝 크기 \\(\\Delta t\\)를 줄여도 해석해와의 오차가 0으로 수렴하지 않습니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄱ, ㄷ",
+          "ㄹ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 참입니다(\\(v < 0\\)일 때 \\(-c_d v|v| > 0\\)으로 아래 방향 저항). ㄴ은 거짓입니다(첫 접선은 낙하 속도의 \\(\\tanh\\) 곡선보다 위에 있습니다. 두 번째 걸음에서도 간격이 충분히 작으면 과대추정하지만 큰 간격에서는 오차 부호가 바뀔 수 있습니다). ㄷ은 참입니다(알짜힘 \\(mg - F_b - c_d v_t^2 = 0\\)에서 \\(v_t = \\sqrt{\\frac{mg - F_b}{c_d}}\\)). ㄹ은 거짓입니다(전역 절단오차가 \\(O(\\Delta t)\\)이므로 \\(\\Delta t \\to 0\\)에서 오차가 0으로 수렴합니다).",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3",
+          "lo5"
+        ],
+        "misconception": "오일러법의 두 번째 스텝도 해석해 곡선 아래쪽에 놓인다고 보거나, 전역 오차 차수와 무관하게 스텝 크기를 줄여도 해석해에 수렴하지 않는다고 오해하기 쉽습니다.",
+        "refutation": "정지 출발 낙하의 오목한 \\(\\tanh\\) 속도 곡선에서 첫 접선은 곡선 위에 놓이며, 오일러법은 전역 오차가 \\(O(\\Delta t)\\)이므로 \\(\\Delta t\\to 0\\)에서 해석해로 수렴합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch01-essay-01",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "아래 방향을 양(+)으로 잡은 수직 낙하 시뮬레이션 코드를 작성한 학생이 위로 던져 올린 물체(\\(v(0) = -30\\,\\mathrm{m/s}\\))에 기존 식 \\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2\\)과 시간 간격 \\(\\Delta t = 5\\,\\mathrm{s}\\)의 오일러법을 그대로 적용한 뒤 '계산이 오류 없이 끝났으니 물리적으로 타당하다'고 보고했습니다. ① 상승 구간(\\(v < 0\\))에서 기존 항력 항이 일으키는 물리적 오류와 바른 수정식, ② 큰 스텝 크기 \\(\\Delta t\\)가 오일러 수치해에 초래하는 정확도·안정성 문제와 수렴 검증 방법, ③ 시변 계산 결과를 독립적으로 검산할 수 있는 정상상태 기준을 포함하여 4문장 이내로 오류를 진단·교정하시오.",
+        "modelAnswer": "아래 방향이 양(+)인 좌표계에서 상승 중(\\(v < 0\\))에 \\(-c_d v^2\\)를 쓰면 속도의 음의 부호가 제곱으로 사라져 항력이 위쪽(-)으로 작용하므로 상승 운동을 방해하지 않고 오히려 가속시키는 모델 오류가 발생하며, 이를 \\(-c_d v|v|\\)로 고쳐야 전 구간에서 운동 반대 방향 항력이 유지됩니다. 또한 오일러법은 구간 시작점의 기울기를 일정하게 외삽해 전역 오차가 \\(O(\\Delta t)\\)로 누적되므로 \\(\\Delta t\\)가 너무 크면 오차가 급증하거나 종단속도를 넘겨 진동·발산할 수 있어, \\(\\Delta t\\)를 절반씩 줄여 해가 안정되는지 수렴 시험을 수행해야 합니다. 마지막으로 시변 계산이 정점을 거쳐 장시간 낙하한 뒤 수렴하는 속도가 가속도 0 조건에서 구한 정상상태 종단속도 \\(v_t = \\sqrt{\\frac{gm}{c_d}}\\)와 일치하는지 대조하여 코드와 모델의 타당성을 독립 검산해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [항력 부호 진단·교정] 상승 구간(\\(v < 0\\))에서 \\(-c_d v^2\\)는 부호 소실로 항력이 위쪽(-)을 향해 운동을 가속함 → \\(-c_d v|v|\\)로 수정해 운동 반대 방향 저항을 복원합니다.",
+          "[1점] [오일러 스텝 오차·검증] 큰 \\(\\Delta t\\)에서 오일러 직선 외삽은 전역 절단오차(\\(O(\\Delta t)\\)) 급증 또는 오버슈트·발산을 유발 → \\(\\Delta t\\) 절반화 비교로 수렴 안정성을 검증합니다.",
+          "[1점] [정상상태 독립 검산] 시변 풀이의 장시간 낙하 수렴값 → \\(\\frac{dv}{dt} = 0\\)에서 얻은 정상상태 종단속도 \\(v_t = \\sqrt{\\frac{gm}{c_d}}\\)와 일치하는지 대조해 검증합니다."
+        ],
+        "acceptedEquivalents": [
+          "\\(-c_d v|v|\\) 대신 \\(-\\mathrm{sign}(v)\\,c_d v^2\\) 또는 구간별 부호 분기(\\(v < 0\\)일 때 \\(+c_d v^2\\), \\(v \\ge 0\\)일 때 \\(-c_d v^2\\))로 표현한 동치 수정식 인정",
+          "정상상태 검산 외에 \\(c_d = 0\\) 진공 해석해 대조를 추가 독립 검산 기준으로 병기한 서술 인정"
+        ],
+        "negativeConstraints": [
+          "상승 구간에서 \\(-c_d v^2\\)가 항력을 0으로 만들거나 크기를 줄인다고 오서술하면(방향·부호 역전 미지목) 첫 번째 항목 0점 처리",
+          "스텝 크기 \\(\\Delta t\\)를 줄이면 오일러법 전역오차가 \\(\\frac{1}{4}\\)배로 줄어든다고 인과 차수를 틀리게 서술하거나 검증 절차 없이 '오차가 작아진다'만 적으면 두 번째 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "부호 소실",
+          "운동 반대 방향",
+          "절반화 수렴 검증",
+          "정상상태 종단속도"
+        ],
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo5"
+        ]
+      }
+    ]
+  }
+}

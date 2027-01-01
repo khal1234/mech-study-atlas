@@ -1,0 +1,2256 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A2-conservation-balance",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "subject": "응용유체역학",
+  "chapterNumber": 7,
+  "chapterTitle": "차원해석과 상사 (Dimensional Analysis, Similitude, and Modeling)",
+  "summary": "다변수 유동 실험을 무차원수로 압축하는 버킹엄 파이 정리와 반복변수법, 대표 무차원수의 물리적 의미, 실험 데이터 상관, 축소 모형 상사(설계 조건, 예측방정식, Re-Fr 충돌, 왜곡 모형) 및 지배방정식 무차원화까지 통합 정리합니다.",
+  "keywords": [
+    "차원해석",
+    "버킹엄 파이 정리",
+    "반복변수법",
+    "무차원수",
+    "상사",
+    "모형법칙",
+    "레이놀즈수",
+    "프루드수"
+  ],
+  "chapterIntro": {
+    "summary": "변수가 대여섯 개나 걸린 유동 문제를 무차원수 몇 개로 묶어 실험 부담을 획기적으로 줄이는 방법을 배웁니다. 반복변수법으로 파이항을 도출하고, 독립 무차원수가 일치하면 축소 모형 시험으로 실물 거동을 예측하는 상사(모형과 실물의 무차원 지배 조건이 같음) 이론까지 연결합니다.",
+    "question": "변수가 여러 개 걸린 유동 문제를 실험만으로 다루려면 얼마나 많은 시험이 필요하고, 그 수를 줄이면서도 결과를 실물 크기로 옮길 방법이 있나요?",
+    "prerequisite": "[[ch06:sec-viscous-ns|6장]]에서 세운 미분형 연속방정식과 나비어-스토크스 방정식을 직접 풀지는 않지만, 어떤 변수가 관여하고 어느 항이 지배하는지 판정하는 관점이 그대로 이어집니다.",
+    "nextLink": "여기서 정리한 무차원수(특히 레이놀즈수와 상대조도)는 [[ch08:sec-pipe-flow-overview|8장]] 관 내 유동의 층류·난류 판정과 무디선도 축으로, 프루드수는 [[ch10:sec-channel-basics|10장]] 개수로 유동 분류 기준으로 곧바로 쓰입니다.",
+    "misconception": "차원해석을 마치면 정확한 비례상수와 답까지 바로 나오고, 축소 모형 하나로 레이놀즈수와 프루드수를 동시에 원형과 맞출 수 있다고 오해하기 쉽습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "변수가 많은 유동 문제를 그대로 실험하는 것과 무차원수로 줄여 실험하는 것의 시행 횟수 차이를 설명할 수 있습니다.",
+      "text": "변수가 많은 유동 문제를 그대로 실험하는 것과 무차원수로 줄여 실험하는 것의 시행 횟수 차이를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-need-for-dimensional-analysis"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "버킹엄 파이 정리가 무차원수의 개수(n-k)만 알려준다는 것을 설명하고, k가 무엇의 계수(rank)인지 말할 수 있습니다.",
+      "text": "버킹엄 파이 정리가 무차원수의 개수(n-k)만 알려준다는 것을 설명하고, k가 무엇의 계수(rank)인지 말할 수 있습니다.",
+      "relatedSections": [
+        "sec-buckingham-pi-theorem"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "반복변수법의 여섯 단계를 새로운 문제에 실제로 적용해 파이항을 구할 수 있습니다.",
+      "text": "반복변수법의 여섯 단계를 새로운 문제에 실제로 적용해 파이항을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-repeating-variable-method"
+      ],
+      "relatedFormulas": [
+        "f-07-buckingham-pi-procedure"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "MLT계와 FLT계 중 무엇을 쓸지 판단하고, 반복변수를 다르게 고르면 파이항의 겉모습이 달라도 서로 대수적으로 같은 정보를 담는다는 것을 설명할 수 있습니다.",
+      "text": "MLT계와 FLT계 중 무엇을 쓸지 판단하고, 반복변수를 다르게 고르면 파이항의 겉모습이 달라도 서로 대수적으로 같은 정보를 담는다는 것을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-selecting-variables-and-dimensions"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "검사에 의한 방법이 반복변수법을 대신하지 않는다는 것을 알고, 언제 그 지름길을 써도 되는지 말할 수 있습니다.",
+      "text": "검사에 의한 방법이 반복변수법을 대신하지 않는다는 것을 알고, 언제 그 지름길을 써도 되는지 말할 수 있습니다.",
+      "relatedSections": [
+        "sec-inspection-method"
+      ]
+    },
+    {
+      "id": "lo6",
+      "statement": "레이놀즈수, 프루드수, 오일러수, 마하수, 웨버수가 각각 관성력과 무엇의 비인지 말하고, 어떤 상황에서 어느 수가 지배하는지 가늠할 수 있습니다.",
+      "text": "레이놀즈수, 프루드수, 오일러수, 마하수, 웨버수가 각각 관성력과 무엇의 비인지 말하고, 어떤 상황에서 어느 수가 지배하는지 가늠할 수 있습니다.",
+      "relatedSections": [
+        "sec-common-dimensionless-groups"
+      ]
+    },
+    {
+      "id": "lo7",
+      "statement": "파이항이 하나뿐이면 그 값이 상수여야 한다는 것과, 둘 이상이면 그래프로 상관관계를 찾는다는 것을 설명할 수 있습니다.",
+      "text": "파이항이 하나뿐이면 그 값이 상수여야 한다는 것과, 둘 이상이면 그래프로 상관관계를 찾는다는 것을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-correlating-experimental-data"
+      ]
+    },
+    {
+      "id": "lo8",
+      "statement": "모형법칙(설계 조건·예측방정식)을 적용해 모형 시험 조건과 결과를 정할 수 있고, 완전 상사가 안 될 때(레이놀즈-프루드 상충, 왜곡 모형)를 판단할 수 있습니다.",
+      "text": "모형법칙(설계 조건·예측방정식)을 적용해 모형 시험 조건과 결과를 정할 수 있고, 완전 상사가 안 될 때(레이놀즈-프루드 상충, 왜곡 모형)를 판단할 수 있습니다.",
+      "relatedSections": [
+        "sec-modeling-and-similitude"
+      ],
+      "relatedFormulas": [
+        "f-07-prediction-equation"
+      ]
+    },
+    {
+      "id": "lo9",
+      "statement": "지배방정식을 무차원화하면 레이놀즈수, 프루드수, 스트로할수가 계수로 나타난다는 것을 알고, 그 계수의 크기로 어느 항을 무시할 수 있는지 판단할 수 있습니다.",
+      "text": "지배방정식을 무차원화하면 레이놀즈수, 프루드수, 스트로할수가 계수로 나타난다는 것을 알고, 그 계수의 크기로 어느 항을 무시할 수 있는지 판단할 수 있습니다.",
+      "relatedSections": [
+        "sec-governing-equation-similitude"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "7장 차원해석, 대표 무차원수 및 모형 상사 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 관계식",
+      "성립 조건·판정 기준",
+      "실전 적용 포인트"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 관계식",
+      "성립 조건·판정 기준",
+      "실전 적용 포인트"
+    ],
+    "rows": [
+      [
+        "버킹엄 파이 정리",
+        "\\(m = n - k,\\ \\Pi_1 = \\phi(\\Pi_2, \\ldots, \\Pi_m)\\)",
+        "\\(k = \\mathrm{rank}\\)(차원 행렬)",
+        "개수만 보장, 종속변수는 반복변수 제외"
+      ],
+      [
+        "차원 체계 변환",
+        "\\([F] = MLT^{-2},\\ [M] = FL^{-1}T^2\\)",
+        "MLT계 ↔ FLT계 동치",
+        "밀도·점성 포함 시 MLT계 간결"
+      ],
+      [
+        "대표 무차원수",
+        "\\(Re = \\frac{\\rho VD}{\\mu},\\ Fr = \\frac{V}{\\sqrt{gL}},\\ Eu = \\frac{\\Delta p}{\\rho V^2},\\ Ma = \\frac{V}{c},\\ St = \\frac{\\omega L}{V},\\ We = \\frac{\\rho V^2 L}{\\sigma}\\)",
+        "관성력 대 각 물리력의 비",
+        "폐관로 Re, 자유표면 Fr, 고속 Ma, 소규모 We"
+      ],
+      [
+        "실험 상관",
+        "\\(\\Pi_1 = C\\) (1개), \\(\\Pi_1 = A\\Pi_2^{\\,n}\\) (로그-로그 직선)",
+        "이탈 시 누락 변수·범위 점검",
+        "기울기 \\(n = \\frac{\\Delta\\ln\\Pi_1}{\\Delta\\ln\\Pi_2}\\)"
+      ],
+      [
+        "프루드 상사 속산",
+        "\\(V_r = L_r^{\\frac{1}{2}},\\ t_r = L_r^{\\frac{1}{2}},\\ Q_r = L_r^{\\frac{5}{2}},\\ F_r = \\rho_r L_r^3,\\ \\dot{W}_r = \\rho_r L_r^{\\frac{7}{2}}\\)",
+        "자유표면 \\(Fr_m = Fr_p,\\ g_r = 1\\)",
+        "Re 불일치 마찰은 별도 보정, 얕은 하구는 왜곡 모형"
+      ],
+      [
+        "지배식 무차원화",
+        "\\(St,\\ \\frac{1}{Fr^2},\\ \\frac{1}{Re}\\) 계수 출현 (\\(t^* = \\omega t\\))",
+        "관성항 계수 = 1 정규화",
+        "\\(Re \\gg 1\\) 외부 점성 무시, \\(Fr \\approx 1\\) 중력 보존"
+      ]
+    ],
+    "footnote": "7장 실전 3단 점검: 1단 차원 행렬 계수 k와 파이항 수 n-k 확정 → 2단 반복변수 선정·지수 연립 또는 대표 무차원수 매칭 → 3단 모형 설계 조건으로 V_m 확정 후 예측방정식·척도효과 점검."
+  },
+  "stageAssets": {
+    "causal-ch07-similitude": {
+      "id": "causal-ch07-similitude",
+      "targetSection": "sec-need-for-dimensional-analysis",
+      "driver": "causal-board",
+      "tabLabel": "차원해석·상사 설계 분기 보드",
+      "title": "다변수 문제 → 버킹엄 파이 축소 → 실험 상관 → 모형법칙·상사 충돌 판정",
+      "states": [
+        {
+          "btn": "1. 변수 축소와 파이 정리",
+          "chain": "n개 물리변수 나열 → 기본차원 행렬 계수 k 확인 → 독립 무차원수 m = n − k 개로 실험 차원 압축",
+          "chunks": [
+            "\\begin{gathered}y = f(x_1, x_2, \\ldots, x_{n-1}) \\;\\Rightarrow\\; \\Pi_1 = \\phi(\\Pi_2, \\ldots, \\Pi_{n-k}) \\\\ 5^4 = 625\\ \\text{회} \\;\\longrightarrow\\; 5^1 = 5\\ \\text{회}\\end{gathered}"
+          ],
+          "note": "버킹엄 파이 정리는 독립 무차원수의 개수만 보장하며, 구체적인 조합은 반복변수법으로, 함수 형태는 실험이나 이론으로 구합니다."
+        },
+        {
+          "btn": "2. 반복변수법과 검사 지름길",
+          "chain": "종속변수 제외 기하, 운동, 물성 대표 k개 선정 → 지수 연립(M, L, T = 0) → 무차원 검산 및 검사법 활용",
+          "chunks": [
+            "\\begin{gathered}\\Pi_i = u_i\\,u_1^{a}u_2^{b}u_3^{c} = M^0 L^0 T^0 \\\\ [F] = MLT^{-2},\\quad [M] = FL^{-1}T^{2}\\end{gathered}"
+          ],
+          "note": "반복변수를 다르게 고르면 파이항 겉모습이 달라지지만 곱·거듭제곱으로 상호 환원되어 담긴 물리 정보는 같습니다."
+        },
+        {
+          "btn": "3. 대표 무차원수와 실험 상관",
+          "chain": "관성력 대 점성, 중력, 압력, 탄성, 표면장력 비 판별 → 파이항 개수별 상수·로그-로그 거듭제곱 상관",
+          "chunks": [
+            "Re = \\frac{\\rho VD}{\\mu}",
+            "Fr = \\frac{V}{\\sqrt{gL}}",
+            "Eu = \\frac{\\Delta p}{\\rho V^2}",
+            "Ma = \\frac{V}{c}",
+            "St = \\frac{\\omega L}{V}",
+            "We = \\frac{\\rho V^2 L}{\\sigma}",
+            "\\Pi_1 = A\\Pi_2^{\\,n} \\;\\Leftrightarrow\\; \\log\\Pi_1 = \\log A + n\\log\\Pi_2"
+          ],
+          "note": "파이항이 하나뿐인데 데이터가 흩어지면 측정 실수보다 먼저 변수 누락이나 적용 영역 이탈을 점검합니다."
+        },
+        {
+          "btn": "4. 모형법칙, 상사 충돌, 지배식 무차원화",
+          "chain": "독립 파이항 일치(설계 조건) → 종속 파이항 일치(예측방정식) → Re, Fr 상충 시 지배력 우선 및 왜곡 모형",
+          "chunks": [
+            "\\begin{gathered}F_p = F_m\\left(\\frac{\\rho_p}{\\rho_m}\\right)\\left(\\frac{V_p}{V_m}\\right)^2\\left(\\frac{D_p}{D_m}\\right)^2 \\\\ St\\frac{\\partial u^*}{\\partial t^*} + u^*\\frac{\\partial u^*}{\\partial x^*} + v^*\\frac{\\partial u^*}{\\partial y^*} + w^*\\frac{\\partial u^*}{\\partial z^*} = -\\frac{\\partial p^*}{\\partial x^*} + \\frac{1}{Fr^2} g_x^* + \\frac{1}{Re}\\nabla^{*2} u^*\\end{gathered}"
+          ],
+          "note": "동일 유체 축소 모형에서 Re 상사는 속도 증가, Fr 상사는 속도 감소를 요구하므로 지배 힘을 먼저 맞추고 지배식 계수로 무시 가능 항을 판정합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-need-for-dimensional-analysis",
+        "num": "7.1절",
+        "heading": "왜 차원해석이 필요한가",
+        "topicTag": "다변수 실험 부담, 무차원 조합 축소, 물리적 힘의 비, 상사 이론의 출발",
+        "defaultAsset": "fig-need-comparison",
+        "assets": [
+          "fig-need-comparison",
+          "causal-ch07-similitude"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-need-comparison",
+            "kind": "illustrative",
+            "title": "변수 그대로 vs 무차원수로 — 시행 횟수 비교",
+            "svg": "<svg viewBox='0 50.5 640 149' xmlns='http://www.w3.org/2000/svg'><rect data-group=\"body\" x='0' y='50.5' width='640' height='149' rx='10' fill='#f2f5ee'/><rect data-group=\"body\" x='20' y='55' width='230' height='140' rx='8' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='135' y='82' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2c3a44'>변수 그대로 다루면</text><text x='135' y='112' text-anchor='middle' font-size='15.75' fill='#1f2933'>F = f(D, V, ρ, μ)</text><text x='135' y='140' text-anchor='middle' font-size='14.85' fill='#4b5563'>독립변수 4개, 각 5단계씩</text><text x='135' y='170' text-anchor='middle' font-size='15.75' fill='#b45309'>5⁴ = 625 회</text><line x1='258' y1='125' x2='362' y2='125' stroke='#6b7280' stroke-width='1.8'/><path d='M362 119 L362 131 L374 125 Z' fill='#6b7280' stroke='#6b7280' stroke-width='0.75' stroke-linejoin='round'/><text x='318' y='104' text-anchor='middle' font-size='15.75' fill='#1f2933'>차원해석</text><rect data-group=\"body\" x='390' y='55' width='230' height='140' rx='8' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='505' y='82' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2c3a44'>무차원수로 묶으면</text><text x='505' y='112' text-anchor='middle' font-size='15.75' fill='#1f2933'>Cᴅ = φ(Re)</text><text x='505' y='140' text-anchor='middle' font-size='14.85' fill='#4b5563'>독립 무차원수 1개, 5단계씩</text><text x='505' y='170' text-anchor='middle' font-size='15.75' fill='#2f6b63'>5¹ = 5 회</text></svg>",
+            "rationale": "챕터 도입에서 가장 먼저 와닿아야 하는 것은 「왜 무차원수로 묶으면 이득인가」이므로 시행 횟수 대비를 숫자로 못박았다. 왼쪽 625회·오른쪽 5회는 본문의 항력 예시(변수 4개 → 무차원수 2개, 그중 1개만 독립)와 정확히 대응한다. 색은 결과의 성격만 가른다(부담 큰 쪽 주황 #b45309, 줄어든 쪽 녹청 #2f6b63) — 임의 팔레트가 아니라 appthermo ch07 기존 삽화에서 이미 쓰던 강조색을 그대로 재사용했다.",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-07-1-not-answer",
+            "note": "「차원해석을 하면 답이 나온다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 차원해석은 무차원수의 개수와 꼴만 정해 줍니다. 이렇게 믿기 쉬운 까닭은 예제에서 Π 관계를 세우고 나면 문제가 다 풀린 듯 보이기 때문입니다. 바르게 보면 **Π들 사이의 실제 함수 관계는 실험이나 지배방정식 풀이로 따로 구해야** 하고, 차원해석이 줄여 주는 것은 그 실험의 가짓수입니다.",
+            "belief": "차원해석을 마치면 물리량의 정확한 수치나 비례상수까지 바로 나온다고 기대하기 쉽습니다.",
+            "refute": "차원해석은 독립 무차원수들의 개수와 꼴(\\(\\Pi_1 = \\phi(\\Pi_2, \\Pi_3, \\cdots)\\))만 정해 줄 뿐 함수 \\(\\phi\\) 와 비례상수는 구해 주지 않습니다.",
+            "why": "버킹엄 파이 정리로 식이 깔끔하게 묶이면 대수적으로 문제가 끝난 것처럼 보이기 때문입니다.",
+            "model": "차원해석으로 변수 수를 줄인 뒤, 함수 \\(\\phi\\) 의 형태와 상수는 반드시 실험 자료나 지배방정식 해로 확정합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-need-for-dimensional-analysis-b1",
+            "anchor": "독립변수가 대여섯 개 걸린 유동 현상을 변수마다 따로 바꿔 실험하면 시행 횟수가 거듭제곱으로 폭증합니다.",
+            "prose": "실제 유동 현상은 하나의 변수만으로 결정되지 않습니다. 유체 속을 지나는 물체가 받는 항력 \\(F\\)만 해도 특징 길이 \\(D\\), 유속 \\(V\\), 밀도 \\(\\rho\\), 점성(흐름에 저항하는 끈적임) \\(\\mu\\) 네 변수에 동시에 의존합니다. 이 관계를 실험만으로 밝히려고 독립변수 4개를 각각 5단계씩 조합해 측정하면 \\(5^4 = 625\\)번의 시험이 필요하고, 변수가 하나만 더 늘어도 시행 횟수는 다시 5배로 불어납니다.\n\n차원해석은 원래 변수를 개별적으로 훑는 대신 **무차원 조합(무차원수)** 몇 개로 묶어 실험의 차원을 대폭 줄입니다. 위 항력 문제는 종속 무차원수인 항력계수와 독립 무차원수인 레이놀즈수 단 둘의 관계로 축약되므로, 레이놀즈수만 5단계로 바꾸면 \\(5^1 = 5\\)번의 시험만으로 같은 물리 관계를 포착할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-need-comparison",
+              "dimOthers": false,
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-need-for-dimensional-analysis-b2",
+            "anchor": "차원해석은 함수 형태를 좁히고 지배 물리와 상사의 근거를 제공하지만, 구체적인 함수식 자체는 실험이나 이론으로 채워야 합니다.",
+            "prose": "무차원수로 묶는 작업은 단순한 계산 요령이 아닙니다. 각각의 무차원수는 관성력과 점성력, 관성력과 중력처럼 서로 맞서는 힘의 비나 시간 척도의 비를 뜻하므로, 상세 계산에 들어가기 전에 어떤 효과가 지배적이고 무엇을 무시할 수 있는지 가늠하는 잣대가 됩니다. 더 나아가 축소 모형 시험 결과를 실물 크기로 옮기는 **상사(모형과 실물의 물리적 닮음)** 이론의 직접적인 토대가 됩니다.\n\n다만 차원해석이 물리 법칙의 정답 수치까지 자동으로 만들어 주지는 않습니다. 차원해석은 관계식에 들어가는 독립 무차원수의 개수와 조합 틀을 좁혀 줄 뿐이며, 무차원수 사이의 구체적인 함수 \\(\\phi\\)와 비례상수는 실험 데이터나 지배방정식 풀이로 따로 확정해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 0
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-07-1-trial-count",
+            "title": "변수 개수 축소와 실험 횟수 감소",
+            "prompt": "독립변수 3개를 각각 4단계씩 조합해 실험하는 문제와, 차원해석으로 독립 무차원수 1개로 줄여 4단계만 시험하는 문제의 시행 횟수 차이를 비교해 보세요.",
+            "answer": "원래 변수 그대로는 \\(4^3 = 64\\)회가 필요하지만, 독립 무차원수 1개로 줄이면 \\(4^1 = 4\\)회로 16분의 1 수준까지 줄어듭니다.",
+            "objectives": [
+              "lo1"
+            ]
+          },
+          {
+            "id": "wu-07-1-limit-of-da",
+            "title": "차원해석이 주는 것과 주지 않는 것",
+            "prompt": "차원해석을 마친 뒤에도 여전히 실험이나 미분방정식 풀이가 필요한 이유는 무엇인가요?",
+            "answer": "차원해석은 관계식에 등장하는 독립 무차원수의 개수와 꼴만 좁혀 줄 뿐, 무차원수 사이의 구체적인 함수 \\(\\phi\\)와 비례상수는 결정해 주지 않기 때문입니다.",
+            "objectives": [
+              "lo1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-buckingham-pi-theorem",
+        "num": "7.2절",
+        "heading": "버킹엄 파이 정리",
+        "topicTag": "버킹엄 파이 정리, 독립 무차원수 개수 n-k, 차원 행렬 계수(rank)",
+        "defaultAsset": "causal-ch07-similitude",
+        "assets": [
+          "causal-ch07-similitude"
+        ],
+        "diagrams": [],
+        "pitfalls": [
+          {
+            "id": "pit-07-2-k-not-count",
+            "note": "「k 는 M, L, T 가운데 식에 나온 것을 세면 된다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 셈한 개수보다 k 가 작은 경우가 있습니다. 이렇게 믿기 쉬운 까닭은 대부분의 문제에서 두 값이 같아 구별할 일이 없었기 때문입니다. 바르게 보면 변수들이 특정 조합으로만 나타나면 (드물지만) 서로 독립인 차원이 줄어들고, **반복변수법을 실제로 밟으며 반복변수 k개가 서로 독립인지 확인할 때** 이 문제가 자연히 드러납니다.",
+            "belief": "기준차원 수 \\(k\\) 는 변수 목록에 등장한 \\(M, L, T\\) 개수를 세면 그대로 결정된다고 여기기 쉽습니다.",
+            "refute": "등장한 차원 수보다 독립 기준차원 수 \\(k\\) 가 작은 경우(차원 행렬 계수 \\(\\mathrm{rank} < 3\\))가 존재합니다.",
+            "why": "대부분의 유체역학 문제가 \\(k=3\\) 으로 풀려 차원 행렬의 선형독립 확인을 생략하는 습관이 생기기 때문입니다.",
+            "model": "파이항 개수를 확정하기 전에 차원 행렬에서 독립인 행의 수(계수)로 \\(k\\) 를 확인합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-buckingham-pi-theorem-b1",
+            "anchor": "버킹엄 파이 정리는 n개 변수와 k개 독립 기본차원이 만드는 관계식이 n-k개의 독립 무차원수 관계로 줄어듦을 보장합니다.",
+            "prose": "차원적으로 동차인 물리 관계식 \\(y = f(x_1, x_2, \\ldots, x_{n-1})\\)에 총 \\(n\\)개의 변수가 들어가고, 이 변수들을 표현하는 데 필요한 독립 기본차원(\\(M, L, T\\) 등)의 수가 \\(k\\)개라면, 원래 식은 \\(n - k\\)개의 독립 무차원 곱(파이항, Pi term) 사이의 관계로 반드시 다시 쓸 수 있습니다.\n\n\\(\\Pi_1 = \\phi(\\Pi_2, \\Pi_3, \\ldots, \\Pi_{n-k})\\)\n\n여기서 반드시 짚고 넘어가야 할 점은 버킹엄 파이 정리가 **파이항의 개수(\\(n - k\\))만 보장**한다는 사실입니다. 구체적으로 어떤 변수 조합이 파이항을 이루는지는 다음 절의 반복변수법으로 만들고, 함수 \\(\\phi\\)의 실제 형태는 실험이나 이론으로 채웁니다.",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-buckingham-pi-theorem-b2",
+            "anchor": "기본차원 개수 k의 엄밀한 정의는 변수 차원 행렬의 계수(rank)이므로 등장한 문자 수보다 작을 수 있습니다.",
+            "prose": "대부분의 유체역학 문제에서는 \\(M, L, T\\) 세 기본차원이 서로 독립적으로 등장해 \\(k = 3\\)이 됩니다. 그러나 변수들이 우연히 특정 조합(예: 모든 질량 포함 변수에 \\(ML^{-1}\\) 덩어리만 함께 등장)으로만 묶여 있으면 등장한 기본차원 문자 가짓수보다 실제 독립 차원 수 \\(k\\)가 작아질 수 있습니다.\n\n따라서 \\(k\\)의 정확한 정의는 **차원 행렬의 계수(rank)**입니다. 실전에서는 반복변수 \\(k\\)개를 골라 그들만으로 무차원 조합이 만들어지지 않는지 점검하는 과정에서 \\(k\\)의 유효성이 자연스럽게 검증됩니다.",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 0
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-07-2-vt-length",
+            "title": "기본차원 2개 문제의 파이항 판별",
+            "prompt": "속도 \\(V\\), 길이 \\(L\\), 시간 \\(t\\) 세 변수만 등장하는 현상에서 질량 차원 \\(M\\)이 빠질 때 독립 기본차원 수 \\(k\\)와 파이항의 꼴을 말해 보세요.",
+            "answer": "기본차원이 \\(L, T\\) 둘뿐이므로 \\(k = 2\\)이고 파이항은 \\(3 - 2 = 1\\)개인 \\(\\Pi_1 = \\frac{Vt}{L}\\)입니다.",
+            "objectives": [
+              "lo2"
+            ]
+          },
+          {
+            "id": "wu-07-2-rank-check",
+            "title": "k를 차원 행렬 계수로 봐야 하는 이유",
+            "prompt": "변수 목록에 \\(M, L, T\\)가 모두 나타났는데도 \\(k < 3\\)이 될 수 있는 상황을 설명해 보세요.",
+            "answer": "질량 \\(M\\)과 시간 \\(T\\)가 매번 같은 지수 비율(예: \\(MT^{-2}\\) 덩어리)로만 묶여 등장하면 차원 행렬의 행들이 선형 종속이 되어 계수 \\(k\\)가 3보다 작아집니다.",
+            "objectives": [
+              "lo2"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-repeating-variable-method",
+        "num": "7.3절",
+        "heading": "반복변수법 — 파이항을 실제로 만드는 절차",
+        "topicTag": "반복변수법 6단계, 반복변수 선택 제약, 지수 연립방정식, 3단 실전 사다리",
+        "defaultAsset": "fig-07-pi-reduction-flow",
+        "assets": [
+          "fig-07-pi-reduction-flow",
+          "causal-ch07-similitude"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-07-pi-reduction-flow",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "버킹엄 파이 정리와 반복변수법의 차원 축약 절차",
+            "rationale": "7.2~7.5절의 핵심 절차인 n개 변수와 r개 기본차원에서 k = n − r개 무차원 파이항을 도출하는 논리 흐름을 시각화했다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 640 396' role='img' aria-label='버킹엄 파이 정리와 반복변수법의 4단계 절차: 변수 n개, 독립 기본차원 수 k, 파이항 수 m = n - k와 회전 원판 마찰토크 예시'><rect x='0' y='2' width='640' height='396' rx='10' fill='#f8f6f0'/><text x='320.0' y='22.0' font-size='15.75' font-weight='700' data-emph='title' fill='#2c3a44' text-anchor='middle'>버킹엄 파이 정리와 반복변수법: 기본차원 수 k, 파이항 수 m = n − k</text><rect x='20' y='40' width='270' height='92' rx='8' fill='#eef4fa' stroke='#2b5c8f' stroke-width='1.8'/><text x='155.0' y='68.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='middle'>1. 변수 n개와 기본차원 수 k 확정</text><text x='155.0' y='106.0' font-size='15.75' fill='#2c3a44' text-anchor='middle'>예: T = f(ρ, ω, D, μ) → n = 5, k = 3</text><line x1='292.00' y1='86.00' x2='338.50' y2='86.00' stroke='#2c3a44' stroke-width='2.0'/><path d='M348.00 86.00 L338.50 90.20 L338.50 81.80 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.6' stroke-linejoin='round'/><rect x='350' y='40' width='270' height='92' rx='8' fill='#fdf4ee' stroke='#c95d2e' stroke-width='1.8'/><text x='485.0' y='68.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='middle'>2. 파이항 개수 m = n − k 산출</text><text x='485.0' y='106.0' font-size='15.75' fill='#2c3a44' text-anchor='middle'>m = 5 − 3 = 2 (독립 무차원수 2개)</text><line x1='485.00' y1='134.00' x2='485.00' y2='168.50' stroke='#2c3a44' stroke-width='2.0'/><path d='M485.00 178.00 L480.80 168.50 L489.20 168.50 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.6' stroke-linejoin='round'/><rect x='350' y='180' width='270' height='96' rx='8' fill='#edf7f3' stroke='#2f7d57' stroke-width='1.8'/><text x='485.0' y='216.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='middle'>3. 반복변수 k개 선택 (종속 제외)</text><text x='485.0' y='252.0' font-size='15.75' fill='#2c3a44' text-anchor='middle'>기하(D), 운동(ω), 물성(ρ) 선정</text><line x1='348.00' y1='228.00' x2='301.50' y2='228.00' stroke='#2c3a44' stroke-width='2.0'/><path d='M292.00 228.00 L301.50 223.80 L301.50 232.20 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.6' stroke-linejoin='round'/><rect x='20' y='180' width='270' height='96' rx='8' fill='#f3eef8' stroke='#7c4d8b' stroke-width='1.8'/><text x='155.0' y='216.0' font-size='15.75' font-weight='700' fill='#7c4d8b' text-anchor='middle'>4. 지수 연립으로 m개 파이항 조립</text><text x='155.0' y='252.0' font-size='15.75' fill='#2c3a44' text-anchor='middle'>Π<tspan dy='3' font-size='86%'>i</tspan><tspan dy='-3'> = </tspan>u<tspan dy='3' font-size='86%'>i</tspan><tspan dy='-3'> Dᵃ ωᵇ ρᶜ = M⁰L⁰T⁰</tspan></text><line x1='155.00' y1='278.00' x2='155.00' y2='304.50' stroke='#7c4d8b' stroke-width='2.0'/><path d='M155.00 314.00 L150.80 304.50 L159.20 304.50 Z' fill='#7c4d8b' stroke='#7c4d8b' stroke-width='0.6' stroke-linejoin='round'/><rect x='20' y='316' width='600' height='74' rx='8' fill='#ffffff' stroke='#2b5c8f' stroke-width='1.6'/><text x='172.09' y='358.00' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='start'>예(회전 원판):</text><text x='302.15' y='358.00' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='end'>Π₁ =</text><g class='frac'><text x='335.99' y='348.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>T</text><line x1='311.15' y1='354.19' x2='360.83' y2='354.19' stroke='#2b5c8f' stroke-width='1.02' stroke-linecap='butt'/><text x='335.99' y='371.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>ρω<tspan dy='-6.3' font-size='86%'>2</tspan><tspan dy='6.3'>D<tspan dy='-6.3' font-size='86%'>5</tspan></tspan></text></g><text x='369.83' y='358.00' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='start'>,</text><text x='417.17' y='358.00' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='end'>Π₂ =</text><g class='frac'><text x='447.04' y='348.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>ρωD<tspan dy='-6.3' font-size='86%'>2</tspan></text><line x1='426.17' y1='354.19' x2='467.91' y2='354.19' stroke='#2b5c8f' stroke-width='1.02' stroke-linecap='butt'/><text x='447.04' y='371.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>μ</text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-07-3-dependent-as-repeat",
+            "note": "반복변수에 종속변수를 넣어도 차원적으로 독립일 수 있습니다. 다만 여러 파이항에 종속변수가 섞이면 결과를 한쪽으로 정리하기 어렵습니다. 종속변수를 따로 두면 그 변수를 포함하는 파이항 하나와 나머지 항의 관계로 정리할 수 있습니다.",
+            "belief": "기본차원을 모두 포함하는 변수라면 어떻게 골라도 종속변수가 파이항 하나에만 나타난다고 생각하기 쉽습니다.",
+            "refute": "차원 조건만으로는 종속변수가 한 파이항에만 나타날지 알 수 없습니다.",
+            "why": "반복변수 선정 규칙을 차원 덮기 조건 하나로만 기억하기 때문입니다.",
+            "model": "종속변수는 \\(\\Pi_1\\) 에만 한 번 들어가도록 빼 두고, 독립변수 가운데 기하, 운동, 물성 대표 각 1개를 반복변수로 고릅니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-repeating-variable-method-b1",
+            "anchor": "반복변수법은 변수 나열에서 무차원 검증까지 여섯 단계를 밟아 독립 파이항을 체계적으로 조립하는 표준 절차입니다.",
+            "prose": "버킹엄 파이 정리가 알려 준 \\(n - k\\)개의 파이항을 실제로 구성하는 표준 절차가 **반복변수법(method of repeating variables)**입니다. 먼저 관련 물리변수 \\(n\\)개를 모두 나열해 기본차원으로 적고, 독립 기본차원 수 \\(k\\)를 확정한 뒤 모든 파이항의 공통 자(scale) 역할을 맡을 반복변수 \\(k\\)개를 선택합니다.\n\n반복변수를 고를 때는 두 가지 조건을 반드시 지켜야 합니다. 첫째, 선택한 \\(k\\)개 변수를 합치면 문제에 등장하는 모든 기본차원(\\(M, L, T\\))이 빠져서는 안 됩니다. 둘째, 그 \\(k\\)개 변수만으로는 어떤 무차원 조합도 만들 수 없어야(서로 차원적으로 독립) 합니다. 또한 구하려는 **종속변수**(항력, 압력강하, 토크 등)는 \\(\\Pi_1\\)에만 한 번 들어가도록 반복변수에서 배제하고, 실무 관례에 따라 기하(길이), 운동(속도 또는 각속도), 물성(밀도) 대표를 하나씩 고릅니다.",
+            "stageState": {
+              "assetId": "fig-07-pi-reduction-flow",
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-repeating-variable-method-b2",
+            "anchor": "남은 비반복변수마다 반복변수의 미지 거듭제곱을 곱해 각 기본차원 지수 합을 0으로 놓으면 유일한 파이항이 풀립니다.",
+            "prose": "반복변수 \\(u_1, u_2, u_3\\)를 정했으면, 남은 변수 \\(u_i\\) 하나마다 \\(\\Pi = u_i\\,u_1^a u_2^b u_3^c = M^0 L^0 T^0\\) 꼴을 세우고 \\(M, L, T\\) 각 차원의 지수 합이 0이 되는 선형 연립방정식을 풉니다. 반복변수가 차원적으로 독립이라면 미지수 3개에 방정식 3개가 유일하게 풀립니다. [[유체역학@ch07:fig-07-repeating-steps|유체역학 7장]]의 회전 원판 마찰토크 6단계 예처럼 5개 변수와 3개 기본차원에서 얻는 무차원 관계는 다음과 같습니다.\n\n\\(\\frac{T}{\\rho\\omega^2 D^5} = \\phi\\!\\left(\\frac{\\rho\\omega D^2}{\\mu}\\right)\\)\n\n차원해석과 상사 문제의 **실전 조작 3단 사다리**는 다음과 같습니다. 1단에서는 \\(n\\)변수의 기본차원 행렬로 \\(k\\)와 파이항 수 \\(n - k\\)를 확정하고, 2단에서는 종속변수를 제외한 기하, 운동, 물성 대표 \\(k\\)개로 지수 연립을 풀어 \\(\\Pi_1, \\Pi_2, \\ldots, \\Pi_{n-k}\\)를 도출하며, 3단에서는 독립 파이항 일치(\\(\\Pi_{2m} = \\Pi_{2p}\\))로 모형 속도를 확정한 뒤 원형 힘, 유량, 동력을 환산하고 미충족 파이항의 척도효과를 점검합니다.",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 1
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-07-3-invalid-repeat",
+            "title": "부적합한 반복변수 조합 판별",
+            "prompt": "유동 문제에서 반복변수로 속도 \\(V\\), 지름 \\(D\\), 체적유량 \\(Q\\) 세 개를 고를 수 없는 두 가지 이유를 말해 보세요.",
+            "answer": "첫째, 세 변수 모두 질량 차원 \\(M\\)을 포함하지 않습니다. 둘째, \\(\\frac{Q}{VD^2}\\)처럼 세 변수만으로 무차원 조합을 만들 수 있어 차원적으로 종속입니다.",
+            "objectives": [
+              "lo3"
+            ]
+          },
+          {
+            "id": "wu-07-3-gravity-pi",
+            "title": "반복변수로 중력가속도 무차원화",
+            "prompt": "중력가속도 \\(g\\)를 반복변수 \\(\\rho, V, D\\)와 묶어 무차원화할 때 밀도 \\(\\rho\\)의 지수가 0이 되는 이유와 최종 파이항을 설명해 보세요.",
+            "answer": "질량 차원 \\(M\\)이 \\(\\rho\\)에만 들어 있으므로 \\(\\rho\\)의 지수 \\(a = 0\\)이 되며, \\(T\\)와 \\(L\\) 지수를 맞추면 \\(\\Pi = \\frac{gD}{V^2}\\) (프루드수 제곱의 역수)가 나옵니다.",
+            "objectives": [
+              "lo3"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "반복변수 묶음 선정의 첫 관문",
+          "prompt": "관 내 단위길이당 압력강하 \\(\\Delta p_\\ell = f(D, \\rho, \\mu, V)\\)를 반복변수법으로 무차원화할 때 가장 먼저 결정할 선택을 고르시오.",
+          "slot1Label": "① 반복변수로 배제해야 할 변수와 포함 규칙",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "종속변수 \\(\\Delta p_\\ell\\)을 제외하고 기하(\\(D\\)), 운동(\\(V\\)), 물성(\\(\\rho\\)) 대표 3개를 선정"
+            },
+            {
+              "id": "b",
+              "label": "구하려는 종속변수 \\(\\Delta p_\\ell\\)을 반복변수 묶음에 포함해 모든 파이항에 공통 지수로 들어가도록 차원 지수 연립방정식을 구성"
+            },
+            {
+              "id": "c",
+              "label": "기하 차원 두 개와 속도 \\((D, A, V)\\)만을 반복변수로 묶어 질량 차원 \\(M\\) 없이 길이와 시간만으로 지수 연립방정식을 구성"
+            }
+          ],
+          "slot2Label": "② 선정한 반복변수가 유효한지 확인하는 조건",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "세 변수가 \\(M, L, T\\)를 모두 덮고, 셋만 곱해 무차원 조합을 만들 수 없음"
+            },
+            {
+              "id": "y",
+              "label": "선정된 세 반복변수를 서로 곱하고 거듭제곱하면 정확히 차원이 소거된 무차원 상수 1이 되어야 함"
+            },
+            {
+              "id": "z",
+              "label": "선정된 세 반복변수가 모두 같은 기본차원 조합만을 공유해야 지수 연립방정식의 풀이가 단순해짐"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "종속변수를 빼고 \\((D, V, \\rho)\\)를 고르면 \\(M, L, T\\)를 모두 덮으면서 차원 독립이므로 \\(\\Pi_1 = \\frac{\\Delta p_\\ell D}{\\rho V^2}\\)과 \\(\\Pi_2 = \\frac{\\mu}{\\rho VD}\\)가 깔끔하게 분리됩니다.",
+          "errMsg": "종속변수를 빼 두면 한 항에만 들어가도록 구성하기 쉽습니다. 반복변수는 기본차원을 모두 포괄하고 서로 차원적으로 독립이어야 합니다."
+        }
+      },
+      {
+        "id": "sec-selecting-variables-and-dimensions",
+        "num": "7.4절",
+        "heading": "사람이 판단해야 하는 세 자리",
+        "topicTag": "변수 목록 선정, MLT계 대 FLT계, 파이항 비유일성과 대수 동치성",
+        "defaultAsset": "fig-07-three-judgments",
+        "assets": [
+          "fig-07-three-judgments",
+          "causal-ch07-similitude"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-07-three-judgments",
+            "kind": "concept",
+            "groundClass": "other",
+            "title": "공학적 판단 3요소 — 변수 선정, MLT↔FLT, 파이항 비유일성",
+            "rationale": "7.4절 핵심 공학적 판단 세 자리(① 변수 누락·과잉, ② MLT↔FLT 일대일 변환, ③ 파이항 역수·조합 동치)를 7.3절 흐름도와 분리해 전용 도판으로 시각화한다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 640 431' role='img' aria-label='7.4절 공학적 판단 세 자리: 1. 변수 선정(누락 대 과잉), 2. 기본차원 체계(MLT계 대 FLT계 변환), 3. 파이항 비유일성과 동치 환원'><rect x='0' y='2' width='640' height='431' rx='10' fill='#f8f6f0'/><text x='320.0' y='22.0' font-size='15.75' font-weight='700' data-emph='title' fill='#2c3a44' text-anchor='middle'>반복변수법 앞뒤에서 사람이 판단해야 하는 세 자리</text><rect x='18' y='36' width='604' height='114' rx='8' fill='#eef4fa' stroke='#2b5c8f' stroke-width='1.8'/><text x='34.0' y='62.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='start'>① 변수 선정 — 지배방정식과 물리 직관으로 결정</text><rect x='34' y='74' width='272' height='64' rx='6' fill='#ffffff' stroke='#c0392b' stroke-width='1.3'/><text x='170.0' y='100.0' font-size='15.75' font-weight='700' fill='#c0392b' text-anchor='middle'>핵심 변수 누락 (n 부족)</text><text x='170.0' y='126.0' font-size='15.75' fill='#475569' text-anchor='middle'>물리 소실 → 데이터 산란</text><rect x='334' y='74' width='272' height='64' rx='6' fill='#ffffff' stroke='#c95d2e' stroke-width='1.3'/><text x='470.0' y='100.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='middle'>무관 변수 과잉 (n 과다)</text><text x='470.0' y='126.0' font-size='15.75' fill='#475569' text-anchor='middle'>불필요 Π 증가 → 실험 폭증</text><rect x='18' y='162' width='604' height='126' rx='8' fill='#fdf4ee' stroke='#c95d2e' stroke-width='1.8'/><text x='34.0' y='188.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='start'>② 기본차원 체계 — MLT계 ↔ FLT계 일대일 변환</text><rect x='34' y='204' width='174' height='68' rx='6' fill='#ffffff' stroke='#c95d2e' stroke-width='1.3'/><text x='121.0' y='232.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>MLT 계</text><text x='121.0' y='258.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>ρ, μ 중심 유리</text><text x='320.0' y='215.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='middle'>[F] = M L T⁻²</text><line x1='218.00' y1='229.00' x2='412.50' y2='229.00' stroke='#c95d2e' stroke-width='1.9'/><path d='M422.00 229.00 L412.50 233.20 L412.50 224.80 Z' fill='#c95d2e' stroke='#c95d2e' stroke-width='0.75' stroke-linejoin='round'/><line x1='422.00' y1='247.00' x2='227.50' y2='247.00' stroke='#2b5c8f' stroke-width='1.9'/><path d='M218.00 247.00 L227.50 242.80 L227.50 251.20 Z' fill='#2b5c8f' stroke='#2b5c8f' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='275.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='middle'>[M] = F L⁻¹ T²</text><rect x='432' y='204' width='174' height='68' rx='6' fill='#ffffff' stroke='#2b5c8f' stroke-width='1.3'/><text x='519.0' y='232.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>FLT 계</text><text x='519.0' y='258.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>힘·압력 유리</text><rect x='18' y='300' width='604' height='128' rx='8' fill='#edf7f3' stroke='#2f7d57' stroke-width='1.8'/><text x='34.0' y='326.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='start'>③ 파이항 비유일성 — 역수, 거듭제곱, 곱 환원 시 물리 동치</text><rect x='34' y='340' width='572' height='74' rx='6' fill='#ffffff' stroke='#2f7d57' stroke-width='1.3'/><text x='174.30' y='381.00' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='end'>Π₂ =</text><g class='frac'><text x='204.17' y='371.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2f7d57' font-weight='700'>μ</text><line x1='183.3' y1='377.19' x2='225.04' y2='377.19' stroke='#2f7d57' stroke-width='1.02' stroke-linecap='butt'/><text x='204.17' y='394.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2f7d57' font-weight='700'>ρωD<tspan dy='-6.3' font-size='86%'>2</tspan></text></g><text x='237.04' y='381.00' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='start'>↔</text><text x='352.59' y='381.00' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='end'>역수 Π₂⁻¹ =</text><g class='frac'><text x='382.46' y='371.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2f7d57' font-weight='700'>ρωD<tspan dy='-6.3' font-size='86%'>2</tspan></text><line x1='361.59' y1='377.19' x2='403.33' y2='377.19' stroke='#2f7d57' stroke-width='1.02' stroke-linecap='butt'/><text x='382.46' y='394.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2f7d57' font-weight='700'>μ</text></g><text x='411.33' y='381.00' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='start'>(Re 꼴, 동치)</text></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-07-4-not-unique",
+            "note": "「반복변수를 다르게 골라 다른 파이항이 나왔으면 어느 하나는 틀렸다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 서로 대수적으로 조합할 수 있으면 둘 다 맞습니다. 이렇게 믿기 쉬운 까닭은 정답이 하나인 계산 문제의 습관으로 답지와 겉모습을 견주기 때문입니다. 바르게 보면 답을 맞대 볼 때는 **겉모습이 아니라 같은 물리량들의 비로 환원되는가**를 확인합니다.",
+            "belief": "반복변수를 다르게 골라 답지와 겉모습이 다른 파이항이 나오면 내 풀이가 틀렸다고 단정하기 쉽습니다.",
+            "refute": "서로 다른 파이항 집합이라도 기존 파이항들의 거듭제곱 곱·나눗셈으로 변환되면 물리적으로 완전히 동치입니다.",
+            "why": "정답이 단일 수치인 계산 문제의 습관으로 식의 겉모습만 대조하기 때문입니다.",
+            "model": "답안과 대조할 때는 겉모습이 아니라 내 파이항을 곱하거나 역수·제곱해 답지의 무차원수로 환원되는지 확인합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-selecting-variables-and-dimensions-b1",
+            "anchor": "변수 목록의 완전성과 기본차원 체계(MLT계 대 FLT계) 선택은 차원해석 절차가 대신해 주지 않는 공학적 판단입니다.",
+            "prose": "반복변수법 자체는 기계적이지만, 그 앞뒤에는 사람이 직접 판단해야 하는 세 자리가 놓여 있습니다.\n\n**① 변수 선정:** 현상에 영향을 미치는 변수를 빠뜨리면 파이항이 핵심 물리를 놓치고, 반대로 무관한 변수를 끼워 넣으면 불필요한 파이항이 늘어 실험 부담만 커집니다. 무엇을 넣고 뺄지는 지배방정식과 물리적 직관으로 판단해야 합니다.\n\n**② 기본차원 체계(MLT계 vs FLT계):** 대부분은 질량, 길이, 시간(\\(M, L, T\\))을 쓰지만, 힘 \\(F\\)를 기본차원으로 두는 \\(FLT\\)계도 널리 쓰입니다. 두 체계는 뉴턴 제2법칙 \\([F] = MLT^{-2}\\) (또는 \\([M] = FL^{-1}T^2\\))로 일대일 변환되므로 물리 결과는 완전히 같습니다. 다만 밀도(\\(\\rho\\))나 점성(\\(\\mu\\))처럼 질량 변수가 많으면 \\(MLT\\)계가 간결합니다.",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-selecting-variables-and-dimensions-b2",
+            "anchor": "반복변수를 다르게 선택하면 파이항의 겉모습이 달라지지만, 곱과 거듭제곱으로 환원되면 물리적으로 완전히 동치입니다.",
+            "prose": "**③ 파이항의 비유일성:** 반복변수 조합을 바꾸면 전혀 다른 모양의 파이항이 나올 수 있습니다. 예를 들어 회전 원판 문제에서 \\(\\Pi_2 = \\frac{\\mu}{\\rho\\omega D^2}\\)을 얻은 뒤 이를 뒤집어 레이놀즈수 꼴 \\(\\frac{\\rho\\omega D^2}{\\mu}\\)로 바꾸거나, 두 파이항을 곱해 새로운 파이항을 만들어도 관계식이 담는 물리 정보는 조금도 변하지 않습니다.\n\n따라서 내 풀이와 답안의 파이항 겉모습이 다르더라도 바로 오답으로 단정하지 말고, 역수, 제곱근, 곱셈 조합으로 서로 환원되는지 확인해야 합니다.",
+            "stageState": {
+              "assetId": "fig-07-three-judgments",
+              "dimOthers": false,
+              "step": 1
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-07-4-pressure-flt",
+            "title": "MLT계와 FLT계 차원 변환",
+            "prompt": "압력 \\(p\\)의 \\(MLT\\)계 차원 \\(ML^{-1}T^{-2}\\)이 \\(FLT\\)계에서 \\(FL^{-2}\\)로 단순해지는 이유를 뉴턴 제2법칙 차원식으로 설명해 보세요.",
+            "answer": "\\([M] = FL^{-1}T^2\\)을 대입하면 \\((FL^{-1}T^2)L^{-1}T^{-2} = FL^{-2}\\)로 시간 차원이 상쇄되며, 단위면적당 힘이라는 압력의 정의와 일치합니다.",
+            "objectives": [
+              "lo4"
+            ]
+          },
+          {
+            "id": "wu-07-4-pi-equivalence",
+            "title": "파이항 비유일성과 동치 판정",
+            "prompt": "같은 문제에서 학생 A는 \\(\\Pi_2 = \\frac{\\mu}{\\rho VD}\\), 학생 B는 \\(\\Pi_2' = \\frac{\\rho VD}{\\mu}\\)를 얻었습니다. 두 해답이 물리적으로 동치인 이유는 무엇인가요?",
+            "answer": "\\(\\Pi_2' = \\Pi_2^{-1}\\)처럼 무차원수의 역수나 거듭제곱 변환은 독립 무차원수가 담는 정보량을 바꾸지 않기 때문입니다.",
+            "objectives": [
+              "lo4"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-inspection-method",
+        "num": "7.5절",
+        "heading": "검사에 의한 방법 — 지름길이지 대체가 아니다",
+        "topicTag": "검사에 의한 무차원 조립, 자명한 길이비 분리, 반복변수법 검산 원칙",
+        "defaultAsset": "fig-07-inspection-method",
+        "assets": [
+          "fig-07-inspection-method",
+          "causal-ch07-similitude"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-07-inspection-method",
+            "kind": "illustrative",
+            "title": "검사에 의한 방법 — 기본차원 순차 암산 소거",
+            "tabLabel": "검사에 의한 방법 3단계",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 640 328' role='img' aria-label='검사에 의한 방법으로 표면장력 σ의 차원 M, T, L을 ρ, V, D로 순차 소거해 무차원 파이항을 조립하는 3단계 도판'><rect x='0' y='2' width='640' height='328' rx='10' fill='#f8f6f0'/><text x='320.0' y='22.0' font-size='15.75' font-weight='700' data-emph='title' fill='#2c3a44' text-anchor='middle'>검사에 의한 방법(Inspection Method): 기본차원 순차 암산 소거</text><rect x='20' y='38' width='600' height='74' rx='8' fill='#eef4fa' stroke='#2b5c8f' stroke-width='1.5'/><text x='165.23' y='80.00' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='start'>0단계(선분리):</text><g class='frac'><text x='276.16' y='70.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>ℓ</text><line x1='268.49' y1='76.19' x2='283.83' y2='76.19' stroke='#2b5c8f' stroke-width='1.02' stroke-linecap='butt'/><text x='276.16' y='93.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>D</text></g><text x='292.83' y='80.00' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='start'>,</text><g class='frac'><text x='309.54' y='70.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>ε</text><line x1='301.87' y1='76.19' x2='317.21' y2='76.19' stroke='#2b5c8f' stroke-width='1.02' stroke-linecap='butt'/><text x='309.54' y='93.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>D</text></g><text x='323.21' y='80.00' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='start'>같은 길이비는 즉시 분리</text><text x='320.0' y='138.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>예: 표면장력 σ [M T⁻²]를 반복변수 ρ, V, D로 암산 무차원화</text><rect x='16' y='156' width='174' height='132' rx='8' fill='#ffffff' stroke='#c95d2e' stroke-width='1.8'/><text x='103.0' y='182.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='middle'>1. 질량 M 소거</text><g class='frac'><g class='frac'><text x='103' y='214.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>σ</text><line x1='95.33' y1='220.19' x2='110.67' y2='220.19' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='103' y='237.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>ρ</text></g></g><text x='103.0' y='270.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>남은 차원: L³ T⁻²</text><line x1='192.00' y1='222.00' x2='222.50' y2='222.00' stroke='#2c3a44' stroke-width='2.0'/><path d='M232.00 222.00 L222.50 226.20 L222.50 217.80 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.6' stroke-linejoin='round'/><rect x='234' y='156' width='174' height='132' rx='8' fill='#ffffff' stroke='#2f7d57' stroke-width='1.8'/><text x='321.0' y='182.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='middle'>2. 시간 T 소거</text><g class='frac'><g class='frac'><text x='321' y='214.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>σ</text><line x1='304.74' y1='220.19' x2='337.26' y2='220.19' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='321' y='237.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>ρV<tspan dy='-6.3' font-size='86%'>2</tspan></text></g></g><text x='321.0' y='270.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>남은 차원: L</text><line x1='410.00' y1='222.00' x2='440.50' y2='222.00' stroke='#2c3a44' stroke-width='2.0'/><path d='M450.00 222.00 L440.50 226.20 L440.50 217.80 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.6' stroke-linejoin='round'/><rect x='452' y='156' width='174' height='132' rx='8' fill='#edf7f3' stroke='#2b5c8f' stroke-width='2.0'/><text x='539.0' y='182.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='middle'>3. 길이 L 소거</text><g class='frac'><text x='525.47' y='224' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#2b5c8f' font-weight='700'>Π =</text><g class='frac'><text x='557.46' y='214.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>σ</text><line x1='536.59' y1='220.19' x2='578.33' y2='220.19' stroke='#2b5c8f' stroke-width='1.02' stroke-linecap='butt'/><text x='557.46' y='237.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2b5c8f' font-weight='700'>ρV<tspan dy='-6.3' font-size='86%'>2</tspan><tspan dy='6.3'>D</tspan></text></g></g><text x='539.0' y='270.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='middle'>무차원 M⁰L⁰T⁰ 완료</text><text x='320.0' y='318.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>최종 검산: 만든 n − k 개 파이항의 독립성과 변수 누락 여부를 확인합니다</text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-inspection-method-b1",
+            "anchor": "변수가 적고 차원이 익숙하면 자명한 길이비부터 분리한 뒤 남은 변수의 차원을 암산으로 소거해 파이항을 바로 조립할 수 있습니다.",
+            "prose": "반복변수법은 언제나 통하지만 간단한 문제마다 매번 3원 연립방정식을 푸는 것은 번거롭습니다. 변수 수가 적고 각 물리량의 기본차원이 눈에 익었을 때는 **검사에 의한 방법(method of inspection)**으로 파이항을 빠르게 조립할 수 있습니다.\n\n먼저 기하학적으로 자명한 길이 비(\\(\\frac{\\ell}{D}\\), \\(\\frac{\\varepsilon}{D}\\))나 이미 알고 있는 무차원수를 따로 떼어 둡니다. 그다음 남은 변수 하나씩 기본차원을 지우는 데 필요한 반복변수 거듭제곱을 차례로 곱하거나 나누어 무차원 조합을 맞춥니다. 예를 들어 표면장력 \\([\\sigma] = MT^{-2}\\)는 \\([\\rho V^2 D] = (ML^{-3})(L^2T^{-2})(L) = MT^{-2}\\)와 차원이 같으므로 한눈에 \\(\\frac{\\sigma}{\\rho V^2 D}\\)를 조립할 수 있습니다.\n\n다만 검사법은 숙달된 뒤에 쓰는 **지름길**일 뿐 반복변수법을 대체하지 않습니다. 낯선 변수 조합이거나 파이항 간 독립성이 의심될 때는 반드시 지수 연립방정식과 차원 행렬로 검산해야 합니다.",
+            "stageState": {
+              "assetId": "fig-07-inspection-method",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-07-5-surface-tension-inspect",
+            "title": "검사로 표면장력 무차원화",
+            "prompt": "표면장력 \\(\\sigma\\) (차원 \\(MT^{-2}\\))를 \\(\\rho, V, D\\)로 검사만으로 무차원화할 때 먼저 질량 \\(M\\), 이어서 시간 \\(T\\)를 소거하는 순서를 설명해 보세요.",
+            "answer": "먼저 \\(\\rho\\)로 나누어 \\(M\\)을 지우면 \\(L^3T^{-2}\\)이 남고, \\(V^2\\)로 나누어 \\(T^{-2}\\)를 지우면 \\(L\\)이 남으므로 마지막으로 \\(D\\)로 나누어 \\(\\frac{\\sigma}{\\rho V^2 D}\\)를 얻습니다.",
+            "objectives": [
+              "lo5"
+            ]
+          },
+          {
+            "id": "wu-07-5-when-not-inspect",
+            "title": "검사법의 한계와 검산 기준",
+            "prompt": "검사에 의한 방법으로 \\(n - k\\)개의 무차원수를 빠르게 만든 뒤에도 추가로 확인해야 할 조건은 무엇인가요?",
+            "answer": "만든 파이항들이 서로 곱·거듭제곱으로 표현되지 않는 **독립 파이항**인지, 그리고 모든 변수가 적어도 한 번씩 들어갔는지 확인해야 합니다.",
+            "objectives": [
+              "lo5"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-common-dimensionless-groups",
+        "num": "7.6절",
+        "heading": "유체역학의 단골 무차원수",
+        "topicTag": "레이놀즈수, 프루드수, 오일러수, 마하수, 스트로할수, 웨버수, 힘의 비 판별",
+        "defaultAsset": "fig-07-force-ratio-map",
+        "assets": [
+          "fig-07-force-ratio-map",
+          "causal-ch07-similitude"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-07-force-ratio-map",
+            "title": "여섯 가지 대표 무차원수는 관성력과 각 물리적 힘의 비로 한눈에 연결됩니다",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 640 362' role='img' aria-label='레이놀즈수 Re, 프루드수 Fr, 오일러수 Eu, 마하수 Ma, 스트로할수 St, 웨버수 We 여섯 가지 대표 무차원수의 정의식과 힘의 비'><rect x='0' y='2' width='640' height='362' rx='10' fill='#f8f6f0'/><text x='320.0' y='22.0' font-size='15.75' font-weight='700' data-emph='title' fill='#2c3a44' text-anchor='middle'>유체역학의 여섯 가지 대표 무차원수 — 힘의 비와 정의식</text><rect x='16' y='40' width='192' height='154' rx='8' fill='#eef4fa' stroke='#2b5c8f' stroke-width='1.8'/><text x='112.0' y='66.0' font-size='15.75' font-weight='700' fill='#2b5c8f' text-anchor='middle'>레이놀즈수 Re</text><g class='frac'><text x='106.91' y='110' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#2c3a44' font-weight='700'>Re =</text><g class='frac'><text x='135.07' y='100.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>ρVD</text><line x1='118.17' y1='106.19' x2='151.97' y2='106.19' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='135.07' y='123.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>μ</text></g></g><text x='112.0' y='158.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>관성력 대 점성력</text><text x='112.0' y='182.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>관 유동, 경계층</text><rect x='224' y='40' width='192' height='154' rx='8' fill='#edf7f3' stroke='#2f7d57' stroke-width='1.8'/><text x='320.0' y='66.0' font-size='15.75' font-weight='700' fill='#2f7d57' text-anchor='middle'>프루드수 Fr</text><g class='frac'><text x='301.07' y='110' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#2c3a44' font-weight='700'>Fr =</text><g class='frac'><text x='343.07' y='100.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>V</text><line x1='312.33' y1='106.19' x2='373.82' y2='106.19' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='343.07' y='123.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>√(g L)</text></g></g><text x='320.0' y='158.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>관성력 대 중력</text><text x='320.0' y='182.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>개수로, 여수로, 선박</text><rect x='432' y='40' width='192' height='154' rx='8' fill='#fdf4ee' stroke='#c95d2e' stroke-width='1.8'/><text x='528.0' y='66.0' font-size='15.75' font-weight='700' fill='#c95d2e' text-anchor='middle'>오일러수 Eu</text><g class='frac'><text x='523.7' y='110' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#2c3a44' font-weight='700'>Eu =</text><g class='frac'><text x='551.07' y='100.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>Δp</text><line x1='534.82' y1='106.19' x2='567.33' y2='106.19' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='551.07' y='123.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>ρV<tspan dy='-6.3' font-size='86%'>2</tspan></text></g></g><text x='528.0' y='158.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>압력력 대 관성력</text><text x='528.0' y='182.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>압력강하, 캐비테이션</text><rect x='16' y='204' width='192' height='154' rx='8' fill='#f3eef8' stroke='#7c4d8b' stroke-width='1.8'/><text x='112.0' y='230.0' font-size='15.75' font-weight='700' fill='#7c4d8b' text-anchor='middle'>마하수 Ma</text><g class='frac'><text x='116.14' y='274' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#2c3a44' font-weight='700'>Ma =</text><g class='frac'><text x='135.07' y='264.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>V</text><line x1='127.4' y1='270.19' x2='142.74' y2='270.19' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='135.07' y='287.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>c</text></g></g><text x='112.0' y='322.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>관성력 대 탄성력</text><text x='112.0' y='346.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>고속 압축성, 충격파</text><rect x='224' y='204' width='192' height='154' rx='8' fill='#fef2f2' stroke='#c0392b' stroke-width='1.8'/><text x='320.0' y='230.0' font-size='15.75' font-weight='700' fill='#c0392b' text-anchor='middle'>스트로할수 St</text><g class='frac'><text x='319.53' y='274' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#2c3a44' font-weight='700'>St =</text><g class='frac'><text x='343.07' y='264.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>ωL</text><line x1='330.79' y1='270.19' x2='355.36' y2='270.19' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='343.07' y='287.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>V</text></g></g><text x='320.0' y='322.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>비정상 대 대류관성</text><text x='320.0' y='346.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>와류 방출, 주기 진동</text><rect x='432' y='204' width='192' height='154' rx='8' fill='#f0fdfa' stroke='#0f766e' stroke-width='1.8'/><text x='528.0' y='230.0' font-size='15.75' font-weight='700' fill='#0f766e' text-anchor='middle'>웨버수 We</text><g class='frac'><text x='519.08' y='274' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#2c3a44' font-weight='700'>We =</text><g class='frac'><text x='551.07' y='264.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>ρV<tspan dy='-6.3' font-size='86%'>2</tspan><tspan dy='6.3'>L</tspan></text><line x1='530.20' y1='270.19' x2='571.94' y2='270.19' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='551.07' y='287.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>σ</text></g></g><text x='528.0' y='322.0' font-size='15.75' font-weight='700' fill='#2c3a44' text-anchor='middle'>관성력 대 표면장력</text><text x='528.0' y='346.0' font-size='15.75' fill='#5a6875' text-anchor='middle'>액적, 거품, 얕은 모형</text></svg>",
+            "groundClass": "other",
+            "rationale": "표로 나열된 Re, Fr, Ma, Eu, We를 관성력 중심의 방사 구조로 묶어 물리적 지배 힘 판별을 직관화한다. 생성기 gen_appfluids_svgs.py.",
+            "tabLabel": "여섯 가지 대표 무차원수"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-common-dimensionless-groups-b1",
+            "anchor": "유체역학의 여섯 가지 대표 무차원수는 모두 관성력과 특정 물리력(점성, 중력, 압력, 탄성, 비정상, 표면장력)의 비로 해석됩니다.",
+            "prose": "반복변수법을 다양한 유동 문제에 적용하다 보면 같은 무차원 조합이 거듭 등장합니다. 이들 대표 무차원수는 공통으로 **관성력 대 다른 힘의 비**라는 물리적 뜻을 품고 있습니다.\n\n| 무차원수 | 정의 | 관성력 대 무엇의 비인가 |\n|---|---|---|\n| 레이놀즈수 \\(Re\\) | \\(\\frac{\\rho VD}{\\mu}\\) | 점성력 |\n| 프루드수 \\(Fr\\) | \\(\\frac{V}{\\sqrt{gL}}\\) | 중력 (제곱근 형태) |\n| 오일러수 \\(Eu\\) | \\(\\frac{\\Delta p}{\\rho V^2}\\) | 압력력 (압력력 대 관성력) |\n| 마하수 \\(Ma\\) | \\(\\frac{V}{c}\\) | 탄성력(압축성, 제곱근 형태) |\n| 스트로할수 \\(St\\) | \\(\\frac{\\omega L}{V}\\) | 비정상 국소관성력 대 대류관성력 |\n| 웨버수 \\(We\\) | \\(\\frac{\\rho V^2 L}{\\sigma}\\) | 표면장력 |",
+            "stageState": {
+              "assetId": "fig-07-force-ratio-map",
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-common-dimensionless-groups-b2",
+            "anchor": "공식을 단순 암기하기보다 유동의 물리적 환경에서 어떤 힘이 지배하는지를 무차원수 선택에 바로 연결해야 합니다.",
+            "prose": "각 무차원수가 어떤 힘의 비인지 파악해 두면 복잡한 계산 전에 지배 물리를 즉시 가늠할 수 있습니다. 점성이 도드라지는 관 내 유동과 좁은 유로에서는 레이놀즈수가, 강이나 여수로, 선박처럼 자유표면 파도가 생기는 유동에서는 프루드수가 앞장섭니다. 기체 속도가 음속의 0.3배를 넘는 고속 압축성 유동에서는 마하수가, 수심이 센티미터 단위로 얕거나 물방울과 거품이 생기는 소규모 자유표면에서는 웨버수가 왜곡 여부를 가릅니다.\n\n이 가운데 8장 관 내 유동과 9장 외부 유동에서는 레이놀즈수가, 10장 개수로 유동에서는 프루드수가, 11장 압축성 유동에서는 마하수가 중심 축을 이룹니다.",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 2
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-07-6-force-ratio",
+            "title": "유동 환경별 지배 무차원수 고르기",
+            "prompt": "고속 비행기 주위 압축성 유동, 댐 여수로의 자유표면 유동, 모세관 끝 물방울 형성 유동에서 각각 가장 먼저 점검해야 할 무차원수는 무엇인가요?",
+            "answer": "고속 압축성 유동은 마하수 \\(Ma\\), 댐 여수로 자유표면은 프루드수 \\(Fr\\), 소규모 물방울 계면은 웨버수 \\(We\\)를 먼저 점검합니다.",
+            "objectives": [
+              "lo6"
+            ]
+          },
+          {
+            "id": "wu-07-6-low-weber",
+            "title": "소형 수리모형에서 웨버수가 작아질 때의 의미",
+            "prompt": "웨버수 \\(We = \\frac{\\rho V^2 L}{\\sigma}\\)가 실물보다 축소 모형에서 수 자릿수 작아지면 물리적으로 어떤 효과가 커지나요?",
+            "answer": "관성력에 비해 표면장력의 상대 비중이 커져, 실물에서는 무시하던 표면장력이 모형 자유표면의 파형과 수심을 왜곡할 위험이 높아집니다.",
+            "objectives": [
+              "lo6"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "유동 유형에 따른 지배 무차원수 판정",
+          "prompt": "새로운 유동 현상의 실험 상관식을 설계할 때 지배 무차원수를 먼저 고르는 판단을 선택하시오.",
+          "slot1Label": "① 자유표면 파도와 중력이 지배하는 선박·여수로 유동",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "관성력 대 중력의 비인 프루드수 \\(Fr = \\frac{V}{\\sqrt{gL}}\\)를 최우선 상사수로 선택"
+            },
+            {
+              "id": "b",
+              "label": "유체의 압축성 지배 기준인 마하수 \\(Ma = \\frac{V}{c}\\)만으로 자유표면 중력파의 거동을 대표 상사수로 예측"
+            },
+            {
+              "id": "c",
+              "label": "비정상 와류 진동수 기준인 스트로할수 \\(St = \\frac{\\omega L}{V}\\)만으로 정상 개수로 여수로 유량을 결정"
+            }
+          ],
+          "slot2Label": "② 축소 수리모형 수심이 몇 밀리미터 수준으로 얕아질 때 추가 점검할 수",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "표면장력 개입 여부를 가르는 웨버수 \\(We = \\frac{\\rho V^2 L}{\\sigma}\\)"
+            },
+            {
+              "id": "y",
+              "label": "음속 대비 유속의 비로 유체 압축성과 초음속 충격파 강도를 가르는 마하수 \\(Ma = \\frac{V}{c}\\)"
+            },
+            {
+              "id": "z",
+              "label": "유동 진동수의 비정상 와류 방출 주기와 대류 시간 비를 가르는 스트로할수 \\(St = \\frac{\\omega L}{V}\\)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "자유표면 중력파는 프루드수가 지배하며, 모형 수심이 과도하게 얕아지면 웨버수가 급감해 표면장력 왜곡을 함께 점검해야 합니다.",
+          "errMsg": "중력 지배 자유표면 유동은 프루드수가 주 무차원수이고, 소규모 축소 모형의 계면 왜곡 여부는 웨버수로 판정합니다."
+        }
+      },
+      {
+        "id": "sec-correlating-experimental-data",
+        "num": "7.7절",
+        "heading": "실험 데이터로 함수 관계 채우기",
+        "topicTag": "단일 파이항 상수 조건, 2파이항 로그-로그 거듭제곱 상관, 다중 파이항 곡선군",
+        "defaultAsset": "causal-ch07-similitude",
+        "assets": [
+          "causal-ch07-similitude"
+        ],
+        "diagrams": [],
+        "pitfalls": [
+          {
+            "id": "pit-07-7-scatter",
+            "note": "「파이항 하나뿐인 관계에서 데이터가 흩어지면 측정이 서툰 것이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 먼저 의심할 것은 문제 설정입니다. 이렇게 믿기 쉬운 까닭은 실험 오차가 흩어짐의 가장 손쉬운 설명이기 때문입니다. 바르게 보면 **빠뜨린 변수가 있는지, 유효한 조건 범위를 벗어났는지**부터 따지고, 유속이 빨라져 무시했던 관성 효과가 살아나는 경우가 대표적입니다.",
+            "belief": "무차원수 하나로 정리한 실험 데이터가 한 곡선에 모이지 않고 흩어지면 측정 오차가 큰 탓이라고만 보기 쉽습니다.",
+            "refute": "실험 흩어짐이 크다면 측정 실수보다 먼저 누락된 물리변수나 적용 범위 이탈을 의심해야 합니다.",
+            "why": "실험 오차가 데이터 분산을 설명하는 가장 손쉬운 이유처럼 보이기 때문입니다.",
+            "model": "데이터가 갈라지면 무시했던 점성, 압축성, 표면장력 변수나 층류-난류 영역 변화를 변수 목록에 되돌려 점검합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-correlating-experimental-data-b1",
+            "anchor": "파이항이 하나뿐이면 그 값은 상수여야 하며, 실험값이 흩어지면 변수 누락이나 가정 이탈을 먼저 의심해야 합니다.",
+            "prose": "차원해석으로 파이항을 구성한 뒤에는 실험 데이터로 함수 \\(\\phi\\)의 실제 형태를 채웁니다. 전략은 파이항의 개수에 따라 갈립니다.\n\n**파이항이 하나뿐일 때(\\(n - k = 1\\)):** 독립 파이항이 없으므로 \\(\\Pi_1 = C\\)(상수)여야 합니다. 예를 들어 극저속 크리핑 유동의 구 항력은 \\(\\frac{F}{\\mu VD} = 3\\pi\\)라는 단일 상수로 정리됩니다. 만약 여러 조건에서 측정한 \\(\\Pi_1\\) 값이 측정 오차를 넘어 체계적으로 흩어진다면, 측정 실수보다 먼저 **빠뜨린 물리변수**(예: 유속 증가에 따른 밀도·관성 효과)가 살아났거나 적용 범위를 벗어났다는 신호로 읽어야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-correlating-experimental-data-b2",
+            "anchor": "파이항이 둘일 때 로그-로그 축에서 직선이 나타나면 거듭제곱 관계를 뜻하며, 셋 이상이면 나머지 파이항을 고정한 곡선군으로 정리합니다.",
+            "prose": "**파이항이 둘일 때(\\(n - k = 2\\)):** \\(\\Pi_1 = \\phi(\\Pi_2)\\)이므로 가로축 \\(\\Pi_2\\), 세로축 \\(\\Pi_1\\) 평면에 실험점을 찍으면 크기와 유체가 달라도 하나의 보편 곡선 위에 모입니다. 특히 양변에 로그를 취했을 때 직선이 보이면 거듭제곱 관계 \\(\\Pi_1 = A\\Pi_2^{\\,n}\\)가 성립하며, 로그-로그 직선의 기울기가 곧 지수 \\(n\\)이 됩니다.\n\n\\(\\log\\Pi_1 = \\log A + n\\log\\Pi_2,\\qquad n = \\frac{\\ln\\Pi_{1,b} - \\ln\\Pi_{1,a}}{\\ln\\Pi_{2,b} - \\ln\\Pi_{2,a}}\\)\n\n**파이항이 셋 이상일 때(\\(n - k \\ge 3\\)):** \\(\\Pi_3\\)를 몇 가지 값으로 고정한 채 \\(\\Pi_2\\)를 변화시켜 여러 곡선을 한 그래프에 겹쳐 그립니다. 8장에서 만나는 무디선도가 \\(Re\\)와 상대조도 \\(\\frac{\\varepsilon}{D}\\) 두 독립 파이항을 곡선군으로 정리한 대표 사례입니다.",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 2
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-07-7-loglog-slope",
+            "title": "로그-로그 직선 기울기와 지수 해석",
+            "prompt": "두 파이항의 실험 데이터가 로그-로그 그래프에서 기울기 \\(-0.5\\)인 직선으로 놓였다면 \\(\\Pi_1\\)과 \\(\\Pi_2\\)는 어떤 함수 관계를 따르나요?",
+            "answer": "\\(\\Pi_1 = A\\Pi_2^{-0.5} = \\frac{A}{\\sqrt{\\Pi_2}}\\)처럼 \\(\\Pi_2\\)의 제곱근에 반비례하는 거듭제곱 관계를 따릅니다.",
+            "objectives": [
+              "lo7"
+            ]
+          },
+          {
+            "id": "wu-07-7-three-pi-plan",
+            "title": "파이항 3개 문제의 그래프 정리 전략",
+            "prompt": "파이항이 3개(\\(\\Pi_1 = \\phi(\\Pi_2, \\Pi_3)\\))인 실험에서 \\(\\Pi_3\\)를 3개 값으로 고정하고 각 값마다 \\(\\Pi_2\\)를 5단계로 측정하면 곡선 수와 총 실험점 수는 얼마인가요?",
+            "answer": "\\(\\Pi_3\\) 값마다 곡선 1개씩 총 3개의 곡선이 그려지며, 총 실험점은 \\(3 \\times 5 = 15\\)개입니다.",
+            "objectives": [
+              "lo7"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "파이항 개수에 따른 실험 상관 해석",
+          "prompt": "단일 파이항 \\(\\Pi_1 = \\frac{F}{\\mu VD}\\)로 정리한 구 침강 실험에서 속도가 빨라질수록 측정값이 상수 \\(3\\pi\\)에서 체계적으로 커질 때의 첫 진단을 고르시오.",
+          "slot1Label": "① 체계적 이탈의 물리적 원인 진단",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "유속이 커지며 무시했던 밀도(\\(\\rho\\))와 관성 효과가 살아나 두 번째 파이항(\\(Re\\))이 필요해짐"
+            },
+            {
+              "id": "b",
+              "label": "파이항이 하나뿐이면 유속이나 크기가 달라져도 측정값은 단일 상수로 고정되어야 하므로 실험 저울의 영점 오차로 진단"
+            },
+            {
+              "id": "c",
+              "label": "무차원화 절차 자체에 대수 오류가 개입해 방정식 양변의 기본차원 지수 합이 서로 맞지 않는 차원 동차성 붕괴로 진단"
+            }
+          ],
+          "slot2Label": "② 두 파이항 데이터를 거듭제곱식으로 검증하는 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "로그-로그 평면에 찍어 직선성을 확인하고 두 점의 로그 차 비로 지수 \\(n\\)을 추정"
+            },
+            {
+              "id": "y",
+              "label": "선형 직교 좌표축에 실험점을 표시한 뒤 원점을 지나는 직선 회귀 기울기만으로 거듭제곱 지수 \\(n\\)을 결정"
+            },
+            {
+              "id": "z",
+              "label": "전체 실험점의 산술평균 값 하나를 계산해 비례상수 \\(A\\)와 거듭제곱 지수 \\(n\\)을 단일 단계에서 동시에 확정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "단일 파이항 가정이 깨지면 누락된 변수(관성력·레이놀즈수)를 복원해 2파이항 상관으로 넘어가고, 거듭제곱 법칙은 로그-로그 기울기로 검증합니다.",
+          "errMsg": "체계적 편차는 단순 측정 오차가 아니라 누락된 물리(관성) 개입 신호이며, 거듭제곱 지수는 로그-로그 축의 기울기로 구합니다."
+        }
+      },
+      {
+        "id": "sec-modeling-and-similitude",
+        "num": "7.8절",
+        "heading": "모형과 상사 — 실물을 축소 모형으로 예측하기",
+        "topicTag": "설계 조건과 예측방정식, Re-Fr 상사 충돌, 왜곡 모형, 프루드 축척 속산",
+        "defaultAsset": "fig-model-prototype-scale",
+        "assets": [
+          "fig-model-prototype-scale",
+          "fig-distorted-model-scales",
+          "causal-ch07-similitude"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-model-prototype-scale",
+            "kind": "illustrative",
+            "title": "모형법칙 — 설계 조건과 예측방정식",
+            "svg": "<svg viewBox='0 60.5 640 149' xmlns='http://www.w3.org/2000/svg'><rect data-group=\"body\" x='0' y='60.5' width='640' height='149' rx='10' fill='#f2f5ee'/><rect data-group=\"body\" x='60' y='85' width='130' height='100' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='125' y='125' text-anchor='middle' font-size='15.75' fill='#1f2933'>모형</text><text x='125' y='155' text-anchor='middle' font-size='15.75' fill='#4b5563'><tspan font-style='italic'>D</tspan><tspan dy='3.5' font-size='13.2'>m</tspan><tspan dy='-3.5'>, </tspan><tspan font-style='italic'>V</tspan><tspan dy='3.5' font-size='13.2'>m</tspan><tspan dy='-3.5'>, </tspan><tspan font-style='italic'>ρ</tspan><tspan dy='3.5' font-size='13.2'>m</tspan><tspan dy='-3.5'></tspan></text><rect data-group=\"body\" x='420' y='65' width='180' height='140' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='510' y='125' text-anchor='middle' font-size='15.75' fill='#1f2933'>원형</text><text x='510' y='155' text-anchor='middle' font-size='15.75' fill='#4b5563'><tspan font-style='italic'>D</tspan><tspan dy='3.5' font-size='13.2'>p</tspan><tspan dy='-3.5'>, </tspan><tspan font-style='italic'>V</tspan><tspan dy='3.5' font-size='13.2'>p</tspan><tspan dy='-3.5'>, </tspan><tspan font-style='italic'>ρ</tspan><tspan dy='3.5' font-size='13.2'>p</tspan><tspan dy='-3.5'></tspan></text><line x1='200' y1='135' x2='408' y2='135' stroke='#6b7280' stroke-width='1.8'/><path d='M408 129 L408 141 L420 135 Z' fill='#6b7280' stroke='#6b7280' stroke-width='0.75' stroke-linejoin='round'/><text x='304' y='105' text-anchor='middle' font-size='15.75' fill='#1f2933'>설계 조건: Π<tspan dy='3.5' font-size='13.2'>2,m</tspan><tspan dy='-3.5'> = Π</tspan><tspan dy='3.5' font-size='13.2'>2,p</tspan><tspan dy='-3.5'></tspan></text><text x='304' y='168' text-anchor='middle' font-size='15.75' fill='#2f6b63'>예측방정식: Π<tspan dy='3.5' font-size='13.2'>1,m</tspan><tspan dy='-3.5'> = Π</tspan><tspan dy='3.5' font-size='13.2'>1,p</tspan><tspan dy='-3.5'></tspan></text></svg>",
+            "rationale": "모형법칙의 두 문장(설계 조건이 먼저, 예측방정식이 그 결과)을 상자 크기 차이(모형이 작고 원형이 크다)와 화살표 하나로 압축했다. 색은 두 관계식의 성격을 가른다 — 설계 조건(회색, 시험 전에 맞춰야 하는 조건)과 예측방정식(녹청, 시험 후 얻는 결과)을 구분해 순서를 착각하지 않게 했다.",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-distorted-model-scales",
+            "title": "왜곡 모형은 수직 축척만 키워 수심이 너무 얕아지는 것을 막습니다",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 11 612 350' role='img' aria-label='옆에서 본 수로 단면 셋을 위아래로 놓았다. 각 상자 밑의 검은 선은 수로 바닥이고, 상자마다 가로 길이 L 과 세로 수심 h 의 치수선이 있다. 위는 길이가 길고 수심이 얕은 원형, 가운데는 L 과 h 를 같은 비율로 줄인 모형으로 수심이 매우 얕다, 아래는 L 은 같은 비율로 줄이고 h 만 덜 줄인 왜곡 모형이다'><rect x='0' y='11' width='612' height='350' fill='#f2f5ee' rx='10'/><text x='306' y='27' font-size='15.06' font-weight='700' fill='#2c3a44' text-anchor='middle'>왜곡 모형 — 수평과 수직에 다른 축척을 씁니다</text><text x='184' y='121' font-size='15.06' fill='#2c3a44' text-anchor='end'>수로 바닥</text><text x='24' y='109' font-size='15.06' font-weight='700' fill='#2c3a44' text-anchor='start'>원형</text><line x1='228' y1='115' x2='554' y2='115' stroke='#2c3a44' stroke-width='3'/><rect data-group=\"body\" x='236' y='87' width='310' height='28' fill='#b9d2e8' stroke='#2f6690' stroke-width='2.4'/><g data-group=\"dim\" class='dim'><line x1='245' y1='133' x2='537' y2='133' stroke='#8a94a6' stroke-width='1'/><path d='M236 133 L245 130.3 L245 135.7 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><path d='M546 133 L537 135.7 L537 130.3 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><line x1='236' y1='124.75' x2='236' y2='189.34' stroke='#8a94a6' stroke-width='1'/><line x1='546' y1='124.75' x2='546' y2='142.71' stroke='#8a94a6' stroke-width='1'/><text x='391' y='159' font-size='15.06' fill='#2c3a44' text-anchor='middle' font-style='italic'>L<tspan dy='2.5' font-size='12.55'>p</tspan></text></g><g data-group=\"dim\" class='dim'><line x1='554' y1='87' x2='572' y2='87' stroke='#8a94a6' stroke-width='1'/><line x1='554' y1='115' x2='572' y2='115' stroke='#8a94a6' stroke-width='1'/><line x1='564' y1='60' x2='564' y2='78' stroke='#8a94a6' stroke-width='1'/><path d='M564 87 L561.3 78 L566.7 78 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><line x1='564' y1='142' x2='564' y2='124' stroke='#8a94a6' stroke-width='1'/><path d='M564 115 L566.7 124 L561.3 124 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><text x='578' y='107' font-size='15.06' fill='#2c3a44' text-anchor='start' font-style='italic'>h<tspan dy='2.5' font-size='12.55'>p</tspan></text></g><text x='24' y='206' font-size='15.06' font-weight='700' fill='#2c3a44' text-anchor='start'>같은 축척 모형</text><line x1='228' y1='212' x2='368' y2='212' stroke='#2c3a44' stroke-width='3'/><rect data-group=\"body\" x='236' y='201' width='124' height='11' fill='#b9d2e8' stroke='#2f6690' stroke-width='2.4'/><g data-group=\"dim\" class='dim'><line x1='245' y1='230' x2='351' y2='230' stroke='#8a94a6' stroke-width='1'/><path d='M236 230 L245 227.3 L245 232.7 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><path d='M360 230 L351 232.7 L351 227.3 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><line x1='236' y1='221.75' x2='236' y2='275.34' stroke='#8a94a6' stroke-width='1'/><line x1='360' y1='221.75' x2='360' y2='275.34' stroke='#8a94a6' stroke-width='1'/><text x='298' y='256' font-size='15.06' fill='#2c3a44' text-anchor='middle' font-style='italic'>L<tspan dy='2.5' font-size='12.55'>m</tspan></text></g><g data-group=\"dim\" class='dim'><line x1='368' y1='201' x2='386' y2='201' stroke='#8a94a6' stroke-width='1'/><line x1='368' y1='212' x2='386' y2='212' stroke='#8a94a6' stroke-width='1'/><line x1='378' y1='174' x2='378' y2='192' stroke='#8a94a6' stroke-width='1'/><path d='M378 201 L375.3 192 L380.7 192 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><line x1='378' y1='239' x2='378' y2='221' stroke='#8a94a6' stroke-width='1'/><path d='M378 212 L380.7 221 L375.3 221 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><text x='392' y='212.5' font-size='15.06' fill='#2c3a44' text-anchor='start' font-style='italic'>h<tspan dy='2.5' font-size='12.55'>m</tspan></text></g><text x='24' y='303' font-size='15.06' font-weight='700' fill='#2c3a44' text-anchor='start'>왜곡 모형</text><line x1='228' y1='309' x2='368' y2='309' stroke='#2c3a44' stroke-width='3'/><rect data-group=\"body\" x='236' y='287' width='124' height='22' fill='#b9d2e8' stroke='#2f6690' stroke-width='2.4'/><g data-group=\"dim\" class='dim'><line x1='245' y1='327' x2='351' y2='327' stroke='#8a94a6' stroke-width='1'/><path d='M236 327 L245 324.3 L245 329.7 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><path d='M360 327 L351 329.7 L351 324.3 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><line x1='236' y1='318.75' x2='236' y2='336.71' stroke='#8a94a6' stroke-width='1'/><line x1='360' y1='318.75' x2='360' y2='336.71' stroke='#8a94a6' stroke-width='1'/><text x='298' y='353' font-size='15.06' fill='#2c3a44' text-anchor='middle' font-style='italic'>L<tspan dy='2.5' font-size='12.55'>m</tspan></text></g><g data-group=\"dim\" class='dim'><line x1='368' y1='287' x2='386' y2='287' stroke='#8a94a6' stroke-width='1'/><line x1='368' y1='309' x2='386' y2='309' stroke='#8a94a6' stroke-width='1'/><line x1='378' y1='260' x2='378' y2='278' stroke='#8a94a6' stroke-width='1'/><path d='M378 287 L375.3 278 L380.7 278 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><line x1='378' y1='336' x2='378' y2='318' stroke='#8a94a6' stroke-width='1'/><path d='M378 309 L380.7 318 L375.3 318 Z' fill='#8a94a6' stroke='#8a94a6' stroke-width='0.75' stroke-linejoin='round'/><text x='392' y='304' font-size='15.06' fill='#2c3a44' text-anchor='start' font-style='italic'>h<tspan dy='2.5' font-size='12.55'>m</tspan></text></g><text x='452' y='206' font-size='12.97' fill='#a8442a' text-anchor='start'>수심이 너무 얕음</text><text x='452' y='303' font-size='12.97' fill='#a8442a' text-anchor='start'>수심은 덜 줄임</text><text x='391' y='74' font-size='15.06' fill='#1d4d70' text-anchor='middle'>물 단면</text></svg>",
+            "groundClass": "process"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-07-8-conflict",
+            "note": "「모형 하나로 모든 무차원수를 동시에 맞출 수 있다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 레이놀즈수와 프루드수를 같은 유체로 함께 맞추는 것은 일반적으로 불가능합니다. 이렇게 믿기 쉬운 까닭은 상사 조건이 「모든 독립 파이항을 같게」로 깔끔하게 적히기 때문입니다. 바르게 보면 축척을 줄이면 두 수가 요구하는 모형 속도가 서로 반대로 움직이므로, **어느 것을 우선할지는 그 유동에서 실제로 지배하는 힘**이 정합니다.",
+            "belief": "축소 모형 하나로 유동에 관련된 모든 무차원수(\\(Re, Fr\\) 등)를 동시에 원형과 맞출 수 있다고 생각하기 쉽습니다.",
+            "refute": "같은 유체(물)와 같은 중력에서 축소 모형의 \\(Re\\) 와 \\(Fr\\) 를 동시에 원형과 일치시키는 것은 불가능합니다.",
+            "why": "완전 상사 조건이 모든 독립 \\(\\Pi\\) 를 같게 두라는 한 줄로 깔끔하게 적히기 때문입니다.",
+            "model": "\\(Re\\) 일치는 \\(V_r=L_r^{-1}\\), \\(Fr\\) 일치는 \\(V_r=L_r^{\\frac{1}{2}}\\) 로 모순되므로, 지배 힘에 해당하는 무차원수를 우선 맞추고 나머지는 보정합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-modeling-and-similitude-b1",
+            "anchor": "모형과 원형이 기하학적으로 닮고 모든 독립 파이항이 일치하면(설계 조건), 종속 파이항도 같아져 예측방정식이 성립합니다.",
+            "prose": "항공기, 선박, 댐 여수로처럼 실물 크기 시험이 불가능하거나 비용이 막대한 구조물은 축소 모형으로 성능을 예측합니다. 모형(\\(m\\))과 원형(\\(p\\))이 기하학적으로 닮고 독립 파이항이 모두 같도록 시험 조건을 맞추는 것이 **설계 조건(model design condition)**이며, 그 결과 종속 파이항도 같아져 원형 값을 환산하는 식이 **예측방정식(prediction equation)**입니다([[유체역학@ch07:sec-similarity|유체역학 7장]]).\n\n길이 축척 \\(L_r = \\frac{L_m}{L_p}\\)을 정하면 일치시킬 무차원수에 따라 속도비와 힘 예측식이 자동으로 결정됩니다. 동일 유체(\\(\\nu_m = \\nu_p\\))에서 레이놀즈수를 맞추면 \\(V_m = V_p\\frac{D_p}{D_m}\\)이고, 동일 중력에서 프루드수를 맞추면 \\(V_m = V_p\\sqrt{\\frac{L_m}{L_p}}\\)입니다. 항력계수 \\(\\frac{F}{\\rho V^2 D^2}\\) 일치에서 나오는 일반 힘 예측방정식은 다음과 같습니다.\n\n\\(F_p = F_m\\left(\\frac{\\rho_p}{\\rho_m}\\right)\\left(\\frac{V_p}{V_m}\\right)^2\\left(\\frac{D_p}{D_m}\\right)^2\\)",
+            "stageState": {
+              "assetId": "fig-model-prototype-scale",
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-modeling-and-similitude-b2",
+            "anchor": "동일 유체 축소 모형에서 Re 상사는 고속을, Fr 상사는 저속을 요구해 충돌하므로 지배 무차원수를 우선 맞추고 필요 시 왜곡 모형을 씁니다.",
+            "prose": "자유표면이 있는 선박이나 여수로 모형을 같은 물로 시험하면 **상사 충돌**이 일어납니다. 레이놀즈수 일치는 \\(V_r = L_r^{-1}\\)로 모형 속도를 크게 높이라고 요구하는 반면, 프루드수 일치는 \\(V_r = L_r^{\\frac{1}{2}}\\)로 속도를 낮추라고 요구하기 때문입니다. 실무에서는 파도·조파저항처럼 지배적인 힘에 해당하는 프루드수를 먼저 맞추고, 마찰 저항의 차이는 별도 보정으로 처리합니다.\n\n강이나 하구처럼 수평 폭이 수심보다 훨씬 넓은 지형을 동일 축척으로 줄이면 모형 수심이 몇 밀리미터로 얕아져 표면장력(웨버수)과 층류화 왜곡이 끼어듭니다. 이때는 수평 축척과 수직 축척을 다르게 잡는 **왜곡 모형(distorted model)**을 사용해 수심을 확보하면서 프루드수 상사를 유지합니다.\n\n| 지배 상사 법칙 | 주 적용 유동 | 속도비 \\(V_r\\) (동일 유체) | 유량비 \\(Q_r\\) | 힘비 \\(\\frac{F_m}{F_p}\\) | 상사 충돌 시 대처 |\n|---|---|---|---|---|---|\n| 레이놀즈(\\(Re\\)) 상사 | 폐관로, 몰입체 항력 | \\(L_r^{-1}\\) | \\(L_r\\) | \\(1\\) | 압축성(\\(Ma > 0.3\\)) 전까지 가압 풍동 활용 |\n| 프루드(\\(Fr\\)) 상사 | 여수로, 개수로, 선박 조파 | \\(L_r^{\\frac{1}{2}}\\) | \\(L_r^{\\frac{5}{2}}\\) | \\(\\rho_r L_r^3\\) | \\(Fr\\) 일치 후 점성 마찰 별도 보정 |\n| 마하(\\(Ma\\)) 상사 | 고속 기체, 초음속 풍동 | \\(c_r\\) | \\(c_r L_r^2\\) | \\(\\rho_r c_r^2 L_r^2\\) | 압력·온도 조절 풍동으로 \\(Re\\) 근접 |\n\n**프루드 상사(\\(Fr_m = Fr_p,\\ g_r = 1\\)) 실전 속산:** 길이비 \\(L_r = \\frac{L_m}{L_p}\\)만으로 \\(V_r = L_r^{\\frac{1}{2}}\\), \\(t_r = L_r^{\\frac{1}{2}}\\), \\(Q_r = L_r^{\\frac{5}{2}}\\), \\(\\frac{F_m}{F_p} = \\rho_r L_r^3\\), \\(\\dot{W}_r = \\rho_r L_r^{\\frac{7}{2}}\\)을 오차 0 %로 곧바로 산출할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-distorted-model-scales",
+              "dimOthers": false,
+              "step": 3
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-07-8-re-fr-nu-ratio",
+            "title": "Re와 Fr 동시 상사의 동점성계수 조건",
+            "prompt": "길이 축척 \\(L_r = \\frac{L_m}{L_p}\\)인 축소 모형에서 동일 중력 아래 \\(Fr\\) 상사와 \\(Re\\) 상사를 동시에 만족하려면 모형 유체의 동점성계수비 \\(\\frac{\\nu_m}{\\nu_p}\\)가 어떤 거듭제곱 조건을 만족해야 하나요?",
+            "answer": "\\(V_r = L_r^{\\frac{1}{2}}\\)을 \\(Re_r = \\frac{V_r L_r}{\\nu_r} = 1\\)에 넣으면 \\(\\frac{\\nu_m}{\\nu_p} = L_r^{\\frac{3}{2}}\\)이어야 하므로, 1:16 축소만 되어도 동점성이 물의 64분의 1인 비현실적 유체가 필요합니다.",
+            "objectives": [
+              "lo8"
+            ]
+          },
+          {
+            "id": "wu-07-8-why-distorted",
+            "title": "하천·하구 모형에서 왜곡 모형을 쓰는 까닭",
+            "prompt": "수평 폭은 수 킬로미터이고 수심은 몇 미터인 하구를 동일 축척 1:1000으로 만들면 어떤 물리적 왜곡이 생기며, 왜곡 모형은 이를 어떻게 피하나요?",
+            "answer": "수심이 밀리미터 단위로 줄어 실물에는 미미하던 표면장력과 층류 점성 효과가 모형을 지배하게 됩니다. 수직 축척을 수평 축척보다 완만하게(예: 1:100) 키우면 수심을 확보해 난류와 중력 지배를 유지할 수 있습니다.",
+            "objectives": [
+              "lo8"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "축소 모형 설계 조건과 상사 충돌 판정",
+          "prompt": "동일 물로 1:25 선박 예인수조 모형 시험을 계획할 때 가장 먼저 세워야 할 상사 전략을 고르시오.",
+          "slot1Label": "① 조파저항 측정을 위해 모형 예인 속도를 결정하는 설계 조건",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "자유표면 중력파가 지배하므로 프루드수 상사(\\(V_m = V_p\\sqrt{L_r}\\))로 예인 속도를 결정"
+            },
+            {
+              "id": "b",
+              "label": "레이놀즈수 상사(\\(V_m = \\frac{V_p}{L_r}\\))로 25배 고속 예인을 수행해 파도와 마찰을 동시에 일치"
+            },
+            {
+              "id": "c",
+              "label": "오일러수만 맞추면 되므로 모형 속도는 임의로 정하고 힘만 \\(L_r^2\\)로 환산"
+            }
+          ],
+          "slot2Label": "② 프루드수만 맞춘 뒤 남는 레이놀즈수 불일치 처리 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "모형 레이놀즈수가 원형보다 훨씬 작으므로 점성 마찰 저항 성분은 평판 마찰식 등으로 별도 보정"
+            },
+            {
+              "id": "y",
+              "label": "동일 유체에서 프루드수 \\(Fr\\)가 일치하면 경계층 점성 마찰계수 \\(C_f\\)도 원형과 자동 일치하므로 별도 보정 불필요"
+            },
+            {
+              "id": "z",
+              "label": "수조의 중력가속도 크기 \\(g_m\\)을 줄여 모형 예인속도를 낮춤으로써 모형의 레이놀즈수를 원형에 직접 일치"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "자유표면 선박 모형은 프루드수로 속도를 정해 조파저항을 상사하고, 불일치하는 레이놀즈수에 따른 마찰 저항 차이는 별도로 보정합니다.",
+          "errMsg": "물에서 25배 고속 예인은 현실적으로 불가능하고 파도 상사도 깨지므로 프루드수를 우선 맞추고 마찰은 따로 보정합니다."
+        },
+        "workedExample": {
+          "id": "we-ch07-froude-spillway",
+          "title": "1:36 댐 여수로 프루드 상사 모형의 속도, 유량, 수력 하중 연쇄 예측",
+          "given": "대형 댐 여수로를 1:36 기하학적 상사(\\(L_r = \\frac{1}{36}\\))로 축소한 모형을 실물과 같은 물(\\(\\rho_m = \\rho_p\\))과 같은 중력(\\(g_m = g_p\\)) 아래에서 프루드 상사로 시험합니다. 원형 설계 홍수 시 대표 유속이 \\(V_p = 9.00\\,\\mathrm{m/s}\\), 원형 방류량이 \\(Q_p = 777.6\\,\\mathrm{m^3/s}\\)이고, 모형 여수로 감세공 벽면에서 측정된 수력 하중이 \\(F_m = 12.0\\,\\mathrm{N}\\)일 때 (1) 모형 유속 \\(V_m\\), (2) 모형 유량 \\(Q_m\\), (3) 원형 벽면에 작용하는 예측 하중 \\(F_p\\)를 구하시오.",
+          "objectives": [
+            "lo8"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 동일 중력 프루드 상사 \\(\\frac{V_m}{\\sqrt{g L_m}} = \\frac{V_p}{\\sqrt{g L_p}}\\)에서 속도비 \\(V_r = L_r^{\\frac{1}{2}} = \\sqrt{\\frac{1}{36}} = \\frac{1}{6}\\)이므로 모형 대표 유속 \\(V_m = V_p\\sqrt{L_r} =\\) ___BLANK_1___ 입니다.",
+              "ans": "\\(1.50\\,\\mathrm{m/s}\\)",
+              "explain": "\\(V_m = 9.00 \\times \\frac{1}{6} = 1.50\\,\\mathrm{m/s}\\)입니다. 길이가 36분의 1로 줄면 프루드 상사 유속은 제곱근인 6분의 1로 줄어듭니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 체적유량비 \\(Q_r = V_r L_r^2 = L_r^{\\frac{5}{2}} = \\left(\\frac{1}{36}\\right)^{\\frac{5}{2}} = \\frac{1}{7776}\\)이므로 모형에 공급해야 할 유량 \\(Q_m = Q_p L_r^{\\frac{5}{2}} =\\) ___BLANK_2___ 입니다.",
+              "ans": "\\(0.100\\,\\mathrm{m^3/s}\\)",
+              "explain": "\\(Q_m = \\frac{777.6}{7776} = 0.100\\,\\mathrm{m^3/s}\\) (\\(100\\,\\mathrm{L/s}\\))입니다. \\(6^5 = 7776\\)이므로 모형 실험실 펌프로 공급 가능한 규모로 줄어듭니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 동일 밀도(\\(\\rho_r = 1\\))에서 동수압·중력 힘 예측식 \\(\\frac{F_p}{F_m} = \\left(\\frac{V_p}{V_m}\\right)^2\\left(\\frac{L_p}{L_m}\\right)^2 = \\left(\\frac{L_p}{L_m}\\right)^3 = 36^3 = 46{,}656\\)을 적용하면 원형 벽면 하중 \\(F_p =\\) ___BLANK_3___ 입니다.",
+              "ans": "\\(560\\,\\mathrm{kN}\\)",
+              "explain": "\\(F_p = 12.0 \\times 46{,}656 = 559{,}872\\,\\mathrm{N} \\approx 560\\,\\mathrm{kN}\\)입니다. 힘은 길이 축척의 세제곱으로 증폭되므로 모형 측정 오차 관리가 중요합니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-governing-equation-similitude",
+        "num": "7.9절",
+        "heading": "지배방정식을 무차원화해도 같은 수가 나온다",
+        "topicTag": "지배방정식 무차원화, 별표 변수, 무차원 계수(\\(St\\), \\(\\frac{1}{Fr^2}\\), \\(\\frac{1}{Re}\\)) 크기 비교, 근사 항 소거",
+        "defaultAsset": "causal-ch07-similitude",
+        "assets": [
+          "causal-ch07-similitude"
+        ],
+        "diagrams": [],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-governing-equation-similitude-b1",
+            "anchor": "연속방정식과 나비어-스토크스 방정식을 특성 척도로 무차원화하면 대류관성항 계수가 1이 되고 나머지 항 앞에 \\(St\\), \\(\\frac{1}{Fr^2}\\), \\(\\frac{1}{Re}\\)가 나타납니다.",
+            "prose": "지금까지는 관련 변수를 나열해 파이항을 조립했습니다. 만약 6장에서 세운 지배방정식(연속방정식과 나비어-스토크스 방정식)을 알고 있다면, 거꾸로 **방정식 자체를 무차원화**해도 똑같은 무차원수를 얻을 수 있습니다.\n\n특성 길이 \\(L\\), 특성 속도 \\(V\\), 진동수 기준 특성 시간 \\(\\frac{1}{\\omega}\\) (\\(t^* = \\omega t\\)), 기준 동압 \\(\\rho V^2\\)으로 모든 물리량을 나누어 별표(\\(x^*, u^*\\))가 붙은 무차원 변수를 만든 뒤 나비어-스토크스 방정식의 \\(x\\)성분에 대입하고 대류관성항 계수 \\(\\frac{\\rho V^2}{L}\\)로 양변을 나누면 다음 형태가 됩니다.\n\n\\(St\\frac{\\partial u^*}{\\partial t^*} + u^*\\frac{\\partial u^*}{\\partial x^*} + v^*\\frac{\\partial u^*}{\\partial y^*} + w^*\\frac{\\partial u^*}{\\partial z^*} = -\\frac{\\partial p^*}{\\partial x^*} + \\frac{1}{Fr^2} g_x^* + \\frac{1}{Re}\\nabla^{*2} u^*\\)\n\n여기서 대류가속도(대류관성항) 앞 계수는 1로 정규화되고, 비정상 국소관성항 앞에는 \\(\\frac{\\rho V\\omega}{\\rho V^2 L^{-1}} = \\frac{\\omega L}{V} = St\\), 중력항 앞에는 \\(\\frac{1}{Fr^2}\\), 점성 확산항 앞에는 \\(\\frac{1}{Re}\\)가 자연스럽게 드러납니다. \\(\\omega \\to 0\\)인 정상유동 극한에서는 \\(St \\to 0\\)이 되어 비정상항이 매끄럽게 소거됩니다(한편 특성시간을 통과시간 \\(\\frac{L}{V}\\), 즉 \\(t^* = \\frac{tV}{L}\\)로 잡으면 비정상항 계수는 \\(1\\)이 됩니다).",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-governing-equation-similitude-b2",
+            "anchor": "지배방정식 무차원화는 반복변수법 결과의 검산이면서 동시에 계수 크기로 무시할 항을 가려내는 근거가 됩니다.",
+            "prose": "이 접근이 주는 공학적 가치는 두 가지입니다. 첫째, 변수 목록으로 세운 반복변수법이 놓친 변수가 없는지 **독립 검산**할 수 있습니다. 둘째, 별표 변수와 그 미분이 크기 1 수준이 되도록 특성 척도를 잘 골랐다면, 각 항 앞에 붙은 무차원 계수의 크기만으로 어느 물리 효과를 지워도 되는지 판단할 수 있습니다.\n\n예를 들어 \\(Re \\gg 1\\)이면 점성항 계수 \\(\\frac{1}{Re}\\)가 극히 작아 벽면 얇은 경계층 바깥에서는 비점성 오일러 방정식으로 근사할 수 있고, 반대로 \\(Fr \\approx 1\\)이면 \\(\\frac{1}{Fr^2}\\)가 크기 1 수준이므로 중력과 자유표면 효과를 절대 지워서는 안 됩니다.",
+            "stageState": {
+              "assetId": "causal-ch07-similitude",
+              "step": 3
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-07-9-strouhal-coeff",
+            "title": "비정상항 계수 \\(St\\)의 의미",
+            "prompt": "진동수 \\(\\omega\\)로 주기 변동하는 유동에서 스트로할수 \\(St = \\frac{\\omega L}{V}\\)가 매우 작을 때(\\(St \\ll 1\\))와 클 때(\\(St \\gg 1\\)), 무차원 지배식의 시간 미분항 크기는 어떻게 달라지나요?",
+            "answer": "특성시간을 진동 주기 척도 \\(\\frac{1}{\\omega}\\) (\\(t^* = \\omega t\\))로 잡으면 비정상항 계수가 \\(\\frac{\\rho V\\omega}{\\rho V^2 L^{-1}} = \\frac{\\omega L}{V} = St\\)로 정리됩니다(특성시간을 통과시간 \\(\\frac{L}{V}\\)로 잡으면 계수는 \\(1\\)). 따라서 유체 통과 시간보다 변동이 훨씬 느리면(\\(St \\ll 1,\\ \\omega \\to 0\\)) 비정상항이 0으로 소거되어 준정상(quasi-steady) 근사가 가능하고, 변동이 매우 빠르면(\\(St \\gg 1\\)) 비정상 국소관성항이 대류항을 압도합니다.",
+            "objectives": [
+              "lo9"
+            ]
+          },
+          {
+            "id": "wu-07-9-high-re-warning",
+            "title": "Re가 매우 클 때 점성항 소거의 경계",
+            "prompt": "\\(Re = 10^6\\)인 유동에서 \\(\\frac{1}{Re} = 10^{-6}\\)이므로 점성항을 유동장 전체에서 무조건 지워도 되나요?",
+            "answer": "물체에서 떨어진 외부 영역에서는 점성항을 무시할 수 있지만, 벽면 바로 앞 얇은 경계층에서는 속도 기울기 \\(\\nabla^{*2}\\mathbf{V}^*\\) 자체가 매우 커지므로 점성항을 지우면 점착조건과 마찰항력을 놓치게 됩니다.",
+            "objectives": [
+              "lo9"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "무차원 나비어-스토크스 계수로 지배항과 소거항 판별",
+          "prompt": "특성 속도 \\(U = 3\\,\\mathrm{m/s}\\), 특성 길이 \\(L = 0.5\\,\\mathrm{m}\\)인 물 자유표면 유동(\\(Re = 1.5\\times 10^6\\), \\(Fr = 1.36\\))에서 지배방정식 근사 방향을 고르시오.",
+          "slot1Label": "① 관성항(계수 1) 대비 점성항 계수 \\(\\frac{1}{Re}\\)의 크기 판정",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(\\frac{1}{Re} \\approx 6.7\\times 10^{-7} \\ll 1\\)이므로 벽면 경계층 밖 주 유동에서는 점성항 무시 가능"
+            },
+            {
+              "id": "b",
+              "label": "\\(Re\\)가 클수록 점성항 계수가 커지므로 점성항만 남기고 관성항을 삭제"
+            },
+            {
+              "id": "c",
+              "label": "점성항과 관성항의 계수가 같아지므로 크리핑 유동 근사를 적용"
+            }
+          ],
+          "slot2Label": "② 중력항 계수 \\(\\frac{1}{Fr^2}\\)의 보존 여부",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(\\frac{1}{Fr^2} \\approx 0.55\\)로 관성항 계수 1과 같은 자릿수이므로 중력·자유표면항 필수 보존"
+            },
+            {
+              "id": "y",
+              "label": "\\(Fr > 1\\)인 초임계 유동은 \\(\\frac{1}{Fr^2} \\approx 0\\)이므로 중력항 완전 생략"
+            },
+            {
+              "id": "z",
+              "label": "중력항은 비압축성 연속방정식에 포함되므로 운동방정식에서 제거"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "무차원 계수 \\(\\frac{1}{Re}\\)는 \\(10^{-7}\\) 수준이라 외부 유동에서 비점성 근사가 가능하지만, \\(\\frac{1}{Fr^2} \\approx 0.55\\)는 1과 견줄 크기이므로 중력항을 반드시 남겨야 합니다.",
+          "errMsg": "점성항 계수는 \\(\\frac{1}{Re}\\), 중력항 계수는 \\(\\frac{1}{Fr^2}\\)이므로 계수가 1에 가까울수록 해당 물리 효과를 반드시 보존해야 합니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-07-buckingham-pi-procedure",
+        "kind": "summary",
+        "topic": "버킹엄 파이 정리 적용 절차",
+        "name": "변수 나열에서 파이항까지 — 여섯 단계",
+        "latex": [
+          "Π_1 = \\phi(Π_2, Π_3, \\ldots, Π_{n-k})",
+          "F_p = F_m\\left(\\frac{\\rho_p}{\\rho_m}\\right)\\left(\\frac{V_p}{V_m}\\right)^{2}\\left(\\frac{D_p}{D_m}\\right)^{2}"
+        ],
+        "appliesTo": "물리 현상이 n개의 변수에 의존하고, 그 변수들을 표현하는 데 기본차원이 k개 필요할 때.",
+        "assumptions": [
+          "관계식은 차원적으로 동차입니다(양변의 차원이 같습니다)",
+          "변수 목록이 빠짐없이 완전합니다 — 빠뜨리면 잘못된 파이항이 나옵니다"
+        ],
+        "variables": {
+          "n": "물리 변수의 개수",
+          "k": "그 변수들에 필요한 기본차원의 개수(차원 행렬의 계수)",
+          "n-k": "독립 무차원수(파이항)의 개수"
+        },
+        "derivationSteps": [
+          "① 현상에 걸리는 변수를 전부 나열합니다. 종속변수 하나와 독립변수 여럿입니다.",
+          "② 각 변수를 MLT(또는 필요하면 F를 더한) 기본차원으로 적습니다.",
+          "③ 그 변수들의 차원 행렬의 계수(rank)를 구해 k를 정합니다 — 보통은 서로 다른 기본차원의 가짓수와 같지만 항상 그런 것은 아닙니다.",
+          "④ 반복변수 k개를 고릅니다. 기하, 운동, 유체 성질을 하나씩 대표하게 고르고, 그 k개만으로는 무차원수를 만들 수 없어야 합니다.",
+          "⑤ 나머지 변수마다 반복변수를 지수 미지수로 붙여 파이항을 만들고, MLT 각 차원의 지수를 0으로 놓고 풀어 지수를 정합니다.",
+          "⑥ 얻은 n-k개의 파이항으로 \\(Π_1 = \\phi(Π_2, \\ldots, Π_{n-k})\\) 형태의 관계식을 씁니다. 함수 φ의 구체적인 형태는 차원해석이 정해 주지 않습니다 — 실험이나 별도 이론으로 채웁니다."
+        ],
+        "notes": "이 절차를 손으로 매번 다 밟지 않아도 되는 경우가 있습니다 — 이론 절의 「검사에 의한 방법」이 그 지름길입니다."
+      },
+      {
+        "id": "f-07-prediction-equation",
+        "kind": "derivation",
+        "topic": "모형법칙",
+        "name": "Pi 정리에서 예측방정식을 얻는다",
+        "latex": "F_p = F_m\\left(\\frac{\\rho_p}{\\rho_m}\\right)\\left(\\frac{V_p}{V_m}\\right)^{2}\\left(\\frac{D_p}{D_m}\\right)^{2}",
+        "figure": {
+          "id": "fig-f-prediction-equation-body",
+          "svg": "<svg viewBox='0 35.5 640 143' xmlns='http://www.w3.org/2000/svg'><rect data-group=\"body\" x='0' y='35.5' width='640' height='143' rx='10' fill='#f2f5ee'/><g id='g-body'><rect data-group=\"body\" x='230' y='40' width='180' height='90' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='1.5'/><text x='320' y='80' text-anchor='middle' font-size='15.75' fill='#1f2933'>유동 속 물체</text><text x='320' y='104' text-anchor='middle' font-size='15.75' fill='#4b5563'>ρ, μ · 크기 D</text><line x1='100' y1='85' x2='218' y2='85' stroke='#6b7280' stroke-width='1.6'/><path d='M218 79 L218 91 L230 85 Z' fill='#6b7280' stroke='#6b7280' stroke-width='0.7' stroke-linejoin='round'/><text x='160' y='68' text-anchor='middle' font-size='15.75' fill='#1f2933'>V</text><line x1='412' y1='85' x2='530' y2='85' stroke='#2c3a44' stroke-width='1.6'/><path d='M530 79 L530 91 L542 85 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.7' stroke-linejoin='round'/><text x='471' y='68' text-anchor='middle' font-size='15.75' fill='#1f2933'>F (항력)</text></g><g id='g-note-1' class='fig-note'><text x='320' y='170' text-anchor='middle' font-size='14.89' fill='#2c3a44'>출발: 항력계수 = φ(Re)</text></g><g id='g-note-2' class='fig-note'><text x='320' y='170' text-anchor='middle' font-size='14.89' fill='#2c3a44'>모형과 원형에 각각 같은 관계식을 적용</text></g><g id='g-note-3' class='fig-note'><text x='320' y='170' text-anchor='middle' font-size='14.89' fill='#2c3a44'>설계 조건: Re 일치</text></g><g id='g-note-4' class='fig-note'><text x='320' y='170' text-anchor='middle' font-size='14.89' fill='#2c3a44'>같은 φ 값이므로 종속 파이항(항력계수)도 같습니다</text></g><g id='g-note-5' class='fig-note'><text x='320' y='170' text-anchor='middle' font-size='15.75' fill='#2c3a44'>예측식 F<tspan dy='2.5' font-size='83.3%'>p</tspan><tspan dy='-2.5'> 꼴</tspan></text></g></svg>",
+          "groundClass": "other"
+        },
+        "appliesTo": "기하학적으로 닮은 모형·원형 사이에서, 파이항이 항력계수-레이놀즈수 관계로 정리되는 유동.",
+        "assumptions": [
+          "모형과 원형은 기하학적으로 완전히 닮았습니다",
+          "함수 φ는 모형과 원형에서 같은 형태입니다(같은 종류의 유동이라는 전제)"
+        ],
+        "variables": {
+          "F": "물체가 받는 힘(항력)",
+          "\\rho, V, D": "유체 밀도, 유속, 물체 특징 길이 — 아래첨자 m은 모형, p는 원형",
+          "\\mu": "유체 점성"
+        },
+        "derivationSteps": [
+          {
+            "text": "차원해석으로 얻은 항력계수와 레이놀즈수의 관계에서 출발합니다.",
+            "equations": [
+              "\\frac{F}{\\rho V^{2}D^{2}} = \\phi\\!\\left(\\frac{\\rho VD}{\\mu}\\right)"
+            ],
+            "show": [
+              "g-body",
+              "g-note-1"
+            ]
+          },
+          {
+            "text": "이 관계는 모양만 같으면 크기와 무관해 모형과 원형에 각각 씁니다.",
+            "equations": [
+              "\\frac{F_m}{\\rho_{m}V_m^{2}D_m^{2}} = \\phi\\!\\left(\\frac{\\rho_{m}V_{m}D_m}{\\mu_m}\\right)",
+              "\\frac{F_p}{\\rho_{p}V_p^{2}D_p^{2}} = \\phi\\!\\left(\\frac{\\rho_{p}V_{p}D_p}{\\mu_p}\\right)"
+            ],
+            "show": [
+              "g-body",
+              "g-note-2"
+            ]
+          },
+          {
+            "text": "설계 조건 – 독립 파이항(레이놀즈수)을 모형과 원형에서 같게 맞추면 φ 값이 같습니다.",
+            "equations": [
+              "\\frac{\\rho_{m}V_{m}D_m}{\\mu_m} = \\frac{\\rho_{p}V_{p}D_p}{\\mu_p}"
+            ],
+            "show": [
+              "g-body",
+              "g-note-3"
+            ]
+          },
+          {
+            "text": "φ가 같으므로 왼쪽의 파이항(항력계수)도 같아야 합니다. 이것이 예측방정식입니다.",
+            "equations": [
+              "\\frac{F_m}{\\rho_{m}V_m^{2}D_m^{2}} = \\frac{F_p}{\\rho_{p}V_p^{2}D_p^{2}}"
+            ],
+            "show": [
+              "g-body",
+              "g-note-4"
+            ]
+          },
+          {
+            "text": "확인 – 예측방정식을 F_p로 정리하면, 모형에서 잰 힘으로 원형의 힘을 예측할 수 있습니다.",
+            "equations": [
+              "F_p = F_m\\left(\\frac{\\rho_p}{\\rho_m}\\right)\\left(\\frac{V_p}{V_m}\\right)^{2}\\left(\\frac{D_p}{D_m}\\right)^{2}"
+            ],
+            "show": [
+              "g-body",
+              "g-note-5"
+            ]
+          }
+        ],
+        "notes": "설계 조건으로 V_m을 먼저 정해야 예측방정식이 쓸모 있으니 순서를 바꾸지 않습니다.",
+        "sectionRef": "sec-modeling-and-similitude"
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch07-p07",
+      "section": "sec-buckingham-pi-theorem",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "변수 6개가 기본차원 M, L, T 셋으로 적히는 현상에서 버킹엄 파이 정리가 주는 파이항의 개수를 구하시오.",
+      "solutionTemplate": "구할 것: 무차원 파이항 수 \\(m\\) · 조건: 변수 수 \\(n = 6\\), 기본차원 수 \\(k = 3\\)\n➜ 정리는 개수만 알려 줍니다\n n - k = 6 - 3 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "변수 개수에서 기본차원 개수를 뺍니다",
+          "answer": "3",
+          "explanation": "어떤 조합인지는 반복변수법으로 따로 구합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 뺄셈 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch07-p08",
+      "section": "sec-repeating-variable-method",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "점성계수 μ(차원 ML⁻¹T⁻¹)를 반복변수 ρ, V, D 로 묶은 파이항 \\(Π = \\mu\\rho^{a}V^{b}D^{c}\\) 에서 밀도의 지수 a 를 구하시오.",
+      "solutionTemplate": "구할 것: 지수 a · 조건: [μ] = ML⁻¹T⁻¹, [ρ] = ML⁻³, V 와 D 에는 M 이 없음\n➜ M 을 지니는 것은 μ 와 ρ 뿐이라 M 의 지수만 맞추면 a 가 정해집니다\n 1 + a = 0 \\;\\Rightarrow\\; a = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "μ 의 M 지수 1 을 ρ 가 지워야 합니다",
+          "answer": "-1",
+          "explanation": "T 와 L 지수까지 맞추면 b = c = −1 이 되어 \\(Π = \\frac{\\mu}{\\rho VD}\\), 곧 레이놀즈수의 역수입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 지수 방정식 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch07-p09",
+      "section": "sec-selecting-variables-and-dimensions",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "점성계수 μ(차원 ML⁻¹T⁻¹)에 [M] = FL⁻¹T² 를 넣어 FLT계 차원으로 바꾸시오.",
+      "solutionTemplate": "구할 것: FLT계 점성계수 차원 \\([\\mu]\\) · 조건: [μ] = ML⁻¹T⁻¹, [M] = FL⁻¹T²\n➜ M 자리에 FL⁻¹T² 를 넣고 같은 문자끼리 지수를 더합니다\n [\\mu] = (FL^{-1}T^{2})L^{-1}T^{-1} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "L 지수는 −1 − 1, T 지수는 2 − 1 입니다",
+          "answer": "FTL^{-2}",
+          "explanation": "단위로 쓰면 N·s/m², 곧 Pa·s 입니다 — 결과는 MLT계와 같은 양입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 지수 덧셈 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch07-p10",
+      "section": "sec-inspection-method",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "압력강하 Δp 를 ρ 와 V 로 검사만으로 무차원화한 파이항 \\(\\frac{\\Delta p}{\\rho V^{2}}\\) 의 값을 Δp = 2 kPa, ρ = 1000 kg/m³, V = 2 m/s 에서 구하시오.",
+      "solutionTemplate": "구할 것: 무차원 파이항 값 \\(\\Pi\\) · 조건: \\(\\Delta p = 2\\ \\mathrm{kPa}\\), \\(\\rho = 1000\\ \\mathrm{kg/m^3}\\), \\(V = 2\\ \\mathrm{m/s}\\)\n➜ \\([\\rho V^{2}] = ML^{-3}(LT^{-1})^{2} = ML^{-1}T^{-2} = [\\Delta p]\\) 라 나누면 무차원입니다\n \\frac{\\Delta p}{\\rho V^{2}} = \\frac{2000}{1000 \\times 4} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "분모는 4 kPa 입니다",
+          "answer": "0.5",
+          "explanation": "이 조합이 오일러수입니다 — 단위가 모두 지워져 숫자만 남습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 대입 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo5"
+      ]
+    },
+    {
+      "id": "ch07-p11",
+      "section": "sec-common-dimensionless-groups",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "물(ρ_w = 1000 kg/m³, μ = 0.001 Pa·s)이 지름 0.02 m 인 관 안을 0.1 m/s 로 흐를 때 레이놀즈수를 구하시오.",
+      "solutionTemplate": "구할 것: 레이놀즈수 \\(\\mathrm{Re}\\) · 조건: \\(\\rho_w = 1000\\ \\mathrm{kg/m^3}\\), \\(\\mu = 0.001\\ \\mathrm{Pa\\cdot s}\\), \\(D = 0.02\\ \\mathrm{m}\\), \\(V = 0.1\\ \\mathrm{m/s}\\)\n➜ 관성력 대 점성력의 비입니다\n Re = \\frac{\\rho_{w} VD}{\\mu} = \\frac{1000 \\times 0.1 \\times 0.02}{0.001} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "분자는 2 입니다",
+          "answer": "2000",
+          "explanation": "8장에서 층류·난류를 가르는 기준 근처의 값입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 대입 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo6"
+      ]
+    },
+    {
+      "id": "ch07-p12",
+      "section": "sec-correlating-experimental-data",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "파이항이 \\(\\frac{F}{\\mu VD}\\) 하나뿐인 유동에서 V = 0.01 m/s 일 때 F = 2×10⁻⁴ N 이었다면, 다른 조건이 같고 V = 0.02 m/s 일 때 F 를 구하시오.",
+      "solutionTemplate": "구할 것: 둘째 속도의 힘 \\(F_2\\ [\\mathrm{N}]\\) · 조건: 파이항 1개, \\(\\mu, D\\) 동일, \\(V_1 = 0.01\\ \\mathrm{m/s}\\), \\(V_2 = 0.02\\ \\mathrm{m/s}\\)\n표: 상태 | 속도 \\(V\\;[\\mathrm{m/s}]\\) | 힘 \\(F\\;[\\mathrm{N}]\\) // 기준 (1) | 0.01 | \\(2\\times 10^{-4}\\) // 비교 (2) | 0.02 | —\n➜ 파이항이 하나뿐이면 \\(\\frac{F}{\\mu VD} = C\\)(상수)라 μ, D 가 같을 때 \\(F \\propto V\\) 입니다\n F_2 = F_1 \\frac{V_2}{V_1} = 2\\times10^{-4} \\times 2 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "속도가 두 배입니다",
+          "answer": "4\\times10^{-4}\\ \\mathrm{N}",
+          "explanation": "측정값이 이 비례에서 벗어나기 시작하면 파이항 하나라는 가정이 깨졌다는 신호입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 비례 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo7"
+      ]
+    },
+    {
+      "id": "ch07-p13",
+      "section": "sec-modeling-and-similitude",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "1:25 축척으로 프루드수를 맞춘 선박 모형에서 원형 속력이 10 m/s 일 때 모형 예인 속력을 구하시오.",
+      "solutionTemplate": "구할 것: 모형 속력 \\(V_m\\ [\\mathrm{m/s}]\\) · 조건: 길이 축척 \\(1:25\\), 프루드수 상사, \\(V_p = 10\\ \\mathrm{m/s}\\)\n➜ 프루드 상사 \\(\\frac{V_m}{\\sqrt{gL_m}} = \\frac{V_p}{\\sqrt{gL_p}}\\) 에서 g 가 같습니다\n V_m = V_p\\sqrt{\\frac{L_m}{L_p}} = 10\\sqrt{\\frac{1}{25}} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{1}{25}\\) 의 제곱근은 \\(\\frac{1}{5}\\) 입니다",
+          "answer": "2 m/s",
+          "explanation": "이 속도에서는 레이놀즈수가 원형보다 훨씬 작아 마찰 저항은 따로 보정합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 제곱근 한 줄이라 그릴 형상이 없다",
+      "objectives": [
+        "lo8"
+      ]
+    },
+    {
+      "id": "ch07-p03",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 영문 판정 문항이다 — 물성값 998 과 0.0728 로 웨버수를 내는 나눗셈은 계산기를 전제로 둔다"
+      },
+      "section": "sec-common-dimensionless-groups",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "여수로 수리모형의 관심 지점에서 국소 수심은 L = 0.05 m, 국소 유속은 V = 0.3 m/s 이고, 모형의 물은 ρ_w = 998 kg/m³, 표면장력 σ = 0.0728 N/m 입니다. 모형의 웨버수를 구하고, 수심이 m 단위인 실물 여수로의 웨버수가 몇 자릿수나 크다는 점에 비추어 표면장력이 이 모형을 왜곡할지 판정하시오.",
+      "diagrams": [
+        {
+          "id": "fig-p03-weber-model",
+          "kind": "illustrative",
+          "title": "소형 수리모형의 국소 조건",
+          "rationale": "수심이 센티미터 단위로 줄었다는 사실 자체를 그림으로 각인해, We가 작다는 계산 결과를 「왜 작은지」와 함께 읽게 한다.",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 75.5 640 139' role='img'><rect data-group=\"body\" x='140' y='80' width='360' height='95' rx='5' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='320' y='112' font-size='15.75' fill='#1f2933' text-anchor='middle'>소형 수리 모형</text><text x='320' y='138' font-size='15.75' fill='#4b5563' text-anchor='middle'>L = 0.05 m, V = 0.3 m/s</text><text x='320' y='160' font-size='15.75' fill='#2f6b63' text-anchor='middle'>We = <tspan id='fig-p03-slot'>?</tspan></text><text x='320' y='206.7' font-size='14.4' fill='#6b7280' text-anchor='middle'>원형은 수심이 미터 단위 — We가 몇 자릿수나 큽니다</text></svg>",
+          "groundClass": "device"
+        }
+      ],
+      "solutionTemplate": "구할 것: 모형 웨버수 \\(\\mathrm{We}_m\\), 표면장력 영향 판정 · 조건: \\(L = 0.0500\\ \\mathrm{m}\\), \\(V = 0.300\\ \\mathrm{m/s}\\), \\(\\rho_w = 998\\ \\mathrm{kg/m^3}\\), \\(\\sigma = 0.0728\\ \\mathrm{N/m}\\)\n➜ 웨버수는 관성력 대 표면장력의 비입니다\n We = \\frac{\\rho_{w} V^{2}L}{\\sigma} = \\frac{998 \\times 0.300^2 \\times 0.0500}{0.0728} = ___BLANK_1___\n➜ 수심이 m 단위인 원형의 We와 비교해 모형을 판정합니다\n ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "998×0.300²×0.0500을 0.0728로 나눕니다",
+          "answer": "61.7",
+          "explanation": "\\(\\frac{998 \\times 0.300^{2} \\times 0.0500}{0.0728}\\)을 계산하면 약 61.7입니다.",
+          "figureSlot": "fig-p03-slot",
+          "figureAnswer": "61.7"
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "모형의 We가 원형보다 훨씬 작을 때 표면장력의 상대적 영향을 생각합니다",
+          "answer": "표면장력이 모형 유동을 왜곡할 수 있습니다",
+          "explanation": "모형의 We는 약 61.7로, 훨씬 큰 원형의 We에 비해 표면장력의 상대적 영향이 커질 수 있습니다. 따라서 원형에는 작던 영향이 모형에서 무시할 수 없게 될 가능성이 있습니다."
+        }
+      ],
+      "expectedOutput": "이런 소형 모형은 최소 수심 기준을 두거나 표면장력이 작은 유체로 바꾸는 등의 조치를 함께 검토합니다.",
+      "objectives": [
+        "lo6"
+      ]
+    },
+    {
+      "id": "ch07-p05",
+      "lintWaivers": {
+        "calculator-free-first-rung": "평균 0.6095 는 펜 덧셈이고, 편차율 0.0055/0.6095 나눗셈은 측정값 비교라 계산기를 전제로 둔다"
+      },
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 네 측정값의 평균과 편차율을 세는 계산이라 그릴 형상이 없습니다.",
+      "section": "sec-correlating-experimental-data",
+      "stage": "assembly",
+      "difficulty": "basic",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "작은 원형 오리피스를 네 가지 수두에서 시험해 매번 유출계수 \\(C_d = \\frac{Q}{A\\sqrt{2gh}}\\) 를 구한 값이 0.61, 0.605, 0.615, 0.608 입니다. 완전 난류 오리피스라면 파이항이 하나뿐인 관계(\\(C_d =\\) 상수)라 네 값이 수두와 무관하게 같아야 합니다. 평균 유출계수와 최대 편차율(%)을 구하고, 측정 불확도나 허용 편차 기준이 주어지지 않았을 때 이 데이터만으로 \\(C_d\\)를 상수라고 확정할 수 있는지 판정하시오.",
+      "solutionTemplate": "구할 것: 평균 유출계수 \\(\\bar{C}_d\\), 최대 편차율 \\(\\%\\) · 조건: \\(C_d = 0.610, 0.605, 0.615, 0.608\\)\n표: 시험 | 1 | 2 | 3 | 4 // \\(C_d\\) | 0.610 | 0.605 | 0.615 | 0.608\n➜ 네 값의 평균을 냅니다\n C_{d,avg} = ___BLANK_1___(avg는 평균을 뜻합니다)\n➜ 평균에서 가장 크게 벗어난 값의 편차율을 냅니다\n \\text{최대 편차} = ___BLANK_2___\n➜ 측정값만으로 상수 가정을 판정합니다\n ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "네 값을 더해 4로 나눕니다",
+          "answer": "0.6095",
+          "explanation": "네 값이 0.6095 근처로 모여 있습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "0.615이 평균에서 가장 멀리 있습니다",
+          "answer": "0.902 %",
+          "explanation": "0.615와 평균 0.6095의 차이 0.0055를 평균으로 나누면 약 0.902 %입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "측정 불확도나 허용 편차가 주어졌는지 확인합니다",
+          "answer": "이 데이터만으로는 판정할 수 없습니다",
+          "explanation": "네 값이 서로 가깝지만, 측정 불확도나 허용 편차가 없어 그 차이가 측정 오차인지 수두 의존성인지 가를 수 없습니다. 상수 가정과 양립한다는 정도만 말할 수 있습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo7"
+      ]
+    },
+    {
+      "id": "ch07-p06",
+      "section": "sec-correlating-experimental-data",
+      "stage": "assembly",
+      "difficulty": "intermediate",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-p06-loglog-fit",
+          "title": "로그-로그 축에서 직선으로 눕는 세 점",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 27 640 348' role='img' aria-label='가로축이 레이놀즈수, 세로축이 항력계수인 그래프다. 가로축에는 10의 세제곱과 10의 네제곱 자리에 큰 눈금이 있고 그 사이에 점점 좁아지는 잔눈금이 찍혀 있으며, 세로축에는 0.5와 1과 2가 같은 간격으로 놓여 있다. 측정점 셋이 왼쪽 위에서 오른쪽 아래로 내려가며 거의 한 직선 위에 놓여 있고, 그 직선이 파선으로 함께 그려져 있다'><text x='110' y='44' font-size='15.75' fill='#1f2933' text-anchor='middle'>항력계수 C<tspan dy='4' font-size='13.2'>D</tspan><tspan dy='-4'> (로그)</tspan></text><line x1='100' y1='240' x2='540' y2='240' stroke='#3a4252' stroke-width='1.8'/><line x1='110' y1='250' x2='110' y2='60' stroke='#3a4252' stroke-width='1.8'/><line x1='104' y1='100' x2='110' y2='100' stroke='#3a4252' stroke-width='1.8'/><line x1='104' y1='160' x2='110' y2='160' stroke='#3a4252' stroke-width='1.8'/><line x1='104' y1='220' x2='110' y2='220' stroke='#3a4252' stroke-width='1.8'/><text x='94' y='106' font-size='15.75' fill='#1f2933' text-anchor='end'>2</text><text x='94' y='166' font-size='15.75' fill='#1f2933' text-anchor='end'>1</text><text x='94' y='226' font-size='15.75' fill='#1f2933' text-anchor='end'>0.5</text><line class='guide' x1='230' y1='240' x2='230' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='272' y1='240' x2='272' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='302' y1='240' x2='302' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='326' y1='240' x2='326' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='345' y1='240' x2='345' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='361' y1='240' x2='361' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='375' y1='240' x2='375' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='387' y1='240' x2='387' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='470' y1='240' x2='470' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='512' y1='240' x2='512' y2='64' stroke='#c3c9d1' stroke-width='1' stroke-dasharray='3 5'/><line class='guide' x1='158' y1='240' x2='158' y2='64' stroke='#9aa3af' stroke-width='1.3' stroke-dasharray='5 4'/><line class='guide' x1='398' y1='240' x2='398' y2='64' stroke='#9aa3af' stroke-width='1.3' stroke-dasharray='5 4'/><text x='158' y='276' font-size='15.75' fill='#1f2933' text-anchor='middle'>10³</text><text x='398' y='276' font-size='15.75' fill='#1f2933' text-anchor='middle'>10⁴</text><text x='568' y='276' font-size='15.75' fill='#1f2933' text-anchor='end'>레이놀즈수 Re (로그)</text><line class='guide' x1='122' y1='82' x2='506' y2='217' stroke='#6b7280' stroke-width='1.6' stroke-dasharray='6 4'/><rect data-group=\"body\" x='153' y='90' width='10' height='10' fill='#2f6b63'/><rect data-group=\"body\" x='321' y='149' width='10' height='10' fill='#2f6b63'/><rect data-group=\"body\" x='465' y='199' width='10' height='10' fill='#2f6b63'/><text x='320' y='336.5' font-size='13.5' fill='#2f6b63' text-anchor='middle'>잰 값은 Re 1000 에서 2.12, 5000 에서 1.076, 20000 에서 0.601 입니다</text><text x='320' y='367.5' font-size='13.5' fill='#6b7280' text-anchor='middle'>직선으로 눕는다는 것이 거듭제곱 법칙이고 그 기울기가 지수입니다</text></svg>",
+          "groundClass": "other"
+        }
+      ],
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "닮은 모양들의 항력 시험에서 Re = 1×10³ 일 때 \\(C_d = 2.12\\), 5×10³ 일 때 1.076, 2×10⁴ 일 때 0.601 을 얻었습니다(\\(C_d = \\phi(\\mathrm{Re})\\) 인 파이항 둘의 문제). 세 점이 로그-로그 축에서 거의 직선이므로 앞의 두 점으로 \\(C_d = ARe^{n}\\) 의 지수 n 을 어림하고 뒤의 두 점으로 확인하시오.",
+      "solutionTemplate": "구할 것: 두 구간 로그-로그 기울기(거듭제곱 지수 \\(n\\))\n표: 데이터 점 | \\(\\mathrm{Re}\\) | \\(C_d\\) // 1 | \\(1.00\\times 10^3\\) | \\(2.12\\) // 2 | \\(5.00\\times 10^3\\) | \\(1.076\\) // 3 | \\(2.00\\times 10^4\\) | \\(0.601\\)\n➜ 로그를 취하면 곱과 거듭제곱이 ___BLANK_1___ 꼴로 바뀌므로 직선의 기울기가 지수입니다\n n_{1\\text{-}2} = \\frac{\\ln 1.076 - \\ln 2.12}{\\ln 5000 - \\ln 1000} = ___BLANK_2___\n➜ 같은 방식으로 둘째 구간을 냅니다\n n_{2\\text{-}3} = \\frac{\\ln 0.601 - \\ln 1.076}{\\ln 20000 - \\ln 5000} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "로그는 곱을 어떤 연산으로 바꾸는지 고릅니다 (덧셈 · 뺄셈 · 거듭제곱 중)",
+          "answer": "덧셈",
+          "explanation": "로그는 곱을 덧셈으로, 거듭제곱을 상수배로 바꿉니다. 그래서 항력계수의 로그는 계수 A 의 로그에 지수 n 과 레이놀즈수의 로그의 곱을 더한 꼴이 되어 기울기가 지수 n 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\ln\\!\\left(\\frac{1.076}{2.12}\\right)\\)를 \\(\\ln(5)\\)로 나눕니다",
+          "answer": "-0.421",
+          "explanation": "지문에 표시된 첫 두 측정값으로 계산하면 -0.421367995…이므로 소수 셋째 자리까지 -0.421입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(\\ln\\!\\left(\\frac{0.601}{1.076}\\right)\\)를 \\(\\ln(4)\\)로 나눕니다",
+          "answer": "-0.420",
+          "explanation": "둘째 구간은 -0.420120591…로 반올림하면 -0.420입니다. 두 기울기는 가깝지만 같지는 않으며, 이 범위에서 약 -0.42의 거듭제곱 경향을 보입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo7"
+      ]
+    },
+    {
+      "id": "ch07-p01",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 영문 네 칸 문항이다 — 축척 곱은 펜이고, 음속 343 으로 나누는 마하수만 계산기를 전제로 둔다"
+      },
+      "section": "sec-modeling-and-similitude",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "시위 D = 2.2 m 인 비행기 날개의 1:10 모형을 비행 때와 같은 공기로 풍동에서 시험해 레이놀즈수를 맞추려 합니다. 원형은 V = 60 m/s 로 순항하고 공기의 동점성계수는 ν = 1.5×10⁻⁵ m²/s 입니다. 원형의 레이놀즈수, 모형 시위, 레이놀즈 상사에 필요한 풍동 속도를 구하고 그 속도를 음속(343 m/s)과 견주시오.",
+      "diagrams": [
+        {
+          "id": "fig-p01-wing-scale",
+          "kind": "illustrative",
+          "title": "레이놀즈수 상사 — 축소 모형에 필요한 풍속",
+          "rationale": "원형과 모형을 나란히 두어 축소비가 지름뿐 아니라 속도에도 되짚어 영향을 준다는 것을 계산 전에 보여준다. 모형 쪽 D, V를 둘 다 슬롯으로 비워 BLANK_2, BLANK_3의 답을 확인하는 자리로 쓴다.",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 65.5 640 129' role='img'><g id='g-proto'><rect data-group=\"body\" x='60' y='70' width='200' height='120' rx='5' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='160' y='100' font-size='15.75' fill='#1f2933' text-anchor='middle'>원형 날개</text><text x='160' y='145' font-size='15.75' fill='#4b5563' text-anchor='middle'>D = 2.2 m</text><text x='160' y='173' font-size='15.75' fill='#4b5563' text-anchor='middle'>V = 60 m/s</text></g><g id='g-scale'><line x1='268' y1='130' x2='366' y2='130' stroke='#6b7280' stroke-width='1.8'/><path d='M366 124 L366 136 L378 130 Z' fill='#6b7280' stroke='#6b7280' stroke-width='0.75' stroke-linejoin='round'/><text x='322' y='112' font-size='15.75' fill='#1f2933' text-anchor='middle'>1:10 축소</text></g><g id='g-model'><rect data-group=\"body\" x='380' y='70' width='200' height='120' rx='5' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='480' y='105' font-size='15.75' fill='#1f2933' text-anchor='middle'>모형 날개</text><text x='480' y='138' font-size='15.75' fill='#4b5563' text-anchor='middle'>D = <tspan id='fig-p01-slot-Dm'>?</tspan></text><text x='480' y='166' font-size='15.75' fill='#2f6b63' text-anchor='middle'>V = <tspan id='fig-p01-slot-Vm'>?</tspan></text></g></svg>",
+          "groundClass": "device"
+        }
+      ],
+      "solutionTemplate": "구할 것: 원형 레이놀즈수 \\(\\mathrm{Re}_p\\), 모형 시위길이 \\(D_m\\ [\\mathrm{m}]\\), 모형 풍속 \\(V_m\\ [\\mathrm{m/s}]\\) · 조건: \\(D_p = 2.20\\ \\mathrm{m}\\), \\(V_p = 60.0\\ \\mathrm{m/s}\\), \\(\\nu = 1.50\\times 10^{-5}\\ \\mathrm{m^2/s}\\), 길이 축척 \\(1:10\\), 동일 공기\n표: 대상 | 시위 \\(D\\;[\\mathrm{m}]\\) | 속도 \\(V\\;[\\mathrm{m/s}]\\) | 동점성 \\(\\nu\\;[\\mathrm{m^2/s}]\\) // 원형 (p) | 2.20 | 60.0 | \\(1.50\\times 10^{-5}\\) // 모형 (m, 축척 \\(1:10\\)) | — | — | \\(1.50\\times 10^{-5}\\)\n➜ 원형 레이놀즈수부터 셉니다\n Re_p = \\frac{V_{p}D_p}{\\nu} = \\frac{60.0 \\times 2.20}{1.50\\times10^{-5}} = ___BLANK_1___\n➜ 모형 시위길이는 축척대로 줄입니다\n D_m = \\frac{2.20}{10} = ___BLANK_2___\n➜ 같은 유체이므로 레이놀즈수를 맞추려면 V_{m}D_m = V_{p}D_p 이어야 합니다\n V_m = V_p \\frac{D_p}{D_m} = 60.0 \\times \\frac{2.20}{___@BLANK_2___} = ___BLANK_3___\n➜ 이 속도가 음속(343 m/s)의 몇 배인지 확인합니다\n Ma_m = \\frac{___@BLANK_3___}{343} = ___BLANK_4___\n➜ 마하수가 1을 넘어 압축성 효과가 끼어드니, 저속 풍동에서 레이놀즈수를 그대로 맞추기는 비현실적입니다",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "60.0×2.20을 1.50×10⁻⁵로 나눕니다",
+          "answer": "8.80\\times10^{6}",
+          "explanation": "원형의 레이놀즈수입니다. 모형에서도 이 값을 그대로 맞추는 것이 목표입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "2.20을 10으로 나눕니다",
+          "answer": "0.220 m",
+          "explanation": "기하학적 닮음을 위해 모든 길이를 같은 비율로 줄입니다.",
+          "figureSlot": "fig-p01-slot-Dm",
+          "figureAnswer": "0.220 m"
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "2.20을 0.220으로 나누고 60.0을 곱합니다",
+          "answer": "600 m/s",
+          "explanation": "길이가 10분의 1로 줄었으니 같은 유체에서 레이놀즈수를 맞추려면 속도는 10배로 늘어야 합니다.",
+          "figureSlot": "fig-p01-slot-Vm",
+          "figureAnswer": "600 m/s"
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "600을 343으로 나눕니다",
+          "answer": "1.749",
+          "explanation": "마하수가 1.75로 초음속입니다. 저속 풍동에서 레이놀즈수를 그대로 맞추려다 압축성이라는 다른 물리를 끌어들인 셈입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo8"
+      ]
+    },
+    {
+      "id": "ch07-p02",
+      "section": "sec-modeling-and-similitude",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "흘수선 길이 L = 120 m, 속도 V = 8 m/s 인 선체의 1:25 모형을 조파저항에 맞는 프루드수 상사로 수조에서 예인합니다. (a) 프루드 상사의 모형 길이와 예인 속도를 구하시오. (b) 모형에서 잰 조파저항이 45 N 일 때 같은 유체·같은 중력으로 원형의 조파저항을 예측하시오.",
+      "diagrams": [
+        {
+          "id": "fig-p02-ship-scale",
+          "kind": "illustrative",
+          "title": "프루드수 상사 — 모형 조파저항에서 원형 예측",
+          "rationale": "길이 축소가 속도와 힘 두 곳에 서로 다른 지수(제곱근과 세제곱)로 영향을 준다는 것을 계산 전에 나란히 보여준다.",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 65.5 640 179' role='img'><rect data-group=\"body\" x='60' y='70' width='190' height='170' rx='5' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='155' y='100' font-size='15.75' fill='#1f2933' text-anchor='middle'>원형 선체</text><text x='155' y='145' font-size='15.75' fill='#4b5563' text-anchor='middle'>L = 120 m</text><text x='155' y='173' font-size='15.75' fill='#4b5563' text-anchor='middle'>V = 8 m/s</text><text x='155' y='218' font-size='15.75' fill='#2f6b63' text-anchor='middle'>F = <tspan id='fig-p02-slot-Fp'>?</tspan></text><line x1='255' y1='155' x2='343' y2='155' stroke='#6b7280' stroke-width='1.8'/><path d='M343 149 L343 161 L355 155 Z' fill='#6b7280' stroke='#6b7280' stroke-width='0.75' stroke-linejoin='round'/><text x='300' y='128' font-size='15.75' fill='#1f2933' text-anchor='middle'>1:25 축소</text><rect data-group=\"body\" x='390' y='70' width='190' height='170' rx='5' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='485' y='108' font-size='15.75' fill='#1f2933' text-anchor='middle'>모형 선체</text><text x='485' y='156' font-size='15.75' fill='#4b5563' text-anchor='middle'>L = <tspan id='fig-p02-slot-Lm'>?</tspan></text><text x='485' y='186' font-size='15.75' fill='#4b5563' text-anchor='middle'>V = <tspan id='fig-p02-slot-Vm'>?</tspan></text><text x='485' y='216' font-size='15.75' fill='#4b5563' text-anchor='middle'>F = 45 N</text></svg>",
+          "groundClass": "device"
+        }
+      ],
+      "solutionTemplate": "구할 것: 모형 길이 \\(L_m\\ [\\mathrm{m}]\\), 모형 예인속도 \\(V_m\\ [\\mathrm{m/s}]\\), 원형 조파저항 \\(F_p\\ [\\mathrm{N}]\\) · 조건: \\(L_p = 120\\ \\mathrm{m}\\), \\(V_p = 8.00\\ \\mathrm{m/s}\\), 길이 축척 \\(1:25\\), \\(F_m = 45.0\\ \\mathrm{N}\\)\n표: 대상 | 길이 \\(L\\;[\\mathrm{m}]\\) | 속도 \\(V\\;[\\mathrm{m/s}]\\) | 저항 \\(F\\;[\\mathrm{N}]\\) // 원형 (p) | 120 | 8.00 | — // 모형 (m, 축척 \\(1:25\\)) | — | — | 45.0\n➜ 모형 길이입니다\n L_m = \\frac{120}{25} = ___BLANK_1___\n➜ 프루드수를 맞추려면 \\frac{V_m}{\\sqrt{gL_m}} = \\frac{V_p}{\\sqrt{gL_p}} 이어야 합니다. g가 같으므로 정리하면\n V_m = V_p\\sqrt{\\frac{L_m}{L_p}} = 8.00 \\times \\sqrt{\\frac{1}{25}} = ___BLANK_2___\n➜ 같은 유체·중력이면 조파저항의 무차원수(\\frac{F}{\\rho g L^{3}} 꼴)가 같아, 힘의 비는 길이비의 세제곱입니다\n \\frac{F_p}{F_m} = \\left(\\frac{L_p}{L_m}\\right)^{3} = 25^3 = ___BLANK_3___\n➜ 원형 저항을 냅니다\n F_p = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "120을 25로 나눕니다",
+          "answer": "4.80 m",
+          "explanation": "기하학적 닮음으로 모든 길이를 같은 비율로 줄입니다.",
+          "figureSlot": "fig-p02-slot-Lm",
+          "figureAnswer": "4.80 m"
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "8.00에 \\(\\sqrt{\\frac{1}{25}} = 0.2\\)를 곱합니다",
+          "answer": "1.600 m/s",
+          "explanation": "프루드수 상사는 속도비가 길이비의 제곱근이 되게 요구합니다.",
+          "figureSlot": "fig-p02-slot-Vm",
+          "figureAnswer": "1.600 m/s"
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "25의 세제곱입니다",
+          "answer": "15625",
+          "explanation": "\\(\\frac{F}{\\rho gL^3}\\)이 모형과 원형에서 같다는 것에서 나오는 비율입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "45.0에 15625를 곱합니다",
+          "answer": "703125 N (≈703 kN)",
+          "explanation": "모형에서 잰 45.0 N이 원형에서는 703 kN에 해당합니다. 세제곱 비율이라 작은 모형 힘도 실물에서는 크게 뜁니다.",
+          "figureSlot": "fig-p02-slot-Fp",
+          "figureAnswer": "≈703 kN"
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "lo8"
+      ]
+    },
+    {
+      "id": "ch07-p04",
+      "noDiagramReason": "안 그립니다(기준 ⑵) — 같은 장의 선체 모형 삽화가 이 문항이 쓰는 배치를 그대로 보여 줍니다. 여기서 달라지는 것은 어느 무차원수를 맞추느냐 하나이고, 두 요구가 서로 어긋난다는 것은 속도 비 두 값을 견주는 계산이 답합니다.",
+      "section": "sec-modeling-and-similitude",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "선체 1:25 모형(L_p = 120 m, L_m = 4.8 m, 원형 선체 속도 V_p = 8 m/s, 둘 다 같은 물)에서 레이놀즈 상사와 프루드 상사를 각각 맞추려면 수조 속도가 얼마여야 하는지 구해 견주고, 물 속 시험 한 번으로 두 상사를 함께 맞출 수 없는 까닭을 밝히시오.",
+      "solutionTemplate": "구할 것: 레이놀즈수 상사 모형 속도 \\(V_m\\ [\\mathrm{m/s}]\\), 프루드수 상사 대비 배수 · 조건: \\(L_p = 120\\ \\mathrm{m}\\), \\(L_m = 4.80\\ \\mathrm{m}\\), \\(V_p = 8.00\\ \\mathrm{m/s}\\), 동일 물\n➜ 같은 유체에서 레이놀즈수를 맞추려면 V_{m}L_m = V_{p}L_p 이어야 합니다\n V_{m,Re} = V_p \\frac{L_p}{L_m} = 8.00 \\times \\frac{120}{4.80} = ___BLANK_1___\n➜ 프루드수 상사가 요구하는 속도는 같은 물에서 \\frac{V_m}{V_p} = \\sqrt{\\frac{L_m}{L_p}} 로 정해집니다\n V_{m,Fr} = V_p\\sqrt{\\frac{L_m}{L_p}} = 8.00\\sqrt{\\frac{4.80}{120}} = ___BLANK_2___\n➜ 두 요구의 배수를 냅니다\n \\frac{V_{m,Re}}{V_{m,Fr}} = \\frac{___@BLANK_1___}{___@BLANK_2___} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "8.00에 \\(\\frac{120}{4.80}\\)을 곱합니다",
+          "answer": "200 m/s",
+          "explanation": "레이놀즈수를 맞추려면 모형을 물속에서 200 m/s로 끌어야 한다는 뜻인데, 물에서는 실현 불가능한 속도입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "8.00에 \\(\\sqrt{\\frac{4.80}{120}}\\)을 곱합니다",
+          "answer": "1.600 m/s",
+          "explanation": "프루드수 상사가 요구하는 속도입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "200을 1.60으로 나눕니다",
+          "answer": "125 배",
+          "explanation": "두 요구가 125배나 차이 나 같은 유체·같은 시험으로는 동시에 만족할 수 없습니다. 실무에서는 프루드수(파도 저항이 지배적)를 맞추고, 마찰 저항은 평판 마찰 실험 등으로 따로 보정해 더합니다."
+        }
+      ],
+      "expectedOutput": "배 모형 시험은 프루드수를 맞추고 마찰 저항은 따로 보정합니다.",
+      "objectives": [
+        "lo8"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch07-q01",
+      "section": "sec-need-for-dimensional-analysis",
+      "difficulty": "basic",
+      "prompt": "어떤 관 마찰 경험식이 \\(\\Delta p = K\\rho V^{1.8}D^{-1.2}L\\)로 주어집니다(\\(\\Delta p\\)는 \\(\\mathrm{Pa}\\), \\(\\rho\\)는 \\(\\mathrm{kg/m^3}\\), \\(V\\)는 \\(\\mathrm{m/s}\\), \\(D, L\\)은 \\(\\mathrm{m}\\)). 이 식이 차원적으로 동차가 되기 위해 상수 \\(K\\)가 가져야 할 기본차원 지수와 SI 단위를 구하시오.",
+      "answer": "K의 지수: 질량 0 · 길이 0.4 · 시간 -0.2\n\nK의 단위: \\(\\mathrm{m^{0.4}s^{-0.2}}\\)",
+      "solutionOutline": [
+        "좌변 Δp는 \\(\\mathrm{Pa} = \\mathrm{kg\\,m^{-1}s^{-2}}\\)이라 (M,L,T) = (1,-1,-2)입니다.",
+        {
+          "text": "우변에서 K를 뺀 나머지(\\(\\rho V^{1.8}D^{-1.2}L\\))의 지수를 각 기본차원별로 더합니다.",
+          "equations": [
+            "M: 1",
+            "L: \\rho + V^{1.8} + D^{-1.2} + L = -3+1.8-1.2+1 = -1.4",
+            "T: -1.8"
+          ]
+        },
+        {
+          "text": "K의 지수는 좌변에서 K를 제외한 우변 지수를 뺀 값입니다.",
+          "equations": [
+            "K_M = 1-1 = 0",
+            "K_L = -1 - (-1.4) = 0.4",
+            "K_T = -2 - (-1.8) = -0.2"
+          ]
+        },
+        "그러므로 K의 단위는 \\(\\mathrm{m^{0.4}s^{-0.2}}\\)입니다 — 질량 단위는 안 붙습니다."
+      ],
+      "noDiagramReason": "차원 지수만 대입해 맞추는 문항 — 기하, 배치, 비교 요소 없음",
+      "relatedFormulas": [
+        "f-07-buckingham-pi-procedure"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo1"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 150
+    },
+    {
+      "id": "ch07-q03",
+      "section": "sec-common-dimensionless-groups",
+      "difficulty": "basic",
+      "prompt": "20 °C 물(\\(\\nu = 1\\times 10^{-6}\\,\\mathrm{m^2/s}\\))이 지름 \\(50\\,\\mathrm{mm}\\)인 관을 평균유속 \\(2\\,\\mathrm{m/s}\\)로 흐릅니다. 레이놀즈수를 계산하고 유동이 층류인지 난류인지 판정하시오.",
+      "answer": "Re = 1.000×10⁵으로, 일반적인 관 내 유동의 층류-난류 전이 기준(약 2300)을 크게 넘어 turbulent(난류)입니다.",
+      "solutionOutline": [
+        {
+          "text": "레이놀즈수를 정의대로 계산합니다.",
+          "equations": [
+            "Re = \\frac{VD}{\\nu} = \\frac{2.00\\times0.0500}{1.00\\times10^{-6}} = 1.00\\times10^{5}"
+          ]
+        },
+        "값이 2300보다 훨씬 크므로 난류입니다."
+      ],
+      "noDiagramReason": "레이놀즈수 수치 대입 문항 — 기하·배치 요소 없음",
+      "relatedFormulas": [],
+      "ramp": 4,
+      "objectives": [
+        "lo6"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 150
+    },
+    {
+      "id": "ch07-q02",
+      "section": "sec-buckingham-pi-theorem",
+      "difficulty": "intermediate",
+      "prompt": "자전거 주행자가 받는 공기역학적 항력 \\(F\\)는 주행 속도 \\(V\\), 정면 투영면적 \\(A\\), 공기 밀도 \\(\\rho\\), 공기 점성계수 \\(\\mu\\)에 의존해 \\(F = f(V, A, \\rho, \\mu)\\)로 나타납니다. (a) 버킹엄 파이 정리가 예측하는 독립 파이항 개수를 구하시오. (b) \\(\\rho, V\\)와 길이 척도 \\(\\sqrt{A}\\)를 반복변수로 택해 두 파이항을 구성하고 각각 어떤 표준 무차원수에 해당하는지 밝히시오.",
+      "answer": "(a) 변수는 F, V, A, ρ, μ 다섯 개(n = 5)이고 기본차원은 M, L, T 셋(k = 3)이라 파이항은 2개입니다. (b) 하나는 항력계수 \\(\\frac{F}{\\rho V^{2}A}\\)이고, 다른 하나는 레이놀즈수 \\(\\frac{\\rho V\\sqrt{A}}{\\mu}\\)입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 변수 개수와 기본차원 개수를 셉니다.",
+          "equations": [
+            "n = 5,\\; k = 3,\\; n - k = 2"
+          ]
+        },
+        "(b) 반복변수 ρ, V, \\(\\sqrt{A}\\)(길이 대표)로 F와 μ를 각각 무차원화하면 항력계수와 레이놀즈수가 나옵니다.",
+        {
+          "text": "(b) 결과를 씁니다.",
+          "equations": [
+            "Π_1 = \\frac{F}{\\rho V^{2}A} = C_D",
+            "Π_2 = \\frac{\\rho V\\sqrt{A}}{\\mu} = Re"
+          ]
+        }
+      ],
+      "noDiagramReason": "파이항 개수·이름 붙이기 위주 문항 — 기하·배치 요소 없음",
+      "relatedFormulas": [
+        "f-07-buckingham-pi-procedure"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch07-q04",
+      "section": "sec-repeating-variable-method",
+      "difficulty": "intermediate",
+      "prompt": "직사각형 위어를 넘는 체적유량 \\(Q\\)는 위어 마루 위 수두 \\(H\\), 중력가속도 \\(g\\), 위어 폭 \\(b\\)에 의존해 \\(Q = f(H, g, b)\\)로 나타납니다. \\(H\\)와 \\(g\\)를 반복변수로 하는 반복변수법으로 두 파이항을 유도하고 무차원 관계식을 적으시오.",
+      "answer": "\\(Π_1 = Q\\,g^{-\\frac{1}{2}}H^{-\\frac{5}{2}}\\), \\(Π_2 = \\frac{b}{H}\\)이고, 관계식은 \\(Q\\,g^{-\\frac{1}{2}}H^{-\\frac{5}{2}} = \\phi(\\frac{b}{H})\\)입니다.",
+      "solutionOutline": [
+        {
+          "text": "변수는 4개(Q,H,g,b), 기본차원은 L,T 둘뿐(질량이 안 나타남)이라 k = 2, 파이항은 2개입니다.",
+          "equations": [
+            "[Q] = L^3T^{-1}, [H] = L, [g] = LT^{-2}, [b] = L"
+          ]
+        },
+        "H, g를 반복변수로 고릅니다(H는 기하, g는 유동을 대표하고 둘만으로는 무차원수를 못 만듭니다).",
+        {
+          "text": "Q로 Π1을 만듭니다. L,T 지수를 0으로 맞추면 g의 지수 \\(-\\frac{1}{2}\\), H의 지수 \\(-\\frac{5}{2}\\)가 나옵니다.",
+          "equations": [
+            "Π_1 = QH^{-\\frac{5}{2}}g^{-\\frac{1}{2}}"
+          ]
+        },
+        {
+          "text": "b로 Π2를 만듭니다.",
+          "equations": [
+            "Π_2 = bH^{-1}g^{0} = \\frac{b}{H}"
+          ]
+        },
+        {
+          "text": "결과를 관계식으로 씁니다.",
+          "equations": [
+            "Q\\,g^{-\\frac{1}{2}}H^{-\\frac{5}{2}} = \\phi\\!\\left(\\frac{b}{H}\\right)"
+          ]
+        }
+      ],
+      "noDiagramReason": "반복변수법 대수 절차 위주 문항 — 위어 기하는 문장으로 충분히 전달됨",
+      "relatedFormulas": [
+        "f-07-buckingham-pi-procedure"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch07-q05",
+      "section": "sec-modeling-and-similitude",
+      "difficulty": "intermediate",
+      "prompt": "하천 모형이 수평 길이 축척 1:300과 왜곡된 수직 길이 축척 1:60을 사용합니다. 수직 축척 기반 프루드 상사(속도비 = 수직 축척비의 제곱근)와 수평 이동거리 축척을 이용해 시간비를 구하고, 원형 하천 구간을 통과하는 데 6시간 걸리는 홍수파가 모형에서는 몇 분에 해당하는지 예측하시오.",
+      "answer": "속도비는 0.1291, 시간비는 0.02582이고, 6.00시간짜리 원형 홍수파는 모형에서 약 9.30분에 해당합니다.",
+      "solutionOutline": [
+        {
+          "text": "수직 축척으로 속도비를 냅니다.",
+          "equations": [
+            "V_r = \\sqrt{H_r} = \\sqrt{\\frac{1}{60}} = 0.1291"
+          ]
+        },
+        {
+          "text": "시간비는 수평거리비를 속도비로 나눈 것입니다.",
+          "equations": [
+            "T_r = \\frac{L_r}{V_r} = \\frac{1}{300\\times0.1291} = 0.02582"
+          ]
+        },
+        {
+          "text": "6.00시간에 곱합니다.",
+          "equations": [
+            "T_m = 6.00\\times0.02582\\text{ h} = 0.1549\\text{ h} = 9.30\\text{ min}"
+          ]
+        }
+      ],
+      "noDiagramReason": "축척 비율 수치 대입 문항 — 기하·배치 요소 없음",
+      "relatedFormulas": [
+        "f-07-prediction-equation"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo8"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch07-q06",
+      "section": "sec-modeling-and-similitude",
+      "difficulty": "intermediate",
+      "prompt": "배관 구간의 1:10 축소 모형(모형 지름 \\(50\\,\\mathrm{mm}\\), 원형 지름 \\(500\\,\\mathrm{mm}\\))을 물(\\(\\rho = 998\\,\\mathrm{kg/m^3}\\), \\(\\nu = 1.00\\times 10^{-6}\\,\\mathrm{m^2/s}\\))로 시험해 양쪽 모두 \\(Re = 1\\times 10^5\\)로 레이놀즈 상사를 맞춥니다. 이 조건에서 측정한 모형 오일러수(압력강하 계수)가 \\(Eu = \\frac{\\Delta p}{0.5\\rho V^2} = 0.85\\)일 때, 레이놀즈 상사에 필요한 모형·원형 유속과 일치한 \\(Eu\\)로 예측한 원형 압력강하를 구하시오.",
+      "answer": "모형 속도는 2.00 m/s, 원형 속도는 0.200 m/s이고, 같은 Eu로 예측한 압력강하는 모형 1.697 kPa, 원형 16.97 Pa입니다.",
+      "figureMode": "hint",
+      "diagrams": [
+        {
+          "id": "fig-q06-pipe-model",
+          "kind": "illustrative",
+          "title": "레이놀즈수를 맞추면 속도비는 지름비의 역수",
+          "rationale": "지름이 10배 커진 원형은 같은 Re를 맞추려면 속도가 10분의 1로 느려진다는 것을 계산 전에 보여준다.",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 65.5 640 129' role='img'><rect data-group=\"body\" x='15' y='95' width='260' height='80' rx='5' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='145' y='128' font-size='15.75' fill='#1f2933' text-anchor='middle'>모형관</text><text x='145' y='150' font-size='15.75' fill='#4b5563' text-anchor='middle'>D = 50 mm, Re = 1e5</text><rect data-group=\"body\" x='360' y='70' width='270' height='120' rx='5' fill='#eef1f5' stroke='#3a4252' stroke-width='2'/><text x='495' y='111' font-size='15.75' fill='#1f2933' text-anchor='middle'>원형관</text><text x='495' y='133' font-size='15.75' fill='#4b5563' text-anchor='middle'>D = 500 mm, Re = 1e5</text><line x1='283' y1='135' x2='348' y2='135' stroke='#6b7280' stroke-width='1.8'/><path d='M348 129 L348 141 L360 135 Z' fill='#6b7280' stroke='#6b7280' stroke-width='0.75' stroke-linejoin='round'/><text x='317' y='112' font-size='15.75' fill='#1f2933' text-anchor='middle'>10× 확대</text><text x='495' y='163' font-size='15.75' fill='#2f6b63' text-anchor='middle'>Eu = 0.85 (공통)</text></svg>",
+          "groundClass": "device"
+        }
+      ],
+      "solutionOutline": [
+        {
+          "text": "레이놀즈수 정의에서 속도를 각각 구합니다.",
+          "equations": [
+            "V_m = \\frac{Re\\nu}{D_m} = \\frac{1.00\\times10^{5}\\times1.00\\times10^{-6}}{0.0500} = 2.00\\text{ m/s}",
+            "V_p = \\frac{Re\\nu}{D_p} = \\frac{1.00\\times10^{5}\\times1.00\\times10^{-6}}{0.500} = 0.200\\text{ m/s}"
+          ]
+        },
+        {
+          "text": "오일러수 정의로 각각의 압력강하를 냅니다.",
+          "equations": [
+            "\\Delta p = Eu\\times0.5\\rho_{w} V^{2}",
+            "\\Delta p_m = 0.85\\times0.5\\times998\\times(2.00)^2 = 1.697\\text{ kPa}",
+            "\\Delta p_p = 0.85\\times0.5\\times998\\times(0.200)^2 = 16.97\\text{ Pa}"
+          ]
+        },
+        "검산할 때는 두 압력강하를 같은 단위로 맞춥니다. 원형의 지름이 모형의 10배라 같은 레이놀즈수에서 속도는 모형의 10분의 1입니다. 압력강하는 속도의 제곱에 비례하므로 원형에서는 모형의 100분의 1입니다."
+      ],
+      "relatedFormulas": [
+        "f-07-prediction-equation"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo8"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch07-q07",
+      "section": "sec-modeling-and-similitude",
+      "difficulty": "intermediate",
+      "prompt": "개수로 여수로의 1:80 비왜곡 모형을 프루드 상사로 제작합니다. 원형 설계 유동의 특성 수심은 \\(4\\,\\mathrm{m}\\), 유속은 \\(6\\,\\mathrm{m/s}\\)이며 양쪽 모두 물(\\(\\nu = 1\\times 10^{-6}\\,\\mathrm{m^2/s}\\))을 씁니다. 원형과 모형의 레이놀즈수를 각각 계산하고, 레이놀즈수의 급격한 감소가 모형 유동을 원형과 같은 난류 영역 밖으로 밀어낼 가능성이 있는지 판정하시오.",
+      "answer": "Re: 원형 2.40×10⁷ · 모형 약 3.35×10⁴ (700배 넘게 줄어듦)\n\n판정: 수심(넓은 개수로에서 수력반경 \\(R_h \\approx H\\)) 기준 개수로 레이놀즈수의 완전난류 기준(\\(Re_{R_h} > 1.250\\times 10^4\\), 수력지름 \\(D_h = 4R_h\\) 환산 시 \\(5.00\\times 10^4\\))을 크게 웃돌아 모형도 난류로 남을 가능성이 높습니다\n\n단서: 실험으로 재확인해야 하고, 모든 자유표면 모형으로 일반화할 수는 없음",
+      "solutionOutline": [
+        {
+          "text": "원형 레이놀즈수입니다.",
+          "equations": [
+            "Re_p = \\frac{V_{p}H_p}{\\nu} = \\frac{6.00\\times4.00}{1.00\\times10^{-6}} = 2.40\\times10^{7}"
+          ]
+        },
+        {
+          "text": "모형 깊이와 속도(프루드수 상사)를 구합니다.",
+          "equations": [
+            "H_m = \\frac{4.00}{80} = 0.0500\\text{ m}",
+            "V_m = 6.00\\sqrt{\\frac{0.0500}{4.00}} = 0.6708\\text{ m/s}"
+          ]
+        },
+        {
+          "text": "모형 레이놀즈수입니다.",
+          "equations": [
+            "Re_m = \\frac{V_{m}H_m}{\\nu} = 3.35\\times10^{4}"
+          ]
+        },
+        "700배 넘게 줄었어도 수력반경 기준 개수로 완전난류 기준(\\(Re_{R_h} > 12500\\); 층류 한계 500, 원관 \\(D_h = 4R_h\\) 기준의 \\(\\frac{1}{4}\\) 척도)을 크게 넘어 모형도 난류가 남을 가능성이 높지만, 보장은 아니라 시험에서 따로 확인합니다."
+      ],
+      "noDiagramReason": "레이놀즈수 수치 대입·판단 문항 — 기하·배치 요소 없음",
+      "relatedFormulas": [
+        "f-07-prediction-equation"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo8"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch07-q08",
+      "section": "sec-correlating-experimental-data",
+      "difficulty": "intermediate",
+      "prompt": "지름 \\(D = 2\\,\\mathrm{mm}\\)인 작은 구가 점성 오일(\\(\\mu = 1\\,\\mathrm{Pa\\cdot s}\\), \\(\\rho_o = 1260\\,\\mathrm{kg/m^3}\\)) 속을 \\(V = 0.01, 0.1, 1\\,\\mathrm{m/s}\\)로 천천히 침강합니다. 크리핑(스토크스) 유동이라면 어떤 속도에서도 \\(\\frac{F}{\\mu VD} = 3\\pi \\approx 9.42\\)여야 합니다. 각 속도에서 측정된 항력이 \\(1.894\\times 10^{-4}\\,\\mathrm{N}\\), \\(1.974\\times 10^{-3}\\,\\mathrm{N}\\), \\(2.776\\times 10^{-2}\\,\\mathrm{N}\\)일 때 각 시행의 레이놀즈수와 파이항을 구하고 스토크스 근사가 깨지는 지점을 판정하시오.",
+      "answer": "Re: 0.0252, 0.252, 2.52 · 파이항: 9.47, 9.87, 13.88\n\n3π(9.42)와의 차이: 첫째 매우 가까움 · 둘째 5 % 안팎 · 셋째 약 47.3 %\n\n까닭: Re가 1을 넘는 셋째에서 관성 효과가 커져 한 파이항( = 상수)만으로는 더 이상 안 맞습니다",
+      "solutionOutline": [
+        {
+          "text": "각 트라이얼의 레이놀즈수입니다.",
+          "equations": [
+            "Re = \\frac{\\rho_{o} VD}{\\mu}",
+            "Re = \\frac{1260\\times0.01\\times0.002}{1} = 0.0252,\\quad \\frac{1260\\times0.1\\times0.002}{1} = 0.252,\\quad \\frac{1260\\times1\\times0.002}{1} = 2.52"
+          ]
+        },
+        "지름을 미터로 바꾼 뒤 속도만 10배씩 높였으므로 레이놀즈수도 10배씩 커져야 합니다.",
+        {
+          "text": "각 트라이얼의 파이항입니다.",
+          "equations": [
+            "Π = \\frac{F}{\\mu VD}",
+            "Π = \\frac{1.894\\times10^{-4}}{1\\times0.01\\times0.002} = 9.47,\\quad \\frac{1.974\\times10^{-3}}{1\\times0.1\\times0.002} = 9.87,\\quad \\frac{2.776\\times10^{-2}}{1\\times1\\times0.002} = 13.88"
+          ]
+        },
+        "상수와의 차이는 \\(3\\pi\\)를 기준으로 비교합니다. 셋째 실험의 상대 편차는 \\(\\left(\\frac{13.88}{3\\pi}-1\\right)\\times 100\\,\\%\\)입니다.",
+        "점성력만 중요하면 속도가 10배가 될 때 항력도 10배가 됩니다. 둘째에서 셋째로 갈 때는 항력이 약 14배가 되어 관성의 영향을 무시하기 어렵습니다."
+      ],
+      "noDiagramReason": "표로 주어진 트라이얼 수치 대입·비교 문항 — 값 자체가 표로 이미 정리됨",
+      "relatedFormulas": [
+        "f-07-buckingham-pi-procedure"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo6",
+        "lo9"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch07-q09",
+      "section": "sec-governing-equation-similitude",
+      "difficulty": "advanced",
+      "prompt": "특성 속도 \\(U = 3\\,\\mathrm{m/s}\\), 특성 길이 \\(L = 0.5\\,\\mathrm{m}\\), 동점성계수 \\(\\nu = 1\\times 10^{-6}\\,\\mathrm{m^2/s}\\) (물), \\(g = 9.81\\,\\mathrm{m/s^2}\\)인 유동에서 무차원 나비어-스토크스 방정식의 점성항 계수는 \\(\\frac{1}{Re}\\), 중력항 계수는 \\(\\frac{1}{Fr^2}\\)입니다. 자유표면의 변형이 중요하고, 벽과 전단층에서 떨어진 바깥 유동의 무차원 속도와 공간 미분은 모두 1 정도라고 가정합니다. 이 유동의 \\(Re\\)와 \\(Fr\\)를 구하고, 관성·압력항에 비해 점성 효과와 중력·자유표면 효과 중 어느 쪽을 무시할 수 있고 어느 쪽을 남겨야 하는지 판정하시오.",
+      "answer": "점성항: Re = 1.500×10⁶, \\(\\frac{1}{Re}\\) ≈ 6.67×10⁻⁷ 이므로 바깥 유동에서 무시할 수 있습니다.\n\n중력·자유표면항: Fr = 1.355, \\(\\frac{1}{Fr^{2}}\\) ≈ 0.545 이므로 자유표면의 거동을 구할 때 중력 효과를 남깁니다.\n\n결론: 이 근사는 벽 가까이까지 적용되지 않습니다.",
+      "solutionOutline": [
+        {
+          "text": "레이놀즈수와 그 역수입니다.",
+          "equations": [
+            "Re = \\frac{UL}{\\nu} = 1.50\\times10^{6}",
+            "\\frac{1}{Re} = \\frac{1}{1.50\\times10^{6}} = 6.67\\times10^{-7}"
+          ]
+        },
+        {
+          "text": "프루드수와 그 제곱의 역수입니다.",
+          "equations": [
+            "Fr = \\frac{U}{\\sqrt{gL}} = 1.355",
+            "\\frac{1}{Fr^{2}} = \\frac{1}{1.355^{2}} = 0.545"
+          ]
+        },
+        "바깥 유동에서는 점성항을 생략해도 됩니다. 그러나 벽 근처에서 속도가 변하는 두께가 \\(\\frac{L}{\\sqrt{Re}}\\) 정도라면 무차원 이차 미분은 \\(Re\\) 정도까지 커질 수 있어 점성항을 남겨야 합니다.",
+        "밀도가 일정하고 자유표면의 영향을 받지 않는 경우에는 중력을 수정 압력 \\(p+\\rho gz\\)에 포함해 쓸 수 있습니다. 여기서는 자유표면의 높이가 달라지면 그 경계조건에 중력이 나타납니다."
+      ],
+      "noDiagramReason": "Re, Fr 수치 대입·판단 문항 — 기하, 배치 요소 없음",
+      "relatedFormulas": [],
+      "ramp": 4,
+      "objectives": [
+        "lo9"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch07-q10",
+      "section": "sec-modeling-and-similitude",
+      "difficulty": "advanced",
+      "prompt": "조석 하구 모형이 수평 축척 1:1000과 왜곡된 수직 축척 1:100을 사용합니다. 왜곡 모형 관계(속도비는 수직 축척비의 제곱근, 시간비는 수평 축척비를 속도비로 나눈 값)를 적용해 실제 12시간 반일주조의 모형 조석주기를 구하시오. 이어서 원형 수로 수심 \\(8\\,\\mathrm{m}\\), 조류 유속 \\(1.2\\,\\mathrm{m/s}\\) (\\(\\nu = 1\\times 10^{-6}\\,\\mathrm{m^2/s}\\))를 모형으로 환산해 두 레이놀즈수를 구하고 모형에서도 난류가 지배하는지 판정한 뒤, 하구 모형을 비왜곡 대신 왜곡 모형으로 만드는 까닭을 설명하시오.",
+      "answer": "모형 조석주기: 7.20분\n\nRe: 원형 9.60×10⁶ · 모형 9600 (수심 \\(H \\approx R_h\\) 기준 개수로 판정에서 층류 한계 500은 크게 넘지만 완전난류 기준 \\(1.250\\times 10^4\\)에는 못 미치는 전이 영역이며, \\(D_h = 4H\\) 환산 시 \\(Re_{D_h} = 3.84\\times 10^4\\): 실제 난류 유지 여부와 마찰 보정을 시험에서 반드시 점검해야 함)\n\n왜곡 모형을 쓰는 까닭: 같은 축척(1:1000)이면 모형 수심이 8 mm 까지 줄어 표면장력이 끼어드니, 수직 축척을 완만하게(1:100) 잡습니다",
+      "solutionOutline": [
+        {
+          "text": "속도비·시간비를 구합니다.",
+          "equations": [
+            "V_r = \\sqrt{\\frac{1}{100}} = 0.100",
+            "T_r = \\frac{1}{1000\\times0.100} = 0.0100"
+          ]
+        },
+        {
+          "text": "모형 조석주기입니다.",
+          "equations": [
+            "T_m = 12.0\\times0.0100\\text{ h} = 0.120\\text{ h} = 7.20\\text{ min}"
+          ]
+        },
+        {
+          "text": "수심과 유속을 축척대로 줄입니다.",
+          "equations": [
+            "H_m = 8.00\\times(\\frac{1}{100}) = 0.0800\\text{ m}",
+            "V_m = 1.20\\times0.100 = 0.120\\text{ m/s}"
+          ]
+        },
+        {
+          "text": "두 레이놀즈수입니다.",
+          "equations": [
+            "Re_p = \\frac{1.20\\times8.00}{1.00\\times10^{-6}} = 9.60\\times10^{6}",
+            "Re_m = \\frac{0.120\\times0.0800}{1.00\\times10^{-6}} = 9600"
+          ]
+        },
+        "수심(넓은 개수로에서 \\(R_h \\approx H\\)) 기준 개수로 레이놀즈수는 층류 한계 \\(Re_{R_h} < 500\\), 완전난류 기준 \\(Re_{R_h} > 12500\\)입니다(원형관 지름 \\(D_h = 4R_h\\) 기준과 4배 차이). 따라서 \\(Re_m = 9600\\)(\\(Re_{D_h} = 38400\\))은 층류는 확실히 벗어나지만 \\(R_h\\) 기준 전이 영역(500 ~ 12500)에 걸쳐 있어, 원관 기준 2300과 단순 비교해서는 안 되며 시험에서 난류 발달과 바닥 마찰을 따로 확인·조정해야 합니다.",
+        "수직도 1:1000이면 수심이 8 mm로 줄어 표면장력이 끼어드니, 수직 축척을 완만히 잡는 왜곡 모형을 씁니다."
+      ],
+      "noDiagramReason": "축척·레이놀즈수 수치 대입 문항 — 기하·배치 요소 없음",
+      "relatedFormulas": [
+        "f-07-prediction-equation"
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo8"
+      ],
+      "promptLanguage": "ko",
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch07-cp01",
+      "section": "sec-inspection-method",
+      "topic": "1~5절 차원해석, 파이 정리, 반복변수 제약, 직관법 누적 점검",
+      "difficulty": "advanced",
+      "checkpoint": {
+        "range": "1~5절",
+        "minutes": 8,
+        "sections": [
+          "sec-need-for-dimensional-analysis",
+          "sec-buckingham-pi-theorem",
+          "sec-repeating-variable-method",
+          "sec-selecting-variables-and-dimensions",
+          "sec-inspection-method"
+        ]
+      },
+      "promptLanguage": "ko",
+      "prompt": "관 내 단위길이당 압력강하가 다섯 변수 관계 \\(\\Delta p_\\ell = f(D, \\rho, \\mu, V)\\)를 따릅니다. (a) 이 관계의 최소 기준차원 수 \\(k\\)와 파이항 수 \\(n - k\\)를 구하시오. (b) \\((\\Delta p_\\ell, D, V)\\)와 \\((D, A, V)\\) (\\(A\\)는 관 단면적)가 각각 종속변수의 분리와 차원 독립성 측면에서 어떤 문제가 있는지 설명하시오. (c) \\((D, \\rho, V)\\)를 반복변수로 삼아 검사법으로 종속 파이항 \\(\\Pi_1\\)을 구성하시오.",
+      "answer": "(a) 기준차원 \\(k = 3\\) (\\(M, L, T\\)), 파이항 수 \\(n - k = 5 - 3 = 2\\) 개입니다.\n\n(b) \\((\\Delta p_\\ell, D, V)\\) 는 종속변수 \\(\\Delta p_\\ell\\) 을 반복변수로 써서 차원 독립성은 만족하지만 두 파이항에 종속변수가 들어가므로 분리가 번거롭고, \\((D, A, V)\\) 는 질량 차원 \\(M\\) 이 빠졌으며 \\(A \\sim D^2\\) 로 차원적으로 종속이라 불가합니다.\n\n(c) \\(\\Pi_1 = \\frac{\\Delta p_\\ell D}{\\rho V^2}\\) (나머지 독립 파이항은 \\(\\Pi_2 = \\frac{\\rho V D}{\\mu} = Re\\))입니다.",
+      "solutionOutline": [
+        "(a) \\([\\Delta p_\\ell]=ML^{-2}T^{-2},\\ [D]=L,\\ [\\rho]=ML^{-3},\\ [\\mu]=ML^{-1}T^{-1},\\ [V]=LT^{-1}\\) 이므로 \\(k=3,\\ n-k=2\\) 입니다.",
+        "(b) 첫 묶음은 \\(\\frac{\\rho V^2}{\\Delta p_\\ell D}\\)와 \\(\\frac{\\mu V}{\\Delta p_\\ell D^2}\\)를 줍니다. 종속변수를 한 파이항에만 두려면 두 항의 비로 한 항을 바꿀 수 있습니다. 둘째 묶음은 질량 차원이 없고 길이와 단면적의 차원이 종속됩니다.",
+        "(c) \\(\\left[\\frac{\\rho V^2}{D}\\right] = (ML^{-3})(L^2 T^{-2})L^{-1} = ML^{-2}T^{-2} = [\\Delta p_\\ell]\\) 이므로 \\(\\Pi_1 = \\frac{\\Delta p_\\ell D}{\\rho V^2}\\) 입니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 차원 행렬과 반복변수 규칙으로 무차원수를 구성하는 누적 복습 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "ramp": 4,
+      "objectives": [
+        "lo2",
+        "lo3",
+        "lo4"
+      ],
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch07-cp02",
+      "section": "sec-governing-equation-similitude",
+      "topic": "6~9절 주요 무차원수, 실험상관, 프루드 상사, 지배방정식 무차원화 누적 점검",
+      "difficulty": "advanced",
+      "checkpoint": {
+        "range": "6~9절",
+        "minutes": 9,
+        "sections": [
+          "sec-common-dimensionless-groups",
+          "sec-correlating-experimental-data",
+          "sec-modeling-and-similitude",
+          "sec-governing-equation-similitude"
+        ]
+      },
+      "promptLanguage": "ko",
+      "prompt": "1:25 축척 여수로 모형(\\(L_r = \\frac{1}{25}\\))을 물로 프루드 상사 시험합니다. (a) 프루드 상사 거듭제곱 속산을 이용해 모형과 원형의 속도비 \\(V_r = \\frac{V_m}{V_p}\\)와 유량비 \\(Q_r = \\frac{Q_m}{Q_p}\\)를 구하시오. (b) 같은 물에서 \\(Re\\)와 \\(Fr\\)를 동시에 맞추기 불가능한 까닭과 왜곡 하천 모형을 채택하는 조건을 설명하시오. (c) 무차원 나비어-스토크스 방정식에서 점성 확산항 \\(\\nabla^2\\mathbf{V}\\) 앞에 곱해지는 무차원 계수를 밝히시오.",
+      "answer": "(a) \\(V_r = L_r^{\\frac{1}{2}} = \\frac{1}{5} = 0.200\\), \\(Q_r = L_r^{\\frac{5}{2}} = \\frac{1}{3125} = 3.20\\times 10^{-4}\\) 입니다.\n\n(b) 같은 물과 중력에서 \\(Re\\) 일치는 \\(V_r = L_r^{-1} = 25.0\\) 를, \\(Fr\\) 일치는 \\(V_r = L_r^{\\frac{1}{2}} = 0.200\\) 를 요구해 상충합니다. 수평 폭에 비해 수심이 매우 얕은 하천에서 수심을 그대로 축소하면 모형 수심이 너무 얕아 표면장력·층류 왜곡이 커질 때 연직 축척을 더 크게 잡는 왜곡 모형을 씁니다.\n\n(c) \\(\\frac{1}{Re}\\) 입니다.",
+      "solutionOutline": [
+        "(a) 프루드 상사 거듭제곱 직결표에서 \\(V_r = \\left(\\frac{1}{25}\\right)^{\\frac{1}{2}} = 0.200\\), \\(Q_r = \\left(\\frac{1}{25}\\right)^{\\frac{5}{2}} = 3.20\\times 10^{-4}\\) 를 계산합니다.",
+        "(b) \\(Re\\) 상사와 \\(Fr\\) 상사의 속도비 충돌 및 얕은 하천 모형의 표면장력·층류화 회피를 연결합니다.",
+        "(c) 무차원 나비어-스토크스 방정식의 점성항 계수가 \\(\\frac{1}{Re}\\) 임을 확인합니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 축척비 거듭제곱 계산과 상사 충돌 판정을 결합한 누적 복습 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "ramp": 4,
+      "objectives": [
+        "lo6",
+        "lo8"
+      ],
+      "parTimeSec": 420
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch07-ox-01",
+        "type": "ox",
+        "claim": "버킹엄 파이 정리를 적용하면 독립 파이항의 개수뿐 아니라 파이항 사이의 구체적인 함수 형태와 비례상수까지 바로 결정됩니다.",
+        "prompt": "버킹엄 파이 정리를 적용하면 독립 파이항의 개수뿐 아니라 파이항 사이의 구체적인 함수 형태와 비례상수까지 바로 결정됩니다.",
+        "answer": "X",
+        "targetAxis": "파이 정리의 출력 한계(개수만 보장, 함수와 상수는 실험·이론 몫)",
+        "explanation": "버킹엄 파이 정리는 독립 파이항의 개수(\\(n - k\\))만 보장하며, 구체적인 조합은 반복변수법으로, 함수 \\(\\phi\\)와 비례상수는 실험이나 지배방정식 해로 확정합니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "버킹엄 파이 정리만으로 지배 변수 사이의 구체적인 멱함수 지수와 비례상수까지 수학적으로 유도된다고 기대하기 쉽습니다.",
+        "refutation": "차원해석은 독립 무차원군의 개수와 형태만 제시할 뿐이며, 파이항들을 잇는 구체적 함수 관계와 비례상수는 반드시 실험이나 지배방정식 해로 구해야 합니다."
+      },
+      {
+        "id": "ch07-ox-03",
+        "type": "ox",
+        "claim": "기본차원 수 k는 변수 목록에 등장한 M, L, T 문자의 가짓수와 언제나 같으므로 차원 행렬의 선형독립은 따로 검사할 필요가 없습니다.",
+        "prompt": "기본차원 수 k는 변수 목록에 등장한 M, L, T 문자의 가짓수와 언제나 같으므로 차원 행렬의 선형독립은 따로 검사할 필요가 없습니다.",
+        "answer": "X",
+        "targetAxis": "k = 차원 행렬 계수(rank) 정의",
+        "explanation": "\\(k\\)의 엄밀한 정의는 차원 행렬의 계수(rank)이므로, 기본차원들이 특정 조합으로만 묶여 등장하면 문자 가짓수보다 \\(k\\)가 작아질 수 있습니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "변수 목록에 \\(M, L, T\\) 세 기호가 모두 등장하면 기준차원 수 \\(k\\)는 언제나 3이라고 기계적으로 대입하기 쉽습니다.",
+        "refutation": "기준차원 수 \\(k\\)는 등장 문자 개수가 아니라 차원행렬의 계수(rank)이므로, 변수들이 항상 특정 조합(예: \\(MT^{-2}\\))으로만 묶여 있으면 행렬의 선형독립 계수가 문자 수보다 작아집니다."
+      },
+      {
+        "id": "ch07-ox-02",
+        "type": "ox",
+        "claim": "반복변수를 다르게 선택해 겉모습이 다른 파이항 집합을 얻었더라도 거듭제곱과 곱으로 환원되면 물리적으로 완전히 동치입니다.",
+        "prompt": "반복변수를 다르게 선택해 겉모습이 다른 파이항 집합을 얻었더라도 거듭제곱과 곱으로 환원되면 물리적으로 완전히 동치입니다.",
+        "answer": "O",
+        "targetAxis": "무차원 파이항의 선택과 동치 변환",
+        "explanation": "파이항 집합은 유일하지 않으며, 독립인 무차원수들의 역수, 거듭제곱, 곱 조합으로 바꾼 집합도 같은 물리 정보를 그대로 담습니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "반복변수를 다르게 골라 겉보기 수식이 달라지면 두 파이항 집합이 서로 다른 물리 법칙을 나타낸다고 오해하기 쉽습니다.",
+        "refutation": "독립 파이항 집합은 유일하지 않으며, 한 집합이 다른 집합의 거듭제곱과 곱으로 가역 변환된다면 두 무차원 표현은 물리적으로 완전히 등가입니다."
+      },
+      {
+        "id": "ch07-ox-04",
+        "type": "ox",
+        "claim": "같은 중력 아래 같은 물로 축소 선박 모형을 시험할 때 레이놀즈수와 프루드수를 동시에 원형과 일치시키는 것은 불가능합니다.",
+        "prompt": "같은 중력 아래 같은 물로 축소 선박 모형을 시험할 때 레이놀즈수와 프루드수를 동시에 원형과 일치시키는 것은 불가능합니다.",
+        "answer": "O",
+        "targetAxis": "동일 유체 Re-Fr 속도비 상충",
+        "explanation": "레이놀즈수 상사는 \\(V_r = L_r^{-1}\\)을, 프루드수 상사는 \\(V_r = L_r^{\\frac{1}{2}}\\)을 요구하므로 \\(L_r < 1\\)인 축소 모형에서 같은 물로는 두 조건이 모순됩니다.",
+        "objectives": [
+          "lo8"
+        ],
+        "misconception": "기하학적 축소 모형을 같은 물과 같은 중력장에 두면 모든 주요 무차원수가 자동으로 함께 맞춰진다고 생각하기 쉽습니다.",
+        "refutation": "동일 유체와 동일 중력 조건에서는 레이놀즈수가 \\(V_r = L_r^{-1}\\)을 요구하는 반면 프루드수는 \\(V_r = L_r^{1/2}\\)을 요구해 축척 방향이 정반대로 충돌합니다."
+      },
+      {
+        "id": "ch07-ox-05",
+        "type": "ox",
+        "claim": "파이항이 하나뿐인 문제에서 여러 유속의 측정값이 상수에서 체계적으로 벗어나면 차원해석이 틀렸으므로 변수 목록은 건드리지 않습니다.",
+        "prompt": "파이항이 하나뿐인 문제에서 여러 유속의 측정값이 상수에서 체계적으로 벗어나면 차원해석이 틀렸으므로 변수 목록은 건드리지 않습니다.",
+        "answer": "X",
+        "targetAxis": "단일 파이항 이탈 시 누락 변수·범위 이탈 진단",
+        "explanation": "단일 파이항 측정값이 체계적으로 흩어지면 차원해석 절차 오류가 아니라 애초에 빠뜨린 물리변수(예: 관성 효과)나 가정 범위 이탈 신호이므로 변수 목록을 재점검해야 합니다.",
+        "objectives": [
+          "lo7"
+        ],
+        "misconception": "무차원 실험값이 일정 상수에 모이지 않으면 차원해석 이론 자체가 틀렸다고 보고 변수 목록을 재검토하지 않기 쉽습니다.",
+        "refutation": "단일 파이항이 유속에 따라 체계적으로 변한다는 것은 무시했던 물리 변수(예: 밀도와 관성력)가 개입해 두 번째 파이항이 필요하다는 진단 신호입니다."
+      },
+      {
+        "id": "ch07-ox-06",
+        "type": "ox",
+        "claim": "지배방정식인 나비어-스토크스 방정식을 특성 척도로 무차원화하면 점성 확산항 앞에는 \\(\\frac{1}{Re}\\), 중력항 앞에는 \\(\\frac{1}{Fr^2}\\) 계수가 나타납니다.",
+        "prompt": "지배방정식인 나비어-스토크스 방정식을 특성 척도로 무차원화하면 점성 확산항 앞에는 \\(\\frac{1}{Re}\\), 중력항 앞에는 \\(\\frac{1}{Fr^2}\\) 계수가 나타납니다.",
+        "answer": "O",
+        "targetAxis": "지배방정식 무차원화 계수 위치",
+        "explanation": "대류관성항 계수 \\(\\frac{\\rho V^2}{L}\\)로 양변을 나누면(\\(t^* = \\omega t\\) 기준) 비정상항 앞 \\(St\\), 중력항 앞 \\(\\frac{1}{Fr^2}\\), 점성항 앞 \\(\\frac{1}{Re}\\)가 나타납니다.",
+        "objectives": [
+          "lo9"
+        ],
+        "misconception": "무차원 지배방정식에서 레이놀즈수와 프루드수가 각 항의 분자에 비례해 커진다고 부호와 위치를 혼동하기 쉽습니다.",
+        "refutation": "나비어-스토크스 방정식을 대류관성항 척도로 정규화하면 점성항 앞에는 관성 대비 점성 비인 \\(\\frac{1}{Re}\\), 중력항 앞에는 \\(\\frac{1}{Fr^2}\\)가 역수로 붙습니다."
+      },
+      {
+        "id": "ch07-ox-07",
+        "type": "ox",
+        "claim": "하천이나 하구의 왜곡 모형에서는 수직 축척을 수평 축척보다 크게 잡아 모형 수심을 확보하므로, 기하학적 상사를 온전히 유지한 채 표면장력 왜곡만 제거합니다.",
+        "prompt": "하천이나 하구의 왜곡 모형에서는 수직 축척을 수평 축척보다 크게 잡아 모형 수심을 확보하므로, 기하학적 상사를 온전히 유지한 채 표면장력 왜곡만 제거합니다.",
+        "answer": "X",
+        "targetAxis": "왜곡 모형의 목적과 물리적 트레이드오프",
+        "explanation": "수직 축척과 수평 축척을 다르게 잡는 순간 모형의 가로세로 비율이 원형과 달라지므로 기하학적 상사는 포기하게 되며, 그 대신 충분한 모형 수심을 확보해 표면장력과 층류 왜곡을 피하고 프루드 상사를 유지합니다.",
+        "objectives": [
+          "lo8"
+        ],
+        "misconception": "왜곡 모형도 축소 모형의 한 종류이므로 수직 수심을 키우더라도 기하학적 상사가 유지된다고 오해하기 쉽습니다.",
+        "refutation": "기하학적 상사는 모든 방향의 길이 축척비가 동일할 때만 성립하므로, 수직 축척을 키운 왜곡 모형은 기하학적 닮음을 일부 포기하고 수심과 난류 조건을 지키는 타협 전략입니다."
+      },
+      {
+        "id": "ch07-ox-08",
+        "type": "ox",
+        "claim": "같은 물로 만든 1:25 프루드 상사 여수로 모형에서 원형 힘은 모형 힘에 길이비의 제곱인 625를 곱해 예측합니다.",
+        "prompt": "같은 물로 만든 1:25 프루드 상사 여수로 모형에서 원형 힘은 모형 힘에 길이비의 제곱인 625를 곱해 예측합니다.",
+        "answer": "X",
+        "targetAxis": "프루드 상사 힘 축척의 길이 세제곱(제곱 오개념 차단)",
+        "explanation": "프루드 상사에서는 속도비가 \\(L_r^{\\frac{1}{2}}\\)이므로 \\(\\frac{F_p}{F_m} = \\left(\\frac{V_p}{V_m}\\right)^2\\left(\\frac{L_p}{L_m}\\right)^2 = \\left(\\frac{L_p}{L_m}\\right)^3 = 25^3 = 15{,}625\\)배입니다.",
+        "objectives": [
+          "lo8"
+        ],
+        "misconception": "기하학적 축척비가 \\(L_r\\)이면 유체가 가하는 힘의 비도 단면적 비인 \\(L_r^2\\)에 비례한다고 성급히 계산하기 쉽습니다.",
+        "refutation": "프루드 상사에서는 동압력이 속도비 제곱(\\(V_r^2 = L_r\\))에 비례해 함께 축척되므로, 힘 축척비 \\(F_r = V_r^2 L_r^2\\)는 길이비의 세제곱인 \\(L_r^3\\)이 됩니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch07-bogi-01",
+        "type": "bogi",
+        "stem": "버킹엄 파이 정리와 반복변수법의 적용 원칙에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "label": "ㄱ",
+            "text": "반복변수는 구하려는 종속변수를 제외하고 선정하면 종속변수가 하나의 파이항에만 분리되어 나타납니다."
+          },
+          {
+            "label": "ㄴ",
+            "text": "동일한 물리 문제를 MLT계 대신 FLT계로 풀면 기본차원 조합이 바뀌므로 독립 파이항의 총 개수 \\(n - k\\)도 달라집니다."
+          },
+          {
+            "label": "ㄷ",
+            "text": "반복변수 묶음은 문제에 등장하는 모든 독립 기본차원을 포함해야 하며, 그 변수들만으로는 무차원 조합을 만들 수 없어야 합니다."
+          },
+          {
+            "label": "ㄹ",
+            "text": "검사에 의한 방법으로 찾은 \\(n - k\\)개의 무차원 묶음은 기본차원이 모두 소거되었으므로 서로 선형독립임이 자동으로 보장됩니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄷ, ㄹ",
+          "ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ(참): 종속변수를 빼 두면 한 파이항에만 들어가도록 구성할 수 있습니다. 포함해도 어떤 항에서는 지수가 0이 될 수 있습니다. ㄴ(거짓): MLT계와 FLT계는 \\([F] = MLT^{-2}\\)로 일대일 변환되므로 계수 \\(k\\)와 파이항 개수 \\(n - k\\)는 동일합니다. ㄷ(참): 차원 포괄과 차원 독립 두 조건이 모두 충족되어야 지수 연립방정식이 유일하게 풀립니다. ㄹ(거짓): 각 묶음이 무차원이더라도 한 묶음이 다른 묶음들의 곱·거듭제곱으로 표현되는 종속 관계일 수 있으므로, 차원행렬 계수나 대수적 비교로 선형독립성을 별도로 확인해야 합니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4",
+          "lo5"
+        ],
+        "misconception": "MLT계에서 FLT계로 기본차원 체계를 바꾸면 파이항의 개수가 달라지거나, 무차원이 된 묶음들은 자동으로 서로 선형독립이라고 오해하기 쉽습니다.",
+        "refutation": "두 기본차원 체계는 \\([F] = MLT^{-2}\\)로 일대일 변환되므로 차원행렬 계수 \\(k\\)와 파이항 수 \\(n - k\\)는 불변이며, 검사법으로 얻은 무차원군들은 대수적 독립성을 별도로 확인해야 합니다."
+      },
+      {
+        "id": "ch07-bogi-02",
+        "type": "bogi",
+        "stem": "대표 무차원수와 축소 모형 상사에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "label": "ㄱ",
+            "text": "동일한 공기를 쓰는 1:10 축소 항공기 날개 풍동 모형에서 레이놀즈수를 원형과 일치시키면 모형 풍속을 원형의 10분의 1로 낮추면 됩니다."
+          },
+          {
+            "label": "ㄴ",
+            "text": "두 파이항의 실험 데이터가 로그-로그 평면에서 기울기 \\(n\\)인 직선으로 모이면 거듭제곱 상관식 \\(\\Pi_1 = A\\Pi_2^{\\,n}\\)을 추정할 수 있습니다."
+          },
+          {
+            "label": "ㄷ",
+            "text": "소형 수리모형에서 국소 수심과 유속이 작아져 웨버수가 크게 떨어지면 원형에서는 무시하던 표면장력이 모형 유동을 왜곡할 수 있습니다."
+          },
+          {
+            "label": "ㄹ",
+            "text": "프루드 상사가 적용되는 동일 중력 비왜곡 모형에서 체적유량비 \\(\\frac{Q_m}{Q_p}\\)는 길이 축척비 \\(L_r\\)의 \\(\\frac{5}{2}\\)제곱에 비례합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄷ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ",
+          "ㄱ, ㄹ",
+          "ㄷ, ㄹ",
+          "ㄱ, ㄴ, ㄷ",
+          "ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 4,
+        "explanation": "ㄱ(거짓): 동일 유체에서 레이놀즈수 일치는 \\(V_m D_m = V_p D_p\\)이므로 축소 모형 풍속을 10배로 높여야 합니다(이로 인해 압축성 효과가 끼어들 수 있음). ㄴ(참): \\(\\log\\Pi_1 = \\log A + n\\log\\Pi_2\\)에서 직선 기울기가 지수 \\(n\\)입니다. ㄷ(참): \\(We\\)가 작을수록 관성력 대비 표면장력 비중이 커집니다. ㄹ(참): \\(Q_r = V_r L_r^2 = L_r^{\\frac{1}{2}} L_r^2 = L_r^{\\frac{5}{2}}\\)입니다.",
+        "objectives": [
+          "lo6",
+          "lo7",
+          "lo8"
+        ],
+        "misconception": "1:10 축소 모형의 레이놀즈수를 맞추려면 모형 유속도 10분의 1로 낮추면 된다고 길이와 속도의 반비례 관계를 반대로 적용하기 쉽습니다.",
+        "refutation": "동일 유체에서 레이놀즈수 \\(Re = \\frac{VD}{\\nu}\\)를 유지하려면 \\(V_m D_m = V_p D_p\\)여야 하므로, 길이를 10분의 1로 줄인 모형에서는 풍속을 오히려 10배 높여야 합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch07-essay-01",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "같은 중력장 아래 같은 물을 사용하는 1:25 축소 선박 예인수조 모형 시험에서 레이놀즈수(\\(Re\\)) 상사와 프루드수(\\(Fr\\)) 상사를 동시에 만족할 수 없는 이유를 속도 축척비 관점에서 유도하고, 실무에서 어떤 무차원수를 우선 일치시키며 나머지 효과와 얕은 하구 모형의 표면장력 왜곡은 어떻게 처리하는지 4~5문장으로 설명하시오.",
+        "modelAnswer": "길이 축척비 \\(L_r = \\frac{L_m}{L_p} = \\frac{1}{25}\\)인 축소 모형에서 같은 물(\\(\\nu_m = \\nu_p\\))과 같은 중력(\\(g_m = g_p\\))을 쓰면, 레이놀즈수 일치는 속도비 \\(V_{r,Re} = L_r^{-1} = 25\\)를 요구하는 반면 프루드수 일치는 \\(V_{r,Fr} = L_r^{\\frac{1}{2}} = \\frac{1}{5}\\)을 요구합니다. 두 속도 요구가 \\(L_r^{-\\frac{3}{2}} = 125\\)배로 정면 충돌하므로 단일 수조 시험에서 두 무차원수를 동시에 맞추는 것은 불가능합니다. 선박과 여수로 같은 자유표면 유동에서는 파도(조파저항)를 지배하는 프루드수를 우선 일치시켜 모형 속도를 정하고, 불일치하는 레이놀즈수에 따른 점성 마찰 저항 차이는 평판 마찰식 등으로 별도 계산해 보정합니다. 또한 수평 폭에 비해 수심이 매우 얕은 하구 모형에서는 동일 축척을 쓰면 수심이 밀리미터 단위로 줄어 웨버수가 급감하고 표면장력과 층류화가 개입하므로, 수직 축척을 수평보다 완만하게 키우는 왜곡 모형을 채택해 수심과 난류 상태를 확보합니다.",
+        "atomicCriteria": [
+          "동일 유체·중력 조건에서 Re 상사는 \\(V_r = L_r^{-1}\\), Fr 상사는 \\(V_r = L_r^{\\frac{1}{2}}\\)을 요구해 속도비가 정면 상충함을 수식으로 보임",
+          "자유표면 유동에서는 중력파(조파저항)가 지배하므로 프루드수 상사를 우선 일치시킨다고 명시함",
+          "불일치하는 레이놀즈수에 의한 점성 마찰 저항 차이는 별도 이론·실험 보정으로 처리함을 설명함",
+          "얕은 하구 모형의 표면장력(웨버수)·층류 왜곡을 피하기 위해 수직 축척을 완만하게 잡는 왜곡 모형을 사용한다고 연결함"
+        ],
+        "acceptedEquivalents": [
+          "동시 상사를 위해 필요한 동점성계수비 \\(\\nu_r = L_r^{\\frac{3}{2}}\\)가 물로는 달성 불가능하다는 등가 논증",
+          "마찰 저항 보정 대신 평판 경계층 마찰계수 계산 분리 또는 모형-원형 마찰 보정으로 서술한 표현"
+        ],
+        "negativeConstraints": [
+          "Re 상사와 Fr 상사의 속도비 방향을 반대로 적으면(예: Re가 저속, Fr가 고속 요구) 상충 유도 항목 0점",
+          "자유표면 선박 모형에서 프루드수 대신 레이놀즈수를 우선 맞추고 조파저항을 무시한다고 서술하면 우선 상사 항목 0점",
+          "왜곡 모형이 수직 축척을 수평보다 더 크게 축소해 수심을 더 얕게 만든다고 서술하면 왜곡 모형 항목 0점"
+        ],
+        "gradingKeywords": [
+          "Re 속도비 역수 Fr 제곱근 상충",
+          "자유표면 프루드수 우선 일치",
+          "점성 마찰 저항 별도 보정",
+          "왜곡 모형 수심 확보 표면장력 회피"
+        ],
+        "objectives": [
+          "lo6",
+          "lo8"
+        ]
+      }
+    ]
+  }
+}

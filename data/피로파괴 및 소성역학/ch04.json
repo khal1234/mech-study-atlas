@@ -1,0 +1,1844 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 1학기",
+  "subject": "피로파괴 및 소성역학",
+  "chapterNumber": 4,
+  "chapterTitle": "피로(Fatigue)와 크리프(Creep)",
+  "summary": "반복 응력 매개변수와 Basquin S-N 방정식, 수정 Goodman, Gerber, Morrow, SWT, Walker 평균응력 보정과 Palmgren-Miner 누적손상, Peterson 노치 피로감도(\\(q, k_f\\))와 수정 피로한도, Paris 피로 균열 성장 수명 적분(\\(m \\ne 2\\) 및 \\(m = 2\\)), 그리고 고온 크리프 3단계, Norton 법칙, Larson-Miller 매개변수 외삽까지 시간·반복 의존 파손을 통합합니다.",
+  "keywords": [
+    "응력진폭",
+    "평균응력",
+    "Basquin방정식",
+    "Goodman선도",
+    "PalmgrenMiner법칙",
+    "노치피로감도",
+    "Paris법칙",
+    "임계응력확대계수범위",
+    "Norton크리프법칙",
+    "LarsonMiller매개변수"
+  ],
+  "chapterIntro": {
+    "summary": "항복강도보다 훨씬 낮은 응력이더라도 하중이 되풀이되면 미세 균열이 자라 돌연 파단합니다(**피로**). 또 가스터빈 블레이드처럼 고온에서 일정 하중을 오래 받으면 시간에 따라 영구 변형이 누적되어 끊어집니다(**크리프**). 이 장에서는 S-N 곡선, 평균응력 보정, 노치 민감도, Paris 균열 진전 수명 적분, 그리고 Norton 법칙과 Larson-Miller 크리프 외삽을 한 체계로 연결합니다.",
+    "question": "매끈한 시험편에서 잰 S-N 피로한도는 실제 노치 축에 그대로 쓸 수 없으며, 균열이 한 번 생기면 왜 남은 수명의 대부분이 초기 미세 균열 구간에서 소모될까요?",
+    "prerequisite": "S-N 곡선과 크리프 곡선 기초([[기계재료@ch09:sec-fatigue-cycle|기계재료 9장]]), 기계요소 피로설계([[기계요소설계@ch04:sec-fatigue-criteria|기계요소설계 4장]]), 그리고 [[ch03:sec-k-field-geometry|3장]]의 응력확대계수 \\(K_I\\)와 파괴인성 \\(K_{Ic}\\)을 이어받습니다.",
+    "nextLink": "[[ch05:sec-plastic-models-masing|5장]]에서는 탄성 범위를 넘어서는 소성변형 거동(Ramberg-Osgood, Masing 이력, Prandtl-Reuss 유동칙)과 보·축의 탄소성 잔류응력을 다룹니다.",
+    "misconception": "「Paris 법칙 상수 \\(C\\)를 물성표에서 읽은 그대로 미터 단위 균열 \\(a\\) 적분에 넣어도 된다」고 착각하기 쉽지만, \\(C\\)가 \\(\\mathrm{mm/cycle}\\) 기준이면 미터 적분 시 반드시 \\(10^{-3}\\)을 곱해 단위를 맞추어야 1000배 오류를 막습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "일정 진폭 변동 응력의 매개변수(\\(\\sigma_a,\\ \\sigma_m,\\ R,\\ \\Delta\\sigma\\))를 구하고, Basquin 응력-수명 방정식(\\(\\sigma_a = \\sigma'_f(2N_f)^b\\))으로 완전교번 피로수명을 계산할 수 있습니다.",
+      "text": "일정 진폭 변동 응력의 매개변수(\\(\\sigma_a,\\ \\sigma_m,\\ R,\\ \\Delta\\sigma\\))를 구하고, Basquin 응력-수명 방정식(\\(\\sigma_a = \\sigma'_f(2N_f)^b\\))으로 완전교번 피로수명을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-cyclic-stress-sn"
+      ],
+      "relatedFormulas": [
+        "df-04-basquin-mean"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "수정 Goodman, Gerber, Morrow, SWT 관계로 등가 완전교번응력 \\(\\sigma_{ar}\\) 을 구하고, Palmgren-Miner 누적손상 법칙으로 변동 진폭 블록 수명 \\(B_f\\) 를 산정할 수 있습니다.",
+      "text": "수정 Goodman, Gerber, Morrow, SWT 관계로 등가 완전교번응력 \\(\\sigma_{ar}\\) 을 구하고, Palmgren-Miner 누적손상 법칙으로 변동 진폭 블록 수명 \\(B_f\\) 를 산정할 수 있습니다.",
+      "relatedSections": [
+        "sec-mean-stress-haigh"
+      ],
+      "relatedFormulas": [
+        "df-04-basquin-mean"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "Peterson, Neuber 식으로 노치 피로감도 \\(q\\) 와 피로응력집중계수 \\(k_f\\) 를 구하고, 크기, 표면, 평균응력 효과를 반영해 노치 부재의 허용 응력을 계산할 수 있습니다.",
+      "text": "Peterson, Neuber 식으로 노치 피로감도 \\(q\\) 와 피로응력집중계수 \\(k_f\\) 를 구하고, 크기, 표면, 평균응력 효과를 반영해 노치 부재의 허용 응력을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-notch-surface-size"
+      ],
+      "relatedFormulas": [
+        "df-04-notch-kf"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "Paris 균열 성장 법칙(\\(\\frac{da}{dN} = C(\\Delta K)^m\\))과 Walker \\(R\\)-비율 보정을 이용해 초기 균열 \\(a_i\\) 에서 임계 균열 \\(a_f\\) 까지의 진전 수명 \\(N_{if}\\) 를 적분할 수 있습니다.",
+      "text": "Paris 균열 성장 법칙(\\(\\frac{da}{dN} = C(\\Delta K)^m\\))과 Walker \\(R\\)-비율 보정을 이용해 초기 균열 \\(a_i\\) 에서 임계 균열 \\(a_f\\) 까지의 진전 수명 \\(N_{if}\\) 를 적분할 수 있습니다.",
+      "relatedSections": [
+        "sec-paris-crack-growth"
+      ],
+      "relatedFormulas": [
+        "df-04-paris-life"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "크리프 3단계 곡선과 Norton 정상상태 변형률 속도 식을 적용하고, Larson-Miller 매개변수 \\(P_{LM} = T(\\log_{10} t_r + C)\\) 로 고온 파단 수명을 외삽할 수 있습니다.",
+      "text": "크리프 3단계 곡선과 Norton 정상상태 변형률 속도 식을 적용하고, Larson-Miller 매개변수 \\(P_{LM} = T(\\log_{10} t_r + C)\\) 로 고온 파단 수명을 외삽할 수 있습니다.",
+      "relatedSections": [
+        "sec-creep-larson-miller"
+      ],
+      "relatedFormulas": [
+        "df-04-larson-miller"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "4장 피로 수명, 평균응력, 노치, Paris 균열 성장, 크리프 핵심 참조표",
+    "headers": [
+      "구분·영역",
+      "핵심 식·정의",
+      "물리 기제·적용 대상",
+      "설계 경계·주의점"
+    ],
+    "headersPlain": [
+      "구분·영역",
+      "핵심 식·정의",
+      "물리 기제·적용 대상",
+      "설계 경계·주의점"
+    ],
+    "rows": [
+      [
+        "반복응력 및 Basquin",
+        "\\(\\sigma_a = \\frac{\\sigma_{\\max}-\\sigma_{\\min}}{2},\\ \\sigma_a = \\sigma'_f(2N_f)^b\\)",
+        "고주기 로그-로그 직선; 강재 \\(\\sigma_e \\approx 0.5\\sigma_u\\)",
+        "뚜렷한 수평 피로한도가 없는 알루미늄·구리 합금은 목표 수명별 피로강도 적용"
+      ],
+      [
+        "평균응력 및 Miner 손상",
+        "\\(\\sigma_{ar,M} = \\frac{\\sigma_a\\sigma'_f}{\\sigma'_f-\\sigma_m},\\ \\sigma_{ar,W} = \\sigma_{\\max}^{1-\\gamma}\\sigma_a^\\gamma,\\ B_f = \\left(\\sum \\frac{N_j}{N_{fj}}\\right)^{-1}\\)",
+        "Morrow(강재), SWT(\\(\\gamma=0.5\\), 알루미늄), Goodman(보수)",
+        "변동 하중의 큰 평균 이동 사이클 누락 금지; 순서 효과 미반영"
+      ],
+      [
+        "노치 피로감도 및 보정",
+        "\\(q = \\frac{\\rho}{\\rho + \\alpha},\\ k_f = 1 + q(k_t - 1),\\ S_{er} = \\frac{m_e m_d m_s \\sigma_u}{k_f}\\)",
+        "응력 구배·국부 항복으로 \\(1 \\le k_f \\le k_t\\)",
+        "초고장력강은 \\(\\alpha\\downarrow, q \\to 1\\)로 노치에 극히 민감"
+      ],
+      [
+        "Paris 균열 성장 수명",
+        "\\(\\frac{da}{dN} = C(\\Delta K)^m,\\ N_{if} = \\frac{a_f^{1-m/2} - a_i^{1-m/2}}{C(F\\Delta S\\sqrt{\\pi})^m(1-0.5m)}\\)",
+        "영역 II 안정 진전; \\(m=2\\) 시 \\(\\frac{1}{\\pi C(F\\Delta S)^2}\\ln\\frac{a_f}{a_i}\\)",
+        "\\(C_{\\mathrm{m}} = C_{\\mathrm{mm}}\\times 10^{-3}\\) 필수; 초기 균열 \\(a_i\\)가 수명 지배"
+      ],
+      [
+        "크리프 및 Larson-Miller",
+        "\\(\\dot{\\varepsilon}_{sc} = A_0\\sigma^n e^{-Q/RT},\\ P_{LM} = T(\\log_{10} t_r + C)\\)",
+        "\\(T > 0.3\\sim 0.4T_m\\); 2차 정상상태 최소 속도 기준",
+        "이 표의 기준은 온도 K, 파단 시간 h, 상용로그 \\(\\log_{10}\\)"
+      ]
+    ],
+    "footnote": "4장 2대 치명 단위 체크: ① Paris 적분 첫 줄 \\(C_{\\mathrm{m}} = C_{\\mathrm{mm}} \\times 10^{-3}\\) ② Larson-Miller 첫 줄 \\(T = T_C + 273\\,\\mathrm{K}\\) 및 상용로그 \\(\\log_{10}\\) 확인"
+  },
+  "stageAssets": {
+    "causal-ch04-fatigue-creep": {
+      "id": "causal-ch04-fatigue-creep",
+      "targetSection": "sec-cyclic-stress-sn",
+      "driver": "causal-board",
+      "tabLabel": "② 피로 수명, 노치, Paris, 크리프 인과 보드",
+      "title": "S-N 응력-수명 설계에서 평균응력·노치 보정, 파괴역학 기반 균열 진전, 고온 크리프로 이어지는 수명 예측 사슬",
+      "states": [
+        {
+          "btn": "1. S-N 곡선과 평균응력",
+          "chain": "반복 슬립 미세균열 누적 → 로그-로그 직선 Basquin 식 → 인장 평균응력(\\(\\sigma_m > 0\\))이 균열을 열어 등가 완전교번응력 \\(\\sigma_{ar}\\) 상승 → 변동 하중은 Miner 손상 합산",
+          "chunks": [
+            "\\sigma_a = \\sigma'_f(2N_f)^b,\\quad \\sigma_{ar} = \\sigma_{\\max}^{1-\\gamma}\\sigma_a^\\gamma"
+          ],
+          "note": "수평 피로한도가 뚜렷하지 않은 재료는 목표 사이클 수 기준 유한 피로강도를 명시합니다."
+        },
+        {
+          "btn": "2. 노치 민감도와 실부품 보정",
+          "chain": "노치 뿌리 응력 구배와 미세 소성 완충 → \\(k_f = 1 + q(k_t - 1) \\le k_t\\) → 고강도강일수록 \\(\\alpha\\) 감소로 \\(q \\to 1\\) → 크기·표면 보정 후 \\(k_f\\)로 나누어 허용 응력 산출",
+          "chunks": [
+            "q = \\frac{\\rho}{\\rho + \\alpha},\\quad \\frac{S_a}{S_{er}} + \\frac{S_m}{\\sigma_u} = \\frac{1}{X_S}"
+          ],
+          "note": "고강도 소재일수록 흠집 민감도가 커지므로 필릿 반경 확대와 압축 잔류응력 도입이 선행되어야 합니다."
+        },
+        {
+          "btn": "3. Paris 균열 성장 지배",
+          "chain": "초기 결함 \\(a_i\\) 존재 → 영역 II \\(\\frac{da}{dN} = C(\\Delta K)^m\\) 적분 → \\(m \\ge 3\\) 음의 지수 때문에 작은 초기 균열 \\(a_i\\) 구간에서 전체 수명의 대부분 소모",
+          "chunks": [
+            "N_{if} = \\frac{a_f^{1-m/2} - a_i^{1-m/2}}{C(F\\Delta S\\sqrt{\\pi})^m(1-0.5m)}\\ (m\\ne 2)"
+          ],
+          "note": "\\(m = 2\\)에서는 분모가 0이 되므로 자연로그 식을 쓰고, \\(C\\)의 mm → m 환산을 절대 누락하지 않습니다."
+        },
+        {
+          "btn": "4. 고온 크리프와 L-M 외삽",
+          "chain": "\\(T > 0.3\\sim 0.4T_m\\) 고온 확산·전위 상승 → 1차 감속, 2차 정상상태(Norton), 3차 가속 파단 → Arrhenius 활성화 에너지를 \\(P_{LM} = T(\\log_{10} t_r + C)\\)로 묶어 단기 고온 시험을 장기 운전으로 외삽",
+          "chunks": [
+            "\\dot{\\varepsilon}_{sc} = A_0\\sigma^n e^{-Q/RT},\\quad P_{LM} = T(\\log_{10} t_r + C)"
+          ],
+          "note": "이 장의 보정식에는 절대온도(K)와 시간(h)의 상용로그를 씁니다. 자료마다 온도 눈금과 시간 단위를 확인합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-cyclic-stress-sn",
+        "num": "4.1절",
+        "heading": "변동 응력 매개변수와 S-N 곡선·Basquin 식",
+        "topicTag": "응력진폭, 평균응력, 응력비 R, Basquin 방정식, 피로한도",
+        "defaultAsset": "fig-04-sn-basquin",
+        "assets": [
+          "fig-04-sn-basquin",
+          "causal-ch04-fatigue-creep"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-sn-basquin",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "실험 S-N 데이터 두 점",
+            "rationale": "AISI 4340 강재와 2024 알루미늄의 Basquin 로그-로그 S-N 곡선을 비교해 강재 피로한도 구간과 예시 알루미늄 합금의 연속 하강 거동을 시각화했습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 284.0' role='img' aria-label='AISI 4340 강재와 2024 알루미늄의 로그-로그 S-N 곡선 비교'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>Basquin 로그-로그 S-N 곡선 비교</text><g class='axis'><line x1='72.0' y1='250.0' x2='413.5' y2='250.0' stroke='#3a4252' stroke-width='1.6'/><path d='M424.00 250.00 L413.50 254.40 L413.50 245.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='78.0' y1='256.0' x2='78.0' y2='72.5' stroke='#3a4252' stroke-width='1.6'/><path d='M78.00 62.00 L82.40 72.50 L73.60 72.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='432.0' y='255.0' font-size='15.5' text-anchor='start' fill='#1f2933'>N<tspan dy='2.5' font-size='85%'>f</tspan></text><text class='axis-name svg-math' x='89.2' y='61.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>a</tspan><tspan dy='-2.5' font-size='100%'> (MPa)</tspan></text><line x1='78.0' y1='250.0' x2='78.0' y2='256.0' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='78.0' y='276.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>10³</text><line x1='277.2' y1='250.0' x2='277.2' y2='256.0' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='277.2' y='276.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>10⁶</text><line x1='410.0' y1='250.0' x2='410.0' y2='256.0' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='410.0' y='276.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>10⁸</text><line x1='72.0' y1='236.4' x2='78.0' y2='236.4' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='64.0' y='241.6' font-size='15.5' text-anchor='end' fill='#1f2933'>100</text><line x1='72.0' y1='138.3' x2='78.0' y2='138.3' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='64.0' y='143.5' font-size='15.5' text-anchor='end' fill='#1f2933'>500</text><line x1='72.0' y1='96.0' x2='78.0' y2='96.0' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='64.0' y='101.2' font-size='15.5' text-anchor='end' fill='#1f2933'>1000</text><line class='guide' x1='277.2' y1='154.0' x2='277.2' y2='248.0' stroke='#8b929c' stroke-width='1.3' stroke-dasharray='6 4'/><path d='M78.0 106.9 L84.6 108.3 L91.3 109.6 L97.9 111.0 L104.6 112.4 L111.2 113.8 L117.8 115.1 L124.5 116.5 L131.1 117.9 L137.8 119.2 L144.4 120.6 L151.0 122.0 L157.7 123.3 L164.3 124.7 L171.0 126.1 L177.6 127.5 L184.2 128.8 L190.9 130.2 L197.5 131.6 L204.2 132.9 L210.8 134.3 L217.4 135.7 L224.1 137.0 L230.7 138.4 L237.4 139.8 L244.0 141.2 L250.6 142.5 L257.3 143.9 L263.9 145.3 L270.6 146.6 L277.2 148.0 L410.0 148.0' fill='none' stroke='#1d4ed8' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/><path d='M78.0 149.7 L86.3 151.5 L94.6 153.3 L102.9 155.1 L111.2 156.9 L119.5 158.6 L127.8 160.4 L136.1 162.2 L144.4 164.0 L152.7 165.8 L161.0 167.6 L169.3 169.4 L177.6 171.2 L185.9 173.0 L194.2 174.8 L202.5 176.6 L210.8 178.3 L219.1 180.1 L227.4 181.9 L235.7 183.7 L244.0 185.5 L252.3 187.3 L260.6 189.1 L268.9 190.9 L277.2 192.7 L285.5 194.4 L293.8 196.2 L302.1 198.0 L310.4 199.8 L318.7 201.6 L327.0 203.4 L335.3 205.2 L343.6 207.0 L351.9 208.8 L360.2 210.6 L368.5 212.4 L376.8 214.1 L385.1 215.9 L393.4 217.7 L401.7 219.5 L410.0 221.3' fill='none' stroke='#c2410c' stroke-width='2.4' stroke-dasharray='6 4' stroke-linejoin='round'/><circle cx='277.2' cy='148.0' r='4.4' fill='#1d4ed8' stroke='#ffffff' stroke-width='1.2'/><text x='348.0' y='130.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#1d4ed8'>피로한도</text><rect x='444.0' y='74.0' width='180.0' height='158.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line x1='454.0' y1='98.0' x2='474.0' y2='98.0' stroke='#1d4ed8' stroke-width='2.6'/><text x='482.0' y='103.0' font-size='15.5' text-anchor='start' fill='#1f2933'>4340 강재</text><line x1='454.0' y1='130.0' x2='474.0' y2='130.0' stroke='#c2410c' stroke-width='2.4' stroke-dasharray='6 4'/><text x='482.0' y='135.0' font-size='15.5' text-anchor='start' fill='#1f2933'>2024 알루미늄</text><text x='454.0' y='172.0' font-size='15.5' text-anchor='start' fill='#475569'>기울기 b (로그축)</text><text x='454.0' y='210.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#c2410c'>알루미늄 피로한도 없음</text></svg>",
+            "afterParagraph": 9,
+            "title": "강재와 알루미늄의 S-N 곡선과 Basquin 기울기",
+            "caption": "강재는 100만 사이클 부근에 피로한도가 나타나지만 알루미늄은 계속 하강합니다.",
+            "tabLabel": "강재·알루미늄 S-N 곡선"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-cyclic-stress-sn-b1",
+            "anchor": "일정 진폭 반복하중은 응력진폭 \\(\\sigma_a\\), 평균응력 \\(\\sigma_m\\), 응력비 \\(R = \\frac{\\sigma_{\\min}}{\\sigma_{\\max}}\\)으로 정의되며, 완전교번 고주기 S-N 직선은 Basquin 방정식 \\(\\sigma_a = \\sigma'_f(2N_f)^b\\)을 따릅니다.",
+            "prose": "일정 진폭 반복하중의 최대·최소 응력 \\(\\sigma_{\\max},\\ \\sigma_{\\min}\\)으로부터 **응력진폭** \\(\\sigma_a\\), **평균응력** \\(\\sigma_m\\), 응력범위 \\(\\Delta\\sigma\\), 그리고 응력비 \\(R\\)을 정의합니다([[기계재료@ch09:sec-fatigue-cycle|기계재료 9장]]).\n\n\\(\\sigma_a = \\frac{\\Delta\\sigma}{2} = \\frac{\\sigma_{\\max} - \\sigma_{\\min}}{2}, \\qquad \\sigma_m = \\frac{\\sigma_{\\max} + \\sigma_{\\min}}{2}, \\qquad R = \\frac{\\sigma_{\\min}}{\\sigma_{\\max}}\\)\n\n완전교번(\\(\\sigma_m = 0,\\ R = -1\\)) 시험 데이터를 로그-로그 좌표에 그리면 고주기 영역에서 직선을 이루며, 반사이클 수 \\(2N_f\\), 피로강도계수 \\(\\sigma'_f\\), 피로강도지수 \\(b < 0\\)로 쓰는 **Basquin 방정식**을 따릅니다.\n\n\\(\\sigma_a = \\sigma'_f (2N_f)^b = A N_f^B \\qquad (B = b,\\ A = \\sigma'_f 2^b)\\)\n\n반복 하중의 기본 파형은 응력비 \\(R = \\frac{\\sigma_{\\min}}{\\sigma_{\\max}}\\) 하나로 성격이 즉시 분류됩니다. 회전축 굽힘처럼 인장과 압축이 대칭으로 교번하는 완전교번 하중은 \\(R = -1\\)(\\(\\sigma_m = 0\\)), 하중이 0과 최대 인장 사이를 오가는 편진 인장은 \\(R = 0\\)(\\(\\sigma_m = \\sigma_a\\)), 일정 정적 하중은 \\(R = +1\\)에 해당합니다. Basquin 식에서 \\(2N_f\\)는 1사이클이 두 번의 하중 반전(reversals)으로 이루어지므로 반사이클 수를 뜻하며, 피로강도계수 \\(\\sigma'_f\\)는 1반사이클(\\(2N_f = 1\\)) 외삽 응력에 해당합니다. 예를 들어 \\(\\sigma'_f = 1758\\,\\mathrm{MPa},\\ b = -0.0977\\)인 합금강 매끈한 시편에 완전교번 \\(\\sigma_a = 600\\,\\mathrm{MPa}\\)이 걸리면 예상 수명은 \\(N_f = \\frac{1}{2}\\left(\\frac{600}{1758}\\right)^{1/(-0.0977)} = 3.00\\times 10^4\\) 사이클입니다.",
+            "stageState": {
+              "assetId": "fig-04-sn-basquin",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "반복 응력비 분류와 Basquin 로그-로그 선형 모델",
+              "chunks": [
+                "\\sigma_a = \\frac{\\sigma_{\\max} - \\sigma_{\\min}}{2}, \\qquad \\sigma_m = \\frac{\\sigma_{\\max} + \\sigma_{\\min}}{2}, \\qquad \\sigma_a = \\sigma'_f(2N_f)^b"
+              ],
+              "items": [
+                "고주기 적용 범위: Basquin 응력-수명법은 거시적 소성 변형이 무시할 만큼 작은 고주기 피로(대략 \\(N_f > 10^3\\sim 10^4\\) 사이클)에서 유효하며, 저주기 대변형 영역에서는 변형률-수명법(Coffin-Manson)이 필요합니다.",
+                "반사이클 주의: \\(\\sigma_a = \\sigma'_f(2N_f)^b\\)와 \\(\\sigma_a = A N_f^B\\)는 지수 \\(B = b\\)가 같고 계수만 \\(A = \\sigma'_f 2^b\\)만큼 다르므로, 수명 \\(N_f\\)를 풀 때 계수 \\(2\\)를 빠뜨리지 않도록 주의합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-cyclic-stress-sn-b2",
+            "anchor": "실험 S-N 두 점으로부터 기울기 \\(b\\)와 절편 \\(\\sigma'_f\\)을 결정하며, 일부 탄소강은 \\(10^6\\sim 10^7\\)회에서 평탄한 피로한도를 보이지만 많은 알루미늄 합금에서는 수평 구간이 뚜렷하지 않습니다.",
+            "prose": "S-N 실험 데이터 두 점 \\((N_1, \\sigma_1)\\)과 \\((N_2, \\sigma_2)\\)가 주어지면 로그-로그 직선 기울기로 Basquin 상수 \\(b\\)와 \\(\\sigma'_f\\)을 곧바로 결정합니다.\n\n\\(b = \\frac{\\log\\sigma_2 - \\log\\sigma_1}{\\log N_2 - \\log N_1}, \\qquad \\sigma'_f = \\sigma_1 (2 N_1)^{-b}\\)\n\n많은 탄소강·저합금강은 침입형 원소 고착 효과 덕분에 \\(10^6\\sim 10^7\\) 사이클 부근에서 곡선이 평평해지는 **피로한도(fatigue limit)** \\(\\sigma_e \\approx 0.5\\sigma_u\\)를 보입니다. 반면 뚜렷한 수평 피로한도가 나타나지 않는 알루미늄·구리 합금은 목표 수명(\\(10^7\\) 또는 \\(5\\times 10^8\\) 사이클) 기준의 유한 피로강도를 명시해 설계합니다.\n\n두 실험점 \\((N_1, \\sigma_1)\\)과 \\((N_2, \\sigma_2)\\)로부터 기울기 \\(b\\)를 구할 때는 상용로그(\\(\\log_{10}\\))나 자연로그(\\(\\ln\\)) 어느 쪽을 써도 비가 같지만, \\(\\sigma'_f = \\sigma_1 (2N_1)^{-b}\\)을 계산할 때는 반드시 반사이클 \\(2N_1\\)과 부호(\\(b < 0\\)이므로 \\(-b > 0\\))를 정확히 맞춰야 합니다. 탄소강과 저합금강에서 \\(10^6\\sim 10^7\\) 사이클 부근에 평탄한 피로한도 \\(\\sigma_e\\)가 나타나는 미시적 이유는 탄소·질소 같은 침입형 원자가 전위 주위에 Cottrell 분위기를 형성해 낮은 응력에서는 미세 슬립 이동을 고착시키기 때문입니다. 피로한도의 유무는 합금과 시험 조건에 따라 달라집니다. 부식 환경이나 고온에서는 강재도 평탄 구간이 사라질 수 있으므로 실제 조건의 피로 자료를 확인합니다.",
+            "stageState": {
+              "assetId": "causal-ch04-fatigue-creep",
+              "step": 0
+            },
+            "rigor": {
+              "title": "두 점 회귀 산정과 철강 대 비철금속 피로한도 분기",
+              "chunks": [
+                "b = \\frac{\\log\\sigma_2 - \\log\\sigma_1}{\\log N_2 - \\log N_1}, \\qquad \\sigma'_f = \\sigma_1(2N_1)^{-b}"
+              ],
+              "items": [
+                "강재 대 알루미늄 분기: 페라이트 강재는 상온 대기 중 \\(\\sigma_e \\approx 0.5\\sigma_u\\)의 수평 한도가 흔하지만, 알루미늄 합금은 \\(10^7\\)회 이후에도 허용 응력이 계속 하락하므로 반드시 기준 사이클 수를 명기합니다.",
+                "통계적 산포 경고: 표준 S-N 곡선은 대개 파괴 확률 \\(50\\,\\%\\)(중앙값) 곡선이므로 안전 중요 부품에는 신뢰도 보정계수와 충분한 응력 안전계수를 함께 적용해야 합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-sn-01",
+            "title": "편진 인장 하중의 응력비 R과 평균응력 대 진폭 비",
+            "prompt": "최소 응력이 0이고 최대 응력이 양수인 편진 인장 하중(\\(\\sigma_{\\min} = 0,\\ \\sigma_{\\max} > 0\\))에서 응력비 \\(R\\)과 \\(\\frac{\\sigma_m}{\\sigma_a}\\)은 각각 얼마인가요?",
+            "answer": "\\(R = 0\\), \\(\\frac{\\sigma_m}{\\sigma_a} = 1\\)입니다 — \\(\\sigma_a = \\sigma_m = \\frac{\\sigma_{\\max}}{2}\\)가 되기 때문입니다."
+          },
+          {
+            "id": "wu-ch04-sn-02",
+            "title": "알루미늄 합금의 목표 수명과 피로강도",
+            "prompt": "알루미늄 합금 부품이 \\(10^6\\) 사이클을 버텼다고 해서 강재처럼 무한 수명이라고 판정하면 왜 위험한가요?",
+            "answer": "많은 알루미늄·구리 합금의 피로 곡선은 장수명 영역에서도 계속 내려갑니다. 주어진 반복 수까지 파손되지 않았다는 사실로 무한 수명을 단정할 수 없습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "반복 하중 매개변수 추출과 재료군별 피로한도 판별",
+          "prompt": "비대칭 변동 하중에서 Basquin 식 적용 전 필수 확인 사항과 강재 대 알루미늄 합금의 장수명 설계 기준을 고르시오.",
+          "slot1Label": "① \\(\\sigma_{\\max} = 400\\,\\mathrm{MPa},\\ \\sigma_{\\min} = 100\\,\\mathrm{MPa}\\) 하중에 Basquin 식을 바로 적용할 수 없는 이유",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "평균응력 \\(\\sigma_m = 250\\,\\mathrm{MPa} \\ne 0\\)이므로 먼저 등가 완전교번응력 \\(\\sigma_{ar}\\)로 환산해야 함"
+            },
+            {
+              "id": "b",
+              "label": "응력비 \\(R = 0.25 > 0\\)으로 압축이 없어 피로 균열이 자라지 않기 때문"
+            },
+            {
+              "id": "c",
+              "label": "응력진폭 \\(\\sigma_a = 150\\,\\mathrm{MPa}\\)가 탄성 구간이라 무한 수명 영역이기 때문"
+            }
+          ],
+          "slot2Label": "② \\(10^8\\) 사이클 이상 운전되는 2024 알루미늄 합금 브래킷의 설계 기준",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "강재 기준과 같이 \\(10^6\\) 사이클 응력을 수평 무한 수명 피로한도로 간주해 고정"
+            },
+            {
+              "id": "y",
+              "label": "수평 피로한도가 없으므로 실제 목표 수명 \\(10^8\\) 사이클의 유한 피로강도를 직접 산출"
+            },
+            {
+              "id": "z",
+              "label": "인장강도의 절반 \\(0.5\\sigma_u\\)을 사이클 수와 무관한 무한 피로한도로 일괄 적용"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "Basquin 식은 완전교번(\\(\\sigma_m = 0\\)) 기준이므로 평균응력 보정이 선행되어야 하며, 이 알루미늄 합금에서는 목표 수명의 유한 피로강도를 씁니다.",
+          "errMsg": "양의 평균응력은 수명을 크게 줄이므로 등가 \\(\\sigma_{ar}\\) 환산이 필수이며, 이 예에서는 수평 피로한도를 가정하지 않습니다.",
+          "objectives": [
+            "lo1"
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-04-al-endurance",
+            "belief": "알루미늄 부품도 강재처럼 100만 회에서 버티면 무한 수명이라고 판단해도 됩니다.",
+            "refute": "많은 알루미늄·구리 합금은 1000만 회 이후에도 피로강도가 계속 감소할 수 있습니다.",
+            "why": "합금의 조성과 표면 상태, 하중 조건과 환경에 따라 장수명 구간의 기울기가 달라지기 때문입니다.",
+            "model": "피로한도가 뚜렷하지 않으면 목표 반복 수에서의 피로강도를 명시합니다.",
+            "note": "100만 회까지 견딘 시험만으로 그 이후의 피로강도가 일정하다고 결론 내릴 수 없습니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-mean-stress-haigh",
+        "num": "4.2절",
+        "heading": "평균응력 보정과 Palmgren-Miner 누적손상",
+        "topicTag": "수정 Goodman, Gerber, Morrow, SWT, Walker, Palmgren-Miner 누적손상",
+        "defaultAsset": "fig-04-haigh-diagram",
+        "assets": [
+          "fig-04-haigh-diagram",
+          "causal-ch04-fatigue-creep"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-haigh-diagram",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "실제 부품에는 정적 자중이나 예압 때문에",
+            "rationale": "평균응력 \\(\\sigma_m\\) 에 따른 허용 응력진폭 \\(\\sigma_a\\) 변화를 수정 Goodman 직선(\\(\\sigma_u\\) 절편), Gerber 포물선, Morrow 직선(\\(\\sigma'_f\\) 절편)으로 비교해 보수성과 적합성을 시각화합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 280.0' role='img' aria-label='평균응력에 따른 피로강도 변화(Haigh 선도): Goodman, Gerber, Morrow 비교'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>평균응력 보정 선도 (Goodman, Gerber, Morrow)</text><g class='axis'><line x1='78.0' y1='246.0' x2='359.5' y2='246.0' stroke='#3a4252' stroke-width='1.6'/><path d='M370.00 246.00 L359.50 250.40 L359.50 241.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='84.0' y1='252.0' x2='84.0' y2='66.5' stroke='#3a4252' stroke-width='1.6'/><path d='M84.00 56.00 L88.40 66.50 L79.60 66.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='378.0' y='251.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>m</tspan></text><text class='axis-name svg-math' x='95.2' y='55.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>a</tspan></text><line x1='84.0' y1='117.1' x2='274.7' y2='246.0' stroke='#D55E00' stroke-width='2.6'/><path class='guide' d='M84.0 117.1 L88.8 117.2 L93.5 117.4 L98.3 117.8 L103.1 118.4 L107.8 119.1 L112.6 120.0 L117.4 121.0 L122.1 122.3 L126.9 123.6 L131.7 125.2 L136.4 126.8 L141.2 128.7 L146.0 130.7 L150.7 132.9 L155.5 135.2 L160.3 137.7 L165.0 140.4 L169.8 143.2 L174.6 146.2 L179.3 149.3 L184.1 152.6 L188.9 156.1 L193.7 159.7 L198.4 163.5 L203.2 167.5 L208.0 171.6 L212.7 175.8 L217.5 180.3 L222.3 184.9 L227.0 189.6 L231.8 194.5 L236.6 199.6 L241.3 204.8 L246.1 210.2 L250.9 215.8 L255.6 221.5 L260.4 227.4 L265.2 233.4 L269.9 239.6 L274.7 246.0' fill='none' stroke='#009E73' stroke-width='2.4' stroke-dasharray='7 4'/><line x1='84.0' y1='117.1' x2='341.4' y2='246.0' stroke='#0072B2' stroke-width='2.6'/><circle cx='84.0' cy='117.1' r='4.2' fill='#3a4252' stroke='#ffffff' stroke-width='1.2'/><circle cx='274.7' cy='246.0' r='4.2' fill='#D55E00' stroke='#ffffff' stroke-width='1.2'/><circle cx='341.4' cy='246.0' r='4.2' fill='#0072B2' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='70.0' y='122.1' font-size='15.5' text-anchor='end' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>ar</tspan></text><line x1='274.7' y1='246.0' x2='274.7' y2='252.0' stroke='#D55E00' stroke-width='1.8'/><line x1='341.4' y1='246.0' x2='341.4' y2='252.0' stroke='#0072B2' stroke-width='1.8'/><text class='svg-math' x='274.7' y='272.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>u</tspan></text><text class='svg-math' x='341.4' y='272.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#0072B2'>σ<tspan dy='-3.5' font-size='85%'>′</tspan><tspan dy='6.0' dx='-3.8' font-size='85%'>f</tspan></text><rect x='414.0' y='62.0' width='208.0' height='158.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line x1='424.0' y1='86.0' x2='448.0' y2='86.0' stroke='#0072B2' stroke-width='2.6'/><text x='456.0' y='91.0' font-size='15.5' text-anchor='start' fill='#0072B2'>Morrow (강재 적합)</text><line class='guide' x1='424.0' y1='118.0' x2='448.0' y2='118.0' stroke='#009E73' stroke-width='2.4' stroke-dasharray='7 4'/><text x='456.0' y='123.0' font-size='15.5' text-anchor='start' fill='#009E73'>Gerber 포물선</text><line x1='424.0' y1='150.0' x2='448.0' y2='150.0' stroke='#D55E00' stroke-width='2.6'/><text x='456.0' y='155.0' font-size='15.5' text-anchor='start' fill='#D55E00'>Goodman (보수적)</text><text x='424.0' y='198.0' font-size='15.5' text-anchor='start' fill='#475569'>인장 평균응력 시 σ<tspan dy='2.5' font-size='85%'>a</tspan><tspan dy='-2.5' font-size='100%'> 감소</tspan></text></svg>",
+            "afterParagraph": 2,
+            "title": "평균응력 보정 Haigh 선도 비교",
+            "caption": "인장 평균응력이 커질수록 허용 응력진폭이 줄며 수정 Goodman이 가장 보수적입니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-mean-stress-haigh-b1",
+            "anchor": "인장 평균응력은 균열을 열어 피로수명을 크게 낮추므로 수정 Goodman, Morrow, SWT, Walker 식으로 등가 완전교번응력 \\(\\sigma_{ar}\\)을 구한 뒤 Basquin 식에 대입합니다.",
+            "prose": "실제 부품에는 정적 자중이나 조립 예압, 잔류응력 때문에 양의 **평균응력** \\(\\sigma_m > 0\\)이 반복 진폭과 함께 걸립니다. 인장 평균응력은 미세 균열면을 열어 두어 같은 응력진폭 \\(\\sigma_a\\)에서도 피로수명을 크게 떨어뜨리는 반면, 압축 평균응력(\\(\\sigma_m < 0\\))은 균열면을 닫아 수명을 늘립니다. 따라서 [[기계요소설계@ch04:sec-fatigue-criteria|기계요소설계 4장]]과 같이 주어진 \\((\\sigma_a, \\sigma_m)\\) 조합을 동일한 수명을 주는 **등가 완전교번응력** \\(\\sigma_{ar}\\)으로 환산한 뒤 Basquin 식 \\(\\sigma_{ar} = \\sigma'_f(2N_f)^b\\)에 대입합니다.\n\n| 평균응력 보정식 | 수식 (\\(\\sigma_{ar}\\) 풀이) | 특징 및 적용 재료 |\n|---|---|---|\n| **수정 Goodman** | \\(\\sigma_{ar} = \\frac{\\sigma_a \\sigma_u}{\\sigma_u - \\sigma_m}\\) | 인장 평균응력에서 보수적 설계 기준 |\n| **Gerber 포물선** | \\(\\frac{\\sigma_a}{\\sigma_{ar}} + \\left(\\frac{\\sigma_m}{\\sigma_u}\\right)^2 = 1\\) | \\(\\sigma_m \\ge 0\\) 평균 경향 적합(비보수적 위험) |\n| **Morrow (\\(\\sigma'_f\\))** | \\(\\sigma_{ar} = \\frac{\\sigma_a \\sigma'_f}{\\sigma'_f - \\sigma_m}\\) | 강재 인장·압축 모두 적합(알루미늄 비권장) |\n| **SWT (상수 불필요)** | \\(\\sigma_{ar} = \\sqrt{\\sigma_{\\max}\\sigma_a} = \\sigma_{\\max}\\sqrt{\\frac{1 - R}{2}}\\) | \\(\\sigma_{\\max} > 0\\), 알루미늄 등 비철금속에 우수 |\n| **Walker** | \\(\\sigma_{ar} = \\sigma_{\\max}^{1 - \\gamma}\\,\\sigma_a^{\\gamma}\\) | 재료 지수 \\(\\gamma \\approx 0.4\\sim 0.8\\) (\\(\\gamma = 0.5\\)면 SWT) |\n\nHaigh 선도(\\(\\sigma_m\\)-\\(\\sigma_a\\) 평면)에서 Goodman 직선이 지나치게 보수적이고 SWT 식이 재료별 평균응력 민감도 차이를 구분하지 못할 때는 재료 상수 \\(\\gamma\\)를 조정하는 **Walker 식**이 가장 유연한 대안이 됩니다. Walker 식은 \\(\\gamma = 0.5\\)일 때 SWT 식과 완전히 일치하고, \\(\\gamma = 1.0\\)이면 평균응력 영향이 0인 완전교번 식으로 환원됩니다. 예를 들어 \\(\\sigma_u = 1172,\\ \\sigma'_f = 1758\\,\\mathrm{MPa},\\ b = -0.0977\\)인 강재에 \\(\\sigma_a = 450,\\ \\sigma_m = 200\\,\\mathrm{MPa}\\)이 걸리면 Morrow 식으로 \\(\\sigma_{ar} = \\frac{450\\times 1758}{1758 - 200} = 507.8\\,\\mathrm{MPa}\\), 예상 수명 \\(N_f = 1.66\\times 10^5\\) 사이클이 얻어집니다.",
+            "stageState": {
+              "assetId": "fig-04-haigh-diagram",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "Haigh 선도 보정식 선택 기준과 압축 평균응력 경계",
+              "chunks": [
+                "\\sigma_{ar,\\text{Morrow}} = \\frac{\\sigma_a \\sigma'_f}{\\sigma'_f - \\sigma_m}, \\qquad \\sigma_{ar,\\text{SWT}} = \\sqrt{\\sigma_{\\max}\\sigma_a}, \\qquad \\sigma_{ar,\\text{Walker}} = \\sigma_{\\max}^{1-\\gamma}\\sigma_a^{\\gamma}"
+              ],
+              "items": [
+                "재료별 적합도: 강재의 인장·압축 평균응력에는 Morrow 식이, 알루미늄·티타늄 등 비철금속의 \\(\\sigma_{\\max} > 0\\) 구간에는 별도 추가 상수가 필요 없는 SWT 식이 실험 데이터와 잘 맞습니다.",
+                "항복 경계 병행: 수정 Goodman이나 Morrow는 피로 파손 경계만 제공하므로, 높은 평균응력 영역에서는 최대응력이 항복을 넘지 않는지 Langer 정적 항복선(\\(\\sigma_a + \\sigma_m \\le \\sigma_o\\))을 반드시 함께 검토합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-mean-stress-haigh-b2",
+            "anchor": "변동 진폭 하중 이력에서는 1블록 내 각 사이클 손상 분율의 합 \\(D_b = \\sum \\frac{N_j}{N_{fj}}\\)이 1에 이를 때 파단하는 Palmgren-Miner 규칙으로 반복 블록 수 \\(B_f = \\frac{1}{D_b}\\)을 산정합니다.",
+            "prose": "운전 중 하중 진폭과 평균 수준이 계단처럼 바뀌는 변동 진폭 이력에서는, 1회 반복 블록 안의 각 응력 사이클 \\(j\\)가 유발하는 손상 분율 \\(\\frac{N_j}{N_{fj}}\\)을 합산해 1에 도달할 때 파단한다고 보는 **Palmgren-Miner 선형 누적손상 법칙**을 씁니다.\n\n\\(B_f \\sum_{\\text{block}} \\frac{N_j}{N_{fj}} = 1 \\qquad \\Longrightarrow \\qquad B_f = \\left(\\sum_{\\text{block}} \\frac{N_j}{N_{fj}}\\right)^{-1}\\)\n\n주의할 점은 작은 부사이클뿐 아니라 평균 수준 이동이 만들어 내는 최댓값–최솟값 큰 응력범위 사이클을 반드시 포함해야 한다는 것과, 선형 중첩이 과하중 잔류응력 같은 **하중 순서 효과**를 담지 못하므로 중요 구조물에서는 손상 합 0.3~0.5 수준의 보수적 수명 안전계수를 두어야 한다는 점입니다.\n\n실제 변동 하중 이력에서 각 사이클을 집계할 때는 작은 진폭의 부사이클(minor cycle)만 따로 세는 오류를 피해야 합니다. 하중 평균 수준이 크게 오르내리는 구간에서는 전체 최댓값과 최솟값을 잇는 주사이클(major cycle)이 가장 큰 응력범위를 만들어 손상의 대부분을 차지하므로, 레인플로우 집계법(rainflow counting)으로 닫힌 이력 루프마다 \\((\\sigma_{aj}, \\sigma_{mj})\\) 쌍을 빠짐없이 추출한 뒤 1블록당 손상 합 \\(D_b = \\sum \\frac{n_i}{N_{fi}}\\)과 반복 가능 블록 수 \\(B_f = \\frac{1}{D_b}\\)를 계산합니다. 또한 Palmgren-Miner 규칙은 높은 응력 뒤에 낮은 응력이 올 때와 그 반대의 차이를 구별하지 못하므로, 실제 하중 순서에 따른 산포를 감안해 보수적 누적손상 한계를 적용합니다.",
+            "stageState": {
+              "assetId": "causal-ch04-fatigue-creep",
+              "step": 0
+            },
+            "rigor": {
+              "title": "Palmgren-Miner 블록 손상 산정과 하중 순서 한계",
+              "chunks": [
+                "D_b = \\sum_{\\text{block}}\\frac{N_j}{N_{fj}}, \\qquad B_f = \\frac{1}{D_b}"
+              ],
+              "items": [
+                "미세 사이클 누락 방지: 다단계 변동 하중 블록에서는 각 단계 내부의 소사이클뿐 아니라 단계 전환 시 형성되는 최대 피크-최소 골짜기 조합의 큰 사이클을 반드시 포함해야 수명 과대평가를 막습니다.",
+                "선형 모델 한계: 인장 과하중이 균열 선단에 압축 잔류응력을 남겨 후속 균열 성장을 늦추거나, 반대로 초기 고응력이 미세균열을 앞당겨 피로한도 이하 저응력도 손상을 일으키는 비선형 순서 효과는 Miner 식에 반영되지 않으므로 중요 부품은 \\(D_{\\text{allow}} = 0.3\\sim 0.5\\)로 보수 설계합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-haigh-01",
+            "title": "변동 하중 블록에서 평균 수준 이동 큰 사이클 누락 위험",
+            "prompt": "변동 하중에서 작은 진폭 부사이클만 세고 평균 수준 변화가 만드는 큰 최댓값-최솟값 사이클 1회를 빠뜨리면 수명 \\(B_f\\) 예측에 어떤 오류가 생기나요?",
+            "answer": "빠뜨린 사이클의 손상이 양수라면 마이너 법칙으로 더한 블록당 손상이 작아져 수명 \\(B_f\\)를 과대평가합니다. 오차의 크기는 누락한 손상이 전체에서 차지하는 비율로 정해집니다."
+          },
+          {
+            "id": "wu-ch04-haigh-02",
+            "title": "Walker 식의 지수 γ 극한 해석",
+            "prompt": "Walker 평균응력 식 \\(\\sigma_{ar} = \\sigma_{\\max}^{1-\\gamma}\\sigma_a^\\gamma\\)에서 \\(\\gamma = 0.5\\)와 \\(\\gamma = 1.0\\)은 각각 어떤 물리적·수식적 의미를 갖나요?",
+            "answer": "\\(\\gamma = 0.5\\)는 SWT 식(\\(\\sqrt{\\sigma_{\\max}\\sigma_a}\\))과 완전히 같아지고, \\(\\gamma = 1.0\\)은 평균응력 영향이 전혀 없는 완전교번(\\(\\sigma_{ar} = \\sigma_a\\)) 극한이 됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "재료별 평균응력 보정식 선택과 Miner 손상 한계 판정",
+          "prompt": "고강도 알루미늄 합금의 인장 평균응력 피로 수명 산정과 변동 하중 블록의 보수적 수명 판정에서 첫 수를 고르시오.",
+          "slot1Label": "① 2024 알루미늄 합금의 인장 평균응력 보정에 Morrow 대신 우선 추천되는 식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "SWT(\\(\\sqrt{\\sigma_{\\max}\\sigma_a}\\)) 또는 재료 맞춤 Walker 식"
+            },
+            {
+              "id": "b",
+              "label": "응력진폭이 크면 평균응력 영향이 미미하므로 \\(\\sigma_m = 0\\)으로 두고 \\(\\sigma_a\\)만 대입"
+            },
+            {
+              "id": "c",
+              "label": "강재 기준인 Gerber 포물선을 압축 평균응력 영역까지 대칭 외삽해 적용"
+            }
+          ],
+          "slot2Label": "② 큰 과하중과 소하중이 섞인 중요 부품에서 Palmgren-Miner 설계 손상 합 기준",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "선형 손상 누적에는 하중 순서 효과가 없으므로 손상 합계 1.0을 정확한 파단 한계로 그대로 신뢰함"
+            },
+            {
+              "id": "y",
+              "label": "순서 효과 산포(0.5~2.0)를 고려해 0.3~0.5 수준으로 보수적 수명 안전계수 적용"
+            },
+            {
+              "id": "z",
+              "label": "인장 과하중이 한 번 작용하면 잔류응력 때문에 후속 사이클의 피로 손상이 모두 소멸함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "알루미늄 합금에는 SWT와 Walker 식이 잘 맞으며, Miner 선형 누적손상은 하중 순서 효과를 무시하므로 여유 있는 안전계수가 필요합니다.",
+          "errMsg": "Morrow는 강재에 적합하고 알루미늄에는 SWT와 Walker가 우수하며, Miner 합은 하중 순서에 따라 0.5~2.0 범위로 흔들립니다.",
+          "objectives": [
+            "lo2"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch04-morrow-life",
+          "title": "AISI 4340 강의 Morrow 등가 완전교번응력과 Basquin 피로수명",
+          "given": "AISI 4340 합금강(\\(\\sigma_u = 1172\\,\\mathrm{MPa},\\ \\sigma'_f = 1758\\,\\mathrm{MPa},\\ b = -0.0977\\)) 매끈한 시편에 응력진폭 \\(\\sigma_a = 450\\,\\mathrm{MPa}\\), 평균응력 \\(\\sigma_m = 200\\,\\mathrm{MPa}\\)이 반복 작용합니다.",
+          "objectives": [
+            "lo1",
+            "lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: Morrow 식을 적용한 등가 완전교번응력은 \\(\\sigma_{ar,M} = \\frac{450 \\times 1758}{1758 - 200} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(507.8\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\frac{791100}{1558} = 507.77 \\approx 507.8\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: 이를 Basquin 식 \\(N_f = \\frac{1}{2}\\left(\\frac{\\sigma_{ar,M}}{\\sigma'_f}\\right)^{1/b}\\)에 대입하면 예상 피로수명은 \\(N_f =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(1.66\\times 10^5\\,\\mathrm{cycles}\\)",
+              "explain": "\\(\\frac{1}{2}\\left(\\frac{507.77}{1758}\\right)^{-1/0.0977} = 1.658\\times 10^5\\) 사이클입니다."
+            },
+            {
+              "text": "3단계: 같은 하중에 더 보수적인 수정 Goodman 식을 쓰면 \\(\\sigma_{ar,G} = \\frac{450 \\times 1172}{1172 - 200} =\\) ___BLANK_3___ 로 더 큰 등가응력이 나와 짧은 수명을 예측합니다.",
+              "blankId": "B3",
+              "ans": "\\(542.6\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\frac{527400}{972} = 542.6\\,\\mathrm{MPa}\\)로 분모에 \\(\\sigma_u < \\sigma'_f\\)를 써서 보수적입니다."
+            }
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-04-miner-order",
+            "belief": "Miner 합이 1.0 이 되기 전에는 어떤 하중 순서에서도 파단되지 않습니다.",
+            "refute": "큰 과하중 뒤에 작은 응력이 이어지는 경우나 압축 과하중은 실제 손상 합을 0.5 에서 2.0 사이로 크게 흔듭니다.",
+            "why": "Palmgren-Miner 규칙은 선형 중첩이라 균열 선단 잔류응력 상호작용을 담지 못하기 때문입니다.",
+            "model": "중요 구조물은 Miner 합이 1.0 이 아니라 0.3 에서 0.5 수준에서 보수적 수명 안전계수를 둡니다.",
+            "note": "선형 누적손상법은 하중 순서 효과를 무시하므로 여유 있는 안전계수가 필요합니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-notch-surface-size",
+        "num": "4.3절",
+        "heading": "노치 피로감도와 수정 피로한도",
+        "topicTag": "피로노치계수 kf, 노치 피로감도 q, Peterson 식, 수정 피로한도",
+        "defaultAsset": "fig-04-kf-sensitivity",
+        "assets": [
+          "fig-04-kf-sensitivity",
+          "causal-ch04-fatigue-creep"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-kf-sensitivity",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "날카로운 노치일수록",
+            "rationale": "Peterson 방정식으로 인장강도 450, 800, 1400 MPa 강재의 노치 민감도 곡선을 계산해 고강도강이 작은 노치 반경에도 민감함을 보였습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1.2 630 289.4' role='img' aria-label='강재 인장강도별 Peterson 노치 민감도 곡선'><text x='315.0' y='18.0' font-size='17.5' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>강재 인장강도별 노치 민감도 (q–ρ)</text><g class='axis'><line x1='70.0' y1='250.0' x2='417.0' y2='250.0' stroke='#3a4252' stroke-width='1.6'/><path d='M428.00 250.00 L417.00 254.60 L417.00 245.40 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='76.0' y1='256.0' x2='76.0' y2='73.0' stroke='#3a4252' stroke-width='1.6'/><path d='M76.00 62.00 L80.60 73.00 L71.40 73.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name' x='438.0' y='255.0' font-size='15.5' text-anchor='start' fill='#1f2933'>ρ (mm)</text><text class='axis-name' x='87.2' y='61.0' font-size='15.5' text-anchor='start' fill='#1f2933'>민감도 q</text><line x1='159.5' y1='250.0' x2='159.5' y2='256.0' stroke='#3a4252' stroke-width='1.4'/><text x='159.5' y='279.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>1</text><line x1='243.0' y1='250.0' x2='243.0' y2='256.0' stroke='#3a4252' stroke-width='1.4'/><text x='243.0' y='279.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>2</text><line x1='326.5' y1='250.0' x2='326.5' y2='256.0' stroke='#3a4252' stroke-width='1.4'/><text x='326.5' y='279.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>3</text><line x1='410.0' y1='250.0' x2='410.0' y2='256.0' stroke='#3a4252' stroke-width='1.4'/><text x='410.0' y='279.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>4</text><line x1='70.0' y1='174.1' x2='76.0' y2='174.1' stroke='#3a4252' stroke-width='1.4'/><text x='64.5' y='179.3' font-size='15.5' text-anchor='end' fill='#1f2933'>0.5</text><line x1='70.0' y1='98.2' x2='76.0' y2='98.2' stroke='#3a4252' stroke-width='1.4'/><text x='64.5' y='103.4' font-size='15.5' text-anchor='end' fill='#1f2933'>1.0</text><line class='guide' x1='76.0' y1='98.2' x2='410.0' y2='98.2' stroke='#8b929c' stroke-width='1.3' stroke-dasharray='6 4'/><path d='M76.0 250.0 L79.3 182.5 L82.7 156.6 L86.0 142.8 L89.4 134.3 L92.7 128.6 L96.0 124.4 L99.4 121.2 L102.7 118.7 L106.1 116.7 L109.4 115.1 L112.7 113.7 L116.1 112.5 L119.4 111.5 L122.8 110.6 L126.1 109.9 L129.4 109.2 L132.8 108.6 L136.1 108.1 L139.5 107.6 L142.8 107.1 L146.1 106.7 L149.5 106.4 L152.8 106.0 L156.2 105.7 L159.5 105.4 L162.8 105.2 L166.2 104.9 L169.5 104.7 L172.9 104.5 L176.2 104.3 L179.5 104.1 L182.9 103.9 L186.2 103.7 L189.6 103.6 L192.9 103.4 L196.2 103.3 L199.6 103.2 L202.9 103.0 L206.3 102.9 L209.6 102.8 L212.9 102.7 L216.3 102.6 L219.6 102.5 L223.0 102.4 L226.3 102.3 L229.6 102.2 L233.0 102.1 L236.3 102.1 L239.7 102.0 L243.0 101.9 L246.3 101.8 L249.7 101.8 L253.0 101.7 L256.4 101.6 L259.7 101.6 L263.0 101.5 L266.4 101.5 L269.7 101.4 L273.1 101.4 L276.4 101.3 L279.7 101.3 L283.1 101.2 L286.4 101.2 L289.8 101.1 L293.1 101.1 L296.4 101.0 L299.8 101.0 L303.1 101.0 L306.5 100.9 L309.8 100.9 L313.1 100.8 L316.5 100.8 L319.8 100.8 L323.2 100.7 L326.5 100.7 L329.8 100.7 L333.2 100.6 L336.5 100.6 L339.9 100.6 L343.2 100.5 L346.5 100.5 L349.9 100.5 L353.2 100.5 L356.6 100.4 L359.9 100.4 L363.2 100.4 L366.6 100.4 L369.9 100.3 L373.3 100.3 L376.6 100.3 L379.9 100.3 L383.3 100.2 L386.6 100.2 L390.0 100.2 L393.3 100.2 L396.6 100.2 L400.0 100.1 L403.3 100.1 L406.7 100.1 L410.0 100.1' fill='none' stroke='#b91c1c' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M76.0 250.0 L79.3 215.5 L82.7 193.8 L86.0 178.9 L89.4 168.0 L92.7 159.7 L96.0 153.1 L99.4 147.8 L102.7 143.5 L106.1 139.8 L109.4 136.7 L112.7 134.1 L116.1 131.7 L119.4 129.7 L122.8 127.9 L126.1 126.3 L129.4 124.8 L132.8 123.5 L136.1 122.3 L139.5 121.3 L142.8 120.3 L146.1 119.4 L149.5 118.5 L152.8 117.8 L156.2 117.1 L159.5 116.4 L162.8 115.8 L166.2 115.2 L169.5 114.7 L172.9 114.1 L176.2 113.7 L179.5 113.2 L182.9 112.8 L186.2 112.4 L189.6 112.0 L192.9 111.7 L196.2 111.3 L199.6 111.0 L202.9 110.7 L206.3 110.4 L209.6 110.1 L212.9 109.8 L216.3 109.6 L219.6 109.3 L223.0 109.1 L226.3 108.9 L229.6 108.7 L233.0 108.5 L236.3 108.3 L239.7 108.1 L243.0 107.9 L246.3 107.7 L249.7 107.5 L253.0 107.4 L256.4 107.2 L259.7 107.1 L263.0 106.9 L266.4 106.8 L269.7 106.6 L273.1 106.5 L276.4 106.4 L279.7 106.2 L283.1 106.1 L286.4 106.0 L289.8 105.9 L293.1 105.8 L296.4 105.7 L299.8 105.5 L303.1 105.4 L306.5 105.3 L309.8 105.2 L313.1 105.2 L316.5 105.1 L319.8 105.0 L323.2 104.9 L326.5 104.8 L329.8 104.7 L333.2 104.6 L336.5 104.6 L339.9 104.5 L343.2 104.4 L346.5 104.3 L349.9 104.3 L353.2 104.2 L356.6 104.1 L359.9 104.1 L363.2 104.0 L366.6 103.9 L369.9 103.9 L373.3 103.8 L376.6 103.7 L379.9 103.7 L383.3 103.6 L386.6 103.6 L390.0 103.5 L393.3 103.5 L396.6 103.4 L400.0 103.4 L403.3 103.3 L406.7 103.3 L410.0 103.2' fill='none' stroke='#1d4ed8' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='7 3'/><path d='M76.0 250.0 L79.3 232.1 L82.7 218.0 L86.0 206.5 L89.4 197.1 L92.7 189.2 L96.0 182.4 L99.4 176.6 L102.7 171.5 L106.1 167.1 L109.4 163.1 L112.7 159.6 L116.1 156.5 L119.4 153.6 L122.8 151.1 L126.1 148.7 L129.4 146.6 L132.8 144.6 L136.1 142.8 L139.5 141.1 L142.8 139.5 L146.1 138.1 L149.5 136.7 L152.8 135.4 L156.2 134.3 L159.5 133.2 L162.8 132.1 L166.2 131.1 L169.5 130.2 L172.9 129.3 L176.2 128.5 L179.5 127.7 L182.9 127.0 L186.2 126.2 L189.6 125.6 L192.9 124.9 L196.2 124.3 L199.6 123.7 L202.9 123.2 L206.3 122.6 L209.6 122.1 L212.9 121.6 L216.3 121.1 L219.6 120.7 L223.0 120.3 L226.3 119.8 L229.6 119.4 L233.0 119.0 L236.3 118.7 L239.7 118.3 L243.0 118.0 L246.3 117.6 L249.7 117.3 L253.0 117.0 L256.4 116.7 L259.7 116.4 L263.0 116.1 L266.4 115.8 L269.7 115.5 L273.1 115.3 L276.4 115.0 L279.7 114.8 L283.1 114.5 L286.4 114.3 L289.8 114.1 L293.1 113.9 L296.4 113.7 L299.8 113.5 L303.1 113.2 L306.5 113.1 L309.8 112.9 L313.1 112.7 L316.5 112.5 L319.8 112.3 L323.2 112.1 L326.5 112.0 L329.8 111.8 L333.2 111.6 L336.5 111.5 L339.9 111.3 L343.2 111.2 L346.5 111.0 L349.9 110.9 L353.2 110.8 L356.6 110.6 L359.9 110.5 L363.2 110.4 L366.6 110.2 L369.9 110.1 L373.3 110.0 L376.6 109.9 L379.9 109.7 L383.3 109.6 L386.6 109.5 L390.0 109.4 L393.3 109.3 L396.6 109.2 L400.0 109.1 L403.3 109.0 L406.7 108.9 L410.0 108.8' fill='none' stroke='#0f766e' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='4 4'/><text x='468.0' y='106.0' font-size='15.5' text-anchor='start' fill='#1f2933' font-weight='700'>Peterson 식</text><line x1='468.0' y1='133.0' x2='492.0' y2='133.0' stroke='#b91c1c' stroke-width='2.4'/><text x='500.0' y='138.0' font-size='15.5' text-anchor='start' fill='#1f2933'>1400 MPa</text><line x1='468.0' y1='163.0' x2='492.0' y2='163.0' stroke='#1d4ed8' stroke-width='2.4' stroke-dasharray='7 3'/><text x='500.0' y='168.0' font-size='15.5' text-anchor='start' fill='#1f2933'>800 MPa</text><line x1='468.0' y1='193.0' x2='492.0' y2='193.0' stroke='#0f766e' stroke-width='2.4' stroke-dasharray='4 4'/><text x='500.0' y='198.0' font-size='15.5' text-anchor='start' fill='#1f2933'>450 MPa</text><text x='468.0' y='228.0' font-size='15.5' text-anchor='start' fill='#b91c1c'>고강도일수록 민감</text></svg>",
+            "numericLabels": "intentional",
+            "afterParagraph": 9,
+            "title": "노치 반지름과 강도에 따른 피로 민감도 변화",
+            "caption": "인장강도가 높은 강재일수록 Peterson 상수가 작아져 노치 민감도 q가 1에 수렴합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-notch-surface-size-b1",
+            "anchor": "노치 뿌리의 응력 구배와 미세 소성 완충 때문에 피로노치계수 \\(k_f = 1 + q(k_t - 1)\\)은 보통 탄성 \\(k_t\\) 이하이며, 고강도강일수록 Peterson 상수 \\(\\alpha\\)가 작아져 \\(q \\to 1\\)로 민감해집니다.",
+            "prose": "단면 급변이나 필릿, 구멍 같은 노치가 있으면 탄성 응력집중계수 \\(k_t\\)만큼 노치 뿌리 응력이 커지지만, 실제 피로한도 감소율인 **피로노치계수(fatigue notch factor)** \\(k_f\\)는 응력 구배·미세 균열 비진전·국부 항복 완충 때문에 보통 \\(1 \\le k_f \\le k_t\\) 범위에 놓입니다. 이 완화 정도를 **노치 피로감도** \\(q\\)로 정의하고 Peterson 경험식으로 재료 상수 \\(\\alpha\\)와 노치 반지름 \\(\\rho\\)를 연결합니다.\n\n\\(q = \\frac{k_f - 1}{k_t - 1} = \\frac{\\rho}{\\rho + \\alpha}, \\qquad k_f = 1 + \\frac{\\rho (k_t - 1)}{\\rho + \\alpha}\\)\n\n강재(\\(\\sigma_u\\) 단위 \\(\\mathrm{MPa}\\))의 Peterson 상수는 \\(\\log_{10}\\alpha = 2.654\\times 10^{-7}\\sigma_u^2 - 1.309\\times 10^{-3}\\sigma_u + 0.01103\\)으로 구합니다. 극한강도가 큰 고강도강일수록 \\(\\alpha\\)가 작아져 \\(q \\to 1\\)에 가까워지므로 노치 반경을 키우지 않은 채 강도만 올리면 기대만큼 피로수명이 늘지 않습니다.\n\n노치 뿌리에서 탄성 응력집중계수 \\(k_t\\)가 아무리 크게 치솟더라도 실제 피로 강도 감소율 \\(k_f\\)가 그보다 완화되는 데에는 세 가지 물리적 기제가 작용합니다. 첫째, 반지름 \\(\\rho\\)가 아주 작은 날카로운 노치일수록 표면에서 조금만 안으로 들어가도 응력이 급격히 떨어지는 **가파른 응력 구배**가 형성되어 결정립 몇 개 크기의 피로 손상 영역 평균 응력이 표면 최대값보다 훨씬 낮습니다. 둘째, 노치 뿌리에 국부 소성 항복이 생기면 응력이 재분배되어 첨두 응력이 완만해지며, 셋째, 미세 균열이 싹트더라도 급격한 응력 감소 구배 속에서 비진전 균열로 멈출 수 있습니다. 예컨대 \\(\\sigma_u = 758\\,\\mathrm{MPa}\\) 강판의 노치(\\(\\rho = 4.0\\,\\mathrm{mm},\\ k_t = 1.85\\))에서는 Peterson 상수 \\(\\alpha = 0.148\\,\\mathrm{mm}\\)가 얻어져 \\(q = 0.964\\), \\(k_f = 1.82\\)로 거의 탄성 \\(k_t\\)에 육박합니다.",
+            "stageState": {
+              "assetId": "fig-04-kf-sensitivity",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "피로노치계수 완충 물리 기제와 Peterson 감도식",
+              "chunks": [
+                "q = \\frac{k_f - 1}{k_t - 1} = \\frac{\\rho}{\\rho + \\alpha}, \\qquad k_f = 1 + \\frac{\\rho(k_t - 1)}{\\rho + \\alpha}"
+              ],
+              "items": [
+                "고강도강의 노치 민감성 함정: 강재의 인장강도 \\(\\sigma_u\\)가 높아질수록 재료 특성 길이 \\(\\alpha\\)가 급격히 작아져 \\(q \\to 1\\)이 되므로, 날카로운 노치가 있는 부품에 고강도강을 써도 \\(k_f\\)가 커져 실제 피로한도 개선 폭이 기대보다 훨씬 작습니다.",
+                "극한 거동 검증: 노치 반지름이 아주 큰 완만한 형상(\\(\\rho \\gg \\alpha\\))에서는 \\(q \\to 1,\\ k_f \\to k_t\\)가 되고, 반대로 연질 강재의 아주 작은 흠집(\\(\\rho \\ll \\alpha\\))에서는 \\(q \\to 0,\\ k_f \\to 1\\)로 수렴합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-notch-surface-size-b2",
+            "anchor": "연마 시편 피로한도에 하중(\\(m_e\\)), 치수(\\(m_d\\)), 표면(\\(m_s\\)) 보정계수를 곱한 뒤 \\(k_f\\)로 나눈 공칭 피로한도 \\(S_{er}\\)을 Goodman 직선에 결합해 실부품 안전계수 \\(X_S\\)를 산정합니다.",
+            "prose": "실물 기계 부품의 피로한도는 이상적 연마 시편 피로한도 \\(m_e \\sigma_u\\)에 치수 크기(\\(m_d\\))와 표면 거칠기(\\(m_s\\)) 보정계수를 곱해 **수정 피로한도** \\(\\sigma_{er}\\)을 만든 뒤, 이를 \\(k_f\\)로 나누어 노치 부재의 공칭 피로한도 \\(S_{er}\\)로 환산합니다.\n\n\\(\\sigma_{er} = m_e m_d m_s \\sigma_u, \\qquad S_{er} = \\frac{\\sigma_{er}}{k_f}, \\qquad \\frac{S_a}{S_{er}} + \\frac{S_m}{\\sigma_u} = \\frac{1}{X_S}\\)\n\n따라서 노치 축의 피로 신뢰성을 끌어올리려면 재료 경도를 무작정 높이기 전에 먼저 필릿 곡률 반경 \\(\\rho\\)를 키워 \\(k_t\\)를 낮추고, 표면 연마와 쇼트피닝 같은 압축 잔류응력 층을 도입하는 것이 효과적입니다.\n\n이상적인 경면 연마 소형 회전굽힘 시편(\\(d \\approx 7\\sim 10\\,\\mathrm{mm}\\))에서 측정한 기본 피로한도를 실물 부품으로 옮길 때 곱하는 세 보정계수는 각각 명확한 물리적 이유를 갖습니다. 하중 계수 \\(m_e\\)는 굽힘과 달리 단면 전체가 균일 최대 인장을 받는 축인장 하중에서 결함 노출 체적이 커지는 효과를, 치수 계수 \\(m_d\\)는 직경이 커질수록 응력 구배가 완만해지고 표면 결함 존재 확률이 증가하는 체적 효과를 반영합니다. 표면 계수 \\(m_s\\)는 선삭, 연삭, 열간압연, 단조 표면의 미세 가공 흔적이 수많은 마이크로 노치로 작용해 균열 핵생성 수명을 단축하는 정도를 나타내며, 고강도강일수록 표면 거칠기에 의한 \\(m_s\\) 저하가 가파릅니다.",
+            "stageState": {
+              "assetId": "causal-ch04-fatigue-creep",
+              "step": 1
+            },
+            "rigor": {
+              "title": "수정 피로한도 보정계수와 실부품 Goodman 안전식",
+              "chunks": [
+                "\\sigma_{er} = m_e m_d m_s \\sigma_u, \\qquad S_{er} = \\frac{\\sigma_{er}}{k_f}, \\qquad \\frac{S_a}{S_{er}} + \\frac{S_m}{\\sigma_u} = \\frac{1}{X_S}"
+              ],
+              "items": [
+                "설계 개선 우선순위: 노치 피로 안전계수 \\(X_S\\)를 높일 때는 무리한 경도 상승보다 필릿 반지름 \\(\\rho\\) 확대(\\(k_t\\) 감소), 표면 연마(\\(m_s\\) 상승), 쇼트피닝·침탄 압축 잔류응력 도입(\\(S_m\\) 감소)이 훨씬 효과적입니다.",
+                "정적 항복 병행 확인: 평균응력 \\(S_m\\)이 큰 부품에서는 노치 뿌리 최대 응력 \\(k_t(S_a + S_m)\\)이 항복강도를 넘는지도 함께 확인해야 국부 항복에 따른 응력 재분배를 정확히 평가할 수 있습니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-notch-01",
+            "title": "초고장력강의 노치 민감도 q가 1에 수렴하는 이유",
+            "prompt": "연강보다 초고장력강(\\(\\sigma_u\\)가 매우 큰 강재)이 같은 노치 반지름 \\(\\rho\\)에서 피로노치감도 \\(q\\)가 1에 훨씬 가까운 이유는 Peterson 상수 \\(\\alpha\\)가 어떻게 변하기 때문인가요?",
+            "answer": "\\(\\alpha\\)가 매우 작아지기 때문입니다 — \\(q = \\frac{\\rho}{\\rho + \\alpha} \\to 1\\)이 되어 소성 완충 없이 탄성 응력집중 \\(k_t\\)의 거의 전부가 피로강도를 깎아 먹습니다."
+          },
+          {
+            "id": "wu-ch04-notch-02",
+            "title": "표면 거칠기와 축 직경이 피로한도를 낮추는 메커니즘",
+            "prompt": "같은 강종이라도 직경이 큰 축(\\(m_d < 1\\))이나 거친 가공면(\\(m_s < 1\\))이 작은 연마 시편보다 수정 피로한도 \\(\\sigma_{er}\\)이 낮은 물리적 이유는 무엇인가요?",
+            "answer": "직경이 클수록 높은 응력을 받는 표면 체적이 넓어 치명 미세 결함을 만날 확률이 커지고, 거친 가공 흔적은 표면 미세 노치로 작용해 균열 핵생성을 앞당기기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "노치 피로감도 판정과 고강도강 피로 개선 전략",
+          "prompt": "날카로운 키홈 노치가 있는 중탄소강 축의 피로 파손 대책을 세울 때 가장 타당한 판단을 고르시오.",
+          "slot1Label": "① 같은 노치 반경 \\(\\rho\\)에서 노치 감도 \\(q\\)와 \\(k_f\\)의 대소 관계",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(0 \\le q \\le 1\\)이므로 항상 \\(1 \\le k_f \\le k_t\\) 범위"
+            },
+            {
+              "id": "b",
+              "label": "피로 하중은 반복 응력 집중을 키우므로 노치 피로감도 \\(q > 1\\)로 \\(k_f > k_t\\)임"
+            },
+            {
+              "id": "c",
+              "label": "노치 반경 \\(\\rho\\)가 커질수록 응력 구배가 급격해져 \\(q\\)는 0에 가까워짐"
+            }
+          ],
+          "slot2Label": "② 노치 형상을 그대로 두고 열처리 경도만 극단적으로 높였을 때의 한계",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "고강도 열처리로 평활 시편 인장강도가 상승한 비율 그대로 노치 부품의 피로한도 역시 비례해 상승함"
+            },
+            {
+              "id": "y",
+              "label": "Peterson 상수 \\(\\alpha\\)가 줄어 \\(q \\to 1\\)이 되고 표면 민감도도 커져 기대만큼 수명이 늘지 않음"
+            },
+            {
+              "id": "z",
+              "label": "재료의 경도가 높아지면 노치 선단 소성 변형이 억제되므로 탄성 응력집중계수 \\(k_t\\) 자체가 크게 줄어듦"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "\\(k_f = 1 + q(k_t - 1)\\)은 \\(k_t\\) 이하에 놓이며, 고강도화는 노치 민감도와 표면 거칠기 민감도를 키워 형상 개선과 병행해야 합니다.",
+          "errMsg": "노치 감도 \\(q = \\frac{\\rho}{\\rho+\\alpha}\\)는 \\(\\sigma_u\\)가 클수록(\\(\\alpha\\)가 작을수록) 1에 접근해 고강도강이 노치에 훨씬 취약해집니다.",
+          "objectives": [
+            "lo3"
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-04-high-strength-notch",
+            "belief": "열처리로 표면만 아주 단단하게 만들면 노치가 그대로 있어도 피로 수명이 무조건 크게 늘어납니다.",
+            "refute": "경화도가 높아지면 기하학적 흠집 주변의 소성 완충 여력이 사라져 기대만큼 효과가 나지 않습니다.",
+            "why": "탄성 응력 집중 계수를 그대로 떠안아 초기 미세 균열이 빨리 열리기 때문입니다.",
+            "model": "고강도 소재 적용 전에는 먼저 형상 곡률 반경을 키우고 압축 잔류층을 도입합니다.",
+            "note": "경화도가 높을수록 노치 민감도가 커집니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-paris-crack-growth",
+        "num": "4.4절",
+        "heading": "Paris 법칙과 피로 균열 진전 수명 적분",
+        "topicTag": "Paris 균열 성장 법칙, Walker R-비율 보정, 균열 진전 수명 적분, m=2 로그식",
+        "defaultAsset": "fig-04-paris-curve",
+        "assets": [
+          "fig-04-paris-curve",
+          "causal-ch04-fatigue-creep"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-paris-curve",
+            "kind": "process",
+            "groundClass": "other",
+            "anchorText": "용접부, 대형 주조품, 항공기 동체처럼",
+            "rationale": "로그-로그 좌표계에서 응력확대계수 범위 \\(\\Delta K\\)가 문턱 \\(\\Delta K_{th}\\)을 넘은 뒤의 느린 균열 성장, 기울기 \\(m\\)인 Paris 직선, \\(K_{\\max}\\)가 \\(K_c\\)에 접근할 때의 급속 성장을 구분합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 284.0' role='img' aria-label='로그-로그 좌표계에서 피로 균열 성장률 da/dN 대 ΔK의 3단계 곡선과 Paris 직선 구간'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>피로 균열 진전 곡선과 Paris 법칙 3영역 (Log-Log)</text><g class='axis'><line x1='70.0' y1='250.0' x2='355.5' y2='250.0' stroke='#3a4252' stroke-width='1.6'/><path d='M366.00 250.00 L355.50 254.40 L355.50 245.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='76.0' y1='256.0' x2='76.0' y2='68.5' stroke='#3a4252' stroke-width='1.6'/><path d='M76.00 58.00 L80.40 68.50 L71.60 68.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='374.0' y='255.0' font-size='15.5' text-anchor='start' fill='#1f2933'>ΔK (log)</text><g class='frac'><text x='106' y='50.02' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>da</text><line x1='93.91' y1='56' x2='118.09' y2='56' stroke='#1f2933' stroke-width='1.01' stroke-linecap='butt'/><text x='106' y='72.99' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1f2933' font-weight='700'>dN</text></g><text class='svg-math' x='128.0' y='61.0' font-size='15.5' text-anchor='start' fill='#1f2933'>(log)</text><line class='guide' x1='115.2' y1='250.0' x2='115.2' y2='88.0' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='5 4'/><line class='guide' x1='319.6' y1='250.0' x2='319.6' y2='88.0' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='5 4'/><line x1='115.2' y1='250.0' x2='115.2' y2='256.0' stroke='#475569' stroke-width='1.8'/><line x1='319.6' y1='250.0' x2='319.6' y2='256.0' stroke='#D55E00' stroke-width='1.8'/><text class='svg-math' x='115.2' y='276.0' font-size='15.5' text-anchor='middle' fill='#1f2933'>ΔK<tspan dy='2.5' font-size='85%'>th</tspan></text><text class='svg-math' x='319.6' y='276.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#D55E00'>(1−R)K<tspan dy='2.5' font-size='85%'>c</tspan></text><line class='guide' x1='143.2' y1='250.0' x2='143.2' y2='97.0' stroke='#cbd5e1' stroke-width='1.1' stroke-dasharray='3 4'/><line class='guide' x1='277.6' y1='250.0' x2='277.6' y2='97.0' stroke='#cbd5e1' stroke-width='1.1' stroke-dasharray='3 4'/><line x1='182.4' y1='188.3' x2='232.8' y2='188.3' stroke='#475569' stroke-width='1.5'/><line x1='232.8' y1='188.3' x2='232.8' y2='152.6' stroke='#475569' stroke-width='1.5'/><text class='svg-math' x='207.6' y='210.0' font-size='15.5' text-anchor='middle' fill='#475569'>1</text><text class='svg-math' x='244.8' y='174.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#0072B2'>m</text><path d='M116.6 244.9 Q119.4 226.2 143.2 216.0' fill='none' stroke='#009E73' stroke-width='2.6' stroke-linecap='round'/><path d='M143.2 216.0 L277.6 120.8' fill='none' stroke='#0072B2' stroke-width='3.2' stroke-linecap='round'/><path d='M277.6 120.8 Q311.2 107.2 316.8 85.1' fill='none' stroke='#D55E00' stroke-width='2.6' stroke-linecap='round'/><rect x='392.0' y='64.0' width='230.0' height='162.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line x1='402.0' y1='88.0' x2='420.0' y2='88.0' stroke='#009E73' stroke-width='2.6'/><text x='428.0' y='93.0' font-size='15.5' text-anchor='start' fill='#009E73'>영역 I: 문턱 직후 성장</text><line x1='402.0' y1='124.0' x2='420.0' y2='124.0' stroke='#0072B2' stroke-width='3.0'/><text x='428.0' y='129.0' font-size='15.5' text-anchor='start' fill='#0072B2'>영역 II: Paris 직선 (m)</text><line x1='402.0' y1='160.0' x2='420.0' y2='160.0' stroke='#D55E00' stroke-width='2.6'/><text x='428.0' y='165.0' font-size='15.5' text-anchor='start' fill='#D55E00'>영역 III: K<tspan dy='2.5' font-size='85%'>max</tspan><tspan dy='-2.5' font-size='100%'> → K</tspan><tspan dy='2.5' font-size='85%'>c</tspan></text><text x='402.0' y='208.0' font-size='15.5' text-anchor='start' fill='#475569'>문턱 아래는 비진전으로 근사</text></svg>",
+            "afterParagraph": 2,
+            "title": "피로 균열 성장률 3영역과 Paris 직선 구간",
+            "caption": "영역 II에서 \\(\\log\\!\\left(\\frac{da}{dN}\\right)\\)을 \\(\\log\\Delta K\\)에 대해 그리면 기울기는 \\(m\\), 세로축 절편은 \\(\\log C\\)입니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-paris-crack-growth-b1",
+            "anchor": "초기 결함이 내재한 구조물은 영역 II의 Paris 법칙 \\(\\frac{da}{dN} = C(\\Delta K)^m\\)으로 균열 성장률을 추적하며, 양의 응력비 \\(R > 0\\)은 Walker 계수로 가속 효과를 반영합니다.",
+            "prose": "용접부, 대형 주조품, 항공기 동체처럼 비파괴검사 한계 \\(a_d\\) 이하의 초기 결함이 이미 존재하는 구조물은 [[ch03:sec-k-field-geometry|3장]]의 응력확대계수 범위 \\(\\Delta K = K_{\\max} - K_{\\min} = F\\Delta S\\sqrt{\\pi a}\\)로 균열 성장률 \\(\\frac{da}{dN}\\)을 추적합니다. 로그-로그 선도는 문턱값 \\(\\Delta K_{th}\\) 부근의 느린 성장 영역 I, 직선 구배의 **영역 II(Paris 영역)**, \\(K_{\\max} \\to K_c\\) 급속 파단 영역 III로 나뉩니다.\n\n\\(\\frac{da}{dN} = C (\\Delta K)^m, \\qquad \\Delta K = F \\Delta S \\sqrt{\\pi a}\\)\n\n양의 평균응력(\\(R > 0\\))이 걸리면 같은 \\(\\Delta K\\)에서도 균열 성장이 빨라져 Walker 보정 계수 \\(C = \\frac{C_0}{(1 - R)^{m(1 - \\gamma)}}\\)를 씁니다(압축 구간 \\(R < 0\\)은 균열 닫힘 때문에 보통 \\(\\Delta K = K_{\\max}\\)만 취합니다).\n\n손상허용 설계(damage-tolerant design)는 대형 용접 구조물이나 항공기 동체에 비파괴검사 최소 검출 한계 \\(a_d\\) 이하의 미세 결함이 이미 존재한다고 가정하고 출발합니다. 로그-로그 축의 균열 성장률 곡선에서 영역 I은 문턱 부근입니다. \\(\\Delta K\\)가 \\(\\Delta K_{th}\\)보다 작으면 균열이 실질적으로 자라지 않는다고 보지만, 문턱을 막 넘으면 느리게 자라기 시작해 \\(\\Delta K\\)가 커질수록 성장률이 급격히 증가합니다. 영역 II(Paris 영역)는 직선 기울기 \\(m\\)(금속에서 대략 \\(2\\sim 4\\))으로 안정 진전하는 구간이며, 영역 III은 최대 응력확대계수 \\(K_{\\max}\\)가 파괴인성 \\(K_c\\)에 접근하며 찢어짐이 가속되어 즉각 파단하는 구간입니다. 응력비 \\(R > 0\\)인 인장 평균응력에서는 균열 닫힘이 줄어 성장이 빨라지므로 Walker 계수 \\(C = \\frac{C_0}{(1 - R)^{m(1 - \\gamma)}}\\)로 보정하고, \\(R < 0\\)의 압축 반주기는 균열면이 맞물려 닫히므로 보통 인장 구간 \\(\\Delta K = K_{\\max}\\)만 유효 범위로 취합니다.",
+            "stageState": {
+              "assetId": "fig-04-paris-curve",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "피로 균열 성장 3영역과 응력비 R(Walker) 보정",
+              "chunks": [
+                "\\frac{da}{dN} = C(\\Delta K)^m, \\qquad C = \\frac{C_0}{(1-R)^{m(1-\\gamma)}} \\quad (R > 0)"
+              ],
+              "items": [
+                "응력비 압축 구간 규약: \\(R < 0\\)에서 균열이 닫힌 상태의 압축 응력은 균열 선단을 벌리지 못하므로, \\(\\Delta K = K_{\\max} - K_{\\min}\\) 전체 대신 \\(\\Delta K_{\\text{eff}} = K_{\\max}\\)만 대입하는 것이 표준 관행입니다.",
+                "형상계수 변화 점검: Paris 적분을 닫힌 식으로 풀기 전에는 초기 균열 \\(a_i\\)에서 최종 균열 \\(a_f\\)까지 \\(F(\\alpha)\\) 변화가 약 \\(15\\,\\%\\) 이내인지 확인하고, 그 이상 변하면 구간 분할 수치적분을 수행합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-paris-crack-growth-b2",
+            "anchor": "일정 \\(F\\) 근사 아래 Paris 수명 적분은 \\(m \\ne 2\\) 거듭제곱식과 \\(m = 2\\) 자연로그식으로 갈리며, \\(m \\ge 3\\), \\(a_f\\gg a_i\\)일 때 수명은 초기 균열 크기에 특히 민감합니다.",
+            "prose": "일정 진폭 하중에서 형상계수 \\(F\\) 변화가 15 % 이내라면 초기 균열 \\(a_i\\)에서 최종 파손 균열 \\(a_f = \\min(a_c, a_o)\\)까지의 **피로 균열 진전 수명** \\(N_{if}\\)을 닫힌 꼴로 적분합니다.\n\n\\(N_{if} = \\frac{a_f^{1 - m/2} - a_i^{1 - m/2}}{C (F \\Delta S \\sqrt{\\pi})^m (1 - 0.5m)} \\quad (m \\neq 2), \\qquad N_{if} = \\frac{1}{\\pi C (F \\Delta S)^2}\\ln\\frac{a_f}{a_i} \\quad (m = 2)\\)\n\n적분 전 구간에 Paris 법칙이 적용되고 \\(m \\ge 3\\)이며 \\(a_f\\gg a_i\\)이면 음의 거듭제곱 \\(a_i^{1 - m/2}\\)이 압도적으로 커서 전체 수명의 대부분이 작은 초기 균열 구간에서 소진됩니다. 따라서 비파괴검사 주기 \\(N_p = \\frac{N_{if}}{X_N}\\) 안에 결함을 포착해야 하며, \\(\\Delta K\\)의 단위를 \\(\\mathrm{MPa}\\sqrt{\\mathrm{m}}\\)로 고정하고 물성표의 \\(C\\)가 \\(\\mathrm{mm/cycle}\\) 기준일 때는 반드시 첫 줄에 \\(C_{\\mathrm{m}} = C_{\\mathrm{mm}} \\times 10^{-3}\\)으로 환산해 1000배 단위 오류를 차단해야 합니다.\n\nParis 수명 적분에서 \\(m \\neq 2\\) 일반식과 \\(m = 2\\) 특수식이 갈라지는 이유는 피적분함수 \\(a^{-m/2}\\)의 부정적분이 \\(m = 2\\)에서 정확히 \\(\\int \\frac{da}{a} = \\ln a\\)로 바뀌며 일반식 분모 \\(1 - \\frac{m}{2}\\)가 0이 되기 때문입니다. 금속에서 흔한 \\(m = 3\\) 경우를 수치로 확인해 보면, \\(C = 6.89\\times 10^{-9}\\,\\mathrm{mm/cycle}\\)(\\(C_{\\mathrm{m}} = 6.89\\times 10^{-12}\\,\\mathrm{m/cycle}\\)), \\(F = 1.00,\\ \\Delta S = 200\\,\\mathrm{MPa}\\)일 때 \\(a_i = 2.0\\,\\mathrm{mm}\\)에서 \\(a_f = 20\\,\\mathrm{mm}\\)까지 자라는 수명은 \\(N_{if} = 9.96\\times 10^4\\) 사이클입니다. 같은 모형을 확장해 보면 \\(a_f\\)를 두 배로 키울 때 수명은 약 \\(13.5\\,\\%\\), \\(a_i\\)를 절반으로 줄일 때는 약 \\(60.6\\,\\%\\) 늘어납니다. 두 효과의 차이는 \\(\\frac{a_f}{a_i}\\)가 작아질수록 줄어듭니다.",
+            "stageState": {
+              "assetId": "causal-ch04-fatigue-creep",
+              "step": 2
+            },
+            "rigor": {
+              "title": "Paris 수명 적분의 m = 2 분기와 단위·초기균열 지배성",
+              "chunks": [
+                "N_{if} = \\frac{a_f^{1-m/2} - a_i^{1-m/2}}{C(F\\Delta S\\sqrt{\\pi})^m(1 - 0.5m)} \\;\\;(m \\ne 2), \\qquad N_{if} = \\frac{1}{\\pi C(F\\Delta S)^2}\\ln\\frac{a_f}{a_i} \\;\\;(m = 2)"
+              ],
+              "items": [
+                "Paris 상수 C는 균열 성장률과 응력확대계수 범위의 단위에 함께 의존합니다. \\(\\Delta K\\)를 \\(\\mathrm{MPa}\\sqrt{\\mathrm{m}}\\)로 유지하고 한 주기당 진전량의 단위만 mm에서 m로 바꾸면 C에 \\(10^{-3}\\)을 곱합니다. \\(\\Delta K\\) 단위도 바뀌면 그 환산 배율의 m제곱으로 다시 나눕니다. 여기서 m은 Paris 지수입니다.",
+                "초기 균열의 영향은 \\(m>2\\)이고 \\(\\frac{a_f}{a_i}\\)가 클 때 두드러집니다. 일정한 형상계수와 균열 구간에서 수명은 \\((\\Delta S)^{-m}\\)에 비례합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-paris-01",
+            "title": "Paris 지수 m = 3에서 최종 균열 길이 af 영향이 작은 이유",
+            "prompt": "\\(m=3\\), 일정한 형상계수와 응력범위를 가정합니다. Paris 법칙의 적용 구간에서 \\(a_i=1\\,\\mathrm{mm}\\)로 고정하고 \\(a_f\\)를 \\(25\\,\\mathrm{mm}\\)에서 \\(100\\,\\mathrm{mm}\\)로 늘리면 수명도 네 배가 될까요?",
+            "answer": "균열이 길수록 빠르게 자랍니다. \\(m=3\\)일 때 수명은 \\(a_i^{-1/2}-a_f^{-1/2}\\)에 비례하므로 같은 길이 단위로 계산한 수명비는 \\(\\frac{1-0.1}{1-0.2}=1.125\\)입니다. 증가율은 \\(12.5\\,\\%\\)입니다."
+          },
+          {
+            "id": "wu-ch04-paris-02",
+            "title": "m = 2 특수 경우에 일반 거듭제곱 적분식을 쓸 수 없는 이유",
+            "prompt": "Paris 지수가 정확히 \\(m = 2\\)일 때 일반 수명 적분식 대신 자연로그 식 \\(\\frac{1}{\\pi C(F\\Delta S)^2}\\ln\\frac{a_f}{a_i}\\)을 써야 하는 수학적 이유는 무엇인가요?",
+            "answer": "일반식에서 \\(b=1-\\frac{m}{2}\\)로 두면 길이 항은 \\(\\frac{a_f^b-a_i^b}{b}\\)입니다. \\(m=2\\)를 바로 넣으면 분자와 분모가 모두 0입니다. \\(0<a_i<a_f\\)에서 \\(\\frac{1}{a}\\)를 적분한 \\(\\ln(\\frac{a_f}{a_i})\\)가 이 식의 유한한 극한입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "Paris 법칙의 단위와 수명 적분의 상한",
+          "prompt": "지수 \\(m=3\\)인 강판의 Paris 상수가 \\(C=6.89\\times10^{-9}\\,\\mathrm{mm/cycle}\\,(\\mathrm{MPa}\\sqrt{\\mathrm{m}})^{-3}\\)입니다. \\(\\Delta K\\)의 단위는 그대로 두고 균열 길이를 미터로 적분할 때의 판단을 고르세요.",
+          "slot1Label": "① \\(a_i, a_f\\)를 미터(\\(\\mathrm{m}\\))로 대입하기 직전 상수 \\(C\\)의 필수 단위 변환",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "그대로 \\(6.89\\times 10^{-9}\\) 대입"
+            },
+            {
+              "id": "b",
+              "label": "\\(C_{\\mathrm{m}} = C_{\\mathrm{mm}} \\times 10^{-3} = 6.89\\times 10^{-12}\\)로 환산"
+            },
+            {
+              "id": "c",
+              "label": "\\(C_{\\mathrm{m}} = C_{\\mathrm{mm}} \\times 10^{3}\\)로 환산"
+            }
+          ],
+          "slot2Label": "② 최종 파손 균열 길이 \\(a_f\\)를 결정할 때 비교해야 할 두 한계",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "취성 파괴 한계 \\(a_c\\)와 잔여 인대 전단면 항복 한계 \\(a_o\\) 중 더 작은 값 \\(\\min(a_c, a_o)\\)"
+            },
+            {
+              "id": "y",
+              "label": "균열이 판 끝까지 관통할 때 파단하므로 부재 전체 폭 \\(b\\)를 최종 균열 길이 \\(a_f\\)로 설정"
+            },
+            {
+              "id": "z",
+              "label": "취성 파괴 한계 \\(a_c\\)와 잔여 인대 전단면 항복 한계 \\(a_o\\) 중 더 큰 값 \\(\\max(a_c, a_o)\\) 채택"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "x",
+          "okMsg": "\\(\\Delta K\\)의 단위는 그대로 두고 한 주기당 진전량의 단위만 mm에서 m로 바꾸므로 \\(C_{\\mathrm{m}} = C_{\\mathrm{mm}}\\times 10^{-3}\\)이 필수이며, 최종 균열은 취성 파괴와 소성 항복 한계 중 작은 값입니다.",
+          "errMsg": "응력확대계수 범위의 단위가 같다면 성장률의 길이 단위만 환산합니다. 최종 균열은 먼저 도달하는 파손 한계를 따릅니다.",
+          "objectives": [
+            "lo4"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch04-paris-life",
+          "title": "페라이트 강판의 Paris 피로 균열 성장 수명과 단위 환산",
+          "given": "페라이트-펄라이트 강판(\\(C_{\\mathrm{mm}} = 6.89\\times 10^{-9}\\,\\mathrm{mm/cycle}\\,(\\mathrm{MPa}\\sqrt{\\mathrm{m}})^{-3},\\ m = 3.00\\))에 일정 형상계수 \\(F = 1.00\\), 반복 응력범위 \\(\\Delta S = 200\\,\\mathrm{MPa}\\)이 작용합니다. 초기 검출 균열 \\(a_i = 2.00\\,\\mathrm{mm}\\)에서 최종 임계 균열 \\(a_f = 20.0\\,\\mathrm{mm}\\)까지 자라는 수명을 구합니다.",
+          "objectives": [
+            "lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 먼저 상수 \\(C\\)를 미터 기준으로 환산하면 \\(C_{\\mathrm{m}} = 6.89\\times 10^{-9} \\times 10^{-3} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(6.89\\times 10^{-12}\\)",
+              "explain": "단위는 \\(\\mathrm{m/cycle}\\,(\\mathrm{MPa}\\sqrt{\\mathrm{m}})^{-3}\\)이며, \\(a_i = 0.00200\\,\\mathrm{m},\\ a_f = 0.0200\\,\\mathrm{m}\\)로 맞춥니다."
+            },
+            {
+              "text": "2단계: 분자의 음의 거듭제곱 차는 \\(a_f^{-0.5} - a_i^{-0.5} = 0.0200^{-0.5} - 0.00200^{-0.5} \\approx\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(-15.29\\,\\mathrm{m}^{-0.5}\\)",
+              "explain": "길이를 미터로 넣으면 \\(0.0200^{-0.5}-0.00200^{-0.5}\\approx -15.2896\\,\\mathrm{m}^{-0.5}\\)입니다."
+            },
+            {
+              "text": "3단계: 분모 \\(C_{\\mathrm{m}}(F\\Delta S\\sqrt{\\pi})^3(-0.5) \\approx -1.53463\\times 10^{-4}\\)로 나누면 균열 진전 수명은 \\(N_{if} \\approx\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(9.96\\times 10^4\\,\\mathrm{cycles}\\)",
+              "explain": "중간값은 반올림 전 수치로 계산합니다. \\(N_{if}\\approx\\frac{-15.2896}{-1.53463\\times 10^{-4}}\\approx 9.96\\times 10^4\\) 사이클입니다."
+            }
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-04-paris-unit-mismatch",
+            "belief": "문헌 표에서 찾은 \\(C = 6.89\\times 10^{-9}\\) (\\(\\mathrm{mm/cycle}\\), \\(\\mathrm{MPa}\\sqrt{m}\\) 기준) 숫자를 미터로 바꾼 \\(a_i, a_f\\) 적분식에 그대로 대입해도 된다고 생각합니다.",
+            "refute": "이 예는 \\(\\Delta K\\) 단위를 고정하고 길이 증가량을 밀리미터에서 미터로 바꾸므로 \\(C_{\\mathrm{m}} = C_{\\mathrm{mm}} \\times 10^{-3}\\) 으로 환산해 대입해야 합니다.",
+            "why": "분자 \\(da\\) 는 \\(\\mathrm{mm}\\) 인데 분모 \\(\\sqrt{\\pi a}\\) 는 \\(\\mathrm{m}\\) 를 쓰면 수명이 정확히 1000배 작게(또는 1000배 크게) 틀리기 때문입니다.",
+            "model": "Paris 수명 적분 첫 줄에 항상 \\(C_{\\mathrm{m}} = C_{\\mathrm{mm}} \\times 10^{-3}\\) 단위 환산 행을 먼저 적고 \\(a_i, a_f\\) 를 모두 \\(\\mathrm{m}\\) 로 넣습니다.",
+            "note": "Paris 법칙 수명 적분 시 \\(C\\) 의 \\(\\mathrm{mm} \\to \\mathrm{m}\\) 환산(\\(\\times 10^{-3}\\))을 빼먹으면 1000배 단위 오류가 납니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-creep-larson-miller",
+        "num": "4.5절",
+        "heading": "크리프 거동, Norton 법칙과 Larson-Miller 매개변수",
+        "topicTag": "크리프 3단계, Norton 정상상태 속도, Arrhenius, Larson-Miller 외삽",
+        "defaultAsset": "fig-04-creep-stages",
+        "assets": [
+          "fig-04-creep-stages",
+          "causal-ch04-fatigue-creep"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-creep-stages",
+            "kind": "process",
+            "groundClass": "other",
+            "anchorText": "일정 하중과 고온",
+            "rationale": "고온 일정 응력 아래 크리프 변형률-시간 곡선의 1차 천이, 2차 정상 상태, 3차 가속 파단 세 구간을 도식화했습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 288.0' role='img' aria-label='고온 크리프 3단계 변형률-시간 곡선, 초기 순간변형률 ε_0, 2차 정상상태 기울기 ε̇_sc = dε/dt = Aσ^n 및 파단점'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>변형률-시간 크리프 곡선과 정상상태 속도</text><rect x='76.0' y='76.0' width='80.0' height='178.0' fill='#ccfbf1' fill-opacity='0.28'/><rect x='156.0' y='76.0' width='148.0' height='178.0' fill='#dbeafe' fill-opacity='0.22'/><rect x='304.0' y='76.0' width='80.0' height='178.0' fill='#fee2e2' fill-opacity='0.26'/><g class='axis'><line x1='70.0' y1='254.0' x2='401.5' y2='254.0' stroke='#3a4252' stroke-width='1.6'/><path d='M412.00 254.00 L401.50 258.40 L401.50 249.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='76.0' y1='260.0' x2='76.0' y2='70.5' stroke='#3a4252' stroke-width='1.6'/><path d='M76.00 60.00 L80.40 70.50 L71.60 70.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name' x='420.0' y='259.0' font-size='15.5' text-anchor='start' fill='#1f2933'>시간 t</text><text class='axis-name svg-math' x='87.2' y='59.0' font-size='15.5' text-anchor='start' fill='#1f2933'>ε</text><line x1='70.0' y1='228.0' x2='76.0' y2='228.0' stroke='#0f766e' stroke-width='1.8'/><text class='svg-math' x='64.0' y='233.0' font-size='15.5' font-weight='700' text-anchor='end' fill='#0f766e'>ε<tspan dy='2.5' font-size='70%'>0</tspan></text><circle cx='76.0' cy='228.0' r='3.8' fill='#0f766e' stroke='#ffffff' stroke-width='1.1'/><line class='guide' x1='156.0' y1='76.0' x2='156.0' y2='254.0' stroke='#8b929c' stroke-width='1.3' stroke-dasharray='6 4'/><line class='guide' x1='304.0' y1='76.0' x2='304.0' y2='254.0' stroke='#8b929c' stroke-width='1.3' stroke-dasharray='6 4'/><path d='M76.0 228.0 L79.3 225.5 L82.7 223.0 L86.0 220.6 L89.3 218.3 L92.7 216.1 L96.0 213.9 L99.3 211.9 L102.7 209.9 L106.0 207.9 L109.3 206.1 L112.7 204.3 L116.0 202.6 L119.3 201.0 L122.7 199.4 L126.0 197.9 L129.3 196.5 L132.7 195.2 L136.0 193.9 L139.3 192.8 L142.7 191.7 L146.0 190.6 L149.3 189.7 L152.7 188.8 L156.0 188.0' fill='none' stroke='#0f766e' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/><path d='M156.0 188.0 L304.0 154.0' fill='none' stroke='#1d4ed8' stroke-width='3.0' stroke-linecap='round'/><path d='M304.0 154.0 L307.3 153.2 L310.7 152.3 L314.0 151.3 L317.3 150.1 L320.7 148.8 L324.0 147.3 L327.3 145.7 L330.7 144.0 L334.0 142.1 L337.3 140.0 L340.7 137.7 L344.0 135.3 L347.3 132.7 L350.7 130.0 L354.0 127.0 L357.3 123.9 L360.7 120.6 L364.0 117.1 L367.3 113.4 L370.7 109.5 L374.0 105.4 L377.3 101.1 L380.7 96.7 L384.0 92.0' fill='none' stroke='#b91c1c' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/><line x1='188.0' y1='180.6' x2='268.0' y2='180.6' stroke='#1d4ed8' stroke-width='1.6'/><line x1='268.0' y1='180.6' x2='268.0' y2='162.3' stroke='#1d4ed8' stroke-width='1.6'/><text class='svg-math' x='228.0' y='229.0' font-size='15.5' font-weight='700' text-anchor='end' fill='#1d4ed8'>ε̇<tspan dy='2.5' font-size='85%'>sc</tspan><tspan dy='-2.5' font-size='100%'> =</tspan></text><g class='frac'><text x='252' y='218.02' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1d4ed8' font-weight='700'>dε</text><line x1='239.91' y1='224' x2='264.09' y2='224' stroke='#1d4ed8' stroke-width='1.01' stroke-linecap='butt'/><text x='252' y='240.99' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.5' text-anchor='middle' fill='#1d4ed8' font-weight='700'>dt</text></g><circle cx='384.0' cy='92.0' r='4.8' fill='#b91c1c' stroke='#ffffff' stroke-width='1.2'/><text x='396.0' y='97.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#b91c1c'>파단</text><line x1='384.0' y1='254.0' x2='384.0' y2='260.0' stroke='#b91c1c' stroke-width='1.5'/><text class='svg-math' x='384.0' y='280.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#b91c1c'>t<tspan dy='2.5' font-size='85%'>r</tspan></text><text x='116.0' y='100.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#0f766e'>1차</text><text x='230.0' y='100.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#1d4ed8'>2차</text><text x='344.0' y='100.0' font-size='15.5' font-weight='700' text-anchor='middle' fill='#b91c1c'>3차</text><rect x='446.0' y='64.0' width='176.0' height='166.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><text x='458.0' y='90.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1f2933'>3단계 거동</text><line x1='458.0' y1='118.0' x2='478.0' y2='118.0' stroke='#0f766e' stroke-width='2.8'/><text x='484.0' y='123.0' font-size='15.5' text-anchor='start' fill='#0f766e'>1차: 천이 감속</text><line x1='458.0' y1='148.0' x2='478.0' y2='148.0' stroke='#1d4ed8' stroke-width='3.0'/><text x='484.0' y='153.0' font-size='15.5' text-anchor='start' fill='#1d4ed8'>2차: 정상 상태</text><line x1='458.0' y1='178.0' x2='478.0' y2='178.0' stroke='#b91c1c' stroke-width='2.8'/><text x='484.0' y='183.0' font-size='15.5' text-anchor='start' fill='#b91c1c'>3차: 가속 파단</text><text class='svg-math' x='458.0' y='216.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1d4ed8'>ε̇<tspan dy='2.5' font-size='85%'>sc</tspan><tspan dy='-2.5' font-size='100%'> = Aσ</tspan><tspan dy='-4.0' font-size='85%'>n</tspan></text></svg>",
+            "afterParagraph": 9,
+            "title": "고온 크리프 3단계 곡선과 정상상태 속도",
+            "caption": "1차 감속과 3차 가속 사이의 2차 정상상태 최소 속도가 고온 설계 기준이 됩니다.",
+            "tabLabel": "① 크리프 3단계 곡선"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-creep-larson-miller-b1",
+            "anchor": "절대 융점의 0.3~0.4배를 넘는 고온에서 일정 하중을 받으면 크리프가 1차 감속, 2차 정상상태, 3차 가속 파단 순으로 진행되며 2차 속도는 Norton-Arrhenius 식을 따릅니다.",
+            "prose": "금속이 절대 융점 \\(T_m\\)의 약 \\(0.3\\sim 0.4\\,T_m\\)을 넘는 고온에서 일정 하중을 오래 받으면 시간에 따라 영구 변형이 누적되는 **크리프(creep)**가 일어납니다([[기계재료@ch09:sec-creep-curve|기계재료 9장]]). 변형률-시간 곡선은 변형률 속도가 줄어드는 1차(천이), 가공경화와 열적 회복이 균형을 이루어 최소 일정 속도를 유지하는 **2차(정상상태)**, 네킹과 내부 기공 합체로 파단에 이르는 3차(가속) 단계로 진행됩니다.\n\n고온 부품의 허용 변형률 설계에는 2차 정상상태 크리프 속도 \\(\\dot{\\varepsilon}_{sc} = \\frac{d\\varepsilon}{dt}\\)를 **Norton 법칙**과 열활성화 Arrhenius 식으로 모형화합니다.\n\n\\(\\dot{\\varepsilon}_{sc} = A \\sigma^n \\quad (\\text{등온}), \\qquad \\dot{\\varepsilon}_{sc} = A_0 \\sigma^n e^{-\\frac{Q}{RT}}\\)\n\n고온 크리프의 세 단계는 재료 내부 전위 밀도와 미세 손상 기구가 시간에 따라 경쟁하는 물리 과정을 그대로 반영합니다. 1차(천이) 크리프에서는 하중 직후 전위가 빠르게 증식·얽히며 가공경화가 우세해져 변형률 속도가 점차 느려집니다. 2차(정상상태) 크리프에서는 전위 증식(경화) 속도와 열활성화 전위 상승·재배열(회복) 속도가 동적 평형을 이루어 가장 낮은 일정 속도 \\(\\dot{\\varepsilon}_{sc}\\)로 긴 수명 구간을 유지합니다. 마지막 3차(가속) 크리프에서는 결정립계에 미세 공동(void)이 핵생성·합체하고 국부 네킹으로 유효 단면적이 줄며 실제 진응력이 급등해 파단으로 치닫습니다.",
+            "stageState": {
+              "assetId": "fig-04-creep-stages",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "크리프 3단계 물리 기구와 Norton-Arrhenius 속도식",
+              "chunks": [
+                "\\dot{\\varepsilon}_{sc} = A\\sigma^n \\quad (\\text{등온}), \\qquad \\dot{\\varepsilon}_{sc} = A_0\\sigma^n \\exp\\!\\left(-\\frac{Q}{RT}\\right)"
+              ],
+              "items": [
+                "절대 융점 기준 온도: 크리프가 공학적으로 중요해지는 \\(0.3\\sim 0.4\\,T_m\\) 문턱은 이 장에서는 절대온도 켈빈(\\(\\mathrm{K}\\)) 기준이며, 납이나 땜납처럼 융점이 낮은 금속은 상온에서도 크리프가 활발히 진행됩니다.",
+                "응력 지수 민감도: 금속의 Norton 응력 지수 \\(n\\)은 보통 \\(3\\sim 8\\) 범위여서 운전 응력이 \\(10\\,\\%\\)만 올라가도 정상상태 크리프 속도가 1.5~2배 이상 급증합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-creep-larson-miller-b2",
+            "anchor": "단기 고온 크리프 파단 시험 결과를 장기 저온 운전 조건으로 외삽할 때는 절대온도 켈빈과 상용로그를 묶은 Larson-Miller 매개변수 \\(P_{LM} = T(\\log_{10} t_r + C)\\)가 동일 응력에서 보존됩니다.",
+            "prose": "터빈 블레이드나 보일러 관처럼 수만~수십만 시간 수명을 실제 시간 동안 시험할 수 없으므로, 짧은 고온 시험 데이터로부터 낮은 운전 온도의 긴 파단 시간 \\(t_r\\)을 예측하는 **Larson-Miller(L-M) 매개변수** \\(P_{LM}\\)을 씁니다.\n\n\\(P_{LM} = T (\\log_{10} t_r + C)\\)\n\n상수 \\(C\\)는 금속에서 보통 \\(17\\sim 22\\)(표준 근사 \\(C = 20\\))이며, 같은 응력에서 지배 크리프 기구가 바뀌지 않는 한 서로 다른 \\((T_1, t_{r1})\\)과 \\((T_2, t_{r2})\\)가 동일한 \\(P_{LM}\\)을 공유합니다. 이 장의 표는 온도 \\(T\\)를 켈빈으로, 파단 시간 \\(t_r\\)을 시간(\\(\\mathrm{h}\\)) 단위로 잡아 상용로그를 취한 자료입니다. 섭씨 온도의 수치에 \\(273.15\\)를 더해 켈빈으로 바꾸며, 예제에서는 정수로 반올림합니다. 다른 보정곡선은 온도 눈금과 로그의 밑, 시간 단위를 해당 자료에 맞춥니다.\n\nLarson-Miller 매개변수 \\(P_{LM} = T(\\log_{10}t_r + C)\\)은 Monkman-Grant 경험 관계(\\(\\dot{\\varepsilon}_{sc} t_r \\approx \\text{const}\\))와 Arrhenius 열활성화 식을 결합해 파단 시간 \\(t_r\\)과 절대온도 \\(T\\)의 등가 교환 법칙을 끌어낸 것입니다. 실제 계산으로 고온 가속 시험의 외삽 원리를 확인해 보면, 초합금이 \\(850\\,^\\circ\\mathrm{C}\\)(\\(T_1 = 1123\\,\\mathrm{K}\\))에서 \\(200\\,\\mathrm{MPa}\\) 하중 아래 \\(t_{r1} = 100\\,\\mathrm{h}\\) 만에 파단되었다면(\\(C = 20\\)) \\(P_{LM} = 1123(\\log_{10}100 + 20) = 24706\\)입니다. 같은 응력을 \\(770\\,^\\circ\\mathrm{C}\\)(\\(T_2 = 1043\\,\\mathrm{K}\\))로 \\(80\\,^\\circ\\mathrm{C}\\) 낮춰 운전하면 \\(\\log_{10}t_{r2} = \\frac{24706}{1043} - 20 \\approx 3.687\\)이 되어 예상 파단 수명이 \\(t_{r2} \\approx 4870\\,\\mathrm{h}\\)로 약 49배 늘어납니다.",
+            "stageState": {
+              "assetId": "causal-ch04-fatigue-creep",
+              "step": 3
+            },
+            "rigor": {
+              "title": "Larson-Miller 등가 외삽 전제와 단위·기구 경계",
+              "chunks": [
+                "P_{LM}(\\sigma) = T(\\log_{10} t_r + C) = \\text{const} \\quad (T\\text{ in K},\\; t_r\\text{ in h})"
+              ],
+              "items": [
+                "외삽에서는 보정곡선의 기준을 확인합니다. 이 표에 섭씨 온도나 자연로그를 그대로 대입하면 잘못된 수명을 얻을 수 있습니다.",
+                "외삽 적용 경계: 동일 응력에서 서로 다른 \\((T, t_r)\\)이 같은 \\(P_{LM}\\)을 공유하려면 단기 고온 시험과 장기 저온 운전 사이에 석출물 조대화, 상변태, 급격한 고온 산화 같은 파괴 기구 전환이 일어나지 않아야 합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-creep-01",
+            "title": "크리프 2차 정상상태 구간의 미시적 균형",
+            "prompt": "크리프 곡선에서 변형률 속도 \\(\\dot{\\varepsilon}_{sc}\\)가 일정한 최소값으로 유지되는 구간을 무엇이라 하며, 왜 속도가 일정하게 유지되나요?",
+            "answer": "정상상태(2차) 크리프 구간입니다 — 소성 변형에 따른 가공경화와 고온 확산·전위 상승에 의한 열적 회복 속도가 서로 균형을 이루기 때문입니다."
+          },
+          {
+            "id": "wu-ch04-creep-02",
+            "title": "Larson-Miller 외삽에서 섭씨 온도 대입 금지 이유",
+            "prompt": "Larson-Miller 식 \\(P_{LM} = T(\\log_{10} t_r + 20)\\)에 켈빈 대신 섭씨 온도를 넣으면 왜 외삽 수명이 완전히 틀려지나요?",
+            "answer": "이 식은 절대온도 역수에 지수적으로 의존하는 Arrhenius 항 \\(e^{-Q/RT}\\)에서 유도되었으므로 섭씨를 쓰면 온도 비 \\(\\frac{T_1}{T_2}\\) 자체가 왜곡되기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "Larson-Miller 단위 정합과 외삽 적용 경계",
+          "prompt": "고온 초합금의 단기 크리프 파단 시험(\\(850\\,^\\circ\\mathrm{C}\\)) 결과로 저온 장기 운전(\\(750\\,^\\circ\\mathrm{C}\\)) 수명을 외삽할 때 첫 점검 항목을 고르시오.",
+          "slot1Label": "① \\(P_{LM} = T(\\log_{10} t_r + C)\\) 이 장의 보정식에 맞출 단위와 로그 밑",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "절대온도 \\(T = T_C + 273\\,\\mathrm{K}\\), 시간 \\(t_r\\)[h], 상용로그 \\(\\log_{10}\\)"
+            },
+            {
+              "id": "b",
+              "label": "섭씨온도 \\(T_C\\), 시간 \\(t_r\\)[h], 자연로그 \\(\\ln\\)"
+            },
+            {
+              "id": "c",
+              "label": "절대온도 \\(T\\)[K], 초 단위 \\(t_r\\)[s], 자연로그 \\(\\ln\\)"
+            }
+          ],
+          "slot2Label": "② \\(P_{LM}\\) 등가성(\\(P_{LM,1} = P_{LM,2}\\))이 성립하기 위한 물리적 조건",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "두 운전 조건의 작용 응력이 같고 지배적인 크리프·파괴 기구가 바뀌지 않아야 함"
+            },
+            {
+              "id": "y",
+              "label": "작용 응력이 달라져도 같은 합금 계열이면 동일한 \\(P_{LM}\\) 값을 공유함"
+            },
+            {
+              "id": "z",
+              "label": "시험 시간이 1시간 미만인 단기 데이터로도 10만 시간까지 외삽이 정확함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "이 장의 Larson-Miller 식은 켈빈(K), 시간(h), 상용로그 \\(\\log_{10}\\)를 써야 하며 동일 응력·동일 크리프 기구 조건에서 성립합니다.",
+          "errMsg": "보정곡선에 맞춰 온도 눈금과 시간 단위, 로그의 밑을 선택합니다. 응력이나 크리프 기구가 달라지면 같은 매개변수 값을 적용할 근거가 없습니다.",
+          "objectives": [
+            "lo5"
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-04-lm-kelvin-base10",
+            "belief": "온도를 섭씨 \\(T_C\\) 그대로 넣거나 \\(\\log_{10} t_r\\) 대신 자연로그 \\(\\ln t_r\\) 을 써도 등가 온도 환산이 비례하므로 상관없다고 생각합니다.",
+            "refute": "이 자료는 절대온도 \\(T\\)를 켈빈으로, 파단 시간 \\(t_r\\)을 시간 단위로 놓고 상용로그를 취해 보정한 자료입니다.",
+            "why": "섭씨 온도는 절대온도에 비례하지 않습니다. 또한 \\(\\ln t_r=(\\ln 10)\\log_{10}t_r\\)이므로 로그의 밑만 바꾸면 원래의 보정식과 일치하지 않습니다.",
+            "model": "Larson-Miller 계산 첫 줄에 항상 \\(T_1 = T_{C1} + 273,\\ T_2 = T_{C2} + 273\\) 을 적고 `log10` 임을 명시합니다.",
+            "note": "다른 자료의 상수와 곡선을 쓸 때는 그 자료에서 정한 단위와 로그의 밑을 따릅니다."
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "df-04-basquin-mean",
+        "kind": "derivation",
+        "sectionRef": "sec-mean-stress-haigh",
+        "topic": "Basquin 수명과 평균응력 보정",
+        "name": "등가 완전교번응력과 Basquin 피로수명 결합식",
+        "latex": [
+          "\\sigma_{ar} = \\frac{\\sigma_a \\sigma'_f}{\\sigma'_f - \\sigma_m}",
+          "N_f = \\frac{1}{2}\\left(\\frac{\\sigma_{ar}}{\\sigma'_f}\\right)^{1/b}"
+        ],
+        "appliesTo": "양의 평균응력이 존재하는 일정 진폭 피로 하중이나 변동 진폭 블록 하중의 각 사이클 수명을 구할 때 사용합니다.",
+        "assumptions": [
+          "고주기 피로 영역에서 응력-수명 선도가 로그-로그 직선을 따릅니다.",
+          "Morrow 식(\\(\\sigma'_f\\) 절편)은 강재에, SWT 식(\\(\\sqrt{\\sigma_{\\max}\\sigma_a}\\))은 알루미늄에 적합합니다."
+        ],
+        "notes": "수정 Goodman 은 \\(\\sigma'_f\\) 대신 극한강도 \\(\\sigma_u\\) 를 분모에 써서 더 보수적인 허용 응력을 줍니다.",
+        "variables": {
+          "\\sigma_{ar}": "등가 완전교번응력 진폭 (\\(\\mathrm{MPa}\\))",
+          "\\sigma_a": "작용 응력진폭 (\\(\\mathrm{MPa}\\))",
+          "\\sigma_m": "작용 평균응력 (\\(\\mathrm{MPa}\\))",
+          "\\sigma'_f": "피로강도계수 (\\(\\mathrm{MPa}\\))",
+          "b": "Basquin 피로강도지수 (무차원, 음수)"
+        },
+        "derivationSteps": [
+          {
+            "text": "Morrow 선형 평균응력 관계 \\(\\frac{\\sigma_a}{\\sigma_{ar}} + \\frac{\\sigma_m}{\\sigma'_f} = 1\\) 을 \\(\\sigma_{ar}\\) 에 대해 풀어 등가 완전교번응력을 얻습니다.",
+            "equations": [
+              "\\sigma_{ar} = \\frac{\\sigma_a \\sigma'_f}{\\sigma'_f - \\sigma_m}"
+            ]
+          },
+          {
+            "text": "구한 \\(\\sigma_{ar}\\) 을 완전교번 Basquin 식 \\(\\sigma_{ar} = \\sigma'_f(2N_f)^b\\) 에 대입해 수명 \\(N_f\\) 에 대해 정리합니다.",
+            "equations": [
+              "N_f = \\frac{1}{2}\\left(\\frac{\\sigma_{ar}}{\\sigma'_f}\\right)^{1/b}"
+            ]
+          }
+        ],
+        "relatedFormulas": [
+          "df-04-notch-kf"
+        ]
+      },
+      {
+        "id": "df-04-walker-miner",
+        "kind": "derivation",
+        "sectionRef": "sec-mean-stress-haigh",
+        "topic": "평균응력 보정과 누적손상",
+        "name": "Walker 평균응력 보정식과 반복 블록 수명",
+        "latex": [
+          "\\sigma_{ar} = \\sigma_{\\max}^{1-\\gamma}\\,\\sigma_a^{\\gamma}",
+          "B_f = \\frac{1}{D_b}"
+        ],
+        "appliesTo": "평균응력이 0 이 아닌 변동 하중의 등가 완전교번응력과 Palmgren-Miner 누적손상 기반 블록 수명을 구할 때 씁니다.",
+        "variables": {
+          "\\sigma_{ar}": "등가 완전교번응력 (MPa)",
+          "\\gamma": "Walker 재료 지수",
+          "B_f": "파단까지의 반복 블록 수"
+        },
+        "derivationSteps": [
+          {
+            "text": "최대응력 \\(\\sigma_{\\max} = \\sigma_a + \\sigma_m\\) 과 진폭 \\(\\sigma_a\\) 의 기하평균 지수형으로 등가응력을 정의합니다.",
+            "equations": [
+              "\\sigma_{ar} = \\sigma_{\\max}^{1-\\gamma}\\,\\sigma_a^{\\gamma}"
+            ]
+          },
+          {
+            "text": "1블록 동안의 손상 합이 1 에 도달할 때 파단한다고 두면 반복 블록 수 \\(B_f\\) 가 나옵니다.",
+            "equations": [
+              "D_b = \\sum \\frac{n_i}{N_{fi}},\\quad B_f = \\frac{1}{D_b}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "하중 순서 효과 무시(선형 누적)",
+          "압축 평균응력은 별도 검증"
+        ],
+        "notes": "지수가 0.5 이면 SWT 공식과 동일해집니다."
+      },
+      {
+        "id": "df-04-notch-kf",
+        "kind": "summary",
+        "sectionRef": "sec-notch-surface-size",
+        "topic": "노치 피로감도와 수정 피로한도",
+        "name": "Peterson 노치 피로감도와 보정 피로한도 관계",
+        "latex": [
+          "k_f = 1 + \\frac{\\rho (k_t - 1)}{\\rho + \\alpha}",
+          "S_{er} = \\frac{m_e m_d m_s \\sigma_u}{k_f}"
+        ],
+        "appliesTo": "구멍, 필릿, 홈 등 완만한 노치가 있는 기계 축과 판재의 고주기 피로한도 및 안전계수를 추정할 때 씁니다.",
+        "assumptions": [
+          "균열처럼 극단적으로 날카로운 노치가 아니라 기계설계상 허용되는 완만한 노치 반지름 \\(\\rho\\) 를 다룹니다.",
+          "장수명(\\(10^6\\sim 10^7\\) 사이클) 영역 기준이며 단수명에서는 역항복 때문에 완화됩니다."
+        ],
+        "notes": "크기계수 \\(m_d\\) 와 표면계수 \\(m_s\\) 는 시험편 대비 실물 축의 체적·표면 결함 확률 차이를 반영합니다.",
+        "variables": {
+          "k_f": "피로노치계수 (무차원)",
+          "k_t": "이론 탄성 응력집중계수 (무차원)",
+          "\\alpha": "Peterson 재료 상수 (\\(\\mathrm{mm}\\))",
+          "\\rho": "노치 선단 반지름 (\\(\\mathrm{mm}\\))",
+          "S_{er}": "노치 부재의 수정 공칭 피로한도 (\\(\\mathrm{MPa}\\))"
+        },
+        "derivationSteps": [
+          "노치 피로감도 \\(q = \\frac{\\rho}{\\rho + \\alpha}\\) 를 피로노치계수 정의 \\(k_f = 1 + q(k_t - 1)\\) 에 넣으면 \\(k_f = 1 + \\frac{\\rho (k_t - 1)}{\\rho + \\alpha}\\) 가 됩니다.",
+          "연마 시편 피로한도 \\(m_e \\sigma_u\\) 에 크기·표면 보정(\\(m_d m_s\\))을 곱해 \\(\\sigma_{er}\\) 을 만든 뒤 \\(k_f\\) 로 나누어 노치 공칭 피로한도 \\(S_{er}\\) 을 얻습니다."
+        ],
+        "relatedFormulas": [
+          "df-04-basquin-mean"
+        ]
+      },
+      {
+        "id": "df-04-paris-life",
+        "kind": "derivation",
+        "sectionRef": "sec-paris-crack-growth",
+        "topic": "Paris 균열 진전 수명",
+        "name": "일정 진폭 하중의 Paris 피로 균열 성장 수명 적분",
+        "latex": [
+          "\\frac{da}{dN} = C (F \\Delta S \\sqrt{\\pi a})^m",
+          "N_{if} = \\frac{a_f^{1 - m/2} - a_i^{1 - m/2}}{C (F \\Delta S \\sqrt{\\pi})^m (1 - 0.5m)}"
+        ],
+        "appliesTo": "형상계수 \\(F\\) 가 \\(a_i\\) 에서 \\(a_f\\) 까지 거의 일정할 때(\\(m \\neq 2\\)) 피로 균열 성장 사이클 수 \\(N_{if}\\) 를 닫힌 꼴로 구할 때 씁니다.",
+        "assumptions": [
+          "초기·최종 균열 사이에서 형상계수 \\(F\\) 의 변화가 약 15~20 % 이내여서 대표 상수값으로 근사할 수 있습니다.",
+          "상수 \\(C\\) 는 반드시 미터 단위(\\(C_{\\mathrm{m}} = C_{\\mathrm{mm}} \\times 10^{-3}\\)) 로 환산해 대입합니다."
+        ],
+        "notes": "최종 균열 크기 \\(a_f\\) 는 취성 파괴 한계 \\(a_c\\) 와 전단면 소성 항복 한계 \\(a_o\\) 중 더 작은 값으로 결정됩니다.",
+        "variables": {
+          "N_{if}": "균열 성장 수명 (\\(\\mathrm{cycles}\\))",
+          "a_i": "초기 균열 크기 (\\(\\mathrm{m}\\))",
+          "a_f": "최종 파손 균열 크기 (\\(\\mathrm{m}\\))",
+          "C": "미터 기준 Paris 계수 (\\(\\mathrm{m/cycle}\\))",
+          "m": "Paris 지수 (무차원)"
+        },
+        "derivationSteps": [
+          {
+            "text": "Paris 식 \\(\\frac{da}{dN} = C(F\\Delta S\\sqrt{\\pi a})^m\\) 을 변수 분리해 \\(a_i\\) 에서 \\(a_f\\) 까지 적분으로 세웁니다.",
+            "equations": [
+              "N_{if} = \\int_{a_i}^{a_f} \\frac{a^{-m/2}}{C(F\\Delta S\\sqrt{\\pi})^m}\\,da"
+            ]
+          },
+          {
+            "text": "\\(m \\neq 2\\) 일 때 거듭제곱 역도함수를 계산해 최종 닫힌 꼴을 얻습니다.",
+            "equations": [
+              "N_{if} = \\frac{a_f^{1 - m/2} - a_i^{1 - m/2}}{C(F\\Delta S\\sqrt{\\pi})^m(1 - 0.5m)}"
+            ]
+          }
+        ],
+        "relatedFormulas": []
+      },
+      {
+        "id": "df-04-paris-m-two",
+        "kind": "derivation",
+        "sectionRef": "sec-paris-crack-growth",
+        "topic": "피로 균열 진전 수명",
+        "name": "Paris 지수 m = 2 특수 경우 균열 진전 수명 적분",
+        "latex": [
+          "N_{if} = \\frac{1}{\\pi C (F \\Delta S)^2}\\ln\\frac{a_f}{a_i}"
+        ],
+        "appliesTo": "Paris 법칙의 기울기 지수가 정확히 \\(m = 2\\) 이고 형상계수 \\(F\\) 를 일정하게 둘 수 있을 때 사용합니다.",
+        "variables": {
+          "a_i, a_f": "초기 및 임계 균열 길이 (m)",
+          "C": "Paris 상수",
+          "F \\Delta S": "유효 응력 범위"
+        },
+        "derivationSteps": [
+          {
+            "text": "\\(m = 2\\) 를 Paris 식에 넣어 변수를 분리합니다.",
+            "equations": [
+              "\\frac{da}{dN} = C (F \\Delta S \\sqrt{\\pi a})^2 = \\pi C (F \\Delta S)^2 a"
+            ]
+          },
+          {
+            "text": "양변을 \\(a_i\\) 에서 \\(a_f\\) 까지 적분하면 자연로그 식을 얻습니다.",
+            "equations": [
+              "N_{if} = \\frac{1}{\\pi C (F \\Delta S)^2}\\ln\\frac{a_f}{a_i}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "형상계수 F 근사 일정",
+          "제2영역 Paris 거동 유지"
+        ],
+        "notes": "일반 거듭제곱 적분식은 m = 2 에서 분모가 0 이 되어 쓸 수 없습니다."
+      },
+      {
+        "id": "df-04-larson-miller",
+        "kind": "derivation",
+        "sectionRef": "sec-creep-larson-miller",
+        "topic": "크리프 수명 외삽",
+        "name": "Arrhenius 크리프에서 Larson-Miller 매개변수 유도",
+        "latex": [
+          "P_{LM} = T (\\log_{10} t_r + C)"
+        ],
+        "appliesTo": "동일 응력에서 단기 고온 크리프 파단 시험(\\(T_1, t_{r1}\\))을 장기 저온 운전 조건(\\(T_2, t_{r2}\\))으로 외삽할 때 사용합니다.",
+        "assumptions": [
+          "시험 온도와 실제 운전 온도에서 지배적인 크리프 기구(전위 크리프 등)가 바뀌지 않습니다.",
+          "실험 시간은 목표 운전 수명의 최소 10 % 수준까지 확보하는 것이 안전합니다."
+        ],
+        "notes": "상수 \\(C\\) 는 보통 17~22(표준 근사 20)를 쓰며, 이 표의 온도 \\(T\\) 는 켈빈(\\(\\mathrm{K}\\))입니다.",
+        "variables": {
+          "P_{LM}": "Larson-Miller 매개변수 (\\(\\mathrm{K \\cdot \\log_{10} h}\\))",
+          "T": "절대온도 (\\(\\mathrm{K}\\))",
+          "t_r": "크리프 파단 시간 (\\(\\mathrm{h}\\))",
+          "C": "Larson-Miller 재료 상수 (보통 20)"
+        },
+        "derivationSteps": [
+          {
+            "text": "온도 보상 파단 시간 \\(\\theta_r = t_r e^{-\\frac{Q}{RT}}\\) 양변에 상용로그를 취합니다(\\(\\log_{10} e \\approx 0.4343\\)).",
+            "equations": [
+              "\\log_{10} t_r - \\frac{0.4343 Q}{R T} = \\log_{10}\\theta_r"
+            ]
+          },
+          {
+            "text": "\\(C = -\\log_{10}\\theta_r\\) 을 상수로 두고 활성화 에너지항 \\(P_{LM} = \\frac{0.4343 Q}{R}\\) 을 응력 함수로 묶으면 매개변수 식이 나옵니다.",
+            "equations": [
+              "P_{LM} = T (\\log_{10} t_r + C)"
+            ]
+          }
+        ],
+        "relatedFormulas": []
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch04-p01",
+      "section": "sec-mean-stress-haigh",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-04-basquin-mean"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 평균응력이 있는 강재의 등가응력과 Basquin 수명을 단계별로 계산하는 문제입니다.",
+      "prompt": "AISI 4340 강(\\(\\sigma_u = 1172\\,\\mathrm{MPa},\\ \\sigma'_f = 1758\\,\\mathrm{MPa},\\ b = -0.0977\\)) 에 응력진폭 \\(\\sigma_a = 420\\,\\mathrm{MPa}\\), 평균응력 \\(\\sigma_m = 180\\,\\mathrm{MPa}\\) 가 걸립니다. (1) Goodman \\(\\sigma_{ar,G}\\), (2) Morrow \\(\\sigma_{ar,M}\\), (3) Morrow 기준 수명 \\(N_f\\) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(\\sigma_{ar,G},\\ \\sigma_{ar,M},\\ N_f\\) · 조건: \\(\\sigma_a = 420,\\ \\sigma_m = 180,\\ \\sigma_u = 1172,\\ \\sigma'_f = 1758\\,\\mathrm{MPa},\\ b = -0.0977\\)\n적용식: \\(\\sigma_{ar,G} = \\frac{\\sigma_a \\sigma_u}{\\sigma_u - \\sigma_m},\\ \\sigma_{ar,M} = \\frac{\\sigma_a \\sigma'_f}{\\sigma'_f - \\sigma_m},\\ N_f = \\frac{1}{2}\\left(\\frac{\\sigma_{ar,M}}{\\sigma'_f}\\right)^{1/b}\\)\n\n1. Goodman 등가응력은 \\(\\frac{420\\times 1172}{1172 - 180} =\\) ___BLANK_1___ \\(\\mathrm{MPa}\\) 입니다.\n2. Morrow 등가응력은 \\(\\frac{420\\times 1758}{1758 - 180} =\\) ___BLANK_2___ \\(\\mathrm{MPa}\\) 입니다.\n3. Morrow 기준 예상 수명은 \\(\\frac{1}{2}\\left(\\frac{467.9}{1758}\\right)^{1/(-0.0977)} =\\) ___BLANK_3___ 사이클입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{420\\times 1172}{1172 - 180}\\) 을 계산합니다.",
+          "answer": "496",
+          "explanation": "분모 절편 \\(\\sigma_u\\) 가 \\(\\sigma'_f\\) 보다 작아 Goodman 이 더 높은(보수적인) 등가응력을 줍니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{420\\times 1758}{1758 - 180}\\) 을 계산합니다.",
+          "answer": "468",
+          "explanation": "강재에서는 진파괴강도에 가까운 \\(\\sigma'_f\\) 를 쓰는 Morrow 식이 실험 데이터와 더 잘 맞습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(0.5 \\times \\left(\\frac{467.9}{1758}\\right)^{-10.235}\\) 값을 유효숫자에 맞춰 적습니다.",
+          "answer": "383000",
+          "explanation": "약 38.3만 사이클로 계산됩니다."
+        }
+      ],
+      "expectedOutput": "\\(\\sigma_{ar,G} = 496\\,\\mathrm{MPa},\\ \\sigma_{ar,M} = 468\\,\\mathrm{MPa},\\ N_f = 383000\\)"
+    },
+    {
+      "id": "ch04-p02",
+      "section": "sec-paris-crack-growth",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-04-paris-life"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Paris 법칙 닫힌 꼴 적분으로 피로 균열 성장 사이클 수를 계산하는 문제입니다.",
+      "prompt": "페라이트 강판(\\(C = 6.89\\times 10^{-9}\\,\\mathrm{mm/cycle}\\) 기준, \\(m = 3.0\\)) 에 \\(F = 1.05\\) 일정 근사, \\(\\Delta S = 180\\,\\mathrm{MPa}\\) 가 걸립니다. \\(a_i = 1.2\\,\\mathrm{mm}\\) 에서 \\(a_f = 14.0\\,\\mathrm{mm}\\) 까지의 수명 \\(N_{if}\\) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(C_{\\mathrm{m}},\\ N_{if}\\) · 조건: \\(a_i = 0.0012,\\ a_f = 0.014\\,\\mathrm{m},\\ F = 1.05,\\ \\Delta S = 180\\,\\mathrm{MPa},\\ m = 3.0\\)\n적용식: \\(C_{\\mathrm{m}} = C_{\\mathrm{mm}}\\times 10^{-3},\\ N_{if} = \\frac{a_f^{-0.5} - a_i^{-0.5}}{C_{\\mathrm{m}}(F\\Delta S\\sqrt{\\pi})^3(-0.5)}\\)\n\n1. 미터 기준 Paris 상수는 \\(6.89\\times 10^{-9}\\times 10^{-3} =\\) ___BLANK_1___ (\\(\\mathrm{m/cycle}\\) 기준) 입니다.\n2. 적분식에 대입하면 피로 수명은 \\(\\frac{0.014^{-0.5} - 0.0012^{-0.5}}{C_{\\mathrm{m}}(1.05\\times 180\\sqrt{\\pi})^3(-0.5)} =\\) ___BLANK_2___ 사이클입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(10^{-3}\\) 을 곱한 값을 지수 표기(`6.89e-12`) 로 적습니다.",
+          "answer": "6.89e-12",
+          "explanation": "반드시 \\(\\mathrm{mm/cycle}\\) 에서 \\(\\mathrm{m/cycle}\\) 로 \\(10^{-3}\\) 환산해야 합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "분자 음수(-20.41) 와 분모 음수를 나누어 양수 사이클을 구합니다.",
+          "answer": "157600",
+          "explanation": "약 \\(1.576\\times 10^5\\) 사이클입니다."
+        }
+      ],
+      "expectedOutput": "\\(C_{\\mathrm{m}} = 6.89e-12,\\ N_{if} = 157600\\,\\mathrm{cycles}\\)"
+    },
+    {
+      "id": "ch04-p03",
+      "section": "sec-creep-larson-miller",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "df-04-larson-miller"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Larson-Miller 매개변수를 이용해 고온 단기 시험에서 저온 장기 파단 수명을 외삽하는 문제입니다.",
+      "prompt": "초합금 시편(\\(C = 20\\)) 이 \\(820\\,^\\circ\\mathrm{C}\\) 에서 일정 응력을 받아 \\(t_{r1} = 350\\,\\mathrm{h}\\) 만에 크리프 파단되었습니다. 같은 응력이 \\(740\\,^\\circ\\mathrm{C}\\) 에서 작용할 때 (1) \\(P_{LM}\\) 과 (2) 예상 파단 시간 \\(t_{r2}\\) (\\(\\mathrm{h}\\)) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(P_{LM},\\ t_{r2}\\) · 조건: \\(T_1 = 820 + 273 = 1093\\,\\mathrm{K},\\ t_{r1} = 350\\,\\mathrm{h},\\ T_2 = 740 + 273 = 1013\\,\\mathrm{K},\\ C = 20\\)\n적용식: \\(P_{LM} = T(\\log_{10} t_r + C)\\)\n\n1. \\(P_{LM} = 1093(\\log_{10} 350 + 20) =\\) ___BLANK_1___ (단위 \\(\\mathrm{K}\\)·상용로그 시간) 입니다.\n2. \\(\\log_{10} t_{r2} = \\frac{P_{LM}}{1013} - 20 = 4.3245\\) 에서 \\(t_{r2} = 10^{4.3245} =\\) ___BLANK_2___ \\(\\mathrm{h}\\) 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\log_{10}(350) = 2.5441\\) 에 20 을 더하고 1093 을 곱합니다.",
+          "answer": "24641",
+          "explanation": "이 표의 온도는 켈빈(\\(\\mathrm{K}\\)) 단위로 넣으며, 지수부(\\(10^{P_{LM}/T_2 - C}\\))에 바로 들어가는 중간값이므로 \\(P_{LM}\\)은 조기 반올림하지 말고 최소 유효숫자 5자리(24641)를 유지해야 합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(10^{4.3245}\\) 을 계산합니다.",
+          "answer": "21100",
+          "explanation": "운전 온도를 80 °C 낮추면 파단 수명이 약 60배(21,100 시간)로 늘어납니다."
+        }
+      ],
+      "expectedOutput": "\\(P_{LM} = 24641,\\ t_{r2} = 21100\\,\\mathrm{h}\\)"
+    },
+    {
+      "id": "ch04-p04",
+      "section": "sec-mean-stress-haigh",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-04-basquin-mean"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 두 S-N 데이터 점에서 Basquin 지수와 계수를 결정하는 대입 절차입니다.",
+      "prompt": "강재 S-N 시험에서 \\(N_1 = 10^4\\) 회일 때 \\(\\sigma_1 = 620\\,\\mathrm{MPa}\\), \\(N_2 = 10^6\\) 회일 때 \\(\\sigma_2 = 360\\,\\mathrm{MPa}\\) 가 측정되었습니다. Basquin 지수 \\(b\\), 피로강도계수 \\(\\sigma'_f\\), 그리고 \\(10^5\\) 회 피로강도를 구하세요.",
+      "solutionTemplate": "구할 것: \\(b, \\sigma'_f, \\sigma_a\\)\n\n1. 기울기 지수 \\(b = \\frac{\\log 360 - \\log 620}{2} =\\) ___BLANK_1___\n2. \\(\\sigma'_f = 620(2 \\times 10^4)^{-b} =\\) ___BLANK_2___ MPa\n3. \\(10^5\\) 회 피로강도: \\(\\sigma_a =\\) ___BLANK_3___ MPa",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "answer": "-0.1180",
+          "hint": "로그 비는 음수 기울기입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "answer": "1996",
+          "hint": "반사이클 수 2N 을 대입합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "answer": "472.4",
+          "hint": "로그 중간점이므로 기하평균에 가깝습니다."
+        }
+      ]
+    },
+    {
+      "id": "ch04-p05",
+      "section": "sec-mean-stress-haigh",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-04-walker-miner"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Walker 평균응력 보정식 1단계 대입입니다.",
+      "prompt": "Walker 지수 \\(\\gamma = 0.58\\) 인 합금강 부재가 진폭 \\(\\sigma_a = 280\\,\\mathrm{MPa}\\), 평균응력 \\(\\sigma_m = 160\\,\\mathrm{MPa}\\) 를 받습니다. 최대응력 \\(\\sigma_{\\max}\\) 와 등가 완전교번응력 \\(\\sigma_{ar}\\) 을 구하세요.",
+      "solutionTemplate": "구할 것: \\(\\sigma_{\\max}, \\sigma_{ar}\\)\n\n1. \\(\\sigma_{\\max} = 280 + 160 =\\) ___BLANK_1___ MPa\n2. \\(\\sigma_{ar} = 440^{0.42} \\times 280^{0.58} =\\) ___BLANK_2___ MPa",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "answer": "440",
+          "hint": "평균응력에 진폭을 더합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "answer": "338.5",
+          "hint": "지수의 합은 항상 1 입니다."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch04-q01",
+      "section": "sec-mean-stress-haigh",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-04-basquin-mean"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 응력비 R 에서 최대·최소 응력 성분과 Basquin 완전교번 수명을 계산하는 기초 문제입니다.",
+      "prompt": "일정 진폭 반복하중의 최댓값이 \\(\\sigma_{\\max} = 640\\,\\mathrm{MPa}\\) 이고 응력비가 \\(R = -0.25\\) 입니다. (a) \\(\\sigma_{\\min},\\ \\sigma_a,\\ \\sigma_m\\) 을 구하고, (b) 별도로 AISI 4340 강(\\(\\sigma'_f = 1758\\,\\mathrm{MPa},\\ b = -0.0977\\)) 에 완전교번 \\(\\sigma_a = 520\\,\\mathrm{MPa}\\) 가 걸릴 때 수명 \\(N_f\\) 를 구하세요.",
+      "answer": "(a) \\(\\sigma_{\\min} = -160\\,\\mathrm{MPa},\\ \\sigma_a = 400\\,\\mathrm{MPa},\\ \\sigma_m = 240\\,\\mathrm{MPa}\\), (b) \\(N_f = 1.299 \\times 10^{5}\\,\\mathrm{cycles}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 응력비 \\(R = \\frac{\\sigma_{\\min}}{\\sigma_{\\max}}\\) 로부터 최솟값과 응력진폭, 평균응력을 계산합니다.",
+          "equations": [
+            "\\sigma_{\\min} = -0.25\\times 640 = -160\\,\\mathrm{MPa}",
+            "\\sigma_a = \\frac{640 - (-160)}{2} = 400\\,\\mathrm{MPa},\\qquad \\sigma_m = \\frac{640 + (-160)}{2} = 240\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 완전교번 Basquin 식에 \\(\\sigma_a = 520\\,\\mathrm{MPa}\\) 를 대입해 파단 사이클 수를 구합니다.",
+          "equations": [
+            "N_f = \\frac{1}{2}\\left(\\frac{520}{1758}\\right)^{1/(-0.0977)} = 1.299 \\times 10^{5}\\,\\mathrm{cycles}"
+          ]
+        }
+      ],
+      "parTimeSec": 150
+    },
+    {
+      "id": "ch04-q02",
+      "section": "sec-mean-stress-haigh",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-04-basquin-mean"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 알루미늄 합금의 Goodman 과 SWT 등가응력 및 수명 차이를 비교하는 문제입니다.",
+      "prompt": "고강도 2024 알루미늄 합금(\\(\\sigma_u = 476,\\ \\sigma'_f = 900\\,\\mathrm{MPa},\\ b = -0.102\\)) 에 \\(\\sigma_a = 150,\\ \\sigma_m = 110\\,\\mathrm{MPa}\\) 가 걸립니다. (a) 수정 Goodman \\(\\sigma_{ar,G}\\), (b) SWT \\(\\sigma_{ar,\\text{SWT}}\\), (c) SWT 기준 예상 수명 \\(N_f\\) 를 구하세요.",
+      "answer": "(a) \\(\\sigma_{ar,G} = 195.1\\,\\mathrm{MPa}\\), (b) \\(\\sigma_{ar,\\text{SWT}} = 197.5\\,\\mathrm{MPa}\\), (c) \\(N_f = 1.435 \\times 10^{6}\\,\\mathrm{cycles}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 수정 Goodman 식으로 등가 완전교번응력을 구합니다.",
+          "equations": [
+            "\\sigma_{ar,G} = \\frac{150\\times 476}{476 - 110} = 195.1\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 최댓값 \\(\\sigma_{\\max} = 150 + 110 = 260\\,\\mathrm{MPa}\\) 를 이용해 비철금속에 잘 맞는 SWT 등가응력을 구합니다.",
+          "equations": [
+            "\\sigma_{ar,\\text{SWT}} = \\sqrt{260\\times 150} = 197.5\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) SWT 등가응력을 Basquin 식에 대입해 피로수명을 계산합니다.",
+          "equations": [
+            "N_f = \\frac{1}{2}\\left(\\frac{197.5}{900}\\right)^{1/(-0.102)} = 1.435 \\times 10^{6}\\,\\mathrm{cycles}"
+          ]
+        }
+      ],
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch04-q03",
+      "section": "sec-notch-surface-size",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-04-notch-kf"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 강재 축의 Peterson 피로노치계수, 크기·표면 보정, Goodman 허용 응력을 순차 계산하는 문제입니다.",
+      "prompt": "극한강도 \\(\\sigma_u = 760\\,\\mathrm{MPa}\\) 인 강재 축(\\(k_t = 2.10,\\ \\rho = 1.50\\,\\mathrm{mm}\\)) 의 보정계수가 \\(m_e = 0.50,\\ m_d = 0.94,\\ m_s = 0.88\\) 입니다. (a) Peterson \\(k_f\\), (b) 노치 공칭 피로한도 \\(S_{er}\\), (c) 평균응력 \\(S_m = 120\\,\\mathrm{MPa}\\) 에서 안전계수 \\(X_S = 2.0\\) 을 만족하는 허용 응력진폭 \\(S_a\\) 를 구하세요.",
+      "answer": "(a) \\(k_f = 2.00\\), (b) \\(S_{er} = 157.1\\,\\mathrm{MPa}\\), (c) \\(S_a = 53.7\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) \\(\\sigma_u = 760\\,\\mathrm{MPa}\\) 에서 Peterson 상수 \\(\\alpha = 0.1476\\,\\mathrm{mm}\\) 를 구해 \\(k_f\\) 를 산정합니다.",
+          "equations": [
+            "\\log_{10}\\alpha = 2.654\\times 10^{-7}(760)^2 - 1.309\\times 10^{-3}(760) + 0.01103 = -0.8305",
+            "k_f = 1 + \\frac{1.50(2.10 - 1)}{1.50 + 0.1476} = 2.00"
+          ]
+        },
+        {
+          "text": "(b) 매끈한 보정 피로한도 \\(\\sigma_{er}\\) 을 \\(k_f\\) 로 나누어 노치 공칭 피로한도를 구합니다.",
+          "equations": [
+            "\\sigma_{er} = 0.50\\times 0.94\\times 0.88\\times 760 = 314\\,\\mathrm{MPa},\\qquad S_{er} = \\frac{314}{2.00} = 157.1\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 안전계수 \\(X_S = 2.0\\) 이 포함된 수정 Goodman 식 \\(\\frac{S_a}{S_{er}} + \\frac{S_m}{\\sigma_u} = \\frac{1}{X_S}\\) 에서 \\(S_a\\) 를 구합니다.",
+          "equations": [
+            "S_a = 157.1\\left(\\frac{1}{2.0} - \\frac{120}{760}\\right) = 53.7\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "parTimeSec": 210
+    },
+    {
+      "id": "ch04-q04",
+      "section": "sec-mean-stress-haigh",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-04-basquin-mean"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 평균응력이 달라지는 두 부사이클의 Morrow 수명과 Palmgren-Miner 블록 수명을 구하는 문제입니다.",
+      "prompt": "AISI 4340 강(\\(\\sigma'_f = 1758\\,\\mathrm{MPa},\\ b = -0.0977\\)) 부품에 매 블록마다 0에서 \\(780\\,\\mathrm{MPa}\\) 왕복 1사이클, \\(240\\) 에서 \\(780\\,\\mathrm{MPa}\\) 왕복 12사이클이 반복됩니다. Morrow 식으로 (a) 1차 사이클 수명 \\(N_{f1}\\), (b) 2차 사이클 수명 \\(N_{f2}\\), (c) 블록 수명 \\(B_f\\) 를 구하세요.",
+      "answer": "(a) \\(N_{f1} = 1.894 \\times 10^{5}\\,\\mathrm{cycles}\\), (b) \\(N_{f2} = 3.19 \\times 10^{6}\\,\\mathrm{cycles}\\), (c) \\(B_f = 1.106 \\times 10^{5}\\,\\mathrm{blocks}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 1차 사이클(\\(\\sigma_{a1} = 390,\\ \\sigma_{m1} = 390\\,\\mathrm{MPa}\\)) 의 Morrow 등가응력과 수명을 구합니다.",
+          "equations": [
+            "\\sigma_{ar1} = \\frac{390\\times 1758}{1758 - 390} \\approx 501.184211\\,\\mathrm{MPa},\\qquad N_{f1} \\approx \\frac{1}{2}\\left(\\frac{501.184211}{1758}\\right)^{1/(-0.0977)} \\approx 1.894 \\times 10^{5}"
+          ]
+        },
+        {
+          "text": "(b) 2차 사이클(\\(\\sigma_{a2} = 270,\\ \\sigma_{m2} = 510\\,\\mathrm{MPa}\\)) 의 등가응력과 수명을 구합니다.",
+          "equations": [
+            "\\sigma_{ar2} = \\frac{270\\times 1758}{1758 - 510} \\approx 380.336538\\,\\mathrm{MPa},\\qquad N_{f2} \\approx \\frac{1}{2}\\left(\\frac{380.336538}{1758}\\right)^{1/(-0.0977)} \\approx 3.19 \\times 10^{6}"
+          ]
+        },
+        {
+          "text": "(c) 반올림 전 두 수명으로 1블록 손상 분율 합 \\(D = \\frac{1}{N_{f1}} + \\frac{12}{N_{f2}}\\) 을 구합니다. 역수가 블록 수명입니다.",
+          "equations": [
+            "D \\approx 9.03848 \\times 10^{-6},\\qquad B_f = \\frac{1}{D} \\approx 1.106 \\times 10^{5}\\,\\mathrm{blocks}"
+          ]
+        }
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch04-q05",
+      "section": "sec-paris-crack-growth",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-04-paris-life"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 임계균열길이 판정, Paris 수명 적분 및 비파괴검사 주기 산정을 결합한 문제입니다.",
+      "prompt": "중앙균열 강판(\\(b = 60,\\ t = 8.0\\,\\mathrm{mm},\\ K_{Ic} = 64\\,\\mathrm{MPa}\\sqrt{m},\\ \\sigma_o = 600\\,\\mathrm{MPa}\\)) 에 \\(P_{\\min} = 0,\\ P_{\\max} = 230.4\\,\\mathrm{kN}\\) 이 반복됩니다(\\(F = 1.00,\\ C = 6.89\\times 10^{-9}\\) [\\(\\mathrm{mm/cycle}\\)], \\(m = 3.0\\)). \\(a_i = 1.5\\,\\mathrm{mm}\\) 일 때 (a) \\(a_f = \\min(a_c, a_o)\\), (b) \\(N_{if}\\), (c) 안전계수 3 검사 주기 \\(N_p\\) 를 구하세요.",
+      "answer": "(a) \\(a_f = 22.6\\,\\mathrm{mm}\\), (b) \\(N_{if} = 7.23 \\times 10^{4}\\,\\mathrm{cycles}\\), (c) \\(N_p = 2.41 \\times 10^{4}\\,\\mathrm{cycles}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 총단면 응력 \\(S_{\\max} = \\Delta S = 240\\,\\mathrm{MPa}\\) 에서 취성 파괴 길이 \\(a_c\\) 와 전단면 항복 길이 \\(a_o\\) 중 작은 값을 택합니다.",
+          "equations": [
+            "a_c = \\frac{1}{\\pi}\\left(\\frac{64}{240}\\right)^2 \\times 1000 = 22.6\\,\\mathrm{mm},\\qquad a_o = 60\\left(1 - \\frac{240}{600}\\right) = 36.0\\,\\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "(b) \\(C_{\\mathrm{m}} = 6.89\\times 10^{-12}\\) 으로 환산해 \\(a_i = 0.0015\\,\\mathrm{m}\\) 에서 \\(a_f = 0.02264\\,\\mathrm{m}\\) 까지 적분합니다.",
+          "equations": [
+            "N_{if} = \\frac{0.02264^{-0.5} - 0.0015^{-0.5}}{6.89\\times 10^{-12}(240\\sqrt{\\pi})^3(-0.5)} = 7.23 \\times 10^{4}\\,\\mathrm{cycles}"
+          ]
+        },
+        {
+          "text": "(c) 수명 안전계수 3 을 적용한 정기 비파괴검사 주기를 산정합니다.",
+          "equations": [
+            "N_p = \\frac{N_{if}}{3} = 2.41 \\times 10^{4}\\,\\mathrm{cycles}"
+          ]
+        }
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch04-q06",
+      "section": "sec-paris-crack-growth",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-04-paris-life"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Walker R-비율 보정과 목표 수명 역산으로 허용 초기 결함 크기를 구하는 설계 문제입니다.",
+      "prompt": "모서리균열 판재(\\(F = 1.12\\) 근사) 에 \\(R = 0.40,\\ \\Delta S = 160\\,\\mathrm{MPa}\\) 가 걸립니다. Walker 상수 \\(C_0 = 5.11\\times 10^{-10}\\) (\\(\\mathrm{mm/cycle}\\) 기준), \\(m = 3.24,\\ \\gamma = 0.42\\) 이고 파손 크기가 \\(a_f = 12.0\\,\\mathrm{mm}\\) 일 때 (a) 등가 \\(C_{\\mathrm{mm}}\\), (b) \\(a_i = 1.2\\,\\mathrm{mm}\\) 수명 \\(N_{if}\\), (c) 목표 수명 \\(1.20\\times 10^5\\) 사이클용 최대 초기 결함 \\(a_d\\) 를 구하세요.",
+      "answer": "(a) \\(C_{\\mathrm{mm}} = 1.335 \\times 10^{-9}\\,\\mathrm{mm/cycle}\\) 기준, (b) \\(N_{if} = 4.65 \\times 10^{5}\\,\\mathrm{cycles}\\), (c) \\(a_d = 4.58\\,\\mathrm{mm}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) Walker 식 \\(C = \\frac{C_0}{(1 - R)^{m(1 - \\gamma)}}\\) 로 등가 계수를 구하고 적분용으로 \\(10^{-3}\\) 환산합니다.",
+          "equations": [
+            "C_{\\mathrm{mm}} = \\frac{5.11\\times 10^{-10}}{0.60^{3.24\\times 0.58}} = 1.335 \\times 10^{-9},\\qquad C_{\\mathrm{m}} = 1.335 \\times 10^{-12}"
+          ]
+        },
+        {
+          "text": "(b) \\(1 - 0.5m = -0.62\\) 를 Paris 적분식에 대입해 \\(a_i = 1.2\\,\\mathrm{mm}\\) 시 수명을 구합니다.",
+          "equations": [
+            "N_{if} = \\frac{0.012^{-0.62} - 0.0012^{-0.62}}{1.335 \\times 10^{-12}(1.12\\times 160\\sqrt{\\pi})^{3.24}(-0.62)} = 4.65 \\times 10^{5}\\,\\mathrm{cycles}"
+          ]
+        },
+        {
+          "text": "(c) 목표 수명 \\(N_{if} = 1.20\\times 10^5\\) 사이클을 대입해 허용 초기 결함 \\(a_d\\) 를 역산합니다.",
+          "equations": [
+            "a_d^{-0.62} = 0.012^{-0.62} - 1.20\\times 10^5 (-1.057 \\times 10^{-4}) \\Longrightarrow a_d = 4.58\\,\\mathrm{mm}"
+          ]
+        }
+      ],
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch04-q07",
+      "section": "sec-creep-larson-miller",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "df-04-larson-miller"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Norton 정상상태 크리프 변형률 한계 응력과 Larson-Miller 파단 수명 외삽을 결합한 고온 설계 문제입니다.",
+      "prompt": "터빈 초합금의 \\(800\\,^\\circ\\mathrm{C}\\) Norton 상수가 \\(A = 2.5\\times 10^{-18}\\,\\mathrm{MPa^{-5} h^{-1}},\\ n = 5.0\\) 이고, \\(850\\,^\\circ\\mathrm{C},\\ 220\\,\\mathrm{MPa}\\) 시험 파단 수명은 \\(120\\,\\mathrm{h}\\) (\\(C = 20\\)) 입니다. (a) \\(800\\,^\\circ\\mathrm{C}\\) 에서 \\(10000\\,\\mathrm{h}\\) 내 변형률 \\(1.5\\,\\%\\) 이하 허용 응력, (b) \\(760\\,^\\circ\\mathrm{C},\\ 220\\,\\mathrm{MPa}\\) 파단 수명 \\(t_r\\) 를 구하세요.",
+      "answer": "(a) \\(\\sigma_{\\max} = 227\\,\\mathrm{MPa}\\), (b) \\(t_r = 10070\\,\\mathrm{h}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 허용 정상상태 크리프 속도 \\(\\dot{\\varepsilon}_{sc} = \\frac{0.015}{10000} = 1.5\\times 10^{-6}\\,\\mathrm{h}^{-1}\\) 를 Norton 식에 대입합니다.",
+          "equations": [
+            "\\sigma_{\\max} = \\left(\\frac{1.5\\times 10^{-6}}{2.5\\times 10^{-18}}\\right)^{0.20} = 227\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) \\(850\\,^\\circ\\mathrm{C}\\) (\\(1123\\,\\mathrm{K}\\)) 시험으로 \\(P_{LM}\\) 을 구한 뒤 \\(760\\,^\\circ\\mathrm{C}\\) (\\(1033\\,\\mathrm{K}\\)) 로 환산합니다.",
+          "equations": [
+            "P_{LM} = 1123(\\log_{10} 120 + 20) = 24795",
+            "\\log_{10} t_r = \\frac{24795}{1033} - 20 = 4.0028,\\qquad t_r = 10070\\,\\mathrm{h}"
+          ]
+        }
+      ],
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch04-q08",
+      "section": "sec-mean-stress-haigh",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-04-walker-miner"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 3단 블록 변동 하중의 Palmgren-Miner 반복 수명 계산입니다.",
+      "prompt": "AISI 4340 강(\\(\\sigma'_f = 1758\\,\\mathrm{MPa},\\ b = -0.0977\\))이 한 블록당 완전교번응력 580 MPa 로 8000 회, 480 MPa 로 40000 회, 400 MPa 로 180000 회를 반복합니다. 1블록 손상률 \\(D_b\\) 와 누적 손상 1에 해당하는 등가 블록 수 \\(B_f\\) 를 구하세요. 마지막 블록에서 손상 1에 처음 도달하는 응력 단계와 반복 횟수도 구하세요.",
+      "answer": "\\(D_b = 0.418,\\ B_f = 2.39\\) 블록은 블록 전체의 평균 손상으로 환산한 값입니다. 세 번째 블록의 580 MPa 구간에서 약 6927회째에 누적 손상이 1에 도달합니다.",
+      "solutionOutline": [
+        {
+          "text": "각 응력 수준의 수명 \\(N_{fi} = 0.5\\left(\\frac{\\sigma_{ai}}{1758}\\right)^{\\frac{1}{-0.0977}}\\) 을 구해 손상 비를 더합니다.",
+          "equations": [
+            "D_b=\\sum\\frac{n_i}{N_{fi}}\\approx0.418481"
+          ]
+        },
+        {
+          "text": "등가 블록 수는 한 블록 손상률의 역수입니다. 마지막 블록의 39 %만큼 실제 횟수가 지났다는 뜻은 아닙니다.",
+          "equations": [
+            "B_f=\\frac{1}{D_b}\\approx 2.39"
+          ]
+        },
+        {
+          "text": "두 블록 뒤의 남은 손상을 첫 응력 단계의 한 회당 손상으로 나눕니다. 8000회에 이르기 전에 한계에 도달하므로 다음 단계까지 갈 필요가 없습니다.",
+          "equations": [
+            "N_{580}\\approx42486.63,\\quad n=(1-2D_b)N_{580}\\approx6926.94"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch04-q09",
+      "section": "sec-notch-surface-size",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-04-notch-kf"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Peterson 식 기반 노치 피로감도계수 계산입니다.",
+      "prompt": "인장강도 \\(\\sigma_u = 1172\\,\\mathrm{MPa}\\) 인 합금강 부재에 필렛 반경 \\(\\rho = 1.20\\,\\mathrm{mm}\\), 탄성 응력집중계수 \\(k_t = 2.80\\) 인 노치가 있습니다. Peterson 특성 길이 \\(\\alpha\\) 와 피로 노치계수 \\(k_f\\) 를 구하세요.",
+      "answer": "\\(\\alpha = 0.0694\\,\\mathrm{mm},\\ k_f = 2.70\\)",
+      "solutionOutline": [
+        {
+          "text": "강재 Peterson 특성 길이 근사식을 계산합니다.",
+          "equations": [
+            "\\alpha = 10^{2.654\\times 10^{-7}(1172)^2 - 1.309\\times 10^{-3}(1172) + 0.01103} = 0.0694\\,\\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "피로 노치계수에 대입합니다.",
+          "equations": [
+            "k_f = 1 + \\frac{1.20(2.80 - 1)}{1.20 + 0.0694} = 2.70"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 210
+    },
+    {
+      "id": "ch04-q10",
+      "section": "sec-paris-crack-growth",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-04-paris-m-two"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Paris 지수 m = 2 특수 로그 적분식 적용입니다.",
+      "prompt": "Paris 상수 \\(m = 2.0,\\ C = 1.20 \\times 10^{-10}\\,\\frac{\\mathrm{m/cycle}}{(\\mathrm{MPa}\\sqrt{\\mathrm{m}})^2}\\) 인 판재(\\(F = 1.08\\))가 응력 범위 \\(\\Delta S = 190\\,\\mathrm{MPa}\\) 를 받습니다. 균열이 \\(a_i = 2.00\\,\\mathrm{mm}\\) 에서 \\(a_f = 18.0\\,\\mathrm{mm}\\) 로 자라는 데 필요한 사이클 수 \\(N_{if}\\) 를 구하세요.",
+      "answer": "\\(N_{if} = 138.4 \\times 10^3\\) 회",
+      "solutionOutline": [
+        {
+          "text": "지수가 정확히 2 이므로 자연로그 적분식을 씁니다.",
+          "equations": [
+            "N_{if} = \\frac{1}{\\pi(1.20\\times 10^{-10})(1.08 \\times 190)^2}\\ln\\frac{18.0}{2.0} = 138400"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch04-q11",
+      "section": "sec-creep-larson-miller",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo5"
+      ],
+      "relatedFormulas": [
+        "df-04-larson-miller"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Larson-Miller 매개변수로 운전 온도 상승 시 수명 급감 평가입니다.",
+      "prompt": "터빈 디스크 합금(Larson-Miller 상수 \\(C = 20\\))이 750 °C(\\(1023\\,\\mathrm{K}\\))에서 파단 수명 \\(4500\\,\\mathrm{h}\\) 를 보입니다. 같은 응력에서 운전 온도가 50 °C 올라가 800 °C(\\(1073\\,\\mathrm{K}\\))가 되면 예상 파단 수명은 몇 시간으로 줄어드는지 구하세요.",
+      "answer": "\\(P_{LM} = 24200\\,\\mathrm{K},\\ t_{r2} = 356\\,\\mathrm{h}\\)",
+      "solutionOutline": [
+        {
+          "text": "기준 조건에서 절대온도를 넣어 \\(P_{LM}\\) 을 계산합니다.",
+          "equations": [
+            "P_{LM} = 1023(\\log_{10} 4500 + 20) = 24197\\,\\mathrm{K}"
+          ]
+        },
+        {
+          "text": "상승 온도에서 동일 \\(P_{LM}\\) 을 풀어 수명을 역산합니다.",
+          "equations": [
+            "t_{r2} = 10^{\\frac{24197}{1073} - 20} = 355.6\\,\\mathrm{h}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 300
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch04-ox-01",
+        "type": "ox",
+        "claim": "뚜렷한 수평 피로한도가 관찰되지 않는 알루미늄·구리 합금의 경우 목표 반복 수에서의 피로강도를 명시해 설계합니다.",
+        "prompt": "뚜렷한 수평 피로한도가 관찰되지 않는 알루미늄·구리 합금의 경우 목표 반복 수에서의 피로강도를 명시해 설계합니다.",
+        "answer": "O",
+        "targetAxis": "뚜렷한 피로한도가 관찰되지 않는 합금의 목표 수명별 피로강도",
+        "explanation": "많은 알루미늄·구리 합금에서는 목표 수명의 피로강도를 사용합니다. 비철금속이라도 일부 베타형 티타늄 합금선에서는 \\(10^7\\)회까지의 시험에서 뚜렷한 피로한도가 관찰됐습니다. 그 결과만으로 더 긴 수명에서도 강도가 일정하다고 보장할 수는 없습니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "강재의 \\(10^6\\)회 피로한도 개념을 모든 비철금속에 그대로 적용해 알루미늄 합금에도 무한 수명 수평선이 있다고 오해하기 쉽습니다.",
+        "refutation": "많은 알루미늄 및 구리 합금은 반복 수가 늘어날수록 피로강도가 계속 내려가므로 무한 수명 한도 대신 설계 목표 사이클 수에서의 유한 피로강도를 지정해야 합니다."
+      },
+      {
+        "id": "ch04-ox-02",
+        "type": "ox",
+        "claim": "형상계수와 응력범위가 일정하고 전 구간에서 Paris 법칙(\\(m\\ge 3\\))을 따를 때, 초기 균열 \\(a_i\\)를 절반으로 줄이면 최종 균열 \\(a_f\\)를 두 배로 늘릴 때보다 수명이 더 늘어납니다.",
+        "prompt": "형상계수와 응력범위가 일정하고 전 구간에서 Paris 법칙(\\(m\\ge 3\\))을 따를 때, 초기 균열 \\(a_i\\)를 절반으로 줄이면 최종 균열 \\(a_f\\)를 두 배로 늘릴 때보다 수명이 더 늘어납니다.",
+        "answer": "O",
+        "targetAxis": "Paris 수명 적분에서 초기 균열 크기 지배 효과",
+        "explanation": "\\(p=\\frac{m}{2}-1>0\\)이면 수명은 \\(a_i^{-p}-a_f^{-p}\\)에 비례합니다. 초기 크기를 절반으로 줄일 때와 최종 크기를 두 배로 늘릴 때의 수명 증가량 비는 \\((\\frac{2a_f}{a_i})^p>1\\)입니다. 차이가 얼마나 큰지는 두 길이의 비와 지수에 달려 있습니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "수명 적분 범위의 끝값인 \\(a_f\\)를 2배로 키우는 것과 시작값인 \\(a_i\\)를 절반으로 줄이는 것이 균열 전파 수명에 비슷한 효과를 낼 것이라고 추측하기 쉽습니다.",
+        "refutation": "Paris 성장 속도는 \\(a^{m/2}\\)에 비례하므로 균열이 작아 가장 느리게 자라는 초기 균열 크기 \\(a_i\\) 구간이 전체 전파 수명을 압도적으로 지배합니다."
+      },
+      {
+        "id": "ch04-ox-03",
+        "type": "ox",
+        "claim": "노치가 있는 부품에서 열처리로 인장강도 \\(\\sigma_u\\)를 높이면 Peterson 재료 상수 \\(\\alpha\\)가 커지므로 노치 피로감도 \\(q\\)가 낮아져 노치 둔감성이 향상됩니다.",
+        "prompt": "노치가 있는 부품에서 열처리로 인장강도 \\(\\sigma_u\\)를 높이면 Peterson 재료 상수 \\(\\alpha\\)가 커지므로 노치 피로감도 \\(q\\)가 낮아져 노치 둔감성이 향상됩니다.",
+        "answer": "X",
+        "targetAxis": "고강도화에 따른 Peterson 상수 감소와 노치 민감도 증가",
+        "explanation": "강재의 \\(\\sigma_u\\)가 커질수록 \\(\\alpha\\)는 반대로 작아져 \\(q = \\frac{\\rho}{\\rho + \\alpha} \\to 1\\)이 되므로 노치에 훨씬 민감해집니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "인장강도가 높아진 고강도강은 전반적으로 튼튼하므로 노치에 의한 피로 수명 저하에도 덜 민감할 것이라고 착각하기 쉽습니다.",
+        "refutation": "강재의 인장강도가 오를수록 Peterson 상수 \\(\\alpha\\)가 줄어들어 노치 감도 \\(q\\)가 1에 접근하므로 고강도강일수록 날카로운 노치에 훨씬 민감하게 반응합니다."
+      },
+      {
+        "id": "ch04-ox-04",
+        "type": "ox",
+        "claim": "Palmgren-Miner 선형 누적손상 법칙은 큰 과하중 뒤에 작은 하중이 오는 순서와 작은 하중 뒤에 큰 과하중이 오는 순서의 잔류응력 차이를 정확히 구분해 줍니다.",
+        "prompt": "Palmgren-Miner 선형 누적손상 법칙은 큰 과하중 뒤에 작은 하중이 오는 순서와 작은 하중 뒤에 큰 과하중이 오는 순서의 잔류응력 차이를 정확히 구분해 줍니다.",
+        "answer": "X",
+        "targetAxis": "Palmgren-Miner 선형 중첩의 하중 순서 효과 미반영",
+        "explanation": "Miner 법칙은 각 사이클 손상 분율의 단순 선형 합이므로 하중 순서에 따른 균열 선단 잔류응력 지연·가속 효과를 반영하지 못합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "Palmgren-Miner 식이 변동 하중 블록의 수명을 계산해 주므로 하중 작용 순서에 따른 균열 지연이나 가속 효과까지 반영한다고 오해하기 쉽습니다.",
+        "refutation": "Miner 법칙은 각 응력 수준의 손상 분율 \\(\\frac{n_i}{N_{fi}}\\)을 단순 산술 합산하므로 큰 과하중 직후 남는 압축 잔류응력 같은 순서 효과를 구분하지 못합니다."
+      },
+      {
+        "id": "ch04-ox-05",
+        "type": "ox",
+        "claim": "이 장에서 사용하는 Larson-Miller 보정곡선 \\(P_{LM}=T(\\log_{10}t_r+C)\\)에 섭씨 온도와 분 단위 수명을 적용하려면 켈빈과 시간(h)으로 각각 환산한 뒤 값을 넣습니다.",
+        "prompt": "이 장에서 사용하는 Larson-Miller 보정곡선 \\(P_{LM}=T(\\log_{10}t_r+C)\\)에 섭씨 온도와 분 단위 수명을 적용하려면 켈빈과 시간(h)으로 각각 환산한 뒤 값을 넣습니다.",
+        "answer": "O",
+        "targetAxis": "Larson-Miller 보정곡선의 단위와 로그 밑 일치",
+        "explanation": "이 곡선은 켈빈, 시간(h), 상용로그를 기준으로 보정했습니다. 예를 들어 \\(60\\,\\mathrm{min}\\)은 \\(1\\,\\mathrm{h}\\)이므로 로그 항은 \\(\\log_{10}1=0\\)입니다. 다른 자료는 온도 눈금과 시간 단위, 로그의 밑이 다를 수 있습니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "Larson-Miller 매개변수 식에 어느 단위계의 온도나 시간, 또는 자연로그를 넣어도 상수 \\(C\\)만 같으면 동일한 외삽 결과를 얻는다고 혼동하기 쉽습니다.",
+        "refutation": "보정된 재료 상수 \\(C\\)와 마스터 곡선은 특정 온도 눈금, 시간 단위, 로그 밑에 묶여 있으므로 켈빈과 시간(h), 상용로그 단위로 맞춘 뒤 대입해야 일관성이 유지됩니다."
+      },
+      {
+        "id": "ch04-ox-06",
+        "type": "ox",
+        "claim": "Paris 지수가 정확히 \\(m = 2\\)일 때는 거듭제곱 적분식의 분모 \\(1 - 0.5m\\)이 0이 되어 적분 형태가 바뀌지만, 초기 균열과 임계 균열 사이의 피로 균열 전파 수명은 여전히 유한한 로그 식 \\(N_{if} = \\frac{1}{\\pi C(F\\Delta S)^2}\\ln\\frac{a_f}{a_i}\\)으로 계산됩니다.",
+        "prompt": "Paris 지수가 정확히 \\(m = 2\\)일 때는 거듭제곱 적분식의 분모 \\(1 - 0.5m\\)이 0이 되어 적분 형태가 바뀌지만, 초기 균열과 임계 균열 사이의 피로 균열 전파 수명은 여전히 유한한 로그 식 \\(N_{if} = \\frac{1}{\\pi C(F\\Delta S)^2}\\ln\\frac{a_f}{a_i}\\)으로 계산됩니다.",
+        "answer": "O",
+        "targetAxis": "m = 2 특수 경우 자연로그 수명 적분식 전환",
+        "explanation": "\\(m = 2\\)에서는 \\(\\frac{da}{dN} \\propto a^1\\)이므로 변수분리 적분 \\(\\int_{a_i}^{a_f} \\frac{da}{a}\\)이 \\(\\ln\\frac{a_f}{a_i}\\)를 주며, 거듭제곱 공식의 \\(\\frac{0}{0}\\) 부정형을 피한 유한한 수명을 얻습니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "거듭제곱 적분 공식의 분모 \\(1 - 0.5m\\)이 \\(m = 2\\)에서 0이 되는 것만 보고 수명이 발산해 무한 수명이 된다고 착각하기 쉽습니다.",
+        "refutation": "분모가 0이 되는 이유는 \\(a^{-1}\\) 적분이 거듭제곱꼴에서 자연로그꼴로 바뀌기 때문이며, 두 균열 길이 사이에는 유한한 사이클 수 \\(\\ln\\frac{a_f}{a_i}\\)가 존재합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch04-bogi-01",
+        "type": "bogi",
+        "stem": "피로 평균응력 보정, 노치 민감도, Paris 균열 진전 및 고온 크리프에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "Walker 평균응력 식 \\(\\sigma_{ar} = \\sigma_{\\max}^{1 - \\gamma}\\sigma_a^\\gamma\\)에 재료 지수 \\(\\gamma = 0.5\\)를 대입하면 SWT 식 \\(\\sqrt{\\sigma_{\\max}\\sigma_a}\\)과 정확히 일치합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "Paris 식 \\( \\frac{da}{dN}=C(\\Delta K)^m \\)에서 \\(\\Delta K\\)의 단위와 지수 \\(m\\)은 그대로 두고 진전 속도만 사이클당 밀리미터에서 사이클당 미터로 바꾸면 \\(C\\)의 수치에 \\(10^{-3}\\)을 곱합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "피로노치계수 \\(k_f\\)는 노치 반경 \\(\\rho\\)가 유한할 때 응력 구배와 국부 항복 완화 때문에 항상 탄성 응력집중계수 \\(k_t\\)보다 크게 측정됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "크리프 곡선의 2차 정상상태 구간에서는 가공경화와 고온 열적 회복이 균형을 이루어 변형률 속도가 최소 일정값으로 유지됩니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄷ",
+          "ㄱ, ㄹ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 4,
+        "explanation": "ㄱ, ㄴ, ㄹ은 참입니다. ㄴ에서 \\(\\Delta K\\)도 \\(\\mathrm{MPa}\\sqrt{\\mathrm{mm}}\\)에서 \\(\\mathrm{MPa}\\sqrt{\\mathrm{m}}\\)로 바꾸면 그 수치가 \\(\\frac{1}{\\sqrt{1000}}\\)배가 되므로 \\(C\\)의 환산계수는 \\(10^{-3}\\times1000^{\\frac{m}{2}}\\)이 됩니다. ㄷ은 거짓입니다. 노치 뿌리 응력 구배와 미세 소성 완충 때문에 피로노치계수는 보통 \\(1 \\le k_f \\le k_t\\)로 \\(k_t\\) 이하입니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4",
+          "lo5"
+        ],
+        "misconception": "피로노치계수 \\(k_f\\)를 탄성 응력집중계수 \\(k_t\\)의 상한 이상으로 오인하거나 Paris 상수 \\(C\\)의 길이 단위 환산에서 지수 \\(m\\) 적용 범위를 혼동하기 쉽습니다.",
+        "refutation": "노치 뿌리의 응력 구배와 국부 소성 완화 때문에 실제 피로노치계수는 \\(k_t\\) 이하에 머물며, \\(\\Delta K\\) 단위를 유지한 채 성장 속도 길이만 바꿀 때는 \\(C\\)에만 \\(10^{-3}\\)을 곱합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch04-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "터빈 및 항공 구조물 수명 검토에서 담당자가 ① '노치 축의 피로수명을 늘리려고 필릿 형상은 그대로 둔 채 인장강도만 2배 높은 초고장력강으로 바꿨으니 수명도 비례해 늘 것이다', ② 'Paris 수명 적분에서 \\(\\Delta K\\) 단위는 그대로 두고 균열 성장률이 \\(\\mathrm{mm/cycle}\\)인 표의 계수 \\(C\\)를 그대로 넣고 \\(a_i, a_f\\)는 미터로 넣었더니 수명이 달라졌지만 단위 환산은 필요 없다', ③ 'Larson-Miller 외삽에서 섭씨 온도와 자연로그 \\(\\ln t_r\\)을 넣어도 같은 비율이라 결과는 같다'고 보고했습니다. ① 고강도강 노치 민감도(\\(\\alpha, q\\)) 변화에 따른 피로 대책 교정, ② Paris 상수 \\(C\\) 단위 정합성과 \\(a_i\\) 관리 중요성, ③ 켈빈과 상용로그 기준 Larson-Miller 표의 적용 조건을 각각 진단·교정하시오.",
+        "modelAnswer": "첫째, 강재의 인장강도 \\(\\sigma_u\\)를 높이면 Peterson 재료 상수 \\(\\alpha\\)가 작아져 노치 피로감도 \\(q = \\frac{\\rho}{\\rho + \\alpha} \\to 1\\)이 되므로 탄성 응력집중 \\(k_t\\)의 거의 전부가 피로강도를 떨어뜨립니다. 따라서 고강도화만으로는 기대만큼 수명이 늘지 않으며, 필릿 반경 \\(\\rho\\) 확대, 표면 연마, 압축 잔류응력 도입을 병행해야 합니다. 둘째, 이 문제에서 \\(\\Delta K\\)의 단위가 같고 \\(da\\)를 미터로 적분하므로 \\(C_{\\mathrm{m}}=10^{-3}C_{\\mathrm{mm}}\\)로 환산합니다. 표의 숫자를 그대로 쓰면 적분 분모가 1000배 커져 계산 수명은 올바른 값의 \\(\\frac{1}{1000}\\)입니다. 지수 \\(m>2\\)이고 최종 균열이 초기 균열보다 충분히 길면 초기 균열 크기가 수명에 큰 영향을 주므로 검출 한계를 확인합니다. 셋째, Arrhenius 식의 온도는 절대온도입니다. 표에 맞춰 \\(T\\)는 섭씨 수치에 273.15를 더한 켈빈 값으로 두고 파단 시간은 표와 같은 단위로 넣습니다. \\(P=T(C+\\log_{10}t_r)\\)에서 상수와 표를 그대로 두고 자연로그만 넣으면 값이 달라집니다. 자연로그로 바꾸려면 식 전체를 \\(\\ln 10\\)배 하여 \\(P\\ln 10=T(C\\ln 10+\\ln t_r)\\)로 씁니다.",
+        "atomicCriteria": [
+          "[1점] [고강도강 노치 민감도 교정] 인장강도 상승 시 Peterson 상수 \\(\\alpha\\) 감소로 \\(q \\to 1\\)이 되어 노치 민감성이 커짐을 밝힘 → 필릿 반경 확대·표면 가공·압축 잔류응력 병행 대안을 제시합니다.",
+          "[1점] [Paris 단위] \\(\\Delta K\\) 단위가 같을 때 성장률을 미터 기준으로 환산하고 미환산 시 계산 수명이 \\(\\frac{1}{1000}\\)로 짧아짐과 초기 균열의 영향을 설명합니다.",
+          "[1점] [Larson-Miller 표의 일관성] 절대온도를 쓰고 표의 시간 단위와 로그 밑을 맞추거나 상수 및 매개변수를 함께 변환합니다."
+        ],
+        "acceptedEquivalents": [
+          "노치 대책: \\(k_f = 1 + q(k_t - 1)\\) 증가 및 쇼트피닝/표면 경화 압축 잔류층 언급 인정",
+          "Paris 단위: \\(\\mathrm{mm} \\to \\mathrm{m}\\) \\(10^{-3}\\) 변환 및 \\(a_i^{1-m/2}\\) 초기 균열 지배 설명 인정",
+          "자연로그를 쓰면서 상수와 매개변수 모두에 \\(\\ln 10\\)을 곱한 식도 인정"
+        ],
+        "negativeConstraints": [
+          "고강도강이 노치에 덜 민감해진다고 서술하면 1번 항목 0점",
+          "\\(C_{\\mathrm{mm}}\\)에 \\(10^3\\)을 곱하거나 환산이 불필요하다고 적으면 2번 항목 0점",
+          "섭씨 수치를 그대로 대입하거나 표와 상수를 바꾸지 않고 로그 밑만 바꿔도 같다고 쓰면 3번 항목 0점"
+        ],
+        "gradingKeywords": [
+          "노치 민감도 q 증가",
+          "Paris 상수 10^-3 환산",
+          "Larson-Miller 켈빈 상용로그"
+        ],
+        "objectives": [
+          "lo3",
+          "lo4",
+          "lo5"
+        ]
+      }
+    ]
+  }
+}

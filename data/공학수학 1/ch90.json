@@ -1,0 +1,847 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A1-symbolic-operator",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "2학년 1학기",
+  "subject": "공학수학 1",
+  "chapterNumber": 90,
+  "chapterTitle": "공학수학 1 2축 총정리 — 장 순서 전개와 통합 원리",
+  "summary": "1장부터 8장까지의 개념이 어떤 가정의 추가와 완화로 이어지는지 장 순서대로 훑는 축 1과, 특성방정식 3중 대칭, (p, q) 안정성 경계, 변환의 대수화, 문제 단서별 장 선택 의사결정표를 묶는 축 2로 전 과목을 한자리에 통합합니다.",
+  "keywords": [
+    "2축 총정리",
+    "특성방정식",
+    "상평면 안정성",
+    "라플라스 변환",
+    "급수해",
+    "rank 기본정리",
+    "고유값 대각화"
+  ],
+  "chapterIntro": {
+    "summary": "여덟 장을 모두 통과한 뒤 두 개의 축으로 과목 전체를 다시 조망합니다. 축 1은 1장에서 8장까지 어떤 가정이 추가되거나 완화되는지를 따라가며, 축 2는 서로 다른 장에 흩어져 있던 동일한 판별 원리와 문제 단서별 도구 선택 지도를 한 화면에 모읍니다.",
+    "question": "장마다 배운 공식은 알겠는데, 낯선 시험 문제를 받았을 때 어느 장의 원리를 꺼내야 하며 왜 비슷한 판정표가 여러 장에 반복되나요?",
+    "prerequisite": "[[ch01:sec-what-is-ode|1장 1절 ODE의 정의]]부터 [[ch08:sec-quadratic-forms|8장 5절 대각화와 이차형식 주축 변환]]까지 각 장을 한 번씩 학습한 상태를 전제합니다.",
+    "nextLink": "이 장은 전 과목을 가로지르는 참고 지도이며, 막히는 개별 계산 절차는 각 절 안의 장별 연결 링크를 눌러 해당 장으로 돌아가 확인합니다.",
+    "misconception": "「1장~6장 미분방정식과 7장~8장 선형대수는 서로 무관한 두 과목이다」라고 생각하기 쉽지만, 실제로는 2장 특성근, 4장 (p, q) 상평면, 8장 고유값이 같은 대수 구조를 공유합니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "주어진 방정식이나 선형계의 단서(미분 유무, 미지함수 개수, 차수, 계수 성질, 입력 모양)를 보고 1장~8장 중 알맞은 도구를 선택할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis1-ode-linear",
+        "sec-axis1-systems-tools",
+        "sec-axis2-decision-map"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "실근, 중근, 켤레 복소근 판정이 2장 상수계수 ODE, 4장 (p, q) 상평면, 8장 행렬 고유값 문제에서 어떻게 대응하고 어디서 갈리는지 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-char-trinity",
+        "sec-axis2-stability-transform"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "변수계수 특이점, 불연속 및 충격 입력, 행렬식 0 조건에서 기본 해법이 실패하는 경계를 식별하고 정당한 대안 도구를 판정할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis1-linalg",
+        "sec-axis2-decision-map"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "공학수학 1 전 8장 단서별 해법 및 통합 판정 기준표",
+    "headers": [
+      "장 구분",
+      "해제 또는 추가된 가정",
+      "핵심 판정선",
+      "대표 도구 및 경계 주의"
+    ],
+    "headersPlain": [
+      "장 구분",
+      "해제 또는 추가된 가정",
+      "핵심 판정선",
+      "대표 도구 및 경계 주의"
+    ],
+    "rows": [
+      [
+        "1장 (1계 ODE)",
+        "비선형, 변수계수 허용 (출발점)",
+        "분리, 선형, 완전 판정 및 연속성",
+        "변수분리, 적분인자, 베르누이 치환"
+      ],
+      [
+        "2장 (2계 선형)",
+        "선형성 도입, 상수계수 또는 \\(x^{k}\\)",
+        "특성근 3경우 및 우변 표 포함 여부",
+        "특성방정식, 미정계수, 매개변수변화"
+      ],
+      [
+        "3장 (고계 선형)",
+        "차수 2 → \\(n\\) 확장",
+        "중근 중복도 \\(m\\), 기저 개수 \\(n\\)",
+        "고계 Wronskian, \\(x^{k}\\) 또는 \\((\\ln x)^{k}\\) 보강"
+      ],
+      [
+        "4장 (연립, 상평면)",
+        "미지함수 1개 → 다변수 벡터",
+        "\\(p = \\mathrm{tr}\\,A, q = \\det A, \\Delta = p^2 - 4q\\)",
+        "고유값 기저, 중심점 선형화 판정 유보"
+      ],
+      [
+        "5장 (급수해)",
+        "상수계수 가정 완화(변수계수)",
+        "정칙점 대 확정 특이점, \\(r_1 - r_2\\)",
+        "멱급수, 르장드르, 프로베니우스, 베셀"
+      ],
+      [
+        "6장 (라플라스)",
+        "매끄러운 입력 가정 완화",
+        "초기값 자동 흡수 및 이동정리",
+        "도함수 변환, \\(u(t-a), \\delta(t-a)\\), 합성곱"
+      ],
+      [
+        "7장 (선형계)",
+        "미분 제거, 연립 대수 구조",
+        "계수행렬과 첨가행렬의 rank 비교",
+        "가우스 소거, 기본정리, \\(\\det A = 0\\) 오독 금지"
+      ],
+      [
+        "8장 (고유값)",
+        "행렬 자체의 불변 방향 탐색",
+        "기하적 중복도 vs 대수적 중복도",
+        "고유기저 대각화, 실대칭 직교 주축 변환"
+      ]
+    ],
+    "footnote": "실전 점검 순서: 미분 유무(7, 8장 분리) → 미지함수 수(4장 분리) → 차수 1계 여부(1장 분리) → 입력 불연속/충격(6장 분리) → 계수 상수 또는 \\(x^{k}\\) 여부(2, 3장 대 5장 분리)."
+  },
+  "stageAssets": {
+    "causal-ch90-progression": {
+      "id": "causal-ch90-progression",
+      "targetSection": "sec-axis1-ode-linear",
+      "driver": "causal-board",
+      "tabLabel": "8장 개념 확장 보드",
+      "title": "공학수학 1 전 8장의 가정 변화와 수렴 경로",
+      "states": [
+        {
+          "btn": "1 → 2 → 3장",
+          "chain": "1계 유형 판별(분리, 선형, 완전, 적분인자) → 2계 선형 구조(중첩, 특성방정식 3경우) → n계 확장(중복도 만큼 x 배수 추가, n×n Wronskian)",
+          "chunks": [
+            "y'' + a y' + b y = 0 \\longrightarrow \\lambda^2 + a\\lambda + b = 0 \\longrightarrow \\text{기저 } n\\text{개}"
+          ],
+          "note": "차수가 1계에서 2계, n계로 올라가도 선형성과 상수계수를 유지하면 특성다항식 근의 개수와 중복도가 해 공간의 구조를 그대로 결정합니다."
+        },
+        {
+          "btn": "2 → 4장",
+          "chain": "단일 고계 방정식 → 미지함수 벡터 1계 연립으로 변환 → 행렬 고유값과 (p, q) 상평면으로 정성적 안정성 판정",
+          "chunks": [
+            "\\mathbf{y}' = A\\mathbf{y}, \\qquad p = \\mathrm{tr}\\,A, \\qquad q = \\det A"
+          ],
+          "note": "2계 ODE를 1계 연립으로 눕히면 특성근이 곧 동반행렬 A의 고유값이며, p와 q 두 수만으로 마디, 나선, 중심, 안장점을 분류합니다."
+        },
+        {
+          "btn": "2 → 5 → 6장",
+          "chain": "상수계수 가정 완화(변수계수, 특이점) → 5장 거듭제곱급수, 프로베니우스법 / 매끄러운 입력 가정 완화(계단, 충격) → 6장 라플라스 변환 대수화",
+          "chunks": [
+            "\\mathcal{L}\\{y'\\} = sY(s) - y(0), \\qquad u(t-a), \\quad \\delta(t-a)"
+          ],
+          "note": "5장과 6장은 새로운 뿌리가 아니라 특성방정식과 미정계수법이 멈추는 두 경계(변수계수, 불연속 입력)를 메우는 보완 도구입니다."
+        },
+        {
+          "btn": "7 → 8장 수렴",
+          "chain": "미분 없는 선형계(가우스 소거, rank 기본정리, 행렬식) → 고유값, 고유벡터, 대칭행렬 직교 대각화 및 이차형식 주축 변환",
+          "chunks": [
+            "A\\mathbf{x} = \\mathbf{b} \\;(\\mathrm{rank}) \\longrightarrow A\\mathbf{x} = \\lambda\\mathbf{x} \\longrightarrow A = XDX^{-1}"
+          ],
+          "note": "4장 연립 해를 실제로 계산할 때 쓰는 가우스 소거와 고유기저 판별이 7장과 8장에서 독립된 선형대수 체계로 완성됩니다."
+        }
+      ]
+    }
+  },
+  "theoryLabel": "총정리",
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-axis1-ode-linear",
+        "num": "1절",
+        "heading": "축 1: 1계 유형 판별에서 2계, 고계 선형 구조로",
+        "topicTag": "장 순서 전개, 1계 ODE, 2계 선형, 고계 선형, 중첩",
+        "defaultAsset": "fig-ch90-equation-tree",
+        "assets": [
+          "fig-ch90-equation-tree",
+          "causal-ch90-progression"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch90-equation-tree",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "tabLabel": "가정 확장 계통도",
+            "title": "지배방정식 가정 확장과 완화 계통도 (1장~8장)",
+            "caption": "1장의 유형 판별에서 출발해 차수, 계수, 입력, 미지수 개수 가정이 순서대로 완화됩니다.",
+            "svg": "<svg viewBox=\"0 16 640 330.5\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" role=\"img\" aria-label=\"1장에서 8장까지 가정 확장과 완화에 따라 미분방정식과 선형대수 단원이 분화되고 4장 연립 상평면에서 만나는 계통도\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\"/><text x=\"320\" y=\"33\" data-emph=\"title\" font-size=\"16.2\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">가정 확장 계통도 (1장~8장)</text><rect x=\"170.0\" y=\"46.0\" width=\"300.0\" height=\"56.0\" rx=\"7\" fill=\"#ffffff\" stroke=\"#1c2430\" stroke-width=\"1.6\"/><text x=\"320.0\" y=\"69.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">미지함수 방정식 지도</text><text x=\"320.0\" y=\"89.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">차수, 계수, 입력, 연립</text><line x1=\"320\" y1=\"102\" x2=\"320\" y2=\"114\" stroke=\"#1c2430\" stroke-width=\"1.6\"/><line x1=\"110\" y1=\"114\" x2=\"530\" y2=\"114\" stroke=\"#1c2430\" stroke-width=\"1.6\"/><line x1=\"110.0\" y1=\"114.0\" x2=\"110.0\" y2=\"127.6\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/><path d=\"M110.0,136.0 L105.8,127.6 L114.2,127.6 Z\" fill=\"#2c4a6e\" stroke=\"#2c4a6e\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><line x1=\"320.0\" y1=\"114.0\" x2=\"320.0\" y2=\"127.6\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/><path d=\"M320.0,136.0 L315.8,127.6 L324.2,127.6 Z\" fill=\"#2d6a4f\" stroke=\"#2d6a4f\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><line x1=\"530.0\" y1=\"114.0\" x2=\"530.0\" y2=\"127.6\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/><path d=\"M530.0,136.0 L525.8,127.6 L534.2,127.6 Z\" fill=\"#9c4a1a\" stroke=\"#9c4a1a\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"16.0\" y=\"136.0\" width=\"188.0\" height=\"54.0\" rx=\"7\" fill=\"#e6edf5\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><text x=\"110.0\" y=\"158.8\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">1장: 1계 ODE</text><text x=\"110.0\" y=\"178.3\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">분리, 선형, 완전</text><rect x=\"226.0\" y=\"136.0\" width=\"188.0\" height=\"54.0\" rx=\"7\" fill=\"#e2f0e8\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><text x=\"320.0\" y=\"158.8\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">2장: 2계 선형</text><text x=\"320.0\" y=\"178.3\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">특성근, 오일러-코시</text><rect x=\"436.0\" y=\"136.0\" width=\"188.0\" height=\"54.0\" rx=\"7\" fill=\"#f6e8df\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><text x=\"530.0\" y=\"158.8\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">7장: 선형대수</text><text x=\"530.0\" y=\"178.3\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">가우스, rank, det</text><line x1=\"204.0\" y1=\"163.0\" x2=\"217.6\" y2=\"163.0\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M226.0,163.0 L217.6,158.8 L217.6,167.2 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><line x1=\"320\" y1=\"190\" x2=\"320\" y2=\"204\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><line x1=\"86\" y1=\"204\" x2=\"398\" y2=\"204\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><line x1=\"86.0\" y1=\"204.0\" x2=\"86.0\" y2=\"217.6\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><path d=\"M86.0,226.0 L81.8,217.6 L90.2,217.6 Z\" fill=\"#2d6a4f\" stroke=\"#2d6a4f\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><line x1=\"242.0\" y1=\"204.0\" x2=\"242.0\" y2=\"217.6\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><path d=\"M242.0,226.0 L237.8,217.6 L246.2,217.6 Z\" fill=\"#2d6a4f\" stroke=\"#2d6a4f\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><line x1=\"398.0\" y1=\"204.0\" x2=\"398.0\" y2=\"217.6\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><path d=\"M398.0,226.0 L393.8,217.6 L402.2,217.6 Z\" fill=\"#2d6a4f\" stroke=\"#2d6a4f\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><line x1=\"530\" y1=\"190\" x2=\"530\" y2=\"204\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><line x1=\"530\" y1=\"204\" x2=\"554\" y2=\"204\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><line x1=\"554.0\" y1=\"204.0\" x2=\"554.0\" y2=\"217.6\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><path d=\"M554.0,226.0 L549.8,217.6 L558.2,217.6 Z\" fill=\"#9c4a1a\" stroke=\"#9c4a1a\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"16.0\" y=\"226.0\" width=\"140.0\" height=\"56.0\" rx=\"7\" fill=\"#e6edf5\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><text x=\"86.0\" y=\"249.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">3장: 고계</text><text x=\"86.0\" y=\"269.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">n계, 중근 xᵏ</text><rect x=\"172.0\" y=\"226.0\" width=\"140.0\" height=\"56.0\" rx=\"7\" fill=\"#e2f0e8\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><text x=\"242.0\" y=\"249.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">5장: 급수해</text><text x=\"242.0\" y=\"269.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">정칙, 특이점</text><rect x=\"328.0\" y=\"226.0\" width=\"140.0\" height=\"56.0\" rx=\"7\" fill=\"#e2f0e8\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><text x=\"398.0\" y=\"249.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">6장: 라플라스</text><text x=\"398.0\" y=\"269.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">계단, 충격 δ</text><rect x=\"484.0\" y=\"226.0\" width=\"140.0\" height=\"56.0\" rx=\"7\" fill=\"#f6e8df\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><text x=\"554.0\" y=\"249.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">8장: 고유값</text><text x=\"554.0\" y=\"269.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">대각화, 주축</text><rect x=\"172.0\" y=\"304.0\" width=\"296.0\" height=\"38.0\" rx=\"6\" fill=\"#fffdf8\" stroke=\"#1c2430\" stroke-width=\"1.4\"/><text x=\"320.0\" y=\"328.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">4장: 연립 ODE와 상평면</text><line x1=\"86\" y1=\"282\" x2=\"86\" y2=\"323\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><line x1=\"86.0\" y1=\"323.0\" x2=\"163.6\" y2=\"323.0\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><path d=\"M172.0,323.0 L163.6,318.8 L163.6,327.2 Z\" fill=\"#2c4a6e\" stroke=\"#2c4a6e\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><line x1=\"554\" y1=\"282\" x2=\"554\" y2=\"323\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><line x1=\"554.0\" y1=\"323.0\" x2=\"476.4\" y2=\"323.0\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><path d=\"M468.0,323.0 L476.4,318.8 L476.4,327.2 Z\" fill=\"#9c4a1a\" stroke=\"#9c4a1a\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/></svg>"
+          }
+        ],
+        "summary": "1장에서 출발해 선형성과 차수 가정을 적용하며 2장, 3장으로 확장되는 경로를 짚습니다.",
+        "beats": [
+          {
+            "id": "b1-ode1",
+            "anchor": "1장은 선형성과 상수계수를 전제하지 않고 1계 방정식의 생김새 판별과 해의 존재, 유일성 경계로 출발합니다.",
+            "prose": "공학수학 1의 출발점인 [[ch01:sec-what-is-ode|1장 1절 ODE의 정의]]는 아직 방정식이 선형이거나 계수가 상수라고 가정하지 않습니다. 그래서 풀기 전에 기울기장을 따라 해의 거동을 읽는 [[ch01:sec-direction-fields|1장 2절 방향장과 오일러법]]으로 정성적 직관을 먼저 세웁니다.\n\n본격적인 해석 해법은 방정식의 형태를 분류하며 진행됩니다. 양변에 \\(x\\)와 \\(y\\)를 갈라 적분하는 [[ch01:sec-separable|1장 3절 변수분리형]], 표준형에 적분인자를 곱해 일반해 공식을 얻는 [[ch01:sec-linear|1장 4절 선형 ODE와 베르누이 방정식]], 좌변이 전미분인지 편미분으로 검증하는 [[ch01:sec-exact|1장 5절 완전미분방정식]], 완전하지 않을 때 곱해서 복원하는 [[ch01:sec-integrating-factor|1장 6절 적분인자]]가 순서대로 이어집니다.\n\n마지막으로 [[ch01:sec-existence|1장 7절 해의 존재와 유일성]]이 초기값문제의 해가 언제 유일하게 보장되는지 영역 조건으로 못 박습니다. 이 장에서 익힌 '먼저 형태와 가정을 확인한 뒤 도구를 고른다'는 습관이 이후 모든 장의 공통 진입 규칙이 됩니다.",
+            "stageState": {
+              "assetId": "fig-ch90-equation-tree",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "1장에서 확정되는 출발 가정과 핵심 판별",
+              "chunks": [
+                "y' + p(x)y = r(x) \\implies \\mu(x) = e^{\\int p(x)\\,dx}"
+              ],
+              "items": [
+                "형태 우선: 1계는 계수가 변수일 수 있어 특성방정식 대신 분리, 선형, 완전, 적분인자 순으로 유형을 검사합니다.",
+                "존재 조건: 초기점 근방에서 함수와 편도함수의 연속성을 확인해야 비유일 가지나 폭발 경계를 놓치지 않습니다."
+              ]
+            }
+          },
+          {
+            "id": "b1-ode2n",
+            "anchor": "2장과 3장은 선형성과 상수계수 가정을 도입해 중첩, Wronskian, 특성근 중복도 기반 기저 조립으로 도약합니다.",
+            "prose": "[[ch02:sec-structure|2장 1절 2계 선형 ODE의 구조]]로 넘어오면 차수가 2계로 오르는 대신 '선형'이라는 강력한 가정 덕분에 중첩 원리와 기저 개념이 성립합니다. 한 해를 알 때 나머지를 만드는 [[ch02:sec-reduction|2장 2절 계수내림]], 상수계수 제차식을 대수방정식으로 바꾸는 [[ch02:sec-const-coeff|2장 3절 특성방정식 3케이스]], 거듭제곱 계수를 다루는 [[ch02:sec-euler-cauchy|2장 4절 오일러-코시 방정식]], 선형독립을 검증하는 [[ch02:sec-wronskian|2장 5절 Wronskian]]이 제차해 기저 두 개를 완성합니다.\n\n우변이 0이 아닌 비제차 문제에서는 표 기반 추측법인 [[ch02:sec-undetermined|2장 6절 미정계수법]]과 임의 우변에도 통하는 [[ch02:sec-variation|2장 7절 매개변수변화법]]으로 갈리며, 수정 규칙이 물리 현상으로 드러나는 자리가 [[ch02:sec-forced|2장 8절 강제진동과 공진]]입니다.\n\n[[ch03:sec-lift-to-n|3장 1절 n계 표준형과 기저]]는 차수만 2에서 \\(n\\)으로 올립니다. [[ch03:sec-wronskian-n|3장 2절 n×n Wronskian]], 중복도 \\(m\\)만큼 \\(x^0, x^1, \\ldots, x^{m-1}\\) 조각을 보강하는 [[ch03:sec-const-coeff-n|3장 3절 고계 상수계수]], 하강 계승을 쓰는 [[ch03:sec-euler-cauchy-n|3장 4절 고계 오일러-코시]], 수정 지수 \\(s\\)와 \\(n\\)차 행렬식 적분을 쓰는 [[ch03:sec-nonhomog-n|3장 5절 고계 비제차]]까지 2장의 구조가 원형 그대로 확장됩니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 0
+            },
+            "rigor": {
+              "title": "1계에서 2계, 고계 선형으로 바뀐 가정",
+              "chunks": [
+                "y = y_h + y_p, \\qquad y_h = c_1 y_1 + \\cdots + c_n y_n"
+              ],
+              "items": [
+                "추가된 가정: 선형성을 부여해 제차해의 선형결합이 다시 해가 되는 중첩 구조를 얻습니다.",
+                "확장된 차수: 2계에서 3계 이상으로 올라가도 해법 뼈대는 그대로이며 기저 개수와 중근 보강 지수만 n에 맞춰 늘어납니다."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis1-systems-tools",
+        "num": "2절",
+        "heading": "축 1: 연립 상평면, 변수계수 급수해, 불연속 라플라스 변환",
+        "topicTag": "연립 ODE, 상평면, 급수해, 프로베니우스, 라플라스 변환",
+        "defaultAsset": "fig-ch90-pq-stability-map",
+        "assets": [
+          "fig-ch90-pq-stability-map",
+          "causal-ch90-progression"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch90-pq-stability-map",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "tabLabel": "(p, q) 안정성 지도",
+            "title": "대각합 p, 행렬식 q 안정성 및 특이 경계 포물선",
+            "caption": "세 경계선이 안장, 마디, 나선, 중심, 중근 영역을 가릅니다.",
+            "svg": "<svg viewBox=\"0 16 640 326.5\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" role=\"img\" aria-label=\"대각합 p와 행렬식 q로 연립 선형 상미분방정식계의 마디, 나선, 중심, 안장 유형과 안정성을 가르는 경계 포물선 지도\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\"/><text x=\"320\" y=\"33\" data-emph=\"title\" font-size=\"16.2\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">(p, q) 안정성 평면과 경계 포물선</text><rect x=\"48\" y=\"240\" width=\"544\" height=\"98\" fill=\"#f6e8df\" opacity=\"0.85\"/><rect x=\"48\" y=\"64\" width=\"272\" height=\"176\" fill=\"#e2f0e8\" opacity=\"0.65\"/><rect x=\"320\" y=\"64\" width=\"272\" height=\"176\" fill=\"#eceae2\" opacity=\"0.65\"/><polyline points=\"64.0,72.0 70.4,80.3 76.8,88.4 83.2,96.3 89.6,103.9 96.0,111.4 102.4,118.6 108.8,125.7 115.2,132.5 121.6,139.1 128.0,145.5 134.4,151.7 140.8,157.7 147.2,163.5 153.6,169.0 160.0,174.4 166.4,179.5 172.8,184.5 179.2,189.2 185.6,193.7 192.0,198.0 198.4,202.1 204.8,206.0 211.2,209.7 217.6,213.1 224.0,216.4 230.4,219.4 236.8,222.3 243.2,224.9 249.6,227.3 256.0,229.5 262.4,231.5 268.8,233.3 275.2,234.9 281.6,236.2 288.0,237.4 294.4,238.3 300.8,239.1 307.2,239.6 313.6,239.9 320.0,240.0 326.4,239.9 332.8,239.6 339.2,239.1 345.6,238.3 352.0,237.4 358.4,236.2 364.8,234.9 371.2,233.3 377.6,231.5 384.0,229.5 390.4,227.3 396.8,224.9 403.2,222.3 409.6,219.4 416.0,216.4 422.4,213.1 428.8,209.7 435.2,206.0 441.6,202.1 448.0,198.0 454.4,193.7 460.8,189.2 467.2,184.5 473.6,179.5 480.0,174.4 486.4,169.0 492.8,163.5 499.2,157.7 505.6,151.7 512.0,145.5 518.4,139.1 524.8,132.5 531.2,125.7 537.6,118.6 544.0,111.4 550.4,103.9 556.8,96.3 563.2,88.4 569.6,80.3 576.0,72.0\" fill=\"none\" stroke=\"#9c4a1a\" stroke-width=\"2.4\"/><line x1=\"48.0\" y1=\"240.0\" x2=\"593.2\" y2=\"240.0\" stroke=\"#1c2430\" stroke-width=\"1.8\"/><path d=\"M602.0,240.0 L593.2,235.6 L593.2,244.4 Z\" fill=\"#1c2430\" stroke=\"#1c2430\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><line x1=\"320.0\" y1=\"338\" x2=\"320.0\" y2=\"240.0\" stroke=\"#1c2430\" stroke-width=\"1.8\"/><line x1=\"320.0\" y1=\"240.0\" x2=\"320.0\" y2=\"78\" stroke=\"#2c4a6e\" stroke-width=\"2.4\" stroke-dasharray=\"9,6\"/><line x1=\"320.0\" y1=\"78.0\" x2=\"320.0\" y2=\"60.8\" stroke=\"#1c2430\" stroke-width=\"1.8\"/><path d=\"M320.0,52.0 L315.6,60.8 L324.4,60.8 Z\" fill=\"#1c2430\" stroke=\"#1c2430\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><text x=\"614\" y=\"245\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">p</text><text x=\"336\" y=\"56\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"start\" fill=\"#1c2430\">q = det A</text><text x=\"208\" y=\"96\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">안정 나선</text><text x=\"208\" y=\"117\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">p &lt; 0</text><text x=\"432\" y=\"96\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">불안정 나선</text><text x=\"432\" y=\"117\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">p &gt; 0</text><text x=\"114\" y=\"205\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">안정 마디</text><text x=\"114\" y=\"226\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">λ₁, λ₂ &lt; 0</text><text x=\"526\" y=\"205\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">불안정 마디</text><text x=\"526\" y=\"226\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">λ₁, λ₂ &gt; 0</text><text x=\"184\" y=\"286\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">안장점 (q &lt; 0)</text><text x=\"184\" y=\"309\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">항상 불안정</text><text x=\"456\" y=\"286\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">λ₁ &lt; 0 &lt; λ₂</text><text x=\"456\" y=\"309\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">부호 반대 실근</text><rect x=\"330.0\" y=\"134.0\" width=\"134.0\" height=\"36.0\" rx=\"5\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.2\"/><text x=\"397.0\" y=\"157.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">중심점 (p=0)</text><rect x=\"196.0\" y=\"134.0\" width=\"92.0\" height=\"36.0\" rx=\"5\" fill=\"#fffdf8\" stroke=\"#9c4a1a\" stroke-width=\"1.2\"/><text x=\"242.0\" y=\"157.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">4q = p²</text></svg>"
+          }
+        ],
+        "summary": "미지함수 개수, 상수계수, 매끄러운 입력 가정을 차례로 완화하며 4장, 5장, 6장이 등장합니다.",
+        "beats": [
+          {
+            "id": "b2-sys-intro",
+            "anchor": "4장은 단일 미지함수 가정을 깨고 고계식을 1계 연립 행렬로 눕혀 고유값 문제로 재구성합니다.",
+            "prose": "[[ch04:sec-why-systems|4장 1절 연립 ODE와 고계 눕히기]]는 미지함수가 하나라는 제약을 해제합니다. 서로 얽힌 상태변수를 벡터 \\(\\mathbf{y}\\)로 묶으면 2계 이상의 단일 ODE조차 1계 행렬 방정식 \\(\\mathbf{y}' = A\\mathbf{y}\\)의 특수 사례가 됩니다.\n\n이 전환을 위해 [[ch04:sec-matrix-eigen|4장 2절 행렬 고유값 문제]]를 먼저 빌려 와 \\(\\mathbf{y} = \\mathbf{x}e^{\\lambda t}\\) 시도해로 [[ch04:sec-solve-system|4장 3절 연립 일반해]]를 조립하며, 우변 외력이 붙은 계는 [[ch04:sec-nonhomog-system|4장 7절 비제차 연립 풀이]]에서 같은 매개변수변화법과 미정계수 원리로 마무리합니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 1
+            },
+            "rigor": {
+              "title": "단일 고계식과 1계 연립의 등가 변환",
+              "chunks": [
+                "y_1 = y,\\; y_2 = y' \\implies \\mathbf{y}' = \\begin{pmatrix} 0 & 1 \\\\ -b & -a \\end{pmatrix}\\mathbf{y}"
+              ],
+              "items": [
+                "가정 완화: 미지함수 1개 제약이 풀리고 결합된 다변수 동역학계를 행렬 A 하나로 표현합니다.",
+                "계승 고리: 동반행렬 A의 특성다항식이 2장의 특성방정식과 완전히 같아 두 장의 판별표가 일치합니다."
+              ]
+            }
+          },
+          {
+            "id": "b2-phase-stab",
+            "anchor": "연립계의 해를 직접 구하지 않고도 대각합 p와 행렬식 q만으로 상평면의 임계점 유형과 안정성을 판정합니다.",
+            "prose": "[[ch04:sec-phase-plane|4장 4절 상평면]]은 시간 \\(t\\)를 매개변수로 숨기고 \\((y_1, y_2)\\) 평면에 궤적의 전체 흐름을 그립니다. 이어지는 [[ch04:sec-stability|4장 5절 p, q와 안정성]]은 행렬 \\(A\\)의 두 불변량인 대각합 \\(p = \\mathrm{tr}\\,A\\)와 행렬식 \\(q = \\det A\\)만으로 안장점, 마디점, 나선점, 중심점, 퇴화마디와 고유마디의 안정성을 확정합니다.\n\n실제 공학 문제에 자주 나타나는 비선형 계는 [[ch04:sec-nonlinear|4장 6절 비선형 계 선형화]]에서 야코비안 행렬로 임계점 근처를 근사합니다. 다만 선형화 결과가 중심점(\\(p = 0, q > 0\\))처럼 경계선 위에 놓일 때는 작은 비선형 항이 궤적을 안이나 밖으로 말아 나선점으로 바꿀 수 있으므로 단정을 유보해야 합니다.",
+            "stageState": {
+              "assetId": "fig-ch90-pq-stability-map",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "정성적 안정성 판정의 경계 조건",
+              "chunks": [
+                "p = \\lambda_1 + \\lambda_2, \\qquad q = \\lambda_1\\lambda_2, \\qquad \\Delta = p^2 - 4q"
+              ],
+              "items": [
+                "안정성 부호: 점근 안정은 p < 0 이고 q > 0 일 때만 성립합니다.",
+                "선형화 주의: 중심점 경계(p = 0, q > 0)와 q = 0 경계에서는 고차 비선형 항의 영향을 별도로 확인해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "b2-ser-lap",
+            "anchor": "상수계수 가정이 깨지면 5장 급수해로, 매끄러운 입력 가정이 깨지면 6장 라플라스 변환으로 우회합니다.",
+            "prose": "[[ch05:sec-why-series|5장 1절 급수해 발상]]은 2장의 상수계수 가정을 내려놓습니다. 변수계수 2계 방정식은 특성방정식이 없으므로 해를 거듭제곱급수로 놓고 점화식을 세웁니다. 급수가 어디까지 믿을 만한지는 [[ch05:sec-power-series-theory|5장 2절 해석적, 정칙점, 수렴반지름]]이 보증하며, 정칙점에서는 [[ch05:sec-legendre|5장 3절 르장드르 방정식]]처럼 특정 매개변수에서 급수가 다항식으로 깔끔하게 끊깁니다. 확장 지점이 확정 특이점이면 [[ch05:sec-frobenius|5장 4절 프로베니우스법]]의 지표방정식으로 분수 지수 해를 얻고, 이 도구가 물리 원통좌표계에서 수렴하는 지점이 [[ch05:sec-bessel|5장 5절 베셀 방정식]]입니다.\n\n한편 [[ch06:sec-why-laplace|6장 1절 라플라스 변환]]은 '우변 입력이 매끄럽다'는 가정을 완화합니다. [[ch06:sec-derivative-transform|6장 2절 도함수의 변환]]을 쓰면 미분이 \\(s\\) 곱하기로 바뀌면서 초기조건까지 대수식에 자동으로 흡수됩니다. 지수 감쇠와 시간 지연은 [[ch06:sec-shifting|6장 3절 두 이동정리]]로, 순간 타격은 [[ch06:sec-impulse|6장 4절 디랙 델타]]로, 곱의 역변환은 [[ch06:sec-convolution|6장 5절 합성곱]]으로 처리하며, [[ch06:sec-more-tools|6장 6절 변환의 미분과 연립]]이 남은 도구와 연립계 대수화를 닫습니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 2
+            },
+            "rigor": {
+              "title": "두 보완 장이 각각 해제하는 핵심 가정",
+              "chunks": [
+                "y(x) = \\sum_{m=0}^{\\infty} a_m (x - x_0)^{m+r}, \\qquad Y(s) = \\int_0^{\\infty} e^{-st}y(t)\\,dt"
+              ],
+              "items": [
+                "5장 완화 가정: 상수계수 가정 해제(변수계수, 특이점 허용) 및 초등함수 해 제약 해제(특수함수 수용).",
+                "6장 완화 가정: 매끄러운 우변 가정 해제(계단함수 불연속, 디랙 델타 충격 입력 허용) 및 IVP 대수화."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis1-linalg",
+        "num": "3절",
+        "heading": "축 1: 선형계 기본정리에서 고유값과 주축 변환으로",
+        "topicTag": "행렬, 가우스 소거, rank, 기본정리, 고유값, 대각화, 이차형식",
+        "defaultAsset": "fig-ch90-char-trinity",
+        "assets": [
+          "fig-ch90-char-trinity",
+          "causal-ch90-progression"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch90-char-trinity",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "tabLabel": "2, 4, 8장 특성근 대응",
+            "title": "특성방정식 3중 대칭 트리 (2장, 4장, 8장 통합)",
+            "caption": "2장 상수계수 ODE, 4장 상평면, 8장 고유값 문제가 같은 판별식 세 갈래를 공유합니다.",
+            "svg": "<svg viewBox=\"0 17 640 331.5\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" role=\"img\" aria-label=\"2장 상수계수 ODE, 4장 연립 상평면, 8장 행렬 고유값 문제가 같은 특성방정식의 세 가지 케이스를 공유함을 보여 주는 도식\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\"/><text x=\"320\" y=\"34\" data-emph=\"title\" font-size=\"16.2\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">특성방정식 3중 대칭 (2장, 4장, 8장)</text><rect x=\"15.0\" y=\"48.0\" width=\"136.0\" height=\"38.0\" rx=\"6\" fill=\"#eceae2\" stroke=\"#5a6577\" stroke-width=\"1.3\"/><text x=\"83.0\" y=\"72.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">근 케이스</text><rect x=\"173.0\" y=\"48.0\" width=\"136.0\" height=\"38.0\" rx=\"6\" fill=\"#e6edf5\" stroke=\"#2c4a6e\" stroke-width=\"1.3\"/><text x=\"241.0\" y=\"72.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">2장 ODE</text><rect x=\"331.0\" y=\"48.0\" width=\"136.0\" height=\"38.0\" rx=\"6\" fill=\"#e2f0e8\" stroke=\"#2d6a4f\" stroke-width=\"1.3\"/><text x=\"399.0\" y=\"72.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">4장 상평면</text><rect x=\"489.0\" y=\"48.0\" width=\"136.0\" height=\"38.0\" rx=\"6\" fill=\"#f6e8df\" stroke=\"#9c4a1a\" stroke-width=\"1.3\"/><text x=\"557.0\" y=\"72.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">8장 고유값</text><rect x=\"15.0\" y=\"98.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><text x=\"83.0\" y=\"122.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">서로 다른 실근</text><text x=\"83.0\" y=\"142.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">p²−4q &gt; 0</text><line x1=\"151.0\" y1=\"127.0\" x2=\"164.6\" y2=\"127.0\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><path d=\"M173.0,127.0 L164.6,122.8 L164.6,131.2 Z\" fill=\"#2c4a6e\" stroke=\"#2c4a6e\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"173.0\" y=\"98.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#e6edf5\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><text x=\"241.0\" y=\"122.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">지수 기저 2개</text><text x=\"241.0\" y=\"142.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">e^(λ₁x) 합</text><line x1=\"309.0\" y1=\"127.0\" x2=\"322.6\" y2=\"127.0\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M331.0,127.0 L322.6,122.8 L322.6,131.2 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"331.0\" y=\"98.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#e2f0e8\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><text x=\"399.0\" y=\"122.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">안장 (q&lt;0)</text><text x=\"399.0\" y=\"142.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">마디 (q&gt;0)</text><line x1=\"467.0\" y1=\"127.0\" x2=\"480.6\" y2=\"127.0\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M489.0,127.0 L480.6,122.8 L480.6,131.2 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"489.0\" y=\"98.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#f6e8df\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><text x=\"557.0\" y=\"122.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">실고유값 2개</text><text x=\"557.0\" y=\"142.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">대각화 보장</text><rect x=\"15.0\" y=\"168.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><text x=\"83.0\" y=\"192.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">중근 (중복 2)</text><text x=\"83.0\" y=\"212.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">p²−4q = 0</text><line x1=\"151.0\" y1=\"197.0\" x2=\"164.6\" y2=\"197.0\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><path d=\"M173.0,197.0 L164.6,192.8 L164.6,201.2 Z\" fill=\"#9c4a1a\" stroke=\"#9c4a1a\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"173.0\" y=\"168.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#e6edf5\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><text x=\"241.0\" y=\"192.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">x 배수 보강</text><text x=\"241.0\" y=\"212.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">(1, x) e^(λx)</text><line x1=\"309.0\" y1=\"197.0\" x2=\"322.6\" y2=\"197.0\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M331.0,197.0 L322.6,192.8 L322.6,201.2 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"331.0\" y=\"168.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#e2f0e8\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><text x=\"399.0\" y=\"192.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">퇴화 (벡터 1)</text><text x=\"399.0\" y=\"212.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">고유 (벡터 2)</text><line x1=\"467.0\" y1=\"197.0\" x2=\"480.6\" y2=\"197.0\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M489.0,197.0 L480.6,192.8 L480.6,201.2 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"489.0\" y=\"168.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#f6e8df\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><text x=\"557.0\" y=\"192.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">중복도 판정</text><text x=\"557.0\" y=\"212.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">결손 시 불가</text><rect x=\"15.0\" y=\"238.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><text x=\"83.0\" y=\"262.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">켤레 복소근</text><text x=\"83.0\" y=\"282.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">p²−4q &lt; 0</text><line x1=\"151.0\" y1=\"267.0\" x2=\"164.6\" y2=\"267.0\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><path d=\"M173.0,267.0 L164.6,262.8 L164.6,271.2 Z\" fill=\"#2d6a4f\" stroke=\"#2d6a4f\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"173.0\" y=\"238.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#e6edf5\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><text x=\"241.0\" y=\"262.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">감쇠, 진동</text><text x=\"241.0\" y=\"282.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">e^(αx) cos βx</text><line x1=\"309.0\" y1=\"267.0\" x2=\"322.6\" y2=\"267.0\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M331.0,267.0 L322.6,262.8 L322.6,271.2 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"331.0\" y=\"238.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#e2f0e8\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><text x=\"399.0\" y=\"262.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">나선 (p≠0)</text><text x=\"399.0\" y=\"282.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">중심 (p=0)</text><line x1=\"467.0\" y1=\"267.0\" x2=\"480.6\" y2=\"267.0\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M489.0,267.0 L480.6,262.8 L480.6,271.2 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"489.0\" y=\"238.0\" width=\"136.0\" height=\"58.0\" rx=\"7\" fill=\"#f6e8df\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><text x=\"557.0\" y=\"262.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">실벡터 없음</text><text x=\"557.0\" y=\"282.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">회전 성분</text><rect x=\"15.0\" y=\"306.0\" width=\"610.0\" height=\"38.0\" rx=\"6\" fill=\"#fffdf8\" stroke=\"#1c2430\" stroke-width=\"1.2\"/><text x=\"320.0\" y=\"330.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">y″ + ay′ + by = 0  →  동반행렬 (p=−a, q=b)  →  λ²−pλ+q = 0</text></svg>"
+          }
+        ],
+        "summary": "미분 기호를 떼어 내고 4장에서 빌려 썼던 행렬과 고유값의 계산 및 이론 기반을 7장, 8장에서 완성합니다.",
+        "beats": [
+          {
+            "id": "b3-la7",
+            "anchor": "7장은 미분 없는 연립 선형계에서 가우스 소거와 rank만으로 해의 존재, 유일성, 자유도를 판정합니다.",
+            "prose": "[[ch07:sec-matrix-basics|7장 1절 행렬과 벡터]]와 [[ch07:sec-matrix-product|7장 2절 행렬 곱]]은 선형 변환과 연립방정식을 하나의 대수 객체로 압축합니다. 이 장의 실질적 중심인 [[ch07:sec-gauss|7장 3절 가우스 소거]]가 행을 단순화해 피벗을 드러내면, [[ch07:sec-rank|7장 4절 선형독립과 rank]]가 중복식을 걷어 내고 진짜 독립인 식의 개수를 셉니다.\n\n그 결과 [[ch07:sec-existence|7장 5절 기본정리]]가 계수행렬의 rank와 첨가행렬의 rank라는 두 수의 비교만으로 해 없음, 유일해, 자유변수 \\(n - r\\)개를 갖는 무한해의 세 경우를 빠짐없이 판별합니다. 정방행렬에서 나눗셈 역할을 맡는 가역성 판정은 [[ch07:sec-determinant-inverse|7장 6절 행렬식과 역행렬]]이 맡아, 4장 연립 ODE와 8장 특성방정식의 직접 계산 기반을 완성합니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 3
+            },
+            "rigor": {
+              "title": "연립 선형계 판별의 두 수와 가역성",
+              "chunks": [
+                "\\mathrm{rank}(A) = \\mathrm{rank}(A_{\\mathrm{aug}}) = r \\implies \\text{자유변수 } n - r\\text{개}"
+              ],
+              "items": [
+                "역할 분담: rank는 직사각 행렬을 포함한 해 존재와 자유도 판정에, 행렬식은 정방행렬의 가역성 및 특성다항식에 씁니다.",
+                "오해 방지: det A = 0 은 해 없음만을 뜻하지 않으며 첨가행렬 rank가 일치하면 무수히 많은 해가 존재합니다."
+              ]
+            }
+          },
+          {
+            "id": "b3-la8",
+            "anchor": "8장은 행렬이 방향을 보존하는 고유벡터를 찾아 결합된 선형 작용과 이차형식을 독립 성분으로 분해합니다.",
+            "prose": "[[ch08:sec-eigen-problem|8장 1절 고유값 문제]]는 \\(A\\mathbf{x} = \\lambda\\mathbf{x}\\)를 7장의 제차 연립계 \\((A - \\lambda I)\\mathbf{x} = \\mathbf{0}\\)로 바꿔 풀며, 비자명해 조건인 \\(\\det(A - \\lambda I) = 0\\)을 얻습니다. [[ch08:sec-eigen-meaning|8장 2절 고유값의 의미]]는 앞선 4장의 상평면 유형과 물리 시스템의 고유모드가 바로 이 고유값의 실수부, 허수부, 중복도에서 비롯되었음을 회수해 닫습니다.\n\n이어서 [[ch08:sec-special-matrices|8장 3절 특별한 행렬]]이 실대칭, 반대칭, 직교 행렬의 스펙트럼 성질(실수 고유값, 서로 직교하는 고유벡터, 내적 보존)을 규명합니다. 일반 행렬이 성분별로 풀리는 조건인 \\(n\\)개 독립 고유벡터 존재성은 [[ch08:sec-eigenbasis|8장 4절 고유기저]]가 다루고, 대칭행렬을 직교행렬로 대각화해 교차항 \\(x_1 x_2\\)를 소거하는 응용이 [[ch08:sec-quadratic-forms|8장 5절 대각화와 이차형식 주축 변환]]에서 과목 전체의 대미를 장식합니다.",
+            "stageState": {
+              "assetId": "fig-ch90-char-trinity",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "대각화 성립 조건과 실대칭 행렬의 특혜",
+              "chunks": [
+                "A = XDX^{-1} \\quad (\\text{독립 고유벡터 } n\\text{개}), \\qquad A = QDQ^{T} \\quad (A = A^{T})"
+              ],
+              "items": [
+                "일반 조건: 중복 고유값마다 기하적 중복도가 대수적 중복도와 같아야 고유기저가 완성됩니다.",
+                "실대칭 보증: 실대칭 행렬은 중근이 있어도 항상 직교 고유기저를 가지므로 주축 변환으로 교차항을 완전히 제거합니다."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-char-trinity",
+        "num": "4절",
+        "heading": "축 2: 통합 원리 I — 선형 중첩과 세 장의 대수 동형",
+        "topicTag": "통합 원리, 특성방정식, 중첩, 중복도, 기저 개수",
+        "defaultAsset": "fig-ch90-char-trinity",
+        "assets": [
+          "fig-ch90-char-trinity",
+          "causal-ch90-progression"
+        ],
+        "summary": "2장, 4장, 8장에 반복 등장하는 특성근 세 케이스와 선형 기저 조립 규칙을 하나로 묶습니다.",
+        "beats": [
+          {
+            "id": "b4-trinity",
+            "anchor": "2장의 판별식, 4장의 p와 q 부호, 8장의 고유값 스펙트럼은 동일한 특성다항식 근을 세 언어로 읽은 결과입니다.",
+            "prose": "공학수학 1은 전반부 미분방정식(1장부터 6장)과 후반부 선형대수(7장, 8장)로 나뉜 것처럼 보이지만, 핵심 판정 하나가 2장, 4장, 8장에서 정확히 세 번 되풀이됩니다. 2계 상수계수 ODE \\(y'' + ay' + by = 0\\)을 1계 연립으로 바꾸면 동반행렬 \\(A\\)의 대각합 \\(p = -a\\)와 행렬식 \\(q = b\\)가 특성방정식 \\(\\lambda^2 - p\\lambda + q = 0\\)의 계수가 되기 때문입니다.\n\n| 특성근 케이스 | 2장 (상수계수 ODE) | 4장 (연립 상평면) | 8장 (행렬 고유값) |\n|---|---|---|---|\n| 서로 다른 실근 (\\(p^2 - 4q > 0\\)) | \\(e^{\\lambda_1 x}\\), \\(e^{\\lambda_2 x}\\) 합 | 안장점(\\(q<0\\)) 또는 마디점(\\(q>0\\)) | 실고유값 2개, 대각화 보장 |\n| 중근 (\\(p^2 - 4q = 0\\)) | \\(e^{\\lambda x}\\), \\(xe^{\\lambda x}\\) | 퇴화마디(벡터 1) 또는 고유마디(벡터 2) | 기하 중복도에 따라 대각화 갈림 |\n| 켤레 복소근 (\\(p^2 - 4q < 0\\)) | 감쇠 또는 순수 진동 | 나선점(\\(p \\neq 0\\)) 또는 중심점(\\(p = 0\\)) | 실수 고유벡터 없음(회전 포함) |\n\n따라서 세 장 가운데 어느 한 곳에서 판정이 흔들리면 계산이 가장 가벼운 2장 특성방정식으로 돌아와 근의 모양을 먼저 확인한 뒤, 해당 장의 기하적 해석(궤적 안정성 또는 고유기저 존재성)으로 옮겨 적으면 실수가 사라집니다.",
+            "stageState": {
+              "assetId": "fig-ch90-char-trinity",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "세 장을 오가는 빠른 상호 번역 규칙",
+              "chunks": [
+                "\\Delta = p^2 - 4q = a^2 - 4b"
+              ],
+              "items": [
+                "중근의 분기 주의: 단일 2계 ODE는 동반행렬 구조상 항상 고유벡터가 1개뿐이라 \\(x e^{\\lambda x}\\)가 강제되지만, 일반 2×2 행렬은 스칼라 행렬처럼 벡터 2개를 가질 수도 있습니다.",
+                "실수성 판별: 8장의 실대칭 행렬은 항상 허근을 배제하므로 4장의 나선점이나 중심점이 나타나지 않습니다."
+              ]
+            }
+          },
+          {
+            "id": "b4-superpos",
+            "anchor": "선형 문제는 제차해 기저 개수를 계수 n에 맞추어 채우고, 중복이 생기면 다항식이나 로그 인수를 곱해 결손을 메웁니다.",
+            "prose": "제차 선형 방정식의 일반해는 언제나 '선형독립인 기저 \\(n\\)개의 선형결합'입니다. 여기서 2장, 3장, 4장, 8장 전체를 꿰뚫는 보충 규칙이 드러납니다. 특성근이나 고유값이 겹치면 순수 지수함수나 단순 고유벡터만으로는 \\(n\\)개의 독립 조각을 채우지 못해 차원 결손이 발생합니다.\n\n이때 각 장은 표현만 다를 뿐 같은 방식으로 빈 차원을 메웁니다. 상수계수 ODE(2장, 3장)는 \\(x\\)의 거듭제곱 \\(x^k\\)를 곱하고, 오일러-코시 방정식(2장, 3장)은 변수 치환 \\(t = \\ln x\\)를 반영해 \\((\\ln x)^k\\)를 곱합니다. 비제차 미정계수법의 수정 규칙 역시 우변 항이 제차 기저와 중복될 때 중복도 \\(s\\)만큼 \\(x^s\\)를 곱해 선형독립을 복원하는 동일한 장치이며, 5장 프로베니우스법에서 지표근이 같거나 정수 차일 때 \\(\\ln x\\) 항이 나타나는 이유도 같은 차원 보강 원리에서 출발합니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 0
+            },
+            "rigor": {
+              "title": "겹침(공명, 중복) 발생 시 차원 보강 대응표",
+              "items": [
+                "상수계수 중근 (2장, 3장): 중복도 \\(m\\)이면 \\(x^{0}\\)부터 \\(x^{m-1}\\)까지 \\(e^{\\lambda x}\\)에 곱합니다.",
+                "오일러-코시 중근 (2장, 3장): 중복도 \\(m\\)이면 \\((\\ln x)^{0}\\)부터 \\((\\ln x)^{m-1}\\)까지 \\(x^{r}\\)에 곱합니다.",
+                "미정계수 수정 규칙 (2장, 3장): 우변의 지수 또는 진동수가 제차 특성근과 \\(s\\)중 일치하면 시도해에 \\(x^{s}\\)를 곱합니다."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-stability-transform",
+        "num": "5절",
+        "heading": "축 2: 통합 원리 II — 경계 판별, 안정성, 변환의 대수화",
+        "topicTag": "안정성 경계, 공진, 변환 대수화, 우회 전략",
+        "defaultAsset": "fig-ch90-pq-stability-map",
+        "assets": [
+          "fig-ch90-pq-stability-map",
+          "fig-ch90-equation-tree"
+        ],
+        "summary": "(p, q) 평면의 경계선 의미와 정공법이 막힐 때 동원하는 세 가지 우회 전략을 정리합니다.",
+        "beats": [
+          {
+            "id": "b5-pq",
+            "anchor": "안정성 평면의 세 경계선 \\(q = 0\\), \\(p = 0\\), \\(q = \\frac{p^2}{4}\\)는 부호 전환과 선형화 한계, 임계감쇠 및 공진을 한 번에 가리킵니다.",
+            "prose": "\\((p, q)\\) 평면 위의 세 곡선은 단순한 그래프 구분선이 아니라 공학수학 1의 중요한 물리 임계점입니다. 첫째, \\(q = 0\\)은 행렬식이 0이 되어 고유값 하나가 0을 지나는 자리로, 7장 가역성이 깨지고 4장에서 고립 임계점 대신 평형 직선이 생기는 경계입니다.\n\n둘째, \\(p = 0\\)(단, \\(q > 0\\))은 감쇠 항 \\(a = -p\\)가 사라지는 순허수 고유값 경계입니다. 2장 강제진동에서는 입력 진동수가 고유진동수와 맞물려 진폭이 시간 \\(t\\)에 비례해 커지는 비감쇠 공진의 자리가 되고, 4장 비선형 선형화에서는 작은 비선형 항 때문에 중심점 판정이 나선점으로 바뀔 수 있는 위험 경계가 됩니다.\n\n셋째, 포물선 \\(q = \\frac{p^2}{4}\\)은 진동과 단조 수렴을 가르는 중근 경계선(물리적으로 임계감쇠)으로, \\(p < 0\\)에서 가장 빠르게 진동 없이 평형으로 복귀하는 경계 조건을 뜻합니다.",
+            "stageState": {
+              "assetId": "fig-ch90-pq-stability-map",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "세 경계선이 다른 장에서 가지는 물리, 대수 의미",
+              "chunks": [
+                "q = 0\\;(\\det A = 0), \\qquad p = 0\\;(\\mathrm{Re}\\,\\lambda = 0), \\qquad q = \\frac{p^2}{4}\\;(\\Delta = 0)"
+              ],
+              "items": [
+                "\\(q = 0\\) 경계: 7장 역행렬 불가 및 자유변수 발생, 4장 비고립 평형선 형성.",
+                "\\(p = 0, q > 0\\) 경계: 2장 순수 진동과 비감쇠 공진, 4장 비선형 중심점 선형화 판정 유보.",
+                "\\(q = \\frac{p^2}{4}\\) 경계: 2장 중근 보강 \\(x e^{\\lambda x}\\), 4장 퇴화마디 또는 고유마디, 8장 대각화 가능 여부 판별."
+              ]
+            }
+          },
+          {
+            "id": "b5-bypass",
+            "anchor": "직접 미분 해법이 막히는 변수계수, 불연속 입력, 결합 연립의 세 병목은 각각 급수, 라플라스, 직교변환으로 우회합니다.",
+            "prose": "전 과목을 관통하는 두 번째 큰 원리는 '풀기 어려운 방정식을 풀기 쉬운 세계로 옮긴 뒤 되돌아온다'는 변환 전략입니다. 첫째 병목인 변수계수 방정식은 함수 공간의 기저를 미리 고정할 수 없으므로 5장에서 거듭제곱급수로 바꿔 계수 사이의 대수 점화식을 풉니다.\n\n둘째 병목인 불연속 계단 입력이나 순간 충격은 미분 기호가 고전적 의미를 잃는 자리이므로 6장에서 라플라스 변환으로 \\(s\\) 영역으로 건너가 대수 유리식 부분분수로 분해한 뒤 역변환합니다. 셋째 병목인 변수들이 교차항으로 얽힌 연립계나 이차형식은 8장에서 고유기저나 직교행렬로 좌표축을 돌려 비결합 대각 형태로 만든 다음, 각 축을 독립적으로 푼 뒤 원래 좌표로 복귀합니다. 세 방법 모두 '미분 또는 결합을 대수 또는 독립 성분으로 바꾼다'는 동일한 철학 위에 서 있습니다.",
+            "stageState": {
+              "assetId": "fig-ch90-equation-tree",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "세 가지 우회 변환의 구조적 공통점",
+              "items": [
+                "5장 급수 변환: 변수계수 ODE → 계수 점화식 (정칙점/확정 특이점 수렴반지름 확인 필수).",
+                "6장 라플라스 변환: 불연속, 충격 IVP → s 영역 대수방정식 (초기조건 자동 흡수, 곱은 합성곱).",
+                "8장 고유기저 변환: 결합 연립계, 이차형식 교차항 → 대각행렬 독립 성분 (원래 좌표 복귀 단계 포함)."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-decision-map",
+        "num": "6절",
+        "heading": "축 2: 문제 단서별 장 선택과 인접 해법 경계 판별",
+        "topicTag": "의사결정 지도, 해법 선택표, 인접 경계 비교",
+        "defaultAsset": "fig-ch90-method-decision",
+        "assets": [
+          "fig-ch90-method-decision",
+          "causal-ch90-progression"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch90-method-decision",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "tabLabel": "장 선택 결정 지도",
+            "title": "문제 단서별 장 선택 5단계 의사결정 지도",
+            "caption": "미분 유무부터 계수와 입력 모양까지 다섯 질문으로 1장~8장 도구를 좁힙니다.",
+            "svg": "<svg viewBox=\"0 17 640 327.5\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" role=\"img\" aria-label=\"문제의 다섯 가지 단서를 위에서 아래로 점검해 1장부터 8장 중 알맞은 도구를 선택하는 의사결정 흐름도\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\"/><text x=\"320\" y=\"34\" data-emph=\"title\" font-size=\"16.2\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">문제 단서별 장 선택 5단계 지도</text><rect x=\"20.0\" y=\"52.0\" width=\"304.0\" height=\"40.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1c2430\" stroke-width=\"1.4\"/><text x=\"172.0\" y=\"77.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">Q1. 미분 항이 있나요?</text><line x1=\"324.0\" y1=\"72.0\" x2=\"367.2\" y2=\"72.0\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/><path d=\"M376.0,72.0 L367.2,67.6 L367.2,76.4 Z\" fill=\"#9c4a1a\" stroke=\"#9c4a1a\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"376.0\" y=\"52.0\" width=\"244.0\" height=\"40.0\" rx=\"6\" fill=\"#f6e8df\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/><text x=\"498.0\" y=\"77.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">아니오 → 7장, 8장</text><line x1=\"172.0\" y1=\"92.0\" x2=\"172.0\" y2=\"105.6\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M172.0,114.0 L167.8,105.6 L176.2,105.6 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"20.0\" y=\"114.0\" width=\"304.0\" height=\"40.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1c2430\" stroke-width=\"1.4\"/><text x=\"172.0\" y=\"139.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">Q2. 미지함수가 연립인가요?</text><line x1=\"324.0\" y1=\"134.0\" x2=\"367.2\" y2=\"134.0\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/><path d=\"M376.0,134.0 L367.2,129.6 L367.2,138.4 Z\" fill=\"#2d6a4f\" stroke=\"#2d6a4f\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"376.0\" y=\"114.0\" width=\"244.0\" height=\"40.0\" rx=\"6\" fill=\"#e2f0e8\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><text x=\"498.0\" y=\"139.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">예 → 4장 상평면</text><line x1=\"172.0\" y1=\"154.0\" x2=\"172.0\" y2=\"167.6\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M172.0,176.0 L167.8,167.6 L176.2,167.6 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"20.0\" y=\"176.0\" width=\"304.0\" height=\"40.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1c2430\" stroke-width=\"1.4\"/><text x=\"172.0\" y=\"201.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">Q3. 최고 차수가 1계인가요?</text><line x1=\"324.0\" y1=\"196.0\" x2=\"367.2\" y2=\"196.0\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/><path d=\"M376.0,196.0 L367.2,191.6 L367.2,200.4 Z\" fill=\"#2c4a6e\" stroke=\"#2c4a6e\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"376.0\" y=\"176.0\" width=\"244.0\" height=\"40.0\" rx=\"6\" fill=\"#e6edf5\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><text x=\"498.0\" y=\"201.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">예 → 1장 1계 해법</text><line x1=\"172.0\" y1=\"216.0\" x2=\"172.0\" y2=\"229.6\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M172.0,238.0 L167.8,229.6 L176.2,229.6 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"20.0\" y=\"238.0\" width=\"304.0\" height=\"40.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1c2430\" stroke-width=\"1.4\"/><text x=\"172.0\" y=\"263.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">Q4. 계단, 충격 입력인가요?</text><line x1=\"324.0\" y1=\"258.0\" x2=\"367.2\" y2=\"258.0\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/><path d=\"M376.0,258.0 L367.2,253.6 L367.2,262.4 Z\" fill=\"#2d6a4f\" stroke=\"#2d6a4f\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"376.0\" y=\"238.0\" width=\"244.0\" height=\"40.0\" rx=\"6\" fill=\"#e2f0e8\" stroke=\"#2d6a4f\" stroke-width=\"1.5\"/><text x=\"498.0\" y=\"263.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">예 → 6장 라플라스</text><line x1=\"172.0\" y1=\"278.0\" x2=\"172.0\" y2=\"291.6\" stroke=\"#5a6577\" stroke-width=\"1.5\"/><path d=\"M172.0,300.0 L167.8,291.6 L176.2,291.6 Z\" fill=\"#5a6577\" stroke=\"#5a6577\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"20.0\" y=\"300.0\" width=\"304.0\" height=\"40.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1c2430\" stroke-width=\"1.4\"/><text x=\"172.0\" y=\"325.5\" font-size=\"15.8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1c2430\">Q5. 상수 또는 xᵏ 계수?</text><line x1=\"324.0\" y1=\"320.0\" x2=\"367.2\" y2=\"320.0\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/><path d=\"M376.0,320.0 L367.2,315.6 L367.2,324.4 Z\" fill=\"#2c4a6e\" stroke=\"#2c4a6e\" stroke-width=\"0.75\" stroke-linejoin=\"round\"/><rect x=\"376.0\" y=\"300.0\" width=\"244.0\" height=\"40.0\" rx=\"6\" fill=\"#e6edf5\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/><text x=\"498.0\" y=\"325.5\" font-size=\"15.8\" text-anchor=\"middle\" fill=\"#1c2430\">예 2,3장 / 급수 5장</text></svg>"
+          }
+        ],
+        "summary": "문제를 받자마자 어느 장의 어떤 도구를 꺼낼지 4단계 점검과 8장 직결표로 정리합니다.",
+        "beats": [
+          {
+            "id": "b6-decision",
+            "anchor": "미분 유무, 미지함수 개수, 차수와 계수 성질, 입력의 매끄러움을 차례로 확인하면 해당 장이 즉시 결정됩니다.",
+            "prose": "시험지를 펼쳤을 때 막히는 가장 큰 이유는 계산 실수가 아니라 '어느 장의 도구를 꺼낼지' 첫 수에서 갈리는 데 있습니다. 문제를 읽을 때는 반드시 미분 기호 유무, 미지함수 개수, 최고 차수와 계수 형태, 우변 입력의 모양 네 가지를 순서대로 확인합니다.\n\n| 문제 지문의 핵심 단서 | 고를 장 | 첫 번째 확인 판정선 | 대표 도구 |\n|---|---|---|---|\n| 미분 없음, \\(A\\mathbf{x}=\\mathbf{b}\\), \\(\\mathrm{rank}\\), \\(\\det A\\) | 7장 | 가우스 소거 뒤 \\(\\mathrm{rank}\\,A\\)와 \\(\\mathrm{rank}\\,A_{\\mathrm{aug}}\\) 비교 | 기본정리, 자유변수 \\(n - r\\) |\n| 미분 없음, 고유값 \\(\\lambda\\), 대각화, 이차형식 | 8장 | 대칭 여부와 중복 고유값의 기하 중복도 | \\(\\det(A-\\lambda I)=0\\), 직교 대각화 |\n| 미지함수 2개 이상 연립, 상평면 궤적 | 4장 | 동반행렬 \\(p=\\mathrm{tr}\\,A\\), \\(q=\\det A\\) 부호 | 고유값 기저, 임계점 안정성 분류 |\n| 단일 1계 도함수 \\(y'\\), 초기값 | 1장 | 분리 가능, 선형, 완전 여부 순차 점검 | 변수분리, 적분인자, 베르누이 치환 |\n| 계단함수 \\(u(t-a)\\), 충격 \\(\\delta\\), 초기값 | 6장 | 변환 가능 여부와 이동정리 적용 형태 | 라플라스 변환표, 부분분수, 합성곱 |\n| 단일 2계 상수계수 또는 \\(x^2 y''\\) | 2장 | 특성근 3경우 및 우변의 미정계수 표 포함 여부 | 특성방정식, 미정계수, 매개변수변화 |\n| 단일 3계 이상 상수계수 또는 \\(x^n y^{(n)}\\) | 3장 | 중근 중복도와 기저 개수 \\(n\\) 합산 | 고계 Wronskian, 수정 규칙 \\(x^s\\) |\n| 변수계수 2계, 특이점, \\(P_n\\), \\(J_\\nu\\) | 5장 | 정칙점 대 확정 특이점, 지표근 차 \\(r_1 - r_2\\) | 멱급수 점화식, 프로베니우스법 |\n\n표에서 두 후보가 겹치면 '구하는 대상이 명시적 함수인가, 정성적 궤적인가, 행렬 자체의 성질인가'를 물어 최종 도구 하나를 확정합니다.",
+            "stageState": {
+              "assetId": "fig-ch90-method-decision",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "첫 수 선택 시 절대 건너뛰지 않을 사전 점검",
+              "items": [
+                "표준형 정리: 1장 선형 공식, 2장 매개변수변화법, 5장 정칙점 판별은 모두 최고차 도함수 계수를 1로 나눈 뒤 적용합니다.",
+                "입력 조건 확인: 초기조건이 주어지고 우변이 조각함수이면 2장 미정계수법으로 쪼개기보다 6장 라플라스 변환이 훨씬 안전합니다."
+              ]
+            }
+          },
+          {
+            "id": "b6-boundary",
+            "anchor": "인접한 해법 쌍은 속도 이점보다 적용 실패 조건을 기준으로 갈라야 오답과 시간 낭비를 동시에 막습니다.",
+            "prose": "실전에서 점수를 잃는 자리는 해법 자체를 몰라서가 아니라 적용 조건이 살짝 어긋난 인접 도구를 잘못 꺼내는 경우입니다. 대표 경계 네 쌍을 미리 대조해 두어야 합니다.\n\n첫째, 미정계수법 대 매개변수변화법(2장, 3장)은 우변이 지수, 다항, 사인, 코사인 조합인가로 갈립니다. \\(\\tan x\\)나 \\(\\sec x\\), \\(\\frac{e^x}{x}\\)처럼 유한 번 미분해도 닫히지 않는 우변에는 미정계수법이 실패하므로 곧바로 매개변수변화법으로 가야 합니다.\n\n둘째, 멱급수 대 프로베니우스법(5장)은 표준형 계수 \\(p(x)\\), \\(q(x)\\)가 \\(x_0\\)에서 해석적인가로 갈립니다. 분모가 0이 되는 확정 특이점에서는 일반 멱급수가 해를 놓칠 수 있으므로 지표방정식을 세워야 합니다.\n\n셋째, 4장 고유값 대 6장 라플라스(연립 IVP)는 우변의 성격으로 갈립니다. 우변이 0이거나 매끄럽고 궤적 안정성을 묻는다면 4장, 초기값이 주어지고 계단이나 충격 외력이 들어오면 6장이 유리합니다.\n\n넷째, \\(\\det A = 0\\) 대 해 없음(7장)은 첨가행렬을 확인했는가로 갈립니다. \\(\\det A = 0\\)은 '유일해가 아니다'까지만 뜻하며, 해 없음과 무수히 많은 해는 반드시 가우스 소거 뒤 두 rank의 일치 여부로 가릅니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 3
+            },
+            "rigor": {
+              "title": "시험 직전 점검하는 4대 인접 해법 실패 경계",
+              "items": [
+                "미정계수법 실패: tan x, ln x, 분수 꼴 우변은 닫힌 시도해가 없으므로 매개변수변화법 사용.",
+                "일반 멱급수 실패: 표준형 p(x), q(x)에 특이점이 있으면 프로베니우스 지표방정식으로 전환.",
+                "det A = 0 오독 금지: 해 없음으로 단정하지 말고 계수행렬 rank와 첨가행렬 rank의 일치를 검사."
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [],
+  "problems": [],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch90-ox-01",
+        "type": "ox",
+        "claim": "2계 비제차 선형 ODE의 서로 다른 두 특수해를 구했을 때, 이 둘에 임의의 상수를 곱해 더한 선형결합 역시 언제나 원래 비제차 방정식의 해가 됩니다.",
+        "prompt": "2계 비제차 선형 ODE의 서로 다른 두 특수해를 구했을 때, 이 둘에 임의의 상수를 곱해 더한 선형결합 역시 언제나 원래 비제차 방정식의 해가 됩니다.",
+        "answer": "X",
+        "targetAxis": "제차 중첩 원리와 비제차 방정식의 경계",
+        "explanation": "중첩 원리는 우변이 0인 제차 선형 방정식에만 성립합니다. 비제차 특수해 두 개의 선형결합 \\(c_1 y_{p1} + c_2 y_{p2}\\)를 대입하면 우변이 \\((c_1 + c_2) r(x)\\)가 되므로 \\(c_1 + c_2 = 1\\)일 때만 원래 방정식을 만족합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "선형 미분방정식이기만 하면 우변이 0이 아니어도 해의 임의 선형결합이 그대로 해가 된다고 혼동하기 쉽습니다.",
+        "refutation": "비제차 방정식은 선형 연산자가 우변 \\(r(x)\\)를 보존해야 하므로 특수해의 차는 제차해가 되지만, 임의 선형결합은 우변을 \\((c_1 + c_2) r(x)\\)로 바꿔 놓아 성립하지 않습니다."
+      },
+      {
+        "id": "ch90-ox-02",
+        "type": "ox",
+        "claim": "4장 비선형 연립계의 임계점을 선형화한 행렬에서 대각합이 0이고 행렬식이 양수인 중심점이 나오더라도, 원래 비선형 궤적은 나선점으로 바뀔 수 있습니다.",
+        "prompt": "4장 비선형 연립계의 임계점을 선형화한 행렬에서 대각합이 0이고 행렬식이 양수인 중심점이 나오더라도, 원래 비선형 궤적은 나선점으로 바뀔 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "비선형 선형화에서 중심점 경계의 비보존성",
+        "explanation": "순허수 고유값(\\(p = 0, q > 0\\))은 안정과 불안정의 칼날 경계에 있어 버려진 고차 비선형 항이 매우 작아도 궤적을 안쪽이나 바깥쪽으로 감아 안정 또는 불안정 나선점으로 변형시킬 수 있습니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "선형화 행렬의 고유값만 구하면 임계점 유형이 항상 원래 비선형 계와 그대로 일치한다고 속단하기 쉽습니다.",
+        "refutation": "안장점, 마디점, 나선점은 근방 섭동에도 유지되지만, \\(p = 0\\) 위의 중심점은 고차 비선형 항이 실수부를 만들어 실제 궤적 유형이 달라질 수 있습니다."
+      },
+      {
+        "id": "ch90-ox-03",
+        "type": "ox",
+        "claim": "2계 상수계수 ODE의 중근처럼 2×2 행렬에서도 고유값의 대수적 중복도가 2이면, 독립인 고유벡터는 언제나 하나뿐이라 행렬을 대각화할 수 없습니다.",
+        "prompt": "2계 상수계수 ODE의 중근처럼 2×2 행렬에서도 고유값의 대수적 중복도가 2이면, 독립인 고유벡터는 언제나 하나뿐이라 행렬을 대각화할 수 없습니다.",
+        "answer": "X",
+        "targetAxis": "2계 동반행렬 중근과 일반 행렬 고유마디의 구분",
+        "explanation": "2계 단일 ODE의 동반행렬 \\(\\begin{pmatrix} 0 & 1 \\\\ -b & -a \\end{pmatrix}\\)은 구조상 고유벡터가 하나뿐이지만, 일반 행렬 가운데 스칼라 행렬 \\(cI\\)는 중근 \\(\\lambda = c\\)이면서도 독립 고유벡터를 두 개 가져 고유마디점이 되고 대각화가 가능합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "특성근이 중근이면 2계 ODE에서 \\(x e^{\\lambda x}\\)가 강제되듯 모든 행렬에서도 고유벡터 결손이 필연적으로 생긴다고 일반화하기 쉽습니다.",
+        "refutation": "기하적 중복도는 1과 대수적 중복도 사이 값을 가질 수 있으며, 대칭 스칼라 행렬처럼 rank 결손이 최대인 행렬은 중근이어도 완전한 고유기저를 갖습니다."
+      },
+      {
+        "id": "ch90-ox-04",
+        "type": "ox",
+        "claim": "5장 프로베니우스법에서 두 지표근의 차 \\(r_1 - r_2\\)가 양의 정수이면, 둘째 독립해 공식에는 예외 없이 반드시 \\(\\ln x\\) 항이 0이 아닌 계수로 등장합니다.",
+        "prompt": "5장 프로베니우스법에서 두 지표근의 차 \\(r_1 - r_2\\)가 양의 정수이면, 둘째 독립해 공식에는 예외 없이 반드시 \\(\\ln x\\) 항이 0이 아닌 계수로 등장합니다.",
+        "answer": "X",
+        "targetAxis": "프로베니우스 정수 차 케이스의 로그 항 소거 가능성",
+        "explanation": "지표근 차가 양의 정수일 때 둘째 해의 일반형에는 \\(k y_1(x) \\ln x\\) 항이 포함되지만, 방정식에 따라 점화식 조건 덕분에 상수 \\(k\\)가 0으로 사라져 \\(\\ln x\\) 없이 순수 급수로 두 독립해가 나오는 경우가 있습니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "지표근이 중근일 때 로그 항이 반드시 나오므로 정수 차일 때도 로그 항 계수가 항상 살아 있다고 오해하기 쉽습니다.",
+        "refutation": "지표근이 같을 때(중근)는 로그 항이 필수이지만, 양의 정수 차일 때는 \\(k = 0\\)이 되어 로그 항이 사라지는 사례(예: 특정 반정수 차 베셀 방정식)가 존재합니다."
+      },
+      {
+        "id": "ch90-ox-05",
+        "type": "ox",
+        "claim": "6장 라플라스 변환으로 초기값이 주어진 상수계수 선형 ODE를 풀 때는, 도함수 변환식에 초기값이 이미 들어가므로 별도의 미정 상수 결정 없이 특수해가 바로 나옵니다.",
+        "prompt": "6장 라플라스 변환으로 초기값이 주어진 상수계수 선형 ODE를 풀 때는, 도함수 변환식에 초기값이 이미 들어가므로 별도의 미정 상수 결정 없이 특수해가 바로 나옵니다.",
+        "answer": "O",
+        "targetAxis": "라플라스 변환의 초기값 자동 흡수 원리",
+        "explanation": "\\(\\mathcal{L}\\{y'\\} = sY - y(0)\\), \\(\\mathcal{L}\\{y''\\} = s^2 Y - s y(0) - y'(0)\\)이므로 변환 직후부터 초기조건이 대수식에 편입됩니다. 따라서 \\(Y(s)\\)를 역변환하면 2장처럼 일반해 상수 \\(c_1, c_2\\)를 따로 맞추지 않고 즉시 IVP 특수해를 얻습니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "라플라스 변환으로 풀 때도 먼저 제차 일반해를 구한 뒤 마지막에 역변환 결과에 초기조건을 다시 대입해야 한다고 착각하기 쉽습니다.",
+        "refutation": "도함수 변환 공식 자체가 \\(y(0), y'(0)\\)를 우변 대수항에 편입시키므로 부분분수 역변환 결과는 곧바로 해당 초기값문제의 유일한 특수해가 됩니다."
+      },
+      {
+        "id": "ch90-ox-06",
+        "type": "ox",
+        "claim": "7장 정방 선형계 \\(A\\mathbf{x} = \\mathbf{b}\\)에서 계수행렬의 행렬식이 0이면, 우변 벡터 \\(\\mathbf{b}\\)가 어떤 값이더라도 연립방정식의 해는 존재하지 않습니다.",
+        "prompt": "7장 정방 선형계 \\(A\\mathbf{x} = \\mathbf{b}\\)에서 계수행렬의 행렬식이 0이면, 우변 벡터 \\(\\mathbf{b}\\)가 어떤 값이더라도 연립방정식의 해는 존재하지 않습니다.",
+        "answer": "X",
+        "targetAxis": "정방행렬 행렬식 0과 rank 기본정리의 구분",
+        "explanation": "\\(\\det A = 0\\)은 유일해가 없다는 사실만 알려 줍니다. 가우스 소거 뒤 \\(\\mathrm{rank}(A) = \\mathrm{rank}(A_{\\mathrm{aug}}) < n\\)이 성립하면(특히 제차계 \\(\\mathbf{b} = \\mathbf{0}\\)) 자유변수 \\(n - r\\)개를 갖는 무수히 많은 해가 존재합니다.",
+        "objectives": [
+          "lo1",
+          "lo3"
+        ],
+        "misconception": "나눗셈이 안 되는 \\(\\det A = 0\\) 상황을 곧바로 모순(해 없음)과 동일시하기 쉽습니다.",
+        "refutation": "\\(\\det A = 0\\)일 때는 해가 없거나 무수히 많은 두 가능성이 모두 열려 있으며, 실제 구분은 첨가행렬의 rank 일치 여부로 판정합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch90-bogi-01",
+        "type": "bogi",
+        "stem": "공학수학 1의 2장, 4장, 8장 사이의 구조적 대응 관계에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "2계 상수계수 제차 ODE \\(y'' + ay' + by = 0\\)을 1계 연립으로 바꾸면 동반행렬 \\(A\\)의 대각합 \\(p\\)는 \\(-a\\), 행렬식 \\(q\\)는 \\(b\\)가 됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "2×2 실대칭 행렬은 서로 다른 실고유값뿐 아니라 중근을 가질 때도 대각화가 불가능하므로 항상 퇴화마디점에 대응합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "4장 상평면에서 행렬식 \\(q < 0\\)이면 대각합 \\(p\\)의 부호와 관계없이 서로 반대 부호의 실근을 갖는 불안정 안장점이 됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "8장 특성방정식 \\(\\det(A - \\lambda I) = 0\\)의 근이 켤레 복소수이면 실수 고유벡터가 존재하지 않아 4장에서도 중심점만 가능하고 나선점은 나타나지 않습니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄱ, ㄷ",
+          "ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 참입니다: \\(y_1 = y, y_2 = y'\\)로 두면 \\(A = \\begin{pmatrix} 0 & 1 \\\\ -b & -a \\end{pmatrix}\\)이므로 \\(p = -a, q = b\\)입니다. ㄴ은 거짓입니다: 실대칭 행렬은 중근이어도 항상 직교 고유기저를 가져 대각화가 가능하며 고유마디점에 대응합니다. ㄷ은 참입니다: \\(q = \\lambda_1\\lambda_2 < 0\\)이면 두 실근의 부호가 반대이므로 양의 고유값 방향으로 궤적이 발산하는 불안정 안장점이 됩니다. ㄹ은 거짓입니다: 복소근의 실수부 \\(\\frac{p}{2}\\)가 0이 아니면 감쇠 또는 발산하는 나선점이 됩니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "대칭행렬의 중근 성질과 복소 고유값의 실수부 역할을 혼동해, 중근이면 항상 대각화가 깨지거나 복소근이면 항상 중심점이 된다고 오해하기 쉽습니다.",
+        "refutation": "실대칭 행렬은 중근에서도 완전한 직교 고유기저를 보유해 대각화되며, 켤레 복소근에서 중심점이 되려면 실수부(\\(p = 0\\))까지 반드시 0이어야 합니다."
+      },
+      {
+        "id": "ch90-bogi-02",
+        "type": "bogi",
+        "stem": "주어진 미분방정식이나 선형계에서 2장의 기본 해법(특성방정식, 미정계수법)을 그대로 쓰기 어렵거나 장을 옮겨야 하는 경계 판단으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "우변이 \\(\\sec x\\)인 2계 상수계수 비제차 ODE는 제차 특성근이 실근이면 미정계수법 시도해 표로 곧바로 특수해를 구할 수 있습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "표준형 \\(y'' + p(x)y' + q(x)y = 0\\)에서 \\(p(x)\\) 또는 \\(q(x)\\)가 \\(x_0\\)에서 해석적이지 않은 확정 특이점이면 일반 멱급수 대신 프로베니우스법을 점검해야 합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "라플라스 변환에서 두 변환의 곱 \\(F(s)G(s)\\)의 역변환은 두 원함수 \\(f(t)\\)와 \\(g(t)\\)를 같은 시각 \\(t\\)에서 단순 곱한 \\(f(t)g(t)\\)와 같습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "비제차 선형계 \\(A\\mathbf{x} = \\mathbf{b}\\)에서 \\(\\mathrm{rank}(A) = \\mathrm{rank}(A_{\\mathrm{aug}}) = r < n\\)이면 \\(\\det A = 0\\)이더라도 해가 무수히 많이 존재합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄴ",
+          "ㄹ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ은 거짓입니다: \\(\\sec x\\)는 유한 번 미분해도 유한 기저로 닫히지 않으므로 매개변수변화법을 써야 합니다. ㄴ은 참입니다: 해석적이지 않은 확정 특이점에서는 지수 \\(r\\)을 포함하는 프로베니우스법과 지표방정식이 필요합니다. ㄷ은 거짓입니다: 곱의 역변환은 단순 곱이 아니라 합성곱 적분 \\((f * g)(t)\\)입니다. ㄹ은 참입니다: 계수행렬과 첨가행렬의 rank가 같고 미지수 수 \\(n\\)보다 작으면 자유변수 \\(n - r\\)개를 갖는 무한해가 존재합니다.",
+        "objectives": [
+          "lo1",
+          "lo3"
+        ],
+        "misconception": "미정계수법이 제차근 조건만 맞으면 임의 우변에도 통한다고 보거나, 라플라스 변환의 곱과 선형계 rank 조건을 단순화해 오해하기 쉽습니다.",
+        "refutation": "미정계수법은 닫힌 우변 함수족에서만 작동하고, \\(s\\) 영역 곱은 시간 영역 합성곱에 대응하며, 해 없음 여부는 행렬식이 아니라 두 rank의 일치로 가릅니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch90-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "한 학생이 다음과 같이 주장했습니다: 2계 상수계수 ODE \\(y'' + 4y' + 4y = 0\\)의 특성방정식이 중근 \\(\\lambda = -2\\)를 가지므로, 마찬가지로 중근 \\(\\lambda = -2\\)를 갖는 모든 2×2 행렬(예: 스칼라 행렬 \\(B = \\begin{pmatrix} -2 & 0 \\\\ 0 & -2 \\end{pmatrix}\\)) 역시 고유벡터가 1개뿐이고 대각화가 불가능한 퇴화마디점이 된다는 주장입니다. ① 주어진 2계 ODE를 1계 연립 동반행렬 \\(A\\)로 변환해 \\(p, q, \\Delta\\)를 계산하고, ② 동반행렬 \\(A\\)와 스칼라 행렬 \\(B\\)의 기하적 중복도를 비교·대조하며, ③ 학생의 오류가 발생한 원인과 바른 일반 판정 기준을 정당화하시오.",
+        "modelAnswer": "먼저 \\(y_1 = y, y_2 = y'\\)로 두면 2계 ODE \\(y'' + 4y' + 4y = 0\\)은 동반행렬 \\(A = \\begin{pmatrix} 0 & 1 \\\\ -4 & -4 \\end{pmatrix}\\)에 대한 1계 연립 \\(\\mathbf{y}' = A\\mathbf{y}\\)가 됩니다. 여기서 \\(p = \\mathrm{tr}\\,A = -4\\), \\(q = \\det A = 4\\), \\(\\Delta = p^2 - 4q = 0\\)이므로 중근 \\(\\lambda = -2\\)가 확인됩니다. 둘째, \\(A - (-2)I = \\begin{pmatrix} 2 & 1 \\\\ -4 & -2 \\end{pmatrix}\\)는 rank가 1이라 자유변수가 1개(기하적 중복도 1)뿐이어서 퇴화마디점이 되고 대각화가 불가능해 \\(x e^{-2x}\\) 보강 해가 필요합니다. 반면 스칼라 행렬 \\(B\\)는 \\(B - (-2)I = O\\)이므로 rank가 0이고 독립 고유벡터가 2개(기하적 중복도 2) 존재해 고유마디점이 되며 이미 대각행렬이라 대각화가 가능합니다. 따라서 대각화 가능성과 퇴화마디 여부는 대수적 중복도가 같다는 사실만으로 단정할 수 없고, 반드시 \\(A - \\lambda I\\)의 rank(즉 기하적 중복도)를 직접 계산해 판정해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [동반행렬 변환 및 불변량] \\(y_1=y, y_2=y'\\) 변환으로 동반행렬 \\(A = \\begin{pmatrix} 0 & 1 \\\\ -4 & -4 \\end{pmatrix}\\)을 구성하고 \\(p=-4, q=4, \\Delta=p^2-4q=0\\) 및 중근 \\(\\lambda=-2\\)를 도출합니다.",
+          "[1점] [기하적 중복도 대조] \\(A+2I\\)는 rank 1이어서 고유벡터가 1개(퇴화마디, 대각화 불가)인 반면, \\(B+2I=O\\)는 rank 0이어서 독립 고유벡터가 2개(고유마디, 대각화 가능)임을 대조합니다.",
+          "[1점] [오류 원인 교정] 중근(대수적 중복도 2)만으로 대각화 불가라 일반화한 오류를 지적하고, 기하적 중복도(자유변수 \\(n - \\mathrm{rank}(A - \\lambda I)\\))가 대수적 중복도와 일치하는지 직접 점검해야 함을 밝힙니다."
+        ],
+        "acceptedEquivalents": [
+          "고유벡터 명시 예시 \\(A\\)의 \\((1, -2)^{T}\\), \\(B\\)의 \\((1, 0)^{T}, (0, 1)^{T}\\) 제시 인정",
+          "실대칭 행렬은 항상 직교 대각화 가능하므로 \\(B\\)의 대각화 가능성을 대칭성으로 설명한 경우 인정"
+        ],
+        "negativeConstraints": [
+          "중근이면 동반행렬 A와 스칼라 행렬 B 모두 고유벡터가 1개뿐이라고 쓰면 2번 항목 0점 처리",
+          "p = -4, q = 4 의 부호나 동반행렬 마지막 행을 (-4, -4) 대신 (+4, +4)로 잘못 적으면 1번 항목 0점 처리",
+          "대각화 가능 여부를 대수적 중복도만으로 결정한다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "동반행렬",
+          "기하적 중복도",
+          "퇴화마디",
+          "고유마디",
+          "대각화",
+          "rank"
+        ],
+        "objectives": [
+          "lo2",
+          "lo3"
+        ]
+      },
+      {
+        "id": "ch90-essay-02",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "다음 세 문제가 동시에 주어졌습니다: (가) \\(x^2 y'' + xy' + (x^2 - \\frac{1}{4})y = 0\\) (\\(x > 0\\)), (나) \\(y'' + 4y = u(t - 3) + \\delta(t - 5)\\), \\(y(0) = 1, y'(0) = 0\\), (다) \\(\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}\\mathbf{x} = \\begin{pmatrix} 3 \\\\ 6 \\end{pmatrix}\\)의 연립 선형계입니다. 세 문제 각각에 대해 ① 2장의 기본 상수계수 특성방정식이나 미정계수법을 그대로 쓸 수 없는 이유(위반 가정)를 밝히고, ② 선택할 장과 핵심 도구를 지정하며, ③ 해당 도구에서 가장 먼저 확인해야 할 핵심 판정선(지표방정식, 변환식, rank 비교)을 명시하시오.",
+        "modelAnswer": "(가)는 \\(x^2\\) 같은 변수계수가 곱해져 있어 상수계수 가정이 깨지므로 특성방정식을 쓸 수 없습니다. 표준형으로 나누면 \\(x = 0\\)이 확정 특이점이므로 5장 프로베니우스법(베셀 방정식)을 선택하며, 지표방정식 \\(r^2 - \\frac{1}{4} = 0\\)의 두 지표근과 차 \\(r_1 - r_2 = 1\\)을 확인해 둘째 독립해의 로그 항 여부를 점검합니다. (나)는 우변에 계단함수 불연속과 디랙 델타 순간 충격이 포함되어 매끄러운 입력 가정이 깨지므로 미정계수법이 실패합니다. 따라서 6장 라플라스 변환을 선택해 도함수 변환 \\((s^2 + 4)Y(s) - s = \\frac{e^{-3s}}{s} + e^{-5s}\\)로 초기값을 자동 흡수시키고, 제2이동정리로 역변환합니다. (다)는 미분이 없는 연립 선형계이므로 ODE 장이 아니라 7장 가우스 소거와 기본정리를 선택합니다. 소거 뒤 \\(\\mathrm{rank}(A) = 1\\)과 \\(\\mathrm{rank}(A_{\\mathrm{aug}}) = 1\\)이 일치하고 미지수 \\(n = 2\\)보다 작으므로, \\(\\det A = 0\\)이더라도 해 없음이 아니라 자유변수 1개를 갖는 무한해임을 판정합니다.",
+        "atomicCriteria": [
+          "[1점] [(가) 변수계수 급수 전환] 상수계수 위반 및 \\(x=0\\) 확정 특이점을 근거로 5장 프로베니우스법(베셀 방정식)을 선택하고, 지표방정식 근과 차 \\(r_1 - r_2 = 1\\) 점검을 명시합니다.",
+          "[1점] [(나) 불연속, 충격 라플라스 전환] 매끄러운 우변 가정 위반을 근거로 6장 라플라스 변환을 선택하고, 초기값이 흡수된 대수식 \\((s^2+4)Y(s)-s = \\frac{e^{-3s}}{s}+e^{-5s}\\)과 이동정리 적용을 제시합니다.",
+          "[1점] [(다) 미분 없는 선형계 rank 판정] 7장 가우스 소거를 선택해 \\(\\mathrm{rank}(A) = \\mathrm{rank}(A_{\\mathrm{aug}}) = 1 < 2\\)이므로 \\(\\det A = 0\\)이어도 자유변수 1개의 무한해가 존재함을 판정합니다."
+        ],
+        "acceptedEquivalents": [
+          "(가)를 반정수 차 베셀 방정식 \\(\\nu = \\frac{1}{2}\\)으로 식별하고 초등함수 기저 \\(x^{-1/2}\\cos x, x^{-1/2}\\sin x\\)가 나온다고 부연한 경우 인정",
+          "(나)의 우변 변환에서 \\(u(t-3)\\)의 변환 \\(\\frac{e^{-3s}}{s}\\)와 \\(\\delta(t-5)\\)의 변환 \\(e^{-5s}\\)를 따로 구분해 적은 경우 인정",
+          "(다)의 일반해 매개변수 꼴 \\(x_1 = 3 - 2t, x_2 = t\\) 병기 인정"
+        ],
+        "negativeConstraints": [
+          "(가)에 상수계수 특성방정식을 그대로 적용하거나 일반 멱급수로만 충분하다고 쓰면 1번 항목 0점 처리",
+          "(나)에서 초기값 y(0) = 1 을 누락해 s 항 없이 변환하거나 \\(u(t-3)\\)을 \\(\\frac{1}{s}\\)로만 변환하면 2번 항목 0점 처리",
+          "(다)에서 det A = 0 이므로 해가 없다고 결론지으면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "프로베니우스법",
+          "지표방정식",
+          "라플라스 변환",
+          "제2이동정리",
+          "rank",
+          "무한해"
+        ],
+        "objectives": [
+          "lo1",
+          "lo3"
+        ]
+      }
+    ]
+  },
+  "restore": {
+    "title": "공학수학 1 전 8장 백지 복원 단서 및 불변 핵심 명제",
+    "cues": [
+      {
+        "id": "rc1",
+        "chapter": "ch01",
+        "cue": "1계 ODE 4대 풀이 순서",
+        "answer": "변수분리 → 표준형 선형(적분인자) 및 베르누이 치환 → 완전미분 판정 → 비완전 시 적분인자 탐색, 마지막으로 IVP 존재와 유일성 조건 확인."
+      },
+      {
+        "id": "rc2",
+        "chapter": "ch02",
+        "cue": "2계 선형 구조와 비제차 두 길",
+        "answer": "제차해 기저 2개(특성방정식 3케이스, 오일러-코시, 계수내림) + 특수해(닫힌 우변은 미정계수법, 일반 우변은 매개변수변화법)."
+      },
+      {
+        "id": "rc3",
+        "chapter": "ch03",
+        "cue": "n계 확장 시 바뀌는 것",
+        "answer": "중근 중복도 \\(m\\)만큼 \\(x^{0}\\)부터 \\(x^{m-1}\\)까지 또는 \\((\\ln x)^{0}\\)부터 \\((\\ln x)^{m-1}\\)까지 보강, \\(n \\times n\\) Wronskian, 수정 규칙 지수 \\(s\\) = 중복도."
+      },
+      {
+        "id": "rc4",
+        "chapter": "ch04",
+        "cue": "(p, q) 두 수 판별선",
+        "answer": "\\(p = \\mathrm{tr}\\,A\\), \\(q = \\det A\\), 판별식 \\(\\Delta = p^2 - 4q\\)이고 \\(q < 0\\)이면 안장, \\(q > 0\\)이고 \\(p < 0\\)이면 안정(중근 포물선 \\(q = \\frac{p^2}{4}\\) 경계), \\(p = 0\\)이면 중심(비선형 선형화 유보)."
+      },
+      {
+        "id": "rc5",
+        "chapter": "ch05",
+        "cue": "변수계수 정칙점 대 확정 특이점",
+        "answer": "정칙점은 일반 멱급수(르장드르 다항식 끊김), 확정 특이점은 프로베니우스 지표방정식(베셀 함수 \\(J_\\nu\\), 정수 차는 로그 항 계수 확인)."
+      },
+      {
+        "id": "rc6",
+        "chapter": "ch06",
+        "cue": "라플라스 변환 핵심 공식 3종",
+        "answer": "도함수 변환 \\(sY(s) - y(0)\\)로 초기값 자동 흡수, 제2이동정리 \\(e^{-as} F(s)\\)와 충격 \\(\\delta(t - a) \\to e^{-as}\\), 곱의 역변환은 합성곱."
+      },
+      {
+        "id": "rc7",
+        "chapter": "ch07",
+        "cue": "기본정리 3갈래",
+        "answer": "계수행렬과 첨가행렬의 rank가 다르면 해 없음, 같고 \\(n\\)이면 유일해, 같고 \\(n\\)보다 작으면 자유변수 \\(n - r\\)개 무한해."
+      },
+      {
+        "id": "rc8",
+        "chapter": "ch08",
+        "cue": "대각화 조건과 실대칭 행렬",
+        "answer": "일반 행렬은 기하적 중복도 합이 \\(n\\)이어야 \\(A = X D X^{-1}\\), 실대칭 행렬은 항상 실고유값과 직교 고유기저를 가져 주축 변환 \\(Q D Q^{T}\\) 가능."
+      }
+    ],
+    "corePropositions": [
+      "2장 특성방정식, 4장 (p, q) 안정성, 8장 고유값 문제는 동반행렬을 매개로 같은 판별식 \\(\\Delta = p^2 - 4q\\)를 세 언어로 해석한 구조입니다.",
+      "중첩 원리는 제차 선형 방정식에만 성립하며, 비제차 해는 항상 제차 일반해와 특수해 하나의 합으로 구성됩니다.",
+      "중근이나 공명이 발생하면 순수 지수 기저가 부족해지므로 \\(x^{k}\\), \\((\\ln x)^{k}\\), 또는 일반화 벡터 보강으로 차원 \\(n\\)을 복원합니다.",
+      "5장 급수, 6장 라플라스, 8장 직교변환은 모두 직접 풀기 어려운 변수계수, 불연속 입력, 결합 항을 대수 또는 독립 성분으로 옮겨 푼 뒤 복귀하는 공통 전략입니다.",
+      "정방행렬에서 \\(\\det A = 0\\)은 유일해 부재만 뜻하며, 해 없음과 무수히 많은 해의 최종 판정은 계수행렬 rank와 첨가행렬 rank 비교로 확정합니다."
+    ]
+  }
+}

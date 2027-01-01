@@ -1,0 +1,1520 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A2-conservation-balance",
+  "stageLayout": "twin-chalkboard",
+  "semesterLabel": "3학년 1학기",
+  "promptLanguage": "ko",
+  "subject": "열전달",
+  "chapterNumber": 13,
+  "chapterTitle": "표면 간 복사교환 (Radiation Exchange Between Surfaces)",
+  "chapterIntro": {
+    "summary": "[[ch12:sec-12-3|12장]]은 표면 하나의 복사 물성(방사율, 흡수율)을 다뤘습니다. 이 장은 여러 표면이 서로 마주 보며 복사를 주고받을 때 기하 배치를 압축하는 형상계수와 전기회로처럼 직렬·병렬 저항을 세우는 복사교환망으로 순 복사 열전달률을 계산하는 방법을 다룹니다.",
+    "misconception": "복사 차폐는 열을 흡수해서 막는 판이 아닙니다. 방사율이 낮은 앞뒷면 표면저항 둘과 공간저항 하나를 경로에 직렬로 더해 전체 저항을 키우는 판입니다.",
+    "question": "두 표면이 서로 얼마나 마주 보고 있는지를 어떻게 하나의 수(형상계수)로 정리하고, 표면저항과 공간저항으로 이루어진 복사교환망으로 어떻게 계산에 연결하나요?",
+    "prerequisite": "[[ch12:sec-12-2|12장]]의 흑체 방출능 \\(E_b = \\sigma T^4\\)과 방사율, 흡수율, 확산·회색표면 가정(\\(\\varepsilon = \\alpha\\))을 압니다.",
+    "nextLink": "이 장이 열전달 과목의 마지막 장입니다. 전도([[ch02:sec-2-1|2장]]~[[ch05:sec-5-1|5장]]), 대류([[ch06:sec-6-1|6장]]~[[ch09:sec-9-1|9장]]), 복사([[ch12:sec-12-1|12장]]~13장) 세 전달 방식을 실제 복합 열설계 문제에 함께 적용해 복습해 보십시오."
+  },
+  "keywords": [
+    "형상계수",
+    "상반관계",
+    "합산법칙",
+    "복사도",
+    "표면저항",
+    "공간저항",
+    "복사교환망",
+    "2표면 밀폐공간",
+    "복사차폐"
+  ],
+  "learningObjectives": [
+    {
+      "id": "ch13-lo1",
+      "statement": "형상계수를 정의하고, 상반관계와 합산법칙을 이용해 알려지지 않은 형상계수를 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-13-1"
+      ],
+      "relatedFormulas": [],
+      "text": "형상계수를 정의하고, 상반관계와 합산법칙을 이용해 알려지지 않은 형상계수를 구할 수 있습니다."
+    },
+    {
+      "id": "ch13-lo2",
+      "statement": "복사도를 정의하고, 표면저항과 공간저항으로 이루어진 복사교환망의 개념을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-13-2"
+      ],
+      "relatedFormulas": [],
+      "text": "복사도를 정의하고, 표면저항과 공간저항으로 이루어진 복사교환망의 개념을 설명할 수 있습니다."
+    },
+    {
+      "id": "ch13-lo3",
+      "statement": "2표면 밀폐공간의 순 복사교환률을 저항의 합으로 표현하고 무한 평행평판에 적용할 수 있습니다.",
+      "relatedSections": [
+        "sec-13-3"
+      ],
+      "relatedFormulas": [
+        "two-surface-radiation-network"
+      ],
+      "text": "2표면 밀폐공간의 순 복사교환률을 저항의 합으로 표현하고 무한 평행평판에 적용할 수 있습니다."
+    },
+    {
+      "id": "ch13-lo4",
+      "statement": "복사차폐가 두 표면 사이의 복사 열전달을 줄이는 원리를 저항망 관점에서 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-13-4"
+      ],
+      "relatedFormulas": [],
+      "text": "복사차폐가 두 표면 사이의 복사 열전달을 줄이는 원리를 저항망 관점에서 설명할 수 있습니다."
+    }
+  ],
+  "summary": "형상계수 \\(F_{ij}\\)는 기하 배치만으로 정해지며 상반관계(\\(A_iF_{ij} = A_jF_{ji}\\))와 합산법칙(\\(\\sum_j F_{ij} = 1\\))으로 대수적으로 구합니다. 회색, 확산, 불투명 표면은 복사도 \\(J_i\\) 절점, 표면저항 \\(\\frac{1-\\varepsilon_i}{\\varepsilon_i A_i}\\), 공간저항 \\(\\frac{1}{A_i F_{ij}}\\)로 복사교환망을 구성하며, 2표면 밀폐공간은 3직렬 저항으로, 복사차폐는 저방사율 양면 표면저항 2개와 공간저항 1개의 직렬 추가로 해석합니다.",
+  "referenceVault": {
+    "title": "13장 형상계수와 복사교환망 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 식",
+      "물리 의미",
+      "적용 주의점"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식",
+      "물리 의미",
+      "적용 주의점"
+    ],
+    "rows": [
+      [
+        "형상계수 2대 법칙",
+        "\\(A_iF_{ij} = A_jF_{ji},\\quad \\sum_j F_{ij} = 1\\)",
+        "면적 가중 상반성 및 밀폐공간 보존",
+        "평면·볼록면 \\(F_{ii}=0\\), 오목면 \\(F_{ii}>0\\)"
+      ],
+      [
+        "표면저항 · 공간저항",
+        "\\(R_{s,i} = \\frac{1-\\varepsilon_i}{\\varepsilon_i A_i},\\quad R_{ij} = \\frac{1}{A_iF_{ij}}\\)",
+        "방사율 저항과 기하 공간 저항",
+        "흑체 \\(R_s=0\\); 재복사면 \\(J_R=E_{bR}\\)"
+      ],
+      [
+        "2표면 회색 밀폐공간",
+        "\\(q_{12} = \\frac{\\sigma(T_1^4 - T_2^4)}{R_{s1} + R_{12} + R_{s2}}\\)",
+        "3직렬 저항 단일 경로 교환률",
+        "\\(A_1 \\ll A_2\\)이면 \\(\\varepsilon_2\\) 소거"
+      ],
+      [
+        "복사차폐 (\\(N\\)장)",
+        "\\(q_{12,N} = \\frac{q_{12,0}}{N + 1}\\)",
+        "차폐마다 표면저항 2 + 공간저항 1 추가",
+        "같은 방사율을 가진 무한 평행판과 차폐는 단축식의 대표적인 충분조건"
+      ]
+    ]
+  },
+  "stageAssets": {
+    "causal-ch13-exchange": {
+      "id": "causal-ch13-exchange",
+      "targetSection": "sec-13-1",
+      "driver": "causal-board",
+      "tabLabel": "표면 간 복사교환 결정 보드",
+      "title": "형상계수 대수 관계에서 복사도, 표면, 공간 저항망, 2표면 밀폐공간, 복사차폐 설계까지",
+      "states": [
+        {
+          "btn": "1. 형상계수 2대 법칙",
+          "chain": "기하 배치만으로 정해지는 도달 비율 \\(F_{ij}\\) → 상반관계(\\(A_iF_{ij}=A_jF_{ji}\\)) + 합산법칙(\\(\\sum_j F_{ij}=1\\)) + 볼록·평면 \\(F_{ii}=0\\)",
+          "chunks": [
+            "A_i F_{ij} = A_j F_{ji},\\quad \\sum_{j=1}^N F_{ij} = 1"
+          ],
+          "note": "상반관계와 합산법칙만 연립하면 \\(F_{ii}\\)를 포함해 \\(\\frac{N(N-1)}{2}\\)개가 남고, 모든 표면이 평면·볼록면(\\(F_{ii}=0\\))이면 직접 적분·표 조회할 개수는 \\(\\frac{N(N-3)}{2}\\)개뿐입니다."
+        },
+        {
+          "btn": "2. 복사도와 저항망",
+          "chain": "총 이탈 복사인 복사도 \\(J_i\\)를 절점으로 설정 → 표면저항 \\(\\frac{1-\\varepsilon_i}{\\varepsilon_i A_i}\\)과 공간저항 \\(\\frac{1}{A_i F_{ij}}\\)로 전기회로처럼 해석",
+          "chunks": [
+            "R_{s,i} = \\frac{1-\\varepsilon_i}{\\varepsilon_i A_i},\\quad R_{ij} = \\frac{1}{A_i F_{ij}}"
+          ],
+          "note": "흑체(\\(\\varepsilon=1\\))는 표면저항이 0이므로 \\(J = E_b\\)이고, 단열 재복사면은 \\(q_R = 0\\)이라 \\(J_R = E_{bR}\\)입니다."
+        },
+        {
+          "btn": "3. 2표면 밀폐공간",
+          "chain": "표면 1 표면저항 + 공간저항 + 표면 2 표면저항 직렬 연결 → 순 복사교환률 \\(q_{12} = \\frac{\\sigma(T_1^4 - T_2^4)}{R_{\\mathrm{tot}}}\\)",
+          "chunks": [
+            "q_{12} = \\frac{\\sigma(T_1^4 - T_2^4)}{R_{s1} + R_{12} + R_{s2}},\\quad R_{s,i} = \\frac{1-\\varepsilon_i}{\\varepsilon_i A_i},\\quad R_{12} = \\frac{1}{A_1 F_{12}}"
+          ],
+          "note": "큰 등온 용기 속 작은 물체(\\(A_1 \\ll A_2\\))는 바깥 표면저항이 소거되어 \\(\\varepsilon_1\\sigma A_1(T_1^4 - T_2^4)\\)로 줄어듭니다."
+        },
+        {
+          "btn": "4. 복사차폐 삽입",
+          "chain": "저방사율 얇은 판 삽입 → 차폐 양면 표면저항 2개 + 공간저항 1개 순증 → 동일 방사율 \\(N\\)장 삽입 시 열전달률 \\(\\frac{1}{N+1}\\)배로 감소",
+          "chunks": [
+            "q_{12,N} = \\frac{q_{12,0}}{N + 1}\\ (\\varepsilon_1 = \\varepsilon_2 = \\varepsilon_s)"
+          ],
+          "note": "차폐 방사율이 낮을수록 양면 표면저항 \\(\\frac{1-\\varepsilon_s}{\\varepsilon_s A}\\)이 급증해 차단 효과가 극대화됩니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-13-1",
+        "num": "13.1절",
+        "heading": "형상계수 — 정의, 상반관계, 합산법칙",
+        "topicTag": "형상계수와 상반·합산 법칙",
+        "legacyAnchors": [
+          "sec-13-1"
+        ],
+        "defaultAsset": "fig-ch13-view-factor",
+        "assets": [
+          "fig-ch13-view-factor",
+          "fig-ch13-summation-rule",
+          "causal-ch13-exchange"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch13-view-factor",
+            "kind": "conceptual",
+            "title": "형상계수 — 표면 1을 떠나 표면 2에 닿는 몫",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1.7 640 298.1' role='img' data-gen='svg_tbfig' aria-label='형상계수 F₁₂ 의 의미와 자기 형상계수 F_ii 비교. 표면 1 한 점에서 반구 방향으로 퍼지는 확산 복사 가운데 표면 2에 도달하는 몫이 F₁₂, 바깥으로 빗나가는 몫이 1 - F₁₂ 이며, 평면은 F_ii = 0, 오목면은 F_ii > 0 이다'><text x='182.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>확산 복사 도달 몫 (F<tspan dy='3' font-size='85%'>12</tspan><tspan dy='-3'>)</tspan></text><line x1='76.0' y1='102.0' x2='76.0' y2='230.0' stroke='#3a4252' stroke-width='3.2'/><line x1='290.0' y1='114.0' x2='290.0' y2='218.0' stroke='#3a4252' stroke-width='3.2'/><text x='76.0' y='254.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>A<tspan dy='2.5' font-size='84%'>1</tspan></text><text x='290.0' y='242.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>A<tspan dy='2.5' font-size='84%'>2</tspan></text><polyline class='guide' points='76.0,200.0 79.6,199.8 83.1,199.3 86.5,198.3 89.8,197.1 93.0,195.4 96.0,193.5 98.8,191.3 101.3,188.8 103.5,186.0 105.4,183.0 107.1,179.8 108.3,176.5 109.3,173.1 109.8,169.6 110.0,166.0 109.8,162.4 109.3,158.9 108.3,155.5 107.1,152.2 105.4,149.0 103.5,146.0 101.3,143.2 98.8,140.7 96.0,138.5 93.0,136.6 89.8,134.9 86.5,133.7 83.1,132.7 79.6,132.2 76.0,132.0' fill='none' stroke='#8b929c' stroke-width='1.1' stroke-linejoin='round' stroke-dasharray='4 3'/><circle cx='76.0' cy='166.0' r='4.5' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><line x1='80.0' y1='166.0' x2='141.4' y2='270.2' stroke='#8b929c' stroke-width='1.5'/><path d='M145.95 277.94 L137.50 272.47 L145.26 267.90 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><line x1='80.0' y1='166.0' x2='175.6' y2='238.2' stroke='#8b929c' stroke-width='1.5'/><path d='M182.79 243.59 L172.90 241.76 L178.32 234.57 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><line x1='80.0' y1='166.0' x2='194.3' y2='199.8' stroke='#8b929c' stroke-width='1.5'/><path d='M202.89 202.38 L192.98 204.14 L195.53 195.51 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><line x1='80.0' y1='166.0' x2='276.0' y2='166.0' stroke='#D55E00' stroke-width='2.0'/><path d='M286.00 166.00 L276.00 171.00 L276.00 161.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='80.0' y1='166.0' x2='194.3' y2='132.2' stroke='#8b929c' stroke-width='1.5'/><path d='M202.89 129.62 L195.53 136.49 L192.98 127.86 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><line x1='80.0' y1='166.0' x2='175.6' y2='93.8' stroke='#8b929c' stroke-width='1.5'/><path d='M182.79 88.41 L178.32 97.43 L172.90 90.24 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><line x1='80.0' y1='166.0' x2='141.4' y2='61.8' stroke='#8b929c' stroke-width='1.5'/><path d='M145.95 54.06 L145.26 64.10 L137.50 59.53 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><text x='216.0' y='70.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>이탈: 1 − F<tspan dy='2.5' font-size='84%'>12</tspan></text><line x1='80.0' y1='166.0' x2='276.2' y2='142.0' stroke='#D55E00' stroke-width='1.5' stroke-opacity='0.85'/><path d='M286.00 140.80 L276.80 146.96 L275.59 137.04 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.7' stroke-linejoin='round'/><line x1='80.0' y1='166.0' x2='276.2' y2='190.0' stroke='#D55E00' stroke-width='1.5' stroke-opacity='0.85'/><path d='M286.00 191.20 L275.59 194.96 L276.80 185.04 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.7' stroke-linejoin='round'/><text x='246.0' y='118.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>도달: F<tspan dy='2.5' font-size='13.20'>12</tspan></text><line x1='354.0' y1='18.0' x2='354.0' y2='278.0' stroke='#cbd5e1' stroke-width='1.2'/><text x='498.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>자기 형상계수 F<tspan dy='3' font-size='85%'>ii</tspan></text><line x1='412.0' y1='118.0' x2='584.0' y2='118.0' stroke='#3a4252' stroke-width='3.0'/><circle cx='498.0' cy='118.0' r='4.0' fill='#0072B2' stroke='#0072B2' stroke-width='1'/><line x1='498.0' y1='115.0' x2='533.2' y2='90.3' stroke='#0072B2' stroke-width='1.7'/><path d='M540.60 85.17 L535.80 94.02 L530.64 86.65 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='498.0' y1='115.0' x2='498.0' y2='72.0' stroke='#0072B2' stroke-width='1.7'/><path d='M498.00 63.00 L502.50 72.00 L493.50 72.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='498.0' y1='115.0' x2='462.8' y2='90.3' stroke='#0072B2' stroke-width='1.7'/><path d='M455.40 85.17 L465.36 86.65 L460.20 94.02 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='498.0' y='144.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>평면: F<tspan dy='2.5' font-size='84%'>ii</tspan><tspan dy='-2.5'> = 0</tspan></text><polyline points='556.3,221.2 554.2,226.2 551.7,231.0 548.8,235.6 545.5,239.9 541.8,243.8 537.9,247.5 533.6,250.8 529.0,253.7 524.2,256.2 519.2,258.3 514.0,259.9 508.8,261.1 503.4,261.8 498.0,262.0 492.6,261.8 487.2,261.1 482.0,259.9 476.8,258.3 471.8,256.2 467.0,253.7 462.4,250.8 458.1,247.5 454.2,243.8 450.5,239.9 447.2,235.6 444.3,231.0 441.8,226.2 439.7,221.2' fill='none' stroke='#3a4252' stroke-width='3.0' stroke-linejoin='round'/><circle cx='454.2' cy='243.8' r='4.0' fill='#D55E00' stroke='#D55E00' stroke-width='1'/><line x1='458.2' y1='241.8' x2='528.8' y2='241.8' stroke='#D55E00' stroke-width='1.9'/><path d='M537.84 241.84 L528.84 246.34 L528.84 237.34 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='458.2' y1='245.8' x2='508.3' y2='252.3' stroke='#D55E00' stroke-width='1.9'/><path d='M517.23 253.49 L507.72 256.79 L508.88 247.87 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='498.0' y='286.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>오목면: F<tspan dy='2.5' font-size='84%'>ii</tspan><tspan dy='-2.5'> &gt; 0</tspan></text></svg>",
+            "rationale": "형상계수의 정의를 말로만 읽으면 '몫'이 무엇의 몫인지 감이 안 온다. 표면 1을 떠난 복사 일부는 표면 2에 도달하고 일부는 다른 곳으로 새는 그림을 보이면 F12<1이 왜 자연스러운지 눈으로 들어온다.",
+            "afterParagraph": 4,
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch13-summation-rule",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "합산법칙 — 떠난 복사는 어딘가에 닿는다",
+            "anchorText": "**2. 형상계수 2대 관계**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 24.9 640 328.9' role='img' data-gen='svg_tbfig' aria-label='밀폐공간의 합산법칙. 넷 면으로 닫힌 공간에서 표면 1 을 떠난 복사는 어딘가 다른 면(또는 오목하면 자기 자신)에 반드시 닿는다. 그래서 F₁₁ + F₁₂ + F₁₃ + F₁₄ = 1 이고, 평면이나 볼록면은 자기 자신을 못 봐 F₁₁ = 0 이다'><line x1='120.0' y1='260.0' x2='520.0' y2='260.0' stroke='#3a4252' stroke-width='3.0'/><line x1='520.0' y1='260.0' x2='480.0' y2='60.0' stroke='#3a4252' stroke-width='3.0'/><line x1='480.0' y1='60.0' x2='160.0' y2='60.0' stroke='#3a4252' stroke-width='3.0'/><line x1='160.0' y1='60.0' x2='120.0' y2='260.0' stroke='#3a4252' stroke-width='3.0'/><line x1='320.0' y1='256.0' x2='464.2' y2='179.6' stroke='#0072B2' stroke-width='2.2'/><path d='M474.80 174.00 L467.00 184.92 L461.39 174.32 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.0' y1='256.0' x2='320.0' y2='100.0' stroke='#009E73' stroke-width='2.2'/><path d='M320.00 88.00 L326.00 100.00 L314.00 100.00 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.0' y1='256.0' x2='175.8' y2='179.6' stroke='#D55E00' stroke-width='2.2'/><path d='M165.20 174.00 L178.61 174.32 L173.00 184.92 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='340.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>F<tspan dy='2.5' font-size='84%'>11</tspan><tspan dy='-2.5'> + </tspan>F<tspan dy='2.5' font-size='84%'>12</tspan><tspan dy='-2.5'> + </tspan>F<tspan dy='2.5' font-size='84%'>13</tspan><tspan dy='-2.5'> + </tspan>F<tspan dy='2.5' font-size='84%'>14</tspan><tspan dy='-2.5'> = 1  (평면이면 </tspan>F<tspan dy='2.5' font-size='84%'>11</tspan><tspan dy='-2.5'> = 0)</tspan></text><text x='320.0' y='281.3' font-size='15.8' fill='#1f2933' text-anchor='middle'>면 1</text><text x='522.7' y='147.2' font-size='15.8' fill='#1f2933' text-anchor='middle'>면 2</text><text x='320.0' y='47.2' font-size='15.8' fill='#1f2933' text-anchor='middle'>면 3</text><text x='117.3' y='147.2' font-size='15.8' fill='#1f2933' text-anchor='middle'>면 4</text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 13.2 의 생각을 우리 그림으로 다시 그림(fa_tbH6). 넷 면 밀폐공간에서 한 면을 떠난 복사가 나머지 면으로 갈리는 모습을 그렸다.",
+            "afterParagraph": 6
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-13-1-b1",
+            "anchor": "형상계수 \\(F_{ij}\\)는 표면 \\(i\\)를 떠난 확산 복사 중 표면 \\(j\\)에 직접 도달하는 비율로, 온도나 방사율이 아니라 오직 기하학적 배치만으로 결정됩니다.",
+            "prose": "두 표면이 복사를 주고받는 양은 온도차뿐 아니라 서로 얼마나 마주 보고 있는지에 좌우됩니다. 표면 \\(i\\)를 떠난 확산 복사 중 표면 \\(j\\)에 직접 닿는 비율을 **형상계수** \\(F_{ij}\\)라 정의합니다.\n\n형상계수는 순전히 두 표면의 크기, 모양, 상대 위치와 방향만으로 정해지며, 항상 \\(0 \\le F_{ij} \\le 1\\)입니다. 또한 평면이나 볼록면은 자기 표면에서 나간 직선 광선이 다시 자신에게 닿을 수 없으므로 자기 형상계수 \\(F_{ii} = 0\\)이지만, 오목면은 자신을 볼 수 있어 \\(F_{ii} > 0\\)입니다.",
+            "stageState": {
+              "assetId": "fig-ch13-view-factor"
+            }
+          },
+          {
+            "id": "sec-13-1-b2",
+            "anchor": "상반관계와 합산법칙만 연립하면 자기 형상계수 \\(F_{ii}\\)를 포함해 직접 구할 개수가 \\(\\frac{N(N-1)}{2}\\)개로 줄고, 모든 표면이 평면·볼록면(\\(F_{ii}=0\\))이면 적분·표 조회가 필요한 개수는 \\(\\frac{N(N-3)}{2}\\)개로 더 줄어듭니다.",
+            "prose": "작은 센서와 넓은 가열판이 마주 볼 때 \\(F_{12}\\)와 \\(F_{21}\\) 자체는 같지 않지만 면적을 곱한 값은 항상 일치합니다. 밀폐공간에서는 두 대수 법칙이 성립합니다.\n\n- **상반관계:** \\(A_i F_{ij} = A_j F_{ji}\\) (두 면적 비로 반대 방향 형상계수 즉시 도출)\n- **합산법칙:** \\(\\sum_{j=1}^N F_{ij} = 1\\) (표면 \\(i\\)를 떠난 복사는 밀폐공간 내 어딘가에는 반드시 도달)\n\n이 두 법칙만 연립하면 \\(N\\)개 표면 밀폐공간의 전체 \\(N^2\\)개 형상계수 중 직접 정할 개수는 **자기 형상계수 \\(F_{ii}\\)를 포함해** \\(\\frac{N(N-1)}{2}\\)개로 줄어듭니다. 여기에 평면·볼록면 \\(k\\)개는 기하 직관만으로 \\(F_{ii} = 0\\)이 확정되므로 적분·표 조회가 필요한 독립 개수는 \\(\\frac{N(N-1)}{2} - k\\)개이며, 모든 표면이 평면 또는 볼록면(\\(k = N\\))이면 \\(\\frac{N(N-3)}{2}\\)개로 한 번 더 줄어듭니다.",
+            "stageState": {
+              "assetId": "fig-ch13-summation-rule"
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch13-s1-01",
+            "title": "평면·볼록면 대 오목면의 자기 형상계수",
+            "prompt": "평면이나 볼록면은 \\(F_{ii} = 0\\)이지만 구 껍질 안쪽 같은 오목면은 \\(F_{ii} > 0\\)인 기하학적 이유는 무엇인가요?",
+            "answer": "복사는 직진하므로 평면이나 볼록면에서 떠난 광선은 자기 표면에 다시 닿을 수 없지만, 오목면에서 떠난 광선은 맞은편 자기 표면에 직접 도달할 수 있기 때문입니다."
+          },
+          {
+            "id": "wu-ch13-s1-02",
+            "title": "방사율 변경과 형상계수·순복사열의 관계",
+            "prompt": "두 확산 표면의 위치와 모양을 그대로 두고 방사율만 바꿨을 때 형상계수와 순 복사 열전달률은 각각 변하나요?",
+            "answer": "형상계수는 기하 배치에만 의존하므로 그대로입니다. 순복사 열전달률은 일반적으로 달라지지만, 서로만 마주 보는 평행판의 온도가 같으면 방사율을 바꾸어도 순교환은 0입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "내포된 볼록 물체와 바깥 오목 껍질의 형상계수 전략",
+          "prompt": "작은 볼록 물체(표면 1, 면적 \\(A_1\\))가 큰 오목 껍질(표면 2, 면적 \\(A_2\\)) 안에 완전히 둘러싸여 있을 때 (1) 첫 번째로 확정하는 형상계수와 (2) 바깥 껍질의 자기 형상계수 \\(F_{22}\\) 계산 순서를 고르시오.",
+          "slot1Label": "① 적분 없이 즉시 1로 확정되는 형상계수",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "볼록 내면이 자기 자신을 보지 못해 \\(F_{11} = 0\\)이므로 합산법칙으로 \\(F_{12} = 1\\)"
+            },
+            {
+              "id": "b",
+              "label": "바깥 껍질이 안쪽 물체를 감싸므로 \\(F_{21} = 1\\)"
+            },
+            {
+              "id": "c",
+              "label": "대칭성으로 \\(F_{12} = F_{21} = 0.5\\)"
+            }
+          ],
+          "slot2Label": "② \\(F_{22}\\)를 구하는 대수 절차",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "상반관계로 \\(F_{21} = \\frac{A_1}{A_2}\\)을 구한 뒤 합산법칙으로 \\(F_{22} = 1 - F_{21}\\) 산출"
+            },
+            {
+              "id": "y",
+              "label": "바깥 오목 껍질도 매끄러운 면이면 안쪽 물체와 마찬가지로 자기 형상계수 \\(F_{22} = 0\\)으로 두고 \\(F_{21} = 1\\) 산출"
+            },
+            {
+              "id": "z",
+              "label": "상반관계에서 면적 비를 뒤집어 \\(F_{21} = \\frac{A_2}{A_1}\\)을 구한 뒤 합산법칙으로 \\(1\\)에서 빼서 \\(F_{22}\\) 계산"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "내부 볼록면 \\(F_{12} = 1\\)에서 상반관계로 \\(F_{21} = \\frac{A_1}{A_2} < 1\\)을 얻고, 합산법칙으로 \\(F_{22} = 1 - F_{21}\\)을 구합니다.",
+          "errMsg": "형상계수는 1을 넘을 수 없으며 큰 오목 껍질의 복사는 상당 부분이 자기 자신을 보므로 \\(F_{22} > 0\\)입니다."
+        },
+        "workedExample": {
+          "id": "we-ch13-s1-concentric-vf",
+          "title": "동심 긴 원통 밀폐공간의 형상계수 대수 산출",
+          "given": "바깥 지름 \\(D_1 = 0.20\\,\\mathrm{m}\\)인 내부 긴 원통(표면 1)이 안지름 \\(D_2 = 0.50\\,\\mathrm{m}\\)인 동심 바깥 원통(표면 2) 안에 놓여 있습니다.",
+          "objectives": [
+            "ch13-lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 내부 원통은 볼록해 \\(F_{11} = 0, F_{12} = 1\\)이므로, 상반관계에서 \\(F_{21} = \\frac{A_1}{A_2}F_{12} = \\frac{D_1}{D_2} = \\frac{0.20}{0.50} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(0.40\\)",
+              "explain": "긴 원통의 면적비 \\(\\frac{\\pi D_1 L}{\\pi D_2 L} = \\frac{D_1}{D_2} = 0.40\\)이 곧 \\(F_{21}\\)입니다."
+            },
+            {
+              "text": "2단계: 바깥 원통 안쪽 면에 합산법칙 \\(F_{21} + F_{22} = 1\\)을 적용하면 자기 형상계수는 \\(F_{22} = 1 - 0.40 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(0.60\\)",
+              "explain": "바깥 원통을 떠난 복사의 40 %는 내부 원통에 닿고 나머지 60 %는 자기 자신에 도달합니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-13-2",
+        "num": "13.2절",
+        "heading": "복사도와 복사교환망",
+        "topicTag": "복사도, 표면저항, 공간저항",
+        "legacyAnchors": [
+          "sec-13-2"
+        ],
+        "defaultAsset": "fig-ch13-node-network",
+        "assets": [
+          "fig-ch13-node-network",
+          "causal-ch13-exchange"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch13-node-network",
+            "kind": "conceptual",
+            "title": "표면 i 노드의 복사교환망",
+            "anchorText": "**3. 복사교환망**",
+            "groundClass": "other",
+            "svg": "<svg data-gen='열전달/theory-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -15.3 640 358.5' role='img' aria-label='왼쪽 노드 E_b,i 에서 표면저항 R_s,i 를 지나 가운데 노드 J_i 로 이어지고, J_i 에서 공간저항 셋이 갈라져 다른 표면의 복사도 노드 J_1, J_2, J_3 로 간다. 표면저항 아래 주황 화살은 표면을 떠나는 알짜 q_i'><text x='320.0' y='8.0' font-size='17.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>표면 i 의 노드 — 표면저항 하나, 공간저항 여럿</text><circle data-group=\"body\" cx='80.0' cy='170.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='80.0' y='200.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>E<tspan dy='2.5' font-size='84%'>b,i</tspan></text><text x='76.0' y='224.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>흑체였다면</text><path d='M86.0 170.0 L125.6 170.0 L135.5 177.0 L155.3 163.0 L175.1 177.0 L194.9 163.0 L214.7 177.0 L234.5 163.0 L244.4 170.0 L284.0 170.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='185.0' y='152.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>표면저항 R<tspan dy='2.5' font-size='84%'>s,i</tspan></text><line x1='120.0' y1='204.0' x2='237.0' y2='204.0' stroke='#b45309' stroke-width='2.2'/><path d='M250.00 204.00 L237.00 210.50 L237.00 197.50 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='207.0' y='228.0' font-size='15.75' fill='#b45309' text-anchor='middle'>q<tspan dy='2.5' font-size='84%'>i</tspan><tspan dy='-2.5'> 표면을 떠나는 알짜</tspan></text><circle data-group=\"body\" cx='290.0' cy='170.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='286.0' y='200.0' font-size='15.75' fill='#1f2933' text-anchor='end'>J<tspan dy='2.5' font-size='84%'>i</tspan></text><line x1='296.0' y1='170.0' x2='330.0' y2='80.0' stroke='#1f2933' stroke-width='2.0'/><line x1='330.0' y1='80.0' x2='340.0' y2='80.0' stroke='#1f2933' stroke-width='2.0'/><path d='M340.0 80.0 L374.8 80.0 L383.5 87.0 L400.9 73.0 L418.3 87.0 L435.7 73.0 L453.1 87.0 L470.5 73.0 L479.2 80.0 L514.0 80.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><circle data-group=\"body\" cx='520.0' cy='80.0' r='6' fill='#ffffff' stroke='#1f2933' stroke-width='1.6'/><text x='534.0' y='86.0' font-size='15.75' fill='#1f2933' text-anchor='start'>J<tspan dy='2.5' font-size='84%'>1</tspan></text><text x='430.0' y='64.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>공간저항 R<tspan dy='2.5' font-size='84%'>i1</tspan></text><line x1='296.0' y1='170.0' x2='330.0' y2='170.0' stroke='#1f2933' stroke-width='2.0'/><line x1='330.0' y1='170.0' x2='340.0' y2='170.0' stroke='#1f2933' stroke-width='2.0'/><path d='M340.0 170.0 L374.8 170.0 L383.5 177.0 L400.9 163.0 L418.3 177.0 L435.7 163.0 L453.1 177.0 L470.5 163.0 L479.2 170.0 L514.0 170.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><circle data-group=\"body\" cx='520.0' cy='170.0' r='6' fill='#ffffff' stroke='#1f2933' stroke-width='1.6'/><text x='534.0' y='176.0' font-size='15.75' fill='#1f2933' text-anchor='start'>J<tspan dy='2.5' font-size='84%'>2</tspan></text><text x='430.0' y='154.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>공간저항 R<tspan dy='2.5' font-size='84%'>i2</tspan></text><line x1='296.0' y1='170.0' x2='330.0' y2='260.0' stroke='#1f2933' stroke-width='2.0'/><line x1='330.0' y1='260.0' x2='340.0' y2='260.0' stroke='#1f2933' stroke-width='2.0'/><path d='M340.0 260.0 L374.8 260.0 L383.5 267.0 L400.9 253.0 L418.3 267.0 L435.7 253.0 L453.1 267.0 L470.5 253.0 L479.2 260.0 L514.0 260.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><circle data-group=\"body\" cx='520.0' cy='260.0' r='6' fill='#ffffff' stroke='#1f2933' stroke-width='1.6'/><text x='534.0' y='266.0' font-size='15.75' fill='#1f2933' text-anchor='start'>J<tspan dy='2.5' font-size='84%'>3</tspan></text><text x='430.0' y='244.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>공간저항 R<tspan dy='2.5' font-size='84%'>i3</tspan></text><text x='320.0' y='330.0' font-size='13.4' fill='#5b6470' text-anchor='middle'>표면을 떠난 알짜는 복사도 노드에서 세 공간저항으로 나뉘어 나갑니다</text></svg>",
+            "rationale": "공개판에는 망 그림이 없었다(교재 그림 13.10 은 비공개판 덧그림). 노드 하나에 표면저항 하나와 공간저항 여럿이 붙는 모양과 두 구동력(E_b − J, J_i − J_j)을 우리 기호로 다시 그렸다.",
+            "afterParagraph": 7
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-13-2-b1",
+            "anchor": "복사도 \\(J\\)는 자체 방출과 반사 조사를 합한 총 이탈 복사이며, 회색, 확산, 불투명 표면에서는 표면저항 \\(R_{s,i} = \\frac{1 - \\varepsilon_i}{\\varepsilon_i A_i}\\)로 순 복사 열전달률을 표현합니다.",
+            "prose": "실제 회색 표면에서는 떠나는 복사 안에 자체 방출뿐 아니라 입사 조사가 반사된 몫도 섞여 있습니다. 이 둘을 합친 총 이탈 복사 열유속을 **복사도(radiosity)** \\(J_i = E_i + \\rho_i G_i\\)라 정의합니다.\n\n회색, 확산, 불투명 표면(\\(\\alpha_i = \\varepsilon_i\\), \\(\\rho_i = 1 - \\varepsilon_i\\))에서 조사 \\(G_i\\)를 소거하면 표면 \\(i\\)를 떠나는 순 복사 열전달률이 전기회로의 옴 법칙 꼴로 정리됩니다.\n\n\\(q_i = \\frac{E_{b,i} - J_i}{R_{s,i}},\\quad R_{s,i} = \\frac{1 - \\varepsilon_i}{\\varepsilon_i A_i}\\)\n\n흑체(\\(\\varepsilon_i = 1\\))는 표면저항 \\(R_{s,i} = 0\\)이므로 노드 복사도가 곧바로 \\(J_i = E_{b,i}\\)가 됩니다.",
+            "stageState": {
+              "assetId": "fig-ch13-node-network",
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-13-2-b2",
+            "anchor": "두 표면 사이의 순 복사 교환은 복사도 차 \\(J_i - J_j\\)를 공간저항 \\(R_{ij} = \\frac{1}{A_i F_{ij}}\\)로 나눈 값이며, 이를 이어 붙여 복사교환망 회로를 완성합니다.",
+            "prose": "표면 \\(i\\)와 \\(j\\)가 서로 주고받는 순 복사 교환률은 두 노드의 복사도 차이를 **공간저항**으로 나눈 값입니다.\n\n\\(q_{ij} = \\frac{J_i - J_j}{R_{ij}},\\quad R_{ij} = \\frac{1}{A_i F_{ij}}\\)\n\n표면저항은 방사율과 면적에, 공간저항은 순전히 기하 형상(\\(A_i F_{ij}\\))에만 의존합니다. 복사도 \\(J_i\\)를 절점으로 삼아 각 표면의 흑체 방출능 \\(E_{b,i}\\)는 표면저항으로, 다른 표면 \\(J_j\\)는 공간저항으로 연결하면 다표면 복사 문제를 회로 절점 방정식으로 풀 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch13-exchange",
+              "step": 1
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch13-s2-01",
+            "title": "흑체 표면의 표면저항과 복사도",
+            "prompt": "흑체 표면(\\(\\varepsilon = 1\\))의 표면저항은 얼마이며, 이때 복사도 \\(J\\)와 흑체 방출능 \\(E_b\\)는 어떤 관계인가요?",
+            "answer": "표면저항 \\(R_s = \\frac{1 - 1}{A} = 0\\)이므로 구동력 \\(E_b - J = 0\\), 즉 \\(J = E_b\\)로 일치합니다."
+          },
+          {
+            "id": "wu-ch13-s2-02",
+            "title": "방사율 감소가 두 복사저항에 미치는 영향",
+            "prompt": "마주 보는 두 표면의 면적과 형상계수는 그대로 두고 한 표면의 방사율만 낮추면 표면저항과 공간저항 중 어느 쪽이 커지나요?",
+            "answer": "표면저항만 커집니다. 표면저항 \\(\\frac{1-\\varepsilon}{\\varepsilon A}\\)은 방사율이 낮아질수록 커지지만 공간저항 \\(\\frac{1}{A_iF_{ij}}\\)은 기하 형상만으로 결정됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "복사교환망 절점 해석과 특수 표면(흑체·재복사면) 단순화",
+          "prompt": "3표면 복사교환망을 세울 때 (1) 단열된 재복사면(표면 \\(R\\))의 절점 조건과 (2) 재복사면 온도 \\(T_R\\)의 방사율 의존성을 고르시오.",
+          "slot1Label": "① 단열 재복사면(\\(q_R = 0\\))의 복사도 절점 조건",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "표면저항에 흐르는 순 열류가 0이므로 \\(J_R = E_{bR} = \\sigma T_R^4\\)"
+            },
+            {
+              "id": "b",
+              "label": "단열 재복사면은 외부 열출입이 없으므로 표면 반사도도 0이 되어 복사도 \\(J_R = 0\\)으로 둠"
+            },
+            {
+              "id": "c",
+              "label": "재복사면의 표면저항뿐 아니라 마주 보는 공간저항도 무한대가 되어 복사 회로에서 별도 노드로 분리되어 제거됨"
+            }
+          ],
+          "slot2Label": "② 단열 재복사면의 평형 온도 \\(T_R\\)과 자체 방사율 \\(\\varepsilon_R\\)의 관계",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "표면저항에 전류가 흐르지 않아 \\(T_R\\)은 \\(\\varepsilon_R\\)과 완전히 무관"
+            },
+            {
+              "id": "y",
+              "label": "\\(\\varepsilon_R\\)이 작을수록 \\(T_R\\)이 급격히 상승"
+            },
+            {
+              "id": "z",
+              "label": "\\(\\varepsilon_R\\)이 클수록 \\(T_R\\)이 절대영도에 접근"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "재복사면은 순 열전달률 \\(q_R = 0\\)이므로 표면저항 양단 전위차가 0이 되어 \\(J_R = E_{bR}\\)이고, 따라서 \\(T_R\\)은 \\(\\varepsilon_R\\)과 무관합니다.",
+          "errMsg": "단열면이라도 입사 복사를 전부 다시 방출·반사하므로 \\(J_R \\ne 0\\)이며, 표면저항에 전류가 0이므로 \\(\\varepsilon_R\\)이 결과에서 소거됩니다."
+        }
+      },
+      {
+        "id": "sec-13-3",
+        "num": "13.3절",
+        "heading": "2표면 밀폐공간",
+        "topicTag": "3직렬 저항망과 극한 공식",
+        "legacyAnchors": [
+          "sec-13-3"
+        ],
+        "defaultAsset": "fig-ch13-two-surface-chain",
+        "assets": [
+          "fig-ch13-two-surface-chain",
+          "causal-ch13-exchange"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch13-two-surface-chain",
+            "kind": "conceptual",
+            "title": "2표면 밀폐공간 — 직렬 셋",
+            "anchorText": "**2. 특수 형상 닫힌 식**",
+            "groundClass": "other",
+            "svg": "<svg data-gen='열전달/theory-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -15.3 640 318.5' role='img' aria-label='E_b1 7348, J_1 5052, J_2 2756, E_b2 459 의 네 노드가 표면 1, 공간, 표면 2 의 저항 1, 1, 1 로 한 줄로 이어져 있고, 아래 화살은 순 복사 열전달률 2.30 kW'><text x='320.0' y='8.0' font-size='17.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>2표면 밀폐공간 — 저항 셋이 한 줄로</text><path d='M96.0 130.0 L124.3 130.0 L131.3 137.0 L145.5 123.0 L159.6 137.0 L173.7 123.0 L187.9 137.0 L202.0 123.0 L209.1 130.0 L237.3 130.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='166.7' y='112.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text x='166.7' y='160.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>표면 1</text><path d='M249.3 130.0 L277.6 130.0 L284.7 137.0 L298.8 123.0 L312.9 137.0 L327.1 123.0 L341.2 137.0 L355.3 123.0 L362.4 130.0 L390.7 130.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='320.0' y='112.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text x='320.0' y='160.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>공간</text><path d='M402.7 130.0 L430.9 130.0 L438.0 137.0 L452.1 123.0 L466.3 137.0 L480.4 123.0 L494.5 137.0 L508.7 123.0 L515.7 130.0 L544.0 130.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='473.3' y='112.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text x='473.3' y='160.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>표면 2</text><line x1='90.0' y1='138.0' x2='90.0' y2='164.0' stroke='#cbd5e1' stroke-width='1.0'/><line x1='243.3' y1='138.0' x2='243.3' y2='164.0' stroke='#cbd5e1' stroke-width='1.0'/><line x1='396.7' y1='138.0' x2='396.7' y2='164.0' stroke='#cbd5e1' stroke-width='1.0'/><line x1='550.0' y1='138.0' x2='550.0' y2='164.0' stroke='#cbd5e1' stroke-width='1.0'/><circle data-group=\"body\" cx='90.0' cy='130.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='90.0' y='108.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>E<tspan dy='2.5' font-size='84%'>b1</tspan></text><text x='90.0' y='180.0' font-size='15.75' fill='#b45309' text-anchor='middle'>7348</text><circle data-group=\"body\" cx='243.3' cy='130.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='243.3' y='108.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>J<tspan dy='2.5' font-size='84%'>1</tspan></text><text x='243.3' y='180.0' font-size='15.75' fill='#b45309' text-anchor='middle'>5052</text><circle data-group=\"body\" cx='396.7' cy='130.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='396.7' y='108.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>J<tspan dy='2.5' font-size='84%'>2</tspan></text><text x='396.7' y='180.0' font-size='15.75' fill='#b45309' text-anchor='middle'>2756</text><circle data-group=\"body\" cx='550.0' cy='130.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='550.0' y='108.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>E<tspan dy='2.5' font-size='84%'>b2</tspan></text><text x='550.0' y='180.0' font-size='15.75' fill='#b45309' text-anchor='middle'>459</text><line x1='250.0' y1='230.0' x2='377.0' y2='230.0' stroke='#b45309' stroke-width='2.4'/><path d='M390.00 230.00 L377.00 236.50 L377.00 223.50 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='216.0' font-size='15.75' fill='#b45309' text-anchor='middle'>q = 2.30 kW</text><text x='320.0' y='268.0' font-size='13.4' fill='#5b6470' text-anchor='middle'>위 숫자 = 저항(m⁻², 넓이 1 m²), 아래 숫자 = 노드 값(W/m²)</text><text x='320.0' y='290.0' font-size='13.4' fill='#5b6470' text-anchor='middle'>같은 q 가 셋을 모두 지나 칸마다 q × R = 2296 씩 떨어집니다</text></svg>",
+            "rationale": "절 예제(넓이 1 m², ε 0.5 두 장, 600 K 와 300 K)의 저항 셋과 노드 값을 한 줄에 두어, 3장 복합벽처럼 같은 q 가 지나며 저항 몫대로 떨어진다는 것을 숫자로 보인다. 노드 값 7348, 5052, 2756, 459 W/m² 와 q = 2.30 kW 는 theory-figures.py 가 계산한다.",
+            "numericLabels": "intentional",
+            "afterParagraph": 4
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-13-3-b1",
+            "anchor": "서로 완전히 둘러싼 2표면 회색 밀폐공간은 두 표면저항과 하나의 공간저항이 직렬로 연결된 단일 경로로 풀립니다.",
+            "prose": "서로 완전히 둘러싼 등온 회색·확산 2표면 밀폐공간에서는 표면 1을 떠난 순 복사가 전부 표면 2로 들어가므로 저항 셋(표면 1, 공간, 표면 2)이 한 줄의 직렬 회로를 이룹니다.\n\n\\(q_{12} = \\frac{\\sigma(T_1^4 - T_2^4)}{R_{s1} + R_{12} + R_{s2}},\\quad R_{\\mathrm{tot}} = \\frac{1 - \\varepsilon_1}{\\varepsilon_1 A_1} + \\frac{1}{A_1 F_{12}} + \\frac{1 - \\varepsilon_2}{\\varepsilon_2 A_2}\\)\n\n이 단일 식으로부터 큰 평행평판(\\(F_{12} = 1, A_1 = A_2 = A\\)), 동심 긴 원통, 동심 구의 닫힌 공식이 모두 한 번에 도출됩니다. 특히 큰 용기 속 아주 작은 볼록 물체(\\(A_1 \\ll A_2, F_{12} = 1\\))에서는 바깥 표면저항 \\(\\frac{1-\\varepsilon_2}{\\varepsilon_2 A_2}\\)이 무시되어 \\(q_{12} = \\varepsilon_1 \\sigma A_1 (T_1^4 - T_2^4)\\)로 줄어듭니다.",
+            "stageState": {
+              "assetId": "fig-ch13-two-surface-chain",
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-13-3-b2",
+            "anchor": "단열 재복사면은 \\(q_R = 0\\)이므로 표면저항 전류가 0이 되어 \\(J_R = E_{bR} = \\sigma T_R^4\\)이고, 방사율과 무관하게 평형 온도가 정해집니다.",
+            "prose": "두 활성 표면(1, 2)을 단열된 제3의 표면(\\(R\\))이 둘러싸는 3표면 밀폐공간에서, 외부 열출입이 없는 **단열 재복사면(reradiating surface)**은 순 복사 열전달률이 \\(q_R = 0\\)입니다. 따라서 표면저항을 지나는 전류가 0이 되어\n\n\\(q_R = \\frac{E_{bR} - J_R}{R_{sR}} = 0 \\;\\Longrightarrow\\; J_R = E_{bR} = \\sigma T_R^4\\quad (\\varepsilon_R > 0)\\)\n\n이 성립합니다. 회로상 직접 경로(\\(1 \\to 2\\))와 재복사면 우회 경로(\\(1 \\to R \\to 2\\))가 병렬을 이루며, 결과 식에서 \\(\\varepsilon_R\\)이 소거되므로 재복사면의 평형 온도 \\(T_R\\)은 자체 방사율과 완전히 무관합니다.",
+            "stageState": {
+              "assetId": "causal-ch13-exchange",
+              "step": 2
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch13-s3-01",
+            "title": "큰 용기 속 작은 물체에서 바깥 방사율이 사라지는 이유",
+            "prompt": "큰 등온 용기 안에 아주 작은 물체(\\(A_1 \\ll A_2\\))를 넣었을 때 바깥 용기의 방사율 \\(\\varepsilon_2\\)가 순 복사 열전달률에 거의 영향을 주지 않는 이유는 무엇인가요?",
+            "answer": "바깥 표면저항 \\(\\frac{1 - \\varepsilon_2}{\\varepsilon_2 A_2}\\)의 분모 \\(A_2\\)가 매우 커서 표면 1의 저항과 공간저항에 비해 무시할 만큼 작아지기 때문입니다."
+          },
+          {
+            "id": "wu-ch13-s3-02",
+            "title": "2표면 직렬 저항망의 노드 전위 강하 해석",
+            "prompt": "저항이 1, 1, 1로 같은 2표면 직렬 복사망에서 \\(E_{b1} - E_{b2} = 6889\\,\\mathrm{W/m^2}\\)일 때 세 저항 구간 각각의 전위 강하 비율은 어떻게 되나요?",
+            "answer": "같은 순 열전달률 \\(q\\)가 직렬로 지나고 세 저항이 같으므로 각 구간에서 전체 구동력의 정확히 \\(\\frac{1}{3}\\)씩 균등하게 떨어집니다."
+          }
+        ],
+        "firstMove": {
+          "title": "2표면 밀폐공간 형상별 저항 축약 판정",
+          "prompt": "2표면 회색 밀폐공간 공식을 적용할 때 (1) 큰 등온 실내에 놓인 작은 가열 구의 순 복사식과 (2) 두 큰 평행 회색판(\\(F_{12} = 1\\))의 단위 면적당 저항 합을 고르시오.",
+          "slot1Label": "① \\(A_1 \\ll A_2\\)인 큰 실내 속 작은 볼록 물체의 순 복사 열전달률",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(q_{12} = \\varepsilon_1 \\sigma A_1 (T_1^4 - T_2^4)\\) (바깥 용기 \\(\\varepsilon_2\\) 무관)"
+            },
+            {
+              "id": "b",
+              "label": "\\(q_{12} = \\varepsilon_2 \\sigma A_2 (T_1^4 - T_2^4)\\) (안쪽 물체 \\(\\varepsilon_1\\) 무관)"
+            },
+            {
+              "id": "c",
+              "label": "\\(q_{12} = \\varepsilon_1 \\varepsilon_2 \\sigma A_1 (T_1^4 - T_2^4)\\)"
+            }
+          ],
+          "slot2Label": "② 큰 평행판(\\(A_1 = A_2 = A, F_{12} = 1\\))의 분모 \\(A R_{\\mathrm{tot}}\\) 정리 결과",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(\\frac{1}{\\varepsilon_1} + \\frac{1}{\\varepsilon_2} - 1\\)"
+            },
+            {
+              "id": "y",
+              "label": "\\(\\frac{1}{\\varepsilon_1} + \\frac{1}{\\varepsilon_2} + 1\\)"
+            },
+            {
+              "id": "z",
+              "label": "\\(\\varepsilon_1 + \\varepsilon_2 - 1\\)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "\\(A_1 \\ll A_2\\)이면 큰 용기가 흑체 공동처럼 거동해 \\(\\varepsilon_2\\)가 사라지고, 평행판 직렬 합은 \\(\\frac{1-\\varepsilon_1}{\\varepsilon_1} + 1 + \\frac{1-\\varepsilon_2}{\\varepsilon_2} = \\frac{1}{\\varepsilon_1} + \\frac{1}{\\varepsilon_2} - 1\\)입니다.",
+          "errMsg": "평행판의 세 저항 합을 통분하면 \\(-1 - 1 + 1 = -1\\)이 남으므로 \\(\\frac{1}{\\varepsilon_1} + \\frac{1}{\\varepsilon_2} - 1\\)이 됩니다."
+        },
+        "workedExample": {
+          "id": "we-ch13-s3-two-plate",
+          "title": "큰 평행 회색판 2표면 밀폐공간의 전체 저항과 순 복사 열전달률",
+          "given": "면적 \\(A = 2.0\\,\\mathrm{m^2}\\)인 두 큰 평행 회색판(\\(F_{12} = 1\\))이 각각 \\(T_1 = 700\\,\\mathrm{K}, \\varepsilon_1 = 0.80\\)과 \\(T_2 = 400\\,\\mathrm{K}, \\varepsilon_2 = 0.50\\)으로 유지됩니다(\\(\\sigma = 5.67 \\times 10^{-8}\\,\\mathrm{W/(m^2\\cdot K^4)}\\)).",
+          "objectives": [
+            "ch13-lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 세 직렬 저항을 합산하면 \\(R_{\\mathrm{tot}} = \\frac{1 - 0.80}{0.80 \\times 2.0} + \\frac{1}{2.0 \\times 1} + \\frac{1 - 0.50}{0.50 \\times 2.0} = 0.125 + 0.500 + 0.500 =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(1.125\\,\\mathrm{m^{-2}}\\)",
+              "explain": "평행판 축약식 \\(\\frac{1}{A}\\left(\\frac{1}{\\varepsilon_1} + \\frac{1}{\\varepsilon_2} - 1\\right) = \\frac{1.25 + 2.0 - 1}{2.0} = 1.125\\,\\mathrm{m^{-2}}\\)과 정확히 일치합니다."
+            },
+            {
+              "text": "2단계: 구동력 \\(\\sigma(700^4 - 400^4) = 12.16\\,\\mathrm{kW/m^2}\\)를 전체 저항으로 나눈 순 복사 열전달률은 \\(q_{12} = \\frac{12162}{1.125} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(10.81\\,\\mathrm{kW}\\)",
+              "explain": "고온 판 1에서 저온 판 2로 순 복사 열전달률 \\(10.81\\,\\mathrm{kW}\\)가 전달됩니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-13-4",
+        "num": "13.4절",
+        "heading": "복사차폐",
+        "topicTag": "저방사율 차폐와 N+1 저항 배수",
+        "legacyAnchors": [
+          "sec-13-4"
+        ],
+        "defaultAsset": "fig-ch13-shield-chain",
+        "assets": [
+          "fig-ch13-shield-chain",
+          "causal-ch13-exchange"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch13-shield-chain",
+            "kind": "conceptual",
+            "title": "차폐 한 장 — 저항 몫",
+            "anchorText": "**2. 다중 차폐 효과**",
+            "groundClass": "other",
+            "numericLabels": "intentional",
+            "svg": "<svg data-gen='열전달/theory-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -15.3 640 340.5' role='img' aria-label='노드 일곱이 저항 1, 1, 9, 9, 1, 1 로 한 줄로 이어진 차폐 망. 노드 값은 7348 에서 459 까지 내려가는데 차폐 앞뒤 두 칸에서 크게 떨어진다. 아래 막대는 저항 몫대로 폭을 나눈 것으로 차폐 두 면이 22 중 18 을 차지한다'><text x='320.0' y='8.0' font-size='17.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>차폐 한 장 — 더한 저항 대부분이 차폐 두 면</text><path d='M46.0 120.0 L62.3 120.0 L66.3 127.0 L74.5 113.0 L82.6 127.0 L90.7 113.0 L98.9 127.0 L107.0 113.0 L111.1 120.0 L127.3 120.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='86.7' y='102.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text x='86.7' y='150.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>표면1</text><path d='M139.3 120.0 L155.6 120.0 L159.7 127.0 L167.8 113.0 L175.9 127.0 L184.1 113.0 L192.2 127.0 L200.3 113.0 L204.4 120.0 L220.7 120.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='180.0' y='102.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text x='180.0' y='150.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>공간</text><path d='M232.7 120.0 L248.9 120.0 L253.0 127.0 L261.1 113.0 L269.3 127.0 L277.4 113.0 L285.5 127.0 L293.7 113.0 L297.7 120.0 L314.0 120.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='273.3' y='102.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>9</text><text x='273.3' y='150.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>차폐 앞</text><path d='M326.0 120.0 L342.3 120.0 L346.3 127.0 L354.5 113.0 L362.6 127.0 L370.7 113.0 L378.9 127.0 L387.0 113.0 L391.1 120.0 L407.3 120.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='366.7' y='102.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>9</text><text x='366.7' y='150.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>차폐 뒤</text><path d='M419.3 120.0 L435.6 120.0 L439.7 127.0 L447.8 113.0 L455.9 127.0 L464.1 113.0 L472.2 127.0 L480.3 113.0 L484.4 120.0 L500.7 120.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='460.0' y='102.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text x='460.0' y='150.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>공간</text><path d='M512.7 120.0 L528.9 120.0 L533.0 127.0 L541.1 113.0 L549.3 127.0 L557.4 113.0 L565.5 127.0 L573.7 113.0 L577.7 120.0 L594.0 120.0' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round'/><text x='553.3' y='102.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text x='553.3' y='150.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>표면2</text><line x1='40.0' y1='128.0' x2='40.0' y2='158.0' stroke='#cbd5e1' stroke-width='1.0'/><line x1='133.3' y1='128.0' x2='133.3' y2='158.0' stroke='#cbd5e1' stroke-width='1.0'/><line x1='226.7' y1='128.0' x2='226.7' y2='158.0' stroke='#cbd5e1' stroke-width='1.0'/><line x1='320.0' y1='128.0' x2='320.0' y2='158.0' stroke='#cbd5e1' stroke-width='1.0'/><line x1='413.3' y1='128.0' x2='413.3' y2='158.0' stroke='#cbd5e1' stroke-width='1.0'/><line x1='506.7' y1='128.0' x2='506.7' y2='158.0' stroke='#cbd5e1' stroke-width='1.0'/><line x1='600.0' y1='128.0' x2='600.0' y2='158.0' stroke='#cbd5e1' stroke-width='1.0'/><circle data-group=\"body\" cx='40.0' cy='120.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='40.0' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>E<tspan dy='2.5' font-size='84%'>b1</tspan></text><text x='40.0' y='174.0' font-size='15.75' fill='#b45309' text-anchor='middle'>7348</text><circle data-group=\"body\" cx='133.3' cy='120.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='133.3' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>J<tspan dy='2.5' font-size='84%'>1</tspan></text><text x='133.3' y='174.0' font-size='15.75' fill='#b45309' text-anchor='middle'>7035</text><circle data-group=\"body\" cx='226.7' cy='120.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='226.7' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>J<tspan dy='2.5' font-size='84%'>3a</tspan></text><text x='226.7' y='174.0' font-size='15.75' fill='#b45309' text-anchor='middle'>6722</text><circle data-group=\"body\" cx='320.0' cy='120.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='320.0' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>E<tspan dy='2.5' font-size='84%'>b3</tspan></text><text x='320.0' y='174.0' font-size='15.75' fill='#b45309' text-anchor='middle'>3904</text><circle data-group=\"body\" cx='413.3' cy='120.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='413.3' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>J<tspan dy='2.5' font-size='84%'>3b</tspan></text><text x='413.3' y='174.0' font-size='15.75' fill='#b45309' text-anchor='middle'>1086</text><circle data-group=\"body\" cx='506.7' cy='120.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='506.7' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>J<tspan dy='2.5' font-size='84%'>2</tspan></text><text x='506.7' y='174.0' font-size='15.75' fill='#b45309' text-anchor='middle'>772</text><circle data-group=\"body\" cx='600.0' cy='120.0' r='6' fill='#1f2933' stroke='#1f2933' stroke-width='1.6'/><text x='600.0' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>E<tspan dy='2.5' font-size='84%'>b2</tspan></text><text x='600.0' y='174.0' font-size='15.75' fill='#b45309' text-anchor='middle'>459</text><rect data-group=\"body\" x='60.0' y='220.0' width='23.6' height='34.0' fill='#e5e7eb' stroke='#1f2933' stroke-width='1.5'/><rect data-group=\"body\" x='83.6' y='220.0' width='23.6' height='34.0' fill='#e5e7eb' stroke='#1f2933' stroke-width='1.5'/><rect data-group=\"body\" x='107.3' y='220.0' width='212.7' height='34.0' fill='#fbe7dc' stroke='#1f2933' stroke-width='1.5'/><rect data-group=\"body\" x='320.0' y='220.0' width='212.7' height='34.0' fill='#fbe7dc' stroke='#1f2933' stroke-width='1.5'/><rect data-group=\"body\" x='532.7' y='220.0' width='23.6' height='34.0' fill='#e5e7eb' stroke='#1f2933' stroke-width='1.5'/><rect data-group=\"body\" x='556.4' y='220.0' width='23.6' height='34.0' fill='#e5e7eb' stroke='#1f2933' stroke-width='1.5'/><text x='320.0' y='208.0' font-size='15.75' fill='#b45309' text-anchor='middle'>차폐 두 면이 22 중 18</text><text x='320.0' y='280.0' font-size='13.4' fill='#5b6470' text-anchor='middle'>막대 폭 = 저항 몫. 가장자리 좁은 넷(표면과 공간)을 합해도 22 중 4</text><text x='320.0' y='312.0' font-size='13.4' fill='#1f2933' text-anchor='middle'>차폐 없을 때 저항 3 → 넣은 뒤 22, q 는 2.30 kW → 313 W(0.136 배)</text></svg>",
+            "rationale": "차폐가 왜 효과적인지는 「저항이 늘어난다」는 문장보다 더한 저항이 어디에 몰리는지를 봐야 보인다. 절 예제 값(ε 0.1 차폐)으로 노드 일곱과 저항 1, 1, 9, 9, 1, 1 을 잇고, 아래 막대를 저항 몫으로 나눠 차폐 두 면이 22 중 18 이라는 것을 보인다. q = 313 W, 0.136 배는 theory-figures.py 가 계산한다.",
+            "afterParagraph": 4
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-13-4-b1",
+            "anchor": "복사차폐는 열을 흡수해 없애는 판이 아니라 저방사율 양면 표면저항 2개와 공간저항 1개를 직렬로 더해 전체 복사저항을 급증시키는 장치입니다.",
+            "prose": "마주 보는 두 표면 사이에 방사율이 낮은(반사율이 높은) 얇은 판을 끼워 넣으면 복사 열전달을 극적으로 줄일 수 있습니다. 차폐 한 장이 들어가면 차폐 앞면과 뒷면의 **표면저항 2개**가 새로 붙고, 원래 1개였던 공간저항이 2개로 나뉘어 **공간저항 1개가 순증**합니다.\n\n차폐의 방사율 \\(\\varepsilon_s\\)가 낮을수록 양면 표면저항 \\(\\frac{1 - \\varepsilon_s}{\\varepsilon_s A}\\)이 크게 불어나 전체 직렬 저항의 대부분을 차지합니다.",
+            "stageState": {
+              "assetId": "fig-ch13-shield-chain",
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-13-4-b2",
+            "anchor": "모든 평판과 차폐의 방사율이 같은 큰 평행판에서는 차폐 \\(N\\)장 삽입 시 직렬 저항이 정확히 \\(N + 1\\)배가 되어 복사 열전달률이 \\(\\frac{1}{N + 1}\\)로 줄어듭니다.",
+            "prose": "두 평행판과 삽입된 \\(N\\)장의 차폐가 모두 같은 방사율(\\(\\varepsilon_1 = \\varepsilon_2 = \\varepsilon_s\\))을 가지면 차폐마다 똑같은 저항 묶음이 직렬로 하나씩 더해져 총 저항이 정확히 \\(N + 1\\)배가 됩니다. 따라서 대류를 무시할 때 순 복사 열전달률은 \\(q_{12,N} = \\frac{q_{12,0}}{N + 1}\\)로 줄어들며, 이 원리가 극저온 배관의 다층 복사차폐 단열에 활용됩니다.\n\n| 비교 축 | 2표면 회색 밀폐공간 | 재복사면 (단열 3표면) | 복사 차폐 (\\(N\\)장) |\n|---|---|---|---|\n| 회로 구조 | 표면저항 2 + 공간저항 1 직렬 | 1-2 직접 경로와 1-R-2 우회 경로 병렬 | 차폐마다 표면저항 2 + 공간저항 1 직렬 추가 |\n| 핵심 관계 | \\(q_{12} = \\frac{\\sigma(T_1^4 - T_2^4)}{R_{s1} + R_{12} + R_{s2}}\\) | 단열면 \\(q_R = 0 \\Rightarrow J_R = E_{bR}\\) (\\(\\varepsilon_R>0\\)) | 동일 방사율 시 \\(q_N = \\frac{q_0}{N + 1}\\) |\n| 특수 극한 | \\(A_1 \\ll A_2\\)이면 \\(\\varepsilon_1\\sigma A_1(T_1^4 - T_2^4)\\) | 재복사면의 방사율이 양수이면 \\(T_R\\)는 그 값과 무관 | 낮은 방사율 차폐일수록 차단 효과 급증 |",
+            "stageState": {
+              "assetId": "causal-ch13-exchange",
+              "step": 3
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch13-s4-01",
+            "title": "복사차폐가 열전달을 줄이는 저항망 원리",
+            "prompt": "방사율이 0.1인 알루미늄 호일 한 장을 복사차폐로 넣을 때 열전달이 크게 줄어드는 이유를 '열 흡수'가 아닌 '저항망' 관점으로 설명하시오.",
+            "answer": "얇은 차폐는 정상상태에서 들어온 열을 모두 다시 내보내지만, 낮은 방사율의 앞뒷면 표면저항 2개와 공간저항 1개가 직렬로 추가되어 전체 복사저항을 크게 키우기 때문입니다."
+          },
+          {
+            "id": "wu-ch13-s4-02",
+            "title": "동일 방사율 차폐의 열전달 10분의 1 저감 장수",
+            "prompt": "두 평행판과 방사율이 같은 차폐로 복사 열전달률을 차폐 없을 때의 \\(\\frac{1}{10}\\) 이하로 줄이려면 최소 몇 장이 필요한가요?",
+            "answer": "\\(\\frac{1}{N + 1} \\le \\frac{1}{10}\\)에서 \\(N = 9\\)장입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "차폐 방사율이 다를 때의 저항 계산 전략 판별",
+          "prompt": "두 큰 평행판(\\(\\varepsilon_1 = 0.8, \\varepsilon_2 = 0.5\\)) 사이에 저방사율 차폐(\\(\\varepsilon_s = 0.1\\)) 한 장을 넣을 때 (1) \\(\\frac{1}{N+1}\\) 단축식의 적용 가능 여부와 (2) 추가되는 직렬 저항 구성을 고르시오.",
+          "slot1Label": "① \\(q_{\\mathrm{new}} = \\frac{q_0}{2}\\) 단축식을 이 문제에 그대로 써도 될까요",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "쓸 수 없음 — 차폐가 추가하는 저항이 원래 두 평판 사이의 저항보다 큼"
+            },
+            {
+              "id": "b",
+              "label": "쓸 수 있음 — 방사율 값과 무관하게 차폐 1장이면 항상 정확히 절반이 됨"
+            },
+            {
+              "id": "c",
+              "label": "쓸 수 있음 — 세 방사율의 산술평균만 같으면 정확히 성립"
+            }
+          ],
+          "slot2Label": "② 차폐 1장 삽입으로 직렬 회로에 순증하는 저항 항목",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "차폐 양면 표면저항 2개(\\(2\\frac{1-\\varepsilon_s}{\\varepsilon_s A}\\))와 공간저항 1개(\\(\\frac{1}{A}\\))"
+            },
+            {
+              "id": "y",
+              "label": "차폐판이 얇은 한 장이므로 방사율과 무관하게 한 면의 표면저항 \\(\\frac{1-\\varepsilon_s}{\\varepsilon_s A}\\) 1개만 직렬로 추가됨"
+            },
+            {
+              "id": "z",
+              "label": "차폐판이 양쪽 판을 나눌 때 공간저항 \\(\\frac{1}{A}\\) 2개만 새로 직렬 추가되고 표면저항은 변동이 없음"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "주어진 평행판의 무차원 저항은 2.25이고 차폐가 더하는 저항은 19입니다. 두 저항이 같아야 한 장으로 정확히 절반이 되므로 이 경우에는 실제 저항을 더합니다.",
+          "errMsg": "저방사율 차폐는 같은 방사율 차폐보다 훨씬 큰 표면저항 2개를 추가하므로 열전달률이 절반보다 훨씬 더 크게 줄어듭니다."
+        },
+        "workedExample": {
+          "id": "we-ch13-s4-low-e-shield",
+          "title": "저방사율 복사차폐 1장 삽입 시 저항 증가와 열전달 저감",
+          "given": "앞 절 예제와 같은 두 큰 평행판(\\(A = 2.0\\,\\mathrm{m^2}\\), \\(T_1 = 700\\,\\mathrm{K}, \\varepsilon_1 = 0.80\\), \\(T_2 = 400\\,\\mathrm{K}, \\varepsilon_2 = 0.50\\), 차폐 전 \\(R_{\\mathrm{tot}} = 1.125\\,\\mathrm{m^{-2}}\\)) 사이에 양면 방사율 \\(\\varepsilon_s = 0.10\\)인 얇은 복사차폐 한 장을 넣습니다.",
+          "objectives": [
+            "ch13-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 차폐 삽입으로 순증하는 저항은 \\(\\Delta R = 2\\frac{1 - 0.10}{0.10 \\times 2.0} + \\frac{1}{2.0} = 9.00 + 0.50 = 9.50\\,\\mathrm{m^{-2}}\\)이므로 새 총 저항은 \\(R_{\\mathrm{tot,new}} = 1.125 + 9.50 =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(10.625\\,\\mathrm{m^{-2}}\\)",
+              "explain": "저방사율 차폐 양면의 표면저항 \\(9.00\\,\\mathrm{m^{-2}}\\)이 전체 저항의 85 %를 차지합니다."
+            },
+            {
+              "text": "2단계: 같은 구동력 \\(\\sigma(700^4 - 400^4) = 12162\\,\\mathrm{W/m^2}\\)에서 새 순 복사 열전달률은 \\(q_{12,\\mathrm{new}} = \\frac{12162}{10.625} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(1.145\\,\\mathrm{kW}\\)",
+              "explain": "차폐 전 \\(10.81\\,\\mathrm{kW}\\)에서 \\(1.145\\,\\mathrm{kW}\\)로 약 89.4 % 감소합니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "view-factor-reciprocity-summation",
+        "sectionRef": "sec-13-1",
+        "kind": "derivation",
+        "topic": "형상계수 기본 법칙을 유도한다",
+        "name": "형상계수의 상반관계와 합산법칙",
+        "latex": [
+          "A_i F_{ij} = A_j F_{ji}",
+          "\\sum_{j=1}^{N} F_{ij} = 1"
+        ],
+        "variables": {
+          "F_{ij}": "표면 i를 떠난 복사 중 표면 j에 직접 도달하는 비율",
+          "A_i": "표면 i의 면적 (\\(\\mathrm{m^2}\\))",
+          "R": "두 미소 면적 요소 사이의 거리 (m)",
+          "\\theta_i, \\theta_j": "각 미소 면적 법선과 두 면을 잇는 선분 R이 이루는 극각(상호 가시 영역)"
+        },
+        "derivationSteps": [
+          {
+            "text": "확산 방출 표면 i에서 표면 j로 향하는 기하학적 형상계수 적분식을 씁니다.",
+            "equations": [
+              "F_{ij} = \\frac{1}{A_i}\\int_{A_i}\\int_{A_j}\\frac{\\cos\\theta_i\\cos\\theta_j}{\\pi R^2}\\,dA_j\\,dA_i"
+            ]
+          },
+          {
+            "text": "양변에 면적 A_i를 곱하면 피적분 함수와 적분 영역이 첨자 i와 j에 대해 완전히 대칭입니다.",
+            "equations": [
+              "A_i F_{ij} = \\int_{A_i}\\int_{A_j}\\frac{\\cos\\theta_i\\cos\\theta_j}{\\pi R^2}\\,dA_j\\,dA_i = A_j F_{ji}"
+            ]
+          },
+          {
+            "text": "N개 표면으로 닫힌 밀폐공간에서는 표면 i를 떠난 모든 복사가 반드시 어느 한 표면에 닿습니다.",
+            "equations": [
+              "\\sum_{j=1}^{N} q_{i\\to j} = A_i J_i \\Longrightarrow \\sum_{j=1}^{N} F_{ij} = 1"
+            ]
+          }
+        ],
+        "assumptions": [
+          "두 표면은 등온 확산 방출·반사 특성을 가지며 내부 매질은 복사에 참여하지 않습니다."
+        ],
+        "notes": "표면이 평면이거나 볼록하면 자기 자신을 볼 수 없어 자기 형상계수가 0이지만, 오목한 표면은 0보다 큽니다."
+      },
+      {
+        "id": "two-surface-radiation-network",
+        "kind": "derivation",
+        "topic": "저항망을 만든다",
+        "name": "2표면 밀폐공간의 복사교환망",
+        "figure": {
+          "id": "fig-ch13-radiation-network",
+          "svg": "<svg viewBox='0 22 640 255.5' xmlns='http://www.w3.org/2000/svg'><rect y='22' width='640' height='255.5' rx='10' fill='#f2f5ee'/><text data-emph='title' x='320' y='40' text-anchor='middle' font-size='17.6' font-weight='700' fill='#2c3a44'>복사교환망 — 2표면 밀폐공간</text><text x='60' y='158' text-anchor='middle' font-size='15.75' fill='#2c3a44'>σT₁⁴</text><text x='580' y='158' text-anchor='middle' font-size='15.75' fill='#2c3a44'>σT₂⁴</text><g id='g-qarrow'><text x='320' y='178' text-anchor='middle' font-size='15.75' fill='#a05a3a'>q →</text></g><g id='g-nodes'><circle cx='60' cy='130' r='4' fill='#2c3a44'/><circle cx='580' cy='130' r='4' fill='#2c3a44'/><text x='60' y='95' text-anchor='middle' font-size='15.75' fill='#2c3a44'>E<tspan dy='2.5' font-size='83.3%'>b,1</tspan></text><text x='580' y='95' text-anchor='middle' font-size='15.75' fill='#2c3a44'>E<tspan dy='2.5' font-size='83.3%'>b,2</tspan></text></g><g id='g-w0'><path d='M60 130H111' stroke='#2c3a44' stroke-width='1.5' fill='none'/></g><g id='g-rs1'><path d='M111.00 130.00 L123.00 130.00 L125.11 123.00 L129.32 137.00 L133.53 123.00 L137.74 137.00 L141.95 123.00 L146.16 137.00 L150.37 123.00 L154.58 137.00 L158.79 123.00 L163.00 137.00 L167.21 123.00 L171.42 137.00 L175.63 123.00 L179.84 137.00 L184.05 123.00 L188.26 137.00 L192.47 123.00 L196.68 137.00 L200.89 123.00 L203.00 130.00 L215.00 130.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='163' y='108' text-anchor='middle' font-size='15.75' fill='#2c3a44'>R<tspan dy='2.5' font-size='83.3%'>s,1</tspan></text></g><g id='g-j1'><circle cx='241.5' cy='130' r='4' fill='#2c3a44'/><text x='241.5' y='95' text-anchor='middle' font-size='15.75' fill='#2c3a44'>J<tspan dy='2.5' font-size='83.3%'>1</tspan></text></g><g id='g-w1a'><path d='M215 130H241.5' stroke='#2c3a44' stroke-width='1.5' fill='none'/></g><g id='g-w1b'><path d='M241.5 130H268' stroke='#2c3a44' stroke-width='1.5' fill='none'/></g><g id='g-r12'><path d='M268.00 130.00 L280.00 130.00 L282.11 123.00 L286.32 137.00 L290.53 123.00 L294.74 137.00 L298.95 123.00 L303.16 137.00 L307.37 123.00 L311.58 137.00 L315.79 123.00 L320.00 137.00 L324.21 123.00 L328.42 137.00 L332.63 123.00 L336.84 137.00 L341.05 123.00 L345.26 137.00 L349.47 123.00 L353.68 137.00 L357.89 123.00 L360.00 130.00 L372.00 130.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='320' y='108' text-anchor='middle' font-size='15.75' fill='#2c3a44'>R<tspan dy='2.5' font-size='83.3%'>12</tspan></text></g><g id='g-w2a'><path d='M372 130H398.5' stroke='#2c3a44' stroke-width='1.5' fill='none'/></g><g id='g-w2b'><path d='M398.5 130H425' stroke='#2c3a44' stroke-width='1.5' fill='none'/></g><g id='g-j2'><circle cx='398.5' cy='130' r='4' fill='#2c3a44'/><text x='398.5' y='95' text-anchor='middle' font-size='15.75' fill='#2c3a44'>J<tspan dy='2.5' font-size='83.3%'>2</tspan></text></g><g id='g-rs2'><path d='M425.00 130.00 L437.00 130.00 L439.11 123.00 L443.32 137.00 L447.53 123.00 L451.74 137.00 L455.95 123.00 L460.16 137.00 L464.37 123.00 L468.58 137.00 L472.79 123.00 L477.00 137.00 L481.21 123.00 L485.42 137.00 L489.63 123.00 L493.84 137.00 L498.05 123.00 L502.26 137.00 L506.47 123.00 L510.68 137.00 L514.89 123.00 L517.00 130.00 L529.00 130.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='477' y='108' text-anchor='middle' font-size='15.75' fill='#2c3a44'>R<tspan dy='2.5' font-size='83.3%'>s,2</tspan></text></g><g id='g-w3'><path d='M529 130H580' stroke='#2c3a44' stroke-width='1.5' fill='none'/></g><g id='g-note-1' class='fig-note'><text x='320' y='270' text-anchor='middle' font-size='13.21' fill='#2c3a44'>표면 1과 2가 흑체라면 각각 그 온도의 최대 복사를 방출합니다</text></g><g id='g-note-2' class='fig-note'><text x='320' y='270' text-anchor='middle' font-size='13.21' fill='#2c3a44'>표면저항과 복사도</text></g><g id='g-note-3' class='fig-note'><text x='320' y='270' text-anchor='middle' font-size='13.21' fill='#2c3a44'>배치는 공간저항</text></g><g id='g-note-4' class='fig-note'><text x='320' y='270' text-anchor='middle' font-size='13.21' fill='#2c3a44'>표면 2의 표면저항</text></g><g id='g-note-5' class='fig-note'><text x='320' y='270' text-anchor='middle' font-size='13.21' fill='#2c3a44'>세 저항 직렬 연결</text></g><g id='g-note-6' class='fig-note'><text x='320' y='270' text-anchor='middle' font-size='13.21' fill='#2c3a44'>저항 합과 순 열전달률</text></g></svg>",
+          "groundClass": "device"
+        },
+        "latex": [
+          "q_{12} = \\frac{\\sigma(T_1^4 - T_2^4)}{R_{tot}}"
+        ],
+        "variables": {
+          "R_{s,i}": "\\(\\frac{1-\\varepsilon_i}{\\varepsilon_i A_i}\\): 표면 i(1, 2)의 표면저항",
+          "R_{12}": "\\(\\frac{1}{A_1F_{12}}\\): 두 표면 사이의 공간저항",
+          "R_{tot}": "\\(R_{s,1}+R_{12}+R_{s,2}\\): 전체 직렬 저항"
+        },
+        "derivationSteps": [
+          {
+            "text": "표면 1과 2가 흑체라면 방출할 \\(E_{b,1}\\), \\(E_{b,2}\\)를 회로 양 끝의 구동력 노드로 놓습니다.",
+            "equations": [
+              "E_{b,1} = \\sigma T_1^4,\\quad E_{b,2} = \\sigma T_2^4"
+            ],
+            "show": [
+              "g-nodes",
+              "g-note-1"
+            ]
+          },
+          {
+            "text": "실제 표면은 방사율이 1보다 작아 방출과 실제 복사도 \\(J_1\\) 사이에 표면저항 \\(R_{s,1}\\)이 끼어듭니다.",
+            "equations": [
+              "R_{s,1} = \\frac{1-\\varepsilon_1}{\\varepsilon_1 A_1}"
+            ],
+            "show": [
+              "g-nodes",
+              "g-w0",
+              "g-rs1",
+              "g-w1a",
+              "g-j1",
+              "g-note-2"
+            ]
+          },
+          {
+            "text": "표면 1과 2의 기하학적 배치(형상계수)는 공간저항 \\(R_{12}\\)로 들어갑니다.",
+            "equations": [
+              "R_{12} = \\frac{1}{A_1 F_{12}}"
+            ],
+            "show": [
+              "g-nodes",
+              "g-w0",
+              "g-rs1",
+              "g-w1a",
+              "g-j1",
+              "g-w1b",
+              "g-r12",
+              "g-note-3"
+            ]
+          },
+          {
+            "text": "표면 2도 같은 이유로 표면저항 \\(R_{s,2}\\)를 거쳐 복사도 \\(J_2\\)를 갖습니다.",
+            "equations": [
+              "R_{s,2} = \\frac{1-\\varepsilon_2}{\\varepsilon_2 A_2}"
+            ],
+            "show": [
+              "g-nodes",
+              "g-w0",
+              "g-rs1",
+              "g-w1a",
+              "g-j1",
+              "g-w1b",
+              "g-r12",
+              "g-w3",
+              "g-rs2",
+              "g-w2b",
+              "g-j2",
+              "g-note-4"
+            ]
+          },
+          {
+            "text": "마지막 구간을 이으면 세 저항이 직렬로 연결된 하나의 경로가 완성됩니다.",
+            "equations": [
+              "E_{b,1} \\to R_{s,1} \\to J_1",
+              "J_1 \\to R_{12} \\to J_2",
+              "J_2 \\to R_{s,2} \\to E_{b,2}"
+            ],
+            "show": [
+              "g-nodes",
+              "g-w0",
+              "g-rs1",
+              "g-w1a",
+              "g-j1",
+              "g-w1b",
+              "g-r12",
+              "g-w2a",
+              "g-j2",
+              "g-w2b",
+              "g-rs2",
+              "g-w3",
+              "g-qarrow",
+              "g-note-5"
+            ]
+          },
+          {
+            "text": "직렬 저항이므로 전체 저항은 세 저항의 합이고, 순 복사 열전달률은 구동력을 그 저항으로 나눈 값입니다.",
+            "equations": [
+              "R_{tot} = R_{s,1} + R_{12} + R_{s,2}",
+              "q_{12} = \\frac{E_{b,1}-E_{b,2}}{R_{tot}} = \\frac{\\sigma(T_1^4 - T_2^4)}{R_{tot}}"
+            ],
+            "show": [
+              "g-nodes",
+              "g-w0",
+              "g-rs1",
+              "g-w1a",
+              "g-j1",
+              "g-w1b",
+              "g-r12",
+              "g-w2a",
+              "g-j2",
+              "g-w2b",
+              "g-rs2",
+              "g-w3",
+              "g-qarrow",
+              "g-note-6"
+            ]
+          }
+        ],
+        "assumptions": [
+          "두 표면은 회색, 확산, 불투명(\\(\\varepsilon=\\alpha\\), \\(\\tau=0\\))입니다.",
+          "두 표면은 서로를 완전히 둘러싸 밀폐공간을 이룹니다(다른 표면과의 교환이 없습니다).",
+          "각 표면의 온도와 복사도는 표면 전체에서 균일합니다."
+        ],
+        "notes": "전기회로와 같은 논리로 푸는 망이고, 표면이 늘면 노드와 공간저항이 늘지만 2표면은 직렬 경로 하나뿐입니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-ch13-network-r1",
+            "stage": "recall",
+            "prompt": "이 회로에서 표면저항과 공간저항은 각각 무엇을 반영하나요?",
+            "answer": "표면저항은 그 표면의 방사율(물성)을, 공간저항은 두 표면의 기하학적 배치(형상계수)를 반영합니다."
+          }
+        ],
+        "sectionRef": "sec-13-3"
+      },
+      {
+        "id": "radiation-shield-resistance-ratio",
+        "sectionRef": "sec-13-4",
+        "kind": "derivation",
+        "topic": "복사차폐 감소비를 유도한다",
+        "name": "평행 무한평판 복사차폐판 삽입에 따른 열유속 감소비",
+        "latex": [
+          "\\frac{q''_{N}}{q''_{0}} = \\frac{1}{N+1}"
+        ],
+        "variables": {
+          "N": "두 평판 사이에 놓인 동일 방사율 차폐판 개수",
+          "\\varepsilon": "모든 평판 양면의 동일한 방사율"
+        },
+        "derivationSteps": [
+          {
+            "text": "차폐판이 없을 때 두 무한 평행판 사이의 단위 면적당 복사 저항을 적습니다.",
+            "equations": [
+              "R''_{0} = \\frac{1-\\varepsilon_1}{\\varepsilon_1} + 1 + \\frac{1-\\varepsilon_2}{\\varepsilon_2} = \\frac{1}{\\varepsilon_1} + \\frac{1}{\\varepsilon_2} - 1"
+            ]
+          },
+          {
+            "text": "모든 방사율이 같다고 두면 차폐 없는 저항과 열유속이 단순해집니다.",
+            "equations": [
+              "R''_{0} = \\frac{2}{\\varepsilon} - 1,\\qquad q''_{0} = \\frac{\\sigma(T_1^4 - T_2^4)}{R''_{0}}"
+            ]
+          },
+          {
+            "text": "차폐판 한 장을 넣으면 두 개의 공간 저항과 차폐판 양면의 표면 저항이 직렬로 추가되어 저항이 정확히 2배가 됩니다.",
+            "equations": [
+              "R''_{1} = \\left(\\frac{1-\\varepsilon}{\\varepsilon} + 1 + \\frac{1-\\varepsilon}{\\varepsilon}\\right) + \\left(\\frac{1-\\varepsilon}{\\varepsilon} + 1 + \\frac{1-\\varepsilon}{\\varepsilon}\\right) = 2\\left(\\frac{2}{\\varepsilon} - 1\\right)"
+            ]
+          },
+          {
+            "text": "차폐판을 N장 삽입하면 동일한 직렬 구간이 N+1개 생기므로 열유속이 반비례해 줄어듭니다.",
+            "equations": [
+              "R''_{N} = (N+1)R''_{0}",
+              "\\frac{q''_{N}}{q''_{0}} = \\frac{1}{N+1}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "두 평판과 모든 차폐판은 무한 평행 확산 회색 표면이며 형상계수가 1입니다.",
+          "차폐판은 얇아 양면 온도가 같고 대류·전도는 무시합니다."
+        ],
+        "notes": "차폐판의 방사율이 본체 표면보다 훨씬 낮으면 감소 효과는 \\(\\frac{1}{N+1}\\)보다 훨씬 커집니다."
+      },
+      {
+        "id": "f-ch13-summary",
+        "kind": "summary",
+        "topic": "표면 복사 정리",
+        "name": "형상계수에서 복사교환망, 2표면 밀폐공간, 복사차폐까지",
+        "appliesTo": "회색 확산 표면 사이의 복사 문항에서 형상계수, 저항, 차폐 가운데 무엇을 먼저 세울지 고를 때",
+        "latex": [
+          "A_{i}F_{ij} = A_{j}F_{ji}",
+          "\\sum_j F_{ij} = 1",
+          "R_{s,i} = \\frac{1-\\varepsilon_i}{\\varepsilon_i A_i}",
+          "R_{ij} = \\frac{1}{A_{i}F_{ij}}",
+          "q_{12} = \\frac{\\sigma(T_1^4 - T_2^4)}{R_{tot}}",
+          "q_N = \\frac{q_0}{N+1}"
+        ],
+        "variables": {
+          "q_0, q_N": "차폐가 없을 때와 같은 방사율의 차폐 N 장을 넣었을 때의 열전달률"
+        },
+        "derivationSteps": [
+          "형상계수는 기하만으로 정해지고, 상반관계와 합산법칙으로 직접 계산할 개수를 줄입니다.",
+          "회색 확산 표면에서는 방사율이 표면저항으로, 형상계수가 공간저항으로 들어가 복사교환망을 이룹니다.",
+          "서로만 보는 두 표면이면 세 저항이 직렬이라, 흑체 방출능의 차를 전체 저항으로 나누면 순 열전달률입니다.",
+          "같은 방사율의 차폐를 N 장 넣으면 저항이 거의 N+1 배가 되어 열전달률이 그만큼 줄어듭니다."
+        ],
+        "assumptions": [
+          "표면은 회색, 확산, 불투명이고 온도와 복사도가 표면마다 균일합니다",
+          "차폐 식은 모든 표면과 차폐의 방사율이 같다고 본 어림입니다"
+        ],
+        "notes": "복사교환망의 유도는 2표면 밀폐공간 유도 카드가 맡습니다. 이 카드는 문항에서 **표면 성질과 배치를 보고 어느 저항부터 세울지 고르는 자리**입니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch13-p01",
+      "section": "sec-13-1",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "면적 2 m² 인 표면 1 에서 면적 5 m² 인 표면 2 로의 형상계수가 0.3 일 때 상반관계로 표면 2 에서 표면 1 로의 형상계수를 구하시오.",
+      "solutionTemplate": "구할 것: F_{21} · 조건: A_1 = 2\\,\\mathrm{m^2},\\ A_2 = 5\\,\\mathrm{m^2},\\ F_{12} = 0.3\nF_{21} = \\frac{A_1F_{12}}{A_2} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "분자를 먼저 곱하면",
+          "answer": "\\frac{2 \\times 0.3}{5} = 0.12",
+          "explanation": "2와 0.3을 곱하면 0.6이고, 0.6을 5로 나누면 0.12입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 본문의 상반관계식에 값을 대입하는 계산이다",
+      "objectives": [
+        "ch13-lo1"
+      ]
+    },
+    {
+      "id": "ch13-p02",
+      "section": "sec-13-2",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "방사율 0.8, 면적 0.5 m² 인 회색 표면의 표면저항을 구하고, 흑체 방출능과 복사도의 차가 100 \\(\\mathrm{W/m^2}\\) 일 때 순 복사 열전달률을 구하시오.",
+      "solutionTemplate": "구할 것: R_s\\ [\\mathrm{m}^{-2}],\\ q\\ [\\mathrm{W}] · 조건: \\varepsilon = 0.8,\\ A = 0.5\\,\\mathrm{m^2},\\ E_b - J = 100\\,\\mathrm{W/m^2}\n기호: \\(R_s\\): 표면 복사저항 · \\(E_b, J\\): 흑체 방출능·복사도\n➜ 표면저항은 방사율과 면적으로 정해집니다\n R_{s} = \\frac{1-\\varepsilon}{\\varepsilon A} = \\frac{0.2}{0.4} = ___BLANK_1___\n➜ 구동력을 표면저항으로 나눕니다\n q = \\frac{E_b - J}{R_s} = \\frac{100}{0.5} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0.2 를 0.4 로 나눕니다",
+          "answer": "0.5\\ \\mathrm{m}^{-2}",
+          "explanation": "방사율이 1 에 가까울수록 이 저항이 0 에 가까워져, 흑체면 복사도가 곧 방출능입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "100 을 0.5 로 나눕니다",
+          "answer": "200 W",
+          "explanation": "구동력이 양수라 이 표면은 알짜로 복사를 내보냅니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 나눗셈 둘이라 그릴 형상이 없다. 저항망은 유도 카드 그림이 맡는다",
+      "objectives": [
+        "ch13-lo2"
+      ]
+    },
+    {
+      "id": "ch13-p03",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-h13-p03-radiation-network",
+          "kind": "illustrative",
+          "title": "2표면 밀폐공간의 복사 회로",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 77.5 640 138.5' role='img' aria-label='두 표면저항이 각각 0.5 m⁻², 공간저항이 1 m⁻² 인 2표면 밀폐공간'><g transform='translate(45,0)'><line x1='110.0' y1='120.0' x2='135.0' y2='120.0' stroke='#3a4252' stroke-width='2.0'/><path d='M135.0 120.0 L142.0 110.0 L152.0 130.0 L162.0 110.0 L172.0 130.0 L182.0 110.0 L189.0 120.0' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><line x1='189.0' y1='120.0' x2='220.0' y2='120.0' stroke='#3a4252' stroke-width='2.0'/><line x1='220.0' y1='120.0' x2='245.0' y2='120.0' stroke='#3a4252' stroke-width='2.0'/><path d='M245.0 120.0 L252.0 110.0 L262.0 130.0 L272.0 110.0 L282.0 130.0 L292.0 110.0 L299.0 120.0' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><line x1='299.0' y1='120.0' x2='330.0' y2='120.0' stroke='#3a4252' stroke-width='2.0'/><line x1='330.0' y1='120.0' x2='355.0' y2='120.0' stroke='#3a4252' stroke-width='2.0'/><path d='M355.0 120.0 L362.0 110.0 L372.0 130.0 L382.0 110.0 L392.0 130.0 L402.0 110.0 L409.0 120.0' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><line x1='409.0' y1='120.0' x2='440.0' y2='120.0' stroke='#3a4252' stroke-width='2.0'/><circle cx='110.0' cy='120.0' r='4.0' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><circle cx='220.0' cy='120.0' r='4.0' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><circle cx='330.0' cy='120.0' r='4.0' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><circle cx='440.0' cy='120.0' r='4.0' fill='#3a4252' stroke='#3a4252' stroke-width='1'/><text x='165.0' y='94.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.5 m⁻²</text><text x='275.0' y='94.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1 m⁻²</text><text x='385.0' y='94.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.5 m⁻²</text><text x='110.0' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>Eb1</text><text x='220.0' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>J1</text><text x='330.0' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>J2</text><text x='440.0' y='98.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>Eb2</text><text x='165.0' y='170.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>표면저항</text><text x='275.0' y='170.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>공간저항</text><text x='385.0' y='170.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>표면저항</text><text x='275.0' y='207.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>흑체 방출능의 차 2 kW/m²</text></g></svg>"
+        }
+      ],
+      "section": "sec-13-3",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "두 표면저항이 각각 0.5 m⁻², 공간저항이 1 m⁻² 인 2표면 밀폐공간에서 두 흑체 방출능의 차가 2 \\(\\mathrm{kW/m^2}\\) 일 때 순 복사 열전달률을 구하시오.",
+      "solutionTemplate": "구할 것: q_{12}\\ [\\mathrm{W}] · 조건: R_{s,1} = R_{s,2} = 0.5\\,\\mathrm{m}^{-2},\\ R_{12} = 1\\,\\mathrm{m}^{-2},\\ E_{b,1} - E_{b,2} = 2\\,\\mathrm{kW/m^2}\n기호: \\(R_{s,i}\\): 표면 복사저항 · \\(R_{12}\\): 공간 복사저항\n➜ 세 저항이 직렬이라 더합니다\n R_{tot} = R_{s,1} + R_{12} + R_{s,2} = 0.5 + 1 + 0.5 = ___BLANK_1___\n➜ 구동력을 전체 저항으로 나눕니다\n q_{12} = \\frac{E_{b,1} - E_{b,2}}{R_{tot}} = \\frac{2000}{2} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "세 값을 더합니다",
+          "answer": "2\\ \\mathrm{m}^{-2}",
+          "explanation": "표면 하나를 떠난 알짜 복사가 모두 다른 표면에 닿으므로 경로는 하나입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "2000 을 2 로 나눕니다",
+          "answer": "1 kW",
+          "explanation": "흑체였다면 표면저항 둘이 0 이 되어 2 kW 가 됐을 것입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch13-lo3"
+      ]
+    },
+    {
+      "id": "ch13-p04",
+      "section": "sec-13-4",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "차폐가 없을 때 600 W 가 오가는 두 평판 사이에 같은 방사율의 차폐를 두 장 넣으면 열전달률이 얼마로 줄어드는지 구하시오.",
+      "solutionTemplate": "구할 것: q_N\\ [\\mathrm{W}] · 조건: q_0 = 600\\,\\mathrm{W},\\ N = 2\n기호: \\(q_0, q_N\\): 동일 방사율 차폐 삽입 전·후 열전달률 · \\(N\\): 차폐판 매수\n➜ 같은 방사율이면 저항이 N + 1 배가 됩니다\n N + 1 = 2 + 1 = ___BLANK_1___\n➜ 열전달률은 그만큼 줄어듭니다\n q_N = \\frac{600}{3} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "2 에 1 을 더합니다",
+          "answer": "3",
+          "explanation": "차폐 한 장마다 표면저항 둘과 공간저항 하나가 더해져, 원래 경로와 거의 같은 크기의 저항이 한 벌씩 늘어납니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "600 을 3 으로 나눕니다",
+          "answer": "200 W",
+          "explanation": "방사율이 낮은 차폐를 쓰면 한 장당 저항이 더 커져 이보다 더 줍니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h13-p04-two-shields",
+          "title": "두 평판 사이 차폐 두 장",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 19 640 228' role='img' aria-label='차폐가 없을 때 600 W 가 오가는 두 평판 사이에 같은 방사율의 차폐를 두 장 넣는다'><rect data-group=\"body\" x='160.0' y='50.0' width='14.0' height='170.0' fill='#f4b6a8' stroke='#3a4252' stroke-width='1.8'/><rect data-group=\"body\" x='250.0' y='50.0' width='14.0' height='170.0' fill='#e5e7eb' stroke='#3a4252' stroke-width='1.8'/><rect data-group=\"body\" x='340.0' y='50.0' width='14.0' height='170.0' fill='#e5e7eb' stroke='#3a4252' stroke-width='1.8'/><rect data-group=\"body\" x='430.0' y='50.0' width='14.0' height='170.0' fill='#bcd3ec' stroke='#3a4252' stroke-width='1.8'/><line x1='176.0' y1='135.0' x2='232.0' y2='135.0' stroke='#b45309' stroke-width='2.0'/><path d='M246.00 135.00 L232.00 142.00 L232.00 128.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='266.0' y1='135.0' x2='322.0' y2='135.0' stroke='#b45309' stroke-width='2.0'/><path d='M336.00 135.00 L322.00 142.00 L322.00 128.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='356.0' y1='135.0' x2='412.0' y2='135.0' stroke='#b45309' stroke-width='2.0'/><path d='M426.00 135.00 L412.00 142.00 L412.00 128.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='167.0' y='238.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>판 1</text><text x='257.0' y='238.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>차폐</text><text x='347.0' y='238.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>차폐</text><text x='437.0' y='238.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>판 2</text><text x='300.0' y='36.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>600 W (차폐 없음)</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "ch13-lo4"
+      ]
+    },
+    {
+      "id": "ch13-p05",
+      "section": "sec-13-1",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "면적 2 m² 인 평평한 표면 1 이 표면 2 와 표면 3 으로 이루어진 밀폐공간 안에 있고, 표면 1 에서 표면 2 로의 형상계수가 0.35 입니다. 표면 3 의 면적이 4 m² 일 때 표면 3 에서 표면 1 로의 형상계수를 구하시오.",
+      "solutionTemplate": "구할 것: F_{31} · 조건: A_1 = 2\\,\\mathrm{m^2}\\ (\\text{평면}),\\ A_3 = 4\\,\\mathrm{m^2},\\ F_{12} = 0.35\n표: 표면 | 면적 \\([\\mathrm{m^2}]\\) | 표면 1 기준 형상계수 // 표면 1 (평면) | 2 | \\(F_{11}\\) // 표면 2 | — | \\(F_{12} = 0.35\\) // 표면 3 | 4 | \\(F_{13}\\)\n기호: \\(F_{ij}\\): 표면 \\(i\\)에서 표면 \\(j\\)로의 복사 형상계수\n➜ 평평한 표면이 자기 자신을 볼 수 있는지 판단해 자기 형상계수를 정합니다\n F_{11} = ___BLANK_1___\n➜ 합산법칙으로 표면 1 에서 표면 3 으로 가는 몫을 냅니다\n F_{11} + F_{12} + F_{13} = 1 \\Rightarrow F_{13} = 1 - ___@BLANK_1___ - 0.35 = ___BLANK_2___\n➜ 상반관계로 면적비를 곱해 방향을 바꿉니다\n F_{31} = \\frac{A_1 F_{13}}{A_3} = \\frac{(2)(___@BLANK_2___)}{4} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "평면은 자기 자신을 볼 수 없습니다",
+          "answer": "0, 평평해서 자기 자신을 볼 수 없습니다",
+          "explanation": "오목하지 않은 표면에서는 떠난 복사가 자기 자신에게 돌아오지 않습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "1 에서 0 과 0.35 를 뺍니다",
+          "answer": "0.650",
+          "explanation": "밀폐공간이라 표면 1 을 떠난 복사는 표면 2 또는 표면 3 에 반드시 닿습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "2 와 0.65 를 곱해 4 로 나눕니다",
+          "answer": "0.325",
+          "explanation": "표면 3 이 더 넓어서 표면 1 쪽으로 가는 몫이 표면 1 에서 3 으로 가는 몫보다 작습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "해당없음: 묶음 3-2 사다리 보강 — 합산법칙과 상반관계에 값을 대입하는 계산이라 그릴 형상이 없다",
+      "objectives": [
+        "ch13-lo1"
+      ]
+    },
+    {
+      "id": "ch13-p06",
+      "section": "sec-13-4",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "방사율이 각각 0.5 이고 온도가 500 K, 300 K 인 큰 평행판 둘 사이에 방사율 0.5 인 얇은 차폐 한 장을 넣었습니다. 차폐를 넣은 뒤 단위 면적당 열전달률을 구하시오(σ = 5.67 × 10⁻⁸ \\(\\mathrm{W/(m^2\\cdot K^4)}\\)).",
+      "solutionTemplate": "구할 것: q''_1\\ [\\mathrm{W/m^2}] · 조건: N = 1,\\ \\sigma = 5.67\\times 10^{-8}\\,\\mathrm{W/(m^2\\cdot K^4)}\n표: 표면 | 온도 \\(T\\;[\\mathrm{K}]\\) | 방사율 \\(\\varepsilon\\) // 평행판 1 | 500 | 0.5 // 차폐판 (\\(N = 1\\)) | — | 0.5 // 평행판 2 | 300 | 0.5\n기호: \\(q''_0, q''_1\\): 차폐 전·후 순 복사 열유속\n➜ 차폐와 두 판의 방사율이 모두 같으면 N + 1 식을 쓸 수 있습니다. 이 충분조건이 성립하는지 판단합니다 (성립한다 또는 성립하지 않는다)\n ___BLANK_1___\n➜ 차폐가 없을 때는 두 표면저항과 공간저항의 합이 \\frac{1}{\\varepsilon_1}+\\frac{1}{\\varepsilon_2}-1 = 3 입니다\n q''_0 = \\frac{\\sigma(T_1^4 - T_2^4)}{3} = \\frac{(5.67\\times10^{-8})(500^4 - 300^4)}{3} = ___BLANK_2___\n➜ 차폐 한 장이면 이 모형의 저항이 두 배가 되어 열전달률이 줄어듭니다\n q''_1 = \\frac{q''_0}{N+1} = \\frac{___@BLANK_2___}{2} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "세 방사율이 모두 같은지 봅니다",
+          "answer": "성립합니다",
+          "explanation": "판 둘과 차폐의 방사율이 모두 같아서 저항이 한 벌씩 똑같이 늘어납니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "500 의 네제곱에서 300 의 네제곱을 빼고 σ 를 곱해 3 으로 나눕니다",
+          "answer": "1028\\ \\mathrm{W/m^2}",
+          "explanation": "차폐가 없을 때의 값입니다. 이 값에서 차폐 효과가 얼마인지 비교합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "1028 을 2 로 나눕니다",
+          "answer": "514\\ \\mathrm{W/m^2}",
+          "explanation": "차폐 한 장이 열전달률을 절반으로 줄입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h13-p06-one-shield",
+          "title": "두 평행판 사이 차폐 한 장",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 25 640 222' role='img' aria-label='방사율 0.5 인 큰 평행판 둘(500 K, 300 K) 사이에 방사율 0.5 인 얇은 차폐 한 장을 넣는다'><rect data-group=\"body\" x='180.0' y='50.0' width='14.0' height='170.0' fill='#f4b6a8' stroke='#3a4252' stroke-width='1.8'/><rect data-group=\"body\" x='310.0' y='50.0' width='14.0' height='170.0' fill='#e5e7eb' stroke='#3a4252' stroke-width='1.8'/><rect data-group=\"body\" x='440.0' y='50.0' width='14.0' height='170.0' fill='#bcd3ec' stroke='#3a4252' stroke-width='1.8'/><line x1='196.0' y1='135.0' x2='296.0' y2='135.0' stroke='#b45309' stroke-width='2.0'/><path d='M310.00 135.00 L296.00 142.00 L296.00 128.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='326.0' y1='135.0' x2='426.0' y2='135.0' stroke='#b45309' stroke-width='2.0'/><path d='M440.00 135.00 L426.00 142.00 L426.00 128.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='187.0' y='238.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>판 1</text><text x='317.0' y='238.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>차폐</text><text x='447.0' y='238.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>판 2</text><text x='187.0' y='42.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>500 K, ε = 0.5</text><text x='317.0' y='42.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>ε = 0.5</text><text x='447.0' y='42.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>300 K, ε = 0.5</text></svg>"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "ch13-lo3",
+        "ch13-lo4"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch13-q02",
+      "difficulty": "basic",
+      "prompt": "방사율이 \\(0.6\\), 면적이 \\(2\\,\\mathrm{m^2}\\)인 확산 회색 불투명 표면의 표면저항을 구하시오.",
+      "answer": "표면저항은 0.333 m⁻²입니다.",
+      "solutionOutline": [
+        {
+          "text": "표면저항 식에 방사율과 면적을 대입합니다.",
+          "equations": [
+            "R_s = \\frac{1-\\varepsilon}{\\varepsilon A} = \\frac{1-0.6}{(0.6)(2)} = \\frac{0.4}{1.2} = 0.333\\ \\mathrm{m}^{-2}"
+          ]
+        }
+      ],
+      "noDiagramReason": "해당없음: 묶음 3-2 사다리 보강 — 표면저항 식에 값을 대입하는 계산이라 그릴 형상이 없다",
+      "ramp": 3,
+      "objectives": [
+        "ch13-lo2"
+      ],
+      "section": "sec-13-2",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch13-cp01",
+      "section": "sec-13-2",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "1~2절",
+        "minutes": 7,
+        "sections": [
+          "sec-13-1",
+          "sec-13-2"
+        ]
+      },
+      "prompt": "수치 계산 없이 답하시오. (a) 복사 형상계수의 정의와 평면·볼록면의 \\(F_{ii}=0\\) 이유, 상반관계·합산법칙의 결합을 설명하시오. (b) 복사도 \\(J_i\\)와 방출능 \\(E_i\\)의 차이를 밝히고, 복사교환망의 표면저항과 공간저항이 각각 어떤 물리량에 의존하는지 설명하시오.",
+      "answer": "(a) 형상계수 \\(F_{ij}\\)는 표면 \\(i\\)를 떠난 확산 복사 중 표면 \\(j\\)에 직접 닿는 비율이며, 평면·볼록면은 자기 표면에서 나간 광선이 다시 닿지 않아 \\(F_{ii}=0\\)입니다. 상반관계(\\(A_iF_{ij}=A_jF_{ji}\\))와 합산법칙(\\(\\sum_j F_{ij}=1\\))을 연립해 미지 형상계수를 줄입니다. (b) 복사도 \\(J_i = E_i + \\rho_i G_i\\)는 자체 방출에 반사된 조사를 더한 총 이탈 복사이고, 표면저항(\\(\\frac{1-\\varepsilon_i}{\\varepsilon_i A_i}\\))은 방사율·면적에, 공간저항(\\(\\frac{1}{A_iF_{ij}}\\))은 기하 형상에만 의존합니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 표면의 한 점에서 바깥 반공간으로 직선을 그어 봅니다. 오목한 그릇 안쪽에서는 맞은편 벽도 같은 표면에 속하므로 그 벽에 닿는 방향을 자기 형상계수에 포함합니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 작은 볼록면 1을 면 2가 완전히 감싸면 \\(F_{11}=0\\)이므로 합산 법칙에서 \\(F_{12}=1\\)입니다. 상반 관계로 \\(F_{21}=\\frac{A_1}{A_2}\\)를 얻고, 다시 면 2에서 합을 취하면 \\(F_{22}=1-\\frac{A_1}{A_2}\\)입니다.",
+          "equations": []
+        }
+      ],
+      "noDiagramReason": "비계산 개념 구별과 열전달 모델 적용 조건 판별을 문장으로 종합 점검하는 누적 복습 문항이며 도형이나 수치 계산이 없습니다.",
+      "objectives": [
+        "ch13-lo1",
+        "ch13-lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch13-q01",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-h13-q01-parallel-plates",
+          "kind": "illustrative",
+          "title": "큰 평행판 둘",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 25.5 640 221.5' role='img' aria-label='큰 평행판 둘: 판 1 은 400 K, 방사율 0.8, 판 2 는 300 K, 방사율 0.6, 면적은 각각 1 m²'><rect data-group=\"body\" x='200.0' y='50.0' width='14.0' height='170.0' fill='#f4b6a8' stroke='#3a4252' stroke-width='1.8'/><rect data-group=\"body\" x='400.0' y='50.0' width='14.0' height='170.0' fill='#bcd3ec' stroke='#3a4252' stroke-width='1.8'/><line x1='222.0' y1='135.0' x2='376.0' y2='135.0' stroke='#b45309' stroke-width='2.0'/><path d='M390.00 135.00 L376.00 142.00 L376.00 128.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='207.0' y='238.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>판 1</text><text x='407.0' y='238.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>판 2</text><text x='207.0' y='42.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>400 K, ε = 0.8</text><text x='407.0' y='42.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>300 K, ε = 0.6</text><text x='306.0' y='117.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>순 복사</text><text x='306.0' y='197.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>면적 각각 1 m²</text></svg>"
+        }
+      ],
+      "difficulty": "intermediate",
+      "prompt": "두 큰 평행 평판이 2표면 밀폐공간을 이룹니다. 평판 1은 온도 \\(400\\,\\mathrm{K}\\), 방사율 \\(0.8\\)이고 평판 2는 온도 \\(300\\,\\mathrm{K}\\), 방사율 \\(0.6\\)이며 각 면적은 \\(1\\,\\mathrm{m^2}\\)입니다. 순 복사 열전달률 \\(q_{12}\\)를 구하시오.",
+      "answer": "q_12는 약 518 W입니다.",
+      "solutionOutline": [
+        {
+          "text": "먼저 분모의 저항 합을 구합니다.",
+          "equations": [
+            "\\frac{1}{\\varepsilon_1}+\\frac{1}{\\varepsilon_2}-1 = \\frac{1}{0.8}+\\frac{1}{0.6}-1 = 1.917"
+          ]
+        },
+        {
+          "text": "분자는 σA(T₁⁴-T₂⁴)이고, 이를 앞의 저항 합으로 나눕니다.",
+          "equations": [
+            "q_{12} = \\frac{\\sigma A(T_1^4-T_2^4)}{1.917} = \\frac{992.3}{1.917} = 518\\ \\mathrm{W}"
+          ]
+        }
+      ],
+      "ramp": 4,
+      "objectives": [
+        "ch13-lo3"
+      ],
+      "section": "sec-13-3",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch13-cp02",
+      "section": "sec-13-4",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "3~4절",
+        "minutes": 7,
+        "sections": [
+          "sec-13-3",
+          "sec-13-4"
+        ]
+      },
+      "prompt": "수치 계산 없이 답하시오. (a) 2표면 회색 밀폐공간에서 순 복사 열전달률이 세 직렬 저항의 합으로 표현되는 이유와 큰 용기 안 작은 물체(\\(A_1 \\ll A_2\\))의 극한식을 설명하시오. (b) 방사율이 양수인 재복사면의 온도가 자체 방사율과 무관한 이유를 밝히고, 복사차폐 \\(N + 1\\) 저항 배수 단축식이 성립하는 대표적인 두 가정을 쓰시오.",
+      "answer": "(a) 2표면 밀폐공간에서는 표면 1을 떠난 순 복사가 전부 표면 2로 들어가므로 표면저항 2개와 공간저항 1개가 직렬을 이룹니다. \\(A_1 \\ll A_2\\)이면 바깥 표면저항이 무시되어 \\(q_{12} = \\varepsilon_1\\sigma A_1(T_1^4 - T_2^4)\\)로 줄어듭니다. (b) 방사율이 양수인 재복사면은 순 열전달률이 0인 단열면이라 표면저항 전류가 없어 \\(J_R = E_{bR}\\)이므로 방사율과 무관하게 온도가 결정됩니다. 복사차폐 \\(N+1\\) 단축식은 무한 평행판(\\(F=1\\), 대류 무시)에서 두 판과 모든 차폐의 양면 방사율이 같을 때 성립합니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 불투명한 확산 회색면에서는 조사량 \\(G\\) 중 \\((1-\\varepsilon)G\\)가 반사됩니다. 이 항을 자체 방출량에 더한 것이 \\(J\\)입니다. 흑체에서는 반사분이 없고 \\(J=E_b\\)이므로 표면에서 복사 퍼텐셜 강하가 없습니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 순복사가 0이면 \\(J=G\\)입니다. 이를 \\(J=\\varepsilon E_b+(1-\\varepsilon)G\\)에 넣으면 방사율이 양수일 때 \\(E_b=G\\)로 약분됩니다. 큰 평행판 사이에 양면 방사율까지 같은 차폐판을 넣으면 동일한 복사 저항을 갖는 간격이 하나씩 늘어납니다.",
+          "equations": []
+        }
+      ],
+      "noDiagramReason": "비계산 개념 구별과 열전달 모델 적용 조건 판별을 문장으로 종합 점검하는 누적 복습 문항이며 도형이나 수치 계산이 없습니다.",
+      "objectives": [
+        "ch13-lo3",
+        "ch13-lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch13-q03",
+      "difficulty": "advanced",
+      "prompt": "면적 \\(0.5\\,\\mathrm{m^2}\\), 방사율 \\(0.8\\), 온도 \\(600\\,\\mathrm{K}\\)인 작은 평평한 확산 회색 판이 면적 \\(5\\,\\mathrm{m^2}\\), 방사율 \\(0.6\\), 온도 \\(300\\,\\mathrm{K}\\)인 큰 확산 회색 밀폐공간 안에 놓여 있으며 판은 밀폐공간만 봅니다. 판에서 밀폐공간으로 가는 순 복사 열전달률을 구하시오(\\(\\sigma = 5.67 \\times 10^{-8}\\,\\mathrm{W/(m^2\\cdot K^4)}\\)).",
+      "answer": "판에서 둘러싸개로 가는 순 복사 열전달률은 2.62 kW입니다.",
+      "solutionOutline": [
+        {
+          "text": "판이 둘러싸개만 보므로 형상계수는 1 이고, 두 표면과 둘 사이의 저항 셋을 구합니다.",
+          "equations": [
+            "R_{s,1} = \\frac{1-\\varepsilon_1}{\\varepsilon_1 A_1} = \\frac{0.2}{(0.8)(0.5)} = 0.5\\ \\mathrm{m}^{-2}",
+            "R_{12} = \\frac{1}{A_1 F_{12}} = \\frac{1}{(0.5)(1)} = 2\\ \\mathrm{m}^{-2}",
+            "R_{s,2} = \\frac{1-\\varepsilon_2}{\\varepsilon_2 A_2} = \\frac{0.4}{(0.6)(5)} = 0.133\\ \\mathrm{m}^{-2}"
+          ]
+        },
+        {
+          "text": "저항 셋은 직렬이라 더합니다.",
+          "equations": [
+            "R_{tot} = 0.5 + 2 + 0.133 = 2.633\\ \\mathrm{m}^{-2}"
+          ]
+        },
+        {
+          "text": "흑체 방출능의 차를 전체 저항으로 나눕니다.",
+          "equations": [
+            "q_{12} = \\frac{\\sigma(T_1^4 - T_2^4)}{R_{tot}} = \\frac{(5.67\\times10^{-8})(600^4 - 300^4)}{2.633} = \\frac{6889}{2.633} = 2616\\ \\mathrm{W} = 2.62\\ \\mathrm{kW}"
+          ]
+        }
+      ],
+      "noDiagramReason": "해당없음: 묶음 3-2 사다리 보강 — 저항 셋을 구해 잇는 계산이라 그릴 형상이 없다. 직렬 경로는 유도 카드 그림이 맡는다",
+      "ramp": 4,
+      "schematic": {
+        "kind": "process",
+        "title": "작은 회색 평판과 큰 둘러싸개 직렬 복사 저항 회로",
+        "in": "① 평판 (600 K, ε=0.8)",
+        "out": "② 둘러싸개 (300 K, ε=0.6)",
+        "stages": [
+          {
+            "box": "직렬 복사 저항",
+            "top": "순 복사 열전달률 = ?"
+          }
+        ]
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "① 작은 평판",
+          "② 둘러싸개",
+          "직렬 회로 합"
+        ],
+        "rows": [
+          [
+            "구분: 표면 조건"
+          ],
+          [
+            "면적 \\(A\\) [m²]",
+            {
+              "v": "0.5",
+              "k": "given"
+            },
+            {
+              "v": "5.0",
+              "k": "given"
+            },
+            {
+              "v": "\\(F_{12} = 1\\)",
+              "k": "calc"
+            }
+          ],
+          [
+            "온도 \\(T\\) [K] / 방사율 \\(\\varepsilon\\)",
+            {
+              "v": "600 K, 0.8",
+              "k": "given"
+            },
+            {
+              "v": "300 K, 0.6",
+              "k": "given"
+            },
+            {
+              "v": "\\(\\Delta E_b = 6889\\,\\mathrm{W/m^2}\\)",
+              "k": "calc"
+            }
+          ],
+          [
+            "구분: 복사 저항 · 순 열전달률"
+          ],
+          [
+            "표면 저항 \\(R_s\\) [m⁻²]",
+            {
+              "v": "0.500",
+              "k": "calc"
+            },
+            {
+              "v": "0.133",
+              "k": "calc"
+            },
+            {
+              "v": "공간 저항 \\(2.00\\,\\mathrm{m^{-2}}\\)",
+              "k": "calc"
+            }
+          ],
+          [
+            "총 저항 / 순 열전달률",
+            "—",
+            "—",
+            {
+              "v": "2.633 m⁻², 2.62 kW",
+              "k": "goal"
+            }
+          ]
+        ],
+        "solutionOnly": true
+      },
+      "prepSteps": [
+        "직렬 복사 저항 3항: \\(R_{s,1} = \\frac{1-\\varepsilon_1}{\\varepsilon_1 A_1}\\), \\(R_{12} = \\frac{1}{A_1 F_{12}}\\), \\(R_{s,2} = \\frac{1-\\varepsilon_2}{\\varepsilon_2 A_2}\\)",
+        "구동력: \\(\\Delta E_b = \\sigma(T_1^4 - T_2^4)\\) (방사율, 면적, 형상계수는 지문 조건 사용)"
+      ],
+      "objectives": [
+        "ch13-lo2",
+        "ch13-lo3"
+      ],
+      "section": "sec-13-3",
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch13-ox-02",
+        "type": "ox",
+        "claim": "작은 면적 \\(A_1\\)과 큰 면적 \\(A_2\\)가 마주 보는 밀폐공간에서도 대칭성 때문에 두 방향의 형상계수는 \\(F_{12} = F_{21}\\)로 같습니다.",
+        "prompt": "작은 면적 \\(A_1\\)과 큰 면적 \\(A_2\\)가 마주 보는 밀폐공간에서도 대칭성 때문에 두 방향의 형상계수는 \\(F_{12} = F_{21}\\)로 같습니다.",
+        "answer": "X",
+        "targetAxis": "상반관계와 면적 비대칭성",
+        "explanation": "같은 것은 형상계수 자체가 아니라 면적을 곱한 \\(A_1F_{12} = A_2F_{21}\\)이므로 면적이 다르면 \\(F_{12} \\ne F_{21}\\)입니다.",
+        "objectives": [
+          "ch13-lo1"
+        ],
+        "misconception": "두 표면이 서로 마주 보고 있으므로 A에서 B로 가는 비율과 B에서 A로 가는 비율인 \\(F_{12}\\)와 \\(F_{21}\\)도 같을 것이라고 직관적으로 착각하기 쉽습니다.",
+        "refutation": "상반관계 \\(A_1 F_{12} = A_2 F_{21}\\)는 면적을 곱한 값이 같다는 법칙이므로, 두 표면의 면적이 다르면 형상계수 \\(F_{12}\\)와 \\(F_{21}\\)은 면적에 반비례해 달라집니다."
+      },
+      {
+        "id": "ch13-ox-01",
+        "type": "ox",
+        "claim": "형상계수 \\(F_{ij}\\)는 두 표면의 온도와 방사율에는 전혀 무관하며 오직 크기, 모양, 상대 위치와 방향 같은 기하 배치만으로 결정됩니다.",
+        "prompt": "형상계수 \\(F_{ij}\\)는 두 표면의 온도와 방사율에는 전혀 무관하며 오직 크기, 모양, 상대 위치와 방향 같은 기하 배치만으로 결정됩니다.",
+        "answer": "O",
+        "targetAxis": "형상계수의 순수 기하학적 성격",
+        "explanation": "확산 표면 사이의 형상계수는 적분 정의에 온도나 방사율이 들어 있지 않은 순수 기하학적 비율입니다.",
+        "objectives": [
+          "ch13-lo1"
+        ],
+        "misconception": "고온 표면일수록 복사를 더 많이 내보내므로 형상계수 \\(F_{ij}\\)에도 온도나 방사율이 반영된다고 혼동하기 쉽습니다.",
+        "refutation": "확산 표면의 형상계수는 한 면에서 나간 복사 중 다른 면에 도달하는 순수 기하 비율이므로 온도나 방사율과 무관하게 크기, 위치, 방향만으로 결정됩니다."
+      },
+      {
+        "id": "ch13-ox-03",
+        "type": "ox",
+        "claim": "흑체 표면은 방사율이 1이어서 표면저항 \\(\\frac{1-\\varepsilon}{\\varepsilon A}\\)이 0이 되므로 노드 복사도 \\(J\\)가 흑체 방출능 \\(E_b\\)와 정확히 같습니다.",
+        "prompt": "흑체 표면은 방사율이 1이어서 표면저항 \\(\\frac{1-\\varepsilon}{\\varepsilon A}\\)이 0이 되므로 노드 복사도 \\(J\\)가 흑체 방출능 \\(E_b\\)와 정확히 같습니다.",
+        "answer": "O",
+        "targetAxis": "흑체 표면저항 소거와 복사도 일치",
+        "explanation": "\\(\\varepsilon = 1\\)이면 표면저항이 0이 되어 전위 강하 \\(E_b - J = 0\\), 즉 \\(J = E_b\\)입니다.",
+        "objectives": [
+          "ch13-lo2"
+        ],
+        "misconception": "방사율 \\(\\varepsilon = 1\\)인 흑체라도 반사 성분이 남아 복사도 \\(J\\)가 \\(E_b\\)와 다를 것이라고 오해하기 쉽습니다.",
+        "refutation": "복사 회로에서 표면저항 \\(\\frac{1-\\varepsilon}{\\varepsilon A}\\)이 \\(\\varepsilon = 1\\)일 때 0이 되므로 흑체 노드는 \\(E_b\\)와 \\(J\\) 사이의 전위 강하 없이 \\(J = E_b\\)가 됩니다."
+      },
+      {
+        "id": "ch13-ox-04",
+        "type": "ox",
+        "claim": "단열된 재복사면은 순 열전달률이 0이므로 자체 방사율 \\(\\varepsilon_R\\)을 절반으로 낮추면 재복사면의 평형 온도 \\(T_R\\)도 크게 달라집니다.",
+        "prompt": "단열된 재복사면은 순 열전달률이 0이므로 자체 방사율 \\(\\varepsilon_R\\)을 절반으로 낮추면 재복사면의 평형 온도 \\(T_R\\)도 크게 달라집니다.",
+        "answer": "X",
+        "targetAxis": "재복사면 온도의 방사율 독립성",
+        "explanation": "재복사면은 \\(q_R = 0\\)이라 표면저항에 전류가 흐르지 않아 \\(J_R = E_{bR}\\)이 되므로 평형 온도는 \\(\\varepsilon_R\\)과 무관합니다.",
+        "objectives": [
+          "ch13-lo2",
+          "ch13-lo3"
+        ],
+        "misconception": "재복사면의 방사율 \\(\\varepsilon_R\\)이 작으면 표면저항이 커져 평형 온도 \\(T_R\\)이 바뀔 것이라고 잘못 추론하기 쉽습니다.",
+        "refutation": "단열 재복사면은 순 열전달률 \\(q_R = 0\\)이므로 표면저항에 전류가 흐르지 않아 \\(J_R = E_{bR} = \\sigma T_R^4\\)이 되며 평형 온도는 \\(\\varepsilon_R\\)과 무관합니다."
+      },
+      {
+        "id": "ch13-ox-05",
+        "type": "ox",
+        "claim": "큰 등온 용기 안에 아주 작은 볼록 물체(\\(A_1 \\ll A_2\\))가 들어 있으면 바깥 용기의 표면저항이 무시되어 바깥 방사율 \\(\\varepsilon_2\\)가 식에서 사라집니다.",
+        "prompt": "큰 등온 용기 안에 아주 작은 볼록 물체(\\(A_1 \\ll A_2\\))가 들어 있으면 바깥 용기의 표면저항이 무시되어 바깥 방사율 \\(\\varepsilon_2\\)가 식에서 사라집니다.",
+        "answer": "O",
+        "targetAxis": "큰 용기 속 작은 물체의 2표면 극한",
+        "explanation": "\\(A_2 \\gg A_1\\)이면 \\(\\frac{1-\\varepsilon_2}{\\varepsilon_2 A_2} \\to 0\\)이 되어 \\(q_{12} = \\varepsilon_1\\sigma A_1(T_1^4 - T_2^4)\\)로 단순화됩니다.",
+        "objectives": [
+          "ch13-lo3"
+        ],
+        "misconception": "바깥 용기 벽의 방사율 \\(\\varepsilon_2\\)가 낮아지면 안쪽 작은 물체의 복사 냉각도 비례해 크게 줄어든다고 생각하기 쉽습니다.",
+        "refutation": "\\(A_1 \\ll A_2\\)인 밀폐공간에서는 바깥 용기의 표면저항 \\(\\frac{1-\\varepsilon_2}{\\varepsilon_2 A_2}\\)이 극히 작아지고 안쪽 물체가 쏜 복사가 재반사되어 결국 물체에 재흡수되므로 \\(\\varepsilon_2\\)가 식에서 소거됩니다."
+      },
+      {
+        "id": "ch13-ox-06",
+        "type": "ox",
+        "claim": "두 평행 평판 사이에 차폐판 한 장을 넣으면 차폐의 방사율 값과 상관없이 복사 열전달률은 원래 값의 절반으로 줄어듭니다.",
+        "prompt": "두 평행 평판 사이에 차폐판 한 장을 넣으면 차폐의 방사율 값과 상관없이 복사 열전달률은 원래 값의 절반으로 줄어듭니다.",
+        "answer": "X",
+        "targetAxis": "복사 차폐 한 장이 열전달률을 절반으로 줄이는 저항 조건",
+        "explanation": "무한 평행판 사이의 무차원 저항은 \\(\\frac{1}{\\varepsilon_1}+\\frac{1}{\\varepsilon_2}-1\\)이고 양면 방사율이 같은 차폐 한 장이 더하는 저항은 \\(\\frac{2}{\\varepsilon_s}-1\\)입니다. 두 저항이 같아야 열전달률이 절반이 됩니다. 예를 들어 두 판의 방사율이 1과 \\(\\frac{1}{2}\\)이고 차폐가 \\(\\frac{2}{3}\\)이면 두 저항이 모두 2입니다.",
+        "objectives": [
+          "ch13-lo4"
+        ],
+        "misconception": "평행판 사이에 차폐판 1장을 넣으면 차폐의 방사율 값과 관계없이 복사 열전달률이 무조건 \\(\\frac{1}{N+1} = \\frac{1}{2}\\)배가 된다고 외우기 쉽습니다.",
+        "refutation": "단축식 \\(\\frac{1}{N+1}\\)은 두 판과 차폐판의 모든 방사율이 같을 때만 성립하며, 방사율이 다르면 직렬 저항 합산식으로 직접 저항 비를 계산해야 합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch13-bogi-01",
+        "type": "bogi",
+        "stem": "밀폐공간의 형상계수와 복사교환망 해석에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "면적 \\(1\\,\\mathrm{m^2}\\)인 볼록 표면 1이 면적 \\(4\\,\\mathrm{m^2}\\)인 표면 2에 완전히 둘러싸여 \\(F_{12} = 1\\)이면 \\(F_{21} = 0.25\\), \\(F_{22} = 0.75\\)입니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "마주 보는 두 표면의 형상을 유지한 채 한 표면의 방사율만 낮추면 공간저항은 그대로이고 그 표면의 표면저항만 커집니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "평행 평판 사이에 복사차폐 1장을 넣으면 표면저항 1개와 공간저항 1개가 새로 직렬 추가됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "오목 여부를 아직 적용하기 전인 4개 오목 표면 밀폐공간에서 각 표면의 자기 형상계수 \\(F_{ii}\\)를 포함하면, 상반관계와 합산법칙만으로 직접 구해야 하는 형상계수를 6개로 줄일 수 있습니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄷ",
+          "ㄱ, ㄴ",
+          "ㄱ, ㄴ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ"
+        ],
+        "answerIndex": 2,
+        "explanation": "ㄱ, ㄴ, ㄹ이 참입니다. ㄷ은 차폐 양면의 표면저항 2개와 공간저항 1개가 추가되므로 거짓입니다.",
+        "objectives": [
+          "ch13-lo1",
+          "ch13-lo2",
+          "ch13-lo4"
+        ],
+        "misconception": "복사차폐 1장을 넣을 때 차폐를 단일 저항체로 여겨 표면저항 1개와 공간저항 1개만 추가된다고 세기 쉽습니다.",
+        "refutation": "차폐판은 양쪽 두 면이 모두 복사 교환에 참여하므로 양면 표면저항 2개와 새로 나뉜 구간의 공간저항 1개가 직렬 회로에 순증합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch13-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "복사차폐 한 장이 불투명한 확산 회색 평판 두 개 사이의 순 복사 열전달률을 줄이는 원리를 직렬 복사저항망 관점에서 설명하고, 단축식 \\(q_N = \\frac{q_0}{N + 1}\\)이 성립하는 대표적인 충분조건 두 가지와 방사율이 양수인 단열 재복사면의 온도가 방사율과 무관한 까닭을 서술하시오.",
+        "modelAnswer": "복사차폐 한 장을 넣으면 열을 흡수해 없애는 것이 아니라 차폐의 앞면과 뒷면 표면저항 2개(\\(2\\frac{1 - \\varepsilon_s}{\\varepsilon_s A}\\))와 분할로 순증한 공간저항 1개(\\(\\frac{1}{A}\\))가 직렬로 추가되어 전체 복사저항이 크게 커지므로 순 복사 열전달률이 줄어듭니다. 단축식 \\(q_N = \\frac{q_0}{N + 1}\\)은 ① 두 평판과 모든 차폐의 방사율이 모두 같고 ② 무한 평행 평판(\\(F = 1\\), 대류 무시)일 때 성립합니다. 이는 충분조건입니다. 방사율이 달라도 차폐마다 더해지는 저항이 원래 두 판 사이의 총저항과 같다면 같은 식을 얻습니다. 한편 방사율이 양수인 단열 재복사면은 순 열전달률 \\(q_R = 0\\)이므로 표면저항 양단에 전위 강하가 없어 \\(J_R = E_{bR} = \\sigma T_R^4\\)이 되며, 회로 방정식에서 \\(\\varepsilon_R\\)이 완전히 사라져 평형 온도가 방사율과 무관합니다.",
+        "atomicCriteria": [
+          "[1점] [차폐 저항망 원리] 차폐 1장이 양면 표면저항 2개와 공간저항 1개를 직렬로 더해 전체 복사저항을 키움으로써 열전달을 줄인다고 설명합니다.",
+          "[1점] [단축식의 충분조건] 대류 없이 형상계수가 1인 큰 평행판들과 차폐 양면이 모두 같은 양의 방사율을 가질 때 저항이 \\(N+1\\)배가 됨을 밝힙니다. 이와 동등한 총저항 조건도 인정합니다.",
+          "[1점] [재복사면 독립성] 양의 방사율을 가진 단열 재복사면은 \\(q_R = 0\\)이라 표면저항 전류가 0이고 \\(J_R = E_{bR}\\)이 되어 \\(T_R\\)이 \\(\\varepsilon_R\\)과 무관함을 논증합니다."
+        ],
+        "acceptedEquivalents": [
+          "차폐 방사율이 낮을수록 양면 표면저항이 지배적으로 커져 차단 효과가 급증함을 함께 서술한 표현 인정"
+        ],
+        "negativeConstraints": [
+          "차폐가 열을 영구 흡수해서 막는다고 쓰거나 표면저항 1개만 추가된다고 쓰면 해당 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "표면저항 2개",
+          "공간저항 1개",
+          "동일 방사율",
+          "평행 무한판",
+          "재복사면",
+          "방사율 무관"
+        ],
+        "objectives": [
+          "ch13-lo2",
+          "ch13-lo3",
+          "ch13-lo4"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,2356 @@
+{
+  "subject": "수치해석",
+  "chapterNumber": 92,
+  "chapterTitle": "기말고사 모의고사 (7–21장)",
+  "chapterIntro": {
+    "summary": "기말 범위 열두 장(7~14장, 16장, 18장, 19장, 21장)을 시험 한 번 분량으로 섞어 푸는 자리입니다. 범위가 넓어 판마다 아홉 문항이고, 어느 장의 문항인지 미리 말해 주지 않습니다. 마지막 문항은 회귀의 기울기, 절편, 적합도, 예측을 한 줄로 잇습니다. 같은 설계도로 만든 두 벌이 「1판」·「2판」 탭에 있습니다.",
+    "question": "최적화, 선형계, 고유값, 회귀, 적분과 미분을 장을 안 알려 주고 섞어 내도 어느 방법을 꺼낼지 고를 수 있나요.",
+    "prerequisite": "7장부터 21장까지 수업 범위 열두 장의 이론과 문제를 한 번씩 지나온 상태를 전제합니다. 정지 기준 \\(\\varepsilon_a\\) 는 4장에서 처음 나왔습니다.",
+    "nextLink": "채점 뒤에는 틀린 문항을 장으로 되돌립니다. 중간 범위(1~6장)는 91장에, 과목 전체의 지도는 90장에 있습니다."
+  },
+  "keywords": [
+    "기말고사",
+    "모의고사",
+    "골든섹션 탐색",
+    "LU 분해",
+    "조건수",
+    "가우스-자이델법",
+    "고유값",
+    "직선 회귀",
+    "수치적분",
+    "리처드슨 외삽법"
+  ],
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "장을 알려 주지 않은 문항에서 기말 범위 열두 장 가운데 어느 장의 방법을 꺼낼지 고를 수 있습니다.",
+      "relatedSections": [
+        "sec-scope-summary",
+        "sec-how-to-use"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "같은 자료에서 적분과 미분을 함께 구하고, 차수가 다른 두 추정을 견줄 수 있습니다.",
+      "relatedSections": [
+        "sec-scope-summary"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "두 벌의 채점 결과를 견주어 다시 볼 장을 정할 수 있습니다.",
+      "relatedSections": [
+        "sec-after-grading",
+        "sec-second-set"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "examMode": true,
+  "examSets": [
+    {
+      "id": "1",
+      "label": "1판"
+    },
+    {
+      "id": "2",
+      "label": "2판"
+    }
+  ],
+  "noTheoryDiagramReason": "이 장의 이론 절 넷은 범위 식 표, 푸는 순서, 채점 뒤 되돌림, 두 벌 비교라 판정선과 절차만 있고 그릴 형상이 없다. 문항은 전부 지문이 함수식, 행렬, 표본값을 주는 계산과 판정이다.",
+  "theoryLabel": "정리",
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-scope-summary",
+        "heading": "기말 범위 요약",
+        "content": "**기말 범위의 식 한 장**\n\n| 식 | 장 | 언제 꺼내나요 |\n|---|---|---|\n| \\(d = (\\phi - 1)(x_u - x_l)\\)<br>\\(x_1 = x_l + d\\), \\(x_2 = x_u - d\\) | 7 | 한 봉우리 함수의 최솟값 구간 좁히기 |\n| \\([L]\\{d\\} = \\{b\\}\\), \\([U]\\{x\\} = \\{d\\}\\) | 9, 10 | 가우스 소거의 인수를 저장한 LU 분해 뒤 대입 |\n| \\(\\text{Cond}[A]\\) = A 의 노름 × 역행렬의 노름 | 11 | 해를 몇 자리까지 믿을지(상용로그만큼 자릿수를 잃습니다) |\n| \\(x_1 = \\frac{b_1 - a_{12}x_2 - a_{13}x_3}{a_{11}}\\) (나머지도 같은 꼴) | 12 | 새 값을 곧바로 쓰는 가우스-자이델 반복 |\n| \\(\\lambda^2 - (a_{11} + a_{22})\\lambda + (a_{11}a_{22} - a_{12}a_{21}) = 0\\) | 13 | 2×2 행렬의 고유값 |\n| \\(a_1 = \\frac{n\\sum x_i y_i - \\sum x_i\\sum y_i}{n\\sum x_i^2 - (\\sum x_i)^2}\\)<br>\\(a_0 = y_m - a_1x_m\\) | 14 | 최소제곱 직선 |\n| \\(R^2 = 1 - \\frac{SS_E}{SS_T}\\) | 14 | 회귀가 얼마나 맞았나 |\n| \\(I = \\frac{h}{2}[f(x_0) + 2\\sum_{i=1}^{n-1} f(x_i)\\)<br>\\(+ f(x_n)]\\) | 19 | 다중 사다리꼴 공식 |\n| \\(I = \\frac{h}{3}[f(x_0) + 4\\sum_{i=1,3,5}^{n-1} f(x_i)\\)<br>\\(+ 2\\sum_{i=2,4,6}^{n-2} f(x_i) + f(x_n)]\\) | 19 | 다중 심슨 공식(구간 수가 짝수) |\n| \\(D \\approx \\frac{1}{3}\\left[4D\\left(\\frac{h}{2}\\right) - D(h)\\right]\\) | 21 | 중심차분 둘을 묶는 리처드슨 외삽 |\n| \\(A_0 = \\frac{\\sum y_i}{n}\\), \\(A_1\\) 과 \\(B_1\\) 은 표본에 코사인, 사인 값을 곱해 더한 합의 \\(\\frac{2}{n}\\) 배 | 16 | 한 주기를 고르게 나눈 표본에 사인함수 적합 |\n| \\(h_{i-1}c_{i-1} + 2(h_{i-1} + h_i)c_i + h_ic_{i+1}\\)<br>\\(= 3\\left[\\frac{f_{i+1} - f_i}{h_i} - \\frac{f_i - f_{i-1}}{h_{i-1}}\\right]\\) | 18 | 삼차 스플라인의 c(자연 끝 조건은 양 끝 c = 0) |\n\n16장과 18장은 판정 진술 외에 계산 문항으로도 나옵니다 — 같은 네 표본에 사인함수를 맞추고 자연 스플라인을 지나게 합니다. 표본화 주파수의 절반(나이퀴스트 주파수)을 넘는 성분은 낮은 주파수로 접혀 보이고, 자연 스플라인은 양 끝의 2차 도함수를 0 으로 둡니다.\n\n**자주 무너지는 자리**\n\n- 골든섹션 탐색에서 함숫값이 큰 쪽이 아니라 작은 쪽 바깥을 버리는 것\n- 가우스-자이델에서 방금 구한 새 값 대신 옛 값을 넣는 것(그것은 야코비법입니다)\n- 심슨 공식에서 홀수 번째와 짝수 번째 가중치 4 와 2 를 바꿔 쓰는 것\n- 평균값을 구하라는데 적분값을 구간 길이로 나누지 않는 것",
+        "diagrams": []
+      },
+      {
+        "id": "sec-how-to-use",
+        "heading": "어떻게 푸나",
+        "content": "판마다 아홉 문항입니다. 첫 문항은 참·거짓 판정 다섯 진술이고, 나머지는 기초 → 중급 → 변별 순입니다. **어느 장의 문항인지 미리 말해 주지 않습니다.** 지문이 주는 것이 함수식인지, 행렬인지, 표본값 표인지부터 보고 범위 요약 절 식 표의 「언제 꺼내나요」 칸으로 방법을 고릅니다.\n\n표본값 표 하나에서 적분과 미분을 함께 묻는 문항이 있습니다. 적분은 표 전체를, 미분은 묻는 점의 양 이웃만 씁니다.",
+        "diagrams": []
+      },
+      {
+        "id": "sec-after-grading",
+        "heading": "채점한 뒤에 할 일",
+        "content": "틀린 문항을 장으로 되돌립니다.\n\n| 틀린 자리 | 할 일 |\n|---|---|\n| **골든섹션 탐색** | [[ch07:sec-golden-section-search|7장]] |\n| **LU 분해, 대입** | [[ch10:sec-gauss-as-lu|10장]] |\n| **노름, 조건수** | [[ch11:sec-norms-condition|11장]] |\n| **가우스-자이델, 대각지배** | [[ch12:sec-gauss-seidel|12장]] |\n| **특성방정식** | [[ch13:sec-eigen-basics|13장]] |\n| **멱승법** | [[ch13:sec-power-method|13장]] |\n| **최소제곱 직선** | [[ch14:sec-normal-equations|14장]] |\n| **결정계수** | [[ch14:sec-goodness-of-fit|14장]] |\n| **사인함수 적합** | [[ch16:sec-sinusoid-fit|16장]] |\n| **나이퀴스트** | [[ch16:sec-dft-fft|16장]] |\n| **스플라인 계수와 끝 조건** | [[ch18:sec-end-conditions|18장]] |\n| **사다리꼴, 심슨** | [[ch19:sec-simpson-rules|19장]] |\n| **리처드슨 외삽** | [[ch21:sec-richardson-extrapolation|21장]] |\n| **계산만 어긋난 것** | 중간값을 반올림해 다음 걸음에 넣지 않았는지 봅니다 |",
+        "diagrams": []
+      },
+      {
+        "id": "sec-second-set",
+        "heading": "2판은 1판과 무엇이 다른가",
+        "content": "범위, 문항 수, 난이도 배치는 1판과 같습니다. 바뀐 것은 **숫자와 상황**입니다. 1판에서 왼쪽을 남기던 골든섹션이 2판에서는 오른쪽을 남기고, 1판에서 대각지배로 주어진 연립방정식이 2판에서는 식의 순서를 바꿔야 대각지배가 되며, 1판의 적분값(거리)이 2판에서는 평균값(평균 온도)이 됩니다.\n\n| 두 벌의 결과 | 할 일 |\n|---|---|\n| **두 벌 다 맞은 장** | 지금은 건드리지 않아도 됩니다 |\n| **한 벌만 틀린 장** | 그 문항이 물은 자리 하나만 다시 봅니다 |\n| **두 벌 다 틀린 장** | 그 장의 이론과 유도로 돌아갑니다 |",
+        "diagrams": []
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [],
+  "problems": [
+    {
+      "id": "ch92-q01",
+      "difficulty": "basic",
+      "exam": {
+        "steps": [
+          {
+            "id": "s1",
+            "label": "1.",
+            "prompt": "In golden-section search, one interior point is reused in the next iteration, so each new iteration needs only one new function evaluation.",
+            "type": "ox",
+            "answer": true,
+            "why": "황금비 덕분에 남은 내부점 하나가 다음 반복의 내부점 자리에 그대로 옵니다."
+          },
+          {
+            "id": "s2",
+            "label": "2.",
+            "prompt": "Cholesky decomposition can be applied to any square matrix.",
+            "type": "ox",
+            "answer": false,
+            "why": "대칭이고 양의 정부호인 행렬에서만 씁니다. 대칭성을 써서 절반만 계산하는 방법입니다."
+          },
+          {
+            "id": "s3",
+            "label": "3.",
+            "prompt": "A signal component above half the sampling frequency shows up at a false, lower frequency in the DFT.",
+            "type": "ox",
+            "answer": true,
+            "why": "나이퀴스트 주파수를 넘는 성분은 접혀 낮은 주파수로 보이는 에일리어싱이 생깁니다."
+          },
+          {
+            "id": "s4",
+            "label": "4.",
+            "prompt": "A natural cubic spline sets the second derivative to zero at both end points.",
+            "type": "ox",
+            "answer": true,
+            "why": "자연 스플라인의 끝 조건이 양 끝 곡률 0 입니다."
+          },
+          {
+            "id": "s5",
+            "label": "5.",
+            "prompt": "Richardson extrapolation combines two centered-difference estimates, with steps h and half of h, to cancel their leading error term.",
+            "type": "ox",
+            "answer": true,
+            "why": "두 추정의 \\(O(h^2)\\) 오차가 4 대 1 로 줄어드는 점을 써서 그 항을 지웁니다."
+          }
+        ]
+      },
+      "prompt": "Judge each statement below about optimization, linear systems, curve fitting, integration and differentiation as true or false. Each correct judgement earns one mark.",
+      "answer": "1 O · 2 X · 3 O · 4 O · 5 O 입니다",
+      "solutionOutline": [
+        "다섯 진술은 7장, 10장, 16장, 18장, 21장의 판정선을 하나씩 건드립니다",
+        "2 만 거짓입니다. Cholesky 분해는 대칭이어야 쓸 수 있고, 일반 정방행렬은 LU 분해로 갑니다",
+        "3 과 5 는 오차가 어디서 오는지를 묻습니다. 표본 간격이 성기면 주파수가 접히고, 차분은 걸음 크기를 둘로 써서 오차를 지웁니다"
+      ],
+      "noDiagramReason": "기준 ⑶ — 진술의 참·거짓을 가리는 문항이라 그릴 형상이 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch92-q02",
+      "difficulty": "basic",
+      "exam": {
+        "steps": [
+          {
+            "id": "lam1",
+            "label": "1 · Larger eigenvalue",
+            "type": "number",
+            "unit": "",
+            "answer": "7",
+            "tol": 0.001,
+            "why": "특성방정식 \\(\\lambda^2 - 9\\lambda + 14 = 0\\) 의 큰 근입니다.",
+            "equations": [
+              "\\lambda = \\frac{(a_{11} + a_{22}) \\pm \\sqrt{D}}{2}",
+              "\\lambda = \\frac{9 + \\sqrt{81 - 56}}{2} = 7"
+            ]
+          },
+          {
+            "id": "lam2",
+            "label": "2 · Smaller eigenvalue",
+            "type": "number",
+            "unit": "",
+            "answer": "2",
+            "tol": 0.001,
+            "why": "같은 방정식의 작은 근입니다. 두 근의 합 9 가 대각합과 같은지 확인합니다.",
+            "equations": [
+              "\\lambda = \\frac{(a_{11} + a_{22}) \\pm \\sqrt{D}}{2}",
+              "\\lambda = \\frac{9 - \\sqrt{81 - 56}}{2} = 2"
+            ]
+          },
+          {
+            "id": "pm",
+            "label": "3 · Power method",
+            "prompt": "Answer with the eigenvalue.",
+            "type": "written",
+            "why": "멱승법은 절댓값이 가장 큰 고유값 7 로 수렴합니다."
+          }
+        ]
+      },
+      "prompt": "For the matrix A with rows (6, 2) and (2, 3), find both eigenvalues from the characteristic equation and say which one the power method would converge to.",
+      "answer": "고유값은 7 과 2 이고, 멱승법은 절댓값이 큰 7 로 수렴합니다",
+      "solutionOutline": [
+        {
+          "text": "특성방정식을 세우고 근의 공식으로 풉니다",
+          "equations": [
+            "\\lambda^2 - (a_{11} + a_{22})\\lambda + (a_{11}a_{22} - a_{12}a_{21}) = 0",
+            "\\lambda^2 - 9\\lambda + 14 = 0, \\quad \\lambda = 7, 2"
+          ]
+        },
+        "멱승법은 절댓값이 가장 큰 고유값을 찾으므로 7 입니다"
+      ],
+      "noDiagramReason": "기준 ⑷ — 행렬 네 원소가 답을 다 정해 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch92-q03",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "d",
+            "label": "1 · (a) Distance d",
+            "type": "number",
+            "unit": "",
+            "answer": "2.47",
+            "tol": 0.01,
+            "why": "구간 길이 4 에 0.618 을 곱합니다.",
+            "equations": [
+              "d = (\\phi - 1)(x_u - x_l)",
+              "d = 0.61803(5 - 1) = 2.47"
+            ]
+          },
+          {
+            "id": "x1",
+            "label": "2 · (a) Upper interior point",
+            "type": "number",
+            "unit": "",
+            "answer": "3.47",
+            "tol": 0.01,
+            "why": "아래끝에 d 를 더합니다.",
+            "equations": [
+              "x_1 = x_l + (\\phi - 1)(x_u - x_l)",
+              "x_1 = 1 + 2.4721 = 3.47"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "3 · (a) Lower interior point",
+            "type": "number",
+            "unit": "",
+            "answer": "2.53",
+            "tol": 0.01,
+            "why": "위끝에서 d 를 뺍니다.",
+            "equations": [
+              "x_2 = x_u - d",
+              "x_2 = 5 - 2.4721 = 2.53"
+            ]
+          },
+          {
+            "id": "f1",
+            "label": "4 · (b) f at the upper point",
+            "type": "number",
+            "unit": "",
+            "answer": "4.62",
+            "tol": 0.01,
+            "why": "함수식에 그대로 넣습니다.",
+            "equations": [
+              "f(x) = x + \\frac{4}{x}",
+              "f(3.4721) = 3.4721 + \\frac{4}{3.4721} = 4.62"
+            ]
+          },
+          {
+            "id": "f2",
+            "label": "5 · (b) f at the lower point",
+            "type": "number",
+            "unit": "",
+            "answer": "4.11",
+            "tol": 0.01,
+            "why": "\\(f(x_2)\\) 가 더 작으므로 \\(x_1\\) 바깥인 [3.47, 5] 를 버립니다.",
+            "equations": [
+              "f(x) = x + \\frac{4}{x}",
+              "f(2.5279) = 2.5279 + \\frac{4}{2.5279} = 4.11"
+            ]
+          },
+          {
+            "id": "int",
+            "label": "6 · (b) New interval",
+            "prompt": "Give the new interval.",
+            "type": "written",
+            "why": "새 구간은 [1, 3.47] 이고, 옛 \\(x_2 = 2.53\\) 이 다음 반복의 \\(x_1\\) 이 됩니다."
+          },
+          {
+            "id": "xn",
+            "label": "7 · (c) New interior point",
+            "type": "number",
+            "unit": "",
+            "answer": "1.944",
+            "tol": 0.002,
+            "why": "새 구간의 d 로 새 \\(x_2\\) 하나만 계산합니다.",
+            "equations": [
+              "x_2 = x_u - (\\phi - 1)(x_u - x_l)",
+              "x_2 = 3.4721 - 0.61803(3.4721 - 1) = 1.944"
+            ]
+          }
+        ]
+      },
+      "prompt": "Use golden-section search to minimize \\(f(x) = x + \\frac{4}{x}\\) on [1, 5]. (a) Find d and the two interior points. (b) Evaluate f at both points and give the new interval. (c) Find the one new interior point needed in the next iteration.",
+      "answer": "(a) d 는 2.47, 내부점은 3.47 과 2.53, (b) 함숫값은 4.62 와 4.11 이라 새 구간은 아래끝 1 부터 3.47 까지, (c) 새로 계산할 내부점은 1.944 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 황금비로 두 내부점을 잡습니다",
+          "equations": [
+            "d = (\\phi - 1)(x_u - x_l)",
+            "d = 0.61803(4) = 2.47, \\quad x_1 = 3.47, \\quad x_2 = 2.53"
+          ]
+        },
+        {
+          "text": "(b) 두 점의 함숫값을 견줘 큰 쪽 바깥을 버립니다",
+          "equations": [
+            "f(x_1) = 4.62, \\quad f(x_2) = 4.11",
+            "f(x_2) < f(x_1) \\Rightarrow x_u = x_1 = 3.47"
+          ]
+        },
+        {
+          "text": "(c) 옛 \\(x_2\\) 가 새 \\(x_1\\) 자리에 남으므로 새 \\(x_2\\) 하나만 구합니다",
+          "equations": [
+            "x_2 = x_u - (\\phi - 1)(x_u - x_l)",
+            "x_2 = 3.4721 - 1.5279 = 1.944"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 함수식과 구간이 지문에 있어 곡선 그림이 버릴 쪽을 먼저 보여 줍니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch92-q04",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "f21",
+            "label": "1 · (a) Factor in row 2, column 1",
+            "type": "number",
+            "unit": "",
+            "answer": "2",
+            "tol": 0.001,
+            "why": "둘째 행 첫 원소 4 를 피벗 2 로 나눈 소거 인수입니다.",
+            "equations": [
+              "\\ell_{21} = \\frac{a_{21}}{a_{11}}",
+              "\\ell_{21} = \\frac{4}{2} = 2"
+            ]
+          },
+          {
+            "id": "f31",
+            "label": "2 · (a) Factor in row 3, column 1",
+            "type": "number",
+            "unit": "",
+            "answer": "-1",
+            "tol": 0.001,
+            "why": "부호까지 그대로 저장합니다.",
+            "equations": [
+              "\\ell_{31} = \\frac{a_{31}}{a_{11}}",
+              "\\ell_{31} = \\frac{-2}{2} = -1"
+            ]
+          },
+          {
+            "id": "f32",
+            "label": "3 · (a) Factor in row 3, column 2",
+            "type": "number",
+            "unit": "",
+            "answer": "1",
+            "tol": 0.001,
+            "why": "첫 소거 뒤 셋째 행은 (0, 3, 5), 둘째 행은 (0, 3, 3) 입니다.",
+            "equations": [
+              "\\ell_{32} = \\frac{a'_{32}}{a'_{22}}",
+              "\\ell_{32} = \\frac{3}{3} = 1"
+            ]
+          },
+          {
+            "id": "u33",
+            "label": "4 · (a) Last diagonal element of U",
+            "type": "number",
+            "unit": "",
+            "answer": "2",
+            "tol": 0.001,
+            "why": "둘째 소거로 셋째 행 대각이 5 − 3 이 됩니다.",
+            "equations": [
+              "u_{33} = a'_{33} - \\ell_{32}a'_{23}",
+              "u_{33} = 5 - 1(3) = 2"
+            ]
+          },
+          {
+            "id": "d2",
+            "label": "5 · (b) d2",
+            "type": "number",
+            "unit": "",
+            "answer": "0",
+            "tol": 0.001,
+            "why": "전진대입의 둘째 줄입니다.",
+            "equations": [
+              "d_2 = b_2 - \\ell_{21}d_1",
+              "d_2 = 12 - 2(6) = 0"
+            ]
+          },
+          {
+            "id": "d3",
+            "label": "6 · (b) d3",
+            "type": "number",
+            "unit": "",
+            "answer": "-2",
+            "tol": 0.001,
+            "why": "앞의 두 d 를 모두 씁니다.",
+            "equations": [
+              "d_3 = b_3 - \\ell_{31}d_1 - \\ell_{32}d_2",
+              "d_3 = -8 - (-1)(6) - 1(0) = -2"
+            ]
+          },
+          {
+            "id": "x3",
+            "label": "7 · (c) x3",
+            "type": "number",
+            "unit": "",
+            "answer": "-1",
+            "tol": 0.001,
+            "why": "후진대입은 맨 아래부터 시작합니다.",
+            "equations": [
+              "x_3 = \\frac{d_3}{u_{33}}",
+              "x_3 = \\frac{-2}{2} = -1"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "8 · (c) x2",
+            "type": "number",
+            "unit": "",
+            "answer": "1",
+            "tol": 0.001,
+            "why": "U 의 둘째 행 (0, 3, 3) 을 씁니다.",
+            "equations": [
+              "x_2 = \\frac{d_2 - u_{23}x_3}{u_{22}}",
+              "x_2 = \\frac{0 - 3(-1)}{3} = 1"
+            ]
+          },
+          {
+            "id": "x1",
+            "label": "9 · (c) x1",
+            "type": "number",
+            "unit": "",
+            "answer": "2",
+            "tol": 0.001,
+            "why": "U 의 첫 행 (2, 1, −1) 을 씁니다.",
+            "equations": [
+              "x_1 = \\frac{d_1 - u_{12}x_2 - u_{13}x_3}{u_{11}}",
+              "x_1 = \\frac{6 - 1(1) - (-1)(-1)}{2} = 2"
+            ]
+          }
+        ]
+      },
+      "prompt": "Factor A with rows (2, 1, −1), (4, 5, 1) and (−2, 2, 6) as [L][U] by Gauss elimination, with ones on the diagonal of L. Then solve Ax = b for b = (6, 12, −8). (a) Give the three elimination factors stored in L and the last diagonal element of U. (b) Solve [L]{d} = {b}. (c) Solve [U]{x} = {d}.",
+      "answer": "(a) 소거 인수는 2, −1, 1 이고 마지막 대각 원소는 2, (b) d 는 위에서부터 6, 0, −2, (c) 해는 x 가 위에서부터 2, 1, −1 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 소거 인수를 L 에 저장하고 남은 상삼각행렬을 U 로 둡니다",
+          "equations": [
+            "[L] = \\begin{bmatrix} 1 & 0 & 0 \\\\ 2 & 1 & 0 \\\\ -1 & 1 & 1 \\end{bmatrix}",
+            "[U] = \\begin{bmatrix} 2 & 1 & -1 \\\\ 0 & 3 & 3 \\\\ 0 & 0 & 2 \\end{bmatrix}"
+          ]
+        },
+        {
+          "text": "(b) 전진대입으로 d 를 위에서부터 구합니다",
+          "equations": [
+            "[L]\\{d\\} = \\{b\\}",
+            "d_1 = 6, \\quad d_2 = 12 - 2(6) = 0, \\quad d_3 = -8 + 6 - 0 = -2"
+          ]
+        },
+        {
+          "text": "(c) 후진대입으로 x 를 아래에서부터 구합니다",
+          "equations": [
+            "[U]\\{x\\} = \\{d\\}",
+            "x_3 = -1, \\quad x_2 = \\frac{0 + 3}{3} = 1, \\quad x_1 = \\frac{6 - 1 - 1}{2} = 2"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 행렬과 우변이 지문에 있어 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1",
+      "schematic": {
+        "kind": "process",
+        "title": "가우스 LU 분해 및 전진·후진 대입 2단계 해법",
+        "in": "우변 b = (6, 12, −8)",
+        "mid": "② 벡터 d",
+        "out": "해 x = (2, 1, −1)",
+        "stages": [
+          {
+            "box": "전진대입 단계",
+            "top": "소거인수 2, −1, 1 → d=(6, 0, −2)"
+          },
+          {
+            "box": "후진대입 단계",
+            "bottom": "끝 대각원소 u₃₃ = 2"
+          }
+        ]
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "제1성분 (i = 1)",
+          "제2성분 (i = 2)",
+          "제3성분 (i = 3)"
+        ],
+        "rows": [
+          [
+            "구분: LU 소거 인수 · 우변 벡터"
+          ],
+          [
+            "우변 원소 \\(b_i\\)",
+            {
+              "v": "6",
+              "k": "given"
+            },
+            {
+              "v": "12",
+              "k": "given"
+            },
+            {
+              "v": "-8",
+              "k": "given"
+            }
+          ],
+          [
+            "하삼각 소거 인수 · \\(u_{33}\\)",
+            {
+              "v": "\\(f_{21} = 2\\)",
+              "k": "goal"
+            },
+            {
+              "v": "\\(f_{31} = -1,\\; f_{32} = 1\\)",
+              "k": "goal"
+            },
+            {
+              "v": "\\(u_{33} = 2\\)",
+              "k": "goal"
+            }
+          ],
+          [
+            "구분: 전진대입 · 후진대입 결과"
+          ],
+          [
+            "중간벡터 \\(d_i\\) (\\([L]\\{d\\}=\\{b\\}\\))",
+            {
+              "v": "6",
+              "k": "goal"
+            },
+            {
+              "v": "0",
+              "k": "goal"
+            },
+            {
+              "v": "-2",
+              "k": "goal"
+            }
+          ],
+          [
+            "최종 해 \\(x_i\\) (\\([U]\\{x\\}=\\{d\\}\\))",
+            {
+              "v": "2",
+              "k": "goal"
+            },
+            {
+              "v": "1",
+              "k": "goal"
+            },
+            {
+              "v": "-1",
+              "k": "goal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ch92-q05",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "nA",
+            "label": "1 · (a) Row-sum norm of A",
+            "type": "number",
+            "unit": "",
+            "answer": "7",
+            "tol": 0.001,
+            "why": "행마다 절댓값을 더해 큰 쪽을 고릅니다(7 과 6.9).",
+            "equations": [
+              "\\|A\\|_\\infty = \\max_i \\sum_j |a_{ij}|",
+              "\\|A\\|_\\infty = \\max(4 + 3,\\ 3.9 + 3) = 7"
+            ]
+          },
+          {
+            "id": "nI",
+            "label": "2 · (b) Row-sum norm of the inverse",
+            "type": "number",
+            "unit": "",
+            "answer": "26.3",
+            "tol": 0.1,
+            "why": "행렬식이 0.3 이라 역행렬은 행이 (10, −10), (−13, 13.33) 입니다.",
+            "equations": [
+              "A^{-1} = \\frac{1}{a_{11}a_{22} - a_{12}a_{21}}\\begin{bmatrix} a_{22} & -a_{12} \\\\ -a_{21} & a_{11} \\end{bmatrix}",
+              "\\|A^{-1}\\|_\\infty = \\max(10 + 10,\\ 13 + 13.333) = 26.3"
+            ]
+          },
+          {
+            "id": "cond",
+            "label": "3 · (c) Condition number",
+            "type": "number",
+            "unit": "",
+            "answer": "184.3",
+            "tol": 0.1,
+            "why": "두 노름을 곱합니다.",
+            "equations": [
+              "\\text{Cond}[A] = \\|A\\|\\,\\|A^{-1}\\|",
+              "\\text{Cond}[A] = 7(26.333) = 184.3"
+            ]
+          },
+          {
+            "id": "lost",
+            "label": "4 · (c) Digits lost",
+            "type": "number",
+            "unit": "",
+            "answer": "2.27",
+            "tol": 0.01,
+            "why": "7자리로 계산하면 약 7 − 2.27 = 4.73, 그러니 약 4자리를 믿습니다.",
+            "equations": [
+              "c = \\log_{10}\\text{Cond}[A]",
+              "c = \\log_{10}184.3 = 2.27"
+            ]
+          }
+        ]
+      },
+      "prompt": "For the matrix A with rows (4, 3) and (3.9, 3), find (a) the row-sum norm of A, (b) the inverse of A and its row-sum norm, and (c) the condition number. Estimate how many significant digits of a solution can be trusted when the computer carries 7 digits.",
+      "answer": "(a) 행합 노름은 7, (b) 역행렬의 행합 노름은 26.3, (c) 조건수는 184.3 이고 잃는 자릿수가 약 2.27 이라 해는 약 4자리까지 믿을 수 있습니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 행마다 절댓값을 더해 큰 값을 고릅니다",
+          "equations": [
+            "\\|A\\|_\\infty = \\max_i \\sum_j |a_{ij}|",
+            "\\|A\\|_\\infty = \\max(7,\\ 6.9) = 7"
+          ]
+        },
+        {
+          "text": "(b) 행렬식이 0.3 으로 작아 역행렬 원소가 커집니다",
+          "equations": [
+            "A^{-1} = \\frac{1}{0.3}\\begin{bmatrix} 3 & -3 \\\\ -3.9 & 4 \\end{bmatrix} = \\begin{bmatrix} 10 & -10 \\\\ -13 & 13.33 \\end{bmatrix}",
+            "\\|A^{-1}\\|_\\infty = \\max(10 + 10,\\ 13 + 13.33) = \\max(20,\\ 26.33) = 26.3"
+          ]
+        },
+        {
+          "text": "(c) 조건수의 상용로그만큼 자릿수를 잃습니다",
+          "equations": [
+            "\\text{Cond}[A] = 7(26.333) = 184.3",
+            "7 - \\log_{10}\\text{Cond}[A] = 7 - \\log_{10}184.3 = 4.73"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 2×2 행렬 하나가 답을 다 정해 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch92-q06",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "dd",
+            "label": "1 · (a) Diagonal dominance",
+            "prompt": "State whether each row is diagonally dominant.",
+            "type": "written",
+            "why": "행마다 8 > 3, 7 > 3, 10 > 3 이라 세 행 모두 대각지배이고 수렴이 보장됩니다."
+          },
+          {
+            "id": "x1",
+            "label": "2 · (b) First unknown after two iterations",
+            "type": "number",
+            "unit": "",
+            "answer": "1.653",
+            "tol": 0.001,
+            "why": "첫 반복은 1.25, −0.6071, 2.0107 이고, 둘째 반복의 \\(x_1\\) 은 첫 반복의 \\(x_2\\), \\(x_3\\) 을 씁니다.",
+            "equations": [
+              "x_1 = \\frac{b_1 - a_{12}x_2 - a_{13}x_3}{a_{11}}",
+              "x_1 = \\frac{10 - 2(-0.6071) + 2.0107}{8} = 1.653"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "3 · (b) Second unknown after two iterations",
+            "type": "number",
+            "unit": "",
+            "answer": "-1.239",
+            "tol": 0.001,
+            "why": "방금 구한 \\(x_1 = 1.653\\) 을 곧바로 씁니다.",
+            "equations": [
+              "x_2 = \\frac{b_2 - a_{21}x_1 - a_{23}x_3}{a_{22}}",
+              "x_2 = \\frac{-3 - 1.6531 - 2(2.0107)}{7} = -1.239"
+            ]
+          },
+          {
+            "id": "x3",
+            "label": "4 · (b) Third unknown after two iterations",
+            "type": "number",
+            "unit": "",
+            "answer": "2.15",
+            "tol": 0.01,
+            "why": "새 \\(x_1\\), \\(x_2\\) 를 모두 씁니다.",
+            "equations": [
+              "x_3 = \\frac{b_3 - a_{31}x_1 - a_{32}x_2}{a_{33}}",
+              "x_3 = \\frac{17 + 2(1.6531) - (-1.2392)}{10} = 2.15"
+            ]
+          },
+          {
+            "id": "ea",
+            "label": "5 · (c) Error of the third unknown",
+            "type": "number",
+            "unit": "%",
+            "answer": "6.68",
+            "tol": 0.01,
+            "why": "첫 반복의 \\(x_3 = 2.0107\\) 과 견줍니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x_3^{\\text{new}} - x_3^{\\text{old}}}{x_3^{\\text{new}}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{2.1545 - 2.0107}{2.1545}\\right| \\times 100\\,\\% = 6.68\\,\\%"
+            ]
+          }
+        ]
+      },
+      "prompt": "Solve \\(8x_1 + 2x_2 - x_3 = 10\\), \\(x_1 + 7x_2 + 2x_3 = -3\\), \\(-2x_1 + x_2 + 10x_3 = 17\\) by Gauss-Seidel starting from zero. (a) Check diagonal dominance. (b) Find all three unknowns after two iterations. (c) Find the approximate relative error of the third unknown in the second iteration.",
+      "answer": "(a) 세 행 모두 대각지배, (b) 둘째 반복 뒤 해는 위에서부터 1.653, −1.239, 2.15, (c) 셋째 미지수의 근사 상대오차는 6.68 % 입니다",
+      "solutionOutline": [
+        "(a) 행마다 대각 원소가 나머지 절댓값 합보다 커서(8 > 3, 7 > 3, 10 > 3) 수렴이 보장됩니다",
+        {
+          "text": "(b) 첫 반복은 영벡터에서 시작해 새 값을 곧바로 다음 식에 넣습니다",
+          "equations": [
+            "x_1 = \\frac{10}{8} = 1.25, \\quad x_2 = \\frac{-3 - 1.25}{7} = -0.6071",
+            "x_3 = \\frac{17 + 2.5 + 0.6071}{10} = 2.011"
+          ]
+        },
+        {
+          "text": "둘째 반복도 같은 순서입니다",
+          "equations": [
+            "x_1 = \\frac{10 - 2(-0.6071) + 2.011}{8} = 1.653, \\quad x_2 = \\frac{-3 - 1.653 - 2(2.011)}{7} = -1.239",
+            "x_3 = \\frac{17 + 2(1.653) + 1.239}{10} = 2.15"
+          ]
+        },
+        {
+          "text": "(c) 셋째 미지수의 두 반복값을 견줍니다",
+          "equations": [
+            "\\varepsilon_a = \\left|\\frac{x_3^{\\text{new}} - x_3^{\\text{old}}}{x_3^{\\text{new}}}\\right| \\times 100\\,\\%",
+            "\\varepsilon_a = \\left|\\frac{2.1545 - 2.0107}{2.1545}\\right| \\times 100\\,\\% = 6.68\\,\\%"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 세 식이 지문에 있어 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1",
+      "schematic": {
+        "kind": "process",
+        "title": "3원 연립방정식 가우스-자이델 2회 반복 추적",
+        "in": "초기값 (0, 0, 0)",
+        "mid": "② 1회 후",
+        "out": "2회 (1.653, −1.239, 2.15)",
+        "stages": [
+          {
+            "box": "1회 즉시 갱신",
+            "top": "대각지배 확인 (8>3, 7>3, 10>3)"
+          },
+          {
+            "box": "2회 즉시 갱신",
+            "bottom": "x₃ 상대오차 6.68 %"
+          }
+        ]
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "미지수 항목",
+          "초기값 (k = 0)",
+          "1회 반복 (k = 1)",
+          "2회 반복 (k = 2)"
+        ],
+        "rows": [
+          [
+            "구분: 대각지배 조건 · 미지수별 반복값"
+          ],
+          [
+            "\\(x_1\\) (\\(|8| > |2|+|-1|\\))",
+            {
+              "v": "0",
+              "k": "given"
+            },
+            {
+              "v": "1.25",
+              "k": "calc"
+            },
+            {
+              "v": "1.653",
+              "k": "goal"
+            }
+          ],
+          [
+            "\\(x_2\\) (\\(|7| > |1|+|2|\\))",
+            {
+              "v": "0",
+              "k": "given"
+            },
+            {
+              "v": "-0.6071",
+              "k": "calc"
+            },
+            {
+              "v": "-1.239",
+              "k": "goal"
+            }
+          ],
+          [
+            "\\(x_3\\) (\\(|10| > |-2|+|1|\\))",
+            {
+              "v": "0",
+              "k": "given"
+            },
+            {
+              "v": "2.011",
+              "k": "calc"
+            },
+            {
+              "v": "2.15 (오차 6.68 %)",
+              "k": "goal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ch92-q07",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "trap",
+            "label": "1 · (a) Trapezoidal distance",
+            "type": "number",
+            "unit": "m",
+            "answer": "49.8",
+            "tol": 0.1,
+            "why": "안쪽 세 값에만 2 를 곱합니다.",
+            "equations": [
+              "I = \\frac{h}{2}\\left[f(x_0) + 2\\sum_{i=1}^{n-1} f(x_i) + f(x_n)\\right]",
+              "I = \\frac{1}{2}\\left[0 + 2(4.3 + 10.4 + 19.5) + 31.2\\right] = 49.8"
+            ]
+          },
+          {
+            "id": "simp",
+            "label": "2 · (b) Simpson distance",
+            "type": "number",
+            "unit": "m",
+            "answer": "49.1",
+            "tol": 0.1,
+            "why": "구간 수 4 가 짝수라 쓸 수 있습니다. 홀수 번째에 4, 짝수 번째 안쪽 점에 2 를 곱합니다.",
+            "equations": [
+              "I = \\frac{h}{3}\\left[f(x_0) + 4\\sum_{i=1,3,5}^{n-1} f(x_i) + 2\\sum_{i=2,4,6}^{n-2} f(x_i) + f(x_n)\\right]",
+              "I = \\frac{1}{3}\\left[0 + 4(4.3 + 19.5) + 2(10.4) + 31.2\\right] = 49.1"
+            ]
+          },
+          {
+            "id": "dh",
+            "label": "3 · (c) Centered difference, h = 2 s",
+            "type": "number",
+            "unit": "\\(\\mathrm{m/s^2}\\)",
+            "answer": "7.80",
+            "tol": 0.01,
+            "why": "t = 0 과 t = 4 의 값을 씁니다.",
+            "equations": [
+              "D(h) = \\frac{f(x_{i+1}) - f(x_{i-1})}{2h}",
+              "D(2) = \\frac{31.2 - 0}{2(2)} = 7.80"
+            ]
+          },
+          {
+            "id": "dh2",
+            "label": "4 · (c) Centered difference, h = 1 s",
+            "type": "number",
+            "unit": "\\(\\mathrm{m/s^2}\\)",
+            "answer": "7.60",
+            "tol": 0.01,
+            "why": "t = 1 과 t = 3 의 값을 씁니다.",
+            "equations": [
+              "D(h) = \\frac{f(x_{i+1}) - f(x_{i-1})}{2h}",
+              "D(1) = \\frac{19.5 - 4.3}{2(1)} = 7.60"
+            ]
+          },
+          {
+            "id": "rich",
+            "label": "5 · (c) Richardson estimate",
+            "type": "number",
+            "unit": "\\(\\mathrm{m/s^2}\\)",
+            "answer": "7.53",
+            "tol": 0.01,
+            "why": "작은 걸음의 추정에 가중치 4 를 줍니다.",
+            "equations": [
+              "D \\approx \\frac{1}{3}\\left[4D\\left(\\frac{h}{2}\\right) - D(h)\\right]",
+              "D \\approx \\frac{4(7.6) - 7.8}{3} = 7.53"
+            ]
+          }
+        ]
+      },
+      "prompt": "A car's speed is logged at t = 0, 1, 2, 3, 4 s as v = 0, 4.3, 10.4, 19.5, 31.2 m/s. Find the distance travelled by (a) the composite trapezoidal rule and (b) the composite Simpson's \\(\\frac{1}{3}\\) rule. (c) Estimate the acceleration at t = 2 s by centered differences with h = 2 s and h = 1 s, then improve it by Richardson extrapolation.",
+      "answer": "(a) 사다리꼴 공식의 거리는 49.8 m, (b) 심슨 공식의 거리는 49.1 m, (c) 가속도는 큰 걸음에서 7.80 \\(\\mathrm{m/s^2}\\), 작은 걸음에서 7.60 \\(\\mathrm{m/s^2}\\), 리처드슨 외삽으로 7.53 \\(\\mathrm{m/s^2}\\) 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 다중 사다리꼴 공식은 안쪽 점에 2 를 곱합니다",
+          "equations": [
+            "I = \\frac{h}{2}\\left[f(x_0) + 2\\sum_{i=1}^{n-1} f(x_i) + f(x_n)\\right]",
+            "I = \\frac{1}{2}(99.6) = 49.8\\ \\mathrm{m}"
+          ]
+        },
+        {
+          "text": "(b) 다중 심슨 공식은 홀수 번째에 4, 짝수 번째 안쪽 점에 2 를 곱합니다",
+          "equations": [
+            "I = \\frac{h}{3}\\left[f(x_0) + 4\\sum_{i=1,3,5}^{n-1} f(x_i) + 2\\sum_{i=2,4,6}^{n-2} f(x_i) + f(x_n)\\right]",
+            "I = \\frac{1}{3}(147.2) = 49.1\\ \\mathrm{m}"
+          ]
+        },
+        {
+          "text": "(c) 걸음 크기가 다른 중심차분 둘을 리처드슨 외삽으로 묶습니다",
+          "equations": [
+            "D(2) = 7.80, \\quad D(1) = 7.60",
+            "D \\approx \\frac{4(7.6) - 7.8}{3} = 7.53\\ \\mathrm{m/s^2}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 다섯 표본값이 지문에 있어 그래프가 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch92-q17",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "a0",
+            "label": "1 · (a) Mean term",
+            "type": "number",
+            "unit": "bar",
+            "answer": "10.00",
+            "tol": 0.005,
+            "why": "네 표본의 평균입니다.",
+            "equations": [
+              "A_0 = \\frac{\\sum y_i}{n}",
+              "A_0 = \\frac{14 + 12 + 6 + 8}{4} = 10.00"
+            ]
+          },
+          {
+            "id": "a1",
+            "label": "2 · (a) Cosine coefficient",
+            "type": "number",
+            "unit": "bar",
+            "answer": "4.00",
+            "tol": 0.005,
+            "why": "\\(\\omega_0t_i\\) 가 0, 90°, 180°, 270° 라 코사인은 1, 0, −1, 0 입니다.",
+            "equations": [
+              "A_1 = \\frac{2}{n}\\sum y_i\\cos(\\omega_0t_i)",
+              "A_1 = \\frac{2}{4}\\left[14(1) + 12(0) + 6(-1) + 8(0)\\right] = 4.00"
+            ]
+          },
+          {
+            "id": "b1",
+            "label": "3 · (a) Sine coefficient",
+            "type": "number",
+            "unit": "bar",
+            "answer": "2.00",
+            "tol": 0.005,
+            "why": "같은 네 각에서 사인은 0, 1, 0, −1 입니다.",
+            "equations": [
+              "B_1 = \\frac{2}{n}\\sum y_i\\sin(\\omega_0t_i)",
+              "B_1 = \\frac{2}{4}\\left[14(0) + 12(1) + 6(0) + 8(-1)\\right] = 2.00"
+            ]
+          },
+          {
+            "id": "c2",
+            "label": "4 · (b) First interior spline coefficient",
+            "type": "number",
+            "unit": "",
+            "answer": "-4.80",
+            "tol": 0.01,
+            "why": "자연 끝 조건으로 \\(c_1 = c_4 = 0\\) 이고 h = 1 이라 안쪽 두 마디의 식만 남습니다.",
+            "equations": [
+              "h_{i-1}c_{i-1} + 2(h_{i-1} + h_i)c_i + h_ic_{i+1} = 3\\left[\\frac{f_{i+1} - f_i}{h_i} - \\frac{f_i - f_{i-1}}{h_{i-1}}\\right]",
+              "4c_2 + c_3 = 3\\left[(-6) - (-2)\\right] = -12",
+              "c_2 + 4c_3 = 3\\left[2 - (-6)\\right] = 24",
+              "c_2 = \\frac{4(-12) - 24}{15} = -4.80"
+            ]
+          },
+          {
+            "id": "c3",
+            "label": "5 · (b) Second interior spline coefficient",
+            "type": "number",
+            "unit": "",
+            "answer": "7.20",
+            "tol": 0.01,
+            "why": "같은 2×2 연립방정식의 다른 근입니다.",
+            "equations": [
+              "c_2 + 4c_3 = 24",
+              "c_3 = \\frac{4(24) - (-12)}{15} = 7.20"
+            ]
+          },
+          {
+            "id": "s",
+            "label": "6 · (c) Spline value",
+            "type": "number",
+            "unit": "bar",
+            "answer": "8.70",
+            "tol": 0.01,
+            "why": "t = 1.5 s 는 둘째 구간 [1, 2] 에 있어 그 구간의 b, d 를 먼저 구합니다.",
+            "equations": [
+              "b_i = \\frac{f_{i+1} - f_i}{h_i} - \\frac{h_i}{3}(2c_i + c_{i+1})",
+              "b_2 = (-6) - \\frac{1}{3}\\left[2(-4.8) + 7.2\\right] = -5.20",
+              "d_i = \\frac{c_{i+1} - c_i}{3h_i}",
+              "d_2 = \\frac{7.2 - (-4.8)}{3(1)} = 4.00",
+              "s_2(1.5) = 12 + (-5.2)(0.5) + (-4.8)(0.5^2) + 4(0.5^3) = 8.70"
+            ]
+          }
+        ]
+      },
+      "prompt": "One period (T = 4 s) gives p = 14, 12, 6, 8 bar at t = 0, 1, 2, 3 s (\\(\\omega_0 = \\frac{\\pi}{2}\\,\\mathrm{rad/s}\\)). (a) Fit \\(p = A_0 + A_1\\cos(\\omega_0t) + B_1\\sin(\\omega_0t)\\) by least squares. (b) For a natural cubic spline through these points, find c at t = 1 s and 2 s. (c) Evaluate it at t = 1.5 s.",
+      "answer": "(a) \\(A_0 = 10.00\\) bar, \\(A_1 = 4.00\\) bar, \\(B_1 = 2.00\\) bar, (b) \\(c_2 = -4.80\\), \\(c_3 = 7.20\\), (c) 스플라인 값은 8.70 bar 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 한 주기를 고르게 나눈 표본이라 계수가 합 하나씩으로 나옵니다",
+          "equations": [
+            "A_0 = \\frac{40}{4} = 10.00",
+            "A_1 = \\frac{2}{4}(14 - 6) = 4.00, \\quad B_1 = \\frac{2}{4}(12 - 8) = 2.00"
+          ]
+        },
+        {
+          "text": "(b) 자연 끝 조건으로 삼중대각 방정식이 2×2 가 됩니다",
+          "equations": [
+            "4c_2 + c_3 = -12, \\quad c_2 + 4c_3 = 24",
+            "c_2 = -4.80, \\quad c_3 = 7.20"
+          ]
+        },
+        {
+          "text": "(c) 둘째 구간의 삼차식으로 평가합니다",
+          "equations": [
+            "b_2 = -5.20, \\quad d_2 = 4.00",
+            "s_2(1.5) = 12 + (-5.2)(0.5) + (-4.8)(0.5^2) + 4(0.5^3) = 8.70\\ \\mathrm{bar}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 네 표본값이 지문에 있어 그래프가 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1",
+      "schematic": {
+        "kind": "network",
+        "title": "주기 압력 표본 4점의 최소제곱 조화회귀 대 자연 3차 스플라인",
+        "in": "압력 4점 (14, 12, 6, 8)",
+        "out": "t = 1.5 s 압력 평가",
+        "branches": [
+          "조화회귀 3계수",
+          "스플라인 8.70 bar"
+        ]
+      },
+      "stateTable": {
+        "layout": "rows",
+        "cols": [
+          "절점 i",
+          "시각 t [s]",
+          "압력 p [bar]",
+          "스플라인 2차 계수 \\(c_i\\)",
+          "회귀 · 보간 결과"
+        ],
+        "rows": [
+          [
+            "구분: 1주기(T = 4 s) 등간격 표본 · 스플라인 · 조화회귀"
+          ],
+          [
+            "절점 1",
+            {
+              "v": "0",
+              "k": "given"
+            },
+            {
+              "v": "14",
+              "k": "given"
+            },
+            {
+              "v": "\\(c_1 = 0\\)",
+              "k": "given"
+            },
+            {
+              "v": "\\(A_0 = 10.00\\,\\mathrm{bar}\\)",
+              "k": "goal"
+            }
+          ],
+          [
+            "절점 2 (구간 2 시작)",
+            {
+              "v": "1",
+              "k": "given"
+            },
+            {
+              "v": "12",
+              "k": "given"
+            },
+            {
+              "v": "\\(c_2 = -4.80\\)",
+              "k": "goal"
+            },
+            {
+              "v": "\\(A_1 = 4.00\\,\\mathrm{bar}\\)",
+              "k": "goal"
+            }
+          ],
+          [
+            "절점 3",
+            {
+              "v": "2",
+              "k": "given"
+            },
+            {
+              "v": "6",
+              "k": "given"
+            },
+            {
+              "v": "\\(c_3 = 7.20\\)",
+              "k": "goal"
+            },
+            {
+              "v": "\\(B_1 = 2.00\\,\\mathrm{bar}\\)",
+              "k": "goal"
+            }
+          ],
+          [
+            "절점 4 · 보간점",
+            {
+              "v": "3 (평가 t=1.5)",
+              "k": "given"
+            },
+            {
+              "v": "8",
+              "k": "given"
+            },
+            {
+              "v": "\\(c_4 = 0\\)",
+              "k": "given"
+            },
+            {
+              "v": "\\(s_2(1.5) = 8.70\\,\\mathrm{bar}\\)",
+              "k": "goal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ch92-q08",
+      "difficulty": "advanced",
+      "exam": {
+        "steps": [
+          {
+            "id": "a1",
+            "label": "1 · (a) Slope",
+            "type": "number",
+            "unit": "",
+            "answer": "2.05",
+            "tol": 0.01,
+            "why": "합은 \\(\\sum x_i = 21\\), \\(\\sum y_i = 48.2\\), \\(\\sum x_i y_i = 204.5\\), \\(\\sum x_i^2 = 91\\) 입니다.",
+            "equations": [
+              "a_1 = \\frac{n\\sum x_i y_i - \\sum x_i\\sum y_i}{n\\sum x_i^2 - (\\sum x_i)^2}",
+              "a_1 = \\frac{6(204.5) - 21(48.2)}{6(91) - 21^2} = 2.05"
+            ]
+          },
+          {
+            "id": "a0",
+            "label": "2 · (a) Intercept",
+            "type": "number",
+            "unit": "",
+            "answer": "0.873",
+            "tol": 0.002,
+            "why": "두 평균 \\(x_m = 3.5\\), \\(y_m = 8.0333\\) 을 씁니다.",
+            "equations": [
+              "a_0 = y_m - a_1x_m",
+              "a_0 = 8.0333 - 2.0457(3.5) = 0.873"
+            ]
+          },
+          {
+            "id": "r2",
+            "label": "3 · (b) Coefficient of determination",
+            "type": "number",
+            "unit": "",
+            "answer": "0.997",
+            "tol": 0.001,
+            "why": "\\(SS_T = 73.49\\), \\(SS_E = 0.2568\\) 입니다.",
+            "equations": [
+              "R^2 = 1 - \\frac{SS_E}{SS_T}",
+              "R^2 = 1 - \\frac{0.2568}{73.49} = 0.997"
+            ]
+          },
+          {
+            "id": "y7",
+            "label": "4 · (c) Prediction at x = 7",
+            "type": "number",
+            "unit": "",
+            "answer": "15.19",
+            "tol": 0.01,
+            "why": "자료 범위(1~6) 바로 밖이라 외삽입니다.",
+            "equations": [
+              "y = a_0 + a_1x",
+              "y = 0.8733 + 2.0457(7) = 15.19"
+            ]
+          }
+        ]
+      },
+      "prompt": "Fit a straight line \\(y = a_0 + a_1x\\) by least squares to the data x = 1, 2, 3, 4, 5, 6 and y = 2.9, 5.2, 6.8, 9.1, 10.8, 13.4. Find (a) the slope and intercept, (b) the coefficient of determination, and (c) the value the line predicts at x = 7.",
+      "answer": "(a) 기울기 2.05, 절편 0.873, (b) 결정계수 0.997, (c) 예측값은 15.19 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 네 가지 합을 구해 정규방정식의 기울기 식에 넣습니다",
+          "equations": [
+            "a_1 = \\frac{n\\sum x_i y_i - \\sum x_i\\sum y_i}{n\\sum x_i^2 - (\\sum x_i)^2}",
+            "a_1 = \\frac{1227 - 1012.2}{546 - 441} = 2.05"
+          ]
+        },
+        {
+          "text": "절편은 직선이 두 평균의 점을 지난다는 데서 나옵니다",
+          "equations": [
+            "a_0 = y_m - a_1x_m",
+            "a_0 = 8.0333 - 2.0457(3.5) = 0.873"
+          ]
+        },
+        {
+          "text": "(b) 잔차제곱합을 평균 둘레 제곱합과 견줍니다",
+          "equations": [
+            "R^2 = 1 - \\frac{SS_E}{SS_T}",
+            "R^2 = 1 - \\frac{0.2568}{73.49} = 0.997"
+          ]
+        },
+        {
+          "text": "(c) 직선식에 넣는데, 결정계수가 높아도 자료 밖 예측은 직선 관계가 이어진다는 가정에 기댑니다",
+          "equations": [
+            "y = a_0 + a_1x",
+            "y = 0.8733 + 2.0457(7) = 15.19"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 여섯 자료점이 지문에 있어 산점도가 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch92-q09",
+      "difficulty": "basic",
+      "exam": {
+        "steps": [
+          {
+            "id": "s1",
+            "label": "1.",
+            "prompt": "The matrix product AB is defined only when the number of columns of A equals the number of rows of B.",
+            "type": "ox",
+            "answer": true,
+            "why": "A 의 행과 B 의 열을 원소끼리 곱해 더하므로 두 길이가 같아야 합니다."
+          },
+          {
+            "id": "s2",
+            "label": "2.",
+            "prompt": "Gauss-Seidel iteration always diverges when the coefficient matrix is not diagonally dominant.",
+            "type": "ox",
+            "answer": false,
+            "why": "대각지배는 충분조건일 뿐이라, 대각지배가 아니어도 수렴할 수 있습니다."
+          },
+          {
+            "id": "s3",
+            "label": "3.",
+            "prompt": "The power method converges to the eigenvalue of smallest magnitude.",
+            "type": "ox",
+            "answer": false,
+            "why": "곱할 때마다 절댓값이 가장 큰 고유값의 성분이 커지므로 그 값으로 수렴합니다."
+          },
+          {
+            "id": "s4",
+            "label": "4.",
+            "prompt": "A coefficient of determination close to one proves that a straight line is the right model.",
+            "type": "ox",
+            "answer": false,
+            "why": "곡선 관계도 높은 결정계수를 줄 수 있어 잔차를 함께 봐야 합니다."
+          },
+          {
+            "id": "s5",
+            "label": "5.",
+            "prompt": "The composite Simpson's \\(\\frac{1}{3}\\) rule needs an even number of segments.",
+            "type": "ox",
+            "answer": true,
+            "why": "두 구간씩 묶어 포물선을 맞추므로 구간 수가 짝수여야 합니다."
+          }
+        ]
+      },
+      "prompt": "Judge each statement below about matrices, iterative methods, eigenvalues, regression and integration as true or false. Each correct judgement earns one mark.",
+      "answer": "1 O · 2 X · 3 X · 4 X · 5 O 입니다",
+      "solutionOutline": [
+        "다섯 진술은 1판과 겹치지 않는 장(8장, 12장, 13장, 14장, 19장)을 건드립니다",
+        "2, 3, 4 는 「충분조건을 필요조건으로」, 「최대를 최소로」, 「적합도를 모델 타당성으로」 바꿔 읽은 함정입니다",
+        "1 과 5 는 방법이 쓰이기 위한 조건입니다"
+      ],
+      "noDiagramReason": "기준 ⑶ — 진술의 참·거짓을 가리는 문항이라 그릴 형상이 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch92-q10",
+      "difficulty": "basic",
+      "exam": {
+        "steps": [
+          {
+            "id": "lam1",
+            "label": "1 · Larger eigenvalue",
+            "type": "number",
+            "unit": "",
+            "answer": "5",
+            "tol": 0.001,
+            "why": "특성방정식 \\(\\lambda^2 - 3\\lambda - 10 = 0\\) 의 큰 근입니다.",
+            "equations": [
+              "\\lambda = \\frac{(a_{11} + a_{22}) \\pm \\sqrt{D}}{2}",
+              "\\lambda = \\frac{3 + \\sqrt{9 + 40}}{2} = 5"
+            ]
+          },
+          {
+            "id": "lam2",
+            "label": "2 · Smaller eigenvalue",
+            "type": "number",
+            "unit": "",
+            "answer": "-2",
+            "tol": 0.001,
+            "why": "행렬식이 음수라 두 근의 부호가 다릅니다.",
+            "equations": [
+              "\\lambda = \\frac{(a_{11} + a_{22}) \\pm \\sqrt{D}}{2}",
+              "\\lambda = \\frac{3 - \\sqrt{9 + 40}}{2} = -2"
+            ]
+          },
+          {
+            "id": "pm",
+            "label": "3 · Power method",
+            "prompt": "Answer with the eigenvalue.",
+            "type": "written",
+            "why": "절댓값이 5 > 2 이므로 멱승법은 5 로 수렴합니다. 부호가 아니라 크기로 고릅니다."
+          }
+        ]
+      },
+      "prompt": "For the matrix A with rows (2, 3) and (4, 1), find both eigenvalues from the characteristic equation and say which one the power method would converge to.",
+      "answer": "고유값은 5 와 −2 이고, 멱승법은 절댓값이 큰 5 로 수렴합니다",
+      "solutionOutline": [
+        {
+          "text": "특성방정식을 세우고 근의 공식으로 풉니다",
+          "equations": [
+            "\\lambda^2 - (a_{11} + a_{22})\\lambda + (a_{11}a_{22} - a_{12}a_{21}) = 0",
+            "\\lambda^2 - 3\\lambda - 10 = 0, \\quad \\lambda = 5, -2"
+          ]
+        },
+        "멱승법은 절댓값이 가장 큰 고유값을 찾으므로 5 입니다"
+      ],
+      "noDiagramReason": "기준 ⑷ — 행렬 네 원소가 답을 다 정해 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch92-q11",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "d",
+            "label": "1 · (a) Distance d",
+            "type": "number",
+            "unit": "",
+            "answer": "1.236",
+            "tol": 0.002,
+            "why": "구간 길이 2 에 0.618 을 곱합니다.",
+            "equations": [
+              "d = (\\phi - 1)(x_u - x_l)",
+              "d = 0.61803(2 - 0) = 1.236"
+            ]
+          },
+          {
+            "id": "x1",
+            "label": "2 · (a) Upper interior point",
+            "type": "number",
+            "unit": "",
+            "answer": "1.236",
+            "tol": 0.002,
+            "why": "아래끝이 0 이라 d 와 같습니다.",
+            "equations": [
+              "x_1 = x_l + (\\phi - 1)(x_u - x_l)",
+              "x_1 = 0 + 1.2361 = 1.236"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "3 · (a) Lower interior point",
+            "type": "number",
+            "unit": "",
+            "answer": "0.764",
+            "tol": 0.002,
+            "why": "위끝에서 d 를 뺍니다.",
+            "equations": [
+              "x_2 = x_u - d",
+              "x_2 = 2 - 1.2361 = 0.764"
+            ]
+          },
+          {
+            "id": "f1",
+            "label": "4 · (b) f at the upper point",
+            "type": "number",
+            "unit": "",
+            "answer": "-0.266",
+            "tol": 0.002,
+            "why": "함수식에 그대로 넣습니다.",
+            "equations": [
+              "f(x) = e^{x} - 3x",
+              "f(1.2361) = e^{1.2361} - 3(1.2361) = -0.266"
+            ]
+          },
+          {
+            "id": "f2",
+            "label": "5 · (b) f at the lower point",
+            "type": "number",
+            "unit": "",
+            "answer": "-0.1451",
+            "tol": 0.0002,
+            "why": "\\(f(x_1)\\) 이 더 작으므로 \\(x_2\\) 바깥인 [0, 0.764] 를 버립니다.",
+            "equations": [
+              "f(x) = e^{x} - 3x",
+              "f(0.7639) = e^{0.7639} - 3(0.7639) = -0.145"
+            ]
+          },
+          {
+            "id": "int",
+            "label": "6 · (b) New interval",
+            "prompt": "Give the new interval.",
+            "type": "written",
+            "why": "새 구간은 [0.764, 2] 이고, 옛 \\(x_1 = 1.236\\) 이 다음 반복의 \\(x_2\\) 가 됩니다."
+          },
+          {
+            "id": "xn",
+            "label": "7 · (c) New interior point",
+            "type": "number",
+            "unit": "",
+            "answer": "1.528",
+            "tol": 0.002,
+            "why": "새 구간의 d 로 새 \\(x_1\\) 하나만 계산합니다.",
+            "equations": [
+              "x_1 = x_l + (\\phi - 1)(x_u - x_l)",
+              "x_1 = 0.7639 + 0.61803(2 - 0.7639) = 1.528"
+            ]
+          }
+        ]
+      },
+      "prompt": "Use golden-section search to minimize \\(f(x) = e^{x} - 3x\\) on [0, 2]. (a) Find d and the two interior points. (b) Evaluate f at both points and give the new interval. (c) Find the one new interior point needed in the next iteration.",
+      "answer": "(a) d 와 큰 내부점은 1.236, 작은 내부점은 0.764, (b) 함숫값은 −0.266 과 −0.1451 이라 새 구간은 0.764 부터 위끝 2 까지, (c) 새로 계산할 내부점은 1.528 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 황금비로 두 내부점을 잡습니다",
+          "equations": [
+            "d = (\\phi - 1)(x_u - x_l)",
+            "d = 1.236, \\quad x_1 = 1.236, \\quad x_2 = 0.764"
+          ]
+        },
+        {
+          "text": "(b) 두 점의 함숫값을 견줘 큰 쪽 바깥을 버립니다",
+          "equations": [
+            "f(x_1) = -0.266, \\quad f(x_2) = -0.145",
+            "f(x_1) < f(x_2) \\Rightarrow x_l = x_2 = 0.764, \\ x_u = 2"
+          ]
+        },
+        {
+          "text": "(c) 옛 \\(x_1\\) 이 새 \\(x_2\\) 자리에 남으므로 새 \\(x_1\\) 하나만 구합니다",
+          "equations": [
+            "x_1 = x_l + (\\phi - 1)(x_u - x_l)",
+            "x_1 = 0.7639 + 0.7639 = 1.528"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 함수식과 구간이 지문에 있어 곡선 그림이 버릴 쪽을 먼저 보여 줍니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch92-q12",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "f21",
+            "label": "1 · (a) Factor in row 2, column 1",
+            "type": "number",
+            "unit": "",
+            "answer": "3",
+            "tol": 0.001,
+            "why": "둘째 행 첫 원소 3 을 피벗 1 로 나눕니다.",
+            "equations": [
+              "\\ell_{21} = \\frac{a_{21}}{a_{11}}",
+              "\\ell_{21} = \\frac{3}{1} = 3"
+            ]
+          },
+          {
+            "id": "f31",
+            "label": "2 · (a) Factor in row 3, column 1",
+            "type": "number",
+            "unit": "",
+            "answer": "0",
+            "tol": 0.001,
+            "why": "셋째 행 첫 원소가 이미 0 이라 소거할 것이 없습니다.",
+            "equations": [
+              "\\ell_{31} = \\frac{a_{31}}{a_{11}}",
+              "\\ell_{31} = \\frac{0}{1} = 0"
+            ]
+          },
+          {
+            "id": "f32",
+            "label": "3 · (a) Factor in row 3, column 2",
+            "type": "number",
+            "unit": "",
+            "answer": "2",
+            "tol": 0.001,
+            "why": "첫 소거 뒤 둘째 행은 (0, 2, −2), 셋째 행은 (0, 4, 1) 입니다.",
+            "equations": [
+              "\\ell_{32} = \\frac{a'_{32}}{a'_{22}}",
+              "\\ell_{32} = \\frac{4}{2} = 2"
+            ]
+          },
+          {
+            "id": "u33",
+            "label": "4 · (a) Last diagonal element of U",
+            "type": "number",
+            "unit": "",
+            "answer": "5",
+            "tol": 0.001,
+            "why": "둘째 소거로 셋째 행 대각이 1 − 2(−2) 가 됩니다.",
+            "equations": [
+              "u_{33} = a'_{33} - \\ell_{32}a'_{23}",
+              "u_{33} = 1 - 2(-2) = 5"
+            ]
+          },
+          {
+            "id": "d2",
+            "label": "5 · (b) d2",
+            "type": "number",
+            "unit": "",
+            "answer": "-4",
+            "tol": 0.001,
+            "why": "전진대입의 둘째 줄입니다.",
+            "equations": [
+              "d_2 = b_2 - \\ell_{21}d_1",
+              "d_2 = -1 - 3(1) = -4"
+            ]
+          },
+          {
+            "id": "d3",
+            "label": "6 · (b) d3",
+            "type": "number",
+            "unit": "",
+            "answer": "5",
+            "tol": 0.001,
+            "why": "앞의 두 d 를 모두 씁니다.",
+            "equations": [
+              "d_3 = b_3 - \\ell_{31}d_1 - \\ell_{32}d_2",
+              "d_3 = -3 - 0(1) - 2(-4) = 5"
+            ]
+          },
+          {
+            "id": "x3",
+            "label": "7 · (c) x3",
+            "type": "number",
+            "unit": "",
+            "answer": "1",
+            "tol": 0.001,
+            "why": "후진대입은 맨 아래부터 시작합니다.",
+            "equations": [
+              "x_3 = \\frac{d_3}{u_{33}}",
+              "x_3 = \\frac{5}{5} = 1"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "8 · (c) x2",
+            "type": "number",
+            "unit": "",
+            "answer": "-1",
+            "tol": 0.001,
+            "why": "U 의 둘째 행 (0, 2, −2) 를 씁니다.",
+            "equations": [
+              "x_2 = \\frac{d_2 - u_{23}x_3}{u_{22}}",
+              "x_2 = \\frac{-4 - (-2)(1)}{2} = -1"
+            ]
+          },
+          {
+            "id": "x1",
+            "label": "9 · (c) x1",
+            "type": "number",
+            "unit": "",
+            "answer": "2",
+            "tol": 0.001,
+            "why": "U 의 첫 행 (1, 2, 1) 을 씁니다.",
+            "equations": [
+              "x_1 = \\frac{d_1 - u_{12}x_2 - u_{13}x_3}{u_{11}}",
+              "x_1 = \\frac{1 - 2(-1) - 1(1)}{1} = 2"
+            ]
+          }
+        ]
+      },
+      "prompt": "Factor A with rows (1, 2, 1), (3, 8, 1) and (0, 4, 1) as [L][U] by Gauss elimination, with ones on the diagonal of L. Then solve Ax = b for b = (1, −1, −3). (a) Give the three elimination factors stored in L and the last diagonal element of U. (b) Solve [L]{d} = {b}. (c) Solve [U]{x} = {d}.",
+      "answer": "(a) 소거 인수는 3, 0, 2 이고 마지막 대각 원소는 5, (b) d 는 위에서부터 1, −4, 5, (c) 해는 x 가 위에서부터 2, −1, 1 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 소거 인수를 L 에 저장하고 남은 상삼각행렬을 U 로 둡니다. 이미 0 인 원소는 인수도 0 입니다",
+          "equations": [
+            "[L] = \\begin{bmatrix} 1 & 0 & 0 \\\\ 3 & 1 & 0 \\\\ 0 & 2 & 1 \\end{bmatrix}",
+            "[U] = \\begin{bmatrix} 1 & 2 & 1 \\\\ 0 & 2 & -2 \\\\ 0 & 0 & 5 \\end{bmatrix}"
+          ]
+        },
+        {
+          "text": "(b) 전진대입으로 d 를 위에서부터 구합니다",
+          "equations": [
+            "[L]\\{d\\} = \\{b\\}",
+            "d_1 = 1, \\quad d_2 = -1 - 3 = -4, \\quad d_3 = -3 + 8 = 5"
+          ]
+        },
+        {
+          "text": "(c) 후진대입으로 x 를 아래에서부터 구합니다",
+          "equations": [
+            "[U]\\{x\\} = \\{d\\}",
+            "x_3 = 1, \\quad x_2 = \\frac{-4 + 2}{2} = -1, \\quad x_1 = 1 + 2 - 1 = 2"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 행렬과 우변이 지문에 있어 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2",
+      "schematic": {
+        "kind": "process",
+        "title": "가우스 LU 분해 및 전진·후진 대입 2단계 해법",
+        "in": "우변 b = (1, −1, −3)",
+        "mid": "② 벡터 d",
+        "out": "해 x = (2, −1, 1)",
+        "stages": [
+          {
+            "box": "전진대입 단계",
+            "top": "소거인수 3, 0, 2 → d=(1, −4, 5)"
+          },
+          {
+            "box": "후진대입 단계",
+            "bottom": "끝 대각원소 u₃₃ = 5"
+          }
+        ]
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "제1성분 (i = 1)",
+          "제2성분 (i = 2)",
+          "제3성분 (i = 3)"
+        ],
+        "rows": [
+          [
+            "구분: LU 소거 인수 · 우변 벡터"
+          ],
+          [
+            "우변 원소 \\(b_i\\)",
+            {
+              "v": "1",
+              "k": "given"
+            },
+            {
+              "v": "-1",
+              "k": "given"
+            },
+            {
+              "v": "-3",
+              "k": "given"
+            }
+          ],
+          [
+            "하삼각 소거 인수 · \\(u_{33}\\)",
+            {
+              "v": "\\(f_{21} = 3\\)",
+              "k": "goal"
+            },
+            {
+              "v": "\\(f_{31} = 0,\\; f_{32} = 2\\)",
+              "k": "goal"
+            },
+            {
+              "v": "\\(u_{33} = 5\\)",
+              "k": "goal"
+            }
+          ],
+          [
+            "구분: 전진대입 · 후진대입 결과"
+          ],
+          [
+            "중간벡터 \\(d_i\\) (\\([L]\\{d\\}=\\{b\\}\\))",
+            {
+              "v": "1",
+              "k": "goal"
+            },
+            {
+              "v": "-4",
+              "k": "goal"
+            },
+            {
+              "v": "5",
+              "k": "goal"
+            }
+          ],
+          [
+            "최종 해 \\(x_i\\) (\\([U]\\{x\\}=\\{d\\}\\))",
+            {
+              "v": "2",
+              "k": "goal"
+            },
+            {
+              "v": "-1",
+              "k": "goal"
+            },
+            {
+              "v": "1",
+              "k": "goal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ch92-q13",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "nA",
+            "label": "1 · (a) Row-sum norm of A",
+            "type": "number",
+            "unit": "",
+            "answer": "5",
+            "tol": 0.001,
+            "why": "행마다 절댓값을 더해 큰 쪽을 고릅니다(5 와 4.9).",
+            "equations": [
+              "\\|A\\|_\\infty = \\max_i \\sum_j |a_{ij}|",
+              "\\|A\\|_\\infty = \\max(3 + 2,\\ 2.9 + 2) = 5"
+            ]
+          },
+          {
+            "id": "nI",
+            "label": "2 · (b) Row-sum norm of the inverse",
+            "type": "number",
+            "unit": "",
+            "answer": "29.5",
+            "tol": 0.1,
+            "why": "행렬식이 0.2 라 역행렬은 행이 (10, −10), (−14.5, 15) 입니다.",
+            "equations": [
+              "A^{-1} = \\frac{1}{a_{11}a_{22} - a_{12}a_{21}}\\begin{bmatrix} a_{22} & -a_{12} \\\\ -a_{21} & a_{11} \\end{bmatrix}",
+              "\\|A^{-1}\\|_\\infty = \\max(10 + 10,\\ 14.5 + 15) = 29.5"
+            ]
+          },
+          {
+            "id": "cond",
+            "label": "3 · (c) Condition number",
+            "type": "number",
+            "unit": "",
+            "answer": "147.5",
+            "tol": 0.1,
+            "why": "두 노름을 곱합니다.",
+            "equations": [
+              "\\text{Cond}[A] = \\|A\\|\\,\\|A^{-1}\\|",
+              "\\text{Cond}[A] = 5(29.5) = 147.5"
+            ]
+          },
+          {
+            "id": "lost",
+            "label": "4 · (c) Digits lost",
+            "type": "number",
+            "unit": "",
+            "answer": "2.17",
+            "tol": 0.01,
+            "why": "7자리로 계산하면 약 7 − 2.17 = 4.83, 그러니 약 4자리를 믿습니다.",
+            "equations": [
+              "c = \\log_{10}\\text{Cond}[A]",
+              "c = \\log_{10}147.5 = 2.17"
+            ]
+          }
+        ]
+      },
+      "prompt": "For the matrix A with rows (3, 2) and (2.9, 2), find (a) the row-sum norm of A, (b) the inverse of A and its row-sum norm, and (c) the condition number. Estimate how many significant digits of a solution can be trusted when the computer carries 7 digits.",
+      "answer": "(a) 행합 노름은 5, (b) 역행렬의 행합 노름은 29.5, (c) 조건수는 147.5 이고 잃는 자릿수가 약 2.17 이라 해는 약 4자리까지 믿을 수 있습니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 행마다 절댓값을 더해 큰 값을 고릅니다",
+          "equations": [
+            "\\|A\\|_\\infty = \\max_i \\sum_j |a_{ij}|",
+            "\\|A\\|_\\infty = \\max(5,\\ 4.9) = 5"
+          ]
+        },
+        {
+          "text": "(b) 행렬식이 0.2 로 작아 역행렬 원소가 커집니다",
+          "equations": [
+            "A^{-1} = \\frac{1}{0.2}\\begin{bmatrix} 2 & -2 \\\\ -2.9 & 3 \\end{bmatrix} = \\begin{bmatrix} 10 & -10 \\\\ -14.5 & 15 \\end{bmatrix}",
+            "\\|A^{-1}\\|_\\infty = \\max(10 + 10,\\ 14.5 + 15) = \\max(20,\\ 29.5) = 29.5"
+          ]
+        },
+        {
+          "text": "(c) 조건수의 상용로그만큼 자릿수를 잃습니다",
+          "equations": [
+            "\\text{Cond}[A] = 5(29.5) = 147.5",
+            "7 - \\log_{10}\\text{Cond}[A] = 7 - \\log_{10}147.5 = 4.83"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 2×2 행렬 하나가 답을 다 정해 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch92-q14",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "dd",
+            "label": "1 · (a) Reordering",
+            "prompt": "State how to reorder the equations.",
+            "type": "written",
+            "why": "첫째 식과 둘째 식을 바꾸면 대각 원소가 5, 6, 7 이 되어 5 > 2, 6 > 3, 7 > 3 으로 세 행 모두 대각지배입니다."
+          },
+          {
+            "id": "x1",
+            "label": "2 · (b) First unknown after two iterations",
+            "type": "number",
+            "unit": "",
+            "answer": "1.686",
+            "tol": 0.001,
+            "why": "바꾼 순서에서 첫 반복은 2, 0.5, 2.0714 입니다.",
+            "equations": [
+              "x_1 = \\frac{b_1 - a_{12}x_2 - a_{13}x_3}{a_{11}}",
+              "x_1 = \\frac{10 + 0.5 - 2.0714}{5} = 1.686"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "3 · (b) Second unknown after two iterations",
+            "type": "number",
+            "unit": "",
+            "answer": "1.243",
+            "tol": 0.001,
+            "why": "방금 구한 \\(x_1\\) 을 곧바로 씁니다.",
+            "equations": [
+              "x_2 = \\frac{b_2 - a_{21}x_1 - a_{23}x_3}{a_{22}}",
+              "x_2 = \\frac{5 - 1.6857 + 2(2.0714)}{6} = 1.243"
+            ]
+          },
+          {
+            "id": "x3",
+            "label": "4 · (b) Third unknown after two iterations",
+            "type": "number",
+            "unit": "",
+            "answer": "2.27",
+            "tol": 0.01,
+            "why": "새 \\(x_1\\), \\(x_2\\) 를 모두 씁니다.",
+            "equations": [
+              "x_3 = \\frac{b_3 - a_{31}x_1 - a_{32}x_2}{a_{33}}",
+              "x_3 = \\frac{18 - 2(1.6857) + 1.2429}{7} = 2.27"
+            ]
+          },
+          {
+            "id": "ea",
+            "label": "5 · (c) Error of the first unknown",
+            "type": "number",
+            "unit": "%",
+            "answer": "18.64",
+            "tol": 0.01,
+            "why": "첫 반복의 \\(x_1 = 2\\) 와 견줍니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x_1^{\\text{new}} - x_1^{\\text{old}}}{x_1^{\\text{new}}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{1.6857 - 2}{1.6857}\\right| \\times 100\\,\\% = 18.64\\,\\%"
+            ]
+          }
+        ]
+      },
+      "prompt": "The equations \\(x_1 + 6x_2 - 2x_3 = 5\\), \\(5x_1 - x_2 + x_3 = 10\\), \\(2x_1 - x_2 + 7x_3 = 18\\) are to be solved by Gauss-Seidel from zero. (a) Reorder them so that the system is diagonally dominant. (b) Find all three unknowns after two iterations. (c) Find the approximate relative error of the first unknown in the second iteration.",
+      "answer": "(a) 첫째 식과 둘째 식을 바꾸면 대각지배, (b) 둘째 반복 뒤 해는 위에서부터 1.686, 1.243, 2.27, (c) 첫째 미지수의 근사 상대오차는 18.64 % 입니다",
+      "solutionOutline": [
+        "(a) 주어진 순서로는 첫 행이 1 < 8 이라 대각지배가 아니고, 첫째와 둘째 식을 바꾸면 세 행 모두 대각지배가 됩니다",
+        {
+          "text": "(b) 바꾼 순서로 영벡터에서 시작합니다",
+          "equations": [
+            "x_1 = \\frac{10}{5} = 2, \\quad x_2 = \\frac{5 - 2}{6} = 0.500",
+            "x_3 = \\frac{18 - 4 + 0.5}{7} = 2.071"
+          ]
+        },
+        {
+          "text": "둘째 반복도 같은 순서입니다",
+          "equations": [
+            "x_1 = \\frac{10 + 0.5 - 2.071}{5} = 1.686, \\quad x_2 = \\frac{5 - 1.686 + 2(2.071)}{6} = 1.243",
+            "x_3 = \\frac{18 - 2(1.686) + 1.243}{7} = 2.27"
+          ]
+        },
+        {
+          "text": "(c) 첫째 미지수의 두 반복값을 견줍니다",
+          "equations": [
+            "\\varepsilon_a = \\left|\\frac{x_1^{\\text{new}} - x_1^{\\text{old}}}{x_1^{\\text{new}}}\\right| \\times 100\\,\\%",
+            "\\varepsilon_a = \\left|\\frac{1.6857 - 2}{1.6857}\\right| \\times 100\\,\\% = 18.64\\,\\%"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 세 식이 지문에 있어 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch92-q15",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "trap",
+            "label": "1 · (a) Trapezoidal average",
+            "type": "number",
+            "unit": "°C",
+            "answer": "62.3",
+            "tol": 0.1,
+            "why": "적분값 498.2 를 구간 길이 8 로 나눕니다.",
+            "equations": [
+              "\\bar{T} = \\frac{1}{b - a}\\,\\frac{h}{2}\\left[f(x_0) + 2\\sum_{i=1}^{n-1} f(x_i) + f(x_n)\\right]",
+              "\\bar{T} = \\frac{1}{8}(498.2) = 62.3"
+            ]
+          },
+          {
+            "id": "simp",
+            "label": "2 · (b) Simpson average",
+            "type": "number",
+            "unit": "°C",
+            "answer": "62.0",
+            "tol": 0.1,
+            "why": "적분값 495.87 을 구간 길이 8 로 나눕니다.",
+            "equations": [
+              "\\bar{T} = \\frac{1}{b - a}\\,\\frac{h}{3}\\left[f(x_0) + 4\\sum_{i=1,3,5}^{n-1} f(x_i) + 2\\sum_{i=2,4,6}^{n-2} f(x_i) + f(x_n)\\right]",
+              "\\bar{T} = \\frac{1}{8}(495.87) = 62.0"
+            ]
+          },
+          {
+            "id": "dh",
+            "label": "3 · (c) Centered difference, h = 4 min",
+            "type": "number",
+            "unit": "\\(\\mathrm{°C/min}\\)",
+            "answer": "-5.83",
+            "tol": 0.01,
+            "why": "t = 0 과 t = 8 의 값을 씁니다.",
+            "equations": [
+              "D(h) = \\frac{f(x_{i+1}) - f(x_{i-1})}{2h}",
+              "D(4) = \\frac{43.4 - 90}{2(4)} = -5.83"
+            ]
+          },
+          {
+            "id": "dh2",
+            "label": "4 · (c) Centered difference, h = 2 min",
+            "type": "number",
+            "unit": "\\(\\mathrm{°C/min}\\)",
+            "answer": "-5.55",
+            "tol": 0.01,
+            "why": "t = 2 와 t = 6 의 값을 씁니다.",
+            "equations": [
+              "D(h) = \\frac{f(x_{i+1}) - f(x_{i-1})}{2h}",
+              "D(2) = \\frac{50.3 - 72.5}{2(2)} = -5.55"
+            ]
+          },
+          {
+            "id": "rich",
+            "label": "5 · (c) Richardson estimate",
+            "type": "number",
+            "unit": "\\(\\mathrm{°C/min}\\)",
+            "answer": "-5.46",
+            "tol": 0.01,
+            "why": "작은 걸음의 추정에 가중치 4 를 줍니다.",
+            "equations": [
+              "D \\approx \\frac{1}{3}\\left[4D\\left(\\frac{h}{2}\\right) - D(h)\\right]",
+              "D \\approx \\frac{4(-5.55) - (-5.825)}{3} = -5.46"
+            ]
+          }
+        ]
+      },
+      "prompt": "A cooling part has temperature T = 90, 72.5, 59.6, 50.3, 43.4 °C at t = 0, 2, 4, 6, 8 min. Find the average temperature over the 8 min by (a) the composite trapezoidal rule and (b) the composite Simpson's \\(\\frac{1}{3}\\) rule. (c) Estimate the cooling rate at t = 4 min by centered differences with h = 4 min and h = 2 min, then improve it by Richardson extrapolation.",
+      "answer": "(a) 사다리꼴 공식의 평균 온도는 62.3 °C, (b) 심슨 공식의 평균 온도는 62.0 °C, (c) 냉각률은 큰 걸음에서 −5.83 \\(\\mathrm{°C/min}\\), 작은 걸음에서 −5.55 \\(\\mathrm{°C/min}\\), 리처드슨 외삽으로 −5.46 \\(\\mathrm{°C/min}\\) 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 평균값은 적분값을 구간 길이로 나눈 것입니다",
+          "equations": [
+            "\\bar{T} = \\frac{I}{b - a}",
+            "\\bar{T} = \\frac{1}{8}\\,\\frac{2}{2}\\left[90 + 2(72.5 + 59.6 + 50.3) + 43.4\\right] = 62.3\\ \\mathrm{°C}"
+          ]
+        },
+        {
+          "text": "(b) 심슨 공식으로 적분한 뒤 같은 길이로 나눕니다",
+          "equations": [
+            "\\bar{T} = \\frac{I}{b - a}",
+            "\\bar{T} = \\frac{1}{8}\\,\\frac{2}{3}\\left[90 + 4(72.5 + 50.3) + 2(59.6) + 43.4\\right] = 62.0\\ \\mathrm{°C}"
+          ]
+        },
+        {
+          "text": "(c) 걸음 크기가 다른 중심차분 둘을 리처드슨 외삽으로 묶습니다",
+          "equations": [
+            "D(4) = -5.825, \\quad D(2) = -5.55",
+            "D \\approx \\frac{4(-5.55) + 5.825}{3} = -5.46\\ \\mathrm{°C/min}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 다섯 표본값이 지문에 있어 그래프가 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch92-q18",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "a0",
+            "label": "1 · (a) Mean term",
+            "type": "number",
+            "unit": "mm",
+            "answer": "7.00",
+            "tol": 0.005,
+            "why": "네 표본의 평균입니다.",
+            "equations": [
+              "A_0 = \\frac{\\sum y_i}{n}",
+              "A_0 = \\frac{5 + 9 + 11 + 3}{4} = 7.00"
+            ]
+          },
+          {
+            "id": "a1",
+            "label": "2 · (a) Cosine coefficient",
+            "type": "number",
+            "unit": "mm",
+            "answer": "-3.00",
+            "tol": 0.005,
+            "why": "\\(\\omega_0t_i\\) 가 0, 90°, 180°, 270° 라 코사인은 1, 0, −1, 0 입니다.",
+            "equations": [
+              "A_1 = \\frac{2}{n}\\sum y_i\\cos(\\omega_0t_i)",
+              "A_1 = \\frac{2}{4}\\left[5(1) + 9(0) + 11(-1) + 3(0)\\right] = -3.00"
+            ]
+          },
+          {
+            "id": "b1",
+            "label": "3 · (a) Sine coefficient",
+            "type": "number",
+            "unit": "mm",
+            "answer": "3.00",
+            "tol": 0.005,
+            "why": "같은 네 각에서 사인은 0, 1, 0, −1 입니다.",
+            "equations": [
+              "B_1 = \\frac{2}{n}\\sum y_i\\sin(\\omega_0t_i)",
+              "B_1 = \\frac{2}{4}\\left[5(0) + 9(1) + 11(0) + 3(-1)\\right] = 3.00"
+            ]
+          },
+          {
+            "id": "c2",
+            "label": "4 · (b) First interior spline coefficient",
+            "type": "number",
+            "unit": "",
+            "answer": "0.1000",
+            "tol": 0.0005,
+            "why": "자연 끝 조건으로 \\(c_1 = c_4 = 0\\) 이고, 이번에는 h = 2 라 대각이 2(2 + 2) = 8 입니다.",
+            "equations": [
+              "h_{i-1}c_{i-1} + 2(h_{i-1} + h_i)c_i + h_ic_{i+1} = 3\\left[\\frac{f_{i+1} - f_i}{h_i} - \\frac{f_i - f_{i-1}}{h_{i-1}}\\right]",
+              "8c_2 + 2c_3 = 3(1 - 2) = -3",
+              "2c_2 + 8c_3 = 3\\left[(-4) - 1\\right] = -15",
+              "c_2 = \\frac{8(-3) - 2(-15)}{60} = 0.1000"
+            ]
+          },
+          {
+            "id": "c3",
+            "label": "5 · (b) Second interior spline coefficient",
+            "type": "number",
+            "unit": "",
+            "answer": "-1.900",
+            "tol": 0.0005,
+            "why": "같은 2×2 연립방정식의 다른 근입니다.",
+            "equations": [
+              "2c_2 + 8c_3 = -15",
+              "c_3 = \\frac{8(-15) - 2(-3)}{60} = -1.900"
+            ]
+          },
+          {
+            "id": "s",
+            "label": "6 · (c) Spline value",
+            "type": "number",
+            "unit": "mm",
+            "answer": "10.90",
+            "tol": 0.01,
+            "why": "t = 3 s 는 둘째 구간 [2, 4] 에 있어 그 구간의 b, d 를 먼저 구합니다.",
+            "equations": [
+              "b_i = \\frac{f_{i+1} - f_i}{h_i} - \\frac{h_i}{3}(2c_i + c_{i+1})",
+              "b_2 = 1 - \\frac{2}{3}\\left[2(0.1) + (-1.9)\\right] = 2.133",
+              "d_i = \\frac{c_{i+1} - c_i}{3h_i}",
+              "d_2 = \\frac{-1.9 - 0.1}{3(2)} = -0.3333",
+              "s_2(3) = 9 + 2.133(1) + 0.1(1^2) + (-0.3333)(1^3) = 10.90"
+            ]
+          }
+        ]
+      },
+      "prompt": "One period (T = 8 s) gives y = 5, 9, 11, 3 mm at t = 0, 2, 4, 6 s (\\(\\omega_0 = \\frac{\\pi}{4}\\,\\mathrm{rad/s}\\)). (a) Fit \\(y = A_0 + A_1\\cos(\\omega_0t) + B_1\\sin(\\omega_0t)\\) by least squares. (b) For a natural cubic spline through these points, find c at t = 2 s and 4 s. (c) Evaluate it at t = 3 s.",
+      "answer": "(a) \\(A_0 = 7.00\\) mm, \\(A_1 = -3.00\\) mm, \\(B_1 = 3.00\\) mm, (b) \\(c_2 = 0.1000\\), \\(c_3 = -1.900\\), (c) 스플라인 값은 10.90 mm 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 한 주기를 고르게 나눈 표본이라 계수가 합 하나씩으로 나옵니다",
+          "equations": [
+            "A_0 = \\frac{28}{4} = 7.00",
+            "A_1 = \\frac{2}{4}(5 - 11) = -3.00, \\quad B_1 = \\frac{2}{4}(9 - 3) = 3.00"
+          ]
+        },
+        {
+          "text": "(b) 간격이 2 라 삼중대각 방정식의 계수가 1판과 달라집니다",
+          "equations": [
+            "8c_2 + 2c_3 = -3, \\quad 2c_2 + 8c_3 = -15",
+            "c_2 = 0.1000, \\quad c_3 = -1.900"
+          ]
+        },
+        {
+          "text": "(c) 둘째 구간의 삼차식으로 평가합니다",
+          "equations": [
+            "b_2 = 2.133, \\quad d_2 = -0.3333",
+            "s_2(3) = 9 + 2.133(1) + 0.1(1^2) + (-0.3333)(1^3) = 10.90\\ \\mathrm{mm}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 네 표본값이 지문에 있어 그래프가 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2",
+      "schematic": {
+        "kind": "network",
+        "title": "주기 변위 표본 4점의 최소제곱 조화회귀 대 자연 3차 스플라인",
+        "in": "변위 4점 (5, 9, 11, 3)",
+        "out": "t = 3 s 변위 평가",
+        "branches": [
+          "조화회귀 3계수",
+          "스플라인 10.90 mm"
+        ]
+      },
+      "stateTable": {
+        "layout": "rows",
+        "cols": [
+          "절점 i",
+          "시각 t [s]",
+          "변위 y [mm]",
+          "스플라인 2차 계수 \\(c_i\\)",
+          "회귀 · 보간 결과"
+        ],
+        "rows": [
+          [
+            "구분: 1주기(T = 8 s) 등간격 표본 · 스플라인 · 조화회귀"
+          ],
+          [
+            "절점 1",
+            {
+              "v": "0",
+              "k": "given"
+            },
+            {
+              "v": "5",
+              "k": "given"
+            },
+            {
+              "v": "\\(c_1 = 0\\)",
+              "k": "given"
+            },
+            {
+              "v": "\\(A_0 = 7.00\\,\\mathrm{mm}\\)",
+              "k": "goal"
+            }
+          ],
+          [
+            "절점 2 (구간 2 시작)",
+            {
+              "v": "2",
+              "k": "given"
+            },
+            {
+              "v": "9",
+              "k": "given"
+            },
+            {
+              "v": "\\(c_2 = 0.1000\\)",
+              "k": "goal"
+            },
+            {
+              "v": "\\(A_1 = -3.00\\,\\mathrm{mm}\\)",
+              "k": "goal"
+            }
+          ],
+          [
+            "절점 3",
+            {
+              "v": "4",
+              "k": "given"
+            },
+            {
+              "v": "11",
+              "k": "given"
+            },
+            {
+              "v": "\\(c_3 = -1.900\\)",
+              "k": "goal"
+            },
+            {
+              "v": "\\(B_1 = 3.00\\,\\mathrm{mm}\\)",
+              "k": "goal"
+            }
+          ],
+          [
+            "절점 4 · 보간점",
+            {
+              "v": "6 (평가 t=3)",
+              "k": "given"
+            },
+            {
+              "v": "3",
+              "k": "given"
+            },
+            {
+              "v": "\\(c_4 = 0\\)",
+              "k": "given"
+            },
+            {
+              "v": "\\(s_2(3) = 10.90\\,\\mathrm{mm}\\)",
+              "k": "goal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ch92-q16",
+      "difficulty": "advanced",
+      "exam": {
+        "steps": [
+          {
+            "id": "a1",
+            "label": "1 · (a) Slope",
+            "type": "number",
+            "unit": "\\(\\mathrm{N\\cdot mm^{-1}}\\)",
+            "answer": "0.1950",
+            "tol": 0.0002,
+            "why": "합은 \\(\\sum x_i = 150\\), \\(\\sum F_i = 29.7\\), \\(\\sum x_i F_i = 1086\\), \\(\\sum x_i^2 = 5500\\) 입니다.",
+            "equations": [
+              "a_1 = \\frac{n\\sum x_i y_i - \\sum x_i\\sum y_i}{n\\sum x_i^2 - (\\sum x_i)^2}",
+              "a_1 = \\frac{5(1086) - 150(29.7)}{5(5500) - 150^2} = 0.195"
+            ]
+          },
+          {
+            "id": "a0",
+            "label": "2 · (a) Intercept",
+            "type": "number",
+            "unit": "N",
+            "answer": "0.0900",
+            "tol": 0.0005,
+            "why": "두 평균 \\(x_m = 30\\), \\(y_m = 5.94\\) 를 씁니다.",
+            "equations": [
+              "a_0 = y_m - a_1x_m",
+              "a_0 = 5.94 - 0.195(30) = 0.0900"
+            ]
+          },
+          {
+            "id": "r2",
+            "label": "3 · (b) Coefficient of determination",
+            "type": "number",
+            "unit": "",
+            "answer": "0.996",
+            "tol": 0.001,
+            "why": "\\(SS_T = 38.17\\), \\(SS_E = 0.147\\) 입니다.",
+            "equations": [
+              "R^2 = 1 - \\frac{SS_E}{SS_T}",
+              "R^2 = 1 - \\frac{0.147}{38.17} = 0.996"
+            ]
+          },
+          {
+            "id": "x12",
+            "label": "4 · (c) Extension for 12 N",
+            "type": "number",
+            "unit": "mm",
+            "answer": "61.1",
+            "tol": 0.1,
+            "why": "직선식을 x 에 대해 거꾸로 풉니다. 자료 범위(10~50 mm) 밖이라 외삽입니다.",
+            "equations": [
+              "x = \\frac{F - a_0}{a_1}",
+              "x = \\frac{12 - 0.09}{0.195} = 61.1"
+            ]
+          }
+        ]
+      },
+      "prompt": "A spring is stretched by x = 10, 20, 30, 40, 50 mm under forces F = 1.9, 4.2, 5.8, 8.1, 9.7 N. Fit \\(F = a_0 + a_1x\\) by least squares. Find (a) the slope and intercept, (b) the coefficient of determination, and (c) the extension that the fitted line predicts for a force of 12 N.",
+      "answer": "(a) 기울기 0.1950 \\(\\mathrm{N\\cdot mm^{-1}}\\), 절편 0.0900 N, (b) 결정계수 0.996, (c) 그 힘에 대한 예측 늘음은 61.1 mm 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 네 가지 합을 구해 정규방정식의 기울기 식에 넣습니다",
+          "equations": [
+            "a_1 = \\frac{n\\sum x_i y_i - \\sum x_i\\sum y_i}{n\\sum x_i^2 - (\\sum x_i)^2}",
+            "a_1 = \\frac{5430 - 4455}{27500 - 22500} = 0.195\\ \\mathrm{N/mm}"
+          ]
+        },
+        {
+          "text": "절편은 직선이 두 평균의 점을 지난다는 데서 나옵니다",
+          "equations": [
+            "a_0 = y_m - a_1x_m",
+            "a_0 = 5.94 - 0.195(30) = 0.0900\\ \\mathrm{N}"
+          ]
+        },
+        {
+          "text": "(b) 잔차제곱합을 평균 둘레 제곱합과 견줍니다",
+          "equations": [
+            "R^2 = 1 - \\frac{SS_E}{SS_T}",
+            "R^2 = 1 - \\frac{0.147}{38.17} = 0.996"
+          ]
+        },
+        {
+          "text": "(c) 이번에는 힘을 주고 늘음을 묻으므로 직선식을 거꾸로 풉니다",
+          "equations": [
+            "x = \\frac{F - a_0}{a_1}",
+            "x = \\frac{12 - 0.09}{0.195} = 61.1\\ \\mathrm{mm}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 다섯 자료점이 지문에 있어 산점도가 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    }
+  ]
+}

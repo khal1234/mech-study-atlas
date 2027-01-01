@@ -1,0 +1,2260 @@
+{
+  "subject": "기계요소설계",
+  "noTheoryDiagramReason": "2026-12-03 덧붙임 — 공개판에도 우리 SVG 를 둔다: `sec-sn-diagram` · `sec-fatigue-criteria`(고체 계열 조사 · 그림 보강). 아래의 「공개판에서는 그림 없이 나간다」 는 교재 덧그림만 두고 한 말이다. 2026-09-09 절 단위 판정 — **이 장은 선도가 곧 방법입니다.** 피로 설계는 「어느 선 아래에 있으면 안전한가」를 묻는 일이라, 그 선을 안 그리면 남는 것이 계수뿐입니다. **교재 그림으로 그린 절(2026-11-20, 비공개판 덧그림, 레시피 `ch04.lecture-figures.recipe.json`):** `sec-fatigue-intro-cracking`(그림 4-1 볼트 파단면의 해안 무늬, 4-11 균열 세 영역), `sec-sn-diagram`(그림 4-19 S-N 선도, 4-18 회전빔 시편), `sec-notch-sensitivity`(그림 4-26 노치민감도 곡선), `sec-fluctuating-stress`(그림 4-17 일정진폭 파형의 평균응력과 교번응력), `sec-fatigue-criteria`(그림 4-32 하중선, 4-36 기준 비교). 공개판은 교재 그림을 싣지 않아 이 다섯이 공개판에서는 그림 없이 나간다. **안 그려도 되는 절:** `sec-life-methods-overview`(세 방법의 성격 비교는 표입니다), `sec-endurance-limit-factors`(수정계수는 표에서 읽습니다), `sec-brittle-superposition-cumulative-surface`(중첩과 누적손상은 대수입니다), `sec-design-guidelines`(지침 목록입니다).",
+  "chapterNumber": 4,
+  "chapterTitle": "변동하중에 의한 피로파손 (Fatigue Failure Resulting from Variable Loading)",
+  "keywords": [
+    "피로",
+    "균열 생성과 진전",
+    "S-N 선도",
+    "피로한도",
+    "Marin 계수",
+    "노치민감도",
+    "변동응력",
+    "평균응력",
+    "Goodman 선",
+    "일정수명곡선",
+    "Miner 규칙",
+    "표면피로"
+  ],
+  "chapterIntro": {
+    "summary": "3장은 하중이 한 번(또는 서서히) 걸릴 때를 다뤘습니다. 이 장은 그 하중이 **반복**될 때를 다룹니다 — 정적 파손보다 훨씬 낮은 응력에서도, 반복 횟수가 충분히 많으면 부품이 갑자기 갈라질 수 있습니다. 이 현상을 피로(fatigue)라 하고, 이 장은 실무에서 가장 널리 쓰는 응력-수명(stress-life) 방법을 중심으로 피로한도를 구하고, 반복 응력을 평가하고, 안전계수를 계산하는 절차를 세웁니다.",
+    "question": "정적 시험에서는 멀쩡했던 재료가 왜 반복 하중에서는 항복강도보다 훨씬 낮은 응력에서 갑자기 갈라지나요? 그리고 실험실 시편의 피로한도와 실제 부품의 피로한도는 왜 다른가요?",
+    "prerequisite": "[[ch02:sec-stress-concentration|2장]]의 이론 응력집중계수 \\(K_t\\)와 [[ch03:sec-de-theory|3장]]의 정적 항복 기준(von Mises)을 바탕으로, 하중이 반복될 때 균열이 자라는 피로 파손 해석으로 확장합니다.",
+    "nextLink": "피로 수명과 변동응력 판정 틀을 세웠다면, [[ch05:sec-gasket-fatigue-shear|5장]]의 반복 인장 볼트 이음과 [[ch07:sec-shaft-stress-design|7장]]의 회전축, [[ch08:sec-fatigue-design|8장]]의 스프링 피로 설계에서 이 절차를 그대로 적용합니다.",
+    "misconception": "「항복 강도보다 낮은 응력이면 몇 번을 반복해도 파손되지 않는다」고 생각하기 쉽습니다. 반복 하중에서는 항복 강도보다 훨씬 낮은 응력에서도 균열이 자라 파손되고, 기준은 피로 한도입니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "ch04-lo1",
+      "statement": "피로균열이 생성되고 진전되는 세 단계를 말하고, 정적 파손과 피로 파손의 근본적인 차이를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-fatigue-intro-cracking"
+      ],
+      "text": "피로균열이 생성되고 진전되는 세 단계를 말하고, 정적 파손과 피로 파손의 근본적인 차이를 설명할 수 있습니다."
+    },
+    {
+      "id": "ch04-lo2",
+      "statement": "S-N 선도를 읽고, 강재의 이상화된 S-N 선도에서 유한 수명 구간의 피로강도를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-sn-diagram"
+      ],
+      "text": "S-N 선도를 읽고, 강재의 이상화된 S-N 선도에서 유한 수명 구간의 피로강도를 계산할 수 있습니다."
+    },
+    {
+      "id": "ch04-lo3",
+      "statement": "Marin 방정식으로 실험실 피로한도를 실제 부품의 피로한도로 보정할 수 있습니다.",
+      "relatedSections": [
+        "sec-endurance-limit-factors"
+      ],
+      "relatedFormulas": [],
+      "text": "Marin 방정식으로 실험실 피로한도를 실제 부품의 피로한도로 보정할 수 있습니다."
+    },
+    {
+      "id": "ch04-lo4",
+      "statement": "변동응력을 평균응력과 교번응력으로 나누고, 수정 Goodman 선으로 피로 안전계수와 첫 사이클 항복 안전계수를 함께 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-fluctuating-stress",
+        "sec-fatigue-criteria"
+      ],
+      "relatedFormulas": [
+        "df-goodman"
+      ],
+      "text": "변동응력을 평균응력과 교번응력으로 나누고, 수정 Goodman 선으로 피로 안전계수와 첫 사이클 항복 안전계수를 함께 계산할 수 있습니다."
+    }
+  ],
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-fatigue-intro-cracking",
+        "num": "4.1절",
+        "heading": "피로와 균열의 진전",
+        "topicTag": "피로 파손, 균열 생성, 균열 진전, 비치마크, 순간 파단",
+        "defaultAsset": "fig-04-fatigue-fracture-stages",
+        "assets": [
+          "fig-04-fatigue-fracture-stages",
+          "causal-ch04-fatigue"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-fatigue-fracture-stages",
+            "kind": "illustrative",
+            "tabLabel": "파단면·균열 성장",
+            "title": "피로 파단면의 두 영역과 균열 성장 3단계",
+            "caption": "균열 개시점, 해안 무늬가 남은 매끈한 진전면, 거친 순간 파단부와 피로 파괴 3단계 거동입니다.",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 4 640 334' role='img' aria-label='왼쪽은 원형 축의 피로 파단면 단면도로, 상단 노치 균열 개시점에서 동심원 해안 무늬(비치마크)를 남기며 매끈하게 진전한 영역과 하단의 거친 순간 파단 영역을 대비한다. 오른쪽은 미세균열 생성, 안정 진전, 급속 순간 파단의 3단계 균열 성장 과정을 보여 준다.'><g data-layer='main'><text data-emph='title' x='320' y='22' font-size='16.4' fill='#1f2933' text-anchor='middle' font-weight='700'>피로 파단면의 두 영역과 균열 성장 3단계</text><line class='divider' x1='286' y1='38' x2='286' y2='318' stroke='#cbd5e1' stroke-width='1.4' stroke-dasharray='5 4'/><text x='142' y='52' font-size='15.8' fill='#0072B2' text-anchor='middle' font-weight='700'>원형 축 피로 파단면</text><text x='142' y='78' font-size='15.8' fill='#b91c1c' text-anchor='middle' font-weight='700'>1. 균열 개시점 (노치)</text><path data-group='body' d='M77.66 188 L96 183 L114 192 L132 184 L150 192 L168 183 L186 191 L206.34 188 A68 68 0 1 0 77.66 188 Z' fill='#dcebf6' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><path data-group='body' d='M77.66 188 L96 183 L114 192 L132 184 L150 192 L168 183 L186 191 L206.34 188 A68 68 0 0 1 77.66 188 Z' fill='#f8e3d6' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><path d='M161.73 101.26 L160.98 104.29 L159.77 107.17 L158.13 109.83 L156.09 112.19 L153.71 114.21 L151.04 115.84 L148.15 117.03 L145.11 117.76 L142 118 L138.89 117.76 L135.85 117.03 L132.96 115.84 L130.29 114.21 L127.91 112.19 L125.87 109.83 L124.23 107.17 L123.02 104.29 L122.27 101.26' fill='none' stroke='#0072B2' stroke-width='1.4'/><path d='M176.43 108.5 L174.61 113.26 L172.13 117.71 L169.04 121.76 L165.42 125.34 L161.32 128.38 L156.84 130.8 L152.06 132.57 L147.08 133.64 L142 134 L136.92 133.64 L131.94 132.57 L127.16 130.8 L122.68 128.38 L118.58 125.34 L114.96 121.76 L111.87 117.71 L109.39 113.26 L107.57 108.5' fill='none' stroke='#0072B2' stroke-width='1.4'/><path d='M189.25 119.72 L186.12 125.52 L182.29 130.87 L177.82 135.7 L172.77 139.92 L167.23 143.47 L161.29 146.29 L155.03 148.34 L148.57 149.58 L142 150 L135.43 149.58 L128.97 148.34 L122.71 146.29 L116.77 143.47 L111.23 139.92 L106.18 135.7 L101.71 130.87 L97.88 125.52 L94.75 119.72' fill='none' stroke='#0072B2' stroke-width='1.4'/><path d='M199.24 134.72 L194.81 140.84 L189.73 146.43 L184.06 151.43 L177.88 155.76 L171.25 159.39 L164.26 162.25 L156.99 164.33 L149.54 165.58 L142 166 L134.46 165.58 L127.01 164.33 L119.74 162.25 L112.75 159.39 L106.12 155.76 L99.94 151.43 L94.27 146.43 L89.19 140.84 L84.76 134.72' fill='none' stroke='#0072B2' stroke-width='1.4'/><circle cx='104' cy='204' r='2.0' fill='#b45309'/><circle cx='124' cy='214' r='2.0' fill='#b45309'/><circle cx='144' cy='206' r='2.0' fill='#b45309'/><circle cx='164' cy='214' r='2.0' fill='#b45309'/><circle cx='180' cy='204' r='2.0' fill='#b45309'/><circle cx='134' cy='224' r='2.0' fill='#b45309'/><circle cx='154' cy='222' r='2.0' fill='#b45309'/><circle cx='142' cy='98' r='5.0' fill='#b91c1c' stroke='#ffffff' stroke-width='1.4'/><text x='142' y='260' font-size='15.8' fill='#0072B2' text-anchor='middle' font-weight='700'>2. 매끈한 진전면 (해안 무늬)</text><text x='142' y='286' font-size='15.8' fill='#D55E00' text-anchor='middle' font-weight='700'>3. 거친 순간 파단부</text><text x='142' y='312' font-size='15.8' fill='#334150' text-anchor='middle' font-weight='500'>마지막 1사이클에 급속 파괴</text><text x='464' y='52' font-size='15.8' fill='#D55E00' text-anchor='middle' font-weight='700'>균열 성장 3단계 거동</text><rect data-group='body' x='300' y='64' width='328' height='64' rx='7' fill='#eef1f5' stroke='#3a4252' stroke-width='1.5'/><rect x='312' y='79' width='42' height='34' rx='3' fill='#dcebf6' stroke='#3a4252' stroke-width='1.4'/><line x1='333' y1='79' x2='333' y2='87' stroke='#b91c1c' stroke-width='2.2'/><text x='366' y='89' font-size='15.8' fill='#1f2933' text-anchor='start' font-weight='700'>1단계: 미세균열 생성</text><text x='366' y='113' font-size='15.8' fill='#334150' text-anchor='start' font-weight='400'>국부 소성 슬립 (육안 불가)</text><line x1='464' y1='128' x2='464' y2='142.5' stroke='#3a4252' stroke-width='2'/><path d='M464 152 L460 142.5 L468 142.5 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group='body' x='300' y='152' width='328' height='64' rx='7' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><rect x='312' y='167' width='42' height='34' rx='3' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M333 167 L331 175 L335 183 L333 189' fill='none' stroke='#b91c1c' stroke-width='2.2'/><text x='366' y='177' font-size='15.8' fill='#1f2933' text-anchor='start'>2단계: 안정 균열 진전</text><text x='366' y='201' font-size='15.8' fill='#334150' text-anchor='start' font-weight='400'>인장응력 수직 성장, 해안 무늬</text><line x1='464' y1='216' x2='464' y2='230.5' stroke='#D55E00' stroke-width='2'/><path d='M464 240 L460 230.5 L468 230.5 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect data-group='body' x='300' y='240' width='328' height='64' rx='7' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.8'/><path d='M312 255 L330 255 L328 271 L332 280 L330 289 L312 289 Z' fill='#ffffff' stroke='#D55E00' stroke-width='1.4'/><path d='M336 255 L354 255 L354 289 L336 289 L338 280 L334 271 Z' fill='#ffffff' stroke='#D55E00' stroke-width='1.4'/><text x='366' y='265' font-size='15.8' fill='#1f2933' text-anchor='start'>3단계: 급속 순간 파단</text><text x='366' y='289' font-size='15.8' fill='#334150' text-anchor='start' font-weight='400'>잔여 단면 과부하, 돌발 파절</text><text x='464' y='328' font-size='15.8' fill='#334150' text-anchor='middle'>항복강도 미만 반복응력에서도 파단</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-fatigue-intro-cracking-b1",
+            "anchor": "항복강도보다 훨씬 낮은 반복응력에서도 미세균열이 자라 예고 없이 부러지는 파괴가 피로입니다.",
+            "prose": "증기기관 시대 이전의 기계설계는 주로 시간에 따라 변하지 않는 정적 하중을 중심으로 이루어졌습니다. 그러나 산업혁명 이후 회전축이 고속화되고 하루 수십만 사이클에 이르는 반복 하중이 작용하자, 최대응력이 재료의 항복강도보다 훨씬 낮은데도 부품이 예고 없이 돌발 파단되는 사고가 급증했습니다.\n\n부품이 하중에 지쳤다는 뜻에서 **피로(fatigue)**라는 이름이 붙었지만, 실제로는 금속 재료의 성질 자체가 변질되거나 약해지는 현상이 아닙니다. 피로의 물리적 본질은 **반복 응력 아래에서 미세한 균열이 생성되고 서서히 성장하여 결국 단면을 끊어 버리는 파괴 과정**입니다. 따라서 정적 파손에서처럼 소성 변형으로 위험을 미리 경고해 주지 않고, 연성 강재라도 마치 취성 재료처럼 갑작스럽게 부러지는 특성이 나타납니다.",
+            "rigor": {
+              "title": "정적 파손과 피로 파손의 물리적 전제 차이",
+              "chunks": [
+                "\\sigma_{\\max} < S_y \\quad \\text{(항복 이하 반복응력에서도 균열 성장 가능)}"
+              ],
+              "items": [
+                "초학자 오해 반박: 금속이 오래 쓰여 결정 구조 전체가 약해지는 것이 아니라, 국부 슬립대에서 발생한 단일 또는 소수 균열이 단면을 잠식하는 국부 누적 현상입니다.",
+                "설계 경계: 정적 안전계수 \\(n_y > 1\\)을 만족하더라도 반복 사이클이 수천 회 이상 누적되는 회전축이나 연결봉은 반드시 별도의 피로 검증을 거쳐야 합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-fatigue-fracture-stages",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fatigue-intro-cracking-b2",
+            "anchor": "피로 파단면에는 해안 무늬가 남은 매끈한 균열 진전부와 마지막 한 사이클에 찢어진 거친 순간 파단부가 공존합니다.",
+            "prose": "피로로 부러진 부품의 파단면을 관찰하면 서로 성격이 완전히 다른 두 영역이 뚜렷하게 갈립니다. 한쪽은 균열이 수만~수백만 사이클 동안 천천히 자라며 균열면끼리 반복 접촉해 마모된 매끈한 영역이고, 그 위에는 하중이 멈추고 다시 시작될 때마다 균열 전선이 남긴 조개껍질 모양의 **해안 무늬(beach marks)**가 드러납니다.\n\n반대쪽은 줄어든 잔여 단면이 더 이상 외력을 버티지 못해 마지막 단 한 사이클 만에 급속히 찢어진 거칠고 울퉁불퉁한 순간 파단 영역입니다. 전체 피로 파괴는 육안으로 보이지 않는 미세균열 생성부터 최종 파단까지 아래 세 단계를 순서대로 거칩니다.\n\n| 단계 | 균열 거동 | 단면 특징 |\n|---|---|---|\n| 1단계 (생성) | 반복적인 국부 소성변형으로 결정립 몇 개 크기의 미세균열 발생 | 육안으로 보이지 않음 |\n| 2단계 (진전) | 최대 인장응력에 수직한 방향으로 균열이 안정적으로 성장 | 매끈한 면과 해안 무늬 형성 |\n| 3단계 (순간 파단) | 남은 단면이 하중을 버티지 못해 한 사이클에 급속 파괴 | 거칠고 울퉁불퉁한 취성 형태 파단면 |",
+            "rigor": {
+              "title": "파단면 판독과 하중 크기 진단 기준",
+              "chunks": [],
+              "items": [
+                "해안 무늬 판독: 매끈한 진전 영역이 전체 단면의 대부분을 차지하면 낮은 공칭응력에서 오래 진전된 것이고, 거친 순간 파단 영역이 넓으면 높은 하중이 작용했음을 뜻합니다.",
+                "파괴 역학 연결: 2단계 균열 진전은 압축응력이 아니라 최대 주인장응력에 수직한 평면을 따라 열리며 진행됩니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-fatigue-fracture-stages",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fatigue-intro-cracking-b3",
+            "anchor": "피로균열은 공칭응력이 큰 곳이 아니라 키홈, 가공 흠집, 개재물처럼 국부 응력이 치솟는 약한 지점에서 시작합니다.",
+            "prose": "같은 재료와 같은 공칭응력으로 회전하는 두 축 가운데 하나에만 키홈이나 좁은 필릿이 있다면, 피로균열은 예외 없이 키홈 모서리처럼 응력이 집중되는 자리에서 먼저 시작됩니다. 공칭응력이 항복강도 아래에 있더라도 국부 불연속 지점에서는 반복적인 미세 소성 슬립이 발생하여 1단계 미세균열이 싹트기 때문입니다.\n\n실무에서 피로균열의 출발점이 되는 약한 지점은 크게 세 부류로 나뉩니다. 첫째는 홈, 구멍, 키홈, 급격한 단차 같은 기하학적 **응력집중부**이고, 둘째는 공구 자국, 거친 버(burr), 용접 불량, 열처리 탈탄층 같은 **제조 결함**이며, 셋째는 금속 내부에 섞인 비금속 개재물이나 주조 기공 같은 **재료 미세 불연속**입니다. 따라서 피로 설계는 재료의 평균 강도를 높이는 것만큼이나 표면 결함과 노치를 억제하는 형상·가공 관리가 핵심입니다.",
+            "rigor": {
+              "title": "균열 개시 위치 분류와 설계 개입 지점",
+              "chunks": [],
+              "items": [
+                "기하학적 원인: 필릿 반경을 키우고 키홈이나 멈춤링 홈을 굽힘모멘트가 작은 구간으로 옮기는 배치 개선이 균열 개시를 가장 효과적으로 늦춥니다.",
+                "공정·재료 원인: 굽힘과 비틀림 응력은 표면에서 최대이므로 연삭, 숏피닝 같은 표면 마감과 청정강 선정이 균열 수명을 좌우합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-fatigue-fracture-stages",
+              "step": 0,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-01",
+            "title": "키홈 유무와 피로균열 출발점",
+            "prompt": "같은 재료와 같은 공칭응력으로 회전하는 두 축 가운데 하나에만 키홈이 가공되어 있습니다. 피로균열은 어느 위치에서 먼저 시작되나요?",
+            "answer": "키홈 모서리입니다. 기하 응력집중이 국부 소성변형과 미세균열 생성을 가장 먼저 일으키기 때문입니다.",
+            "objectives": [
+              "ch04-lo1"
+            ]
+          },
+          {
+            "id": "wu-ch04-02",
+            "title": "피로 파손 3단계와 파단면 특징",
+            "prompt": "피로 파손의 3단계를 순서대로 말하고, 정적 연성 파단과 구별되는 파단면의 시각적 특징을 설명해 보세요.",
+            "answer": "1단계 균열 생성, 2단계 안정 균열 진전, 3단계 잔여 단면 순간 파단이며, 파단면에 매끄러운 진전 영역(해안 무늬)과 거친 최종 파단 영역이 공존하는 점이 특징입니다.",
+            "objectives": [
+              "ch04-lo1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-life-methods-overview",
+        "num": "4.2절",
+        "heading": "피로 수명을 예측하는 세 가지 방법",
+        "topicTag": "응력-수명법, 변형률-수명법, 선형탄성파괴역학, 수명 영역 선택",
+        "defaultAsset": "causal-ch04-fatigue",
+        "assets": [
+          "causal-ch04-fatigue"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-life-methods",
+            "title": "초기 균열 유무와 수명 영역에 따른 3대 피로 수명 예측법 비교",
+            "caption": "균열 유무와 소성 변형 수준에 따라 응력-수명법, 변형률-수명법, 선형탄성파괴역학법을 선택합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 294' role='img' aria-label='피로 수명 예측 3대 방법인 응력-수명법(고사이클 탄성), 변형률-수명법(저사이클 국소 소성), 선형탄성파괴역학법(기존 균열 성장)의 적용 영역과 핵심 변수를 비교한 도판'><g data-layer='main'><text data-emph='title' x='320' y='26' font-size='16.4' fill='#1f2933' text-anchor='middle' font-weight='700'>피로 수명 예측 3대 방법의 선택 기준과 영역</text><rect data-group='body' x='18' y='46' width='194' height='186' rx='8' fill='#dcebf6' stroke='#0072B2' stroke-width='1.9'/><text x='115' y='74' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='600'>1. 응력-수명법</text><text x='115' y='118' font-size='15.75' fill='#1f2933' text-anchor='middle'>초기 균열 없음</text><text x='115' y='142' font-size='15.75' fill='#1f2933' text-anchor='middle'>고사이클 (탄성 위주)</text><text x='115' y='166' font-size='15.75' fill='#1f2933' text-anchor='middle'>핵심: S-N 선도</text><text x='115' y='190' font-size='15.75' fill='#1f2933' text-anchor='middle'>본 과목 중심 방법</text><text x='115' y='214' font-size='15.75' fill='#1f2933' text-anchor='middle'>N ≥ 10³ 사이클</text><rect data-group='body' x='223' y='46' width='194' height='186' rx='8' fill='#dcf2ed' stroke='#0f766e' stroke-width='1.9'/><text x='320' y='74' font-size='15.75' fill='#0f766e' text-anchor='middle' font-weight='600'>2. 변형률-수명법</text><text x='320' y='118' font-size='15.75' fill='#1f2933' text-anchor='middle'>초기 균열 없음</text><text x='320' y='142' font-size='15.75' fill='#1f2933' text-anchor='middle'>저사이클 (국소 소성)</text><text x='320' y='166' font-size='15.75' fill='#1f2933' text-anchor='middle'>핵심: ε-N 곡선</text><text x='320' y='190' font-size='15.75' fill='#1f2933' text-anchor='middle'>노치 끝 소성 추적</text><text x='320' y='214' font-size='15.75' fill='#1f2933' text-anchor='middle'>균열 생성 수명 정밀</text><rect data-group='body' x='428' y='46' width='194' height='186' rx='8' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.9'/><text x='525' y='74' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='600'>3. 파괴역학법(LEFM)</text><text x='525' y='118' font-size='15.75' fill='#1f2933' text-anchor='middle'>초기 균열 존재</text><text x='525' y='142' font-size='15.75' fill='#1f2933' text-anchor='middle'>균열 진전 수명</text><text x='525' y='166' font-size='15.75' fill='#1f2933' text-anchor='middle'>핵심: ΔK와 Paris 식</text><text x='525' y='190' font-size='15.75' fill='#1f2933' text-anchor='middle'>검사 주기 산정</text><text x='525' y='214' font-size='15.75' fill='#1f2933' text-anchor='middle'>임계 균열 전파 방지</text><rect x='18' y='246' width='604' height='44' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.3'/><text x='320' y='274' font-size='15.75' fill='#1f2933' text-anchor='middle'>선택 순서: ① 균열 존재 → LEFM, ② 국소 소성 → ε-N, ③ 고사이클 → S-N</text></g></svg>",
+            "groundClass": "process"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-life-methods-overview-b1",
+            "anchor": "피로 수명 해석은 고사이클용 응력-수명법, 국부 소성 저수명용 변형률-수명법, 기존 균열 성장용 파괴역학법 세 갈래로 나뉩니다.",
+            "prose": "기계요소의 피로 수명을 예측하는 공학적 접근법은 어떤 물리 현상을 주된 수명 지배 기구로 삼는지에 따라 크게 세 가지로 나뉩니다.\n\n- **응력-수명 방법(stress-life method)**: 반복 응력의 크기와 파손까지의 반복 횟수(수명) 관계를 실험으로 구한 S-N 선도를 쓰는 방식입니다. 가장 오래되었고 절차가 명확해 실무에서 가장 널리 쓰이며, 이 장의 나머지 대부분이 이 방법을 다룹니다.\n- **변형률-수명 방법(strain-life method)**: 노치 부근처럼 국부적으로 응력과 변형이 커서 소성변형이 뚜렷하게 동반되는 저수명 영역에서 균열 개시 과정을 더 근본적으로 설명하지만, 재료의 주기적 소성 물성과 계산 절차가 복잡합니다.\n- **선형탄성파괴역학법(LEFM)**: 부품 내부나 표면에 이미 균열이 존재한다고 가정하고, 응력확대계수 범위로부터 그 균열이 임계 길이에 도달해 파괴될 때까지의 성장 속도와 잔존 수명을 예측합니다.",
+            "rigor": {
+              "title": "피로 수명 예측 3대 접근법 비교 기준",
+              "chunks": [],
+              "items": [
+                "응력-수명법 적용 범위: 공칭응력이 탄성 범위 안에 머물고 목표 수명이 \\(10^{3}\\) 사이클 이상인 고사이클 기계요소(축, 기어, 볼트, 스프링) 설계의 표준입니다.",
+                "변형률-수명법 적용 범위: 열피로나 과하중으로 노치 바닥에 반복 소성이 생기는 저사이클(\\(N < 10^{3}\\sim 10^{4}\\)) 영역에서 응력-수명법의 오차를 보완합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-life-methods-overview-b2",
+            "anchor": "이미 발견된 균열의 잔존 수명은 파괴역학법이 맡고, 균열 없는 신품 고사이클 설계는 응력-수명법이 담당합니다.",
+            "prose": "예를 들어 정기 비파괴 검사에서 길이 \\(2\\,\\mathrm{mm}\\) 균열이 이미 발견된 크레인 훅의 남은 수명을 평가할 때는 응력-수명 방법으로는 답을 낼 수 없습니다. S-N 선도 기반의 응력-수명 방법은 균열이 없는 시편이 반복 응력을 받아 최종 파손에 이르기까지의 총 횟수를 다루는 반면, 선형탄성파괴역학법은 균열이 이미 존재한다고 놓고 그 균열이 사이클당 얼마나 빨리 자라는지 계산하기 때문입니다.\n\n이처럼 초기 결함을 전제로 검사 주기를 정해야 하는 항공기 구조물이나 대형 압력용기에서는 파괴역학법이 필수적입니다. 반면 일반적인 회전기계 부품의 초기 치수 선정과 무한수명 설계에서는 실험 데이터가 풍부하고 계산 체계가 간명한 **응력-수명 방법**을 중심으로 설계를 전개합니다.",
+            "rigor": {
+              "title": "초기 균열 전제와 실무 선택 경계",
+              "chunks": [],
+              "items": [
+                "전제 비교: 응력-수명법은 균열 생성과 진전을 하나의 총 수명 \\(N\\)으로 통합해 다루고, 파괴역학법은 이미 존재하는 초기 균열 길이 \\(a_0\\)에서 임계 길이 \\(a_c\\)까지의 성장 구간만 추적합니다.",
+                "학습 범위 연결: 본 장에서는 응력-수명 방법의 S-N 선도, Marin 보정, 노치민감도, 변동응력 기준, 누적손상 순서를 완전한 설계 체계로 익힙니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-03",
+            "title": "이미 균열이 발견된 부재의 수명 예측법",
+            "prompt": "길이 2 mm 균열이 이미 발견된 크레인 훅의 잔여 수명을 예측할 때 응력-수명법 대신 선형탄성파괴역학법을 쓰는 이유는 무엇인가요?",
+            "answer": "응력-수명법은 균열 없는 부재의 전체 파손 횟수를 다루는 반면, 선형탄성파괴역학법은 이미 존재하는 균열이 임계 길이까지 자라는 속도를 직접 계산하기 때문입니다.",
+            "objectives": [
+              "ch04-lo1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-sn-diagram",
+        "num": "4.3절",
+        "heading": "S-N 선도와 강재의 이상화된 선도",
+        "topicTag": "S-N 선도, 피로한도, 고강도 강 포화, 유한 수명 거듭제곱식",
+        "defaultAsset": "fig-04-sn",
+        "assets": [
+          "fig-04-sn",
+          "causal-ch04-fatigue"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-sn",
+            "title": "S-N 선도 — 세 구간과 꺾이는 두 점",
+            "anchorText": "**2. 유한 수명 근사식**",
+            "groundClass": "other",
+            "rationale": "조사 sr_solids 40. 본문의 「로그-로그에서 직선, 두 점(10³ · 10⁶)을 지난다」 와 「피로한도 아래는 무한 수명」 을 한 선도에 객체로 두었다. 10³ 사이클 강도는 Sut 의 0.86 배로 그렸으나 본문이 그 비를 다루지 않아 값 라벨은 달지 않았다. 회색 파선은 평탄부가 없는 재료(조사 40: 알루미늄 · 구리 합금)의 모양만 보인다. mx(a = 1200, b = −0.09, N = 10⁵)의 답 426 이 그림에 안 나오게 10⁵ 점은 찍지 않았다.",
+            "svg": "<svg data-gen='기계요소설계/figapply-1203-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 17 640 279.5' role='img' aria-label='로그-로그 축의 S-N 선도. 세로축 응력, 가로축 파손까지의 사이클 수. 극한강도 700 MPa 에서 시작해 10³ 사이클 점까지 짧게 내려오고, 10³ 에서 10⁶ 까지 곧은 직선으로 내려와 10⁶ 에서 피로한도 350 MPa 에 닿은 뒤 수평으로 간다. 회색 파선은 평탄부가 없는 재료처럼 직선이 계속 내려가는 경우다'><g data-layer='main'><g class='axis'><line x1='104.0' y1='260.0' x2='551.0' y2='260.0' stroke='#3a4252' stroke-width='1.6'/><path d='M562.00 260.00 L551.00 265.50 L551.00 254.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='110.0' y1='266.0' x2='110.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 28.00 L115.50 39.00 L104.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><line x1='110.0' y1='260.0' x2='110.0' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='110.0' y='288.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>10⁰</text><line x1='271.2' y1='260.0' x2='271.2' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='271.2' y='288.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>10³</text><line x1='432.5' y1='260.0' x2='432.5' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='432.5' y='288.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>10⁶</text><line x1='540.0' y1='260.0' x2='540.0' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='540.0' y='288.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>10⁸</text><line x1='104.0' y1='166.2' x2='110.0' y2='166.2' stroke='#3a4252' stroke-width='1.4'/><text x='98.0' y='172.2' font-size='15.8' fill='#1f2933' text-anchor='end'>350</text><line x1='104.0' y1='89.5' x2='110.0' y2='89.5' stroke='#3a4252' stroke-width='1.4'/><text x='98.0' y='95.5' font-size='15.8' fill='#1f2933' text-anchor='end'>700</text><text x='570.0' y='266.0' font-size='15.8' fill='#1f2933' text-anchor='start'>N</text><text x='124.0' y='34.0' font-size='15.8' fill='#1f2933' text-anchor='start'>S (MPa)</text><line class='guide' x1='271.2' y1='260.0' x2='271.2' y2='50.0' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><line class='guide' x1='432.5' y1='260.0' x2='432.5' y2='50.0' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><path d='M110.0 89.5 L271.2 106.2' fill='none' stroke='#3a4252' stroke-width='2.6' stroke-linejoin='round'/><path d='M271.2 106.2 L273.9 107.2 L276.6 108.2 L279.3 109.2 L282.0 110.2 L284.7 111.2 L287.4 112.2 L290.1 113.2 L292.8 114.2 L295.4 115.2 L298.1 116.2 L300.8 117.2 L303.5 118.2 L306.2 119.2 L308.9 120.2 L311.6 121.2 L314.2 122.2 L316.9 123.2 L319.6 124.2 L322.3 125.2 L325.0 126.2 L327.7 127.2 L330.4 128.2 L333.1 129.2 L335.8 130.2 L338.4 131.2 L341.1 132.2 L343.8 133.2 L346.5 134.2 L349.2 135.2 L351.9 136.2 L354.6 137.2 L357.2 138.2 L359.9 139.2 L362.6 140.2 L365.3 141.2 L368.0 142.2 L370.7 143.2 L373.4 144.2 L376.1 145.2 L378.8 146.2 L381.4 147.2 L384.1 148.2 L386.8 149.2 L389.5 150.2 L392.2 151.2 L394.9 152.2 L397.6 153.2 L400.2 154.2 L402.9 155.2 L405.6 156.2 L408.3 157.2 L411.0 158.2 L413.7 159.2 L416.4 160.2 L419.1 161.2 L421.8 162.2 L424.4 163.2 L427.1 164.2 L429.8 165.2 L432.5 166.2' fill='none' stroke='#0072B2' stroke-width='2.8' stroke-linejoin='round'/><path d='M432.5 166.2 L540.0 166.2' fill='none' stroke='#0072B2' stroke-width='2.8' stroke-linejoin='round'/><path d='M432.5 166.2 L435.2 167.2 L437.9 168.2 L440.6 169.2 L443.2 170.2 L445.9 171.2 L448.6 172.2 L451.3 173.2 L454.0 174.2 L456.7 175.2 L459.4 176.2 L462.1 177.2 L464.8 178.2 L467.4 179.2 L470.1 180.2 L472.8 181.2 L475.5 182.2 L478.2 183.2 L480.9 184.2 L483.6 185.2 L486.2 186.2 L488.9 187.2 L491.6 188.2 L494.3 189.2 L497.0 190.2 L499.7 191.2 L502.4 192.2 L505.1 193.2 L507.8 194.2 L510.4 195.2 L513.1 196.2 L515.8 197.2 L518.5 198.2 L521.2 199.2 L523.9 200.2 L526.6 201.2 L529.2 202.2 L531.9 203.2 L534.6 204.2 L537.3 205.2 L540.0 206.2' fill='none' stroke='#8b929c' stroke-width='2' stroke-linejoin='round' stroke-dasharray='7 4' class='guide'/><circle cx='271.2' cy='106.2' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='432.5' cy='166.2' r='4.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='190.6' y='242.9' font-size='15.8' fill='#8b929c' text-anchor='middle'>저사이클</text><text x='351.9' y='242.9' font-size='15.8' fill='#0072B2' text-anchor='middle'>유한 수명 — 직선</text><text x='486.2' y='152.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>무한 수명</text><text x='504.7' y='232.7' font-size='15.8' fill='#8b929c' text-anchor='middle'>평탄부 없는 재료</text><text x='334.5' y='92.4' font-size='15.8' fill='#1f2933' text-anchor='middle'>10³ 사이클 강도</text><text x='375.6' y='188.5' font-size='15.8' fill='#0072B2' text-anchor='middle'>S<tspan dy='2.5' font-size='83%'>e</tspan><tspan dy='-2.5'>′ ≈ 0.5 S</tspan><tspan dy='2.5' font-size='83%'>ut</tspan></text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-nonferrous-endurance",
+            "belief": "알루미늄 합금도 강재처럼 \\(10^6\\) 사이클 이상에서 수평으로 꺾이는 피로한도 \\(S_e = 0.5 S_{ut}\\) 를 갖는다고 생각합니다.",
+            "refute": "대부분의 알루미늄과 구리 등 비철금속은 S-N 선도가 계속 내려가므로 보통 \\(5 \\times 10^8\\) 사이클에서의 피로강도 \\(S_f\\) 로 수명을 정의합니다.",
+            "why": "강재 예제 비중이 높아 모든 금속이 무한 수명 임계선을 갖는다고 일반화하기 때문입니다.",
+            "model": "재질이 강재나 티타늄인지 비철금속인지 먼저 확인하고, 비철금속은 목표 사이클 수의 유한 피로강도를 표에서 읽습니다.",
+            "note": "비철금속에는 뚜렷한 피로한도가 없으므로 지정 사이클 수의 피로강도를 사용합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-sn-diagram-b1",
+            "anchor": "완전반복응력 크기와 파손 사이클 수의 관계를 담은 S-N 선도에서 강재는 무한 반복을 견디는 피로한도를 보입니다.",
+            "prose": "크기가 같은 인장과 압축이 번갈아 작용하는 완전반복응력(평균응력 0)을 여러 응력 수준으로 가해 시편이 파손될 때까지의 사이클 수 \\(N\\)을 기록하면 응력과 수명의 관계를 나타내는 **S-N 선도**를 얻습니다. 실험실 회전빔 시험에서 많은 강재와 티타늄 합금은 어느 응력 문턱 아래로 내려가면 선도가 수평으로 꺾이며 사실상 무한히 반복해도 파손되지 않는 한계값을 보이는데, 이를 시편 기준 **피로한도(endurance limit) \\(S_e'\\)**라고 합니다.\n\n시편 기준을 뜻하는 프라임(\\(\\prime\\))을 붙여 실제 부품 피로한도 \\(S_e\\)와 구별합니다. 실험 데이터가 없을 때 강재의 시편 피로한도는 극한인장강도 \\(S_{ut}\\)의 절반으로 어림잡지만, 극한강도가 \\(1400\\,\\mathrm{MPa}\\)를 넘는 초고강도 강에서는 미세 개재물에 대한 민감도가 커져 피로한도가 더 이상 비례해 오르지 않고 약 \\(700\\,\\mathrm{MPa}\\) 부근에서 포화됩니다.\n\n\\(S_e' \\approx 0.5\\,S_{ut} \\quad (S_{ut} \\le 1400\\,\\mathrm{MPa}), \\qquad S_e' \\approx 700\\,\\mathrm{MPa} \\quad (S_{ut} > 1400\\,\\mathrm{MPa})\\)",
+            "rigor": {
+              "title": "강재 피로한도 포화와 비철금속 경계 조건",
+              "chunks": [
+                "S_e' = \\begin{cases} 0.5\\,S_{ut} & (S_{ut} \\le 1400\\,\\mathrm{MPa}) \\\\ 700\\,\\mathrm{MPa} & (S_{ut} > 1400\\,\\mathrm{MPa}) \\end{cases}"
+              ],
+              "items": [
+                "고강도강 포화 경계: \\(S_{ut} > 1400\\,\\mathrm{MPa}\\) 구간에 \\(0.5\\,S_{ut}\\)를 그대로 대입하면 실제보다 위험하게 과대평가하므로 반드시 \\(700\\,\\mathrm{MPa}\\) 상한을 적용합니다.",
+                "비철금속 주의: 알루미늄 합금이나 구리 합금은 수평 피로한도가 뚜렷하지 않아 보통 \\(5\\times 10^{8}\\) 사이클에서의 유한 피로강도를 기준값으로 사용합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-sn",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-sn-diagram-b2",
+            "anchor": "강재의 이상화된 S-N 선도는 \\(10^{3}\\) 사이클 강도 \\(f S_{ut}\\)와 \\(10^{6}\\) 사이클 피로한도를 양로그 직선 \\(S_f = a N^{b}\\)로 잇습니다.",
+            "prose": "실제 설계에서 목표 수명이 무한대가 아니라 \\(10^{3}\\)에서 \\(10^{6}\\) 사이클 사이의 유한 수명 구간에 놓이면, S-N 선도를 양로그(log-log) 그래프 위의 직선으로 이상화해 사용합니다. 이 양로그 직선은 \\(10^{3}\\) 사이클에서의 피로강도 \\(f S_{ut}\\)와 \\(10^{6}\\) 사이클에서의 피로한도 \\(S_e'\\)(실제 부품이면 \\(S_e\\)) 두 점을 연결해 정해지며, 거듭제곱식 \\(S_f = a N^b\\)로 표현합니다.\n\n두 경계점을 대입해 연립하면 절편 계수 \\(a\\)와 음의 기울기 지수 \\(b\\)가 닫힌 꼴로 확정됩니다. 임의의 수명 \\(N\\)에서의 피로강도 \\(S_f\\)를 구하거나, 반대로 작용하는 완전반복응력 \\(\\sigma_{\\mathrm{rev}}\\)가 주어졌을 때 예상 파손 사이클 수 \\(N = \\left(\\frac{\\sigma_{\\mathrm{rev}}}{a}\\right)^{\\frac{1}{b}}\\)를 역산하는 데 이 식을 그대로 씁니다.",
+            "rigor": {
+              "title": "유한 수명 양로그 직선 계수 결정식",
+              "chunks": [
+                "S_f = a N^{b}, \\qquad a = \\frac{(f S_{ut})^{2}}{S_e}, \\qquad b = -\\frac{1}{3}\\log_{10}\\!\\left(\\frac{f S_{ut}}{S_e}\\right)"
+              ],
+              "items": [
+                "적용 구간: 위 거듭제곱 근사식은 \\(10^{3} \\le N \\le 10^{6}\\) 고사이클 유한 수명 구간에서만 유효하며, \\(N > 10^{6}\\)에서는 수평 피로한도 \\(S_e\\)를 씁니다.",
+                "계수 \\(f\\) 변화: \\(S_{ut}\\)가 약 \\(500\\,\\mathrm{MPa}\\)일 때 \\(f \\approx 0.90\\)이지만, 강도가 커질수록 저사이클 소성 여유가 줄어 \\(f\\)는 \\(0.9\\) 아래로 점차 낮아집니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-sn",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-sn-diagram-b3",
+            "anchor": "유한 수명 역산은 음의 지수 b가 작아 작은 응력 오차에도 수명 예측이 수 배씩 흔들리는 민감도를 보입니다.",
+            "prose": "양로그 직선의 기울기 \\(b\\)는 대개 \\(-0.07\\)에서 \\(-0.12\\) 사이의 작은 음수이므로, 수명 역산식 \\(N = \\left(\\frac{\\sigma_{\\mathrm{rev}}}{a}\\right)^{\\frac{1}{b}}\\)에서 지수 \\(\\frac{1}{b}\\)는 \\(-8\\)에서 \\(-14\\) 정도로 매우 큽니다. 이 때문에 작용 응력이 겨우 10 %만 커져도 예상 피로 수명은 절반 이하로 급감하고, 반대로 응력을 10 %만 낮추어도 수명이 수 배로 늘어납니다.\n\n따라서 실험 데이터가 부족한 초기 설계에서는 시편 기준값 \\(S_e'\\)을 그대로 쓰지 말고, 다음 절의 Marin 보정계수로 실제 부품의 \\(S_e\\)를 구한 뒤 유한 수명 직선의 \\(10^{6}\\) 사이클 끝점을 \\(S_e\\)로 내려 보수적으로 수명을 추정해야 합니다.",
+            "rigor": {
+              "title": "응력 민감도와 시편·부품 선도 전환 규칙",
+              "chunks": [
+                "N = \\left(\\frac{\\sigma_{\\mathrm{rev}}}{a}\\right)^{\\frac{1}{b}}"
+              ],
+              "items": [
+                "민감도 경계: 응력 추정의 작은 불확실성이 수명 예측의 큰 산포로 증폭되므로, 유한 수명 설계에서도 응력집중계수와 신뢰도 보정을 생략할 수 없습니다.",
+                "부품 적용 절차: 실제 부품의 유한 수명 선도는 \\(10^{3}\\) 사이클 끝점 \\(f S_{ut}\\)을 유지한 채 \\(10^{6}\\) 사이클 끝점만 \\(S_e'\\)에서 보정된 \\(S_e\\)로 낮추어 직선을 다시 긋습니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 0,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-04",
+            "title": "고강도 강의 피로한도 포화 한계",
+            "prompt": "극한인장강도가 \\(1600\\,\\mathrm{MPa}\\)인 초고강도 강의 시편 피로한도 \\(S_e'\\)를 \\(800\\,\\mathrm{MPa}\\) 대신 \\(700\\,\\mathrm{MPa}\\)로 어림잡는 까닭은 무엇인가요?",
+            "answer": "강재는 \\(S_{ut} > 1400\\,\\mathrm{MPa}\\) 구간에서 피로한도가 더 이상 극한강도에 비례해 오르지 않고 약 \\(700\\,\\mathrm{MPa}\\) 부근에서 포화되기 때문입니다.",
+            "objectives": [
+              "ch04-lo2"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "강재 S-N 선도에서 무한수명과 유한수명 영역 분기",
+          "prompt": "극한강도 \\(S_{ut} = 800\\ \\mathrm{MPa}\\)인 탄소강 부품이 \\(N = 10^5\\) 사이클을 견뎌야 할 때, 강도 기준을 잡는 첫 수를 고르시오.",
+          "slot1Label": "① \\(N = 10^5\\) 사이클의 위치와 기준 강도 선택",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "고사이클 영역에 해당하므로 무한수명 피로한도 \\(S_e\\)를 그대로 허용 강도로 적용합니다."
+            },
+            {
+              "id": "b",
+              "label": "정적 저사이클 구간과 같으므로 보정 없이 재료 극한인장강도 \\(S_{ut}\\)와 직접 비교합니다."
+            },
+            {
+              "id": "c",
+              "label": "유한수명 구간(\\(10^3 \\le N \\le 10^6\\))이므로 \\(S_f = a N^b\\)로 구합니다."
+            }
+          ],
+          "slot2Label": "② 강재의 회전굽힘 실험실 피로한도 추정치 \\(S_e'\\)의 포화 경계",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(S_{ut} \\le 1400\\,\\mathrm{MPa}\\)이면 \\(0.5 S_{ut}\\), 초과 시 \\(700\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "id": "y",
+              "label": "강재의 인장강도가 \\(1400\\,\\mathrm{MPa}\\)를 넘는 영역에서도 포화 상한이 나타나지 않고 \\(S_e' = 0.8 S_{ut}\\) 비례식이 이어집니다."
+            },
+            {
+              "id": "z",
+              "label": "연성 알루미늄 합금과 마찬가지로 일반 탄소강이나 저합금강에도 \\(10^6\\) 사이클 부근의 수평 피로한도 무릎점이 나타나지 않습니다."
+            }
+          ],
+          "ans1": "c",
+          "ans2": "x",
+          "okMsg": "\\(10^3\\sim 10^6\\) 사이클은 유한수명 구간이라 \\(S_f = a N^b\\)를 쓰며, 강재의 \\(S_e'\\)는 \\(S_{ut} = 1400\\ \\mathrm{MPa}\\)에서 700 MPa로 포화합니다.",
+          "errMsg": "\\(10^5\\) 사이클은 유한수명 영역이고, 강재 피로한도 추정치는 \\(S_{ut} = 1400\\ \\mathrm{MPa}\\) 이상에서 700 MPa로 상한이 걸립니다.",
+          "objectives": [
+            "ch04-lo2"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch04-sn-finite",
+          "title": "이상화된 강재 S-N 선도의 계수 결정과 유한 수명 피로강도 계산",
+          "given": "극한강도 \\(S_{ut} = 900\\,\\mathrm{MPa}\\), \\(10^{3}\\) 사이클 피로강도 계수 \\(f = 0.84\\)인 열처리 합금강 시편의 이상화된 S-N 선도에서 유한 수명 \\(N = 5\\times 10^{4}\\) 사이클의 피로강도 \\(S_f\\)를 구합니다.",
+          "objectives": [
+            "ch04-lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: \\(S_{ut} = 900\\,\\mathrm{MPa} \\le 1400\\,\\mathrm{MPa}\\)이므로 \\(S_e' = 0.5 S_{ut} = 450\\,\\mathrm{MPa}\\), \\(f S_{ut} = 756\\,\\mathrm{MPa}\\)입니다. 양로그 직선의 기울기 지수는 \\(b = -\\frac{1}{3}\\log_{10}\\!\\left(\\frac{f S_{ut}}{S_e'}\\right) =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(-0.0751\\)",
+              "explain": "\\(\\frac{756}{450} = 1.68\\), \\(\\log_{10}(1.68) = 0.22531\\)이므로 \\(b = -\\frac{0.22531}{3} = -0.0751\\)입니다."
+            },
+            {
+              "text": "2단계: \\(10^{3}\\)과 \\(10^{6}\\) 두 경계점을 통과하는 절편 계수는 \\(a = \\frac{(f S_{ut})^{2}}{S_e'} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(1270\\,\\mathrm{MPa}\\)",
+              "explain": "\\(a = \\frac{756^{2}}{450} = \\frac{571{,}536}{450} = 1270.08 \\approx 1270\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "3단계: 목표 수명 \\(N = 5\\times 10^{4}\\) 사이클을 거듭제곱식 \\(S_f = a N^{b}\\)에 대입하면 피로강도는 ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(563.5\\,\\mathrm{MPa}\\)",
+              "explain": "\\(S_f = 1270.08 \\times (50{,}000)^{-0.07510} = 563.54 \\approx 563.5\\,\\mathrm{MPa}\\)입니다."
+            }
+          ],
+          "prompt": "극한강도 \\(S_{ut} = 900\\,\\mathrm{MPa}\\), \\(10^{3}\\) 사이클 피로강도 계수 \\(f = 0.84\\)인 열처리 합금강 시편의 이상화된 S-N 선도에서 유한 수명 \\(N = 5\\times 10^{4}\\) 사이클의 피로강도 \\(S_f\\)를 구하시오."
+        }
+      },
+      {
+        "id": "sec-endurance-limit-factors",
+        "num": "4.4절",
+        "heading": "피로한도 수정계수 — 실험실과 실제 부품의 차이",
+        "topicTag": "Marin 방정식, 표면계수, 크기계수, 하중계수, 온도계수, 신뢰도계수",
+        "defaultAsset": "fig-04-ka-surface",
+        "assets": [
+          "fig-04-ka-surface",
+          "causal-ch04-fatigue"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-ka-surface",
+            "title": "표면 마감별 피로한도 보정 예시 · 기계가공 계수 4.51과 −0.265 사용",
+            "anchorText": "**표면계수 비중**",
+            "groundClass": "other",
+            "rationale": "Marin 표면계수 곡선(연삭, 기계가공, 열간압연, 단조). 본문이 설명하는 '표면 마감별 곡선 차이'와 '극한강도가 높을수록 더 크게 깎임'을 Sut 1000 MPa 세로 기준선과 함께 한눈에 비교한다.",
+            "svg": "<svg data-gen='기계요소설계/phase3-static-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 15.5 630 318.5' role='img' aria-label='기계가공 계수 4.51과 −0.265를 쓴 예시입니다. 가로축 극한인장강도 Sut(400~1600 MPa), 세로축 표면계수 ka(0~1) 선도. 연삭, 기계가공, 열간압연, 단조 네 곡선이 모두 오른쪽으로 갈수록 내려가며, Sut 1000 MPa 세로 기준선에서 연삭 0.88, 기계가공 0.72, 열간압연 0.40, 단조 0.28로 표면이 거칠고 강도가 높을수록 피로한도가 크게 깎인다.'><g data-layer='main'><g class='axis'><line x1='86.0' y1='268.0' x2='496.0' y2='268.0' stroke='#24303c' stroke-width='1.6'/><path d='M506.0 268.0 L496.0 272.0 L496.0 264.0 Z' fill='#24303c' stroke='#24303c' stroke-width='0.75' stroke-linejoin='round'/><line x1='86.0' y1='268.0' x2='86.0' y2='32.0' stroke='#24303c' stroke-width='1.6'/><path d='M86.0 22.0 L90.0 32.0 L82.0 32.0 Z' fill='#24303c' stroke='#24303c' stroke-width='0.75' stroke-linejoin='round'/></g><line class='guide' x1='86.0' y1='225.3' x2='482.0' y2='225.3' stroke='#d5dce4' stroke-width='1.0' stroke-dasharray='5 4'/><line x1='81.0' y1='225.3' x2='86.0' y2='225.3' stroke='#24303c' stroke-width='1.3'/><text x='76.0' y='230.8' font-size='15.5' fill='#1f2933' text-anchor='end'>0.2</text><line class='guide' x1='86.0' y1='182.7' x2='482.0' y2='182.7' stroke='#d5dce4' stroke-width='1.0' stroke-dasharray='5 4'/><line x1='81.0' y1='182.7' x2='86.0' y2='182.7' stroke='#24303c' stroke-width='1.3'/><text x='76.0' y='188.2' font-size='15.5' fill='#1f2933' text-anchor='end'>0.4</text><line class='guide' x1='86.0' y1='140.0' x2='482.0' y2='140.0' stroke='#d5dce4' stroke-width='1.0' stroke-dasharray='5 4'/><line x1='81.0' y1='140.0' x2='86.0' y2='140.0' stroke='#24303c' stroke-width='1.3'/><text x='76.0' y='145.5' font-size='15.5' fill='#1f2933' text-anchor='end'>0.6</text><line class='guide' x1='86.0' y1='97.3' x2='482.0' y2='97.3' stroke='#d5dce4' stroke-width='1.0' stroke-dasharray='5 4'/><line x1='81.0' y1='97.3' x2='86.0' y2='97.3' stroke='#24303c' stroke-width='1.3'/><text x='76.0' y='102.8' font-size='15.5' fill='#1f2933' text-anchor='end'>0.8</text><line class='guide' x1='86.0' y1='54.7' x2='482.0' y2='54.7' stroke='#d5dce4' stroke-width='1.0' stroke-dasharray='5 4'/><line x1='81.0' y1='54.7' x2='86.0' y2='54.7' stroke='#24303c' stroke-width='1.3'/><text x='76.0' y='60.2' font-size='15.5' fill='#1f2933' text-anchor='end'>1.0</text><line x1='86.0' y1='268.0' x2='86.0' y2='273.0' stroke='#24303c' stroke-width='1.3'/><text x='86.0' y='291.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>400</text><line x1='284.0' y1='268.0' x2='284.0' y2='273.0' stroke='#24303c' stroke-width='1.3'/><text x='284.0' y='291.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>1000</text><line x1='482.0' y1='268.0' x2='482.0' y2='273.0' stroke='#24303c' stroke-width='1.3'/><text x='482.0' y='291.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>1600</text><line class='guide' x1='284.0' y1='54.7' x2='284.0' y2='268.0' stroke='#6c7682' stroke-width='1.2' stroke-dasharray='6 4'/><text x='284.0' y='326.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>극한인장강도 S<tspan dy='3.5' font-size='13'>ut</tspan><tspan dy='-3.5' font-size='15.5'> (MPa)</tspan></text><text x='56.0' y='32.0' font-size='15.5' fill='#1f2933' text-anchor='end'>k<tspan dy='3.5' font-size='13'>a</tspan></text><path d='M86.0 65.4 L92.6 66.3 L99.2 67.1 L105.8 67.8 L112.4 68.6 L119.0 69.3 L125.6 69.9 L132.2 70.5 L138.8 71.2 L145.4 71.7 L152.0 72.3 L158.6 72.9 L165.2 73.4 L171.8 73.9 L178.4 74.4 L185.0 74.9 L191.6 75.3 L198.2 75.8 L204.8 76.2 L211.4 76.6 L218.0 77.0 L224.6 77.4 L231.2 77.8 L237.8 78.2 L244.4 78.6 L251.0 78.9 L257.6 79.3 L264.2 79.6 L270.8 80.0 L277.4 80.3 L284.0 80.6 L290.6 80.9 L297.2 81.2 L303.8 81.5 L310.4 81.8 L317.0 82.1 L323.6 82.4 L330.2 82.7 L336.8 83.0 L343.4 83.2 L350.0 83.5 L356.6 83.8 L363.2 84.0 L369.8 84.3 L376.4 84.5 L383.0 84.8 L389.6 85.0 L396.2 85.2 L402.8 85.5 L409.4 85.7 L416.0 85.9 L422.6 86.1 L429.2 86.3 L435.8 86.6 L442.4 86.8 L449.0 87.0 L455.6 87.2 L462.2 87.4 L468.8 87.6 L475.4 87.8 L482.0 88.0' fill='none' stroke='#0072B2' stroke-width='2.4' stroke-linejoin='round'/><circle cx='284.0' cy='80.6' r='4.0' fill='#0072B2' stroke='#ffffff' stroke-width='1.2'/><text x='492.0' y='93.0' font-size='15.5' fill='#0072B2' text-anchor='start'>연삭 (0.88)</text><path d='M86.0 71.4 L92.6 73.9 L99.2 76.3 L105.8 78.5 L112.4 80.6 L119.0 82.6 L125.6 84.6 L132.2 86.4 L138.8 88.1 L145.4 89.8 L152.0 91.4 L158.6 92.9 L165.2 94.4 L171.8 95.8 L178.4 97.1 L185.0 98.5 L191.6 99.7 L198.2 100.9 L204.8 102.1 L211.4 103.2 L218.0 104.3 L224.6 105.4 L231.2 106.5 L237.8 107.5 L244.4 108.4 L251.0 109.4 L257.6 110.3 L264.2 111.2 L270.8 112.1 L277.4 112.9 L284.0 113.7 L290.6 114.6 L297.2 115.3 L303.8 116.1 L310.4 116.9 L317.0 117.6 L323.6 118.3 L330.2 119.0 L336.8 119.7 L343.4 120.4 L350.0 121.0 L356.6 121.7 L363.2 122.3 L369.8 122.9 L376.4 123.5 L383.0 124.1 L389.6 124.7 L396.2 125.3 L402.8 125.8 L409.4 126.4 L416.0 126.9 L422.6 127.4 L429.2 128.0 L435.8 128.5 L442.4 129.0 L449.0 129.5 L455.6 129.9 L462.2 130.4 L468.8 130.9 L475.4 131.4 L482.0 131.8' fill='none' stroke='#009E73' stroke-width='2.4' stroke-linejoin='round'/><circle cx='284.0' cy='113.7' r='4.0' fill='#009E73' stroke='#ffffff' stroke-width='1.2'/><text x='492.0' y='136.8' font-size='15.5' fill='#009E73' text-anchor='start'>기계가공 (0.72)</text><path d='M86.0 101.3 L92.6 107.0 L99.2 112.3 L105.8 117.2 L112.4 121.7 L119.0 126.0 L125.6 129.9 L132.2 133.6 L138.8 137.1 L145.4 140.3 L152.0 143.4 L158.6 146.3 L165.2 149.0 L171.8 151.6 L178.4 154.1 L185.0 156.5 L191.6 158.7 L198.2 160.8 L204.8 162.8 L211.4 164.8 L218.0 166.7 L224.6 168.4 L231.2 170.1 L237.8 171.8 L244.4 173.4 L251.0 174.9 L257.6 176.3 L264.2 177.7 L270.8 179.1 L277.4 180.4 L284.0 181.7 L290.6 182.9 L297.2 184.1 L303.8 185.2 L310.4 186.3 L317.0 187.4 L323.6 188.4 L330.2 189.4 L336.8 190.4 L343.4 191.3 L350.0 192.3 L356.6 193.1 L363.2 194.0 L369.8 194.9 L376.4 195.7 L383.0 196.5 L389.6 197.3 L396.2 198.0 L402.8 198.8 L409.4 199.5 L416.0 200.2 L422.6 200.9 L429.2 201.5 L435.8 202.2 L442.4 202.8 L449.0 203.5 L455.6 204.1 L462.2 204.7 L468.8 205.3 L475.4 205.8 L482.0 206.4' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-linejoin='round'/><circle cx='284.0' cy='181.7' r='4.0' fill='#D55E00' stroke='#ffffff' stroke-width='1.2'/><text x='492.0' y='211.4' font-size='15.5' fill='#D55E00' text-anchor='start'>열간압연 (0.40)</text><path d='M86.0 118.5 L92.6 125.6 L99.2 132.0 L105.8 137.9 L112.4 143.3 L119.0 148.3 L125.6 152.9 L132.2 157.1 L138.8 161.1 L145.4 164.7 L152.0 168.1 L158.6 171.4 L165.2 174.4 L171.8 177.2 L178.4 179.8 L185.0 182.3 L191.6 184.7 L198.2 187.0 L204.8 189.1 L211.4 191.1 L218.0 193.0 L224.6 194.8 L231.2 196.6 L237.8 198.2 L244.4 199.8 L251.0 201.3 L257.6 202.7 L264.2 204.1 L270.8 205.4 L277.4 206.7 L284.0 207.9 L290.6 209.1 L297.2 210.2 L303.8 211.3 L310.4 212.4 L317.0 213.4 L323.6 214.3 L330.2 215.3 L336.8 216.2 L343.4 217.1 L350.0 217.9 L356.6 218.7 L363.2 219.5 L369.8 220.3 L376.4 221.0 L383.0 221.7 L389.6 222.4 L396.2 223.1 L402.8 223.8 L409.4 224.4 L416.0 225.0 L422.6 225.6 L429.2 226.2 L435.8 226.8 L442.4 227.3 L449.0 227.9 L455.6 228.4 L462.2 228.9 L468.8 229.4 L475.4 229.9 L482.0 230.4' fill='none' stroke='#8e44ad' stroke-width='2.4' stroke-linejoin='round'/><circle cx='284.0' cy='207.9' r='4.0' fill='#8e44ad' stroke='#ffffff' stroke-width='1.2'/><text x='492.0' y='235.4' font-size='15.5' fill='#8e44ad' text-anchor='start'>단조 (0.28)</text><text x='378.0' y='42.0' font-size='15.5' fill='#3a4252' text-anchor='middle' font-weight='700'>k<tspan dy='2.5' font-size='13.2'>a</tspan><tspan dy='-2.5' font-size='15.5'> = a S</tspan><tspan dy='2.5' font-size='13.2'>ut</tspan><tspan dy='-8.0' font-size='13.2'>b</tspan><tspan dy='5.5' font-size='15.5'>  (1000 MPa 값)</tspan></text></g></svg>",
+            "numericLabels": "intentional",
+            "tabLabel": "Marin 표면계수 선도"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-unmodified-se",
+            "belief": "강재의 피로한도는 \\(S_e = 0.5 S_{ut}\\) 로 구한 값을 곧바로 실제 부품의 Goodman 식에 넣어도 된다고 생각합니다.",
+            "refute": "\\(0.5 S_{ut}\\) 은 거울처럼 연마한 소형 회전빔 시편의 값 \\(S_e'\\) 일 뿐이며, 실제 부품은 표면, 크기, 하중, 온도, 신뢰도 Marin 계수를 곱한 \\(S_e\\) 를 써야 합니다.",
+            "why": "약식 예제에서 나머지 계수를 1로 둔 계산에 익숙해져 \\(S_e'\\) 과 \\(S_e\\) 의 프라임 기호 차이를 지나치기 때문입니다.",
+            "model": "피로 문제를 시작할 때 항상 \\(S_e' \\to (k_a k_b k_c k_d k_e) \\to S_e\\) 두 줄을 분리해 적고, 특히 고강도 강의 거친 표면 \\(k_a\\) 감소를 먼저 점검합니다.",
+            "note": "\\(0.5 S_{ut}\\) 는 시편 피로한도 \\(S_e'\\) 일 뿐이므로 반드시 Marin 계수를 곱해 부품 피로한도 \\(S_e\\) 를 구합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-endurance-limit-factors-b1",
+            "anchor": "경면 연마 회전빔 시편의 피로한도 \\(S_e'\\)은 표면, 크기, 하중, 온도, 신뢰도 차이를 Marin 곱셈식으로 보정해야 실제 부품에 쓸 수 있습니다.",
+            "prose": "실험실 피로한도 \\(S_e'\\)은 지름이 작고 표면을 거울처럼 매끄럽게 연마한 표준 회전빔 시편을 상온·순수 굽힘 조건에서 엄격히 통제해 측정한 값입니다. 반면 실제 기계 부품은 표면이 거칠고, 치수가 크며, 축방향이나 비틀림 하중을 받고, 운전 온도가 다르며, 50 % 평균 생존율이 아니라 훨씬 높은 신뢰도가 요구됩니다.\n\n이 다섯 가지 괴리 때문에 실험실 값 \\(S_e'\\)을 실제 부품 설계에 그대로 쓰면 위험하게 과대평가됩니다. Marin은 각 차이를 1 이하의 독립된 실험 배수로 정량화해 곱하는 경험식(**Marin 방정식**)을 정립했습니다. 이 식은 순수 역학 법칙에서 유도한 이론식이 아니라 각 요인별 방대한 피로 시험 데이터를 맞춰 정한 실무 보정식입니다.\n\n\\(S_e = k_a k_b k_c k_d k_e S_e'\\)",
+            "rigor": {
+              "title": "Marin 방정식의 변수 정의와 독립 곱 근사",
+              "chunks": [
+                "S_e = k_a k_b k_c k_d k_e S_e'"
+              ],
+              "items": [
+                "변수 의미: \\(S_e'\\)은 회전빔 시편의 피로한도(강재 대략 \\(0.5\\,S_{ut}\\)), \\(S_e\\)는 실제 부품 임계 위치의 보정 피로한도입니다.",
+                "적용 가정과 한계: 다섯 계수를 서로 독립으로 보고 곱하는 것은 계수 간 상호작용을 생략한 경험 근사이며, 무한 수명 기준값으로 구한 뒤 유한 수명 구간에도 비례 적용합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-ka-surface",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-endurance-limit-factors-b2",
+            "anchor": "Marin 5대 계수는 표면 거칠기, 고응력 노출 부피, 하중 양식, 운전 온도, 통계적 산포를 각각 독립 배수로 반영합니다.",
+            "prose": "Marin 방정식의 다섯 배수는 실험실 시편과 실제 부품 사이의 다섯 가지 물리적 차이와 하나씩 짝을 이룹니다. 각 계수의 조회처와 물리적 보정 내용은 아래 표와 같습니다.\n\n| 계수 | 기호 | 물리적 보정 내용 및 조회처 |\n|---|---|---|\n| 표면계수 | \\(k_a\\) | 실제 부품의 거친 표면이 균열 개시를 촉진해 피로한도를 깎는 몫(1 이하, 표면 마감별 실험 곡선 \\(k_a = a S_{ut}^{b}\\) 조회) |\n| 크기계수 | \\(k_b\\) | 굵은 축일수록 최대응력에 노출되는 표면적과 부피가 커져 결함을 만날 확률이 오르는 몫(1 이하, 비회전·비원형 단면은 유효 지름 \\(d_e\\) 환산) |\n| 하중계수 | \\(k_c\\) | 굽힘(\\(1.0\\)), 축하중(\\(0.85\\)), 순수 비틀림(\\(0.59\\)) 하중 형태에 따른 응력 구배와 전단 강도 차이 |\n| 온도계수 | \\(k_d\\) | 상온 시험 온도 대비 고온·저온 운전 환경에서 재료 강도가 변하는 몫 |\n| 신뢰도계수 | \\(k_e\\) | 피로 데이터의 통계적 산포를 50 % 이상 목표 생존 확률까지 덮기 위해 하향 보정하는 몫(신뢰도 통계표 조회) |\n\n표면계수 경험식 \\(k_a = a S_{ut}^{b}\\)에서 계수 \\(a\\)와 음의 지수 \\(b\\)는 가공 마감 공정(연삭, 기계가공, 열간압연, 단조)별로 \\(S_{ut}\\) [MPa] 단위 기준 실험 회귀로 정해진 상수이며, \\(b < 0\\)이므로 강도가 높을수록 \\(k_a\\)가 감소합니다.",
+            "rigor": {
+              "title": "크기계수와 하중계수의 물리적 배경",
+              "chunks": [
+                "k_a = a S_{ut}^{b}"
+              ],
+              "items": [
+                "축하중 계수 이유: 축하중은 단면 전체가 균일한 최대응력을 받아 응력 구배가 없으므로 굽힘보다 결함 노출 부피가 커 \\(k_c = 0.85\\)로 낮아집니다.",
+                "신뢰도 산포 보정: 표준 S-N 곡선은 약 50 % 생존 평균선이므로 신뢰도 99 %(\\(k_e = 0.814\\))나 99.9 %(\\(k_e = 0.753\\))가 필요할수록 계수가 크게 줄어듭니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-endurance-limit-factors-b3",
+            "anchor": "다섯 계수 가운데 표면계수 \\(k_a\\)가 피로한도를 가장 크게 깎으며, 고강도 강일수록 거친 마감의 손실이 급증합니다.",
+            "prose": "실제 기계요소 설계에서 **표면계수 \\(k_a\\)가 피로한도를 가장 크게 깎습니다.** 굽힘과 비틀림 응력은 부품의 바깥 표면에서 최댓값에 도달하고, 가공 흔적이나 거칠기 골짜기가 바로 그 표면에 수많은 미세 노치를 만들어 균열이 시작되기 쉬운 환경을 조성하기 때문입니다.\n\n표면 마감 공정(연삭, 기계가공 또는 냉간인발, 열간압연, 단조)마다 \\(k_a\\) 곡선의 기울기와 높이가 뚜렷하게 다릅니다. 특히 지수 \\(b\\)가 음수이므로 극한강도 \\(S_{ut}\\)가 높은 강재일수록 같은 거친 표면에서도 \\(k_a\\)가 더 가파르게 떨어집니다. 즉, 비싼 고강도 합금강을 선택하고도 표면을 열간압연이나 단조 상태로 거칠게 두면 강도 상향의 이점 상당 부분을 표면 결함으로 잃어버리게 됩니다.",
+            "rigor": {
+              "title": "표면 마감과 극한강도의 상호작용 판단",
+              "chunks": [],
+              "items": [
+                "설계 실무 원칙: \\(S_{ut}\\)가 높은 고강도 축에서 피로 여유가 부족할 때는 강종을 더 올리기보다 임계 필릿 부위를 연삭하거나 경면 연마해 \\(k_a\\)를 끌어올리는 편이 비용 대비 효과가 큽니다.",
+                "곡선 서열: 같은 \\(S_{ut}\\)에서 \\(k_a\\)는 연삭 > 기계가공·냉간인발 > 열간압연 > 단조 순으로 급격히 낮아집니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-ka-surface",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-endurance-limit-factors-b4",
+            "anchor": "압축 잔류응력은 피로한도를 높이고 부식은 피로한도를 붕괴시키므로, 표 외 요인까지 고려해 3단 조회 사다리로 산정합니다.",
+            "prose": "다섯 가지 표준 Marin 계수 외에도 부품의 피로 수명을 크게 좌우하는 부가 요인이 존재합니다. 숏피닝이나 표면 경화로 만든 **표면 압축 잔류응력**은 반복 인장응력을 상쇄해 피로한도를 높이는 반면, 용접이나 부적절한 연삭으로 생긴 **인장 잔류응력**은 피로한도를 크게 낮춥니다. 또한 해수나 화학 매질에 노출되는 **부식 환경**은 피로한도라는 수평 한계 자체가 사라질 정도로 수명을 붕괴시키며, 전해 도금(특히 크롬·니켈 도금의 인장 잔류응력)과 극단적 반복 빈도도 영향을 줍니다.\n\n설계식에서는 이러한 잔류응력, 부식, 도금 등 비표준 환경 요인을 여섯 번째 배수인 **기타 효과 수정계수 \\(k_f\\)**로 묶어 \\(S_e = k_a k_b k_c k_d k_e k_f S_e'\\)로 쓰기도 합니다(별도 언급이 없으면 \\(k_f = 1\\)이며, 4.5절의 피로응력집중계수 대문자 \\(K_f\\)와 전혀 다른 기호입니다). 이런 복합 요인은 단일 표로 일반화하기 어려워 중요 부품은 실제 운전 조건에 가까운 실물 시험을 병행해야 합니다. 표준 표 조회를 통한 피로강도 산정 절차는 아래 3단 조작 사다리로 정리됩니다.\n\n| 단계 | 목표 | 핵심 조작 |\n|---|---|---|\n| 1단 (단일 조회) | 표면계수 \\(k_a\\)와 기준 피로한도 \\(S_e'\\) | 표면 마감별 \\((a, b)\\) 표에서 \\(k_a = a S_{ut}^{b}\\) 계산 및 \\(S_e' = 0.5 S_{ut}\\) 확인 |\n| 2단 (2변수 조합) | 피로응력집중계수 \\(K_f\\) 산출 | 기하비로 \\(K_t\\), 노치반경과 \\(S_{ut}\\)로 \\(q\\)를 각각 읽어 \\(K_f = 1 + q(K_t - 1)\\) 조합 |\n| 3단 (역산 연쇄) | 유한수명 \\(N\\) 또는 목표 \\(S_f\\) 역산 | \\(10^{3}\\) 점(\\(f S_{ut}\\))과 \\(10^{6}\\) 점(\\(S_e\\))으로 \\(a, b\\)를 세워 \\(S_f = a N^{b}\\) 역산 |",
+            "rigor": {
+              "title": "기타 환경 요인의 피로한도 영향 방향",
+              "chunks": [],
+              "items": [
+                "긍정 요인: 숏피닝, 냉간압연, 침탄·질화 같은 표면 압축 잔류응력 공정은 표면 균열이 열리는 것을 막아 피로강도를 눈에 띄게 향상시킵니다.",
+                "부정 요인: 부식 피로는 S-N 선도의 수평 구간을 없애므로, 부식 환경 부품은 무한수명을 가정하지 말고 코팅·방식 처리와 실물 수명 시험을 병행해야 합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-05",
+            "title": "굵은 축에서 크기계수 kb 감소 원인",
+            "prompt": "같은 강재로 만든 두 회전축 가운데 지름이 더 큰 축의 크기계수 \\(k_b\\)가 더 작아지는 물리적 이유는 무엇인가요?",
+            "answer": "지름이 클수록 최대 응력 부근에 노출되는 표면적과 체적이 커져서, 피로 균열을 시작할 수 있는 재료 미세 결함을 만날 확률이 높아지기 때문입니다.",
+            "objectives": [
+              "ch04-lo3"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "Marin 보정계수 적용과 하중 종류별 크기계수 분기",
+          "prompt": "기계가공된 지름 30 mm 강재 축이 순수 인장-압축 축방향 반복하중을 받을 때, Marin 방정식 \\(S_e = k_a k_b k_c k_d k_e k_f S_e'\\) 설정의 첫 수를 고르시오.",
+          "slot1Label": "① 순수 축방향 반복하중일 때 크기계수 \\(k_b\\)와 하중계수 \\(k_c\\)의 조합",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "단면 응력이 균일하므로 \\(k_b = 1.0\\), 축하중 \\(k_c = 0.85\\)입니다."
+            },
+            {
+              "id": "b",
+              "label": "회전굽힘 지름식으로 크기계수 \\(k_b\\)를 낮추고 하중계수는 \\(k_c = 1.0\\)으로 적용합니다."
+            },
+            {
+              "id": "c",
+              "label": "비틀림 전단 기준인 \\(k_c = 0.59\\)를 적용하고 크기계수는 \\(k_b = 0.50\\)으로 고정합니다."
+            }
+          ],
+          "slot2Label": "② 표면계수 \\(k_a = a S_{ut}^b\\)가 극한강도 \\(S_{ut}\\) 증가에 따라 보이는 경향",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "고강도 강재일수록 표면 거칠기 민감도가 낮아져 표면계수 \\(k_a\\)가 1.0에 가까워집니다."
+            },
+            {
+              "id": "y",
+              "label": "지수 \\(b < 0\\)이므로 고강도 강재일수록 거친 표면 손실이 큽니다."
+            },
+            {
+              "id": "z",
+              "label": "표면계수 \\(k_a\\)는 부품 지름에만 의존하며 재료의 극한인장강도 \\(S_{ut}\\)와는 독립입니다."
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "축방향 하중에는 응력 구배가 없어 크기계수 \\(k_b = 1\\)이며 \\(k_c = 0.85\\)를 씁니다. 고강도 강재일수록 표면 흠집에 민감해 \\(k_a\\)가 더 작아집니다.",
+          "errMsg": "축방향 하중은 \\(k_b = 1,\\ k_c = 0.85\\) 조합이고, 표면계수 \\(k_a\\)의 지수 \\(b\\)는 음수라 \\(S_{ut}\\)가 클수록 더 크게 깎입니다.",
+          "objectives": [
+            "ch04-lo3"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch04-marin-se",
+          "title": "Marin 방정식을 이용한 기계가공 회전축의 실제 피로한도 산정",
+          "given": "극한강도 \\(S_{ut} = 720\\,\\mathrm{MPa}\\)인 기계가공(이 예제에 지정한 구판 계수 사용, \\(S_{ut}\\) [MPa] 기준 \\(a = 4.51,\\ b = -0.265\\)) 강재 회전축에서 크기계수 \\(k_b = 0.86\\), 굽힘 하중계수 \\(k_c = 1.0\\), 상온 온도계수 \\(k_d = 1.0\\), 신뢰도 99 % 계수 \\(k_e = 0.814\\)일 때 실제 부품 피로한도 \\(S_e\\)를 구합니다.",
+          "objectives": [
+            "ch04-lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: \\(S_{ut} = 720\\,\\mathrm{MPa} \\le 1400\\,\\mathrm{MPa}\\)이므로 회전빔 시편 피로한도는 \\(S_e' = 0.5 S_{ut} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(360\\,\\mathrm{MPa}\\)",
+              "explain": "\\(S_e' = 0.5 \\times 720 = 360\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: 기계가공 표면계수는 \\(k_a = a S_{ut}^{b} = 4.51 \\times 720^{-0.265} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(0.789\\)",
+              "explain": "\\(720^{-0.265} = 0.17491\\)이므로 \\(k_a = 4.51 \\times 0.17491 = 0.7888 \\approx 0.789\\)입니다. 이 곡선과 예제는 같은 계수로 비교합니다. 교재풀이 4-8의 표 4-2는 기계가공면에 3.04와 −0.217을 쓰므로 두 식의 계수를 섞지 않습니다."
+            },
+            {
+              "text": "3단계: 다섯 보정계수를 Marin 식 \\(S_e = k_a k_b k_c k_d k_e S_e'\\)에 곱하면 실제 부품 피로한도는 ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(199\\,\\mathrm{MPa}\\)",
+              "explain": "\\(S_e = 0.7888 \\times 0.86 \\times 1.0 \\times 1.0 \\times 0.814 \\times 360 = 198.8 \\approx 199\\,\\mathrm{MPa}\\)로 시편값의 약 55 % 수준까지 낮아집니다."
+            }
+          ],
+          "prompt": "극한강도 \\(S_{ut} = 720\\,\\mathrm{MPa}\\)인 기계가공(이 예제에 지정한 구판 계수 사용, \\(S_{ut}\\) [MPa] 기준 \\(a = 4.51,\\ b = -0.265\\)) 강재 회전축에서 크기계수 \\(k_b = 0.86\\), 굽힘 하중계수 \\(k_c = 1.0\\), 상온 온도계수 \\(k_d = 1.0\\), 신뢰도 99 % 계수 \\(k_e = 0.814\\)일 때 실제 부품 피로한도 \\(S_e\\)를 구하시오."
+        }
+      },
+      {
+        "id": "sec-notch-sensitivity",
+        "num": "4.5절",
+        "heading": "응력집중과 노치민감도",
+        "topicTag": "피로응력집중계수, 노치민감도, 고경도 재료, 연성 재료",
+        "defaultAsset": "fig-04-notch-q",
+        "assets": [
+          "fig-04-notch-q",
+          "causal-ch04-fatigue"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-notch-q",
+            "kind": "illustrative",
+            "title": "노치 반경과 인장강도에 따른 노치민감도 변화",
+            "caption": "노치 반경이 크고 강도가 높을수록 노치민감도 q가 1에 가까워져 피로응력집중계수가 이론값에 근접합니다.",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 23 640 249' role='img' aria-label='가로축 노치 반경 r, 세로축 노치민감도 q 그래프. 고강도 강은 작은 노치 반경에서도 q가 1에 빠르게 접근하고, 연질 저강도 강은 더 완만하게 올라가 노치에 덜 민감함을 보여 준다'><g data-layer='axes'><g class='axis'><line x1='84' y1='238' x2='84' y2='44' stroke='#3a4252' stroke-width='1.8'/><path d='M84 32 L79 44 L89 44 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='84' y1='238' x2='578' y2='238' stroke='#3a4252' stroke-width='1.8'/><path d='M590 238 L578 233 L578 243 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><line class='guide' x1='84' y1='76' x2='560' y2='76' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='6 4'/><text x='72' y='81' font-size='15.75' fill='#1f2933' text-anchor='end'>1.0</text><text x='72' y='242' font-size='15.75' fill='#1f2933' text-anchor='end'>0</text><text x='100' y='40' font-size='15.75' fill='#1f2933' text-anchor='start'>노치민감도 q</text><text x='590' y='264' font-size='15.75' fill='#1f2933' text-anchor='end'>노치 반경 r</text></g><g data-layer='curves'><path d='M84 238 C126 126 218 86 550 80' fill='none' stroke='#D55E00' stroke-width='2.6'/><path d='M84 238 C172 178 308 134 550 116' fill='none' stroke='#0072B2' stroke-width='2.6'/><text x='366' y='64' font-size='15.75' fill='#D55E00' text-anchor='middle'>고강도 경화강 (q → 1)</text><text x='392' y='170' font-size='15.75' fill='#0072B2' text-anchor='middle'>연성 저강도강 (낮은 q)</text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-kt-vs-kf",
+            "belief": "변동하중 피로 해석에서 노치가 있으면 정적 응력집중계수 \\(K_t\\) 를 그대로 교번응력에 곱해야 한다고 생각합니다.",
+            "refute": "재료마다 노치 민감도 q 가 달라 실제 피로 감소는 \\(K_f = 1 + q(K_t - 1)\\) 이며, 보통 \\(1 \\le K_f \\le K_t\\) 입니다.",
+            "why": "노치가 있으면 무조건 \\(K_t\\) 를 곱하는 것이 안전하다는 단순화 때문에 고강도강과 연성강의 차이를 놓칩니다.",
+            "model": "필렛 반지름 r 과 \\(S_{ut}\\) 로 q(또는 Neuber 상수 \\(\\sqrt{a}\\))를 먼저 구한 뒤 \\(K_f\\) 로 환산해 대입합니다.",
+            "note": "피로에서는 \\(K_f = 1 + q(K_t - 1)\\) 을 쓰되, \\(q = 1\\) 로 두면 보수적 상한 \\(K_t\\) 가 됩니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-notch-sensitivity-b1",
+            "anchor": "정적 연성 하중에서는 국부 항복이 응력을 완화하지만, 피로에서는 노치 바닥 최대응력이 균열을 직접 열므로 응력집중을 반드시 반영합니다.",
+            "prose": "[[ch03:sec-stress-concentration-static|3장]]의 정적 하중 해석에서는 연성 재료에 한해 이론적 응력집중계수 \\(K_t\\)를 무시(\\(K_t = 1\\))하는 경우가 많았습니다. 정적 하중이 1회 걸릴 때는 노치 바닥이 국부적으로 먼저 항복하더라도 소성 유동을 통해 주변 단면으로 하중이 재분배되어 전체 파단으로 이어지지 않기 때문입니다.\n\n그러나 **피로 하중에서는 연성 재료라 하더라도 응력집중이 거의 항상 치명적입니다.** 노치 바닥에서 공칭응력보다 몇 배 높게 치솟은 국부 최대응력이 반복될 때마다 미세 소성 슬립을 축적시켜 균열이 시작되는 바로 그 지점이 되기 때문입니다. 따라서 피로 설계에서는 홈, 필릿, 키홈, 구멍이 있는 임계 단면에서 응력집중 효과를 결코 생략해서는 안 됩니다.",
+            "rigor": {
+              "title": "정적 연성 하중과 피로 하중의 노치 취급 분기",
+              "chunks": [],
+              "items": [
+                "물리적 분기 이유: 정적 1회 하중의 국부 소성은 응력 피크를 깎아 주는 안전판 역할을 하지만, 반복 하중의 국부 소성은 사이클마다 슬립 밴드를 누적시켜 미세균열을 낳는 파괴 원인이 됩니다.",
+                "적용 대상: 굽힘과 축하중에는 인장 피로응력집중계수 \\(K_f\\)를, 비틀림에는 전단 피로응력집중계수 \\(K_{fs}\\)를 각각 구분해 공칭응력에 곱합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-notch-q",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-notch-sensitivity-b2",
+            "anchor": "실제 재료의 완화 효과를 담은 노치민감도 \\(q\\)로 이론 \\(K_t\\)를 보정한 피로응력집중계수 \\(K_f = 1 + q(K_t - 1)\\)을 공칭응력에 곱합니다.",
+            "prose": "피로에서 응력집중을 반드시 반영해야 하지만, 실제 금속 부품이 탄성론으로 계산한 이론적 응력집중계수 \\(K_t\\)를 100 % 그대로 느끼지는 않습니다. 노치 반경이 매우 작을 때는 응력 구배가 가팔라 노치 끝 결정립 몇 개만 높은 응력을 받고 바로 뒤쪽 재료가 이를 지지해 주어 실제 피로 강도 저하가 \\(K_t\\)보다 다소 완화되기 때문입니다.\n\n재료와 노치 반경에 따라 이론적 응력집중 초과분 \\((K_t - 1)\\) 중 실제로 피로에 반영되는 비율을 **노치민감도 \\(q\\)**(\\(0 \\le q \\le 1\\))로 정의합니다. 이를 통해 실제 피로 설계응력 계산에 쓰는 **피로응력집중계수 \\(K_f\\)**(전단에서는 \\(K_{fs}\\))를 다음과 같이 구합니다.\n\n\\(K_f = 1 + q(K_t - 1), \\qquad K_{fs} = 1 + q_s(K_{ts} - 1)\\)",
+            "rigor": {
+              "title": "피로응력집중계수 산출식과 적용 위치 규약",
+              "chunks": [
+                "K_f = 1 + q(K_t - 1), \\qquad \\sigma_a = K_f \\sigma_{a0}"
+              ],
+              "items": [
+                "적용 위치 통일: 현대 기계설계 표준에서는 \\(K_f\\)로 피로한도 \\(S_e\\)를 나누는 대신 공칭응력 \\(\\sigma_0\\)에 \\(K_f\\)를 곱해 노치 자리의 실제 국부 응력을 키우는 방식을 씁니다.",
+                "전단 노치민감도: 비틀림 노치민감도 \\(q_s\\)는 굽힘·축하중용 \\(q\\)와 별도의 전단 노치민감도 선도에서 노치 반경과 \\(S_{ut}\\)로 판독합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-notch-q",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-notch-sensitivity-b3",
+            "anchor": "노치민감도 \\(q\\)는 연성 저강도 강에서는 작고 고경도 고강도 강이나 큰 노치 반경에서는 1에 가까워져 \\(K_f\\)가 \\(K_t\\)에 수렴합니다.",
+            "prose": "식 \\(K_f = 1 + q(K_t - 1)\\)의 두 극단값을 살피면 \\(q\\)의 물리적 뜻이 선명해집니다. \\(q = 0\\)이면 재료가 노치에 전혀 민감하지 않아 \\(K_f = 1\\)(응력집중 없음)이 되고, \\(q = 1\\)이면 노치에 완전히 민감해 \\(K_f = K_t\\)(이론 응력집중 100 % 반영)가 됩니다.\n\n재료 경향을 보면 취성 재료나 열처리로 매우 단단해진 고강도 강은 소성 완화 여지가 적어 \\(q\\)가 1에 가깝고, 연하고 연성이 큰 저탄소강은 \\(q\\)가 작습니다. 또한 노치 반경 \\(r\\)이 커질수록 고응력 영역이 넓어져 \\(q\\)는 1 쪽으로 올라가지만, 동시에 기하 계수 \\(K_t\\) 자체가 훨씬 크게 떨어지므로 전체 곱 \\(K_f\\)를 줄이려면 노치 반경을 키우는 것이 여전히 유리합니다.",
+            "rigor": {
+              "title": "노치 반경과 강도 변화에 따른 q의 역설 주의",
+              "chunks": [
+                "q = 0 \\Rightarrow K_f = 1, \\qquad q = 1 \\Rightarrow K_f = K_t"
+              ],
+              "items": [
+                "초학자 함정 차단: 노치 반경 \\(r\\)을 키우면 \\(q\\)가 커지므로 오히려 해롭다고 오해하기 쉽지만, \\(K_t\\) 감소 폭이 \\(q\\) 증가 폭을 압도하므로 필릿 반경 확대는 항상 \\(K_f\\)를 줄여 피로에 유리합니다.",
+                "보수적 초기 추정: 노치 반경이 아직 확정되지 않았거나 \\(q\\) 선도 조회가 어려울 때는 \\(q = 1\\), 즉 \\(K_f = K_t\\)로 두면 항상 안전한 보수적 상한이 됩니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-06",
+            "title": "Kf 적용 위치: 응력 증폭 대 피로한도 축소",
+            "prompt": "응력-수명 피로 판정 절차에서 피로응력집중계수 \\(K_f\\)는 피로한도 \\(S_e\\)를 나누어 줄이는 데 쓰나요, 노치 자리의 공칭응력을 키우는 데 쓰나요?",
+            "answer": "노치 자리의 공칭응력에 곱해 응력을 키우는 데 씁니다. \\(S_e\\)는 Marin 수정계수로만 보정합니다.",
+            "objectives": [
+              "ch04-lo3"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "피로 응력집중계수 \\(K_f\\)와 노치민감도 \\(q\\) 판정",
+          "prompt": "이론 응력집중계수 \\(K_t = 2.2\\), 노치민감도 \\(q = 0.8\\)인 필렛 단이 있는 축에 반복 굽힘이 걸릴 때 응력 계산의 첫 수를 고르시오.",
+          "slot1Label": "① 피로 응력집중계수 \\(K_f\\)의 정의식과 값의 범위",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(K_f = q K_t\\)로 단순 곱셈하므로 \\(q\\)가 작으면 \\(K_f\\)가 1보다 작아질 수 있습니다."
+            },
+            {
+              "id": "b",
+              "label": "\\(K_f = 1 + q(K_t - 1)\\)이므로 \\(1 \\le K_f \\le K_t\\)입니다."
+            },
+            {
+              "id": "c",
+              "label": "\\(K_f = K_t + q\\)로 합산하므로 반복 하중에서는 \\(K_f\\)가 \\(K_t\\)보다 더 커집니다."
+            }
+          ],
+          "slot2Label": "② 같은 노치 반지름 \\(r\\)에서 강재의 \\(S_{ut}\\)를 크게 높였을 때 \\(q\\)의 변화",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "인장강도가 높아질수록 노치 둔감성이 커져 민감도 \\(q\\)가 0 쪽으로 작아집니다."
+            },
+            {
+              "id": "y",
+              "label": "노치민감도 \\(q\\)는 필릿 반경 형상만으로 결정되므로 재료 강도 등급과는 무관합니다."
+            },
+            {
+              "id": "z",
+              "label": "고강도 강재는 노치에 민감해 \\(q \\to 1\\), \\(K_f \\to K_t\\)입니다."
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "\\(K_f = 1 + q(K_t - 1)\\)은 노치 증분(\\(K_t - 1\\))의 \\(q\\) 비율만 반영하며, 고강도 강재일수록 \\(q\\)가 1에 가까워 노치에 민감합니다.",
+          "errMsg": "\\(q = 0\\)이면 \\(K_f = 1\\), \\(q = 1\\)이면 \\(K_f = K_t\\)가 되도록 \\(K_f = 1 + q(K_t - 1)\\)을 사용합니다.",
+          "objectives": [
+            "ch04-lo3"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch04-notch-kf",
+          "title": "노치민감도 보정을 통한 필릿 단면의 피로 설계응력 계산",
+          "given": "공칭 완전반복 굽힘응력 \\(\\sigma_0 = 120\\,\\mathrm{MPa}\\)가 작용하는 합금강 축의 숄더 필릿에서 이론적 응력집중계수 \\(K_t = 2.4\\), 노치민감도 \\(q = 0.85\\)일 때 피로응력집중계수 \\(K_f\\)와 실제 피로 교번응력 \\(\\sigma_a\\)를 구합니다.",
+          "objectives": [
+            "ch04-lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 노치민감도 보정식에 대입하면 피로응력집중계수는 \\(K_f = 1 + q(K_t - 1) =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(2.19\\)",
+              "explain": "\\(K_f = 1 + 0.85 \\times (2.4 - 1) = 1 + 1.19 = 2.19\\)입니다."
+            },
+            {
+              "text": "2단계: 공칭응력 \\(\\sigma_0 = 120\\,\\mathrm{MPa}\\)에 \\(K_f\\)를 곱한 노치 자리의 실제 피로 교번응력은 \\(\\sigma_a = K_f \\sigma_0 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(262.8\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_a = 2.19 \\times 120 = 262.8\\,\\mathrm{MPa}\\)로 공칭응력의 2배를 훌쩍 넘습니다."
+            }
+          ],
+          "prompt": "공칭 완전반복 굽힘응력 \\(\\sigma_0 = 120\\,\\mathrm{MPa}\\)가 작용하는 합금강 축의 숄더 필릿에서 이론적 응력집중계수 \\(K_t = 2.4\\), 노치민감도 \\(q = 0.85\\)일 때 피로응력집중계수 \\(K_f\\)와 실제 피로 교번응력 \\(\\sigma_a\\)를 구하시오."
+        }
+      },
+      {
+        "id": "sec-fluctuating-stress",
+        "num": "4.6절",
+        "heading": "변동응력의 특성화",
+        "topicTag": "변동응력, 평균응력, 교번응력, 완전반복응력, 맥동응력",
+        "defaultAsset": "fig-md-extrema-map",
+        "assets": [
+          "fig-md-extrema-map",
+          "causal-ch04-fatigue"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-md-extrema-map",
+            "kind": "illustrative",
+            "anchorText": "**2. 특수 경우와 선도**",
+            "groundClass": "other",
+            "numericLabels": "intentional",
+            "rationale": "응력 파형을 나열한 교재 그림에서 한 걸음 더 나아가 평균과 진폭을 변동응력선도의 좌표로 옮깁니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.5 630 332.5' role='img' aria-label='두 극값의 중간인 평균응력 50 MPa와 그 중간에서 최대까지의 진폭 100 MPa를 좌표로 옮깁니다.'><g data-layer='main'><text x='147' y='19' fill='#183451' text-anchor='middle' data-emph='title' font-size='18' font-weight='700'>응력의 두 끝값  (MPa)</text><rect data-group=\"body\" x='140' y='64.00000000000001' width='14' height='164.0' rx='5' fill='#d7e9f7' stroke='#183451' stroke-width='1.7'/><circle data-group=\"body\" cx='147.0' cy='64.0' r='7.0' fill='#183451' stroke='#fff' stroke-width='1.5'/><text x='130' y='69.0' fill='#183451' text-anchor='end' font-size='15.5' font-weight='500'>최대  150</text><circle data-group=\"body\" cx='147.0' cy='146.0' r='7.0' fill='#1253a3' stroke='#fff' stroke-width='1.5'/><text x='130' y='151.0' fill='#1253a3' text-anchor='end' font-size='15.5' font-weight='500'>평균  50</text><circle data-group=\"body\" cx='147.0' cy='228.0' r='7.0' fill='#183451' stroke='#fff' stroke-width='1.5'/><text x='130' y='233.0' fill='#183451' text-anchor='end' font-size='15.5' font-weight='500'>최소  −50</text><path d='M165.0 64.0 L181.0 64.0 L181.0 146.0 L165.0 146.0' fill='none' stroke='#a13b11' stroke-width='2.7' stroke-linejoin='round'/><text x='190' y='110.0' fill='#a13b11' text-anchor='start' font-size='15.5' font-weight='500'>진폭  100</text><line x1='277.0' y1='146.0' x2='317.0' y2='146.0' stroke='#183451' stroke-width='2.3'/><path d='M331.00 146.00 L317.00 153.00 L317.00 139.00 Z' fill='#183451' stroke='#183451' stroke-width='0.75' stroke-linejoin='round'/><line class='guide' x1='304' y1='32' x2='304' y2='290' stroke='#cbd5e1' stroke-width='1.3' stroke-dasharray='5 4'/><text x='472' y='19' fill='#183451' text-anchor='middle' data-emph='title' font-size='18' font-weight='700'>변동응력선도의 한 점</text><line x1='386.0' y1='228.0' x2='386.0' y2='67.0' stroke='#183451' stroke-width='2'/><path d='M386.00 53.00 L393.00 67.00 L379.00 67.00 Z' fill='#183451' stroke='#183451' stroke-width='0.75' stroke-linejoin='round'/><line x1='386.0' y1='228.0' x2='585.0' y2='228.0' stroke='#183451' stroke-width='2'/><path d='M599.00 228.00 L585.00 235.00 L585.00 221.00 Z' fill='#183451' stroke='#183451' stroke-width='0.75' stroke-linejoin='round'/><text x='484' y='62' fill='#a13b11' text-anchor='middle' font-size='15.5' font-weight='500'>교번응력 (MPa)</text><text x='578' y='252' fill='#183451' text-anchor='end' font-size='15.5' font-weight='500'>평균응력 (MPa)</text><line class='datum' x1='386.0' y1='103.0' x2='466.0' y2='103.0' stroke='#a13b11' stroke-width='2' stroke-dasharray='6 5'/><line class='datum' x1='466.0' y1='103.0' x2='466.0' y2='228.0' stroke='#1253a3' stroke-width='2' stroke-dasharray='6 5'/><text x='466.0' y='252' fill='#1253a3' text-anchor='middle' font-size='15.5' font-weight='500'>50</text><text x='375' y='108.0' fill='#a13b11' text-anchor='end' font-size='15.5' font-weight='500'>100</text><text x='369' y='250' fill='#183451' text-anchor='middle' font-size='15.5' font-weight='500'>0</text><circle data-group=\"body\" cx='466.0' cy='103.0' r='7.0' fill='#183451' stroke='#fff' stroke-width='1.5'/><text x='481.0' y='108.0' fill='#183451' text-anchor='start' font-size='15.5' font-weight='500'>(50, 100)</text><text x='147' y='282' fill='#183451' text-anchor='middle' font-size='15.5' font-weight='500'>진폭은 전체 폭의 절반입니다</text><text x='315' y='325' fill='#183451' text-anchor='middle' font-size='15.5' font-weight='500'>최솟값이 음수여도 진폭은 중간점에서 한쪽 끝까지의 거리입니다.</text></g></svg>",
+            "title": "반복응력의 양 끝값에서 평균과 진폭 읽기"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-fluctuating-stress-b1",
+            "anchor": "시간에 따라 오르내리는 변동응력은 최댓값과 최솟값에서 평균응력 \\(\\sigma_m\\)과 교번응력 \\(\\sigma_a\\) 두 성분으로 분해합니다.",
+            "prose": "실제 기계 부품에 걸리는 반복 하중은 순수하게 인장과 압축이 대칭으로 오가는 경우보다, 정적 하중 위에 변동 하중이 얹혀 비대칭으로 오르내리는 경우가 훨씬 많습니다. 시간에 따라 변하는 주기 응력은 최댓값 \\(\\sigma_{\\max}\\)와 최솟값 \\(\\sigma_{\\min}\\)으로 완전히 규정되지만, 피로 파손 기준에 대입하기 위해 이를 **평균응력(mean stress) \\(\\sigma_m\\)**과 **교번응력(alternating stress, 진폭) \\(\\sigma_a\\)** 두 성분으로 다시 분해합니다.\n\n\\(\\sigma_m = \\frac{\\sigma_{\\max} + \\sigma_{\\min}}{2}, \\qquad \\sigma_a = \\left|\\frac{\\sigma_{\\max} - \\sigma_{\\min}}{2}\\right|\\)\n\n평균응력 \\(\\sigma_m\\)은 응력 파형의 중심 높이를 나타내므로 인장(+)이나 압축(-) 부호를 그대로 보존하고, 교번응력 \\(\\sigma_a\\)는 중심에서 위아래로 흔들리는 반진폭이므로 항상 0 이상의 양수로 정의합니다.",
+            "rigor": {
+              "title": "부호 보존 규칙과 응력비 정의",
+              "chunks": [
+                "\\sigma_m = \\frac{\\sigma_{\\max} + \\sigma_{\\min}}{2}, \\qquad \\sigma_a = \\left|\\frac{\\sigma_{\\max} - \\sigma_{\\min}}{2}\\right|, \\qquad R = \\frac{\\sigma_{\\min}}{\\sigma_{\\max}}"
+              ],
+              "items": [
+                "부호 주의: 압축 응력을 대입할 때는 반드시 음의 부호(\\(\\sigma_{\\min} < 0\\))를 포함해 평균과 차이를 계산해야 진폭이 줄어드는 치명적 실수를 막을 수 있습니다.",
+                "응력 범위 구분: 전체 변동폭인 응력 범위 \\(\\Delta\\sigma = \\sigma_{\\max} - \\sigma_{\\min}\\)는 교번응력 \\(\\sigma_a\\)의 2배(\\(\\Delta\\sigma = 2\\sigma_a\\))이므로 혼동하지 않습니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-md-extrema-map",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fluctuating-stress-b2",
+            "anchor": "반복응력에 일정한 정적 인장응력을 선형 중첩하면 두 극값이 나란히 올라가 평균응력만 커지고 진폭 \\(\\sigma_a\\)는 변하지 않습니다.",
+            "prose": "흔히 반복응력이 걸린 부품에 일정한 정적 인장응력을 추가로 더하면 평균응력과 교번 진폭이 함께 커진다고 오해하기 쉽습니다. 그러나 선형 탄성 범위에서는 \\(\\sigma_{\\max}\\)와 \\(\\sigma_{\\min}\\)이 똑같은 양 \\(\\sigma_0\\)만큼 나란히 위로 이동하므로, 두 극값의 산술평균인 **평균응력 \\(\\sigma_m\\)만 \\(\\sigma_0\\)만큼 증가하고 두 극값의 절반 차이인 교번응력 \\(\\sigma_a\\)는 전혀 변하지 않습니다.**\n\n같은 원리로 숏피닝 등으로 부품 표면에 일정한 압축 잔류응력을 미리 심어 두면 진폭 \\(\\sigma_a\\)는 그대로이지만 평균응력 \\(\\sigma_m\\)이 음의 방향으로 이동하여 균열을 닫아 주는 효과가 생깁니다. 이것이 진폭을 줄일 수 없는 고응력 스프링이나 기어 치근에서 표면 압축 잔류응력 처리가 피로 수명을 극적으로 끌어올리는 역학적 원리입니다.",
+            "rigor": {
+              "title": "정적 응력 중첩 불변량 검증",
+              "chunks": [
+                "\\sigma_m' = \\frac{(\\sigma_{\\max}+\\sigma_0)+(\\sigma_{\\min}+\\sigma_0)}{2} = \\sigma_m + \\sigma_0, \\qquad \\sigma_a' = \\frac{(\\sigma_{\\max}+\\sigma_0)-(\\sigma_{\\min}+\\sigma_0)}{2} = \\sigma_a"
+              ],
+              "items": [
+                "설계 직관: 볼트 이음의 예압이 충분해 접합면이 벌어지지 않을 때 예압을 더 키워도 교번응력 \\(\\sigma_a\\)는 변하지 않고 평균응력 \\(\\sigma_m\\)만 커지는 현상도 정확히 같은 원리입니다.",
+                "유효 범위: 중첩 원리는 국부 최대응력이 항복강도를 넘지 않는 선형 탄성 구간에서 엄밀히 성립합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-md-extrema-map",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fluctuating-stress-b3",
+            "anchor": "완전반복응력(\\(\\sigma_m = 0\\))과 맥동응력(\\(\\sigma_m = \\sigma_a\\))은 모두 \\((\\sigma_m, \\sigma_a)\\) 변동응력선도 위의 특수 광선으로 통합됩니다.",
+            "prose": "실무에서 자주 만나는 두 가지 대표 반복 파형은 평균·교번 좌표 평면에서 명확한 기하학적 위치를 차지합니다. 첫째, \\(\\sigma_{\\min} = -\\sigma_{\\max}\\)인 **완전반복응력(completely reversed stress)**은 \\(\\sigma_m = 0\\)(응력비 \\(R = -1\\))인 세로축 위에 놓이며, 회전빔 S-N 시험이 바로 이 조건에 해당합니다. 둘째, 하중이 0과 최댓값 사이만 오가는 **맥동응력(repeated stress, \\(\\sigma_{\\min} = 0\\))**은 \\(\\sigma_m = \\sigma_a\\)(응력비 \\(R = 0\\))인 \\(45^{\\circ}\\) 직선 위에 놓입니다.\n\n이처럼 가로축을 평균응력 \\(\\sigma_m\\), 세로축을 교번응력 \\(\\sigma_a\\)로 삼아 그린 평면을 **변동응력선도(Haigh 선도)**라고 합니다. 다음 절에서는 이 평면 위에 여러 피로파손기준 경계선을 긋고, 부품의 운전점 \\((\\sigma_m, \\sigma_a)\\)이 경계 안쪽에 얼마나 여유 있게 들어오는지로 피로 안전계수를 판정합니다.",
+            "rigor": {
+              "title": "대표 하중 파형의 변동응력선도 좌표 분류",
+              "chunks": [],
+              "items": [
+                "정적 하중 극한: \\(\\sigma_a = 0\\)인 가로축은 변동이 없는 순수 정적 인장·압축 상태에 대응합니다.",
+                "압축 평균응력 영역: \\(\\sigma_m < 0\\)인 왼쪽 반평면은 압축 평균응력이 균열면을 닫아 피로에 유리하게 작용하므로 인장 영역과 비대칭으로 취급합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 2,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-07",
+            "title": "일정 압축응력 중첩 시 좌표 이동 방향",
+            "prompt": "변동응력 이력에 일정한 압축응력을 추가로 더했습니다. 탄성 중첩이 성립할 때 변동응력선도(\\(\\sigma_m, \\sigma_a\\)) 위의 점은 어느 방향으로 이동하나요?",
+            "answer": "왼쪽으로만 수평 이동합니다. 최댓값과 최솟값이 같은 크기만큼 내려가므로 평균응력 \\(\\sigma_m\\)만 감소하고 교번응력 \\(\\sigma_a\\)는 변하지 않습니다.",
+            "objectives": [
+              "ch04-lo4"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch04-fluctuating-decomp",
+          "title": "비대칭 변동응력의 평균·교번 분해와 정적 응력 중첩 불변성 확인",
+          "given": "반복 하중을 받는 연결봉 단면의 응력이 최댓값 \\(\\sigma_{\\max} = 260\\,\\mathrm{MPa}\\)과 최솟값 \\(\\sigma_{\\min} = -80\\,\\mathrm{MPa}\\) 사이를 주기적으로 변동합니다. 평균응력 \\(\\sigma_m\\), 교번응력 \\(\\sigma_a\\), 그리고 정적 인장응력 \\(+30\\,\\mathrm{MPa}\\) 추가 중첩 후의 교번응력을 구합니다.",
+          "objectives": [
+            "ch04-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 두 극값의 산술평균으로 구한 평균응력은 \\(\\sigma_m = \\frac{\\sigma_{\\max} + \\sigma_{\\min}}{2} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(90\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_m = \\frac{260 + (-80)}{2} = \\frac{180}{2} = 90\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: 두 극값의 절반 차이로 구한 교번응력(진폭)은 \\(\\sigma_a = \\left|\\frac{\\sigma_{\\max} - \\sigma_{\\min}}{2}\\right| =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(170\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_a = \\frac{260 - (-80)}{2} = \\frac{340}{2} = 170\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "3단계: 여기에 일정한 정적 인장응력 \\(+30\\,\\mathrm{MPa}\\)을 선형 탄성 중첩하면 평균응력은 \\(120\\,\\mathrm{MPa}\\)로 이동하고, 새 교번응력은 ___BLANK_3___ 로 유지됩니다.",
+              "blankId": "B3",
+              "ans": "\\(170\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_{\\max}' = 290\\,\\mathrm{MPa}\\), \\(\\sigma_{\\min}' = -50\\,\\mathrm{MPa}\\)이므로 \\(\\sigma_a' = \\frac{290 - (-50)}{2} = 170\\,\\mathrm{MPa}\\)로 불변입니다."
+            }
+          ],
+          "prompt": "평균응력 \\(\\sigma_m\\), 교번응력 \\(\\sigma_a\\), 그리고 정적 인장응력 \\(+30\\,\\mathrm{MPa}\\) 추가 중첩 후의 교번응력을 구하시오."
+        }
+      },
+      {
+        "id": "sec-fatigue-criteria",
+        "num": "4.7절",
+        "heading": "피로파손기준 — 수정 Goodman 선",
+        "topicTag": "수정 Goodman 선, Soderberg 선, Gerber 포물선, Langer 항복선",
+        "defaultAsset": "fig-04-criteria",
+        "assets": [
+          "fig-04-criteria",
+          "fig-04-haigh-compare",
+          "causal-ch04-fatigue"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-criteria",
+            "title": "세 기준선과 하중선 — 어느 선에서 먼저 닿나",
+            "anchorText": "**2. 추가 기준선 비교**",
+            "groundClass": "other",
+            "rationale": "조사 sr_solids 39(Goodman · Gerber · Soderberg 한 장 + 하중선, 트라이 2 의 틀을 피로로). 세 선의 포함 관계와 「안전계수 = 원점에서 선까지의 배수」 를 하중선 위 세 점으로 보였다. 항복선(회색)은 본문의 「항복 안전계수도 함께」 를 그린다. 값(Se 200, Sut 600, Sy 450, 응력점 150 · 80)은 절 mx(90 · 120 · 250 · 700)와 겹치지 않는다. 교재 그림 4-36(덧그림 lec-04-criteria-compare)과 같은 비교를 우리 값으로 새로 그렸다. 세 배수는 생성기가 닫힌 식(Gerber 는 2차식 근)으로 다시 계산해 대조한다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 13 640 293' role='img' aria-label='예시 물성(S_e=200, S_y=450, S_ut=600 MPa)에서 세로축 S_y 절편까지 완결된 Langer 항복선과 Soderberg(1.36), Goodman(1.54), Gerber(1.92) 피로 기준선 및 운전점 (150, 80)의 하중선 교차 도판'><g data-layer='main'><g class='axis'><line x1='98.0' y1='272.0' x2='510.0' y2='272.0' stroke='#3a4252' stroke-width='1.8'/><path d='M520.00 272.00 L510.00 276.50 L510.00 267.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='104.0' y1='278.0' x2='104.0' y2='32.0' stroke='#3a4252' stroke-width='1.8'/><path d='M104.00 22.00 L108.50 32.00 L99.50 32.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='530.0' y='278.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>σ<tspan dy='2.5' font-size='13.2'>m</tspan></text><text x='120.0' y='30.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>σ<tspan dy='2.5' font-size='13.2'>a</tspan></text><line x1='374.0' y1='272.0' x2='374.0' y2='278.0' stroke='#3a4252' stroke-width='1.5'/><text x='374.0' y='298.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>S<tspan dy='2.5' font-size='13.2'>y</tspan></text><line x1='464.0' y1='272.0' x2='464.0' y2='278.0' stroke='#3a4252' stroke-width='1.5'/><text x='464.0' y='298.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>S<tspan dy='2.5' font-size='13.2'>ut</tspan></text><line x1='98.0' y1='176.0' x2='104.0' y2='176.0' stroke='#3a4252' stroke-width='1.5'/><text x='92.0' y='182.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'>S<tspan dy='2.5' font-size='13.2'>e</tspan></text><line x1='98.0' y1='56.0' x2='104.0' y2='56.0' stroke='#3a4252' stroke-width='1.5'/><text x='92.0' y='62.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'>S<tspan dy='2.5' font-size='13.2'>y</tspan></text><line class='datum' x1='104.0' y1='56.0' x2='374.0' y2='272.0' stroke='#8b929c' stroke-width='1.8' stroke-dasharray='7 4'/><line class='datum' x1='104.0' y1='176.0' x2='374.0' y2='272.0' stroke='#D55E00' stroke-width='2.4' stroke-dasharray='7 4'/><line x1='104.0' y1='176.0' x2='464.0' y2='272.0' stroke='#0072B2' stroke-width='2.6'/><path class='datum' d='M104.0 176.0 L110.0 176.0 L116.0 176.1 L122.0 176.2 L128.0 176.4 L134.0 176.7 L140.0 177.0 L146.0 177.3 L152.0 177.7 L158.0 178.2 L164.0 178.7 L170.0 179.2 L176.0 179.8 L182.0 180.5 L188.0 181.2 L194.0 182.0 L200.0 182.8 L206.0 183.7 L212.0 184.6 L218.0 185.6 L224.0 186.7 L230.0 187.8 L236.0 188.9 L242.0 190.1 L248.0 191.4 L254.0 192.7 L260.0 194.0 L266.0 195.4 L272.0 196.9 L278.0 198.4 L284.0 200.0 L290.0 201.6 L296.0 203.3 L302.0 205.0 L308.0 206.8 L314.0 208.7 L320.0 210.6 L326.0 212.5 L332.0 214.5 L338.0 216.6 L344.0 218.7 L350.0 220.8 L356.0 223.0 L362.0 225.3 L368.0 227.6 L374.0 230.0 L380.0 232.4 L386.0 234.9 L392.0 237.4 L398.0 240.0 L404.0 242.7 L410.0 245.4 L416.0 248.1 L422.0 250.9 L428.0 253.8 L434.0 256.7 L440.0 259.6 L446.0 262.6 L452.0 265.7 L458.0 268.8 L464.0 272.0' fill='none' stroke='#8e44ad' stroke-width='2.5' stroke-dasharray='3 4'/><line x1='104.0' y1='272.0' x2='297.5' y2='189.4' stroke='#3a4252' stroke-width='1.9'/><circle cx='194.0' cy='233.6' r='4.5' fill='#3a4252'/><circle cx='226.7' cy='219.6' r='4.4' fill='#ffffff' stroke='#D55E00' stroke-width='2.0'/><circle cx='242.5' cy='212.9' r='4.4' fill='#ffffff' stroke='#0072B2' stroke-width='2.0'/><circle cx='277.0' cy='198.2' r='4.4' fill='#ffffff' stroke='#8e44ad' stroke-width='2.0'/><text x='204.0' y='257.6' font-size='15.75' fill='#1f2933' text-anchor='start'>(150, 80)</text><text x='242.0' y='92.0' font-size='15.75' fill='#5c6670' text-anchor='start'>Langer 항복선</text><rect x='424' y='18' width='206' height='186' rx='7' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.4'/><text x='527.0' y='44.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>예시 물성 (MPa)</text><text x='527.0' y='68.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>S<tspan dy='2.5' font-size='13.2'>e</tspan><tspan dy='-2.5' font-size='15.75'>=200, </tspan>S<tspan dy='2.5' font-size='13.2'>y</tspan><tspan dy='-2.5' font-size='15.75'>=450</tspan></text><text x='527.0' y='92.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>S<tspan dy='2.5' font-size='13.2'>ut</tspan><tspan dy='-2.5' font-size='15.75'>=600</tspan></text><line x1='436' y1='104' x2='618' y2='104' stroke='#cbd5e1' stroke-width='1.2'/><text x='527.0' y='130.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>Soderberg: 1.36</text><text x='527.0' y='158.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>Goodman: 1.54</text><text x='527.0' y='186.0' font-size='15.75' fill='#8e44ad' text-anchor='middle'>Gerber: 1.92</text></g></svg>",
+            "numericLabels": "intentional",
+            "tabLabel": "피로 기준선과 안전계수"
+          },
+          {
+            "id": "fig-04-haigh-compare",
+            "title": "Haigh 변동응력선도와 네 가지 경계선",
+            "groundClass": "other",
+            "rationale": "Soderberg, Goodman, Gerber, Langer 항복선과 하중선 교차를 수치 비례로 그렸습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 15 640 291' role='img' aria-label='Haigh 변동응력선도(σ_m, σ_a)에서 S_y 위까지 연장된 세로축과 Tab 1과 통일된 색상의 Soderberg(주황), Goodman(파랑), Gerber(보라), Langer 항복선(회색) 비교'><g data-layer='main'><g class='axis'><line x1='90.0' y1='272.0' x2='510.0' y2='272.0' stroke='#3a4252' stroke-width='1.8'/><path d='M520.00 272.00 L510.00 276.50 L510.00 267.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='96.0' y1='278.0' x2='96.0' y2='32.0' stroke='#3a4252' stroke-width='1.8'/><path d='M96.00 22.00 L100.50 32.00 L91.50 32.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='530.0' y='278.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='500'>σ<tspan dy='2.5' font-size='13.2'>m</tspan></text><text x='112.0' y='32.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='500'>σ<tspan dy='2.5' font-size='13.2'>a</tspan></text><line x1='90.0' y1='68.0' x2='96.0' y2='68.0' stroke='#3a4252' stroke-width='1.5'/><text x='84.0' y='74.0' font-size='15.75' fill='#5c6670' text-anchor='end' font-weight='500'>S<tspan dy='2.5' font-size='13.2'>y</tspan></text><line x1='90.0' y1='172.0' x2='96.0' y2='172.0' stroke='#3a4252' stroke-width='1.5'/><text x='84.0' y='178.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='500'>S<tspan dy='2.5' font-size='13.2'>e</tspan></text><line x1='316.0' y1='272.0' x2='316.0' y2='278.0' stroke='#3a4252' stroke-width='1.5'/><text x='316.0' y='298.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='500'>S<tspan dy='2.5' font-size='13.2'>y</tspan></text><line x1='416.0' y1='272.0' x2='416.0' y2='278.0' stroke='#3a4252' stroke-width='1.5'/><text x='416.0' y='298.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='500'>S<tspan dy='2.5' font-size='13.2'>ut</tspan></text><line class='datum' x1='96.0' y1='68.0' x2='316.0' y2='272.0' stroke='#8b929c' stroke-width='2.0' stroke-dasharray='7 4'/><line class='datum' x1='96.0' y1='172.0' x2='316.0' y2='272.0' stroke='#D55E00' stroke-width='2.4' stroke-dasharray='6 4'/><line x1='96.0' y1='172.0' x2='416.0' y2='272.0' stroke='#0072B2' stroke-width='2.6'/><path class='datum' d='M96.0 172.0 L102.4 172.0 L108.8 172.2 L115.2 172.4 L121.6 172.6 L128.0 173.0 L134.4 173.4 L140.8 174.0 L147.2 174.6 L153.6 175.2 L160.0 176.0 L166.4 176.8 L172.8 177.8 L179.2 178.8 L185.6 179.8 L192.0 181.0 L198.4 182.2 L204.8 183.6 L211.2 185.0 L217.6 186.4 L224.0 188.0 L230.4 189.6 L236.8 191.4 L243.2 193.2 L249.6 195.0 L256.0 197.0 L262.4 199.0 L268.8 201.2 L275.2 203.4 L281.6 205.6 L288.0 208.0 L294.4 210.4 L300.8 213.0 L307.2 215.6 L313.6 218.2 L320.0 221.0 L326.4 223.8 L332.8 226.8 L339.2 229.8 L345.6 232.8 L352.0 236.0 L358.4 239.2 L364.8 242.6 L371.2 246.0 L377.6 249.4 L384.0 253.0 L390.4 256.6 L396.8 260.4 L403.2 264.2 L409.6 268.0 L416.0 272.0' fill='none' stroke='#8e44ad' stroke-width='2.6' stroke-dasharray='3 4'/><line x1='96.0' y1='272.0' x2='260.6' y2='134.2' stroke='#0f766e' stroke-width='2.1'/><path d='M268.00 128.00 L263.46 137.54 L257.81 130.79 Z' fill='#0f766e' stroke='#0f766e' stroke-width='0.75' stroke-linejoin='round'/><text x='280.0' y='122.0' font-size='15.75' fill='#0f766e' text-anchor='start' font-weight='500'>하중선</text><rect x='418' y='44' width='212' height='152' rx='7' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.4'/><text x='524.0' y='74.0' font-size='15.75' fill='#8e44ad' text-anchor='middle' font-weight='700'>Gerber (보라 점선)</text><text x='524.0' y='106.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>Goodman (파랑 실선)</text><text x='524.0' y='138.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>Soderberg (주황 파선)</text><text x='524.0' y='170.0' font-size='15.75' fill='#5c6670' text-anchor='middle' font-weight='700'>Langer 항복 (회색)</text></g></svg>",
+            "tabLabel": "Haigh 4대 경계선"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-skip-first-cycle-yield",
+            "belief": "Goodman 피로 기준에서 \\(n_f > 1\\) 이 확보되면 초기 하중 인가 시 소성 변형도 일어나지 않는다고 단정합니다.",
+            "refute": "평균응력이 큰 영역에서는 경사 \\(-1\\) 의 Langer 직선이 Goodman 선보다 원점에 더 가까워 피로 이전에 영구 변형이 먼저 발생합니다.",
+            "why": "반복 파손이 정적 파손보다 늘 엄격할 것이라는 선입견 때문에 직선 두 개가 교차하는 우측 영역을 놓치기 때문입니다.",
+            "model": "\\(n_f\\) 산출 뒤 곧장 \\(n_y = \\frac{S_y}{\\sigma_a + \\sigma_m}\\) 을 대조해 둘 중 작은 값을 최종 안전계수로 확정합니다.",
+            "note": "고평균응력 구간은 Langer 직선이 안쪽에 있으므로 \\(n_y\\) 검사를 병행해야 합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-fatigue-criteria-b1",
+            "anchor": "수정 Goodman 선은 변동응력선도에서 피로한도 \\(S_e\\)와 극한강도 \\(S_{ut}\\)를 직선으로 연결해 무한 수명 안전계수 \\(n_f\\)를 판정합니다.",
+            "prose": "변동응력선도(\\(\\sigma_m\\)-\\(\\sigma_a\\) 평면) 위에서 평균응력이 0일 때의 보정 피로한도 \\((0, S_e)\\)와 교번응력이 0일 때의 극한강도 \\((S_{ut}, 0)\\)를 직선으로 이은 경계를 **(수정) Goodman 선**이라고 합니다. 운전 응력점 \\((\\sigma_m, \\sigma_a)\\)이 이 직선 안쪽에 놓이면 무한 수명을 예측하며, 원점에서 운전점을 지나 바깥으로 그은 하중선이 수정 Goodman 선과 만나는 거리 배수가 바로 피로 안전계수 \\(n_f\\)입니다.\n\n\\(\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_{ut}} = \\frac{1}{n_f} \\quad (\\sigma_m \\ge 0)\\)\n\n좌변의 첫째 항은 교번응력이 피로한도에서 차지하는 몫이고, 둘째 항은 인장 평균응력이 극한강도에서 차지하는 몫입니다. 두 몫의 합이 1보다 작을수록 여유가 크며, 그 역수가 비례 하중 증가에 대한 피로 안전계수 \\(n_f\\)가 됩니다.",
+            "rigor": {
+              "title": "수정 Goodman 식의 물리적 전제와 하중선 가정",
+              "chunks": [
+                "\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_{ut}} = \\frac{1}{n_f}"
+              ],
+              "items": [
+                "비례 하중 가정: 위 식은 외력이 커질 때 \\(\\sigma_a\\)와 \\(\\sigma_m\\)이 같은 비율 \\(n_f\\)로 함께 커진다는 비례 하중선(원점 통과 직선)을 전제로 합니다.",
+                "노치 계수 포함: 노치가 있는 부품에서는 \\(\\sigma_a = K_f \\sigma_{a0}\\)와 \\(\\sigma_m = K_f \\sigma_{m0}\\)를 적용해 응력을 키운 뒤 대입합니다(국부 항복이 일어나면 평균응력에 완화된 \\(K_{fm}\\)을 씁니다)."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-criteria",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fatigue-criteria-b2",
+            "anchor": "수정 Goodman 선은 피로만 판정하므로 큰 평균응력에서는 Langer 항복선 안전계수 \\(n_y\\)를 반드시 병행 검증해야 합니다.",
+            "prose": "수정 Goodman 선의 가로 절편은 항복강도 \\(S_y\\)가 아니라 더 큰 극한강도 \\(S_{ut}\\)이기 때문에, **수정 Goodman 선은 오직 피로 파손만 판정할 뿐 정적 항복을 막아 주지 못합니다.** 평균응력 \\(\\sigma_m\\)이 매우 큰 영역에서는 응력점이 Goodman 선 안쪽에 있어 피로 수명은 무한대로 나오더라도, 하중이 걸리는 바로 첫 사이클에서 최대응력 \\(\\sigma_{\\max} = \\sigma_a + \\sigma_m\\)이 항복강도 \\(S_y\\)를 넘어 소성 변형이 먼저 일어날 수 있습니다.\n\n따라서 인장 평균응력(\\(\\sigma_m \\ge 0\\))에서는 반드시 \\((0, S_y)\\)와 \\((S_y, 0)\\)을 잇는 **Langer 항복선**으로 첫 사이클 항복 안전계수 \\(n_y = \\frac{S_y}{\\sigma_a + \\sigma_m}\\)를 함께 계산해 \\(n_f\\)와 \\(n_y\\) 중 작은 값을 최종 안전계수로 보고해야 합니다. 반면 \\(\\sigma_m < 0\\)인 압축 평균응력은 균열을 닫아 피로에 유리하게 작용하므로, 보수적으로 \\(\\sigma_m\\) 항을 무시하고 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 판정합니다.",
+            "rigor": {
+              "title": "첫 사이클 항복 병행 판정과 압축 평균응력 처리",
+              "chunks": [
+                "n_y = \\frac{S_y}{\\sigma_a + \\sigma_m} \\quad (\\sigma_m \\ge 0), \\qquad n_f = \\frac{S_e}{\\sigma_a} \\quad (\\sigma_m < 0)"
+              ],
+              "items": [
+                "최종 안전계수 결정: 피로 안전계수 \\(n_f\\)와 항복 안전계수 \\(n_y\\) 중 더 작은 값이 지배 파손 모드를 결정합니다.",
+                "압축 영역 항복 주의: \\(\\sigma_m < 0\\)에서도 압축 최대응력 크기 \\(|\\sigma_{\\min}| = \\sigma_a - \\sigma_m\\)이 압축 항복강도를 넘지 않는지 정적 확인이 필요합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-criteria",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fatigue-criteria-b3",
+            "anchor": "같은 변동응력 평면에서 Soderberg는 가장 보수적이고, 수정 Goodman은 실무 표준이며, Gerber 포물선은 연성 실험 평균에 맞습니다.",
+            "prose": "변동응력선도에는 수정 Goodman 선 외에 목적에 따라 두 가지 기준선이 더 쓰입니다. **Soderberg 선**(\\(\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_y} = \\frac{1}{n}\\))은 Goodman 선의 가로 절편 \\(S_{ut}\\)을 \\(S_y\\)로 당겨 온 직선이라 한 식만으로 피로와 첫 사이클 항복을 동시에 차단하지만, 실험 데이터보다 지나치게 보수적이어서 과설계 경향이 큽니다.\n\n**Gerber 선**(\\(\\frac{n\\sigma_a}{S_e} + \\left(\\frac{n\\sigma_m}{S_{ut}}\\right)^{2} = 1\\))은 연성 강재의 피로 실험점 중앙을 통과하는 위로 볼록한 포물선으로 데이터 정합성이 우수하지만, 세로축 근처에서 다소 비보수적이고 인장 평균응력(\\(\\sigma_m > 0\\))에만 적용합니다. 세 기준 모두 원점에서 운전점을 지나 그은 하중선이 해당 경계선과 만나는 배수가 안전계수입니다.\n\n| 기준 | Soderberg | 수정 Goodman | Gerber | Langer 항복선 |\n|---|---|---|---|---|\n| 가로축 절편 | \\(S_y\\) | \\(S_{ut}\\) | \\(S_{ut}\\) | \\(S_y\\) (기울기 \\(-1\\)) |\n| 경계 모양 | 직선 | 직선 | 위로 볼록 포물선 | 직선 |\n| 실무 성격 | 가장 보수적(과설계 경향) | 기계설계 표준(항복선 병행) | 연성 평균 실험값 근접 | 첫 사이클 소성 항복 차단 |",
+            "rigor": {
+              "title": "Soderberg, Gerber 기준식과 선택 지침",
+              "chunks": [
+                "\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_y} = \\frac{1}{n} \\quad \\text{(Soderberg)}, \\qquad \\frac{n\\sigma_a}{S_e} + \\left(\\frac{n\\sigma_m}{S_{ut}}\\right)^{2} = 1 \\quad \\text{(Gerber)}"
+              ],
+              "items": [
+                "안전계수 대소 서열: 같은 \\((\\sigma_m > 0, \\sigma_a > 0)\\) 점에서 항상 \\(n_{\\text{Soderberg}} < n_{\\text{Goodman}} < n_{\\text{Gerber}}\\) 순서가 성립합니다.",
+                "실무 표준 채택 이유: 수정 Goodman 선은 실험점 하한을 안전하게 감싸면서도 계산이 선형이라 Langer 항복선과 조합해 기계설계 표준으로 가장 널리 채택됩니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-haigh-compare",
+              "step": 0,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-08",
+            "title": "압축 평균응력에서 수정 Goodman 적용 주의",
+            "prompt": "평균응력이 음수(\\(\\sigma_m = -50\\,\\mathrm{MPa}\\))인 변동응력에서 수정 Goodman 식에 음수를 그대로 대입하면 왜 위험한가요?",
+            "answer": "음수를 그대로 넣으면 피로한도 \\(S_e\\)보다 큰 교번응력까지 안전하다고 과대평가하므로, 압축 평균응력에서는 보수적으로 \\(n_f = \\frac{S_e}{\\sigma_a}\\)만 적용합니다.",
+            "objectives": [
+              "ch04-lo4"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "수정 Goodman 피로 판정과 항복·압축 평균응력 분기",
+          "prompt": "인장 평균응력이 큰 변동응력 부품과 압축 평균응력을 받는 부품을 각각 피로 검토할 때의 첫 판정 전략을 고르시오.",
+          "slot1Label": "① 인장 평균응력 \\(\\sigma_m\\)이 큰 부품에서 수정 Goodman 선 통과 후 추가로 확인할 항목",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "수정 Goodman 선은 전 구간에서 Langer 항복선 아래에 놓이므로 항복 검토가 불필요합니다."
+            },
+            {
+              "id": "b",
+              "label": "평균응력이 크므로 극한강도 \\(S_{ut}\\) 대신 탄성계수 \\(E\\)를 대입해 Goodman 선을 다시 긋습니다."
+            },
+            {
+              "id": "c",
+              "label": "첫 사이클 항복을 막으려 \\(n_y = \\frac{S_y}{\\sigma_a + \\sigma_m}\\)를 병행합니다."
+            }
+          ],
+          "slot2Label": "② 평균응력이 압축(\\(\\sigma_m < 0\\))인 반복 하중의 보수적 피로 안전계수 식",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "압축 평균응력 보강을 제외하고 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 판정합니다."
+            },
+            {
+              "id": "y",
+              "label": "수정 Goodman 식에 음수 \\(\\sigma_m\\)을 그대로 대입해 \\(S_e\\)를 넘는 \\(\\sigma_a\\)도 허용합니다."
+            },
+            {
+              "id": "z",
+              "label": "평균응력이 압축이면 피로 균열이 닫히므로 안전계수를 무한대로 보고 피로 검토를 마칩니다."
+            }
+          ],
+          "ans1": "c",
+          "ans2": "x",
+          "okMsg": "Goodman 선은 피로 전용이라 높은 \\(\\sigma_m\\) 영역에서 Langer 항복선을 함께 확인해야 하며, 압축 평균응력 구간은 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 보수 판정합니다.",
+          "errMsg": "Goodman 선은 \\(S_y\\) 너머의 첫 사이클 항복을 막지 못하며, 압축 평균응력에서도 \\(\\sigma_a \\le S_e\\) 경계를 지켜야 합니다.",
+          "objectives": [
+            "ch04-lo4"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch04-goodman-yield",
+          "title": "변동응력 부품의 수정 Goodman, Langer 항복, Soderberg 안전계수 비교",
+          "given": "보정 피로한도 \\(S_e = 240\\,\\mathrm{MPa}\\), 극한강도 \\(S_{ut} = 760\\,\\mathrm{MPa}\\), 항복강도 \\(S_y = 580\\,\\mathrm{MPa}\\)인 강재 부품에 교번응력 \\(\\sigma_a = 84\\,\\mathrm{MPa}\\), 평균응력 \\(\\sigma_m = 152\\,\\mathrm{MPa}\\)가 작용합니다. 수정 Goodman 피로 안전계수 \\(n_f\\), 첫 사이클 항복 안전계수 \\(n_y\\), Soderberg 안전계수 \\(n_S\\)를 차례로 구합니다.",
+          "objectives": [
+            "ch04-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 수정 Goodman 식 \\(\\frac{1}{n_f} = \\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_{ut}} = \\frac{84}{240} + \\frac{152}{760} = 0.35 + 0.20 = 0.55\\)에서 피로 안전계수는 \\(n_f =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(1.82\\)",
+              "explain": "\\(n_f = \\frac{1}{0.55} = 1.818 \\approx 1.82\\)입니다."
+            },
+            {
+              "text": "2단계: 첫 사이클 소성 항복을 확인하는 Langer 항복 안전계수는 \\(n_y = \\frac{S_y}{\\sigma_a + \\sigma_m} =\\) ___BLANK_2___ 이므로 항복보다 피로가 먼저 지배합니다.",
+              "blankId": "B2",
+              "ans": "\\(2.46\\)",
+              "explain": "\\(n_y = \\frac{580}{84 + 152} = \\frac{580}{236} = 2.458 \\approx 2.46\\)이며 \\(n_f = 1.82 < n_y = 2.46\\)입니다."
+            },
+            {
+              "text": "3단계: 같은 응력점에 보수적인 Soderberg 선 \\(\\frac{1}{n_S} = \\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_y}\\)을 적용하면 \\(n_S =\\) ___BLANK_3___ 로 Goodman보다 낮게 판정됩니다.",
+              "blankId": "B3",
+              "ans": "\\(1.63\\)",
+              "explain": "\\(\\frac{1}{n_S} = \\frac{84}{240} + \\frac{152}{580} = 0.35 + 0.2621 = 0.6121\\)이므로 \\(n_S = 1.634 \\approx 1.63\\)입니다."
+            }
+          ],
+          "prompt": "수정 Goodman 피로 안전계수 \\(n_f\\), 첫 사이클 항복 안전계수 \\(n_y\\), Soderberg 안전계수 \\(n_S\\)를 차례로 구하시오."
+        }
+      },
+      {
+        "id": "sec-brittle-superposition-cumulative-surface",
+        "num": "4.8절",
+        "heading": "취성재료 피로, 하중의 중첩, 누적피로손상, 표면피로",
+        "topicTag": "하중 중첩, 등가 교번응력, Miner 누적피로손상, 표면 피팅",
+        "defaultAsset": "fig-04-miner-damage",
+        "assets": [
+          "fig-04-miner-damage",
+          "causal-ch04-fatigue"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-miner-damage",
+            "title": "Palmgren-Miner 누적 피로손상 단계별 합산",
+            "groundClass": "other",
+            "rationale": "각 응력 단계 수명 분율의 합이 1.0 에 도달할 때 파손으로 판정하는 누적 개념을 보여줍니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 41 640 283.5' role='img' aria-label='세 응력 레벨 누적 피로손상 D 계단 그래프'><g data-layer='main'><line x1='80.0' y1='290.0' x2='536.0' y2='290.0' stroke='#1f2937' stroke-width='2.0'/><path d='M550.00 290.00 L536.00 297.00 L536.00 283.00 Z' fill='#1f2937' stroke='#1f2937' stroke-width='0.75' stroke-linejoin='round'/>\n<line x1='80.0' y1='290.0' x2='80.0' y2='94.0' stroke='#1f2937' stroke-width='2.0'/><path d='M80.00 80.00 L87.00 94.00 L73.00 94.00 Z' fill='#1f2937' stroke='#1f2937' stroke-width='0.75' stroke-linejoin='round'/>\n<text x='560.0' y='296.0' font-size='15.8' font-weight='600' text-anchor='start' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>하중 단계</text>\n<text x='80.0' y='58.0' font-size='15.8' font-weight='600' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>누적 D</text><line class='datum' x1='80.0' y1='135.0' x2='535.0' y2='135.0' stroke='#dc2626' stroke-width='1.8' stroke-dasharray='6,4'/><text x='66.0' y='141.0' font-size='15.8' font-weight='600' text-anchor='end' fill='#dc2626' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>1.0</text><text x='66.0' y='296.0' font-size='15.8' font-weight='600' text-anchor='end' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>0</text><text x='175.0' y='117.0' font-size='15.8' font-weight='600' text-anchor='middle' fill='#dc2626' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>파손 임계선</text><rect data-group=\"body\" x='119.0' y='235.8' width='92.0' height='54.2' fill='#dbeafe' stroke='#2563eb' stroke-width='2.0'/><text x='165.0' y='316.0' font-size='15.8' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>1단계</text><text x='165.0' y='217.8' font-size='15.8' text-anchor='middle' fill='#2563eb' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>0.35</text><rect data-group=\"body\" x='264.0' y='178.4' width='92.0' height='57.3' fill='#ffedd5' stroke='#ea580c' stroke-width='2.0'/><rect data-group=\"body\" x='264.0' y='235.8' width='92.0' height='54.2' fill='#f3f4f6' stroke='#6b7280' stroke-width='1.2'/><text x='310.0' y='316.0' font-size='15.8' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>2단계</text><text x='310.0' y='160.4' font-size='15.8' text-anchor='middle' fill='#ea580c' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>0.72</text><rect data-group=\"body\" x='409.0' y='135.0' width='92.0' height='43.4' fill='#fee2e2' stroke='#dc2626' stroke-width='2.0'/><rect data-group=\"body\" x='409.0' y='178.4' width='92.0' height='111.6' fill='#f3f4f6' stroke='#6b7280' stroke-width='1.2'/><text x='455.0' y='316.0' font-size='15.8' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>3단계</text><text x='455.0' y='117.0' font-size='15.8' text-anchor='middle' fill='#dc2626' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>1.00</text></g></svg>",
+            "tabLabel": "Miner 누적손상 합산"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-brittle-superposition-cumulative-surface-b1",
+            "anchor": "취성재료는 인장 압축 비대칭 전용 기준을 쓰고, 다축 반복 하중은 교번과 평균 성분을 각각 von Mises 등가응력으로 합쳐 판정합니다.",
+            "prose": "실제 기계요소 피로 해석에서는 단일 축 연성 강재의 일정 진폭 조건을 벗어나는 확장 상황을 자주 만납니다. 먼저 **취성재료의 피로**는 [[ch03:sec-coulomb-mohr-and-brittle|3장]]의 취성 정적 파손이론(수정 Mohr 이론 등)과 마찬가지로 인장 강도와 압축 강도가 크게 다르다는 비대칭성을 반영한 취성 전용 피로 기준을 적용합니다.\n\n둘째, **하중 모드의 중첩**처럼 굽힘과 비틀림, 축하중이 동시에 반복될 때는 응력 성분들을 따로 판정하지 않습니다. 각 응력 성분의 교번 성분끼리 [[ch03:sec-de-theory|3장]]의 변형에너지 이론(von Mises)으로 하나의 교번 등가응력 \\(\\sigma_a'\\)으로 통합하고, 평균 성분끼리 평균 등가응력 \\(\\sigma_m'\\)으로 통합한 뒤, 이 \\((\\sigma_m', \\sigma_a')\\) 쌍을 수정 Goodman 선에 대입해 안전계수를 구합니다.",
+            "rigor": {
+              "title": "다축 변동응력의 von Mises 통합 규칙",
+              "chunks": [
+                "\\sigma_a' = \\sqrt{\\sigma_{ax}^{2} - \\sigma_{ax}\\sigma_{ay} + \\sigma_{ay}^{2} + 3\\tau_{axy}^{2}}, \\qquad \\sigma_m' = \\sqrt{\\sigma_{mx}^{2} - \\sigma_{mx}\\sigma_{my} + \\sigma_{my}^{2} + 3\\tau_{mxy}^{2}}"
+              ],
+              "items": [
+                "평균응력 부호 복원: \\(\\sigma_m'\\)은 제곱근이라 항상 양수로 나오므로, 압축 평균 수직응력이 지배하는 경우에는 주응력 합 부호에 따라 음수로 판정해 과도한 보수성을 피합니다.",
+                "하중계수 적용 주의: 굽힘과 비틀림이 함께 걸리는 다축 하중에서는 von Mises 식 자체가 전단 계수 \\(\\sqrt{3}\\)을 이미 반영하므로 Marin 하중계수는 \\(k_c = 1\\)을 씁니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 3,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-brittle-superposition-cumulative-surface-b2",
+            "anchor": "응력 수준이 단계별로 바뀌는 다단 하중 운전은 각 수준의 손상비 \\(\\frac{n_i}{N_i}\\) 합이 1에 이르면 파손된다는 Miner 규칙으로 판정합니다.",
+            "prose": "운전 중 하중 크기가 일정하지 않고 여러 응력 단계를 오가는 기계(예: 가속, 정속, 과부하를 반복하는 변속기 축)에서는 **누적피로손상**을 평가해야 합니다. 가장 널리 쓰이는 선형 누적 법칙이 **Palmgren-Miner 규칙(Miner의 규칙)**입니다.\n\n각 응력 수준 \\(i\\)에서 실제로 겪은 반복 횟수를 \\(n_i\\), 그 응력 수준만 단독으로 가했을 때 파손되는 S-N 수명을 \\(N_i\\)라 하면, 비율 \\(\\frac{n_i}{N_i}\\)는 해당 단계가 전체 수명 중 몇 %를 소모했는지 뜻합니다. 모든 응력 수준의 손상비를 더한 총합이 1에 도달하면 피로 파손이 일어난다고 예측합니다.\n\n\\(D = \\sum_{i} \\frac{n_i}{N_i} = 1\\)",
+            "rigor": {
+              "title": "Miner 규칙의 선형 가정과 실무 한계",
+              "chunks": [
+                "\\sum \\frac{n_i}{N_i} = 1"
+              ],
+              "items": [
+                "하중 순서 비반영 한계: 큰 응력을 먼저 겪은 뒤 작은 응력을 겪는 경우(고-저 시퀀스)와 반대 순서(저-고 시퀀스)의 실험 손상 합이 실제로는 \\(0.7\\sim 2.2\\) 범위로 달라지지만, Miner 규칙은 순서를 구분하지 못하는 1차 선형 근사입니다.",
+                "피로한도 이하 처리: 초기 큰 응력으로 미세균열이 이미 생긴 뒤에는 원래 피로한도 아래였던 작은 응력도 균열을 진전시킬 수 있으므로 중요 부품은 안전 여유(\\(D < 1\\))를 둡니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-miner-damage",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-brittle-superposition-cumulative-surface-b3",
+            "anchor": "기어 치면과 구름베어링 궤도면처럼 반복 Hertz 접촉응력을 받는 곡면에서는 표면 아래 전단균열로 피팅 파손이 발생합니다.",
+            "prose": "마지막 네 번째 실전 확장 상황은 **표면피로강도(surface fatigue strength)**입니다. 기어 치면이나 구름베어링의 전동체와 궤도면처럼 두 곡면이 좁은 면적으로 맞닿아 구르고 미끄러지며 하중을 주고받으면, [[ch02:sec-special-stress-states|2장]]에서 다룬 높은 **Hertz 접촉응력**이 회전마다 반복 작용합니다.\n\n이 반복 접촉응력은 표면 바로 아래 깊이에서 최대 전단응력을 일으켜 미세균열을 만들고, 균열이 표면으로 빠져나오며 금속 조각이 떨어져 나가는 **피팅(pitting)** 파손을 유발합니다. 표면피로는 굽힘·비틀림 체적 피로와 응력 상태와 수명 법칙이 다르므로, 후속 구름베어링 장과 기어 설계 장에서 전용 접촉피로 수명식과 AGMA 표면내구성 식으로 따로 다룹니다.",
+            "rigor": {
+              "title": "체적 피로와 표면 접촉피로의 파손 기구 대비",
+              "chunks": [],
+              "items": [
+                "균열 발생 깊이: 굽힘·비틀림 체적 피로는 자유 표면의 최대 인장응력에서 균열이 시작되지만, 순수 구름 Hertz 접촉 피로는 표면 아래 최대 전단응력 깊이에서 균열이 싹터 표면으로 올라옵니다.",
+                "윤활과 경도 역할: 표면피로 수명은 재료의 표면 경도(열처리 침탄·질화)와 윤활유막 두께에 극도로 민감합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-04-miner-damage",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-09",
+            "title": "Miner 규칙의 잔여 수명 계산",
+            "prompt": "파손 수명이 \\(N_1 = 200{,}000\\)회인 응력에서 \\(50{,}000\\)회를 운전한 뒤, 파손 수명이 \\(N_2 = 40{,}000\\)회인 응력으로 바꿨습니다. Miner 규칙으로 몇 회 더 버틸 수 있나요?",
+            "answer": "앞 단계 손상이 \\(\\frac{50000}{200000} = 0.25\\)이므로 잔여 손상 몫 0.75에 대해 \\(0.75 \\times 40000 = 30{,}000\\)회입니다.",
+            "objectives": [
+              "ch04-lo4"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "다단계 변동하중 누적손상(Miner 규칙) 판정",
+          "prompt": "부품이 서로 다른 응력 수준 \\(\\sigma_1, \\sigma_2\\)에서 각각 \\(n_1, n_2\\) 사이클을 겪을 때 잔여 수명을 판정하는 첫 수를 고르시오.",
+          "slot1Label": "① Palmgren-Miner 선형 누적손상 법칙의 파손 기준",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "손상분율 합 \\(\\sum \\frac{n_i}{N_i} = 1\\) 도달 시 파손으로 봅니다."
+            },
+            {
+              "id": "b",
+              "label": "가장 큰 응력 수준의 수명 \\(N_1\\)만 넘지 않으면 나머지 낮은 응력 수준의 사이클은 제외합니다."
+            },
+            {
+              "id": "c",
+              "label": "각 응력 수준의 수명 \\(N_i\\)를 산술 평균한 값과 전체 누적 사이클 합을 직접 비교합니다."
+            }
+          ],
+          "slot2Label": "② Miner 선형 규칙이 실제로 놓치기 쉬운 물리적 한계",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "세 개 이상의 다단 응력 수준이 주어지면 손상분율을 선형 합산할 수 없습니다."
+            },
+            {
+              "id": "y",
+              "label": "고응력·저응력 작용 순서(하중 이력 효과)를 구분하지 못합니다."
+            },
+            {
+              "id": "z",
+              "label": "피로한도 \\(S_e\\) 아래의 응력 수준에도 \\(N_i = 10^3\\)을 대입해 손상을 크게 과대 계산합니다."
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "Miner 규칙은 각 수준의 소모 분율 \\(\\frac{n_i}{N_i}\\)의 합이 1에 이르면 파손으로 보지만, 하중 인가 순서 효과는 반영하지 못합니다.",
+          "errMsg": "누적손상은 각 구간 소모율 \\(\\frac{n_i}{N_i}\\)의 합으로 판정하며, 선형 합산이라 하중 순서 효과를 구분하지 못합니다.",
+          "objectives": [
+            "ch04-lo4"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch04-miner-remaining",
+          "title": "Palmgren-Miner 규칙을 이용한 다단 운전 축의 잔존 사이클 계산",
+          "given": "한 기어박스 축이 응력 수준 1(단독 파손 수명 \\(N_1 = 120{,}000\\)회)에서 \\(n_1 = 36{,}000\\)회, 수준 2(\\(N_2 = 60{,}000\\)회)에서 \\(n_2 = 21{,}000\\)회 운전된 뒤 수준 3(\\(N_3 = 40{,}000\\)회)으로 전환해 계속 운전됩니다. Palmgren-Miner 규칙으로 수준 3에서 추가로 버틸 수 있는 사이클 수 \\(n_3\\)를 구합니다.",
+          "objectives": [
+            "ch04-lo2",
+            "ch04-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 수준 1과 수준 2가 이미 소모한 누적 손상비 합은 \\(D_{12} = \\frac{n_1}{N_1} + \\frac{n_2}{N_2} = \\frac{36{,}000}{120{,}000} + \\frac{21{,}000}{60{,}000} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(0.65\\)",
+              "explain": "\\(0.30 + 0.35 = 0.65\\)로 전체 수명의 65 %를 이미 소모했습니다."
+            },
+            {
+              "text": "2단계: 파손 기준 \\(\\sum \\frac{n_i}{N_i} = 1\\)까지 남은 손상 여유가 \\(1 - 0.65 = 0.35\\)이므로, 수준 3에서 추가로 운전 가능한 사이클은 \\(n_3 = 0.35 \\times 40{,}000 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(14{,}000\\,\\text{회}\\)",
+              "explain": "\\(n_3 = (1 - 0.65) \\times 40{,}000 = 14{,}000\\)회이며, 하중 순서 효과를 고려해 실무에서는 이보다 보수적으로 점검 주기를 잡습니다."
+            }
+          ],
+          "prompt": "Palmgren-Miner 규칙으로 수준 3에서 추가로 버틸 수 있는 사이클 수 \\(n_3\\)를 구하시오."
+        }
+      },
+      {
+        "id": "sec-design-guidelines",
+        "num": "4.9절",
+        "heading": "응력-수명법 설계 지침 요약",
+        "topicTag": "피로 설계 6단계, Marin 보정, 피로응력집중계수 적용, 항복 병행 검증",
+        "defaultAsset": "causal-ch04-fatigue",
+        "assets": [
+          "causal-ch04-fatigue"
+        ],
+        "diagrams": [],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-design-guidelines-b1",
+            "anchor": "응력-수명 피로 판정은 시편 추정, Marin 보정, \\(K_f\\) 증폭, 성분 분해, Goodman 항복 병행, Miner 누적 확인의 6단계로 완결됩니다.",
+            "prose": "지금까지 배운 응력-수명 피로 해석 도구들을 실제 기계요소 설계에 적용할 때는 아래 여섯 단계를 순서대로 밟아 누락 없이 판정합니다.\n\n1. 재료의 극한강도 \\(S_{ut}\\)로부터 회전빔 시편 피로한도 \\(S_e'\\)을 어림잡습니다(\\(S_{ut} \\le 1400\\,\\mathrm{MPa}\\)이면 \\(0.5\\,S_{ut}\\), 초과 시 \\(700\\,\\mathrm{MPa}\\)).\n2. Marin 수정계수(표면 \\(k_a\\), 크기 \\(k_b\\), 하중 \\(k_c\\), 온도 \\(k_d\\), 신뢰도 \\(k_e\\))를 곱해 실제 부품 임계 위치의 피로한도 \\(S_e\\)를 구합니다.\n3. 홈, 필릿, 키홈 같은 응력집중 위치에는 노치민감도로 구한 피로응력집중계수 \\(K_f\\)(비틀림은 \\(K_{fs}\\))를 공칭응력에 곱합니다.\n4. 실제 변동 하중을 평균응력 \\(\\sigma_m\\)과 교번응력 \\(\\sigma_a\\)로 분해하고, 다축 하중이면 각각 von Mises 등가응력으로 통합합니다.\n5. 수정 Goodman 선(또는 Soderberg, Gerber 기준)으로 피로 안전계수 \\(n_f\\)를 구하고, 동시에 Langer 항복선으로 첫 사이클 항복 안전계수 \\(n_y\\)를 확인합니다.\n6. 하중이 여러 응력 수준으로 바뀌는 운전 조건이면 Palmgren-Miner 규칙으로 누적 손상이 1 미만인지 검증합니다.",
+            "rigor": {
+              "title": "6단계 절차의 입력-출력 연쇄 점검",
+              "chunks": [],
+              "items": [
+                "강도 측과 응력 측 분리: 1~2단계는 부품이 버틸 수 있는 강도(\\(S_e, S_{ut}, S_y\\))를 결정하고, 3~4단계는 부품이 받는 국부 응력(\\(\\sigma_a, \\sigma_m\\))을 결정하며, 5~6단계가 둘을 맞대어 안전계수와 수명을 판정합니다.",
+                "이중 보정 금지: \\(K_f\\)는 3단계에서 응력을 키우는 데만 쓰고, 2단계의 \\(S_e\\)를 \\(K_f\\)로 또 나누어 이중 감점하지 않도록 주의합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 2,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-design-guidelines-b2",
+            "anchor": "이 6단계 응력-수명 프레임은 볼트 이음, 회전축, 스프링, 기어 같은 모든 후속 부품 설계 장의 공통 뼈대로 반복 쓰입니다.",
+            "prose": "실무와 시험에서 가장 잦은 혼동은 노치 계수 \\(K_f\\)를 피로한도 \\(S_e\\)를 깎는 데 쓰는지, 응력을 키우는 데 쓰는지 헷갈리는 것입니다. 6단계 절차에서 분명히 구분했듯 \\(S_e\\)는 오직 Marin 다섯 계수로만 보정하고, \\(K_f\\)는 3단계에서 노치 위치의 공칭응력에 곱해 실제 국부 응력을 구하는 데 씁니다. 그래야 다축 하중에서 굽힘(\\(K_f\\))과 비틀림(\\(K_{fs}\\))의 서로 다른 응력집중을 von Mises 등가응력 안에 모순 없이 합칠 수 있습니다.\n\n이 여섯 단계의 응력-수명 판정 흐름은 단순한 이론 장에 그치지 않고, 이어지는 체결 볼트, 회전축(DE-Goodman 지름식), 코일 스프링, 기어 치근 굽힘 피로 설계에서 정확히 같은 골격으로 되풀이됩니다.",
+            "rigor": {
+              "title": "후속 부품 장 확장 시 변형 포인트",
+              "chunks": [],
+              "items": [
+                "회전축 연결: 회전축에서는 고정 방향 굽힘모멘트가 완전반복 \\(M_a\\)로, 일정 토크가 평균 \\(T_m\\)으로 들어가 3~5단계가 DE-Goodman 지름식 하나로 통합됩니다.",
+                "볼트·스프링 연결: 볼트와 압축 스프링은 항상 초기 예압이 걸려 평균응력이 양수이므로 5단계의 항복 병행 점검이 특히 중요합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch04-fatigue",
+              "step": 3,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-10",
+            "title": "다축 변동응력에서 등가응력 합성 시점",
+            "prompt": "굽힘과 비틀림이 동시에 변동하는 축에서 수정 Goodman 선을 적용하기 직전에 수행해야 할 필수 단계는 무엇인가요?",
+            "answer": "교번 성분과 평균 성분을 각각 노치계수(\\(K_f, K_{fs}\\))로 증폭한 뒤 von Mises 등가 교번응력 \\(\\sigma_a'\\)와 등가 평균응력 \\(\\sigma_m'\\)으로 먼저 통합합니다.",
+            "objectives": [
+              "ch04-lo4"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "df-sn-finite",
+        "kind": "derivation",
+        "topic": "유한수명 S-N 선도",
+        "name": "고사이클 유한수명 거듭제곱식 계수 a, b 유도",
+        "appliesTo": "10³에서 10⁶ 사이클 구간의 피로강도 S_f 또는 예상 파손 수명 N을 닫힌 식으로 계산할 때",
+        "latex": [
+          "S_f = a N^b",
+          "a = \\frac{(f S_{ut})^2}{S_e}",
+          "b = -\\frac{1}{3}\\log_{10}\\!\\left(\\frac{f S_{ut}}{S_e}\\right)"
+        ],
+        "variables": {
+          "S_f": "수명 N 사이클에서의 완전반복 피로강도",
+          "f": "10³ 사이클 피로강도 분율(S_ut에 따라 약 0.77~0.90)",
+          "S_{ut}": "극한인장강도",
+          "S_e": "실제 부품의 보정 피로한도(10⁶ 사이클)",
+          "a, b": "양로그 직선 절편 계수와 음의 기울기 지수"
+        },
+        "derivationSteps": [
+          {
+            "text": "양로그 평면에서 \\(N = 10^3\\)일 때 \\(S_f = f S_{ut}\\), \\(N = 10^6\\)일 때 \\(S_f = S_e\\)인 두 경계점을 거듭제곱식 \\(S_f = a N^b\\)에 대입합니다.",
+            "equations": [
+              "a (10^3)^b = f S_{ut}, \\qquad a (10^6)^b = S_e"
+            ]
+          },
+          {
+            "text": "첫째 식을 둘째 식으로 나누어 계수 \\(a\\)를 소거하고 상용로그를 취해 기울기 지수 \\(b\\)를 풉니다.",
+            "equations": [
+              "10^{-3b} = \\frac{f S_{ut}}{S_e} \\;\\Rightarrow\\; b = -\\frac{1}{3}\\log_{10}\\!\\left(\\frac{f S_{ut}}{S_e}\\right)"
+            ]
+          },
+          {
+            "text": "첫째 식을 제곱해 둘째 식으로 나누면 \\(10^{6b}\\) 항이 소거되어 계수 \\(a\\)가 닫힌 식으로 정해집니다.",
+            "equations": [
+              "\\frac{a^2 10^{6b}}{a 10^{6b}} = \\frac{(f S_{ut})^2}{S_e} \\;\\Rightarrow\\; a = \\frac{(f S_{ut})^2}{S_e}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "10³ ≤ N ≤ 10⁶ 고사이클 유한 수명 구간에서 S-N 선도가 양로그 직선으로 근사된다고 가정합니다.",
+          "명확한 피로한도(무릎점)를 갖는 강재 기준이며, 비철금속은 별도 지정 수명 피로강도를 씁니다."
+        ],
+        "notes": "주어진 완전반복응력 \\(\\sigma_{\\mathrm{rev}}\\)에 대한 수명은 \\(N = \\left(\\frac{\\sigma_{\\mathrm{rev}}}{a}\\right)^{1/b}\\)로 역산합니다.",
+        "sectionRef": "sec-sn-diagram"
+      },
+      {
+        "id": "df-marin-se",
+        "kind": "summary",
+        "topic": "피로한도 수정계수",
+        "name": "Marin 수정 피로한도 방정식",
+        "appliesTo": "회전빔 시편 피로한도에서 실제 기계 부품의 피로한도를 산출할 때",
+        "latex": [
+          "S_e = k_a k_b k_c k_d k_e k_f S_e'"
+        ],
+        "variables": {
+          "S_e": "실제 부품 위험 단면의 피로한도",
+          "S_e'": "연마 소형 회전빔 시편의 피로한도",
+          "k_a": "표면상태 수정계수(\\(a S_{ut}^b\\))",
+          "k_b": "크기 수정계수(비회전이면 등가지름 \\(d_e\\) 사용)",
+          "k_c": "하중 수정계수(굽힘 1, 축 0.85, 비틀림 0.59)",
+          "k_d": "온도 수정계수",
+          "k_e": "신뢰성 수정계수",
+          "k_f": "기타 효과 수정계수(기본값 1)"
+        },
+        "derivationSteps": [
+          "강재의 시편 피로한도 \\(S_e'\\) 는 극한인장강도 1400 MPa 를 경계로 구간 근사합니다. — \\(S_e' = 0.5 S_{ut} \\quad (S_{ut} \\le 1400\\,\\mathrm{MPa})\\), \\(S_e' = 700\\,\\mathrm{MPa} \\quad (S_{ut} > 1400\\,\\mathrm{MPa})\\)",
+          "실제 표면 마감, 크기, 하중 종류, 온도, 요구 신뢰도를 나타내는 여섯 보정계수를 곱합니다. — \\(S_e = k_a k_b k_c k_d k_e k_f S_e'\\)"
+        ],
+        "assumptions": [
+          "표면계수 \\(k_a = a S_{ut}^b\\) 의 상수 a, b 는 반드시 SI 단위(MPa) 표 값을 씁니다.",
+          "축방향 하중을 받을 때는 단면 기울기가 없어 크기계수 \\(k_b = 1\\) 로 둡니다."
+        ],
+        "notes": "표면이 거칠수록 고강도 강의 \\(k_a\\) 감소 폭이 커서, 열처리로 \\(S_{ut}\\) 만 높여도 \\(S_e\\) 가 크게 늘지 않을 수 있습니다.",
+        "sectionRef": "sec-endurance-limit-factors"
+      },
+      {
+        "id": "df-goodman",
+        "kind": "derivation",
+        "topic": "변동응력의 안전계수",
+        "name": "수정 Goodman 선의 안전계수",
+        "appliesTo": "평균응력과 교번응력이 함께 있는 변동응력 상태에서 피로 안전계수와 항복 안전계수를 구할 때",
+        "latex": [
+          "\\frac{\\sigma_a}{S_e}+\\frac{\\sigma_m}{S_{ut}}=\\frac{1}{n_f}"
+        ],
+        "variables": {
+          "\\sigma_a": "교번응력(진폭)",
+          "\\sigma_m": "평균응력",
+          "S_e": "실제 부품의 피로한도(Marin 방정식으로 구한 값)",
+          "S_{ut}": "극한인장강도",
+          "S_y": "항복강도",
+          "n_f": "피로 안전계수",
+          "n_y": "첫 사이클 항복에 대한 안전계수"
+        },
+        "derivationSteps": [
+          {
+            "text": "무한 수명 경계를 \\(S_e\\)(평균응력 0)와 \\(S_{ut}\\)(교번응력 0) 두 점을 잇는 직선으로 근사합니다.",
+            "equations": [
+              "\\frac{\\sigma_a}{S_e}+\\frac{\\sigma_m}{S_{ut}}=1"
+            ]
+          },
+          {
+            "text": "하중선 비율(\\(\\frac{\\sigma_a}{\\sigma_m}\\) 일정)을 따라 Goodman 선까지의 거리 비로 안전계수를 정의합니다.",
+            "equations": [
+              "\\frac{\\sigma_a}{S_e}+\\frac{\\sigma_m}{S_{ut}}=\\frac{1}{n_f}"
+            ]
+          },
+          {
+            "text": "Goodman 선은 피로만 보므로 첫 사이클의 최댓값이 항복강도를 넘지 않는지 항복 안전계수로 따로 봅니다.",
+            "equations": [
+              "n_y = \\frac{S_y}{\\sigma_a+\\sigma_m} \\quad (\\sigma_m \\ge 0)"
+            ]
+          }
+        ],
+        "assumptions": [
+          "완전반복 또는 맥동 등 단순 하중이 아니라, \\(\\sigma_{m} \\ne 0\\)인 일반적인 변동응력 상태를 가정합니다.",
+          "하중선이 원점을 지나며 \\(\\frac{\\sigma_{a}}{\\sigma_{m}}\\) 비율이 일정하게 증가한다고 가정합니다.",
+          "음의 평균응력(\\(\\sigma_m < 0\\))에서는 \\(S_{ut}\\) 항을 빼고 수평 피로한도 경계 \\(n_f = \\frac{S_e}{\\sigma_a}\\)와 압축 측 첫 사이클 항복 기준 \\(n_y = \\frac{S_{yc}}{\\sigma_a - \\sigma_m}\\)을 함께 적용해 둘 중 작은 값을 택합니다 — 압축 평균응력은 균열을 닫아 피로한도를 깎지 않기 때문입니다."
+        ],
+        "notes": "최종 안전계수는 \\(n_f\\)와 \\(n_y\\) 중 **작은 값**입니다.",
+        "sectionRef": "sec-fatigue-criteria"
+      },
+      {
+        "id": "df-gerber",
+        "kind": "derivation",
+        "topic": "변동응력의 안전계수",
+        "name": "Gerber 포물선 피로 기준과 안전계수",
+        "appliesTo": "연성재료의 평균응력과 교번응력이 작용할 때 실험 평균 경향에 가까운 피로 안전계수를 구할 때",
+        "latex": [
+          "\\frac{n\\sigma_a}{S_e} + \\left(\\frac{n\\sigma_m}{S_{ut}}\\right)^2 = 1"
+        ],
+        "variables": {
+          "\\sigma_a": "교번응력 진폭",
+          "\\sigma_m": "평균응력(\\(\\sigma_m \\ge 0\\))",
+          "S_e": "부품 피로한도",
+          "S_{ut}": "극한인장강도",
+          "n": "Gerber 피로 안전계수"
+        },
+        "derivationSteps": [
+          {
+            "text": "Gerber 파손 경계는 \\((0, S_e)\\) 와 \\((S_{ut}, 0)\\) 를 잇는 포물선으로 표현됩니다.",
+            "equations": [
+              "\\frac{\\sigma_a}{S_e} + \\left(\\frac{\\sigma_m}{S_{ut}}\\right)^2 = 1"
+            ]
+          },
+          {
+            "text": "원점을 지나는 하중선을 따라 \\(n\\sigma_a, n\\sigma_m\\) 을 대입하고 n 에 관한 이차방정식의 양의 근을 취합니다.",
+            "equations": [
+              "n = \\frac{1}{2}\\left(\\frac{S_{ut}}{\\sigma_m}\\right)^2 \\frac{\\sigma_a}{S_e} \\left[-1 + \\sqrt{1 + \\left(\\frac{2\\sigma_m S_e}{S_{ut}\\sigma_a}\\right)^2}\\right]"
+            ]
+          }
+        ],
+        "assumptions": [
+          "인장 평균응력(\\(\\sigma_m \\ge 0\\)) 구간에 적용합니다.",
+          "실험 데이터 산포의 중앙을 지나므로 Goodman 보다 덜 보수적이며, 항복 안전계수 \\(n_y\\) 검사가 필수입니다."
+        ],
+        "notes": "동일 하중선에서 Soderberg \\(\\le\\) 수정 Goodman \\(\\le\\) Gerber 순은 \\(\\sigma_m \\ge 0\\)에서 항상 성립하나, ASME-타원은 가로축 절편이 \\(S_y\\)이므로 Gerber와 고정 대소 관계가 없으며 \\(\\frac{S_y}{S_{ut}}\\) 및 \\(\\frac{\\sigma_a}{\\sigma_m}\\) 비에 따라 교차하거나 전 구간에서 Gerber보다 작습니다.",
+        "sectionRef": "sec-fatigue-criteria"
+      },
+      {
+        "id": "df-soderberg",
+        "kind": "derivation",
+        "topic": "변동응력의 안전계수",
+        "name": "Soderberg 피로 기준과 안전계수",
+        "appliesTo": "항복 방지와 무한수명 피로 방지를 단일 직선으로 가장 보수적으로 동시 만족시킬 때",
+        "latex": [
+          "\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_y} = \\frac{1}{n}"
+        ],
+        "variables": {
+          "\\sigma_a": "교번응력 진폭",
+          "\\sigma_m": "평균응력",
+          "S_e": "부품 피로한도",
+          "S_y": "재료의 항복강도",
+          "n": "Soderberg 안전계수"
+        },
+        "derivationSteps": [
+          {
+            "text": "세로축 절편 \\(S_e\\) 와 가로축 절편 \\(S_y\\) 를 직선으로 이어 항복선을 넘지 않도록 강제합니다.",
+            "equations": [
+              "\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_y} = 1"
+            ]
+          },
+          {
+            "text": "하중선 비율을 유지해 스케일 계수 n 을 대입하면 안전계수 식을 얻습니다.",
+            "equations": [
+              "\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_y} = \\frac{1}{n}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "\\(\\sigma_m \\ge 0\\) 인 연성재료 변동응력 설계에 적용합니다.",
+          "Langer 항복선 아래쪽에 완전히 놓이므로 별도 항복 검사 없이도 소성 변형을 막습니다."
+        ],
+        "notes": "과도하게 보수적이라 실제 설계에서는 수정 Goodman + 별도 \\(n_y\\) 조합이 널리 쓰입니다.",
+        "sectionRef": "sec-fatigue-criteria"
+      },
+      {
+        "id": "df-miner-rule",
+        "kind": "summary",
+        "topic": "누적 피로손상",
+        "name": "Palmgren-Miner 선형 누적손상 법칙",
+        "appliesTo": "서로 다른 크기의 교번응력 레벨이 순차적으로 반복될 때 총 수명이나 파손 시점을 추정할 때",
+        "latex": [
+          "\\sum_{i=1}^{k} \\frac{n_i}{N_i} = c"
+        ],
+        "variables": {
+          "n_i": "응력 레벨 \\(\\sigma_i\\) 에서 실제로 가해진 반복 횟수",
+          "N_i": "응력 레벨 \\(\\sigma_i\\) 만 가했을 때의 S-N 선도 파손 수명",
+          "c": "실험적으로 정해지는 손상 임계값(보통 1, 범위 0.7~2.2)"
+        },
+        "derivationSteps": [
+          "각 응력 단계가 소비하는 수명 분율 \\(\\frac{n_i}{N_i}\\) 를 선형적으로 합산합니다. — \\(D = \\frac{n_1}{N_1} + \\frac{n_2}{N_2} + \\cdots + \\frac{n_k}{N_k}\\)",
+          "하중 블록이 B 회 반복된다면 1블록 손상량 \\(D_b = \\sum \\frac{n_i}{N_i}\\) 의 역수로 총 반복 블록 수 \\(B = D_b^{-1}\\) 를 예측합니다"
+        ],
+        "assumptions": [
+          "응력 인가 순서의 효과(고→저 vs 저→고)를 무시합니다.",
+          "높은 응력이 먼저 균열을 만들면 피로한도 \\(S_e\\) 아래 응력도 손상을 누적시킬 수 있습니다."
+        ],
+        "notes": "표준 설계에서는 \\(c = 1\\) 을 쓰되, 불확실성이 큰 하중 이력은 더 작은 값이나 충분한 안전계수를 병행합니다.",
+        "sectionRef": "sec-brittle-superposition-cumulative-surface"
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch04-pr-se-prime-basic",
+      "section": "sec-sn-diagram",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "극한강도 \\(S_{ut} = 620\\,\\mathrm{MPa}\\) 인 강재의 시편 피로한도 \\(S_e'\\) 근삿값을 구하시오.",
+      "solutionTemplate": "구할 것: S_e'\\ [\\mathrm{MPa}]\nS_e' = 0.5 S_{ut} = 0.5(620) = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "극한강도가 1400 MPa 이하일 때는 0.5를 곱해 어림잡습니다.",
+          "answer": "310 MPa",
+          "explanation": "\\(0.5 \\times 620 = 310\\,\\mathrm{MPa}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch04-lo2"
+      ]
+    },
+    {
+      "id": "pr1",
+      "ramp": 1,
+      "section": "sec-endurance-limit-factors",
+      "lintWaivers": {
+        "calculator-free-first-rung": "설계 계산 문항이다 — 강의자료의 치수·물성값을 그대로 넣는 식 대입이라 계산기를 전제로 둔다(난도 눈금만 basic)"
+      },
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 극한강도로 시편 피로한도를 어림잡고 표면계수를 곱하는 대입 계산이라 배치 정보가 없다.",
+      "prompt": "극한강도 \\(S_{ut}\\) = 780 MPa인 강재의 시편 피로한도 \\(S_e\\)′을 어림잡고, 표면계수 \\(k_a\\) = 0.75만 적용해(나머지 Marin 계수는 1로 가정) 실제 부품의 피로한도 \\(S_e\\)를 구하세요.",
+      "relatedFormulas": [],
+      "solutionTemplate": "구할 것: S_e',\\ S_e\\ [\\mathrm{MPa}] · 조건: S_{ut} = 780\\ \\mathrm{MPa},\\ k_a = 0.75,\\ k_b=k_c=k_d=k_e=1\n먼저 시편 피로한도를 어림잡습니다.\n\n___BLANK_1___\n\n부품 피로한도 \\(S_e\\)를 결정합니다.\n\n___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(S_e' \\approx 0.5\\,S_{ut}\\)",
+          "answer": "S_e^{\\prime} = 0.5 \\times 780 = 390\\ \\mathrm{MPa}",
+          "explanation": "이 어림은 극한강도가 1400 MPa 정도 이하인 강재에만 성립합니다 — 그보다 강도가 높은 재료는 피로한도가 이 비례를 따르지 않고 어느 값에서 정체됩니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(S_e = k_a\\,S_e'\\) (다른 Marin 계수는 1)",
+          "answer": "S_e = 0.75 \\times 390 = 292.5\\ \\mathrm{MPa}",
+          "explanation": "표면계수 하나만으로도 시편값의 4분의 1 가까이 깎였습니다 — 실제로는 크기, 하중, 온도, 신뢰도 계수까지 함께 곱해지므로 실제 부품의 피로한도는 시편값보다 훨씬 낮아지는 것이 일반적입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch04-lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "pr2",
+      "ramp": 1,
+      "section": "sec-notch-sensitivity",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — Kt와 q를 노치민감도 공식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "이론적 응력집중계수 \\(K_t = 1.8\\) 과 노치민감도 q = 0.75 에 대한 피로응력집중계수 \\(K_f\\) 를 구하시오.",
+      "relatedFormulas": [],
+      "solutionTemplate": "구할 것: 피로응력집중계수 K_f · 조건: K_t = 1.8,\\ q = 0.75\n\\(K_f = 1+q(K_t-1)\\)에 대입합니다.\n\n___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "q는 0~1 사이 값으로, \\(K_t\\)와 1 사이를 얼마나 채우는지를 나타냅니다",
+          "answer": "K_f = 1 + 0.75(1.8-1) = 1 + 0.75\\times0.8 = 1.6",
+          "explanation": "q = 0.75는 이론적 응력집중(\\(K_t\\) = 1.8)의 75 %만큼 실제로 응력집중이 나타난다는 뜻입니다. q = 1이었다면 \\(K_f\\) = \\(K_t\\) = 1.8이 되고, q = 0이었다면 \\(K_f\\) = 1(응력집중 무시)이 됩니다."
+        }
+      ],
+      "expectedOutput": "",
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch04-lo3"
+      ]
+    },
+    {
+      "id": "ch04-pr-mean-stress-basic",
+      "section": "sec-fluctuating-stress",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "응력이 \\(\\sigma_{\\max} = 180\\,\\mathrm{MPa}\\) 와 \\(\\sigma_{\\min} = -40\\,\\mathrm{MPa}\\) 사이를 오갈 때 평균응력 \\(\\sigma_m\\) 을 구하시오.",
+      "solutionTemplate": "구할 것: 평균응력 \\sigma_m\\ [\\mathrm{MPa}]\n\\sigma_m = \\frac{\\sigma_{\\max} + \\sigma_{\\min}}{2} = \\frac{180 + (-40)}{2} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "최대응력과 최소응력의 산술평균을 구합니다.",
+          "answer": "70 MPa",
+          "explanation": "\\(\\frac{180 - 40}{2} = 70\\,\\mathrm{MPa}\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch04-lo4"
+      ]
+    },
+    {
+      "id": "pr3",
+      "ramp": 1,
+      "section": "sec-fatigue-criteria",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 최대·최소응력에서 평균·교번응력을 구해 Goodman 식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "\\(\\sigma_{\\max} = 180\\,\\mathrm{MPa},\\ \\sigma_{\\min} = 40\\,\\mathrm{MPa},\\ S_e = 300\\,\\mathrm{MPa},\\ S_{ut} = 650\\,\\mathrm{MPa},\\ S_y = 520\\,\\mathrm{MPa}\\) 인 부품의 수정 Goodman 피로 안전계수 \\(n_f\\) 와 항복 안전계수 \\(n_y\\) 를 구하시오.",
+      "relatedFormulas": [
+        "df-goodman"
+      ],
+      "solutionTemplate": "구할 것: \\sigma_m,\\ \\sigma_a,\\ n_f,\\ n_y · 조건: \\sigma_{\\max} = 180\\ \\mathrm{MPa},\\ \\sigma_{\\min} = 40\\ \\mathrm{MPa},\\ S_e = 300\\ \\mathrm{MPa},\\ S_{ut} = 650\\ \\mathrm{MPa},\\ S_y = 520\\ \\mathrm{MPa}\n두 응력 성분(평균·교번)을 먼저 셉니다.\n\n___BLANK_1___\n\nGoodman 선도로 피로 안전율 \\(n_f\\)를 평가합니다.\n\n___BLANK_2___\n\n첫 사이클 항복 안전계수도 확인합니다.\n\n___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\sigma_m=\\frac{\\sigma_{max}+\\sigma_{min}}{2}\\), \\(\\sigma_a=\\frac{\\sigma_{max}-\\sigma_{min}}{2}\\)",
+          "answer": "\\sigma_m = \\frac{180+40}{2} = 110\\ \\mathrm{MPa}, \\quad \\sigma_a = \\frac{180-40}{2} = 70\\ \\mathrm{MPa}",
+          "explanation": "\\(\\sigma_{max}\\)와 \\(\\sigma_{min}\\)이 주어지면 항상 이 두 식으로 평균·교번응력을 먼저 뽑아내는 것이 절차의 첫걸음입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{\\sigma_a}{S_e}+\\frac{\\sigma_m}{S_{ut}}=\\frac{1}{n_f}\\)",
+          "answer": "\\frac{1}{n_f} = \\frac{70}{300}+\\frac{110}{650} = 0.2333+0.1692 = 0.4026, \\quad n_f = 2.48",
+          "explanation": "두 항 모두 양수로 더해지는 것을 확인하세요 — 교번응력이 피로한도에서, 평균응력이 극한강도에서 각각 몫을 차지합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(n_y=\\frac{S_y}{\\sigma_a+\\sigma_m}\\)",
+          "answer": "n_y = \\frac{520}{70+110} = \\frac{520}{180} = 2.89",
+          "explanation": "\\(n_f\\) = 2.48 < \\(n_y\\) = 2.89이므로, 이 부품은 항복보다 피로가 먼저 문제 되는 경우입니다 — 최종적으로 보고하는 안전계수는 둘 중 작은 값, 즉 \\(n_f\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "entryTask": {
+        "title": "파형에서 설계점으로",
+        "ask": "최대·최소 응력 사이에 중심선을 긋고 중심선에서 꼭대기까지의 거리를 표시하세요. 가로축이 평균응력이고 세로축이 교번응력인 선도에 한 점으로 옮기세요.",
+        "check": "평균응력 110 MPa가 가로 좌표, 교번응력 70 MPa가 세로 좌표입니다. 가로축의 극한강도와 세로축의 피로한도를 이어 보세요.",
+        "why": "최대와 최소의 차이는 전 범위입니다. 원점에서 설계점을 지나도록 선을 그어 수정 Goodman 선과 만나는 곳을 확인하세요.",
+        "task": {
+          "kind": "M",
+          "ask": "설계점의 두 좌표를 배치하세요.",
+          "slots": [
+            "가로축 평균응력",
+            "세로축 교번응력"
+          ],
+          "tiles": [
+            "110 MPa",
+            "70 MPa",
+            "180 MPa"
+          ],
+          "hint": "두 극값의 중심과 반폭을 구분하세요.",
+          "why": "첫 단계를 확인했습니다. 이제 원래 문제의 풀이와 비교해 보세요."
+        }
+      },
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch04-lo4"
+      ]
+    },
+    {
+      "id": "pr4",
+      "ramp": 1,
+      "section": "sec-brittle-superposition-cumulative-surface",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 두 응력 수준의 반복 수와 수명 비를 더하는 계산이라 배치 정보가 없다.",
+      "prompt": "수준 1(\\(n_1 = 20000,\\ N_1 = 80000\\))과 수준 2(\\(n_2 = 15000,\\ N_2 = 50000\\))가 반복된 부품의 Miner 규칙 파손 여부와 남은 수명 비율을 구하시오.",
+      "relatedFormulas": [],
+      "solutionTemplate": "구할 것: Miner 누적손상 합 D\\text{ 및 잔여 비율} · 조건: n_1 = 20000,\\ N_1 = 80000,\\ n_2 = 15000,\\ N_2 = 50000\n표: 변동 응력 단계 | 작용 반복수 \\(n_i\\) | 해당 수준 파손 수명 \\(N_i\\) // 응력 수준 1 | \\(20000\\) | \\(80000\\) // 응력 수준 2 | \\(15000\\) | \\(50000\\)\n각 수준의 손상 비를 구해 더합니다.\n\n___BLANK_1___\n\n합이 1보다 작으면 아직 파손 전이고, 남은 비율을 구할 수 있습니다.\n\n___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\sum \\frac{n_i}{N_i}\\)",
+          "answer": "\\frac{n_1}{N_1}+\\frac{n_2}{N_2} = \\frac{20000}{80000}+\\frac{15000}{50000} = 0.25+0.30 = 0.55",
+          "explanation": "각 항은 «그 응력 수준이 전체 수명 중 몇 %를 이미 갉아먹었는가»를 나타냅니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "합이 1이 되면 파손입니다",
+          "answer": "D = 0.55 < 1, \\quad 1 - D = 0.45",
+          "explanation": "이 부품은 아직 수명의 45 %가 남아 있다고 추정됩니다. 다만 Miner의 규칙은 응력 순서(먼저 큰 응력을 받았는지, 작은 응력을 받았는지)를 반영하지 못한다는 한계가 있어, 어림 계산으로만 씁니다."
+        }
+      ],
+      "expectedOutput": "",
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch04-lo2"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "q1",
+      "ramp": 2,
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 극한강도로 시편 피로한도를 어림잡고 표면계수를 곱하는 대입 계산이라 배치 정보가 없다.",
+      "prompt": "극한강도 \\(S_{ut}\\) = 850 MPa인 강재의 표면계수가 \\(k_a\\) = 0.8입니다(나머지 Marin 계수는 1). 실제 부품의 피로한도 \\(S_e\\)를 구하세요.",
+      "relatedFormulas": [],
+      "answer": "\\(S_e\\) = 340 MPa",
+      "solutionOutline": [
+        {
+          "text": "시편 피로한도를 어림잡습니다.",
+          "equations": [
+            "S_e' = 0.5\\times850 = 425\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "표면계수를 곱해 실제 부품값을 구합니다.",
+          "equations": [
+            "S_e = 0.80\\times425 = 340\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "실제로는 표면계수 외에 크기, 하중, 온도, 신뢰도 계수까지 함께 곱해지므로, 이 값은 아직 «상한»에 가깝습니다."
+        }
+      ],
+      "objectives": [
+        "ch04-lo3"
+      ],
+      "promptLanguage": "ko",
+      "level": 4,
+      "parTimeSec": 240
+    },
+    {
+      "id": "q2",
+      "ramp": 2,
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — Kt와 q를 노치민감도 공식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "어느 홈의 이론적 응력집중계수가 \\(K_t\\) = 2.2이고, 재료의 노치민감도는 q = 0.6입니다. 피로응력집중계수 \\(K_f\\)를 구하세요.",
+      "relatedFormulas": [],
+      "answer": "\\(K_f\\) = 1.720",
+      "solutionOutline": [
+        {
+          "text": "정의식에 대입합니다.",
+          "equations": [
+            "K_f = 1+q(K_t-1) = 1+0.6(2.2-1) = 1+0.6\\times1.2 = 1.720"
+          ]
+        },
+        {
+          "text": "q가 1보다 작으므로 \\(K_f\\)는 항상 \\(K_t\\)보다 작습니다 — 이 재료는 이론적 응력집중계수 \\(K_t\\) 의 약 78 %(\\(\\frac{K_f}{K_t} = \\frac{1.72}{2.2}\\))만큼만 실제로 «느낀다»는 뜻입니다(\\(q\\) 는 \\(K_t - 1\\) 중 실제로 느끼는 몫입니다)."
+        }
+      ],
+      "objectives": [
+        "ch04-lo3"
+      ],
+      "promptLanguage": "ko",
+      "level": 4,
+      "parTimeSec": 240
+    },
+    {
+      "id": "q4",
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 세 응력 수준의 반복 수와 수명 비를 더하는 계산이라 배치 정보가 없다.",
+      "prompt": "어느 부품이 세 응력 수준을 순서 없이 겪었습니다 — 수준 A: \\(n_A\\) = 30,000회(\\(N_A\\) = 100,000회), 수준 B: \\(n_B\\) = 25,000회(\\(N_B\\) = 60,000회), 수준 C: \\(n_C\\) = 10,000회(\\(N_C\\) = 40,000회). Miner의 규칙으로 이 부품이 파손에 얼마나 가까운지 판정하세요.",
+      "relatedFormulas": [],
+      "answer": "\\(\\sum \\frac{n_i}{N_i}\\) ≈ 0.967 (< 1, 아직 파손 전)",
+      "solutionOutline": [
+        {
+          "text": "각 수준의 손상 비를 구해 더합니다.",
+          "equations": [
+            "\\frac{n_A}{N_A}+\\frac{n_B}{N_B}+\\frac{n_C}{N_C} = 0.30+0.4167+0.25 = 0.967"
+          ]
+        },
+        {
+          "text": "합이 1에 매우 가까운 0.967이므로, 아직 파손되지는 않았지만 수명의 96.7 %를 이미 소진해 여유가 거의 없는 상태입니다."
+        }
+      ],
+      "objectives": [
+        "ch04-lo2"
+      ],
+      "promptLanguage": "ko",
+      "level": 5,
+      "parTimeSec": 300
+    },
+    {
+      "id": "q3",
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 최대·최소응력에서 평균·교번응력을 구해 두 안전계수를 비교하는 계산이라 배치 정보가 없다.",
+      "prompt": "어느 부품의 응력이 \\(\\sigma_{max}\\) = 220 MPa, \\(\\sigma_{min}\\) = -40 MPa 사이를 오갑니다. \\(S_e\\) = 280 MPa, \\(S_{ut}\\) = 600 MPa, \\(S_y\\) = 480 MPa일 때, 수정 Goodman 기준의 피로 안전계수와 항복 안전계수를 각각 구하고 어느 쪽이 이 부품을 지배하는지 밝히세요.",
+      "relatedFormulas": [
+        "df-goodman"
+      ],
+      "answer": "\\(n_f\\) ≈ 1.628, \\(n_y\\) ≈ 2.18 (피로가 지배)",
+      "solutionOutline": [
+        {
+          "text": "평균·교번응력을 구합니다.",
+          "equations": [
+            "\\sigma_m = \\frac{220+(-40)}{2} = 90\\ \\mathrm{MPa}, \\quad \\sigma_a = \\frac{220-(-40)}{2} = 130\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "수정 Goodman 선으로 피로 안전계수를 구합니다.",
+          "equations": [
+            "\\frac{1}{n_f} = \\frac{130}{280}+\\frac{90}{600} = 0.4643+0.15 = 0.6143, \\quad n_f = 1.628"
+          ]
+        },
+        {
+          "text": "항복 안전계수를 구합니다.",
+          "equations": [
+            "n_y = \\frac{480}{130+90} = \\frac{480}{220} = 2.18"
+          ]
+        },
+        {
+          "text": "\\(n_f\\) = 1.628이 \\(n_y\\) = 2.18보다 작으므로, 이 부품은 항복이 아니라 피로가 먼저 문제 되는 경우입니다. 최종 안전계수는 둘 중 작은 값을 씁니다."
+        }
+      ],
+      "objectives": [
+        "ch04-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 5,
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch04-cp01",
+      "section": "sec-notch-sensitivity",
+      "checkpoint": {
+        "range": "1~5절",
+        "minutes": 7,
+        "sections": [
+          "sec-fatigue-intro-cracking",
+          "sec-life-methods-overview",
+          "sec-sn-diagram",
+          "sec-endurance-limit-factors",
+          "sec-notch-sensitivity"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "relatedFormulas": [],
+      "prompt": "극한강도 \\(S_{ut} = 800\\ \\mathrm{MPa}\\) 인 강재 축의 표면계수 \\(k_a = 0.8\\), 크기계수 \\(k_b = 0.9\\)(나머지 Marin 계수 1)이고 노치의 \\(K_t = 2.0\\), 노치민감도 \\(q = 0.8\\) 입니다. (a) 시편 피로한도 \\(S_e'\\) 과 부품 피로한도 \\(S_e\\) 를 암산하세요. (b) 피로응력집중계수 \\(K_f\\) 를 구하고, 같은 표면 거칠기에서 \\(S_{ut}\\) 를 더 높이면 \\(k_a\\) 는 커지는지 작아지는지 답하세요.",
+      "answer": "(a) \\(S_e' = 400\\ \\mathrm{MPa}\\), \\(S_e = 288\\ \\mathrm{MPa}\\), (b) \\(K_f = 1.800\\), \\(S_{ut}\\) 가 높아질수록 \\(k_a\\) 는 더 작아집니다.",
+      "solutionOutline": [
+        "(a) \\(S_e' = 0.5 \\times 800 = 400\\ \\mathrm{MPa}\\), \\(S_e = 0.8 \\times 0.9 \\times 400 = 0.72 \\times 400 = 288\\ \\mathrm{MPa}\\) 입니다.",
+        "(b) \\(K_f = 1 + 0.8(2.0 - 1) = 1.80\\) 이며, 고강도 강일수록 표면 결함에 민감해 Marin 표면계수 \\(k_a = a S_{ut}^b\\) (\\(b < 0\\))는 더 크게 깎입니다."
+      ],
+      "noDiagramReason": "Marin 계수 암산과 피로응력집중계수 공식, 강도-표면 민감도 방향을 확인하는 무계산기 문항",
+      "objectives": [
+        "ch04-lo3",
+        "ch04-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 6,
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch04-cp02",
+      "section": "sec-design-guidelines",
+      "checkpoint": {
+        "range": "6~9절",
+        "minutes": 8,
+        "sections": [
+          "sec-fluctuating-stress",
+          "sec-fatigue-criteria",
+          "sec-brittle-superposition-cumulative-surface",
+          "sec-design-guidelines"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "relatedFormulas": [
+        "df-goodman"
+      ],
+      "prompt": "한 부품에 반복응력 \\(\\sigma_{\\max} = 200\\ \\mathrm{MPa}\\), \\(\\sigma_{\\min} = 100\\ \\mathrm{MPa}\\) 이 걸리고 \\(S_e = 250\\ \\mathrm{MPa}\\), \\(S_{ut} = 750\\ \\mathrm{MPa}\\), \\(S_y = 400\\ \\mathrm{MPa}\\) 입니다. (a) \\(\\sigma_m\\), \\(\\sigma_a\\) 와 수정 Goodman 피로 안전계수 \\(n_f\\) 를 암산하세요. (b) 첫 사이클 항복 안전계수 \\(n_y\\) 를 구하고 피로와 항복 중 어느 쪽이 더 위험한지 판정하세요.",
+      "answer": "(a) \\(\\sigma_m = 150\\ \\mathrm{MPa}\\), \\(\\sigma_a = 50.0\\ \\mathrm{MPa}\\), \\(n_f = 2.50\\), (b) \\(n_y = \\frac{400}{200} = 2.00\\) 이므로 첫 사이클 항복(\\(n_y = 2.00 < n_f = 2.50\\))이 더 위험합니다.",
+      "solutionOutline": [
+        "(a) \\(\\sigma_m = \\frac{200+100}{2} = 150\\ \\mathrm{MPa}\\), \\(\\sigma_a = \\frac{200-100}{2} = 50.0\\ \\mathrm{MPa}\\), \\(\\frac{1}{n_f} = \\frac{50}{250} + \\frac{150}{750} = 0.2 + 0.2 = 0.4\\) 이므로 \\(n_f = 2.50\\) 입니다.",
+        "(b) 첫 사이클 최대응력은 \\(\\sigma_a + \\sigma_m = 200\\ \\mathrm{MPa}\\) 이므로 \\(n_y = \\frac{400}{200} = 2.00 < n_f = 2.50\\) 가 되어 정적 항복이 설계를 지배합니다."
+      ],
+      "noDiagramReason": "Goodman과 Langer 항복선 안전계수를 분수 암산으로 비교하는 무계산기 문항",
+      "objectives": [
+        "ch04-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 6,
+      "parTimeSec": 480
+    },
+    {
+      "id": "q5",
+      "ramp": 2,
+      "difficulty": "advanced",
+      "noDiagramReason": "선택(기준 ⑶) — 음의 평균응력을 다루는 규칙을 판단하는 문항이라 배치보다 조건 판별이 값을 한다.",
+      "prompt": "어느 부품의 응력이 \\(\\sigma_{\\max} = 50\\,\\mathrm{MPa}\\), \\(\\sigma_{\\min} = -150\\,\\mathrm{MPa}\\) 사이를 오갑니다(\\(S_e = 220\\,\\mathrm{MPa},\\ S_{ut} = 600\\,\\mathrm{MPa}\\)). ① 평균응력 \\(\\sigma_m\\)의 부호와 올바른 피로 안전계수 \\(n_f\\)를 계산하고, ② 수정 Goodman 식에 음수 \\(\\sigma_m\\)을 그대로 대입하면 왜 위험한 오판이 생기는지 설명하시오.",
+      "relatedFormulas": [
+        "df-goodman"
+      ],
+      "answer": "평균응력은 \\(\\sigma_m = -50\\,\\mathrm{MPa}\\)로 압축(음수)이고 교번응력은 \\(\\sigma_a = 100\\,\\mathrm{MPa}\\)이므로, 압축 평균응력 구간의 수평 경계식 \\(n_f = \\frac{S_e}{\\sigma_a} = \\frac{220}{100} = 2.20\\)으로 판정합니다. 만약 수정 Goodman 식에 음수 \\(\\sigma_m\\)을 그대로 대입하면 \\(\\frac{\\sigma_m}{S_{ut}}\\) 항이 음수가 되어 피로 안전계수가 약 2.69로 부풀려져 비보수적 과대평가에 빠지게 됩니다.",
+      "solutionOutline": [
+        {
+          "text": "평균·교번응력을 구합니다.",
+          "equations": [
+            "\\sigma_m = \\frac{50+(-150)}{2} = -50\\ \\mathrm{MPa}, \\quad \\sigma_a = \\frac{50-(-150)}{2} = 100\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "평균응력이 음수(압축)입니다. df-goodman의 가정에 명시된 대로, 압축 평균응력은 대개 피로에 해롭지 않다고 관찰되므로 \\(S_{ut}\\) 항을 쓰지 않고 \\(\\sigma_{a}\\)를 \\(S_e\\)와 직접 비교합니다.",
+          "equations": [
+            "n_f = \\frac{S_e}{\\sigma_a} = \\frac{220}{100} = 2.20"
+          ]
+        },
+        {
+          "text": "만약 음의 \\(\\sigma_{m}\\)을 그대로 Goodman 식에 넣으면 어떻게 되는지 봅니다.",
+          "equations": [
+            "\\frac{1}{n_f} = \\frac{100}{220}+\\frac{-50}{600} = 0.4545-0.0833 = 0.3712, \\quad n_{f,wrong} = 2.69"
+          ]
+        },
+        {
+          "text": "잘못 대입한 값(2.69)이 올바른 값(2.20)보다 오히려 크게 나옵니다 — 음의 평균응력 항이 분모식에서 안전계수를 부풀리는 방향으로 작용하기 때문입니다. 이는 실제보다 더 안전하다고 착각하게 만드는 위험한 방향의 오류이므로, 부호를 확인하지 않고 공식에 기계적으로 대입해서는 안 됩니다."
+        }
+      ],
+      "objectives": [
+        "ch04-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 7,
+      "parTimeSec": 420,
+      "atomicCriteria": [
+        "[1점] [음수 평균응력 판정 및 계산] \\(\\sigma_m = -50\\,\\mathrm{MPa} < 0\\), \\(\\sigma_a = 100\\,\\mathrm{MPa}\\)을 구하고 압축 평균응력 기준 \\(n_f = \\frac{S_e}{\\sigma_a} = 2.20\\)을 산출합니다.",
+        "[1점] [Goodman 직선 외삽 위험] 수정 Goodman 식에 음수 \\(\\sigma_m\\)을 그대로 넣으면 \\(\\frac{\\sigma_m}{S_{ut}} < 0\\)이 되어 \\(S_e\\) 이상을 허용하는 비보수적 과대평가(\\(n_f \\approx 2.69\\))가 발생함을 설명합니다."
+      ],
+      "acceptedEquivalents": [
+        "압축 평균응력 영역에서는 피로한도 증가를 보수적으로 무시하고 수평선 \\(\\sigma_a = S_e\\)를 적용한다는 서술 인정"
+      ],
+      "negativeConstraints": [
+        "음수 평균응력을 Goodman 식에 그대로 대입한 2.69를 정답으로 채택하면 0점"
+      ]
+    },
+    {
+      "id": "q6",
+      "ramp": 2,
+      "difficulty": "advanced",
+      "noDiagramReason": "선택(기준 ⑶) — 정의·분류를 묻는 서술형 판단 문항이라 배치 정보가 없다.",
+      "prompt": "3장에서는 «연성재료 + 정적하중»이면 \\(K_t = 1\\)로 무시해도 된다고 배웠으나, 4장에서는 같은 연성재료라도 반복하중이면 \\(K_f\\)를 거의 항상 반영해야 합니다. ① 정적하중에서 노치 응력집중을 완화하는 물리 기제, ② 반복하중에서 그 기제가 통하지 않고 \\(K_f\\)를 반영해야 하는 이유 두 축으로 대조 설명하시오.",
+      "relatedFormulas": [],
+      "answer": "정적하중을 받는 연성재료에서는 노치 끝이 국부 항복하더라도 소성 변형을 통해 주변 단면으로 응력이 재분배되므로 부품 전체가 곧바로 파손되지 않습니다. 반면 반복하중에서는 바로 그 국부 최대응력 지점에서 미세 피로 균열이 시작되어 응력 재분배로 사라지지 않고 사이클마다 진전하므로, 노치민감도로 보정한 \\(K_f\\)를 반드시 반영해야 합니다.",
+      "solutionOutline": [
+        {
+          "text": "3장의 근거를 다시 짚습니다 — 정적하중에서 \\(K_t\\)를 무시할 수 있는 이유는 «국부 항복 → 응력 재분배 → 나머지 단면이 하중을 계속 지지»라는 메커니즘 때문입니다."
+        },
+        {
+          "text": "피로에서는 그 메커니즘이 작동하지 않습니다 — 균열은 국부적인 최대응력 지점에서 시작되고, 한 번 생긴 미세균열은 반복될수록 자랄 뿐 재분배로 사라지지 않습니다."
+        },
+        {
+          "text": "그래서 피로의 응력집중 처리는 정적의 반대 논리를 씁니다 — «재분배되니 무시한다»가 아니라 «균열이 시작되는 자리이니 반드시 반영한다»이고, 다만 재료의 노치민감도 q만큼만 반영해(\\(K_f\\) = 1+q(\\(K_t\\)-1)) 이론값 \\(K_t\\)를 곧이곧대로 쓰지는 않습니다."
+        }
+      ],
+      "objectives": [
+        "ch04-lo1"
+      ],
+      "promptLanguage": "ko",
+      "level": 7,
+      "parTimeSec": 420,
+      "atomicCriteria": [
+        "[1점] [정적하중 국부 항복 재분배] 정적하중의 연성재료는 노치 끝의 국부 항복과 소성 재분배로 응력 첨두가 완화되어 즉시 파손되지 않음을 설명합니다.",
+        "[1점] [반복하중 균열 생성·진전] 반복하중에서는 국부 첨두 응력 자리에서 피로 균열이 개시·성장해 재분배로 회복되지 않으므로 \\(K_f\\)를 반영해야 함을 대조합니다."
+      ],
+      "acceptedEquivalents": [
+        "정적 연성 파손은 단면 전체 항복이 지배하지만 피로 파손은 국부 첨두의 균열 개시·전파가 지배한다는 서술 인정"
+      ],
+      "negativeConstraints": [
+        "연성재료는 반복하중에서도 소성 재분배로 응력집중을 무시할 수 있다고 서술하면 0점"
+      ]
+    }
+  ],
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "summary": "반복 하중 아래 항복강도 미만에서 균열이 생성, 진전, 급속 파단되는 피로 거동에서 출발해, 이상화 S-N 선도와 시편 피로한도(\\(S_e' \\approx 0.5 S_{ut}\\)), Marin 수정계수(\\(k_a\\sim k_e\\)), 노치민감도와 피로응력집중계수(\\(K_f = 1 + q(K_t - 1)\\)), 평균·교번응력 분해와 수정 Goodman, Soderberg, Gerber 기준 및 첫 사이클 항복 병행 검증, Miner 누적피로손상까지 통합합니다.",
+  "referenceVault": {
+    "title": "4장 변동하중 피로파손(S-N, Marin, Goodman, Miner) 핵심 참조표",
+    "headers": [
+      "단계·항목",
+      "핵심 공식",
+      "적용 범위·특성",
+      "설계 주의점"
+    ],
+    "headersPlain": [
+      "단계·항목",
+      "핵심 공식",
+      "적용 범위·특성",
+      "설계 주의점"
+    ],
+    "rows": [
+      [
+        "이상화 S-N 선도",
+        "\\(S_e' \\approx 0.5 S_{ut}\\ (S_{ut}\\le 1400\\,\\mathrm{MPa}),\\ S_f = aN^b\\)",
+        "\\(S_{ut} > 1400\\,\\mathrm{MPa}\\)는 \\(S_e' \\approx 700\\,\\mathrm{MPa}\\) 포화",
+        "유한수명 \\(10^3\\sim 10^6\\) 사이클 양로그 직선 근사"
+      ],
+      [
+        "Marin 수정 피로한도",
+        "\\(S_e = k_a k_b k_c k_d k_e S_e'\\)",
+        "표면(\\(k_a\\)), 크기(\\(k_b\\)), 하중(\\(k_c\\)), 온도(\\(k_d\\)), 신뢰도(\\(k_e\\))",
+        "표면 마감(\\(k_a\\)) 감소 폭 최대; 고강도일수록 표면 거칠기에 민감"
+      ],
+      [
+        "노치민감도·\\(K_f\\)",
+        "\\(K_f = 1 + q(K_t - 1)\\)",
+        "\\(0 \\le q \\le 1\\); 고경도·취성 \\(q \\to 1\\)",
+        "\\(K_f\\)는 \\(S_e\\)를 나누지 않고 노치 공칭응력에 곱함"
+      ],
+      [
+        "변동응력·기준선",
+        "\\(\\sigma_m = \\frac{\\sigma_{\\max}+\\sigma_{\\min}}{2},\\ \\sigma_a = \\left|\\frac{\\sigma_{\\max}-\\sigma_{\\min}}{2}\\right|,\\ \\frac{\\sigma_a}{S_e}+\\frac{\\sigma_m}{S_{ut}}=\\frac{1}{n_f}\\)",
+        "수정 Goodman 표준 + 첫 사이클 항복 \\(n_y = \\frac{S_y}{\\sigma_a+\\sigma_m}\\) 병행",
+        "압축 평균응력(\\(\\sigma_m < 0\\)) 시 Goodman 식에 음수 대입 금지(\\(\\sigma_a \\le S_e\\))"
+      ],
+      [
+        "중첩·누적손상",
+        "Miner 규칙: \\(\\sum \\frac{n_i}{N_i} = 1\\)",
+        "다축 반복 하중은 von Mises 등가 \\(\\sigma_a', \\sigma_m'\\) 통합",
+        "하중 순서 효과를 무시한 선형 누적 근사; 표면 접촉은 피팅으로 별도 판정"
+      ]
+    ],
+    "footnote": "4장 피로 설계 6단계: \\(S_e'\\) 추정 → Marin \\(S_e\\) 보정 → 노치 \\(K_f\\) 응력 적용 → \\(\\sigma_m, \\sigma_a\\) 분해 → Goodman \\(n_f\\)와 항복 \\(n_y\\) 동시 확인 → 다단 하중 Miner 검산."
+  },
+  "stageAssets": {
+    "causal-ch04-fatigue": {
+      "id": "causal-ch04-fatigue",
+      "targetSection": "sec-fatigue-intro-cracking",
+      "driver": "causal-board",
+      "tabLabel": "4장 S-N에서 Marin, 노치, Goodman, Miner까지의 피로 설계 사슬",
+      "title": "미세균열 생성에서 시편 피로한도, Marin 보정, 노치민감도, 변동응력 판정, 누적손상까지 이어지는 피로 해석 흐름",
+      "states": [
+        {
+          "btn": "1. 피로 3단계와 S-N 선도",
+          "chain": "반복 국부 슬립 → 미세균열 생성 → 비치마크 남기며 안정 진전 → 잔여 단면 급속 파단 → 완전반복 시험으로 S-N 선도와 \\(S_e'\\) 구축",
+          "chunks": [
+            "S_e' \\approx 0.5 S_{ut}\\;(S_{ut}\\le 1400\\,\\mathrm{MPa}),\\qquad S_f = aN^b"
+          ],
+          "note": "이미 균열이 존재하는 부재라면 S-N 응력-수명법이 아니라 선형탄성파괴역학으로 균열 성장 속도를 계산합니다."
+        },
+        {
+          "btn": "2. Marin 보정과 노치민감도",
+          "chain": "실험실 회전빔 \\(S_e'\\) × Marin 5계수(\\(k_a\\sim k_e\\)) → 실제 부품 \\(S_e\\) / 노치 반경·강도 → \\(q\\) 판독 → \\(K_f = 1 + q(K_t - 1)\\)을 응력에 곱함",
+          "chunks": [
+            "S_e = k_a k_b k_c k_d k_e S_e',\\qquad K_f = 1 + q(K_t - 1)"
+          ],
+          "note": "표면계수 \\(k_a\\)가 가장 크게 피로한도를 깎으며, 고강도 강일수록 거친 표면과 날카로운 노치에 훨씬 민감합니다."
+        },
+        {
+          "btn": "3. 변동응력과 Goodman 기준",
+          "chain": "\\(\\sigma_{\\max}, \\sigma_{\\min}\\) → 평균 \\(\\sigma_m\\), 교번 \\(\\sigma_a\\) 분해 → 수정 Goodman 선으로 피로 \\(n_f\\) 산출 + Langer 선으로 첫 사이클 항복 \\(n_y\\) 병행 확인",
+          "chunks": [
+            "\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_{ut}} = \\frac{1}{n_f},\\qquad n_y = \\frac{S_y}{\\sigma_a + \\sigma_m}"
+          ],
+          "note": "압축 평균응력(\\(\\sigma_m < 0\\))은 균열을 닫아 피로한도를 낮추지 않으므로 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 보수 판정합니다."
+        },
+        {
+          "btn": "4. 조합하중과 Miner 누적손상",
+          "chain": "굽힘+비틀림 동시 반복 → von Mises 등가 \\(\\sigma_a', \\sigma_m'\\) 산출 → 다단 하중 운전은 손상비 합 \\(\\sum \\frac{n_i}{N_i} = 1\\)로 잔여 수명 판정",
+          "chunks": [
+            "\\sum_i \\frac{n_i}{N_i} = 1"
+          ],
+          "note": "반복 접촉응력에 의한 치면·궤도면 피팅(pitting)은 구름베어링과 기어 장에서 표면피로로 별도 다룹니다."
+        }
+      ]
+    }
+  },
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch04-ox-01",
+        "type": "ox",
+        "claim": "극한인장강도가 \\(1600\\,\\mathrm{MPa}\\)인 초고강도 강재는 \\(S_e' = 0.5 S_{ut}\\) 비례 규칙이 계속 유지되므로 시편 피로한도가 \\(800\\,\\mathrm{MPa}\\)까지 선형으로 높아집니다.",
+        "prompt": "극한인장강도가 \\(1600\\,\\mathrm{MPa}\\)인 초고강도 강재는 \\(S_e' = 0.5 S_{ut}\\) 비례 규칙이 계속 유지되므로 시편 피로한도가 \\(800\\,\\mathrm{MPa}\\)까지 선형으로 높아집니다.",
+        "answer": "X",
+        "targetAxis": "고강도 강 피로한도 700 MPa 포화 경계",
+        "explanation": "강재는 \\(S_{ut} > 1400\\,\\mathrm{MPa}\\)에서 피로한도가 약 \\(700\\,\\mathrm{MPa}\\) 부근에 포화되므로 \\(0.5 S_{ut}\\) 비례를 그대로 연장하면 과대평가합니다.",
+        "objectives": [
+          "ch04-lo2"
+        ],
+        "misconception": "강재의 시편 피로한도 근사식 \\(S_e' = 0.5 S_{ut}\\)가 인장강도 크기에 상관없이 무한정 성립한다고 믿는 오개념입니다.",
+        "refutation": "강재는 인장강도 \\(1400\\,\\mathrm{MPa}\\) 부근에서 실험실 피로한도가 약 \\(700\\,\\mathrm{MPa}\\)로 포화되므로 초고강도 영역에 선형 비례를 연장하면 과대평가합니다."
+      },
+      {
+        "id": "ch04-ox-02",
+        "type": "ox",
+        "claim": "같은 강재로 만든 두 회전축에서 지름이 더 큰 축의 크기계수 \\(k_b\\)가 더 작아지는 까닭은, 고응력 영역에 노출되는 표면적과 체적이 커져 미세 결함을 만날 확률이 높아지기 때문입니다.",
+        "prompt": "같은 강재로 만든 두 회전축에서 지름이 더 큰 축의 크기계수 \\(k_b\\)가 더 작아지는 까닭은, 고응력 영역에 노출되는 표면적과 체적이 커져 미세 결함을 만날 확률이 높아지기 때문입니다.",
+        "answer": "O",
+        "targetAxis": "Marin 크기계수 \\(k_b\\)의 통계적 결함 체적 효과",
+        "explanation": "회전 굽힘·비틀림 축이 굵을수록 최대응력 95 % 이상 구간의 체적이 커져 균열 개시 결함이 포함될 확률이 증가하므로 \\(k_b\\)가 감소합니다.",
+        "objectives": [
+          "ch04-lo3"
+        ],
+        "misconception": "같은 재료의 축이라면 지름이 커질수록 단면이 튼튼해져 피로 강도 보정계수 역시 함께 커질 것이라 추측하는 오개념입니다.",
+        "refutation": "크기계수 \\(k_b\\)는 통계적 최약 고리 효과 때문에 고응력 표면적과 체적이 큰 굵은 축일수록 미세 결함을 만날 확률이 높아져 값이 작아집니다."
+      },
+      {
+        "id": "ch04-ox-03",
+        "type": "ox",
+        "claim": "반복 응력 이력에 일정한 크기의 정적 압축응력을 추가로 중첩하면 탄성 범위에서 평균응력 \\(\\sigma_m\\)은 감소하지만, 교번응력 진폭 \\(\\sigma_a\\)는 변하지 않고 그대로 유지됩니다.",
+        "prompt": "반복 응력 이력에 일정한 크기의 정적 압축응력을 추가로 중첩하면 탄성 범위에서 평균응력 \\(\\sigma_m\\)은 감소하지만, 교번응력 진폭 \\(\\sigma_a\\)는 변하지 않고 그대로 유지됩니다.",
+        "answer": "O",
+        "targetAxis": "정적 응력 중첩 시 평균응력과 교번응력의 독립성",
+        "explanation": "일정 응력을 더하거나 빼면 \\(\\sigma_{\\max}\\)와 \\(\\sigma_{\\min}\\)이 같은 양만큼 이동하므로 두 값의 차 절반인 \\(\\sigma_a\\)는 불변이고 \\(\\sigma_m\\)만 이동합니다.",
+        "objectives": [
+          "ch04-lo4"
+        ],
+        "misconception": "정적 압축응력을 더하면 전체 응력이 낮아지면서 반복 하중의 교번 진폭까지 함께 줄어들 것이라고 오해하는 오개념입니다.",
+        "refutation": "정적 하중 중첩은 최댓값과 최솟값을 같은 양만큼 평행 이동시키므로 평균응력 \\(\\sigma_m\\)만 바뀔 뿐 반폭인 교번응력 \\(\\sigma_a\\)는 불변입니다."
+      },
+      {
+        "id": "ch04-ox-04",
+        "type": "ox",
+        "claim": "변동응력 부품이 수정 Goodman 선 안쪽에 들어 피로 안전계수 \\(n_f > 1\\)을 만족했다면, 평균응력이 큰 조건에서도 첫 사이클 소성 항복은 일어나지 않습니다.",
+        "prompt": "변동응력 부품이 수정 Goodman 선 안쪽에 들어 피로 안전계수 \\(n_f > 1\\)을 만족했다면, 평균응력이 큰 조건에서도 첫 사이클 소성 항복은 일어나지 않습니다.",
+        "answer": "X",
+        "targetAxis": "수정 Goodman 선과 Langer 첫 사이클 항복선의 독립성",
+        "explanation": "수정 Goodman 선은 가로 절편이 \\(S_{ut}\\)이므로 \\(S_y\\)와 \\(S_{ut}\\) 사이의 높은 평균응력 영역에서는 Goodman 안쪽이라도 첫 사이클 항복(\\(n_y < 1\\))이 일어날 수 있습니다.",
+        "objectives": [
+          "ch04-lo4"
+        ],
+        "misconception": "수정 Goodman 피로 안전계수 \\(n_f > 1\\)만 통과하면 정적 항복 검사는 이미 포함된 것으로 여기는 오개념입니다.",
+        "refutation": "Goodman 직선의 가로 절편이 \\(S_y\\)보다 큰 \\(S_{ut}\\)이므로 평균응력이 높은 영역에서는 피로선 안쪽에서도 첫 사이클 항복이 발생할 수 있습니다."
+      },
+      {
+        "id": "ch04-ox-05",
+        "type": "ox",
+        "claim": "표면 압축잔류응력을 부여하면 표면 인장응력을 상쇄해 피로한도가 높아지지만, 반대로 부식 환경에서는 강재의 수평 피로한도가 사라질 정도로 피로강도가 저하됩니다.",
+        "prompt": "표면 압축잔류응력을 부여하면 표면 인장응력을 상쇄해 피로한도가 높아지지만, 반대로 부식 환경에서는 강재의 수평 피로한도가 사라질 정도로 피로강도가 저하됩니다.",
+        "answer": "O",
+        "targetAxis": "표면 압축잔류응력과 부식이 피로한도에 미치는 반대 효과",
+        "explanation": "쇼트피닝 등의 압축잔류응력은 균열 열림을 억제해 피로수명을 늘리는 반면, 부식 피트는 균열 개시를 가속해 피로한도 평탄부를 무너뜨립니다.",
+        "objectives": [
+          "ch04-lo3"
+        ],
+        "misconception": "강재는 재료 고유의 수평 피로한도가 존재하므로 부식 환경이나 표면 상태와 무관하게 무한 수명 경계가 유지된다고 보는 오개념입니다.",
+        "refutation": "쇼트피닝의 압축잔류응력은 피로한도를 높이지만, 부식 환경에서는 표면 피트가 지속적으로 균열을 개시시켜 강재의 수평 무릎점이 소멸합니다."
+      },
+      {
+        "id": "ch04-ox-06",
+        "type": "ox",
+        "claim": "평균응력이 압축(\\(\\sigma_m < 0\\))인 반복 하중에서는 수정 Goodman 식에 음수 \\(\\sigma_m\\)을 그대로 넣어 \\(S_e\\)를 넘는 교번응력을 허용하지 않고, 피로 안전계수를 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 제한해 판정합니다.",
+        "prompt": "평균응력이 압축(\\(\\sigma_m < 0\\))인 반복 하중에서는 수정 Goodman 식에 음수 \\(\\sigma_m\\)을 그대로 넣어 \\(S_e\\)를 넘는 교번응력을 허용하지 않고, 피로 안전계수를 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 제한해 판정합니다.",
+        "answer": "O",
+        "targetAxis": "압축 평균응력 영역의 보수적 피로 판정 경계",
+        "explanation": "압축 평균응력은 균열 닫힘에 유리하지만 재료와 표면 조건에 따른 산포가 크므로, 설계에서는 음수 \\(\\sigma_m\\)을 수정 Goodman 선에 연장해 \\(S_e\\)를 초과 허용하지 않고 \\(\\sigma_a \\le S_e\\) 기준인 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 보수적 판정을 합니다.",
+        "objectives": [
+          "ch04-lo4"
+        ],
+        "misconception": "압축 평균응력 영역에서는 수정 Goodman 직선을 왼쪽으로 그대로 연장해 교번응력이 \\(S_e\\)를 넘어도 안전하다고 판정하는 오개념입니다.",
+        "refutation": "압축 평균응력의 이점을 과신해 비보수적 설계가 되는 것을 막기 위해 \\(\\sigma_m < 0\\)에서는 \\(S_e\\) 상한선을 수평 유지해 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 제한합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch04-bogi-01",
+        "type": "bogi",
+        "stem": "노치가 있는 강재 기계부품의 응력-수명 피로 해석에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "피로 파단면 전체는 소성 네킹으로 균일하게 거칠며, 균열 진전 구간과 최종 순간 파단 구간이 구별되지 않습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "고경도·고강도 강재는 연성 저강도 강재보다 노치민감도 \\(q\\)가 1에 가까워 피로응력집중계수 \\(K_f\\)가 이론값 \\(K_t\\)에 더 근접합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "다단 변동 하중에서 Miner 규칙은 각 응력 수준의 손상비 \\(\\frac{n_i}{N_i}\\) 가운데 가장 큰 최댓값이 1보다 작으면 파손되지 않는다고 봅니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "동일한 인장 평균응력과 교번응력에서 Soderberg, 수정 Goodman, Gerber 순으로 안전계수가 커지며 Soderberg가 가장 보수적입니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ",
+          "ㄷ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄴ은 참입니다: 고강도 강일수록 \\(q \\to 1\\)이므로 \\(K_f \\to K_t\\)입니다. ㄱ은 거짓입니다: 피로 파단면은 매끄러운 해안 무늬 진전 영역과 거친 최종 파단 영역이 뚜렷이 갈립니다. ㄹ은 참입니다: 경계선이 Soderberg < Goodman < Gerber 순으로 바깥에 놓이므로 안전계수도 그 순으로 커집니다. ㄷ은 거짓입니다: Miner 규칙은 모든 단계 손상비의 합 \\(\\sum \\frac{n_i}{N_i} = 1\\)로 판정합니다.",
+        "objectives": [
+          "ch04-lo1",
+          "ch04-lo3",
+          "ch04-lo4"
+        ],
+        "misconception": "고강도 강의 노치민감도와 다단 손상 누적(Miner 규칙) 및 평균응력 파손선들의 보수성 순서를 직관대로 혼동하는 오개념입니다.",
+        "refutation": "고강도 강일수록 \\(q \\to 1\\)로 노치에 민감하고 Miner 규칙은 각 손상비의 합이 1에 달할 때 파손을 예측하며 보수성은 Soderberg, Goodman, Gerber 순입니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch04-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "열간압연 표면 그대로 둔 초고강도 강재(\\(S_{ut} = 1600\\,\\mathrm{MPa}\\)) 노치 부품의 피로 검토 보고서에서 다음 세 가지 오류가 발견되었습니다: ① 시편 피로한도를 \\(S_e' = 0.5(1600) = 800\\,\\mathrm{MPa}\\)로 두고, 고강도 강이므로 표면 거칠기 보정 \\(k_a\\) 영향이 미미하다고 생략한 오류, ② 노치의 \\(K_f\\)를 응력에 이미 곱한 뒤 다시 \\(S_e\\)와 \\(S_{ut}\\) 둘 다에 나누어 보정했으며 압축 평균응력 \\(\\sigma_m = -80\\,\\mathrm{MPa}\\)을 수정 Goodman 식에 그대로 대입해 \\(n_f\\)를 키운 오류, ③ 인장 평균응력이 큰 다른 부위에서 수정 Goodman 안전계수 \\(n_f = 1.4\\)만 확인하고 첫 사이클 항복 검토를 생략한 오류입니다. ① 고강도 강 포화 한계와 표면계수 \\(k_a\\)의 강도 민감성 교정, ② \\(K_f\\) 올바른 적용 위치와 압축 평균응력 판정식 교정, ③ 수정 Goodman 선과 Langer 항복선 병행 필요성을 각각 서술하시오.",
+        "modelAnswer": "첫째, \\(S_{ut} > 1400\\,\\mathrm{MPa}\\)인 강재는 피로한도가 약 \\(700\\,\\mathrm{MPa}\\)에서 포화되므로 \\(S_e' = 700\\,\\mathrm{MPa}\\)을 써야 하며, 오히려 극한강도가 높을수록 거친 열간압연 표면에서 \\(k_a\\) 감소 폭이 훨씬 커지므로 표면계수를 절대 생략할 수 없습니다. 둘째, 피로응력집중계수 \\(K_f\\)는 같은 항에 한 번만 적용합니다. 예를 들어 \\(\\frac{K_f\\sigma_a}{S_e}\\)는 \\(\\sigma_a\\)를 \\(\\frac{S_e}{K_f}\\)로 나눈 값과 같습니다. 평균응력 항에도 같은 계수를 적용한다면 같은 방식으로 정리할 수 있습니다. 분모를 바꾸어 쓴다고 재료 물성 자체가 변하지는 않습니다. 집중을 반영한 국부 응력으로 계산하면 압축 평균응력(\\(\\sigma_m < 0\\)) 구간에서는 음수를 Goodman 식에 넣어 \\(n_f\\)를 부풀리지 않고 보수적으로 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 판정합니다. 셋째, 수정 Goodman 선은 피로 수명만 판정하며 가로 절편이 \\(S_{ut}\\)이므로, 인장 평균응력이 큰 구간에서는 \\(n_f > 1\\)이어도 \\(\\sigma_a + \\sigma_m > S_y\\)가 되어 첫 사이클에서 소성 항복이 발생할 수 있어 반드시 \\(n_y = \\frac{S_y}{\\sigma_a + \\sigma_m}\\)을 함께 검증해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [고강도 포화·표면계수 교정] \\(S_{ut} > 1400\\,\\mathrm{MPa}\\)이므로 \\(S_e' = 700\\,\\mathrm{MPa}\\) 포화 적용 → 고강도 강일수록 거친 표면에서 \\(k_a\\) 감소 폭이 더 커짐을 교정합니다.",
+          "[1점] [\\(K_f\\) 적용·압축 평균응력 교정] \\(K_f\\)를 해당 항에 한 번만 반영하며, 공칭응력에 곱하거나 대수적으로 같은 방식으로 분모를 조정해도 됨 → \\(\\sigma_m < 0\\) 구간에서는 음수 대입을 금지하고 \\(n_f = \\frac{S_e}{\\sigma_a}\\)로 보수 판정함을 밝힙니다.",
+          "[1점] [Goodman·항복 병행 교정] 수정 Goodman 선은 절편이 \\(S_{ut}\\)인 피로 전용 경계임 → 높은 인장 평균응력에서 첫 사이클 소성 항복을 막기 위해 \\(n_y = \\frac{S_y}{\\sigma_a + \\sigma_m}\\) 병행 검증이 필수임을 설명합니다."
+        ],
+        "acceptedEquivalents": [
+          "표면계수 근거로 '열간압연 마감은 \\(k_a = a S_{ut}^b\\)(음수 지수 \\(b\\))에 따라 \\(S_{ut}\\)가 클수록 급감' 서술 인정",
+          "항복선 표현으로 'Langer 항복선이 Goodman 선 아래로 교차하는 고평균응력 영역 존재' 서술 인정"
+        ],
+        "negativeConstraints": [
+          "\\(S_{ut} = 1600\\,\\mathrm{MPa}\\)에서 \\(S_e' = 800\\,\\mathrm{MPa}\\)을 유지하거나 고강도 강이 표면 거칠기에 덜 민감하다고 쓰면 1번 항목 0점 처리",
+          "압축 평균응력을 수정 Goodman 식에 음수로 넣어 안전계수를 높여도 안전하다고 쓰면 2번 항목 0점 처리",
+          "수정 Goodman 선을 통과하면 첫 사이클 항복은 자동으로 방지된다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "700 MPa 포화",
+          "표면계수",
+          "노치 공칭응력",
+          "압축 평균응력",
+          "Langer 항복선",
+          "첫 사이클 항복"
+        ],
+        "objectives": [
+          "ch04-lo2",
+          "ch04-lo3",
+          "ch04-lo4"
+        ]
+      }
+    ]
+  }
+}

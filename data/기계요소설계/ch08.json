@@ -1,0 +1,1997 @@
+{
+  "subject": "기계요소설계",
+  "noTheoryDiagramReason": "2026-12-03 덧붙임 — 공개판에도 우리 SVG 를 둔다: `sec-helical-spring-stress` · `sec-spring-deflection-rate`(고체 계열 조사 · 그림 보강). 아래의 「공개판에서는 그림 없이 나간다」 는 교재 덧그림만 두고 한 말이다. 2026-11-20 판정 — **교재 그림으로 그린 절(비공개판 덧그림, 레시피 `ch08.lecture-figures.recipe.json`):** `sec-helical-spring-stress`(그림 8-1 — 잘라 낸 와이어의 직접전단과 비틀림모멘트), `sec-compression-spring-basics`(그림 8-2 — 끝단 넷), `sec-fatigue-design`(그림 8-4 피로 파손 사진, 4장 그림 4-32 하중선), `sec-other-spring-types`(그림 8-7(b) 인장, 8-8 비틀림, 8-12 일정 힘, 8-13 벌류트·삼각판). 공개판은 교재 그림을 싣지 않아 이 넷이 공개판에서는 그림 없이 나간다. **2026-12-03 다시 판정:** `sec-spring-deflection-rate` 에 변수별 배수 막대(fig-08-rate-sensitivity), `sec-helical-spring-stress` 에 Bergstrasser 계수 곡선(fig-08-kb-curve)을 우리 SVG 로 둔다 — 식의 지수와 실무 범위가 모양으로 보여야 체화된다. **안 그려도 되는 절:** `sec-spring-materials`(재료와 허용응력은 표입니다), `sec-static-design`(정적 설계는 대입입니다), `sec-critical-frequency`(고유진동수는 식이고, 서징을 피하는 조건도 수의 비교입니다). **다시 판정(2026-12-03 교재 그림 결손표):** `sec-static-design`(가정 → 계산 → 판정 고리)과 `sec-other-spring-types`(접시스프링 하중-처짐 곡선)에도 우리 SVG 를 둔다 — 정적 설계는 한 번의 대입이 아니라 되풀이이고, 접시스프링의 비선형은 곡선으로만 보인다.",
+  "chapterNumber": 8,
+  "chapterTitle": "스프링 (Mechanical Springs)",
+  "keywords": [
+    "헬리컬 스프링",
+    "스프링 지수",
+    "전단응력 수정계수",
+    "곡률효과",
+    "스프링 상수",
+    "압축스프링",
+    "좌굴(안정성)",
+    "스프링 재료",
+    "임계 진동수",
+    "인장스프링",
+    "비틀림스프링",
+    "접시스프링"
+  ],
+  "chapterIntro": {
+    "summary": "이 장은 축(7장)과는 전혀 다른 성격의 부품을 다룹니다 — 축이 «변형을 최소화»하는 것이 목표였다면, 스프링은 **의도적으로 유연**하게 만들어 힘과 변형 사이의 관계를 설계자가 원하는 대로 조절하는 부품입니다. 그럼에도 다루는 절차는 똑같습니다 — 응력을 구하고(굽힘 대신 전단), 강도와 비교하고(3장), 반복 하중이면 피로(4장)까지 확인합니다.",
+    "question": "헬리컬 스프링에 걸리는 응력은 왜 굽힘응력이 아니라 전단응력인가요? 그리고 스프링을 압축할수록 «기둥처럼 옆으로 휘어버리는» 위험은 왜 생기나요?",
+    "prerequisite": "[[ch02:sec-torsion|2장]]의 비틀림 전단응력, [[ch03:sec-mss-theory|3장]]의 전단항복 판정, [[ch04:sec-fatigue-criteria|4장]]의 변동응력 Goodman 선을 스프링 와이어의 전단 응력 상태로 옮겨 적용합니다.",
+    "nextLink": "탄성 에너지 저장 요소인 스프링을 마쳤다면, [[ch09:sec-bearing-types|9장]]에서는 회전축을 지지하는 구름베어링의 통계적 수명과 카탈로그 선정으로 이어집니다.",
+    "misconception": "「스프링 선지름을 키우면 스프링 상수가 선지름에 비례해 커진다」고 생각하기 쉽습니다. 코일 스프링 상수는 선지름의 네제곱에 비례해, 조금만 굵게 해도 크게 뻣뻣해집니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "ch08-lo1",
+      "statement": "헬리컬 압축스프링의 와이어에 걸리는 전단응력을 스프링 지수 C와 전단응력 수정계수(Bergstrasser 계수)로 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-helical-spring-stress"
+      ],
+      "relatedFormulas": [
+        "df-spring-stress"
+      ],
+      "text": "헬리컬 압축스프링의 와이어에 걸리는 전단응력을 스프링 지수 C와 전단응력 수정계수(Bergstrasser 계수)로 구할 수 있습니다."
+    },
+    {
+      "id": "ch08-lo2",
+      "statement": "Castigliano의 정리로 헬리컬 스프링의 처짐과 스프링 상수를 유도할 수 있습니다.",
+      "relatedSections": [
+        "sec-spring-deflection-rate"
+      ],
+      "relatedFormulas": [
+        "df-spring-rate"
+      ],
+      "text": "Castigliano의 정리로 헬리컬 스프링의 처짐과 스프링 상수를 유도할 수 있습니다."
+    },
+    {
+      "id": "ch08-lo3",
+      "statement": "압축스프링이 기둥처럼 좌굴될 수 있다는 것과, 이를 막기 위한 세장비 개념을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-compression-spring-basics"
+      ],
+      "text": "압축스프링이 기둥처럼 좌굴될 수 있다는 것과, 이를 막기 위한 세장비 개념을 설명할 수 있습니다."
+    },
+    {
+      "id": "ch08-lo4",
+      "statement": "정적 설계와 피로 설계에서 스프링에 적용하는 안전계수의 기준(전단항복강도, Zimmerli 데이터)이 축이나 볼트와 어떻게 다른지 말할 수 있습니다.",
+      "relatedSections": [
+        "sec-static-design",
+        "sec-fatigue-design"
+      ],
+      "text": "정적 설계와 피로 설계에서 스프링에 적용하는 안전계수의 기준(전단항복강도, Zimmerli 데이터)이 축이나 볼트와 어떻게 다른지 말할 수 있습니다."
+    }
+  ],
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-helical-spring-stress",
+        "num": "8.1절",
+        "heading": "헬리컬 스프링의 응력",
+        "topicTag": "헬리컬 압축스프링, 스프링 지수 C, 곡률효과, Bergsträsser 계수",
+        "defaultAsset": "fig-spring-wire-cut-F-T",
+        "assets": [
+          "fig-spring-wire-cut-F-T",
+          "fig-08-kb-curve",
+          "causal-ch08-spring"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-spring-wire-cut-F-T",
+            "title": "스프링 와이어 단면의 직접전단력 F와 비틀림모멘트 T",
+            "anchorText": "**1. 헬리컬 압축스프링 응력과 스프링 지수**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 4 640 318' role='img' aria-label='왼쪽 축 단면 절단도에서 스프링 중심축 일점쇄선으로부터 주황색 절단 와이어 중심점까지 평균반지름 D/2가 연결되며 상하 평판에 압축력 F가 밀착 작용한다. 오른쪽 확대 단면은 직접전단력 F와 비틀림모멘트 T가 코일 안쪽에서 같은 방향으로 가산되어 최대 전단응력을 만듦을 보인다.'><g data-layer='main'><text data-emph='title' x='320' y='22' font-size='16.4' fill='#1f2933' text-anchor='middle' font-weight='700'>스프링 와이어 단면의 직접전단력 F와 비틀림모멘트 T</text><text x='128' y='52' font-size='15.8' fill='#0072B2' text-anchor='middle' font-weight='700'>축 단면 절단도</text><line x1='52' y1='96' x2='204' y2='96' stroke='#3a4252' stroke-width='2.8'/><line x1='52' y1='252' x2='204' y2='252' stroke='#3a4252' stroke-width='2.8'/><line class='datum' x1='128' y1='100' x2='128' y2='248' stroke='#5c6670' stroke-width='1.5' stroke-dasharray='10 4 2 4'/><circle data-group='body' cx='186' cy='116' r='12' fill='#dcebf6' stroke='#3a4252' stroke-width='1.9'/><circle data-group='body' cx='70' cy='148' r='12' fill='#dcebf6' stroke='#3a4252' stroke-width='1.9'/><circle data-group='body' cx='186' cy='178' r='12' fill='#fde6d8' stroke='#D55E00' stroke-width='2.4'/><circle cx='186' cy='178' r='2.8' fill='#D55E00'/><circle data-group='body' cx='70' cy='204' r='12' fill='#dcebf6' stroke='#3a4252' stroke-width='1.9'/><circle data-group='body' cx='186' cy='232' r='12' fill='#dcebf6' stroke='#3a4252' stroke-width='1.9'/><line x1='128' y1='60' x2='128' y2='86' stroke='#D55E00' stroke-width='2.5'/><path d='M128 96 L123.8 86 L132.2 86 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='144' y='82' font-size='15.8' fill='#D55E00' text-anchor='start' font-weight='700' font-style='italic'>F</text><line x1='128' y1='288' x2='128' y2='262' stroke='#D55E00' stroke-width='2.5'/><path d='M128 252 L132.2 262 L123.8 262 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='144' y='280' font-size='15.8' fill='#D55E00' text-anchor='start' font-weight='700' font-style='italic'>F</text><line class='datum' x1='186' y1='174' x2='186' y2='152' stroke='#D55E00' stroke-width='1.3' stroke-dasharray='3 2'/><line x1='137.5' y1='160' x2='176.5' y2='160' stroke='#D55E00' stroke-width='1.8'/><path d='M128 160 L137.5 163.8 L137.5 156.2 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><path d='M186 160 L176.5 163.8 L176.5 156.2 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><g class='frac'><text x='157' y='123.9' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.8' text-anchor='middle' fill='#D55E00' font-style='italic'>D</text><line x1='149.31' y1='130' x2='164.69' y2='130' stroke='#D55E00' stroke-width='1.03' stroke-linecap='butt'/><text x='157' y='147.32' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.8' text-anchor='middle' fill='#D55E00'>2</text></g><line class='divider' x1='248' y1='44' x2='248' y2='288' stroke='#cbd5e1' stroke-width='1.4' stroke-dasharray='5 4'/><text x='456' y='52' font-size='15.8' fill='#0072B2' text-anchor='middle' font-weight='700'>절단된 오른쪽 와이어 단면</text><circle data-group='body' cx='456' cy='176' r='46' fill='#dcebf6' stroke='#D55E00' stroke-width='2.5'/><circle cx='456' cy='176' r='3.4' fill='#3a4252'/><line x1='456' y1='176' x2='456' y2='108' stroke='#3a4252' stroke-width='2.5'/><path d='M456 98 L460.2 108 L451.8 108 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='470' y='108' font-size='15.8' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>F</tspan> (직접전단)</text><path d='M492.94 128.72 L495.2 130.57 L497.36 132.54 L499.43 134.6 L501.39 136.76 L503.25 139.02 L504.99 141.36 L506.62 143.79 L508.13 146.29 L509.51 148.87 L510.77 151.5 L511.9 154.2 L512.89 156.95 L513.75 159.74 L514.48 162.57 L515.06 165.43 L515.51 168.32 L515.81 171.22 L515.97 174.14 L515.99 177.06 L515.87 179.98 L515.6 182.89 L515.2 185.79 L514.65 188.66 L513.96 191.5 L513.14 194.3 L512.18 197.06 L511.09 199.77 L509.87 202.42 L508.52 205.01 L507.04 207.54 L505.45 209.98 L503.74 212.35 L501.91 214.63 L499.97 216.82 L497.93 218.91 L495.8 220.9' fill='none' stroke='#D55E00' stroke-width='2.5' stroke-linejoin='round'/><path d='M488.48 227.72 L492.93 217.83 L498.66 223.98 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='528' y='182' font-size='15.8' fill='#D55E00' text-anchor='start' font-weight='700'><tspan font-style='italic'>T</tspan> (시계방향)</text><line x1='394' y1='210' x2='394' y2='154' stroke='#D55E00' stroke-width='2.3'/><path d='M394 144 L397.9 154 L390.1 154 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='376' y1='204' x2='376' y2='162' stroke='#3a4252' stroke-width='2.2'/><path d='M376 152 L379.8 162 L372.2 162 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='362' y='162' font-size='15.8' fill='#b91c1c' text-anchor='end'>코일 안쪽</text><text x='362' y='186' font-size='15.8' fill='#b91c1c' text-anchor='end'>직접+비틀림</text><text x='362' y='210' font-size='15.8' fill='#b91c1c' text-anchor='end'>가산 → 최대</text><text x='320' y='312' font-size='15.8' fill='#334150' text-anchor='middle'>외력 <tspan font-style='italic'>F</tspan>와 평형: 내부 전단 <tspan font-style='italic'>F</tspan>(위), 비틀림 <tspan font-style='italic'>T</tspan>(시계방향) → 코일 안쪽 최대</text></g></svg>",
+            "groundClass": "process",
+            "tabLabel": "와이어 전단과 비틀림"
+          },
+          {
+            "id": "fig-08-kb-curve",
+            "title": "스프링 지수가 작을수록 곡률 보정이 가파르게 커진다",
+            "anchorText": "쓰는 자리 — 축방향 힘 F를 받는 헬리컬 압축스프링",
+            "groundClass": "other",
+            "rationale": "본문은 C 의 실무 범위 4~12 와 Bergstrasser 계수 식을 따로 말한다. 두 사실을 한 곡선에 겹쳐, 4 아래에서 보정이 급히 커져(C = 3 이면 1.56) 굵게 감은 스프링의 응력이 크게 늘고 12 위에서는 보정이 거의 1 에 붙는다는 것이 보이게 했다 — 「왜 4~12 인가」를 식 대신 모양으로 기억하게 하는 그림이다. 점 C = 10 (1.14)은 절 mx 의 값이고 mx 뒤 「쓰는 자리」 단락에 붙여 답이 새지 않는다. 교재(8. 스프링.pdf 8-2 절)에는 이 곡선 그림이 없어 우리 값으로 새로 그렸다.",
+            "svg": "<svg data-gen='기계요소설계/figapply-1203b-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 7 640 299.5' role='img' aria-label='가로축 스프링 지수 C, 세로축 Bergstrasser 계수 K_B 의 곡선(주황 실선). C 가 4 에서 12 인 실무 범위를 파랑 띠로 칠했다. C = 10 에서 1.14, C = 3 에서 1.56 으로 C 가 작아질수록 곡선이 가파르게 오른다'><g data-layer='main'><rect x='180.0' y='40.0' width='240.0' height='230.0' rx='0' fill='#dcebf6' stroke='none' stroke-width='0'/><g class='axis'><line x1='114.0' y1='270.0' x2='551.0' y2='270.0' stroke='#3a4252' stroke-width='1.6'/><path d='M562.00 270.00 L551.00 275.50 L551.00 264.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='120.0' y1='276.0' x2='120.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M120.00 18.00 L125.50 29.00 L114.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><line x1='180.0' y1='270.0' x2='180.0' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='180.0' y='298.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>4</text><line x1='300.0' y1='270.0' x2='300.0' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='300.0' y='298.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>8</text><line x1='420.0' y1='270.0' x2='420.0' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='420.0' y='298.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>12</text><line x1='540.0' y1='270.0' x2='540.0' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='540.0' y='298.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>16</text><line x1='114.0' y1='270.0' x2='120.0' y2='270.0' stroke='#3a4252' stroke-width='1.4'/><text x='108.0' y='276.0' font-size='15.8' fill='#1f2933' text-anchor='end'>1.0</text><line x1='114.0' y1='212.5' x2='120.0' y2='212.5' stroke='#3a4252' stroke-width='1.4'/><text x='108.0' y='218.5' font-size='15.8' fill='#1f2933' text-anchor='end'>1.2</text><line x1='114.0' y1='155.0' x2='120.0' y2='155.0' stroke='#3a4252' stroke-width='1.4'/><text x='108.0' y='161.0' font-size='15.8' fill='#1f2933' text-anchor='end'>1.4</text><line x1='114.0' y1='97.5' x2='120.0' y2='97.5' stroke='#3a4252' stroke-width='1.4'/><text x='108.0' y='103.5' font-size='15.8' fill='#1f2933' text-anchor='end'>1.6</text><text x='570.0' y='276.0' font-size='15.8' fill='#1f2933' text-anchor='start'>C</text><text x='134.0' y='24.0' font-size='15.8' fill='#1f2933' text-anchor='start'>K<tspan dy='2.5' font-size='83%'>B</tspan></text><path d='M138.0 75.7 L140.5 84.2 L143.0 91.9 L145.5 99.0 L148.1 105.5 L150.6 111.6 L153.1 117.2 L155.6 122.5 L158.1 127.4 L160.6 132.0 L163.1 136.3 L165.6 140.3 L168.2 144.1 L170.7 147.7 L173.2 151.1 L175.7 154.3 L178.2 157.3 L180.7 160.2 L183.2 163.0 L185.7 165.6 L188.2 168.0 L190.8 170.4 L193.3 172.7 L195.8 174.8 L198.3 176.9 L200.8 178.9 L203.3 180.8 L205.8 182.6 L208.4 184.3 L210.9 186.0 L213.4 187.6 L215.9 189.2 L218.4 190.7 L220.9 192.1 L223.4 193.5 L225.9 194.8 L228.4 196.1 L231.0 197.4 L233.5 198.6 L236.0 199.8 L238.5 200.9 L241.0 202.0 L243.5 203.0 L246.0 204.1 L248.6 205.1 L251.1 206.0 L253.6 207.0 L256.1 207.9 L258.6 208.8 L261.1 209.6 L263.6 210.5 L266.1 211.3 L268.6 212.1 L271.2 212.9 L273.7 213.6 L276.2 214.3 L278.7 215.0 L281.2 215.7 L283.7 216.4 L286.2 217.1 L288.8 217.7 L291.3 218.4 L293.8 219.0 L296.3 219.6 L298.8 220.2 L301.3 220.7 L303.8 221.3 L306.3 221.8 L308.9 222.4 L311.4 222.9 L313.9 223.4 L316.4 223.9 L318.9 224.4 L321.4 224.9 L323.9 225.3 L326.4 225.8 L328.9 226.3 L331.5 226.7 L334.0 227.1 L336.5 227.6 L339.0 228.0 L341.5 228.4 L344.0 228.8 L346.5 229.2 L349.1 229.6 L351.6 229.9 L354.1 230.3 L356.6 230.7 L359.1 231.0 L361.6 231.4 L364.1 231.7 L366.6 232.1 L369.1 232.4 L371.7 232.7 L374.2 233.0 L376.7 233.4 L379.2 233.7 L381.7 234.0 L384.2 234.3 L386.7 234.6 L389.2 234.9 L391.8 235.1 L394.3 235.4 L396.8 235.7 L399.3 236.0 L401.8 236.2 L404.3 236.5 L406.8 236.8 L409.4 237.0 L411.9 237.3 L414.4 237.5 L416.9 237.8 L419.4 238.0 L421.9 238.2 L424.4 238.5 L426.9 238.7 L429.4 238.9 L432.0 239.1 L434.5 239.4 L437.0 239.6 L439.5 239.8 L442.0 240.0 L444.5 240.2 L447.0 240.4 L449.6 240.6 L452.1 240.8 L454.6 241.0 L457.1 241.2 L459.6 241.4 L462.1 241.6 L464.6 241.8 L467.1 242.0 L469.6 242.2 L472.2 242.3 L474.7 242.5 L477.2 242.7 L479.7 242.9 L482.2 243.0 L484.7 243.2 L487.2 243.4 L489.8 243.5 L492.3 243.7 L494.8 243.8 L497.3 244.0 L499.8 244.2 L502.3 244.3 L504.8 244.5 L507.3 244.6 L509.8 244.8 L512.4 244.9 L514.9 245.1 L517.4 245.2 L519.9 245.4 L522.4 245.5 L524.9 245.6 L527.4 245.8 L530.0 245.9 L532.5 246.0 L535.0 246.2 L537.5 246.3 L540.0 246.4' fill='none' stroke='#D55E00' stroke-width='2.8' stroke-linejoin='round'/><line class='guide' x1='360.0' y1='270.0' x2='360.0' y2='231.1' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><line class='guide' x1='150.0' y1='270.0' x2='150.0' y2='110.3' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><circle cx='360.0' cy='231.1' r='4.5' fill='#D55E00' stroke='#D55E00' stroke-width='1.8'/><circle cx='150.0' cy='110.3' r='4.5' fill='#ffffff' stroke='#D55E00' stroke-width='1.8'/><text x='300.0' y='61.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>실무 범위 4 ~ 12</text><text x='298.8' y='253.5' font-size='15.8' fill='#D55E00' text-anchor='middle'>C = 10 → 1.14</text><text x='227.5' y='114.5' font-size='15.8' fill='#D55E00' text-anchor='middle'>C = 3 → 1.56</text></g></svg>",
+            "tabLabel": "곡률 보정 K_B 선도"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-08-spring-curvature-omission",
+            "belief": "스프링 선재를 직선 봉처럼 보아 비틀림 항 \\(\\frac{8FD}{\\pi d^3}\\) 만 계산해도 피로 설계에 무리가 없다고 여깁니다.",
+            "refute": "코일 내측 섬유는 곡률 때문에 길이가 짧아 변형률이 집중되고 직접전단까지 같은 방향으로 합쳐지므로, \\(K_B\\) 또는 \\(K_W\\) 없이 계산하면 피로 응력을 크게 과소평가합니다.",
+            "why": "직선 축의 비틀림 공식 형태만 기억하고 곡선 부재의 내측 집중 효과를 15~30 % 사소한 오차로 넘기기 때문입니다.",
+            "model": "지수 \\(C = \\frac{D}{d}\\) 산출 직후 정적 판정은 \\(K_s\\), 반복 판정은 \\(K_B\\) 를 반드시 앞머리에 곱합니다.",
+            "note": "감긴 선재 내측에는 직접전단과 곡률 집중이 겹치므로 \\(K_s\\) 또는 \\(K_B\\) 보정이 필수입니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-helical-spring-stress-b1",
+            "anchor": "축방향 압축력 \\(F\\)를 받는 헬리컬 스프링 와이어 단면에는 직접전단력 \\(F\\)와 비틀림모멘트 \\(T = \\frac{FD}{2}\\)가 동시에 작용하여 코일 안쪽에서 최대 전단응력이 형성됩니다.",
+            "prose": "원형 단면 와이어로 감은 **헬리컬 압축스프링**을 코일 축을 따라 임의 위치에서 절단해 자유물체도를 그리면, 축방향 외력 \\(F\\)와 힘·모멘트 평형을 이루기 위해 와이어 단면에는 **직접전단력 \\(F\\)**과 코일 평균반지름 \\(\\frac{D}{2}\\)을 팔 길이로 갖는 **비틀림모멘트 \\(T = \\frac{FD}{2}\\)**가 동시에 작용합니다.\n\n이 두 하중이 일으키는 전단응력을 [[ch02:sec-torsion|2장]]의 원형 단면 비틀림 공식과 직접전단 평균응력으로 중첩하면 와이어 표면의 응력 분포를 얻습니다. 코일 바깥쪽 표면에서는 비틀림 전단응력과 직접전단응력이 서로 반대 방향으로 놓여 일부 상쇄되지만, 코일 안쪽 표면에서는 두 성분이 같은 방향으로 더해지므로 최대 전단응력은 언제나 코일 안쪽 표면에서 발생합니다.",
+            "rigor": {
+              "title": "직접전단과 비틀림 중첩의 자유물체도 전제",
+              "chunks": [
+                "T = \\frac{FD}{2},\\qquad \\tau_{\\mathrm{direct}} = \\frac{F}{A} = \\frac{4F}{\\pi d^{2}},\\qquad \\tau_{\\mathrm{torsion}} = \\frac{Tr}{J} = \\frac{8FD}{\\pi d^{3}}"
+              ],
+              "items": [
+                "피치각이 작은 표준 헬리컬 스프링에서는 축방향 하중이 거의 순수한 비틀림과 직접전단으로 전환되므로 굽힘 성분을 생략한 중첩식을 기본 모델로 삼습니다.",
+                "코일 안쪽에서 두 전단응력을 합산해 묶으면 직접전단 수정계수 \\(K_s = 1 + \\frac{1}{2C} = \\frac{2C + 1}{2C}\\)가 자연스럽게 도출됩니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-spring-wire-cut-F-T",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-helical-spring-stress-b2",
+            "anchor": "스프링 지수 \\(C = \\frac{D}{d}\\)는 코일의 가늘고 긴 정도를 나타내며, 굽은 와이어 안쪽의 곡률집중까지 통합한 Bergsträsser 계수 \\(K_B\\)로 최대전단응력을 구합니다.",
+            "prose": "단면 응력식을 무차원 형상비로 정리할 때 등장하는 **스프링 지수** \\(C = \\frac{D}{d}\\)는 코일 평균지름 \\(D\\)를 와이어 지름 \\(d\\)로 나눈 값으로, 스프링의 «가늘고 긴 정도»를 가늠하는 핵심 지표입니다. 실무에서는 대략 \\(4 \\le C \\le 12\\) 범위를 권장합니다. \\(C\\)가 4보다 작으면 와이어가 코일 지름에 비해 지나치게 굵어 감기 가공이 어렵고 안쪽 표면에 균열이나 과도한 곡률집중이 생기기 쉬우며, 12보다 크면 스프링이 지나치게 가늘어 취급 중 서로 얽히거나 좌굴에 취약해집니다.\n\n와이어가 직선 봉이 아니라 코일 모양으로 굽어 있다는 기하학적 사실 자체도 응력 분포를 바꿉니다(**곡률효과**). 같은 비틀림 각에 대해 곡률 중심에 가까운 코일 안쪽 섬유 길이가 바깥쪽보다 짧으므로 전단변형률과 응력이 안쪽에서 급격히 올라가고 바깥쪽에서 낮아집니다. 곡률효과는 직접전단 효과와 항상 함께 나타나므로 두 효과를 하나로 묶은 **Bergsträsser 계수 \\(K_B\\)**(또는 Wahl 계수 \\(K_W\\))를 곱해 최대전단응력을 계산합니다.\n\n\\(C = \\frac{D}{d}\\quad (4 \\le C \\le 12\\ \\text{권장}),\\qquad K_B = \\frac{4C + 2}{4C - 3},\\qquad \\tau = K_B\\frac{8FD}{\\pi d^{3}}\\)",
+            "rigor": {
+              "title": "곡률 보정 계수 선택과 정적·피로 적용 경계",
+              "chunks": [
+                "K_s = \\frac{2C + 1}{2C},\\qquad K_B = \\frac{4C + 2}{4C - 3},\\qquad K_W = \\frac{4C - 1}{4C - 4} + \\frac{0.615}{C}"
+              ],
+              "items": [
+                "Bergsträsser 계수 \\(K_B\\)와 Wahl 계수 \\(K_W\\)는 권장 범위 \\(4 \\le C \\le 12\\)에서 수치 차이가 1 % 미만으로 사실상 같은 보정값을 줍니다.",
+                "정적 하중에서는 처음 큰 하중이 걸릴 때 코일 안쪽의 국부 항복과 변형경화(셋 제거, 하중 제거 후 유리한 잔류응력 형성)가 응력 피크를 완화하므로 곡률효과를 생략하고 \\(K_s\\)만 쓰는 경우가 많습니다.",
+                "반복 피로 하중에서는 국부 소성 재배치가 피로 균열 개시를 막아 주지 못하므로 반드시 곡률효과가 포함된 \\(K_B\\) 또는 \\(K_W\\)를 적용해야 합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-08-kb-curve",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-helical-spring-stress-b3",
+            "anchor": "축방향 하중에서 최대전단응력으로 이어지는 인과 사슬에서는 코일 지름 \\(D\\)의 선형 증가보다 와이어 지름 \\(d\\)의 세제곱 감소가 응력 상승을 훨씬 가파르게 지배합니다.",
+            "prose": "최대전단응력 식 \\(\\tau = K_B\\frac{8FD}{\\pi d^{3}}\\)의 변수 민감도를 살펴보면, 같은 축방향 하중 \\(F\\)에서 코일 평균지름 \\(D\\)를 키우면 비틀림 팔 길이가 늘어나 응력이 커지지만, 와이어 지름 \\(d\\)는 분모의 세제곱으로 작용하므로 선지름을 조금만 줄여도 전단응력이 급격히 치솟습니다.\n\n설계 초기에 목표 하중 \\(F\\)가 주어지면 먼저 권장 범위 안에서 스프링 지수 \\(C\\)를 잡아 \\(K_B\\)를 어림한 뒤, 허용 전단응력 아래에 들도록 표준 와이어 지름 \\(d\\)를 역산하는 순서로 접근해야 불필요한 시행착오를 크게 줄일 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch08-spring",
+              "step": 0,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-01",
+            "title": "스프링 지수 권장 범위 판정",
+            "prompt": "와이어 지름 \\(d = 5\\,\\mathrm{mm}\\)로 코일 평균지름 \\(D = 15\\,\\mathrm{mm}\\)인 스프링을 감으려 합니다. 스프링 지수 \\(C\\)는 실무 권장 범위(4~12) 안에 드나요?",
+            "answer": "\\(C = \\frac{15}{5} = 3\\)이므로 권장 하한 4 아래입니다. 곡률 응력이 지나치게 커지고 성형이 어려워 코일 지름을 키우거나 선지름을 줄여야 합니다.",
+            "objectives": [
+              "ch08-lo1"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "헬리컬 스프링 전단응력 수정계수(\\(K_s\\) 대 \\(K_B\\)) 분기",
+          "prompt": "스프링 지수 \\(C = \\frac{D}{d} = 6\\)인 헬리컬 압축스프링의 응력을 계산할 때, 하중 성격에 따른 수정계수 선택 첫 수를 고르시오.",
+          "slot1Label": "① 반복 피로 하중을 받는 스프링에서 반드시 써야 하는 계수",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "곡률과 직접전단을 반영한 \\(K_B = \\frac{4C+2}{4C-3}\\)을 씁니다."
+            },
+            {
+              "id": "b",
+              "label": "곡률 효과를 뺀 직접전단 보정계수 \\(K_s = \\frac{2C+1}{2C}\\)만으로 피로 응력을 구합니다."
+            },
+            {
+              "id": "c",
+              "label": "와이어가 가늘므로 별도 보정계수 없이 순수 비틀림식 \\(\\tau = \\frac{8FD}{\\pi d^3}\\)을 씁니다."
+            }
+          ],
+          "slot2Label": "② 스프링 지수 \\(C\\)를 권장 범위(\\(4 \\le C \\le 12\\)) 밖으로 너무 작게(\\(C < 4\\)) 잡을 때의 문제",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "코일이 지나치게 가늘고 헐거워져 좌굴 위험만 커지고 내측 전단응력은 오히려 줄어듭니다."
+            },
+            {
+              "id": "y",
+              "label": "감기 가공이 어렵고 \\(K_B\\)가 급증해 내측 응력집중이 심합니다."
+            },
+            {
+              "id": "z",
+              "label": "스프링 상수 \\(k\\)가 0에 가까워져 필요한 탄성 복원 하중을 지지하기 어렵습니다."
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "피로 설계에는 곡률집중을 포함한 \\(K_B\\)(또는 \\(K_W\\))가 필수이며, C < 4에서는 가공 난도와 곡률 응력집중이 급격히 나빠집니다.",
+          "errMsg": "피로 하중에서는 \\(K_B\\)를 반드시 써야 하고, C가 너무 작으면 4C-3 분모가 작아져 곡률 응력집중이 폭증합니다.",
+          "objectives": [
+            "ch08-lo1"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch08-spring-stress",
+          "title": "헬리컬 압축스프링의 Bergsträsser 계수와 최대전단응력 계산",
+          "given": "와이어 지름 \\(d = 5.0\\,\\mathrm{mm}\\), 코일 평균지름 \\(D = 45.0\\,\\mathrm{mm}\\)인 헬리컬 압축스프링에 반복 축방향 하중 \\(F = 420\\,\\mathrm{N}\\)이 작용합니다. 스프링 지수 \\(C\\), Bergsträsser 계수 \\(K_B\\), 코일 안쪽 최대전단응력 \\(\\tau\\)를 차례로 구합니다.",
+          "objectives": [
+            "ch08-lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 코일 평균지름을 와이어 지름으로 나누면 스프링 지수는 \\(C = \\frac{D}{d} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(9.0\\)",
+              "explain": "\\(C = \\frac{45.0}{5.0} = 9.0\\)으로 실무 권장 범위 \\(4 \\le C \\le 12\\) 안에 안정적으로 들어옵니다."
+            },
+            {
+              "text": "2단계: 반복 하중이므로 곡률효과를 포함한 Bergsträsser 계수는 \\(K_B = \\frac{4C + 2}{4C - 3} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(1.152\\)",
+              "explain": "\\(K_B = \\frac{4 \\times 9.0 + 2}{4 \\times 9.0 - 3} = \\frac{38}{33} = 1.1515\\cdots \\approx 1.152\\)입니다."
+            },
+            {
+              "text": "3단계: 코일 안쪽 표면에 걸리는 최대전단응력은 \\(\\tau = K_B\\frac{8FD}{\\pi d^{3}} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(443\\,\\mathrm{MPa}\\)",
+              "explain": "공칭 비틀림 전단응력 \\(\\frac{8 \\times 420 \\times 45.0}{\\pi \\times 5.0^{3}} = 385.0\\,\\mathrm{MPa}\\)에 \\(K_B = \\frac{38}{33}\\)을 곱하면 \\(\\tau = 443.4 \\approx 443\\,\\mathrm{MPa}\\)입니다."
+            }
+          ],
+          "prompt": "스프링 지수 \\(C\\), Bergsträsser 계수 \\(K_B\\), 코일 안쪽 최대전단응력 \\(\\tau\\)를 차례로 구하시오."
+        }
+      },
+      {
+        "id": "sec-spring-deflection-rate",
+        "num": "8.2절",
+        "heading": "헬리컬 스프링의 처짐과 스프링 상수",
+        "topicTag": "Castigliano 정리, 스프링 상수 k, 유효감김수, 와이어 지름 네제곱",
+        "defaultAsset": "fig-08-rate-sensitivity",
+        "assets": [
+          "fig-08-rate-sensitivity",
+          "causal-ch08-spring"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-08-rate-sensitivity",
+            "title": "변수 하나를 두 배로 — 지름 d 는 16 배, 코일 지름 D 는 8분의 1",
+            "anchorText": "쓰는 자리 — 헬리컬 압축(또는 인장)스프링의 처짐과",
+            "groundClass": "other",
+            "rationale": "사유 「처짐과 스프링상수는 식입니다」를 다시 판정했다 — 식은 있어도 지수 4 와 3 이 설계 손잡이의 세기를 정한다는 것은 식에서 바로 안 보인다. 네 변수를 하나씩 두 배로 한 배수를 밑 2 로그 막대로 두어, 와이어 지름이 가장 센 손잡이이고 코일 지름은 반대쪽으로 세다는 것을 한 번에 보이게 했다. 유효감김수 두 배 → 절반은 절 mx 의 답이라 mx 뒤 「쓰는 자리」 단락에 붙였다. 늘림은 주황, 줄임은 파랑에 막대 방향도 함께 바꿨다(색 하나에 기대지 않음).",
+            "svg": "<svg data-gen='기계요소설계/figapply-1203b-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 21.5 640 315' role='img' aria-label='변수 하나만 두 배로 할 때 스프링 상수 k 가 몇 배가 되는지 보이는 가로 막대. 가운데 세로선이 1 배이고 가로축은 두 배마다 같은 간격이다. 와이어 지름 d 는 16 배(주황, 오른쪽으로 가장 김), 전단탄성계수 G 는 2 배, 유효감김수 N_a 는 절반(파랑, 왼쪽), 코일 평균지름 D 는 8분의 1'><g data-layer='main'><line x1='400.0' y1='26.0' x2='400.0' y2='260.0' stroke='#3a4252' stroke-width='1.6'/><rect data-group=\"body\" x='400.0' y='40.0' width='140.0' height='26.0' rx='3' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.8'/><text x='20.0' y='59.0' font-size='15.8' fill='#1f2933' text-anchor='start'>와이어 지름 d × 2</text><text x='550.0' y='59.0' font-size='15.8' fill='#1f2933' text-anchor='start'>× 16</text><rect data-group=\"body\" x='400.0' y='96.0' width='35.0' height='26.0' rx='3' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.8'/><text x='20.0' y='115.0' font-size='15.8' fill='#1f2933' text-anchor='start'>전단탄성계수 G × 2</text><text x='445.0' y='115.0' font-size='15.8' fill='#1f2933' text-anchor='start'>× 2</text><rect data-group=\"body\" x='365.0' y='152.0' width='35.0' height='26.0' rx='3' fill='#dcebf6' stroke='#0072B2' stroke-width='1.8'/><text x='20.0' y='171.0' font-size='15.8' fill='#1f2933' text-anchor='start'>유효감김수 N<tspan dy='2.5' font-size='83%'>a</tspan><tspan dy='-2.5'> × 2</tspan></text><text x='355.0' y='171.0' font-size='15.8' fill='#1f2933' text-anchor='end'>× 0.5</text><rect data-group=\"body\" x='295.0' y='208.0' width='105.0' height='26.0' rx='3' fill='#dcebf6' stroke='#0072B2' stroke-width='1.8'/><text x='20.0' y='227.0' font-size='15.8' fill='#1f2933' text-anchor='start'>코일 평균지름 D × 2</text><text x='285.0' y='227.0' font-size='15.8' fill='#1f2933' text-anchor='end'>× 0.125</text><line x1='295.0' y1='268.0' x2='295.0' y2='274.0' stroke='#3a4252' stroke-width='1.4'/><text x='295.0' y='294.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>0.125</text><line x1='365.0' y1='268.0' x2='365.0' y2='274.0' stroke='#3a4252' stroke-width='1.4'/><text x='365.0' y='294.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>0.5</text><line x1='400.0' y1='268.0' x2='400.0' y2='274.0' stroke='#3a4252' stroke-width='1.4'/><text x='400.0' y='294.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>1</text><line x1='435.0' y1='268.0' x2='435.0' y2='274.0' stroke='#3a4252' stroke-width='1.4'/><text x='435.0' y='294.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>2</text><line x1='540.0' y1='268.0' x2='540.0' y2='274.0' stroke='#3a4252' stroke-width='1.4'/><text x='540.0' y='294.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>16</text><text x='400.0' y='328.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>k 의 배수 (가로는 두 배마다 같은 간격)</text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-08-na-vs-nt-and-d4",
+            "belief": "스프링 상수 \\(k\\) 식에 총감김수 \\(N_t\\) 를 그대로 넣고, 선지름 \\(d\\) 를 10 % 키우면 강성도 대략 10 % 커질 것이라 어림합니다.",
+            "refute": "양 끝단 비유효 코일은 변형에 참여하지 않으므로 반드시 유효감김수 \\(N_a\\) 를 써야 하며, \\(k = \\frac{d^4 G}{8 D^3 N_a}\\) 는 \\(d\\) 의 4승에 비례해 \\(d\\) 가 10 % 늘면 강성이 약 46 % 급증합니다.",
+            "why": "도면의 전체 코일 수와 탄성 변형 코일 수를 구분하지 않고, 치수 변화의 거듭제곱 민감도를 선형으로 착각하기 때문입니다.",
+            "model": "끝단 형상 표에서 \\(N_t \\leftrightarrow N_a\\) 관계를 먼저 변환하고, 강성 미세 조정이 필요할 때는 4승으로 민감한 \\(d\\) 대신 1승 반비례인 \\(N_a\\) 로 맞춥니다.",
+            "note": "스프링 상수에는 총감김수 \\(N_t\\) 가 아니라 유효감김수 \\(N_a\\) 를 넣으며, \\(k\\) 는 선지름 \\(d\\) 의 4승에 비례합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-spring-deflection-rate-b1",
+            "anchor": "헬리컬 스프링의 축방향 처짐은 와이어에 저장된 비틀림과 직접전단 변형에너지를 외력 \\(F\\)로 미분하는 Castigliano 정리로부터 유도됩니다.",
+            "prose": "헬리컬 압축스프링이나 인장스프링이 축방향 힘 \\(F\\)를 받아 얼마나 줄어들거나 늘어나는지는 **Castigliano의 정리**로 구합니다. Castigliano 정리는 탄성체에 저장된 전체 변형에너지 \\(U\\)를 외력 \\(F\\)로 편미분하면 그 하중의 작용점과 방향으로 생기는 변위 \\(y = \\frac{\\partial U}{\\partial F}\\)가 바로 나온다는 에너지 원리입니다.\n\n코일 와이어 전체 길이 \\(L = \\pi D N_a\\)에 걸쳐 저장되는 탄성 변형에너지는 비틀림모멘트 \\(T = \\frac{FD}{2}\\)에 의한 **비틀림 에너지**와 직접전단력 \\(F\\)에 의한 **직접전단 에너지** 두 성분으로 이루어집니다. 두 항을 합산해 \\(F\\)로 미분하면 처짐 식이 얻어집니다.\n\n\\(y = \\frac{8FD^{3}N_a}{d^{4}G}\\left(1 + \\frac{1}{2C^{2}}\\right) \\approx \\frac{8FD^{3}N_a}{d^{4}G}\\)",
+            "rigor": {
+              "title": "직접전단 변형에너지 항의 크기와 생략 근거",
+              "chunks": [
+                "U = \\frac{T^{2}L}{2GJ} + \\frac{F^{2}L}{2AG},\\qquad y = \\frac{\\partial U}{\\partial F} = \\frac{8FD^{3}N_a}{d^{4}G}\\left(1 + \\frac{1}{2C^{2}}\\right)"
+              ],
+              "items": [
+                "실무 권장 범위인 \\(C \\ge 5\\)에서는 직접전단 보정항 \\(\\frac{1}{2C^{2}}\\)이 2 % 이하에 불과하므로, 일반 설계에서는 비틀림 성분만 남긴 근사 처짐식을 표준으로 씁니다.",
+                "스프링 지수가 매우 작은(\\(C \\approx 4\\)) 굵은 코일이나 정밀 계측용 스프링에서는 직접전단 기여분 약 3 %를 함께 반영해 강성 오차를 줄입니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-08-rate-sensitivity",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-spring-deflection-rate-b2",
+            "anchor": "스프링 상수 \\(k = \\frac{d^{4}G}{8D^{3}N_a}\\)는 와이어 지름의 네제곱에 비례하고 코일 평균지름의 세제곱과 유효감김수에 반비례합니다.",
+            "prose": "하중을 처짐으로 나눈 **스프링 상수(spring rate)** \\(k = \\frac{F}{y}\\)는 흔히 «스프링의 강성»이라고 부르며, 단위 처짐을 만드는 데 필요한 힘(\\(\\mathrm{N/mm}\\))을 뜻합니다.\n\n\\(k = \\frac{d^{4}G}{8D^{3}N_a}\\)\n\n이 식에서 가장 눈에 띄는 점은 기하 치수의 극단적인 민감도입니다. 와이어 지름 \\(d\\)를 두 배로 키우면 스프링 상수는 \\(2^{4} = 16\\)배로 폭증하고, 코일 평균지름 \\(D\\)를 두 배로 늘리면 \\(\\frac{1}{2^{3}} = \\frac{1}{8}\\)로 급감합니다. 반면 코일의 **유효감김수 \\(N_a\\)**는 일차 반비례이므로 \\(N_a\\)를 두 배로 늘리면 스프링 상수는 절반으로 줄어들어 두 배 부드럽고 유연한 스프링이 됩니다.",
+            "stageState": {
+              "assetId": "causal-ch08-spring",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-spring-deflection-rate-b3",
+            "anchor": "실제 치수 미세 조정에서는 민감도가 과도한 \\(d\\)나 \\(D\\)를 유지한 채 유효감김수 \\(N_a\\)를 역산하여 목표 스프링 상수에 맞춥니다.",
+            "prose": "실제 압축스프링 설계에서 와이어 지름 \\(d\\)는 규격 선재 치수로 불연속하게 정해지고 코일 평균지름 \\(D\\)는 장착 구멍이나 안내 봉 공간의 제약을 받습니다. 따라서 먼저 응력 조건과 공간 제약으로 \\(d\\)와 \\(D\\)를 선정한 뒤, 필요한 목표 스프링 상수 \\(k\\)를 만족하도록 \\(N_a = \\frac{d^{4}G}{8D^{3}k}\\)로 유효감김수를 정밀하게 맞추는 방식이 표준입니다.\n\n이때 유효감김수 \\(N_a\\)가 너무 적으면(예: 3회 미만) 끝단 구속 영향이 커져 이론 강성과 실제 강성이 어긋나고, 너무 많으면 밀착길이와 자유길이가 길어져 좌굴 위험이 커지므로 보통 \\(3 \\le N_a \\le 15\\) 범위 안에서 균형을 잡습니다.",
+            "stageState": {
+              "assetId": "fig-08-rate-sensitivity",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-02",
+            "title": "코일 평균지름 2배 시 스프링 상수 변화",
+            "prompt": "같은 와이어 지름과 유효감김수에서 코일 평균지름 \\(D\\)만 두 배로 늘리면 스프링 상수 \\(k\\)는 어떻게 변하나요?",
+            "answer": "\\(k = \\frac{d^4 G}{8 D^3 N_a}\\)는 \\(D^3\\)에 반비례하므로 코일 지름을 두 배로 키우면 스프링 상수는 \\(\\frac{1}{8}\\)로 크게 줄어듭니다.",
+            "objectives": [
+              "ch08-lo2"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "헬리컬 스프링 상수 \\(k = \\frac{d^4 G}{8 D^3 N_a}\\) 치수 민감도 판단",
+          "prompt": "압축스프링의 강성 \\(k\\)를 목표치로 조정할 때 각 설계 변수의 영향력을 판별하는 첫 수를 고르시오.",
+          "slot1Label": "① 다른 치수는 고정하고 와이어 지름 \\(d\\)를 1.2배 키웠을 때 스프링 상수 \\(k\\)의 변화",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "선지름 \\(d\\)에 선형 비례하므로 스프링 상수도 1.2배 커집니다."
+            },
+            {
+              "id": "b",
+              "label": "\\(d^4\\)에 비례해 \\(1.2^4 \\approx 2.07\\)배로 커집니다."
+            },
+            {
+              "id": "c",
+              "label": "선지름이 커지면 코일이 단단해져 유효감김수 \\(N_a\\)가 두 배로 늘어난 것과 같습니다."
+            }
+          ],
+          "slot2Label": "② 같은 와이어 지름에서 유효감김수 \\(N_a\\)를 두 배 늘렸을 때 스프링 상수 \\(k\\)의 변화",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "코일 수가 두 배로 늘어나므로 스프링 상수 \\(k\\) 역시 두 배로 커져 단단해집니다."
+            },
+            {
+              "id": "y",
+              "label": "유효감김수 \\(N_a\\)는 처짐 계산과 무관하므로 스프링 상수 \\(k\\)는 그대로 유지됩니다."
+            },
+            {
+              "id": "z",
+              "label": "직렬 코일이 두 배가 되어 \\(k\\)는 절반으로 줄어듭니다."
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "\\(k = \\frac{d^4 G}{8 D^3 N_a}\\)이므로 \\(d\\)의 4제곱에 가장 민감하고, 유효감김수 \\(N_a\\)가 늘수록 코일이 직렬로 길어져 강성은 반비례해 낮아집니다.",
+          "errMsg": "k는 \\(d^4\\)에 비례하고 \\(D^3\\)과 \\(N_a\\)에 반비례합니다.",
+          "objectives": [
+            "ch08-lo2"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch08-spring-rate",
+          "title": "헬리컬 압축스프링의 강성 계산과 사용 하중 처짐 산출",
+          "given": "크롬바나듐 강선(\\(G = 79300\\,\\mathrm{MPa}\\))으로 감은 헬리컬 압축스프링의 와이어 지름이 \\(d = 4.5\\,\\mathrm{mm}\\), 코일 평균지름이 \\(D = 36.0\\,\\mathrm{mm}\\), 유효감김수가 \\(N_a = 12\\)입니다. 스프링 상수 \\(k\\)와 축방향 하중 \\(F = 350\\,\\mathrm{N}\\)일 때의 처짐 \\(y\\)를 구합니다.",
+          "objectives": [
+            "ch08-lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 강성 공식에 치수와 전단탄성계수를 대입하면 스프링 상수는 \\(k = \\frac{d^{4}G}{8D^{3}N_a} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(7.26\\,\\mathrm{N/mm}\\)",
+              "explain": "\\(k = \\frac{4.5^{4} \\times 79300}{8 \\times 36.0^{3} \\times 12} = \\frac{410.0625 \\times 79300}{4478976} = \\frac{32517956}{4478976} = 7.260\\,\\mathrm{N/mm}\\)입니다."
+            },
+            {
+              "text": "2단계: 축방향 하중 \\(F = 350\\,\\mathrm{N}\\)을 스프링 상수로 나누면 정적 처짐은 \\(y = \\frac{F}{k} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(48.2\\,\\mathrm{mm}\\)",
+              "explain": "\\(y = \\frac{350}{7.260} = 48.21 \\approx 48.2\\,\\mathrm{mm}\\)입니다. 이 값이 자유길이와 밀착길이 차이(여유 행정)보다 작아야 코일이 밀착되지 않습니다."
+            }
+          ],
+          "prompt": "스프링 상수 \\(k\\)와 축방향 하중 \\(F = 350\\,\\mathrm{N}\\)일 때의 처짐 \\(y\\)를 구하시오."
+        }
+      },
+      {
+        "id": "sec-compression-spring-basics",
+        "num": "8.3절",
+        "heading": "압축스프링의 끝단 형상과 안정성(좌굴)",
+        "topicTag": "끝단 형상, 밀착길이, 세장비, 압축스프링 좌굴, 끝단 구속 계수",
+        "defaultAsset": "fig-08-spring-heights",
+        "assets": [
+          "fig-08-spring-heights",
+          "fig-08-buckling-map",
+          "causal-ch08-spring"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-08-spring-heights",
+            "title": "헬리컬 압축스프링 자유, 운전, 밀착길이 비교",
+            "groundClass": "other",
+            "rationale": "자유길이, 작동길이, 밀착길이 사이의 처짐 여유를 나란히 비교합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 27 640 275.5' role='img' aria-label='헬리컬 압축스프링의 자유길이 L_0(하중 0), 운전 길이 L(처짐 y), 인접 코일이 완전히 맞닿은 밀착길이 L_s 비교 도판'><g data-layer='main'><line x1='52' y1='266.0' x2='588' y2='266.0' stroke='#3a4252' stroke-width='2.2'/><rect x='100.0' y='58' width='68.0' height='8' fill='#d1d5db' stroke='#3a4252' stroke-width='1.3'/><rect x='100.0' y='258.0' width='68.0' height='8' fill='#d1d5db' stroke='#3a4252' stroke-width='1.3'/><path d='M108.0 66.0 L160.0 82.0 L108.0 98.0 L160.0 114.0 L108.0 130.0 L160.0 146.0 L108.0 162.0 L160.0 178.0 L108.0 194.0 L160.0 210.0 L108.0 226.0 L160.0 242.0 L108.0 258.0' fill='none' stroke='#0072B2' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/><text x='134.0' y='44.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>자유길이 L<tspan dy='2.5' font-size='13.2'>0</tspan></text><text x='134.0' y='294.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>하중 0</text><rect x='284.0' y='124' width='68.0' height='8' fill='#d1d5db' stroke='#3a4252' stroke-width='1.3'/><rect x='284.0' y='258.0' width='68.0' height='8' fill='#d1d5db' stroke='#3a4252' stroke-width='1.3'/><path d='M292.0 132.0 L344.0 142.5 L292.0 153.0 L344.0 163.5 L292.0 174.0 L344.0 184.5 L292.0 195.0 L344.0 205.5 L292.0 216.0 L344.0 226.5 L292.0 237.0 L344.0 247.5 L292.0 258.0' fill='none' stroke='#D55E00' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/><text x='318.0' y='110.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>운전 길이 L</text><text x='318.0' y='294.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>운전 하중 F</text><line class='guide' x1='168' y1='66' x2='244' y2='66' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='4 3'/><line class='guide' x1='244' y1='132' x2='284' y2='132' stroke='#8b929c' stroke-width='1.2' stroke-dasharray='4 3'/><line x1='226.0' y1='66.0' x2='226.0' y2='122.4' stroke='#D55E00' stroke-width='2.2'/><path d='M226.00 132.00 L221.60 122.40 L230.40 122.40 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='214.0' y='105.0' font-size='15.75' fill='#D55E00' text-anchor='end' font-weight='700'>처짐 y</text><rect x='466.0' y='178' width='68.0' height='8' fill='#d1d5db' stroke='#3a4252' stroke-width='1.3'/><rect x='466.0' y='258.0' width='68.0' height='8' fill='#d1d5db' stroke='#3a4252' stroke-width='1.3'/><rect data-group='body' x='472.0' y='186.0' width='56' height='12.0' rx='6.0' fill='#fee2e2' stroke='#b91c1c' stroke-width='1.9'/><rect data-group='body' x='472.0' y='198.0' width='56' height='12.0' rx='6.0' fill='#fee2e2' stroke='#b91c1c' stroke-width='1.9'/><rect data-group='body' x='472.0' y='210.0' width='56' height='12.0' rx='6.0' fill='#fee2e2' stroke='#b91c1c' stroke-width='1.9'/><rect data-group='body' x='472.0' y='222.0' width='56' height='12.0' rx='6.0' fill='#fee2e2' stroke='#b91c1c' stroke-width='1.9'/><rect data-group='body' x='472.0' y='234.0' width='56' height='12.0' rx='6.0' fill='#fee2e2' stroke='#b91c1c' stroke-width='1.9'/><rect data-group='body' x='472.0' y='246.0' width='56' height='12.0' rx='6.0' fill='#fee2e2' stroke='#b91c1c' stroke-width='1.9'/><text x='500.0' y='164.0' font-size='15.75' fill='#b91c1c' text-anchor='middle'>밀착길이 L<tspan dy='2.5' font-size='13.2'>s</tspan></text><text x='500.0' y='294.0' font-size='15.75' fill='#b91c1c' text-anchor='middle'>코일 밀착 접촉</text></g></svg>",
+            "tabLabel": "자유, 운전, 밀착길이"
+          },
+          {
+            "id": "fig-08-buckling-map",
+            "title": "압축스프링 끝단 상수별 좌굴 안정 영역",
+            "groundClass": "other",
+            "rationale": "끝단 지지 조건에 따른 절대 안정 경계 \\(\\frac{L_0}{D} < \\frac{2.63}{\\alpha}\\) 를 시각화합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 45.5 640 279' role='img' aria-label='끝단 지지 상수 α 별 압축스프링 절대 안정 영역 곡선'><g data-layer='main'><line x1='85.0' y1='290.0' x2='516.0' y2='290.0' stroke='#1f2937' stroke-width='2.0'/><path d='M530.00 290.00 L516.00 297.00 L516.00 283.00 Z' fill='#1f2937' stroke='#1f2937' stroke-width='0.75' stroke-linejoin='round'/>\n<line x1='85.0' y1='290.0' x2='85.0' y2='94.0' stroke='#1f2937' stroke-width='2.0'/><path d='M85.00 80.00 L92.00 94.00 L78.00 94.00 Z' fill='#1f2937' stroke='#1f2937' stroke-width='0.75' stroke-linejoin='round'/>\n<text x='540.0' y='296.0' font-size='15.8' font-weight='600' text-anchor='start' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>상수 α</text>\n<g class='frac'><text x='213.38' y='72' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#1f2933' font-weight='700'>세장비 한계</text><g class='frac'><text x='236.93' y='62.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='700'>L₀</text><line x1='224.64' y1='68.19' x2='249.21' y2='68.19' stroke='#1f2933' stroke-width='1.02' stroke-linecap='butt'/><text x='236.93' y='85.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='700'>D</text></g></g><path d='M119.6 119.2 L128.5 132.7 L137.5 144.3 L146.4 154.2 L155.3 162.9 L164.3 170.6 L173.2 177.4 L182.1 183.4 L191.1 188.8 L200.0 193.8 L208.9 198.2 L217.9 202.3 L226.8 206.0 L235.7 209.4 L244.7 212.5 L253.6 215.5 L262.5 218.2 L271.5 220.7 L280.4 223.0 L289.3 225.2 L298.3 227.2 L307.2 229.2 L316.1 231.0 L325.1 232.7 L334.0 234.3 L342.9 235.8 L351.9 237.3 L360.8 238.6 L369.7 239.9 L378.7 241.2 L387.6 242.3 L396.5 243.4 L405.5 244.5 L414.4 245.5 L423.3 246.5 L432.3 247.4 L441.2 248.3 L450.1 249.2 L459.1 250.0 L468.0 250.8 L476.9 251.6' fill='none' stroke='#2563eb' stroke-width='2.8' stroke-linejoin='round' stroke-linecap='round'/><circle cx='131.1' cy='136.2' r='4.5' fill='#ea580c' stroke='#1f2937' stroke-width='1.2'/><text x='131.1' y='316.0' font-size='15.8' font-weight='600' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>0.5</text><text x='151.1' y='122.2' font-size='15.8' font-weight='600' text-anchor='start' fill='#ea580c' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>5.26</text><circle cx='246.4' cy='213.1' r='4.5' fill='#ea580c' stroke='#1f2937' stroke-width='1.2'/><text x='246.4' y='316.0' font-size='15.8' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>1.0</text><text x='264.4' y='197.1' font-size='15.8' text-anchor='start' fill='#ea580c' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>2.63</text><circle cx='476.9' cy='251.6' r='4.5' fill='#ea580c' stroke='#1f2937' stroke-width='1.2'/><text x='476.9' y='316.0' font-size='15.8' text-anchor='middle' fill='#1f2937' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>2.0</text><text x='464.9' y='231.6' font-size='15.8' text-anchor='end' fill='#ea580c' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>1.32</text><text x='180.0' y='255.0' font-size='15.8' text-anchor='middle' fill='#15803d' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>절대 안정</text><text x='380.0' y='145.0' font-size='15.8' text-anchor='middle' fill='#dc2626' font-family='Pretendard,Malgun Gothic,sans-serif' paint-order='stroke' stroke='#ffffff' stroke-width='5' stroke-linejoin='round'>좌굴 위험</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-compression-spring-basics-b1",
+            "anchor": "압축스프링의 끝단 형상 4종은 비유효 감김수를 결정하여 총 감김수 \\(N_t\\), 밀착길이 \\(L_s\\), 자유길이 \\(L_0\\)의 치수 관계를 좌우합니다.",
+            "prose": "압축스프링의 양 끝단은 하중 전달의 직진성과 가공 비용에 따라 **보통형(plain)**, **보통연마형(plain and ground)**, **직각형(squared or closed)**, **직각연마형(squared and ground)** 네 가지로 분류합니다. 끝단을 평평하게 접고 갈아 낼수록 비유효 감김수가 늘어나므로, 같은 유효감김수 \\(N_a\\)라도 총 감김수 \\(N_t\\)와 코일이 완전히 맞닿았을 때의 **밀착길이(solid length) \\(L_s\\)**가 달라집니다.\n\n기계장치에서 축방향 중심선을 따라 정밀하고 편심 없이 하중을 전달해야 하는 자리에는 양 끝단을 직각으로 접고 평탄하게 연마한 **직각연마형**(비유효 감김 2회, \\(N_t = N_a + 2\\), \\(L_s = d N_t\\))을 표준으로 채택합니다. 설계에서는 자유길이 \\(L_0\\)에서 최대 사용 하중 길이를 거쳐 밀착길이 \\(L_s\\)에 이르기까지 충분한 **밀착 여유(clash allowance, 보통 사용 처짐의 10~15 %)**를 남겨 두어 코일이 바닥에 부딪히며 충격 하중이 급증하는 현상을 방지합니다.",
+            "rigor": {
+              "title": "끝단 형식별 총 감김수와 밀착길이 치수 관계",
+              "chunks": [
+                "N_t = N_a + 2,\\qquad L_s = d N_t\\quad (\\text{직각연마형})"
+              ],
+              "items": [
+                "보통형은 비유효 감김이 0회이지만 양 끝 와이어가 경사져 편심 하중과 좌굴을 유발하므로 밀착길이 \\(L_s = d(N_t + 1)\\)로 계산하며 저정밀 용도에만 제한적으로 씁니다.",
+                "직각연마형은 양 끝단 평탄면이 지지판에 밀착되어 하중 축을 안정적으로 정렬시키며, 총 감김수 \\(N_t = N_a + 2\\)와 밀착길이 \\(L_s = d N_t\\)를 기본 치수 관계로 삼습니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-08-spring-heights",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-compression-spring-basics-b2",
+            "anchor": "자유길이 대 코일 평균지름 비인 세장비 \\(\\frac{L_0}{D}\\)가 클수록 압축스프링은 기둥처럼 옆으로 휘는 좌굴에 취약해지므로 끝단 상수 \\(\\alpha\\)에 따른 절대 안정 조건을 검증합니다.",
+            "prose": "압축스프링을 지나치게 길게 만들거나 과도하게 압축하면 코일이 축방향으로 곱게 줄어들지 못하고 **기둥처럼 옆으로 휘어져 튀어 나가는 좌굴(buckling)**이 발생합니다. 좌굴 위험은 스프링의 자유길이 \\(L_0\\)를 코일 평균지름 \\(D\\)로 나눈 **세장비(\\(\\frac{L_0}{D}\\))**가 클수록, 곧 스프링이 가늘고 길수록 급격히 커집니다.\n\n설계에서는 끝단 지지 구속을 나타내는 끝단 조건 상수 \\(\\alpha\\)(양단 평행 고정판 사이 지지 \\(\\alpha = 0.5\\), 한쪽 평면·한쪽 힌지 \\(\\alpha = 0.707\\), 양단 힌지 \\(\\alpha = 1.0\\), 외팔 자유단 \\(\\alpha = 2.0\\))를 적용해 강재 압축스프링의 **절대 안정 조건** \\(L_0 < 2.63\\frac{D}{\\alpha}\\)을 먼저 점검합니다. 예를 들어 양단 평행 고정(\\(\\alpha = 0.5\\))에서는 \\(\\frac{L_0}{D} < 5.26\\)이면 밀착길이까지 압축해도 좌굴이 일어나지 않지만, 이 한계를 넘으면 좌굴이 발생하는 임계 처짐 \\(y_{\\mathrm{cr}}\\)을 계산해 실제 최대 사용 처짐이 그보다 충분히 작은지 확인해야 합니다.",
+            "rigor": {
+              "title": "좌굴 절대 안정 경계와 횡변위 구속 실무 대책",
+              "chunks": [
+                "L_0 < 2.63\\frac{D}{\\alpha}\\quad (\\text{강재 압축스프링 절대 안정 조건})"
+              ],
+              "items": [
+                "끝단 지지가 양단 평행 고정(\\(\\alpha = 0.5\\))에서 한쪽 힌지 지지(\\(\\alpha = 0.707\\))나 양단 힌지(\\(\\alpha = 1.0\\))로 느슨해지면 유효 길이가 늘어나 절대 안정 허용 자유길이가 절반 가까이 줄어듭니다.",
+                "공간 제약으로 세장비를 줄일 수 없어 절대 안정 조건을 벗어날 때는 스프링 안쪽에 안내 봉(guide rod)을 끼우거나 바깥쪽에 안내 튜브(guide sleeve)를 씌워 옆으로 휘는 변위를 물리적으로 막습니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-08-buckling-map",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-compression-spring-basics-b3",
+            "anchor": "안내 봉이나 안내 튜브로 좌굴을 물리 구속할 때는 압축 시 코일 지름의 미세 팽창과 마찰 마모 여유를 함께 고려해야 합니다.",
+            "prose": "좌굴 방지용 안내 봉이나 안내 튜브를 설치할 때 간극을 너무 좁게 잡으면, 압축스프링이 눌리면서 코일 지름이 미세하게 바깥쪽으로 팽창해 튜브 내벽에 끼이거나 반복 작동 중 와이어 표면이 긁혀 피로 균열의 기점이 됩니다. 반대로 간극이 지나치게 넓으면 좌굴 억제 효과가 떨어집니다.\n\n따라서 압축스프링의 기하 설계는 강성 식에서 구한 유효감김수 \\(N_a\\)를 끝단 형상과 결합해 \\(L_s, L_0\\)를 확정하고, 세장비와 임계 처짐을 검토한 뒤 필요 시 적정 반경 간극을 둔 안내 기구까지 한 묶음으로 마무리해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch08-spring",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-03",
+            "title": "양단 평행 고정 대 한쪽 힌지 좌굴 취약성",
+            "prompt": "양단이 평행하게 고정된 압축스프링과 한쪽이 힌지로 자유롭게 회전하는 압축스프링 중 어느 쪽이 좌굴에 더 취약하며 이유는 무엇인가요?",
+            "answer": "한쪽이 힌지로 자유로운 쪽이 더 취약합니다. 끝단 구속 계수 \\(\\alpha\\)가 더 커서 유효 길이가 길어지고 임계 좌굴 한계가 낮아지기 때문입니다.",
+            "objectives": [
+              "ch08-lo3"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "압축스프링 끝단 형식, 밀착 여유와 좌굴 안정성 판별",
+          "prompt": "자유길이 \\(L_0\\)가 긴 직각연마형 압축스프링을 설계할 때 안정성과 여유 길이를 확인하는 첫 수를 고르시오.",
+          "slot1Label": "① 직각연마형(squared and ground) 압축스프링의 총 감김수 \\(N_t\\)와 밀착길이 \\(L_s\\)",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(N_t = N_a\\), \\(L_s = d(N_a - 1)\\)입니다."
+            },
+            {
+              "id": "b",
+              "label": "\\(N_t = N_a + 4\\), \\(L_s = 2 d N_a\\)입니다."
+            },
+            {
+              "id": "c",
+              "label": "\\(N_t = N_a + 2\\), \\(L_s = d N_t\\)입니다."
+            }
+          ],
+          "slot2Label": "② 세장비 \\(\\frac{L_0}{D}\\)가 절대 안정 한계 \\(\\frac{2.63}{\\alpha}\\)를 넘었을 때(즉 \\(L_0 > 2.63\\frac{D}{\\alpha}\\))의 올바른 대책",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "안내 봉·튜브로 횡변위를 구속하거나 \\(\\frac{L_0}{D}\\)를 줄입니다."
+            },
+            {
+              "id": "y",
+              "label": "치수는 그대로 두고 인장강도가 더 높은 고강도 강선 재질로 교체해 좌굴을 막습니다."
+            },
+            {
+              "id": "z",
+              "label": "최대 사용 하중을 밀착하중보다 더 크게 설정해 코일이 좌굴 전에 밀착되게 합니다."
+            }
+          ],
+          "ans1": "c",
+          "ans2": "x",
+          "okMsg": "직각연마형은 비유효 감김이 2회(\\(N_t = N_a + 2,\\ L_s = d N_t\\))이며, 좌굴 한계를 넘으면 안내 봉과 튜브 또는 기하 치수 조정으로 횡변위를 막아야 합니다.",
+          "errMsg": "좌굴은 강도가 아니라 세장비와 끝단 구속 조건의 문제이므로 안내 봉과 튜브 또는 \\(\\frac{L_0}{D}\\) 축소가 해법입니다.",
+          "objectives": [
+            "ch08-lo3"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch08-buckling-check",
+          "title": "직각연마형 압축스프링의 밀착길이, 세장비 및 좌굴 절대 안정 판정",
+          "given": "양단이 평행한 평판 사이에 고정 지지(\\(\\alpha = 0.5\\))되는 직각연마형 강재 압축스프링이 와이어 지름 \\(d = 3.2\\,\\mathrm{mm}\\), 유효감김수 \\(N_a = 11\\), 코일 평균지름 \\(D = 24.0\\,\\mathrm{mm}\\), 자유길이 \\(L_0 = 135\\,\\mathrm{mm}\\)로 설계되었습니다. 밀착길이 \\(L_s\\), 세장비 \\(\\frac{L_0}{D}\\), 절대 안정 자유길이 한계 \\(L_{0,\\max}\\)를 구해 좌굴 대책 필요 여부를 판정합니다.",
+          "objectives": [
+            "ch08-lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 직각연마형은 총 감김수 \\(N_t = N_a + 2 = 13\\)이므로 밀착길이는 \\(L_s = d N_t =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(41.6\\,\\mathrm{mm}\\)",
+              "explain": "\\(L_s = 3.2 \\times (11 + 2) = 3.2 \\times 13 = 41.6\\,\\mathrm{mm}\\)입니다."
+            },
+            {
+              "text": "2단계: 자유길이를 코일 평균지름으로 나눈 세장비는 \\(\\frac{L_0}{D} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(5.63\\)",
+              "explain": "\\(\\frac{135}{24.0} = 5.625 \\approx 5.63\\)입니다."
+            },
+            {
+              "text": "3단계: 양단 평행 고정(\\(\\alpha = 0.5\\))의 절대 안정 자유길이 한계는 \\(L_{0,\\max} = 2.63\\frac{D}{\\alpha} =\\) ___BLANK_3___ 입니다. 자유길이와 비교해 추가 검토가 필요한지 판단합니다.",
+              "blankId": "B3",
+              "ans": "\\(126.2\\,\\mathrm{mm}\\)",
+              "explain": "\\(L_{0,\\max} = 2.63 \\times \\frac{24.0}{0.5} = 126.24 \\approx 126.2\\,\\mathrm{mm}\\)입니다. 자유길이 135 mm가 이 값을 넘어 절대 안정을 보장할 수 없습니다. 실제 좌굴 위험은 작동 처짐과 임계처짐을 비교한 뒤 판단합니다."
+            }
+          ],
+          "prompt": "밀착길이 \\(L_s\\), 세장비 \\(\\frac{L_0}{D}\\), 절대 안정 자유길이 한계 \\(L_{0,\\max}\\)를 구해 추가 좌굴 검토가 필요한지를 판정하시오."
+        }
+      },
+      {
+        "id": "sec-spring-materials",
+        "num": "8.4절",
+        "heading": "스프링 재료",
+        "topicTag": "스프링 강선, 냉간 인발, 선지름 강도 관계식",
+        "defaultAsset": "causal-ch08-spring",
+        "assets": [
+          "causal-ch08-spring"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-08-wire-sut-curve",
+            "title": "냉간 인발 스프링 강선의 선지름에 따른 극한인장강도 감소",
+            "caption": "와이어가 가늘수록 냉간 인발 가공경화가 커져 극한인장강도가 높아지며, 지름이 굵어질수록 거듭제곱 법칙으로 감소합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 4 640 314' role='img' aria-label='가로축 선지름 d(1~10 mm), 세로축 극한인장강도 S_ut(1000~2400 MPa) 선도. 피아노선, 오일템퍼선, 경강선 세 곡선 모두 지름이 커질수록 S_ut가 거듭제곱 형태로 낮아진다'><g data-layer='main'><text data-emph='title' x='320' y='24' font-size='16.4' fill='#1f2933' text-anchor='middle' font-weight='700'>스프링 강선 지름별 극한인장강도 (S<tspan dy='2.5' font-size='13.2'>ut</tspan><tspan dy='-2.5'> = A d</tspan><tspan dy='-5.5' font-size='13.2'>−m</tspan><tspan dy='5.5'>)</tspan></text><g class='axis'><line x1='92' y1='256' x2='466' y2='256' stroke='#3a4252' stroke-width='1.8'/><path d='M476 256 L466 260.5 L466 251.5 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='92' y1='256' x2='92' y2='54' stroke='#3a4252' stroke-width='1.8'/><path d='M92 44 L96.5 54 L87.5 54 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><line class='guide' x1='92' y1='200' x2='448' y2='200' stroke='#d5dce4' stroke-width='1.0' stroke-dasharray='5 4'/><line class='guide' x1='92' y1='144' x2='448' y2='144' stroke='#d5dce4' stroke-width='1.0' stroke-dasharray='5 4'/><line class='guide' x1='92' y1='88' x2='448' y2='88' stroke='#d5dce4' stroke-width='1.0' stroke-dasharray='5 4'/><text x='82' y='261' font-size='15.75' fill='#1f2933' text-anchor='end'>1000</text><text x='82' y='205' font-size='15.75' fill='#1f2933' text-anchor='end'>1400</text><text x='82' y='149' font-size='15.75' fill='#1f2933' text-anchor='end'>1800</text><text x='82' y='93' font-size='15.75' fill='#1f2933' text-anchor='end'>2200</text><text x='92' y='278' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><text x='211' y='278' font-size='15.75' fill='#1f2933' text-anchor='middle'>4</text><text x='329' y='278' font-size='15.75' fill='#1f2933' text-anchor='middle'>7</text><text x='448' y='278' font-size='15.75' fill='#1f2933' text-anchor='middle'>10</text><text x='270' y='306' font-size='15.75' fill='#1f2933' text-anchor='middle'>와이어 선지름 d (mm)</text><text x='110' y='58' font-size='15.75' fill='#1f2933' text-anchor='start'>S<tspan dy='2.5' font-size='13.2'>ut</tspan><tspan dy='-2.5'> (MPa)</tspan></text><path d='M92.0 86.5 L101.9 96.3 L111.8 104.1 L121.7 110.6 L131.6 116.1 L141.4 120.8 L151.3 125.0 L161.2 128.7 L171.1 132.0 L181.0 135.1 L190.9 137.9 L200.8 140.4 L210.7 142.8 L220.6 145.0 L230.4 147.1 L240.3 149.1 L250.2 150.9 L260.1 152.6 L270.0 154.3 L279.9 155.8 L289.8 157.3 L299.7 158.7 L309.6 160.0 L319.4 161.3 L329.3 162.6 L339.2 163.7 L349.1 164.9 L359.0 166.0 L368.9 167.0 L378.8 168.1 L388.7 169.0 L398.6 170.0 L408.4 170.9 L418.3 171.8 L428.2 172.7 L438.1 173.5 L448.0 174.3' fill='none' stroke='#0072B2' stroke-width='2.6' stroke-linejoin='round'/><path d='M92.0 136.3 L101.9 146.9 L111.8 155.3 L121.7 162.1 L131.6 167.9 L141.4 172.8 L151.3 177.2 L161.2 181.1 L171.1 184.5 L181.0 187.7 L190.9 190.5 L200.8 193.2 L210.7 195.6 L220.6 197.9 L230.4 200.0 L240.3 201.9 L250.2 203.8 L260.1 205.5 L270.0 207.2 L279.9 208.8 L289.8 210.2 L299.7 211.7 L309.6 213.0 L319.4 214.3 L329.3 215.5 L339.2 216.7 L349.1 217.8 L359.0 218.9 L368.9 220.0 L378.8 221.0 L388.7 222.0 L398.6 222.9 L408.4 223.8 L418.3 224.7 L428.2 225.5 L438.1 226.4 L448.0 227.2' fill='none' stroke='#0f766e' stroke-width='2.5' stroke-linejoin='round'/><path d='M92.0 146.4 L101.9 156.7 L111.8 164.9 L121.7 171.6 L131.6 177.2 L141.4 182.0 L151.3 186.3 L161.2 190.0 L171.1 193.4 L181.0 196.5 L190.9 199.3 L200.8 201.8 L210.7 204.2 L220.6 206.4 L230.4 208.4 L240.3 210.3 L250.2 212.1 L260.1 213.8 L270.0 215.4 L279.9 217.0 L289.8 218.4 L299.7 219.8 L309.6 221.1 L319.4 222.3 L329.3 223.5 L339.2 224.7 L349.1 225.8 L359.0 226.8 L368.9 227.9 L378.8 228.8 L388.7 229.8 L398.6 230.7 L408.4 231.6 L418.3 232.4 L428.2 233.3 L438.1 234.1 L448.0 234.8' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-dasharray='7 4' stroke-linejoin='round'/><text x='460' y='174' font-size='15.75' fill='#0072B2' text-anchor='start' font-weight='600'>피아노선 (A228)</text><text x='460' y='210' font-size='15.75' fill='#0f766e' text-anchor='start' font-weight='600'>오일템퍼 (A229)</text><text x='460' y='240' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='600'>경강선 (A227)</text></g></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-spring-materials-b1",
+            "anchor": "스프링용 특수 강선은 냉간 인발 가공으로 와이어 지름 \\(d\\)가 가늘어질수록 가공경화가 심화되어 극한인장강도가 거듭제곱식 \\(S_{ut} = \\frac{A}{d^{m}}\\)을 따라 증가합니다.",
+            "prose": "스프링은 매우 큰 탄성 변형과 높은 전단응력을 수백만 회 이상 반복 견뎌야 하므로, 일반 구조용 강보다 항복강도와 인장강도가 훨씬 높은 특수 스프링용 강선을 사용합니다. 대표적으로 소형·고강도 용도의 고탄소 **피아노선(music wire)**, 열처리 강도가 우수한 오일템퍼링 강선, 고온·충격에 강한 **크롬바나듐강**, 내식성이 요구되는 **스테인리스강** 등이 목적에 따라 선택됩니다.\n\n일반 축 재료와 달리 스프링 강선의 인장강도는 재료 이름만으로 하나의 숫자가 정해지지 않고 **와이어 지름 \\(d\\)가 가늘수록 뚜렷하게 커지는 치수 의존성**을 보입니다. 이는 선재를 다이에 통과시켜 가늘게 뽑아내는 **냉간 인발(cold drawing)** 공정에서 단면 감소율이 클수록 전위 밀도와 가공경화, 결정립 정렬 효과가 크게 증가하기 때문입니다. 따라서 스프링 강선 물성표는 단일 강도값 대신 계수 \\(A\\)와 지수 \\(m\\)을 이용한 거듭제곱 관계식으로 수록됩니다.\n\n\\(S_{ut} = \\frac{A}{d^{m}}\\)",
+            "rigor": {
+              "title": "선재 지름 변화에 따른 강도와 응력의 동시 재계산 원칙",
+              "chunks": [
+                "S_{ut} = \\frac{A}{d^{m}}\\quad (d:\\ \\mathrm{mm},\\ S_{ut}:\\ \\mathrm{MPa})"
+              ],
+              "items": [
+                "설계 반복 과정에서 응력을 낮추기 위해 와이어 지름 \\(d\\)를 키우면 작용 응력은 \\(d^{-3}\\)으로 크게 줄어들지만, 재료 자체의 \\(S_{ut}\\) 역시 \\(d^{-m}\\)만큼 낮아지므로 지름을 바꿀 때마다 \\(S_{ut}\\)를 반드시 새로 산정해야 합니다.",
+                "거듭제곱식 계수 \\(A\\)와 지수 \\(m\\)은 강종마다 유효한 선지름 범위가 정해져 있으므로, 해당 지름 구간 밖으로 무리하게 외삽하면 실제 물성과 큰 오차가 납니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch08-spring",
+              "step": 2,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-spring-materials-b2",
+            "anchor": "스프링 재료 선정에서는 인장강도뿐 아니라 사용 온도, 부식 환경, 전단탄성계수 \\(G\\)와 가공 비용의 균형을 함께 따져야 합니다.",
+            "prose": "피아노선은 상온에서 최고 수준의 인장강도와 피로 성능을 내지만 \\(120\\,°C\\)를 넘는 고온 환경에서는 이완(크리프)이 빨라져 스프링 하중이 떨어집니다. 고온 엔진 밸브 스프링에는 크롬바나듐강이나 크롬실리콘강을, 습기나 화학 약품에 노출되는 기구에는 스테인리스강이나 인청동선을 선택하는 까닭이 여기에 있습니다.\n\n또한 강종이 바뀌면 강성 공식에 들어가는 전단탄성계수 \\(G\\)(탄소강 약 \\(79.3\\,\\mathrm{GPa}\\), 스테인리스강 약 \\(69.0\\,\\mathrm{GPa}\\))와 전단항복강도 추정 비율도 함께 달라지므로, 재료 결정 단계에서 물성표의 \\(A, m, G\\)와 사용 온도 한계를 동시에 확정해 두어야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch08-spring",
+              "step": 3,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-04",
+            "title": "가는 스프링 강선의 강도 상승 원인",
+            "prompt": "같은 재질의 피아노선이라도 와이어 지름 2 mm 선재가 4 mm 선재보다 극한인장강도 \\(S_{ut}\\)가 더 높은 물리적 이유는 무엇인가요?",
+            "answer": "냉간 인발 공정에서 더 가늘게 뽑힐수록 단면 감소율과 가공경화가 커져 강도가 높아지기 때문입니다.",
+            "objectives": [
+              "ch08-lo4"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch08-wire-strength",
+          "title": "피아노선 지름에 따른 인장강도 치수 의존성과 전단항복강도 산정",
+          "given": "피아노선 스프링 강선의 강도식 계수가 \\(A = 2211\\,\\mathrm{MPa\\cdot mm^{m}}\\), 지수가 \\(m = 0.145\\)입니다. 지름 \\(d_1 = 1.6\\,\\mathrm{mm}\\)와 \\(d_2 = 5.0\\,\\mathrm{mm}\\) 선재의 극한인장강도 \\(S_{ut}\\)를 비교하고, 굵은 선재(\\(d_2 = 5.0\\,\\mathrm{mm}\\))의 전단항복강도를 \\(S_{sy} = 0.45 S_{ut}\\)로 추정합니다.",
+          "objectives": [
+            "ch08-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 가는 선재 \\(d_1 = 1.6\\,\\mathrm{mm}\\)의 극한인장강도는 \\(S_{ut,1} = \\frac{A}{d_1^{m}} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(2065\\,\\mathrm{MPa}\\)",
+              "explain": "\\(S_{ut,1} = \\frac{2211}{1.6^{0.145}} = \\frac{2211}{1.07052} = 2065.3 \\approx 2065\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: 굵은 선재 \\(d_2 = 5.0\\,\\mathrm{mm}\\)의 극한인장강도는 \\(S_{ut,2} = \\frac{A}{d_2^{m}} =\\) ___BLANK_2___ 로 가는 선재보다 낮아집니다.",
+              "blankId": "B2",
+              "ans": "\\(1751\\,\\mathrm{MPa}\\)",
+              "explain": "\\(S_{ut,2} = \\frac{2211}{5.0^{0.145}} = \\frac{2211}{1.26284} = 1750.8 \\approx 1751\\,\\mathrm{MPa}\\)로, 지름이 3배 넘게 커지면서 강도가 약 15 % 내려갑니다."
+            },
+            {
+              "text": "3단계: \\(d_2 = 5.0\\,\\mathrm{mm}\\) 선재의 추정 전단항복강도는 \\(S_{sy} = 0.45 S_{ut,2} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(788\\,\\mathrm{MPa}\\)",
+              "explain": "\\(S_{sy} = 0.45 \\times 1750.8 = 787.9 \\approx 788\\,\\mathrm{MPa}\\)입니다."
+            }
+          ],
+          "prompt": "지름 \\(d_1 = 1.6\\,\\mathrm{mm}\\)와 \\(d_2 = 5.0\\,\\mathrm{mm}\\) 선재의 극한인장강도 \\(S_{ut}\\)를 비교하고, 굵은 선재(\\(d_2 = 5.0\\,\\mathrm{mm}\\))의 전단항복강도를 \\(S_{sy} = 0.45 S_{ut}\\)로 추정하시오."
+        }
+      },
+      {
+        "id": "sec-static-design",
+        "num": "8.5절",
+        "heading": "정적 하중을 고려한 헬리컬 압축스프링 설계",
+        "topicTag": "전단항복강도, 정적 안전계수, 반복 설계, 3단 조작 사다리",
+        "defaultAsset": "fig-08-spring-loop",
+        "assets": [
+          "fig-08-spring-loop",
+          "causal-ch08-spring"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-08-spring-loop",
+            "title": "스프링 설계는 가정 → 계산 → 판정의 고리",
+            "anchorText": "**2. 반복 설계 절차**",
+            "groundClass": "other",
+            "rationale": "교재 그림 8-3(스프링 설계 반복 흐름) 자리. 옛 판정 「정적 설계는 대입」은 한 번 대입하면 끝나는 것처럼 읽히는데, 본문은 C 와 d 를 가정하고 다시 고르는 반복을 말한다. 그 되돌아가는 고리를 주황 파선으로 보였다.",
+            "svg": "<svg data-gen='기계요소설계/figapply-1203d-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 19.5 640 241' role='img' aria-label='스프링 정적 설계의 고리. 목표 하중과 처짐으로 스프링 상수 k 를 정하고, 스프링 지수 C 와 와이어 지름 d 를 가정해 응력과 안전계수를 계산한 뒤 판정한다. 만족하면 완료(아래), 모자라면 주황 파선을 따라 C 와 d 를 다시 가정한다'><g data-layer='main'><rect data-group=\"body\" x='16.0' y='90.0' width='124.0' height='46.0' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='1.6'/><text x='78.0' y='119.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>k 정하기</text><rect data-group=\"body\" x='172.0' y='90.0' width='124.0' height='46.0' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='1.6'/><text x='234.0' y='119.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>C, d 가정</text><line x1='142.0' y1='113.0' x2='160.0' y2='113.0' stroke='#3a4252' stroke-width='1.6'/><path d='M170.00 113.00 L160.00 118.00 L160.00 108.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='328.0' y='90.0' width='124.0' height='46.0' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='1.6'/><text x='390.0' y='119.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>응력, 안전계수</text><line x1='298.0' y1='113.0' x2='316.0' y2='113.0' stroke='#3a4252' stroke-width='1.6'/><path d='M326.00 113.00 L316.00 118.00 L316.00 108.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='484.0' y='90.0' width='124.0' height='46.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='546.0' y='119.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>판정</text><line x1='454.0' y1='113.0' x2='472.0' y2='113.0' stroke='#3a4252' stroke-width='1.6'/><path d='M482.00 113.00 L472.00 118.00 L472.00 108.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='484.0' y='210.0' width='124.0' height='46.0' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='1.6'/><text x='546.0' y='239.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>완료</text><line x1='546.0' y1='138.0' x2='546.0' y2='198.0' stroke='#3a4252' stroke-width='1.6'/><path d='M546.00 208.00 L541.00 198.00 L551.00 198.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M546.0 88.0 L546.0 50.0 L390.0 50.0 L234.0 50.0' fill='none' stroke='#D55E00' stroke-width='1.8' stroke-linejoin='round' stroke-dasharray='7 4' class='guide'/><line x1='234.0' y1='50.0' x2='234.0' y2='78.0' stroke='#D55E00' stroke-width='1.8'/><path d='M234.00 88.00 L229.00 78.00 L239.00 78.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='570.0' y='182.2' font-size='15.8' fill='#8b929c' text-anchor='middle'>만족</text><text x='390.0' y='36.2' font-size='15.8' fill='#D55E00' text-anchor='middle'>모자라면 다시</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-static-design-b1",
+            "anchor": "스프링의 정적 안전계수는 인장강도의 경험 비율로 추정한 전단항복강도 \\(S_{sy}\\)를 밀착 상태 전단응력 \\(\\tau_s\\)와 비교하여 \\(n_s = \\frac{S_{sy}}{\\tau_s} \\ge 1.2\\)로 판정합니다.",
+            "prose": "압축스프링의 정적 안전계수는 [[ch03:sec-mss-theory|3장]]의 정적 파손 판정과 같은 논리를 따르되, 와이어 단면이 비틀림 전단으로 지배되므로 기준 강도가 인장항복강도가 아니라 **전단항복강도 \\(S_{sy}\\)**라는 점이 다릅니다. 스프링 강선 물성표에는 극한인장강도 \\(S_{ut}\\)만 수록된 경우가 많아, 실무에서는 강종과 가공법(셋 제거 여부)에 따른 경험 비율(대략 \\(0.40\\sim 0.75\\))을 \\(S_{ut}\\)에 곱해 \\(S_{sy}\\)를 추정합니다.\n\n정적 설계에서는 사용 하중뿐 아니라 조립이나 과부하로 코일이 완전히 닿아 버리는 **밀착(solid) 상태**에서도 영구 변형(셋, set)이 생기지 않도록 밀착 하중 \\(F_s\\)에서의 전단응력 \\(\\tau_s\\)에 대해 밀착 안전계수 \\(n_s = \\frac{S_{sy}}{\\tau_s} \\ge 1.2\\)를 확보하는 것이 핵심 기준입니다.",
+            "rigor": {
+              "title": "정적 안전계수 추정과 응력계수 선택 근거",
+              "chunks": [
+                "S_{sy} \\approx (0.40\\text{--}0.75)\\,S_{ut},\\qquad n_s = \\frac{S_{sy}}{\\tau_s} \\ge 1.2"
+              ],
+              "items": [
+                "셋 제거(presetting, 제작 시 미리 밀착 이상으로 눌러 압축 잔류응력을 심는 공정)를 거친 냉간 인발 강선은 허용 전단항복비율이 비셋 강선(약 \\(0.45 S_{ut}\\))보다 최대 \\(0.60\\sim 0.75 S_{ut}\\)까지 높아집니다.",
+                "정적 밀착 응력 \\(\\tau_s\\)를 계산할 때 셋 제거가 허용되는 정적 용도에서는 \\(K_s\\)를 쓸 수 있지만, 보수적 설계나 피로 겸용 스프링에서는 처음부터 \\(K_B\\)로 검산해 여유를 확보합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-08-spring-loop",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-static-design-b2",
+            "anchor": "정적 하중의 \\(K_s\\), 피로 하중의 \\(K_B\\)와 \\(K_W\\), 그리고 숏피닝 표면 처리는 반영하는 물리 메커니즘과 적용 한계가 서로 명확히 구분됩니다.",
+            "prose": "스프링 설계에서 응력 보정 계수와 표면 처리는 하중 성격에 따라 혼용하지 않고 구분해 적용해야 합니다. 아래 표는 정적 하중, 피로 하중, 그리고 고반복 숏피닝 처리의 적용 식과 물리적 차이를 한눈에 대조한 것입니다.\n\n| 기준 | 정적 하중(\\(K_s\\)) | 피로 하중(\\(K_B, K_W\\)) | 숏피닝 표면 처리 |\n|---|---|---|---|\n| 적용 식 | \\(K_s = \\frac{2C + 1}{2C}\\) | \\(K_B = \\frac{4C + 2}{4C - 3}\\) | Zimmerli 허용 강도 상향 |\n| 반영 물리 | 비틀림 전단 + 직접전단 | 비틀림, 직접전단, 내측 곡률 집중 | 압축 잔류응력으로 균열 개시 억제 |\n| 대표 적용 | 밀착 시 정적 항복(\\(n_s \\ge 1.2\\)) | 반복 하중 Goodman 피로 판정 | 고반복 밸브 스프링, 서스펜션 |",
+            "stageState": {
+              "assetId": "causal-ch08-spring",
+              "step": 2,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-static-design-b3",
+            "anchor": "스프링 정적 설계는 목표 강성에서 출발해 지수 \\(C\\)와 표준 선지름 \\(d\\)를 가정하고 기하, 좌굴, 동적 조건이 모두 닫힐 때까지 반복 수렴시키는 고리 절차입니다.",
+            "prose": "실제 설계는 한 번의 대입으로 끝나지 않고, 목표 하중과 처짐에서 필요 스프링 상수 \\(k\\)를 정한 뒤 스프링 지수 \\(C\\)와 표준 와이어 지름 \\(d\\)를 가정해 응력과 안전계수, 좌굴, 공진 조건이 모두 충족될 때까지 치수를 수정하는 **반복(iteration) 절차**를 따릅니다.\n\n| 단계 | 목표 | 핵심 조작 |\n|---|---|---|\n| 1단 (치수 가정) | 스프링 지수 \\(C\\)와 선지름 \\(d\\) 결정 | 권장 범위 \\(4 \\le C \\le 12\\)에서 \\(C\\)를 가정하고 응력 조건으로 표준 선지름 \\(d\\) 선택 |\n| 2단 (기하 검증) | 감김수, 밀착길이, 좌굴 확인 | 목표 강성 \\(k\\)로 \\(N_a\\)를 구하고 끝단 형상별 \\(L_s, L_0\\)와 세장비 좌굴 한계 점검 |\n| 3단 (동적 역조정) | 피로와 서징 공진 회피 | Zimmerli Goodman 안전계수와 임계진동수(\\(f_n \\ge 15 f_{\\mathrm{op}}\\)) 미달 시 \\(d, C\\) 재조정 |",
+            "rigor": {
+              "title": "반복 수렴 시 치수 조정 방향의 판정 기준",
+              "chunks": [],
+              "items": [
+                "밀착 안전계수 \\(n_s\\)가 1.2 미만이면 표준 선지름 \\(d\\)를 한 단계 올리거나 강도가 더 높은 강종으로 바꾸되, \\(d\\)가 커진 만큼 \\(S_{ut}\\)와 \\(N_a\\)를 함께 재계산합니다.",
+                "스프링 지수 \\(C\\)가 권장 범위 4~12를 벗어나면 설치 공간 허용 안에서 코일 평균지름 \\(D\\)를 조정해 가공성과 좌굴 여유를 동시에 회복합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-08-spring-loop",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-05",
+            "title": "정적 밀착 안전계수의 기준 강도",
+            "prompt": "축이나 볼트의 정적 항복 판정과 비교해 헬리컬 압축스프링의 정적 안전계수가 기준으로 삼는 강도는 무엇인가요?",
+            "answer": "와이어가 비틀림 전단으로 하중을 받으므로 수직 항복강도 대신 전단항복강도 \\(S_{sy}\\)를 기준으로 \\(n_s = \\frac{S_{sy}}{\\tau_s}\\)를 판정합니다.",
+            "objectives": [
+              "ch08-lo4"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch08-static-safety",
+          "title": "오일템퍼링 강선 압축스프링의 밀착 응력과 정적 안전계수 검증",
+          "given": "오일템퍼링 강선(\\(S_{ut} = 1780\\,\\mathrm{MPa}\\), 전단항복비 \\(S_{sy} = 0.50 S_{ut}\\))으로 만든 압축스프링이 와이어 지름 \\(d = 4.0\\,\\mathrm{mm}\\), 코일 평균지름 \\(D = 36.0\\,\\mathrm{mm}\\)(\\(C = 9.0\\))이며, 밀착 하중이 \\(F_s = 460\\,\\mathrm{N}\\)입니다. 정적 직접전단 수정계수 \\(K_s\\)를 적용해 밀착 전단응력 \\(\\tau_s\\)와 밀착 안전계수 \\(n_s\\)를 구합니다.",
+          "objectives": [
+            "ch08-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 스프링 지수 \\(C = 9.0\\)에 대한 정적 직접전단 수정계수는 \\(K_s = \\frac{2C + 1}{2C} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(1.056\\)",
+              "explain": "\\(K_s = \\frac{2 \\times 9.0 + 1}{2 \\times 9.0} = \\frac{19}{18} = 1.0556 \\approx 1.056\\)입니다."
+            },
+            {
+              "text": "2단계: 밀착 하중 \\(F_s = 460\\,\\mathrm{N}\\)에서의 밀착 전단응력은 \\(\\tau_s = K_s\\frac{8F_s D}{\\pi d^{3}} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(696\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\tau_s = \\frac{19}{18} \\times \\frac{8 \\times 460 \\times 36.0}{\\pi \\times 4.0^{3}} = 1.0556 \\times 658.9 = 695.5 \\approx 696\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "3단계: 전단항복강도 \\(S_{sy} = 0.50 \\times 1780 = 890\\,\\mathrm{MPa}\\)이므로 밀착 안전계수는 \\(n_s = \\frac{S_{sy}}{\\tau_s} =\\) ___BLANK_3___ 로 기준 \\(1.2\\)를 충족합니다.",
+              "blankId": "B3",
+              "ans": "\\(1.28\\)",
+              "explain": "\\(n_s = \\frac{890}{695.5} = 1.280 \\approx 1.28 \\ge 1.2\\)이므로 밀착 상태에서도 영구 셋이 생기지 않습니다."
+            }
+          ],
+          "prompt": "정적 직접전단 수정계수 \\(K_s\\)를 적용해 밀착 전단응력 \\(\\tau_s\\)와 밀착 안전계수 \\(n_s\\)를 구하시오."
+        }
+      },
+      {
+        "id": "sec-critical-frequency",
+        "num": "8.6절",
+        "heading": "헬리컬 스프링의 임계 진동수",
+        "topicTag": "임계 진동수, 서징 공진, 밸브 스프링, 고조파 회피",
+        "defaultAsset": "fig-08-surge-freq",
+        "assets": [
+          "fig-08-surge-freq",
+          "causal-ch08-spring"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-08-surge-freq",
+            "kind": "illustrative",
+            "title": "밸브 스프링 서징 공진 회피 영역과 고유진동수 여유",
+            "caption": "작동 주파수 대비 스프링 1차 고유진동수를 15배 이상 높여 고조파 공진(서징)을 방지합니다.",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 23 640 239.5' role='img' aria-label='가로축 작동 진동수 비, 세로축 코일 동적 진폭 그래프. 공진점 f_op = f_n 에서 진폭이 급증하고, 왼쪽 안전 설계 영역 f_n ≥ 15 f_op 에서 안정적으로 운전된다'><g data-layer='axes'><g class='axis'><line x1='84' y1='232' x2='84' y2='44' stroke='#3a4252' stroke-width='1.8'/><path d='M84 32 L79 44 L89 44 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='84' y1='232' x2='578' y2='232' stroke='#3a4252' stroke-width='1.8'/><path d='M590 232 L578 227 L578 237 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='100' y='40' font-size='15.75' fill='#1f2933' text-anchor='start'>동적 진폭</text><text x='590' y='254' font-size='15.75' fill='#1f2933' text-anchor='end'>작동 진동수 f</text></g><g data-layer='response'><rect x='86' y='54' width='120' height='176' fill='#ecfdf5' stroke='none'/><line class='guide' x1='206' y1='54' x2='206' y2='232' stroke='#0f766e' stroke-width='1.4' stroke-dasharray='5 4'/><line class='guide' x1='430' y1='54' x2='430' y2='232' stroke='#D55E00' stroke-width='1.4' stroke-dasharray='5 4'/><path d='M84 198 C168 196 290 190 358 150 C394 128 410 78 430 62 C450 78 466 134 504 178 C530 206 552 214 574 218' fill='none' stroke='#D55E00' stroke-width='2.6'/><text x='146' y='92' font-size='15.75' fill='#0f766e' text-anchor='middle'>안전 영역</text><text x='430' y='254' font-size='15.75' fill='#D55E00' text-anchor='middle'>고유진동수</text><text x='362' y='74' font-size='15.75' fill='#D55E00' text-anchor='end'>서징 공진 급증</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-critical-frequency-b1",
+            "anchor": "밸브 스프링이 정적 허용 응력 안에서 움직이는데도 고속 운전 중 갑자기 부러지는 핵심 원인은 코일 질량과 탄성이 맞물리는 서징 공진입니다.",
+            "prose": "정적 응력 계산으로는 충분한 안전계수를 갖도록 설계한 엔진 밸브 스프링이 고속 회전 구간에서 갑자기 피로 파손되는 일이 현장에서는 드물지 않게 일어납니다. 그 대표 원인이 바로 **서징(surging)** 공진입니다.\n\n스프링은 단순한 무질량 탄성 요소가 아니라 자체 질량과 강성을 동시에 지닌 연속 진동계이므로 고유한 **임계 진동수(고유진동수 \\(f_n\\))**를 가집니다. 캠이나 밸브 기구처럼 스프링을 빠르게 반복 압축하는 장치에서 가진 주파수(또는 캠 프로파일의 고차 고조파)가 스프링 고유진동수에 가까워지면, 코일 사이로 압축 파동이 왕복하며 각 코일이 균일하게 움직이지 않고 따로 출렁이게 됩니다. 그 결과 국부 변위와 동적 전단응력이 정적 예측치를 훌쩍 뛰어넘어 급격한 피로 파손을 부릅니다.",
+            "stageState": {
+              "assetId": "fig-08-surge-freq",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-critical-frequency-b2",
+            "anchor": "양단 평탄 고정 헬리컬 스프링의 1차 고유진동수는 \\(f_n = \\frac{d}{2\\pi D^{2} N_a}\\sqrt{\\frac{G}{2\\rho}}\\)로 결정되며, 고속 기구에서는 \\(f_n \\ge 15 f_{\\mathrm{op}}\\) 여유를 확보해야 합니다.",
+            "prose": "양 끝단이 평판 사이에 고정된 헬리컬 스프링의 유효 코일 질량 \\(m_a = \\rho\\frac{\\pi d^{2}}{4}(\\pi D N_a)\\)와 강성 \\(k = \\frac{d^{4}G}{8D^{3}N_a}\\)을 1차원 파동 방정식에 대입하면 1차 고유진동수 \\(f_n\\)을 얻습니다.\n\n\\(f_n = \\frac{1}{2}\\sqrt{\\frac{k}{m_a}} = \\frac{d}{2\\pi D^{2}N_a}\\sqrt{\\frac{G}{2\\rho}}\\)\n\n캠 기구의 변위 파형은 순수 사인파가 아니라 여러 고차 고조파 성분을 품고 있으므로, 기본 작동 진동수 \\(f_{\\mathrm{op}}\\)만 피해서는 공진을 막을 수 없습니다. 따라서 고속 반복 작동 문제에서는 정적 처짐만 보지 말고 스프링의 고유진동수가 작동 진동수보다 최소 **15배 이상**(\\(f_n \\ge 15 f_{\\mathrm{op}}\\), 보수적으로는 20배 이상) 높게 유지되는지 반드시 대조해야 합니다.",
+            "rigor": {
+              "title": "고차 고조파 공진 회피와 고유진동수 상향 조작",
+              "chunks": [
+                "f_n = \\frac{d}{2\\pi D^{2}N_a}\\sqrt{\\frac{G}{2\\rho}} \\ge 15 f_{\\mathrm{op}}"
+              ],
+              "items": [
+                "한쪽 끝만 고정되고 반대쪽 끝이 자유롭게 진동하는 경계 조건에서는 유효 파장이 두 배가 되어 1차 고유진동수가 양단 고정 식의 절반으로 떨어집니다.",
+                "서징 여유비가 15 미만으로 나오면 와이어 지름 \\(d\\)를 키우거나 코일 평균지름 \\(D\\)와 유효감김수 \\(N_a\\)를 줄여 질량 대비 강성비를 끌어올려야 합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch08-spring",
+              "step": 2,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-critical-frequency-b3",
+            "anchor": "가진 주파수가 고유진동수에 근접해 서징이 예상될 때는 부등 피치 감기나 마찰 댐퍼를 추가해 공진 파동의 증폭을 흩트릴 수 있습니다.",
+            "prose": "엔진 실린더 헤드처럼 설치 공간이 엄격히 제한되어 \\(d, D, N_a\\)를 마음대로 바꾸기 어려운 고속 밸브 스프링에서는 기하 치수 조정만으로 15배 여유를 채우기 힘들 때가 있습니다. 이런 자리에서는 코일 간격을 끝단 쪽으로 갈수록 촘촘하게 감은 **부등 피치(variable pitch) 스프링**을 쓰면 압축이 진행되며 유효감김수가 연속으로 변해 단일 고유진동수에 에너지가 쌓이는 공진을 억제할 수 있습니다.\n\n또한 스프링 내부에 마찰 감쇠 슬리브(damper coil)를 끼워 코일 출렁임 에너지를 열로 소산(마찰로 진동 에너지가 열로 바뀌어 잃는 것)시키는 방법도 고속 내연기관에서 널리 쓰입니다.",
+            "stageState": {
+              "assetId": "fig-08-surge-freq",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-06",
+            "title": "캠 회전당 작동 횟수 증가와 서징 재검토",
+            "prompt": "캠축 회전수(rpm)는 그대로인데 캠 돌기가 늘어나 한 바퀴당 스프링 압축 횟수가 두 배가 되었습니다. 기존 서징 검토 결과를 그대로 써도 될까요?",
+            "answer": "아니요. 회전당 작동 횟수가 두 배가 되면 작동 진동수도 두 배로 올라가므로 고유진동수와의 여유를 반드시 다시 확인해야 합니다.",
+            "objectives": [
+              "ch08-lo4"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch08-surge-frequency",
+          "title": "밸브 압축스프링의 1차 고유진동수 산출과 서징 여유비 판정",
+          "given": "양단 평탄 고정 강재 밸브 스프링(\\(G = 79.3\\,\\mathrm{GPa}\\), 밀도 \\(\\rho = 7850\\,\\mathrm{kg/m^{3}}\\))의 치수가 \\(d = 4.0\\,\\mathrm{mm}\\), \\(D = 28.0\\,\\mathrm{mm}\\), \\(N_a = 6\\)입니다. 이 스프링을 회전당 1회 작동하는 \\(1800\\,\\mathrm{rpm}\\) 캠 기구에 장착할 때 작동 진동수 \\(f_{\\mathrm{op}}\\), 1차 고유진동수 \\(f_n\\), 진동수 비 \\(\\frac{f_n}{f_{\\mathrm{op}}}\\)를 구해 서징 안전 여부를 판정합니다.",
+          "objectives": [
+            "ch08-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 캠이 \\(1800\\,\\mathrm{rpm}\\)으로 회전하며 회전당 1회 작동하므로 기본 작동 진동수는 \\(f_{\\mathrm{op}} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(30.0\\,\\mathrm{Hz}\\)",
+              "explain": "\\(f_{\\mathrm{op}} = \\frac{1800}{60} = 30.0\\,\\mathrm{Hz}\\)입니다."
+            },
+            {
+              "text": "2단계: SI 단위(미터)로 환산해 1차 고유진동수를 계산하면 \\(f_n = \\frac{d}{2\\pi D^{2}N_a}\\sqrt{\\frac{G}{2\\rho}} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(304\\,\\mathrm{Hz}\\)",
+              "explain": "\\(\\frac{1}{2\\pi}\\sqrt{\\frac{79.3 \\times 10^{9}}{2 \\times 7850}} = 357.7\\,\\mathrm{m/s}\\)이고, \\(\\frac{0.0040}{0.0280^{2} \\times 6} = 0.8503\\,\\mathrm{m^{-1}}\\)이므로 \\(f_n = 357.7 \\times 0.8503 = 304.2 \\approx 304\\,\\mathrm{Hz}\\)입니다."
+            },
+            {
+              "text": "3단계: 고유진동수와 작동 진동수의 비는 \\(\\frac{f_n}{f_{\\mathrm{op}}} =\\) ___BLANK_3___ 로 15배 기준에 못 미쳐 서징 위험이 있으므로 치수 재설계가 필요합니다.",
+              "blankId": "B3",
+              "ans": "\\(10.1\\)",
+              "explain": "\\(\\frac{304.2}{30.0} = 10.14 \\approx 10.1 < 15\\)이므로 고차 고조파와 서징 공진할 위험이 큽니다. \\(D\\)나 \\(N_a\\)를 줄이거나 \\(d\\)를 키워 \\(f_n\\)을 높여야 합니다."
+            }
+          ],
+          "prompt": "이 스프링을 회전당 1회 작동하는 \\(1800\\,\\mathrm{rpm}\\) 캠 기구에 장착할 때 작동 진동수 \\(f_{\\mathrm{op}}\\), 1차 고유진동수 \\(f_n\\), 진동수 비 \\(\\frac{f_n}{f_{\\mathrm{op}}}\\)를 구해 서징 안전 여부를 판정하시오."
+        }
+      },
+      {
+        "id": "sec-fatigue-design",
+        "num": "8.7절",
+        "heading": "헬리컬 압축스프링의 피로하중과 설계",
+        "topicTag": "Zimmerli 데이터, 숏피닝, 비피닝, 곡률효과, Goodman 피로",
+        "defaultAsset": "fig-08-spring-goodman",
+        "assets": [
+          "fig-08-spring-goodman",
+          "causal-ch08-spring"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-08-spring-goodman",
+            "title": "스프링 전단 변동응력선도 — Zimmerli 점과 Goodman 경계",
+            "anchorText": "**2. 피로 설계 유의점**",
+            "groundClass": "other",
+            "rationale": "4장 인장 Goodman 선도를 재사용하지 않고 스프링 전용 전단응력 평면(평균 전단응력, 교번 전단응력)에 본문의 비피닝 및 숏피닝 Zimmerli 실험점과 Ssu 절편을 잇는 Goodman 경계, 항복선, 하중선 배수를 함께 보였다.",
+            "svg": "<svg data-gen='기계요소설계/phase3-static-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 13.5 630 318.5' role='img' aria-label='스프링 와이어의 평균 전단응력 τm과 교번 전단응력 τa 평면. 숏피닝 Zimmerli 점 (534, 398) MPa와 비피닝 점 (379, 241) MPa를 지나 극한전단강도 Ssu(1206 MPa)로 이어지는 두 Goodman 직선과 항복선(회색 파선), 원점에서 운전점을 지나는 하중선이 그려져 있다.'><g data-layer='main'><g class='axis'><line x1='86.0' y1='266.0' x2='492.0' y2='266.0' stroke='#24303c' stroke-width='1.6'/><path d='M502.0 266.0 L492.0 270.0 L492.0 262.0 Z' fill='#24303c' stroke='#24303c' stroke-width='0.75' stroke-linejoin='round'/><line x1='86.0' y1='266.0' x2='86.0' y2='28.0' stroke='#24303c' stroke-width='1.6'/><path d='M86.0 18.0 L90.0 28.0 L82.0 28.0 Z' fill='#24303c' stroke='#24303c' stroke-width='0.75' stroke-linejoin='round'/></g><line x1='86.0' y1='266.0' x2='86.0' y2='271.0' stroke='#24303c' stroke-width='1.3'/><line x1='204.8' y1='266.0' x2='204.8' y2='271.0' stroke='#24303c' stroke-width='1.3'/><text x='204.8' y='289.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>400</text><line x1='323.6' y1='266.0' x2='323.6' y2='271.0' stroke='#24303c' stroke-width='1.3'/><text x='323.6' y='289.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>800</text><line x1='442.4' y1='266.0' x2='442.4' y2='271.0' stroke='#24303c' stroke-width='1.3'/><text x='442.4' y='289.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>1200</text><line x1='81.0' y1='160.9' x2='86.0' y2='160.9' stroke='#24303c' stroke-width='1.3'/><text x='76.0' y='166.4' font-size='15.5' fill='#1f2933' text-anchor='end'>400</text><line x1='81.0' y1='55.8' x2='86.0' y2='55.8' stroke='#24303c' stroke-width='1.3'/><text x='76.0' y='61.3' font-size='15.5' fill='#1f2933' text-anchor='end'>800</text><text x='282.0' y='324.0' font-size='15.5' fill='#1f2933' text-anchor='middle'>평균 전단응력 τ<tspan dy='3.5' font-size='13'>m</tspan><tspan dy='-3.5' font-size='15.5'> (MPa)</tspan></text><text x='74.0' y='30.0' font-size='15.5' fill='#1f2933' text-anchor='end'>τ<tspan dy='3.5' font-size='13'>a</tspan></text><path d='M86.0 53.1 L326.5 266.0' fill='none' stroke='#6c7682' stroke-width='1.6' stroke-dasharray='7 4' class='datum'/><path d='M86.0 78.3 L444.1 266.0' fill='none' stroke='#0072B2' stroke-width='2.5'/><path d='M86.0 173.6 L444.1 266.0' fill='none' stroke='#D55E00' stroke-width='2.5'/><line x1='86.0' y1='266.0' x2='280.2' y2='180.1' stroke='#24303c' stroke-width='1.6'/><circle cx='244.6' cy='161.4' r='5.0' fill='#0072B2' stroke='#ffffff' stroke-width='1.3'/><circle cx='198.6' cy='202.7' r='5.0' fill='#D55E00' stroke='#ffffff' stroke-width='1.3'/><circle cx='181.0' cy='224.0' r='4.5' fill='#24303c'/><circle cx='444.1' cy='266.0' r='4.0' fill='#24303c'/><text x='486.0' y='74.0' font-size='15.5' fill='#0072B2' text-anchor='start'>숏피닝 2.04배</text><text x='486.0' y='106.0' font-size='15.5' fill='#D55E00' text-anchor='start'>비피닝 1.39배</text><text x='486.0' y='138.0' font-size='15.5' fill='#6c7682' text-anchor='start'>항복선 (파선)</text><text x='255.0' y='152.0' font-size='15.5' fill='#0072B2' text-anchor='start'>Zimmerli (534, 398)</text><text x='96.7' y='159.6' font-size='15.5' fill='#D55E00' text-anchor='start'>(379, 241)</text><text x='184.0' y='249.7' font-size='15.5' fill='#24303c' text-anchor='start'>운전점</text><text x='452.1' y='252.0' font-size='15.5' fill='#24303c' text-anchor='start'>S<tspan dy='3.5' font-size='13'>su</tspan></text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-08-spring-mean-alternating",
+            "belief": "헬리컬 압축스프링의 피로 안전계수는 인장강도 \\(S_{ut}\\) 와 일반 굽힘 Goodman 식을 그대로 적용하면 된다고 생각합니다.",
+            "refute": "스프링 와이어는 주로 비틀림 전단응력을 받으므로 \\(S_{su} = 0.67 S_{ut}\\) 와 전단 피로강도 \\(S_{sa}, S_{sm}\\) 을 쓰는 비틀림 피로 기준을 써야 합니다.",
+            "why": "축방향 힘을 누르므로 인장, 압축 문제로 오인하기 때문입니다.",
+            "model": "하중 \\(F_{\\min}, F_{\\max}\\) 를 먼저 \\(\\tau_a, \\tau_m\\) (\\(K_B\\) 포함)으로 바꾼 뒤 \\(S_{su}, S_{se}\\) 기준으로 평가합니다.",
+            "note": "압축스프링 피로 기준은 비틀림 전단응력과 \\(S_{su} = 0.67 S_{ut}\\) 를 사용합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-fatigue-design-b1",
+            "anchor": "반복 하중을 받는 압축스프링은 \\(F_{\\min}\\)과 \\(F_{\\max}\\)에서 구한 교번·평균 전단응력에 곡률 보정 \\(K_B\\)를 반드시 포함해 전단 변동응력선도에 표시합니다.",
+            "prose": "밸브 스프링이나 서스펜션 스프링처럼 수백만 회 이상 반복 하중을 받는 압축스프링은 [[ch04:sec-fatigue-criteria|4장]]의 변동응력 해석과 Goodman 피로 기준을 인장응력이 아닌 **전단응력 평면(\\(\\tau_m, \\tau_a\\))**으로 옮겨 판정합니다. 압축스프링은 구조상 인장 방향으로 당겨지지 않고 최소 예압 \\(F_{\\min}\\)과 최대 하중 \\(F_{\\max}\\) 사이를 반복하므로, 교번 하중 \\(F_a = \\frac{F_{\\max} - F_{\\min}}{2}\\)과 평균 하중 \\(F_m = \\frac{F_{\\max} + F_{\\min}}{2}\\)을 먼저 분리합니다.\n\n이때 정적 설계와 결정적으로 다른 점은 **곡률효과(\\(K_B\\) 또는 \\(K_W\\))를 반드시 반영**해야 한다는 사실입니다. 곡률집중을 빼고 계산하면 코일 안쪽 표면의 실제 반복 전단응력을 과소평가해 피로수명 예측이 크게 어긋납니다. 또한 압축스프링이 밀착(솔리드) 상태까지 압축되어 코일끼리 부딪히는 극단 하중은 충격 응력을 유발하므로 피로 운전 구간에서 반드시 피해야 합니다.",
+            "rigor": {
+              "title": "스프링 전단 교번·평균응력 정의와 밀착 회피 원칙",
+              "chunks": [
+                "F_a = \\frac{F_{\\max} - F_{\\min}}{2},\\quad F_m = \\frac{F_{\\max} + F_{\\min}}{2},\\qquad \\tau_a = K_B\\frac{8F_a D}{\\pi d^{3}},\\quad \\tau_m = K_B\\frac{8F_m D}{\\pi d^{3}}"
+              ],
+              "items": [
+                "교번 전단응력 \\(\\tau_a\\)와 평균 전단응력 \\(\\tau_m\\) 모두에 \\(K_B\\)를 동일하게 적용하는 방식은 Zimmerli 실험 데이터 환원 조건과 일치하며 보수적이고 일관된 피로 안전계수를 제공합니다.",
+                "스프링에 초기 예압 \\(F_{\\min} > 0\\)을 두면 운전 중 좌석이 들썩이는 충격 하중을 막을 수 있으나, 평균응력 \\(\\tau_m\\)이 올라가므로 Goodman 경계 안에서 예압 크기를 조절해야 합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-08-spring-goodman",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fatigue-design-b2",
+            "anchor": "Zimmerli의 실험 데이터는 선지름 \\(10\\,\\mathrm{mm}\\) 이하 강선에서 강종과 지름에 거의 무관한 공통 전단 피로 강도점을 제시하며, 숏피닝은 이를 크게 상향시킵니다.",
+            "prose": "축이나 볼트의 피로 설계에서는 재료의 인장강도마다 표면, 크기, 하중 인자를 일일이 곱해 피로한도를 추정하지만, 스프링 설계에서는 방대한 실험으로 정리된 **Zimmerli 피로 데이터**를 널리 씁니다. Zimmerli는 선재 지름이 \\(10\\,\\mathrm{mm}\\) 이하인 대다수 스프링용 강선에서 강종과 인장강도, 지름의 차이에 거의 무관하게 무한 수명(\\(10^{7}\\)회)을 견디는 공통 교번·평균 전단강도 조합이 나타난다는 사실을 실험으로 밝혀냈습니다.\n\n- **비숏피닝(unpeened) 강선**: \\(S_{sa} = 241\\,\\mathrm{MPa},\\ S_{sm} = 379\\,\\mathrm{MPa}\\)입니다.\n- **숏피닝(shot-peened) 강선**: \\(S_{sa} = 398\\,\\mathrm{MPa},\\ S_{sm} = 534\\,\\mathrm{MPa}\\)입니다.\n\n숏피닝은 고속의 미세 강구를 스프링 표면에 투사해 얇은 표면층에 균일한 **압축 잔류응력**을 심는 가공법입니다. 피로 균열은 표면 인장 성분에서 시작해 자라므로, 표면에 압축 잔류응력이 깔려 있으면 교번 전단 피로 강도가 60 % 넘게 상승합니다.",
+            "stageState": {
+              "assetId": "causal-ch08-spring",
+              "step": 3,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fatigue-design-b3",
+            "anchor": "Zimmerli 피로점과 전단극한강도 \\(S_{su} \\approx 0.67 S_{ut}\\)을 잇는 Goodman 직선에서 완전역전 전단 피로한도 \\(S_{se}\\)와 피로 안전계수 \\(n_f\\)를 확정합니다.",
+            "prose": "Zimmerli 데이터점 \\((S_{sm}, S_{sa})\\)와 재료의 전단극한강도 \\(S_{su} \\approx 0.67 S_{ut}\\)을 지나는 직선을 세우면 스프링 전용 수정 Goodman 피로 경계선을 얻습니다. 이 직선의 세로축 절편인 완전역전 전단 피로한도 \\(S_{se}\\)를 구한 뒤, 운전점 \\((\\tau_m, \\tau_a)\\)에 대한 피로 안전계수 \\(n_f\\)를 산정합니다.\n\n\\(S_{se} = \\frac{S_{sa} S_{su}}{S_{su} - S_{sm}},\\qquad \\frac{1}{n_f} = \\frac{\\tau_a}{S_{se}} + \\frac{\\tau_m}{S_{su}}\\)\n\n아울러 반복 피로 안전계수 \\(n_f\\)가 충족되더라도 최대 하중 \\(F_{\\max}\\)에서 정적 항복이 일어나지 않도록 전단항복선(\\(\\tau_a + \\tau_m \\le S_{sy}\\))도 함께 검토해야 두 파손 모드를 모두 차단할 수 있습니다.",
+            "rigor": {
+              "title": "Zimmerli Goodman 선 적용 범위와 두 경계 동시 점검",
+              "chunks": [
+                "S_{su} \\approx 0.67 S_{ut},\\qquad S_{se} = \\frac{S_{sa} S_{su}}{S_{su} - S_{sm}},\\qquad n_f = \\left(\\frac{\\tau_a}{S_{se}} + \\frac{\\tau_m}{S_{su}}\\right)^{-1}"
+              ],
+              "items": [
+                "Zimmerli 공통값은 선지름 \\(d \\le 10\\,\\mathrm{mm}\\) 범위의 스프링 강선 실험에서 도출되었으므로, \\(10\\,\\mathrm{mm}\\)를 크게 넘는 대형 열간 성형 스프링에는 그대로 외삽하지 않습니다.",
+                "압축스프링은 초기 예압 \\(\\tau_i\\)가 고정된 채 하중이 변동하는 경우가 많으므로, 하중선 기울기까지 반영한 Goodman 해석이나 보수적 원점 부하선 기준을 설계 목적에 맞게 일관 적용합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-08-spring-goodman",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "firstMove": {
+          "title": "압축스프링 정적·피로 응력계수와 숏피닝 효과 판별",
+          "prompt": "고반복 밸브 압축스프링의 피로 안전계수를 계산하고 수명을 개선하려 할 때의 첫 판단을 고르시오.",
+          "slot1Label": "① 반복 피로 하중을 받는 스프링 와이어의 교번 전단응력 \\(\\tau_a\\) 계산에 적용할 보정계수",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "직접전단과 곡률집중을 묶은 \\(K_B\\) 또는 \\(K_W\\)를 씁니다."
+            },
+            {
+              "id": "b",
+              "label": "정적 설계와 동일하게 곡률 효과를 제외한 \\(K_s\\) 계수로 피로 응력을 산출합니다."
+            },
+            {
+              "id": "c",
+              "label": "스프링 지수 \\(C\\)가 작을수록 곡률 효과가 상쇄되므로 보정계수 없이 비틀림식을 씁니다."
+            }
+          ],
+          "slot2Label": "② 와이어 지름과 형상을 바꾸지 않고 Zimmerli 피로 강도를 크게 끌어올리는 대표 표면 처리",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "와이어 표면에 인장 잔류응력을 남기는 열간압연 거친 표면을 유지합니다."
+            },
+            {
+              "id": "y",
+              "label": "표면에 압축 잔류응력을 주는 숏피닝을 적용합니다."
+            },
+            {
+              "id": "z",
+              "label": "유효감김수를 절반으로 줄여 정상 운전 구간이 코일 밀착 상태에 닿게 합니다."
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "피로에서는 코일 안쪽 곡률집중(\\(K_B\\) 또는 \\(K_W\\))이 필수이며, 숏피닝은 표면 압축잔류응력으로 Zimmerli 피로점을 크게 높입니다.",
+          "errMsg": "피로 하중은 곡률응력을 빼면 비보수적이 되고, 숏피닝이 스프링 피로 강도를 대폭 끌어올리는 핵심 처리입니다.",
+          "objectives": [
+            "ch08-lo1",
+            "ch08-lo4"
+          ]
+        },
+        "warmups": [
+          {
+            "id": "wu-ch08-07",
+            "title": "Zimmerli 데이터와 축 피로한도의 차이",
+            "prompt": "헬리컬 스프링의 피로 설계가 회전축의 Marin 피로한도 계산과 다른 핵심 특징은 무엇인가요?",
+            "answer": "선지름 10 mm 이하 스프링 강선은 강종·지름에 거의 무관한 Zimmerli 공통 전단 피로 강도(비피닝 241, 379 MPa / 숏피닝 398, 534 MPa)를 기준으로 쓴다는 점입니다.",
+            "objectives": [
+              "ch08-lo4"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch08-fatigue-zimmerli",
+          "title": "Zimmerli 데이터와 Goodman 선을 이용한 스프링 피로 안전계수 산출",
+          "given": "비숏피닝 스프링 강선(\\(d = 3.6\\,\\mathrm{mm}\\), \\(D = 28.8\\,\\mathrm{mm}\\), \\(C = 8.0\\), \\(S_{su} = 1150\\,\\mathrm{MPa}\\), Zimmerli 비숏피닝 \\(S_{sa} = 241\\,\\mathrm{MPa}\\), \\(S_{sm} = 379\\,\\mathrm{MPa}\\))에 하중이 \\(F_{\\min} = 80\\,\\mathrm{N}\\)과 \\(F_{\\max} = 260\\,\\mathrm{N}\\) 사이를 반복합니다. \\(\\tau_a, \\tau_m\\) 모두 \\(K_B\\)를 적용하여 교번·평균 전단응력과 Goodman 피로 안전계수 \\(n_f\\)를 구합니다.",
+          "objectives": [
+            "ch08-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: \\(K_B = \\frac{4(8.0)+2}{4(8.0)-3} = \\frac{34}{29} = 1.1724\\)이고 \\(F_a = 90\\,\\mathrm{N},\\ F_m = 170\\,\\mathrm{N}\\)이므로, 교번 전단응력은 \\(\\tau_a =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(165.9\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\tau_a = 1.1724 \\times \\frac{8 \\times 90 \\times 28.8}{\\pi \\times 3.6^{3}} = 1.1724 \\times 141.47 = 165.86 \\approx 165.9\\,\\mathrm{MPa}\\)입니다. 같은 식으로 \\(\\tau_m = 165.86 \\times \\frac{170}{90} = 313.3\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: Zimmerli 비숏피닝 점으로 구한 완전역전 전단 피로한도는 \\(S_{se} = \\frac{S_{sa} S_{su}}{S_{su} - S_{sm}} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(359.5\\,\\mathrm{MPa}\\)",
+              "explain": "\\(S_{se} = \\frac{241 \\times 1150}{1150 - 379} = \\frac{277150}{771} = 359.47 \\approx 359.5\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "3단계: 수정 Goodman 식에 대입하면 무한 수명 피로 안전계수는 \\(n_f = \\left(\\frac{\\tau_a}{S_{se}} + \\frac{\\tau_m}{S_{su}}\\right)^{-1} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(1.363\\)",
+              "explain": "\\(\\frac{165.86}{359.47} + \\frac{313.30}{1150} = 0.4614 + 0.2724 = 0.7338\\)의 역수를 취하면 \\(n_f = 1.3627 \\approx 1.363\\)입니다."
+            }
+          ],
+          "prompt": "\\(\\tau_a, \\tau_m\\) 모두 \\(K_B\\)를 적용하여 교번·평균 전단응력과 Goodman 피로 안전계수 \\(n_f\\)를 구하시오."
+        }
+      },
+      {
+        "id": "sec-other-spring-types",
+        "num": "8.8절",
+        "heading": "인장스프링, 비틀림스프링, 접시스프링, 그 밖의 스프링",
+        "topicTag": "인장스프링 고리, 비틀림스프링 굽힘응력, 접시스프링 Belleville, 판스프링",
+        "defaultAsset": "fig-08-belleville",
+        "assets": [
+          "fig-08-belleville",
+          "causal-ch08-spring"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-08-belleville",
+            "title": "접시스프링 — 깊이에 따라 직선, 평평, 되꺾임",
+            "anchorText": "- **인장스프링**:",
+            "groundClass": "other",
+            "rationale": "교재 그림 8-11(접시스프링 하중-처짐 곡선) 자리. 본문 「짧은 처짐에서 큰 힘, 하중-처짐 특성을 비선형으로 조절」을 깊이(높이 대 두께 0.4, \\(\\sqrt{2}\\), 2.5) 셋의 곡선으로 보였다. 곡선은 Almen-László 꼴을 평평해질 때의 힘으로 나눈 값이고 식은 본문에 없어 그림에도 적지 않았다. \\(\\sqrt{2}\\) 에서 δ = h 기울기가 0 인 것을 생성기 checks 가 대조한다.",
+            "svg": "<svg data-gen='기계요소설계/figapply-1203d-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 17 640 309.5' role='img' aria-label='접시스프링의 하중-처짐 곡선 셋. 가로는 처짐 δ(접시가 평평해지는 처짐 h 를 눈금으로), 세로는 힘 F(평평해질 때의 힘을 같은 높이로 맞췄다). 얕은 접시(파랑)는 거의 직선이고, 중간 깊이(검정)는 평평해질 무렵 기울기가 0 이 되어 힘이 거의 일정하며, 깊은 접시(주황)는 힘이 솟았다가 처짐이 늘수록 오히려 줄어든다. 같은 원판이라도 깊이(높이 대 두께)에 따라 하중-처짐 관계가 비선형으로 갈린다'><g data-layer='main'><g class='axis'><line x1='104.0' y1='290.0' x2='501.0' y2='290.0' stroke='#3a4252' stroke-width='1.6'/><path d='M512.00 290.00 L501.00 295.50 L501.00 284.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='110.0' y1='296.0' x2='110.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 28.00 L115.50 39.00 L104.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><line x1='381.4' y1='290.0' x2='381.4' y2='296.0' stroke='#3a4252' stroke-width='1.4'/><text x='381.4' y='318.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>h (원뿔 높이, 평탄화)</text><text x='520.0' y='296.0' font-size='15.8' fill='#1f2933' text-anchor='start'>처짐 δ</text><text x='124.0' y='34.0' font-size='15.8' fill='#1f2933' text-anchor='start'>힘 F</text><line class='guide' x1='381.4' y1='290.0' x2='381.4' y2='170.0' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><path d='M110.0 290.0 L113.2 288.4 L116.3 286.8 L119.5 285.2 L122.7 283.6 L125.8 282.0 L129.0 280.4 L132.2 278.8 L135.3 277.3 L138.5 275.7 L141.7 274.1 L144.8 272.6 L148.0 271.1 L151.2 269.5 L154.3 268.0 L157.5 266.5 L160.7 265.0 L163.8 263.4 L167.0 261.9 L170.2 260.5 L173.3 259.0 L176.5 257.5 L179.7 256.0 L182.8 254.5 L186.0 253.1 L189.2 251.6 L192.3 250.2 L195.5 248.7 L198.7 247.3 L201.8 245.8 L205.0 244.4 L208.2 243.0 L211.3 241.5 L214.5 240.1 L217.7 238.7 L220.8 237.3 L224.0 235.9 L227.2 234.5 L230.3 233.1 L233.5 231.7 L236.7 230.3 L239.8 229.0 L243.0 227.6 L246.2 226.2 L249.3 224.8 L252.5 223.5 L255.7 222.1 L258.8 220.7 L262.0 219.4 L265.2 218.0 L268.3 216.7 L271.5 215.3 L274.7 214.0 L277.8 212.7 L281.0 211.3 L284.2 210.0 L287.3 208.7 L290.5 207.3 L293.7 206.0 L296.8 204.7 L300.0 203.4 L303.2 202.1 L306.3 200.7 L309.5 199.4 L312.7 198.1 L315.8 196.8 L319.0 195.5 L322.2 194.2 L325.3 192.9 L328.5 191.6 L331.7 190.3 L334.8 189.0 L338.0 187.7 L341.2 186.4 L344.3 185.1 L347.5 183.8 L350.7 182.5 L353.8 181.2 L357.0 179.9 L360.2 178.7 L363.3 177.4 L366.5 176.1 L369.7 174.8 L372.8 173.5 L376.0 172.2 L379.2 170.9 L382.3 169.6 L385.5 168.3 L388.7 167.1 L391.8 165.8 L395.0 164.5 L398.2 163.2 L401.3 161.9 L404.5 160.6 L407.7 159.3 L410.8 158.0 L414.0 156.7 L417.2 155.4 L420.3 154.1 L423.5 152.9 L426.7 151.6 L429.8 150.3 L433.0 149.0 L436.2 147.7 L439.3 146.4 L442.5 145.1 L445.7 143.7 L448.8 142.4 L452.0 141.1 L455.2 139.8 L458.3 138.5 L461.5 137.2 L464.7 135.9 L467.8 134.5 L471.0 133.2 L474.2 131.9 L477.3 130.6 L480.5 129.2 L483.7 127.9 L486.8 126.6 L490.0 125.2' fill='none' stroke='#0072B2' stroke-width='2.4' stroke-linejoin='round' stroke-dasharray='7 4' class='guide'/><path d='M110.0 290.0 L113.2 285.8 L116.3 281.8 L119.5 277.8 L122.7 274.0 L125.8 270.2 L129.0 266.5 L132.2 262.9 L135.3 259.4 L138.5 256.0 L141.7 252.7 L144.8 249.5 L148.0 246.3 L151.2 243.3 L154.3 240.3 L157.5 237.4 L160.7 234.6 L163.8 231.8 L167.0 229.2 L170.2 226.6 L173.3 224.1 L176.5 221.6 L179.7 219.3 L182.8 217.0 L186.0 214.8 L189.2 212.6 L192.3 210.6 L195.5 208.6 L198.7 206.6 L201.8 204.8 L205.0 203.0 L208.2 201.2 L211.3 199.5 L214.5 197.9 L217.7 196.4 L220.8 194.9 L224.0 193.4 L227.2 192.0 L230.3 190.7 L233.5 189.4 L236.7 188.2 L239.8 187.0 L243.0 185.9 L246.2 184.9 L249.3 183.8 L252.5 182.9 L255.7 181.9 L258.8 181.1 L262.0 180.2 L265.2 179.4 L268.3 178.7 L271.5 178.0 L274.7 177.3 L277.8 176.7 L281.0 176.1 L284.2 175.5 L287.3 175.0 L290.5 174.5 L293.7 174.1 L296.8 173.6 L300.0 173.2 L303.2 172.9 L306.3 172.5 L309.5 172.2 L312.7 172.0 L315.8 171.7 L319.0 171.5 L322.2 171.2 L325.3 171.1 L328.5 170.9 L331.7 170.7 L334.8 170.6 L338.0 170.5 L341.2 170.4 L344.3 170.3 L347.5 170.2 L350.7 170.2 L353.8 170.1 L357.0 170.1 L360.2 170.1 L363.3 170.0 L366.5 170.0 L369.7 170.0 L372.8 170.0 L376.0 170.0 L379.2 170.0 L382.3 170.0 L385.5 170.0 L388.7 170.0 L391.8 170.0 L395.0 170.0 L398.2 170.0 L401.3 170.0 L404.5 169.9 L407.7 169.9 L410.8 169.8 L414.0 169.8 L417.2 169.7 L420.3 169.6 L423.5 169.6 L426.7 169.4 L429.8 169.3 L433.0 169.2 L436.2 169.0 L439.3 168.8 L442.5 168.6 L445.7 168.4 L448.8 168.2 L452.0 167.9 L455.2 167.6 L458.3 167.3 L461.5 166.9 L464.7 166.5 L467.8 166.1 L471.0 165.7 L474.2 165.2 L477.3 164.7 L480.5 164.2 L483.7 163.6 L486.8 163.0 L490.0 162.3' fill='none' stroke='#3a4252' stroke-width='2.4' stroke-linejoin='round'/><path d='M110.0 290.0 L113.2 280.0 L116.3 270.3 L119.5 260.9 L122.7 251.8 L125.8 243.0 L129.0 234.5 L132.2 226.2 L135.3 218.3 L138.5 210.6 L141.7 203.2 L144.8 196.1 L148.0 189.2 L151.2 182.6 L154.3 176.3 L157.5 170.2 L160.7 164.4 L163.8 158.8 L167.0 153.4 L170.2 148.3 L173.3 143.5 L176.5 138.9 L179.7 134.5 L182.8 130.3 L186.0 126.4 L189.2 122.6 L192.3 119.1 L195.5 115.9 L198.7 112.8 L201.8 109.9 L205.0 107.2 L208.2 104.8 L211.3 102.5 L214.5 100.4 L217.7 98.5 L220.8 96.8 L224.0 95.3 L227.2 93.9 L230.3 92.7 L233.5 91.7 L236.7 90.9 L239.8 90.2 L243.0 89.7 L246.2 89.3 L249.3 89.1 L252.5 89.1 L255.7 89.2 L258.8 89.4 L262.0 89.7 L265.2 90.2 L268.3 90.9 L271.5 91.6 L274.7 92.5 L277.8 93.5 L281.0 94.6 L284.2 95.9 L287.3 97.2 L290.5 98.7 L293.7 100.2 L296.8 101.9 L300.0 103.6 L303.2 105.5 L306.3 107.4 L309.5 109.4 L312.7 111.5 L315.8 113.7 L319.0 115.9 L322.2 118.2 L325.3 120.6 L328.5 123.1 L331.7 125.6 L334.8 128.1 L338.0 130.7 L341.2 133.4 L344.3 136.1 L347.5 138.9 L350.7 141.6 L353.8 144.5 L357.0 147.3 L360.2 150.2 L363.3 153.1 L366.5 156.0 L369.7 159.0 L372.8 161.9 L376.0 164.9 L379.2 167.9 L382.3 170.8 L385.5 173.8 L388.7 176.8 L391.8 179.8 L395.0 182.7 L398.2 185.6 L401.3 188.6 L404.5 191.4 L407.7 194.3 L410.8 197.1 L414.0 200.0 L417.2 202.7 L420.3 205.4 L423.5 208.1 L426.7 210.8 L429.8 213.3 L433.0 215.9 L436.2 218.3 L439.3 220.8 L442.5 223.1 L445.7 225.4 L448.8 227.6 L452.0 229.7 L455.2 231.8 L458.3 233.7 L461.5 235.6 L464.7 237.4 L467.8 239.1 L471.0 240.7 L474.2 242.2 L477.3 243.6 L480.5 244.8 L483.7 246.0 L486.8 247.1 L490.0 248.0' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-linejoin='round'/><text x='424.8' y='124.8' font-size='15.8' fill='#0072B2' text-anchor='middle'>얕은 접시</text><text x='457.7' y='189.4' font-size='15.8' fill='#3a4252' text-anchor='middle'>중간</text><text x='186.0' y='83.5' font-size='15.8' fill='#D55E00' text-anchor='middle'>깊은 접시</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-other-spring-types-b1",
+            "anchor": "인장스프링은 초기장력으로 밀착 감긴 몸체보다 하중이 걸리는 고리의 굽힘·비틀림 응력집중이 훨씬 커서 대개 고리 부위에서 먼저 파손됩니다.",
+            "prose": "기계설계 현장에서는 헬리컬 압축스프링 외에도 하중 방향과 공간 제약에 맞춰 다양한 형식의 스프링을 씁니다. 먼저 **인장스프링(extension spring)**은 코일이 서로 맞닿아 초기장력(initial tension)을 품은 채 감겨 있다가 양 끝단을 잡아당기는 인장력을 받으면 늘어나는 스프링입니다.\n\n인장스프링에서 가장 취약한 자리는 코일 몸체가 아니라 하중을 거는 양 끝의 **고리(hook 또는 loop)**입니다. 고리 뿌리의 굽힘 부위에는 축방향 하중에 의한 굽힘응력과 비틀림응력이 좁은 곡률반경에 집중되므로, 반복 하중을 받던 인장스프링이 파손되었을 때는 코일 본체보다 고리 뿌리의 피로 균열을 최우선으로 점검해야 합니다.",
+            "stageState": {
+              "assetId": "fig-08-belleville",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-other-spring-types-b2",
+            "anchor": "헬리컬 비틀림스프링은 코일 축 둘레 토크를 받아 와이어에 전단이 아닌 굽힘응력이 주로 걸리며, 판스프링과 태엽스프링도 굽힘 탄성으로 에너지를 저장합니다.",
+            "prose": "**헬리컬 코일 비틀림스프링(torsion spring)**은 축방향 힘 대신 코일 축을 감는 방향의 비틀림 모멘트(토크)를 받는 형식입니다(예: 빨래집게, 도어 경첩, 레버 복귀 기구). 이름 때문에 전단응력이 걸린다고 오해하기 쉽지만, 실제로 와이어 단면에는 **굽힘응력**이 주로 작용합니다. 코일을 더 감아 조이는 방향(wind-up)으로 하중을 걸면 성형 시 남은 잔류응력과 방향이 유리하게 맞물려 허용 응력이 높아지지만, 코일 지름이 줄어들므로 안쪽 안내 봉과의 간극을 확보해야 합니다.\n\n그 밖에도 자동차 현가장치처럼 넓은 공간에 분산된 굽힘 하중을 지지하는 **판스프링(leaf spring)**, 시계나 완구·자동 감김 장치에서 회전 에너지를 저장하는 **태엽스프링(power/spiral spring)** 등 형상과 하중 방식에 따른 다양한 탄성 요소가 활용됩니다.",
+            "rigor": {
+              "title": "특수 스프링 형식별 지배 응력과 취약 위치 대비",
+              "chunks": [],
+              "items": [
+                "헬리컬 압축·인장스프링의 코일 몸체는 비틀림 전단응력이 지배하지만, 헬리컬 비틀림스프링과 판스프링·태엽스프링은 와이어나 판 단면의 굽힘응력이 파손을 지배합니다.",
+                "인장스프링 고리의 응력집중을 줄이려면 고리 굽힘 반경을 가능한 한 크게 잡거나, 별도의 나사 플러그·회전 고리 부품을 코일 끝에 삽입하는 방식을 씁니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch08-spring",
+              "step": 3,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-other-spring-types-b3",
+            "anchor": "접시스프링(Belleville)은 원뿔 높이 대 두께 비 \\(\\frac{h}{t}\\)와 직렬·병렬 적층 조합으로 짧은 행정에서 큰 하중과 비선형 강성 곡선을 자유롭게 구현합니다.",
+            "prose": "**접시스프링(Belleville spring)**은 원뿔 모양의 얇은 환형 판으로, 매우 짧은 축방향 처짐에서 엄청난 반력을 낼 수 있어 클러치 압력판, 볼트 예압 유지 와셔, 중하중 충격 완충기에 널리 쓰입니다. 처짐 \\(\\delta\\)가 원뿔 높이 \\(h\\)에 이르면 판이 완전히 평탄해지며, 원뿔 높이 대 판 두께 비 \\(\\frac{h}{t}\\)에 따라 하중-처짐 곡선의 성격이 극적으로 달라집니다.\n\n- \\(\\frac{h}{t} \\le 0.4\\) 부근에서는 거의 직선적인 선형 강성을 보입니다.\n- \\(\\frac{h}{t} \\approx 1.41\\) 부근에서는 평탄화 직전에 처짐이 변해도 하중이 거의 일정하게 유지되는 **일정 하중(영 강성) 구간**이 생깁니다.\n- \\(\\frac{h}{t} > \\sqrt{2} \\approx 1.41\\)에서는 하중이 정점을 찍고 처짐이 늘수록 반력이 줄어드는 **음의 강성(되꺾임)** 구간이 나타나며(도판의 깊은 접시 \\(\\frac{h}{t} = 2.5\\)), \\(\\frac{h}{t} > 2\\sqrt{2} \\approx 2.83\\)을 넘으면 평판 너머(\\(\\delta > h\\))에서 반력이 음(-)까지 내려가 외력을 제거해도 반대쪽으로 뒤집힌 채 유지되는 **쌍안정 스냅스루(bistable snap-through)**가 일어나 스위치나 과부하 차단 기구에 응용됩니다.\n\n여러 장을 같은 방향으로 겹쳐 쌓으면(병렬 적층) 같은 처짐에서 하중이 장수에 비례해 커지고, 서로 마주 보게 번갈아 쌓으면(직렬 적층) 같은 하중에서 처짐 행정이 장수에 비례해 늘어납니다.",
+            "stageState": {
+              "assetId": "fig-08-belleville",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch08-08",
+            "title": "인장스프링과 비틀림스프링의 지배 취약점",
+            "prompt": "반복 하중을 받는 인장스프링이 파손될 때 가장 먼저 의심할 부위와, 헬리컬 비틀림스프링 와이어에 주로 걸리는 응력 종류를 각각 말하세요.",
+            "answer": "인장스프링은 응력집중이 큰 고리(hook)에서 먼저 파손되며, 헬리컬 비틀림스프링 와이어에는 전단이 아니라 굽힘응력이 주로 작용합니다.",
+            "objectives": [
+              "ch08-lo4"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "df-spring-stress",
+        "kind": "derivation",
+        "topic": "헬리컬 스프링 와이어의 응력",
+        "name": "헬리컬 압축스프링의 전단응력",
+        "appliesTo": "축방향 힘 F를 받는 헬리컬 압축스프링의 와이어에 걸리는 최대전단응력을 구할 때",
+        "latex": [
+          "\\tau = K_B\\frac{8FD}{\\pi d^{3}}"
+        ],
+        "variables": {
+          "F": "스프링에 걸리는 축방향 힘",
+          "D": "코일의 평균지름",
+          "d": "와이어의 지름",
+          "C": "스프링 지수, \\(C = \\frac{D}{d}\\) (실무에서 대략 4~12)",
+          "K_s": "직접전단 응력 수정계수",
+          "K_B": "곡률과 직접전단을 함께 보정하는 Bergstrasser 계수",
+          "\\tau": "와이어의 최대전단응력"
+        },
+        "derivationSteps": [
+          {
+            "text": "코일을 임의 위치에서 자른 자유물체도를 그리면, 잘린 단면에는 직접전단력 F와 비틀림모멘트 \\(T = \\frac{FD}{2}\\)가 함께 작용합니다."
+          },
+          {
+            "text": "직접전단응력 \\(\\tau = \\frac{F}{A}\\) 과 비틀림전단응력 \\(\\tau = \\frac{Tr}{J}\\) 에 \\(r = \\frac{d}{2}\\), \\(J = \\frac{\\pi d^{4}}{32}\\), \\(A = \\frac{\\pi d^{2}}{4}\\) 를 대입해 중첩하면 코일 안쪽 응력이 됩니다.",
+            "equations": [
+              "\\tau = K_s\\frac{8FD}{\\pi d^{3}}, \\quad K_s = \\frac{2C+1}{2C}"
+            ]
+          },
+          {
+            "text": "\\(K_s\\)는 직접전단만 보정하므로 곡률효과까지 담는 \\(K_B\\) 로 바꿔 씁니다.",
+            "equations": [
+              "K_B = \\frac{4C+2}{4C-3}"
+            ]
+          },
+          {
+            "text": "최종적으로 설계에서 쓰는 형태는 다음과 같습니다.",
+            "equations": [
+              "\\tau = K_B\\frac{8FD}{\\pi d^{3}}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "원형 단면 와이어를 가정합니다.",
+          "스프링 지수 C가 대략 4~12 범위(너무 가늘거나 굵지 않은 코일)라고 가정합니다."
+        ],
+        "notes": "정적 설계는 \\(K_s\\)만 써도 되는 경우가 있지만, 곡률 응력이 균열 시작점이 되는 피로 설계에서는 \\(K_B\\)(또는 \\(K_W\\))를 씁니다.",
+        "sectionRef": "sec-helical-spring-stress"
+      },
+      {
+        "id": "df-spring-wahl",
+        "kind": "summary",
+        "topic": "스프링 곡률보정계수",
+        "name": "Bergsträsser와 Wahl 곡률보정계수",
+        "appliesTo": "헬리컬 압축스프링의 코일 안쪽 표면에 생기는 최대 전단응력을 정밀 계산할 때",
+        "latex": [
+          "K_B = \\frac{4C + 2}{4C - 3}, \\quad K_W = \\frac{4C - 1}{4C - 4} + \\frac{0.615}{C}"
+        ],
+        "variables": {
+          "C": "스프링 지수(\\(\\frac{D}{d}\\), 권장 범위 4~12)",
+          "K_B": "Bergsträsser 전단보정계수",
+          "K_W": "Wahl 전단보정계수",
+          "K_s": "직접전단만 고려한 정적 보정계수(\\(1 + \\frac{0.5}{C}\\))"
+        },
+        "derivationSteps": [
+          "직접전단만 합친 \\(K_s = 1 + \\frac{0.5}{C}\\) 와 코일 곡률에 의한 응력 집중을 함께 반영한 것이 \\(K_B, K_W\\) 입니다. — \\(\\tau_{\\max} = K_B \\frac{8FD}{\\pi d^3}\\)",
+          "순수 곡률 효과 \\(K_c\\) 만 분리할 때는 \\(K_B\\) 를 \\(K_s\\) 로 나눕니다. — \\(K_c = \\frac{K_B}{K_s}\\)"
+        ],
+        "assumptions": [
+          "정적 하중 연성 스프링에서는 국부 항복 재분배 덕분에 \\(K_s\\) 만 써도 되지만, 피로 하중에서는 반드시 \\(K_B\\) 나 \\(K_W\\) 를 씁니다."
+        ],
+        "notes": "\\(C = 6\\) 일 때 \\(K_B = 1.238\\), \\(K_W = 1.253\\) 로 두 계수는 1 % 안팎으로 거의 일치합니다.",
+        "sectionRef": "sec-helical-spring-stress"
+      },
+      {
+        "id": "df-spring-rate",
+        "kind": "derivation",
+        "topic": "헬리컬 스프링의 처짐",
+        "name": "Castigliano 정리로 구하는 스프링 상수",
+        "appliesTo": "헬리컬 압축(또는 인장)스프링의 처짐과 스프링 상수를 구할 때",
+        "latex": [
+          "k = \\frac{d^{4}G}{8D^{3}N_a}"
+        ],
+        "variables": {
+          "F": "축방향 힘",
+          "D": "코일 평균지름",
+          "d": "와이어 지름",
+          "N_a": "유효감김수",
+          "G": "전단탄성계수",
+          "y": "축방향 처짐",
+          "k": "스프링 상수, \\(k = \\frac{F}{y}\\)"
+        },
+        "derivationSteps": [
+          {
+            "text": "와이어에 저장되는 변형에너지는 비틀림 성분과 직접전단 성분의 합입니다: \\(U = \\frac{T^{2}\\ell}{2GJ} + \\frac{F^{2}\\ell}{2AG}\\), 여기서 ℓ은 와이어의 감긴 길이(πDNa)입니다."
+          },
+          {
+            "text": "\\(T = \\frac{FD}{2}\\), \\(J = \\frac{\\pi d^{4}}{32}\\), \\(A = \\frac{\\pi d^{2}}{4}\\)를 대입하고 정리하면, 변형에너지를 F, D, d, \\(N_a\\), G만으로 표현할 수 있습니다: \\(U = \\frac{4F^{2}D^{3}N_a}{d^{4}G} + \\frac{2F^{2}DN_a}{d^{2}G}\\) 가 됩니다."
+          },
+          {
+            "text": "Castigliano의 정리(\\(\\frac{\\partial U}{\\partial F}\\) = 처짐)를 적용하면 축방향 처짐 y를 얻습니다.",
+            "equations": [
+              "y = \\frac{8FD^{3}N_a}{d^{4}G}\\left(1+\\frac{1}{2C^{2}}\\right)"
+            ]
+          },
+          {
+            "text": "C 가 크면 괄호 속 직접전단 항이 작아 생략하고 스프링 상수를 다음 근사식으로 씁니다.",
+            "equations": [
+              "k = \\frac{F}{y} = \\frac{d^{4}G}{8D^{3}N_a}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "선형 탄성 범위 안에서 거동한다고 가정합니다.",
+          "직접전단이 만드는 처짐 성분은 무시할 만큼 작다고 가정합니다(스프링 지수가 너무 작지 않을 때)."
+        ],
+        "notes": "스프링 상수는 \\(N_a\\)에 반비례해 감김수를 늘리면 훨씬 유연해집니다.",
+        "sectionRef": "sec-spring-deflection-rate"
+      },
+      {
+        "id": "df-spring-buckling",
+        "kind": "summary",
+        "topic": "스프링 좌굴 안정성",
+        "name": "헬리컬 압축스프링의 절대 안정 좌굴 조건",
+        "appliesTo": "긴 압축스프링이 하중 아래에서 옆으로 휘어지지 않는 최대 자유길이 조건을 확인할 때",
+        "latex": [
+          "L_0 < \\frac{\\pi D}{\\alpha}\\sqrt{\\frac{2(E - G)}{2G + E}}"
+        ],
+        "variables": {
+          "L_0": "자유길이",
+          "D": "평균 코일 지름",
+          "\\alpha": "끝단 지지 상수(양단 평행판 고정 0.5, 한쪽 회전 0.707, 양단 힌지 1.0, 자유단 2.0)",
+          "E, G": "탄성계수와 전단탄성계수"
+        },
+        "derivationSteps": [
+          "압축스프링을 등가 기둥으로 모형화하여 하중 처짐비 \\(\\frac{y_{cr}}{L_0}\\) 가 임계값을 넘지 않는 조건을 세웁니다. — \\(y_{cr} = L_0 C_1' \\left[1 - \\left(1 - \\frac{C_2'}{\\lambda_{\\text{eff}}^2}\\right)^{1/2}\\right], \\quad \\lambda_{\\text{eff}} = \\frac{\\alpha L_0}{D}\\)",
+          "강재(\\(E = 207\\,\\mathrm{GPa}, G = 79.3\\,\\mathrm{GPa}\\))를 대입하면 무차원 한계비로 단순화됩니다. — \\(L_0 < 2.63 \\frac{D}{\\alpha}\\)"
+        ],
+        "assumptions": [
+          "양단이 평행판 사이에 고정되어 제곱 및 연삭된 경우 \\(\\alpha = 0.5\\) 이므로 \\(L_0 < 5.26 D\\) 입니다."
+        ],
+        "notes": "한계를 넘으면 안내봉(rod)을 끼우거나 구멍(hole) 안에 넣어 횡변위를 구속해야 합니다.",
+        "sectionRef": "sec-compression-spring-basics"
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "pr1",
+      "ramp": 1,
+      "section": "sec-helical-spring-stress",
+      "lintWaivers": {
+        "calculator-free-first-rung": "설계 계산 문항이다 — 강의자료의 치수·물성값을 그대로 넣는 식 대입이라 계산기를 전제로 둔다(난도 눈금만 basic)"
+      },
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 와이어 지름과 코일지름으로 스프링 지수를 구해 응력식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "와이어 지름 d = 4 mm, 코일 평균지름 D = 32 mm인 헬리컬 압축스프링에 축방향 힘 F = 250 N이 걸립니다. 스프링 지수 C와 Bergstrasser 계수 \\(K_B\\)를 구한 뒤 와이어의 최대전단응력 τ를 구하세요.",
+      "relatedFormulas": [
+        "df-spring-stress"
+      ],
+      "solutionTemplate": "구할 것: C,\\ K_B,\\ \\tau\\ [\\mathrm{MPa}] · 조건: d = 4\\ \\mathrm{mm},\\ D = 32\\ \\mathrm{mm},\\ F = 250\\ \\mathrm{N}\n표: 스프링 기호 | 소선 \\(d\\) | 코일 \\(D\\) | 하중 \\(F\\) // 주어진 값 | \\(4\\,\\mathrm{mm}\\) | \\(32\\,\\mathrm{mm}\\) | \\(250\\,\\mathrm{N}\\)\n먼저 스프링 지수와 KB를 구합니다.\n\n___BLANK_1___\n\n최대전단응력을 구합니다.\n\n___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(C=\\frac{D}{d}\\), \\(K_B=\\frac{4C+2}{4C-3}\\)",
+          "answer": "C = \\frac{32}{4} = 8, \\quad K_B = \\frac{4\\times8+2}{4\\times8-3} = \\frac{34}{29} = 1.172",
+          "explanation": "C = 8은 실무 범위(4~12) 안에 드는 무난한 값입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\tau=K_B\\frac{8FD}{\\pi d^3}\\)",
+          "answer": "\\tau = 1.172\\times\\frac{8\\times250\\times32}{\\pi\\times4^3} = 1.172\\times318.3 = 373.2\\ \\mathrm{MPa}",
+          "explanation": "\\(K_B\\)가 1보다 큰 만큼(17 % 정도) 직접전단만 고려한 값보다 응력이 더 크게 나옵니다 — 곡률효과가 실제로 응력을 키운다는 뜻입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch08-lo1"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "pr2",
+      "ramp": 1,
+      "section": "sec-spring-deflection-rate",
+      "lintWaivers": {
+        "calculator-free-first-rung": "설계 계산 문항이다 — 강의자료의 치수·물성값을 그대로 넣는 식 대입이라 계산기를 전제로 둔다(난도 눈금만 basic)"
+      },
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 와이어·코일 치수와 감김수로 스프링 상수와 처짐을 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "와이어 지름 d = 3.5 mm, 코일 평균지름 D = 28 mm, 유효감김수 \\(N_a = 8\\), 전단탄성계수 G = 79300 MPa 인 스프링의 상수 k 와 F = 200 N 일 때 처짐 y 를 구하시오.",
+      "relatedFormulas": [
+        "df-spring-rate"
+      ],
+      "solutionTemplate": "구할 것: k\\ [\\mathrm{N/mm}],\\ y\\ [\\mathrm{mm}] · 조건: d = 3.5\\ \\mathrm{mm},\\ D = 28\\ \\mathrm{mm},\\ N_a = 8,\\ G = 79300\\ \\mathrm{MPa},\\ F = 200\\ \\mathrm{N}\n표: 스프링 기호 | \\(d\\) | \\(D\\) | \\(N_a\\) | \\(G\\) | \\(F\\) // 주어진 값 | \\(3.5\\,\\mathrm{mm}\\) | \\(28\\,\\mathrm{mm}\\) | \\(8\\) | \\(79300\\,\\mathrm{MPa}\\) | \\(200\\,\\mathrm{N}\\)\n스프링 상수부터 구합니다.\n\n___BLANK_1___\n\n처짐을 구합니다.\n\n___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(k=\\frac{d^4G}{8D^3N_a}\\)",
+          "answer": "k = \\frac{3.5^4\\times79300}{8\\times28^3\\times8} = \\frac{11900000}{1404928} = 8.47\\ \\mathrm{N/mm}",
+          "explanation": "분모의 D³과 \\(N_a\\)가 함께 커질수록 스프링은 더 유연해집니다(k가 작아집니다) — 코일을 크게 감거나 여러 번 감으면 같은 와이어로도 부드러운 스프링을 만들 수 있습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(y=\\frac{F}{k}\\)",
+          "answer": "y = \\frac{200}{8.47} = 23.6\\ \\mathrm{mm}",
+          "explanation": "k의 정의를 그대로 뒤집으면 처짐이 나옵니다 — 힘과 처짐은 서로 반비례 관계가 아니라 선형 비례 관계(k가 상수)임을 다시 확인하는 계산입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch08-lo2"
+      ]
+    },
+    {
+      "id": "ch08-pr-slenderness-basic",
+      "section": "sec-compression-spring-basics",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "자유길이 120 mm, 코일 평균지름 20 mm 인 헬리컬 압축스프링의 세장비를 구하시오.",
+      "solutionTemplate": "구할 것: 세장비 \\frac{L_0}{D}\n\\frac{L_0}{D} = \\frac{120}{20} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "자유길이를 코일 평균지름으로 나눕니다.",
+          "answer": "6",
+          "explanation": "\\(\\frac{120}{20} = 6\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch08-lo3"
+      ]
+    },
+    {
+      "id": "ch08-pr-wire-sut-basic",
+      "section": "sec-spring-materials",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "강도식 계수가 \\(A = 2000\\), \\(m = 0.15\\) 인 스프링 강선에서 지름 \\(d = 2\\,\\mathrm{mm}\\) 의 인장강도 \\(S_{ut}\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: 인장강도 S_{ut}\\ [\\mathrm{MPa}]\nS_{ut} = \\frac{A}{d^{m}} = \\frac{2000}{2^{0.15}} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "A를 d의 m제곱으로 나눕니다.",
+          "answer": "1803 MPa",
+          "explanation": "\\(2^{0.15} \\approx 1.10957\\) 이므로 \\(S_{ut} \\approx 1803\\,\\mathrm{MPa}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch08-lo4"
+      ]
+    },
+    {
+      "id": "pr4",
+      "ramp": 1,
+      "section": "sec-static-design",
+      "stage": "single_blank",
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — pr1의 응력값으로 정적 안전계수를 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "pr1의 스프링(\\(\\tau \\approx 373.2\\,\\mathrm{MPa}\\))이 \\(S_{ut} = 1500\\,\\mathrm{MPa}\\) 강선일 때 \\(S_{sy} \\approx 0.45 S_{ut}\\) 로 정적 안전계수 n 을 구하시오.",
+      "relatedFormulas": [],
+      "solutionTemplate": "구할 것: S_{sy}\\ [\\mathrm{MPa}],\\ 정적 안전계수 n · 조건: \\tau = 373.2\\ \\mathrm{MPa},\\ S_{ut} = 1500\\ \\mathrm{MPa}\n전단항복강도를 어림잡은 뒤 안전계수를 구합니다.\n\n___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(S_{sy}\\approx0.45\\,S_{ut}\\), \\(n=\\frac{S_{sy}}{\\tau}\\)",
+          "answer": "S_{sy} = 0.45\\times1500 = 675\\ \\mathrm{MPa}, \\quad n = \\frac{675}{373.2} = 1.809",
+          "explanation": "스프링의 정적 안전계수는 3장과 같은 형태(강도를 응력으로 나눈 값)지만, 강도가 인장이 아니라 전단 기준이라는 점이 다릅니다 — 스프링 와이어는 전단응력을 받기 때문입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch08-lo4"
+      ]
+    },
+    {
+      "id": "ch08-pr-surge-ratio-basic",
+      "section": "sec-critical-frequency",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "고유진동수가 \\(f_n = 120\\,\\mathrm{Hz}\\) 인 밸브 스프링을 회전당 1회 작동하는 4800 rpm 캠에 쓸 때 고유진동수와 작동진동수의 비 \\(\\frac{f_n}{f}\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: 진동수 비 \\frac{f_n}{f}\nf = \\frac{4800}{60} = 80\\,\\mathrm{Hz},\\quad \\frac{f_n}{f} = \\frac{120}{80} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "rpm을 60으로 나눠 Hz로 바꾼 뒤 고유진동수를 나눕니다.",
+          "answer": "1.5",
+          "explanation": "작동진동수가 \\(80\\,\\mathrm{Hz}\\)이므로 비는 \\(1.5\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch08-lo4"
+      ]
+    },
+    {
+      "id": "ch08-pr-spring-fm-basic",
+      "section": "sec-fatigue-design",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "헬리컬 압축스프링에 걸리는 힘이 100 N 과 300 N 사이를 반복할 때 평균 하중 \\(F_m\\) 을 구하시오.",
+      "solutionTemplate": "구할 것: 평균 하중 F_m\\ [\\mathrm{N}]\nF_m = \\frac{F_{\\max} + F_{\\min}}{2} = \\frac{300 + 100}{2} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "최대 힘과 최소 힘의 평균을 구합니다.",
+          "answer": "200 N",
+          "explanation": "\\(\\frac{300 + 100}{2} = 200\\,\\mathrm{N}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch08-lo4"
+      ]
+    },
+    {
+      "id": "pr3",
+      "ramp": 2,
+      "section": "sec-spring-deflection-rate",
+      "stage": "single_blank",
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 목표 스프링 상수로부터 감김수를 거꾸로 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "와이어 지름 d = 4 mm, 코일 평균지름 D = 30 mm, G = 79300 MPa인 스프링으로 목표 스프링 상수 k = 15 \\(\\mathrm{N/mm}\\)을 만들려 합니다. 필요한 유효감김수 \\(N_a\\)를 구하세요.",
+      "relatedFormulas": [
+        "df-spring-rate"
+      ],
+      "solutionTemplate": "구할 것: 유효감김수 N_a · 조건: d = 4\\ \\mathrm{mm},\\ D = 30\\ \\mathrm{mm},\\ G = 79300\\ \\mathrm{MPa},\\ k = 15\\ \\mathrm{N/mm}\n\\(k=\\frac{d^4G}{8D^3N_a}\\)를 \\(N_a\\)에 대해 풉니다.\n\n___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(N_a=\\frac{d^4G}{8D^3k}\\)",
+          "answer": "N_a = \\frac{4^4\\times79300}{8\\times30^3\\times15} = \\frac{20300800}{3240000} = 6.27",
+          "explanation": "실제로는 이 값을 반 감김 단위(예: 6.5)로 반올림하고, 반올림한 뒤 실제 스프링 상수를 다시 계산해 목표값과 얼마나 차이 나는지 확인합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch08-lo2"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "problems": [
+    {
+      "id": "q1",
+      "ramp": 2,
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 와이어·코일 치수로 스프링 지수와 응력을 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "d = 3 mm, D = 24 mm인 헬리컬 압축스프링에 F = 180 N이 걸립니다. C, \\(K_B\\), τ를 구하세요.",
+      "relatedFormulas": [
+        "df-spring-stress"
+      ],
+      "answer": "C = 8, \\(K_B\\) ≈ 1.172, τ ≈ 478 MPa",
+      "solutionOutline": [
+        {
+          "text": "스프링 지수와 \\(K_B\\)를 구합니다.",
+          "equations": [
+            "C = \\frac{24}{3} = 8, \\quad K_B = \\frac{34}{29} = 1.172"
+          ]
+        },
+        {
+          "text": "최대전단응력을 구합니다.",
+          "equations": [
+            "\\tau = 1.172\\times\\frac{8\\times180\\times24}{\\pi\\times3^3} = 478\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "와이어가 pr1(d = 4 mm, τ ≈ 373 MPa)보다 가늘어 같은 C에서도 응력이 훨씬 크게 나옵니다 — d가 세제곱으로 분모에 들어가기 때문입니다."
+        }
+      ],
+      "objectives": [
+        "ch08-lo1"
+      ],
+      "promptLanguage": "ko",
+      "level": 4,
+      "parTimeSec": 240
+    },
+    {
+      "id": "q2",
+      "ramp": 2,
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 와이어·코일 치수와 감김수로 스프링 상수와 처짐을 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "d = 3 mm, D = 27 mm, \\(N_a\\) = 10, G = 79300 MPa인 스프링에 F = 120 N이 걸립니다. k와 y를 구하세요.",
+      "relatedFormulas": [
+        "df-spring-rate"
+      ],
+      "answer": "k ≈ 4.08 \\(\\mathrm{N/mm}\\), y ≈ 29.4 mm",
+      "solutionOutline": [
+        {
+          "text": "스프링 상수를 구합니다.",
+          "equations": [
+            "k = \\frac{3^4\\times79300}{8\\times27^3\\times10} = 4.08\\ \\mathrm{N/mm}"
+          ]
+        },
+        {
+          "text": "처짐을 구합니다.",
+          "equations": [
+            "y = \\frac{120}{4.08} = 29.4\\ \\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "같은 힘이라도 k가 pr2보다 작아(더 유연한 스프링) 처짐이 훨씬 크게 나옵니다."
+        }
+      ],
+      "objectives": [
+        "ch08-lo2"
+      ],
+      "promptLanguage": "ko",
+      "level": 4,
+      "parTimeSec": 240
+    },
+    {
+      "id": "q3",
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 목표 스프링 상수로부터 감김수를 거꾸로 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "d = 3.5 mm, D = 25 mm, G = 79300 MPa인 스프링으로 k = 12 \\(\\mathrm{N/mm}\\)을 만들려 합니다. 필요한 \\(N_a\\)를 구하세요.",
+      "relatedFormulas": [
+        "df-spring-rate"
+      ],
+      "answer": "\\(N_a\\) ≈ 7.93",
+      "solutionOutline": [
+        {
+          "text": "정의식을 \\(N_a\\)에 대해 풀어 대입합니다.",
+          "equations": [
+            "N_a = \\frac{3.5^4\\times79300}{8\\times25^3\\times12} = 7.93"
+          ]
+        },
+        {
+          "text": "이 값을 8 감김으로 반올림하면 실제 k는 목표보다 조금 작아집니다(감김수가 늘면 스프링이 더 유연해지므로) — 반올림 방향에 따라 실제 스프링 상수가 목표의 어느 쪽으로 벗어나는지 항상 확인해야 합니다."
+        }
+      ],
+      "objectives": [
+        "ch08-lo2"
+      ],
+      "promptLanguage": "ko",
+      "level": 5,
+      "parTimeSec": 300
+    },
+    {
+      "id": "q4",
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — q1의 응력값으로 정적 안전계수를 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "q1의 스프링(τ ≈ 478 MPa)이 \\(S_{ut}\\) = 1600 MPa인 와이어로 만들어졌고, 이 재료는 \\(S_{sy}\\) ≈ 0.4 \\(S_{ut}\\)로 어림잡습니다. 정적 안전계수 n을 구하세요.",
+      "relatedFormulas": [],
+      "answer": "n ≈ 1.339",
+      "solutionOutline": [
+        {
+          "text": "전단항복강도를 \\(S_{sy}\\) = 0.40 \\(S_{ut}\\) 로 어림잡아 안전계수를 구합니다.",
+          "equations": [
+            "n = \\frac{S_{sy}}{\\tau} = \\frac{0.40\\times1600}{478} = 1.339"
+          ]
+        },
+        {
+          "text": "\\(S_{sy}\\)/\\(S_{ut}\\)의 비율(0.40 대 pr4의 0.45)이 재료마다 다르므로, 카탈로그 값을 확인하지 않고 «대략 절반»으로 어림잡으면 안전계수가 꽤 틀어질 수 있습니다."
+        }
+      ],
+      "objectives": [
+        "ch08-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 5,
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch08-cp01",
+      "section": "sec-spring-materials",
+      "checkpoint": {
+        "range": "1~4절",
+        "minutes": 7,
+        "sections": [
+          "sec-helical-spring-stress",
+          "sec-spring-deflection-rate",
+          "sec-compression-spring-basics",
+          "sec-spring-materials"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "relatedFormulas": [
+        "df-spring-stress",
+        "df-spring-rate"
+      ],
+      "prompt": "헬리컬 압축스프링의 선지름 \\(d\\), 코일 평균지름 \\(D\\), 유효감김수 \\(N_a\\) 를 조정하려 합니다. (a) \\(D\\) 와 \\(N_a\\) 를 고정하고 선지름 \\(d\\) 만 2배로 키우면 스프링 상수 \\(k\\) 는 몇 배가 되며, 같은 힘 \\(F\\) 에서 공칭 전단응력(\\(\\frac{8FD}{\\pi d^3}\\))은 몇 배가 되는지 암산하세요. (b) 같은 \\(d, D\\) 에서 자유길이 \\(L_0\\) 가 지나치게 길어지면 어떤 파손 위험이 생기며 해결책은 무엇인가요?",
+      "answer": "(a) \\(k\\) 증가율 \\(2^4\\) (열여섯 배) 및 공칭 전단응력 \\(\\frac{1}{8}\\) 배, (b) 기둥 좌굴 위험이 생기므로 안내봉을 넣거나 \\(\\frac{L_0}{D}\\) 를 줄입니다.",
+      "solutionOutline": [
+        "(a) \\(k = \\frac{d^4 G}{8 D^3 N_a} \\propto d^4\\) 이므로 \\(2^4 = 16\\) 배, 공칭 전단응력은 \\(d^{-3}\\) 에 비례하므로 \\(\\frac{1}{8}\\) 배가 됩니다.",
+        "(b) \\(\\frac{L_0}{D}\\) 세장비가 임계값을 넘으면 압축 중 좌굴이 발생하므로, 안내봉이나 안내통을 설치하거나 \\(\\frac{L_0}{D}\\) 를 낮추어 안정 영역에 둡니다."
+      ],
+      "noDiagramReason": "스프링 치수 거듭제곱 스케일링과 좌굴 방지 원리를 암산 확인하는 무계산기 문항",
+      "objectives": [
+        "ch08-lo1",
+        "ch08-lo2"
+      ],
+      "promptLanguage": "ko",
+      "level": 6,
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch08-cp02",
+      "section": "sec-other-spring-types",
+      "checkpoint": {
+        "range": "5~8절",
+        "minutes": 7,
+        "sections": [
+          "sec-static-design",
+          "sec-critical-frequency",
+          "sec-fatigue-design",
+          "sec-other-spring-types"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "relatedFormulas": [],
+      "prompt": "반복 하중을 받는 밸브 압축스프링의 작동 진동수가 10 Hz이고, 하중이 \\(F_{\\min} = 100\\ \\mathrm{N}\\) 과 \\(F_{\\max} = 500\\ \\mathrm{N}\\) 사이를 오갑니다. (a) 서징(공진)을 피하려면 스프링 고유진동수 \\(f_n\\) 은 최소 몇 Hz 이상으로 설계해야 하며(15배 기준), 교번 힘 \\(F_a\\) 와 평균 힘 \\(F_m\\) 은 얼마인지 암산하세요. (b) 피로 수명을 높이기 위해 숏피닝을 적용하면 Zimmerli 허용 강도와 표면에 생기는 잔류응력은 어떻게 바뀌나요?",
+      "answer": "(a) \\(f_n \\ge 150\\ \\mathrm{Hz}\\), \\(F_a = 200\\ \\mathrm{N}\\), \\(F_m = 300\\ \\mathrm{N}\\), (b) 표면에 압축 잔류응력이 형성되어 Zimmerli 허용 교번전단강도 \\(S_{sa}\\) 가 \\(241\\ \\mathrm{MPa}\\) 에서 \\(398\\ \\mathrm{MPa}\\) 로 크게 높아집니다.",
+      "solutionOutline": [
+        "(a) 서징 회피 기준 \\(f_n \\ge 15 f_{op} = 15 \\times 10 = 150\\ \\mathrm{Hz}\\), \\(F_a = \\frac{500-100}{2} = 200\\ \\mathrm{N}\\), \\(F_m = \\frac{500+100}{2} = 300\\ \\mathrm{N}\\) 입니다.",
+        "(b) 숏피닝은 와이어 표면에 압축 잔류응력을 남겨 인장 균열 개시를 억제하므로 Zimmerli 피로 강도가 크게 상승합니다."
+      ],
+      "noDiagramReason": "서징 기준과 변동하중 암산, 숏피닝 잔류응력 효과를 확인하는 무계산기 문항",
+      "objectives": [
+        "ch08-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 6,
+      "parTimeSec": 420
+    },
+    {
+      "id": "q5",
+      "ramp": 2,
+      "difficulty": "advanced",
+      "noDiagramReason": "선택(기준 ⑶) — Ks와 KB 두 계수의 차이를 비교하는 판단 문항이라 배치보다 계수 비교가 값을 한다.",
+      "prompt": "d = 6 mm, D = 24 mm(C = 4, 실무 범위의 아래쪽 한계에 가까운 «굵고 짧게 감은» 코일)인 스프링에 F = 180 N이 걸립니다. 직접전단만 반영한 \\(K_s\\)와, 곡률효과까지 반영한 \\(K_B\\)로 각각 응력을 구하고 그 차이(%)를 구하세요.",
+      "relatedFormulas": [
+        "df-spring-stress"
+      ],
+      "answer": "τ(\\(K_s\\)) ≈ 57.3 MPa, τ(\\(K_B\\)) ≈ 70.5 MPa (차이 약 23.1 %)",
+      "solutionOutline": [
+        {
+          "text": "두 계수를 각각 구합니다.",
+          "equations": [
+            "K_s = \\frac{2\\times4+1}{2\\times4} = \\frac{9}{8},\\quad K_B = \\frac{4\\times4+2}{4\\times4-3} = \\frac{18}{13}"
+          ]
+        },
+        {
+          "text": "각각으로 응력을 구합니다.",
+          "equations": [
+            "\\tau(K_s) = \\frac{9}{8}\\times\\frac{8\\times180\\times24}{\\pi\\times6^3} \\approx 57.3\\ \\mathrm{MPa},\\quad \\tau(K_B) = \\frac{18}{13}\\times\\frac{8\\times180\\times24}{\\pi\\times6^3} \\approx 70.5\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "차이를 구합니다.",
+          "equations": [
+            "\\frac{\\tau(K_B)-\\tau(K_s)}{\\tau(K_s)}=\\frac{K_B}{K_s}-1=\\frac{18(8)}{13(9)}-1=\\frac{3}{13}\\approx 23.1\\,\\%"
+          ]
+        },
+        {
+          "text": "C가 4로 작을수록(코일이 굵고 짧을수록) 곡률효과가 더 두드러집니다 — pr1(C = 8)에서는 \\(K_B\\)가 \\(K_s\\)보다 약 10 % 컸지만, 이번(C = 4)에는 23 %나 차이가 납니다. 그래서 스프링 지수가 작은 설계일수록 \\(K_B\\)를 반드시 써야 합니다."
+        }
+      ],
+      "objectives": [
+        "ch08-lo1"
+      ],
+      "promptLanguage": "ko",
+      "level": 7,
+      "parTimeSec": 420
+    },
+    {
+      "id": "q6",
+      "ramp": 2,
+      "difficulty": "advanced",
+      "noDiagramReason": "선택(기준 ⑶) — 정의·분류를 묻는 서술형 판단 문항이라 배치 정보가 없다.",
+      "prompt": "8장은 «정적 하중 스프링에서는 곡률효과를 무시하고 \\(K_s\\)만 써도 되는 경우가 많지만, 피로에서는 \\(K_B\\)를 반드시 반영해야 한다»고 말합니다. ① 3·4장의 노치 계수(\\(K_t = 1\\) 대 \\(K_f\\))와 정적 하중에서 공통으로 작동하는 소성 재분배 원리, ② 반복 피로 하중에서 국부 최대응력 계수(\\(K_B\\) 대 \\(K_f\\))를 반드시 반영해야 하는 공통 이유를 두 축으로 연결해 설명하시오.",
+      "relatedFormulas": [],
+      "answer": "두 경우 모두 물리적 원리가 동일합니다. 정적 하중에서는 연성 재료의 국부 최대응력 자리(코일 안쪽 또는 노치 끝)가 미세하게 항복하며 응력을 주변으로 재분배하므로 공칭 또는 직접전단 기준(\\(K_t = 1\\) 또는 \\(K_s\\))으로 설계할 수 있습니다. 그러나 반복 피로 하중에서는 바로 그 국부 최대응력 자리에서 균열이 시작되어 재분배 없이 진전하므로 반드시 \\(K_B\\)(또는 \\(K_f\\))를 반영해야 합니다.",
+      "solutionOutline": [
+        {
+          "text": "3장·4장의 논리를 다시 봅니다 — «연성재료 + 정적하중»이면 \\(K_t\\) = 1로 놓을 수 있는 이유는 국부 항복 → 응력 재분배 → 나머지 단면이 지지, 라는 메커니즘 때문이었습니다."
+        },
+        {
+          "text": "스프링의 곡률효과도 똑같이 «코일 안쪽의 국부적으로 큰 응력»이라는 점에서 성격이 같습니다. 정적 하중에서는 그 지점이 살짝 항복해도 스프링 전체는 멀쩡히 기능합니다."
+        },
+        {
+          "text": "피로에서는 재분배가 균열의 시작을 막지 못합니다 — 국부 최대응력이 반복되는 한 균열은 그 자리에서 시작해 자랍니다. 그래서 정적 설계의 \\(K_s\\)(직접전단만)와 피로 설계의 \\(K_B\\)(곡률효과 포함)는, 3장·4장의 \\(K_t\\)와 \\(K_f\\)가 갈리는 것과 정확히 같은 구조로 갈립니다."
+        }
+      ],
+      "objectives": [
+        "ch08-lo1",
+        "ch08-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 7,
+      "parTimeSec": 420,
+      "atomicCriteria": [
+        "[1점] [정적 하중 공통 구조] 정적 하중에서는 연성 재료의 국부 항복으로 코일 안쪽·노치 끝의 첨두 응력이 재분배되어 \\(K_s\\)(또는 \\(K_t = 1\\))로 근사할 수 있음을 연결합니다.",
+        "[1점] [피로 하중 공통 구조] 반복 하중에서는 국부 최대응력 지점에서 피로 균열이 개시·전파되므로 곡률집중 \\(K_B\\)(또는 \\(K_f\\))를 생략할 수 없음을 대조합니다."
+      ],
+      "acceptedEquivalents": [
+        "코일 내측 곡률 응력집중이 기하학적 노치 응력집중과 동일한 역할을 한다는 서술 인정"
+      ],
+      "negativeConstraints": [
+        "정적 하중과 피로 하중 모두 곡률효과가 사라진다고 서술하면 0점"
+      ]
+    }
+  ],
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "summary": "헬리컬 압축스프링 와이어 단면의 직접전단과 비틀림 중첩(\\(\\tau = K_B\\frac{8FD}{\\pi d^3}\\)), 스프링 지수 \\(C = \\frac{D}{d}\\)와 Bergsträsser 곡률 보정계수, Castigliano 정리 기반 처짐·스프링 상수(\\(k = \\frac{d^4 G}{8D^3 N_a}\\)), 끝단 형상과 좌굴 안정성, 선지름 의존 강도식(\\(S_{ut} = \\frac{A}{d^m}\\)), 서징 임계진동수, Zimmerli 피로 데이터와 인장, 비틀림, 접시스프링까지 통합합니다.",
+  "referenceVault": {
+    "title": "8장 헬리컬 스프링 응력, 강성, 좌굴, 서징, Zimmerli 피로 참조표",
+    "headers": [
+      "설계 항목",
+      "핵심 공식",
+      "권장 범위·기준",
+      "설계 주의점"
+    ],
+    "headersPlain": [
+      "설계 항목",
+      "핵심 공식",
+      "권장 범위·기준",
+      "설계 주의점"
+    ],
+    "rows": [
+      [
+        "와이어 전단응력",
+        "\\(\\tau = K_B\\frac{8FD}{\\pi d^3},\\ K_B = \\frac{4C+2}{4C-3},\\ C = \\frac{D}{d}\\)",
+        "실무 권장 스프링 지수 \\(4 \\le C \\le 12\\)",
+        "정적은 \\(K_s\\), 피로는 내측 곡률 포함 \\(K_B\\) 또는 \\(K_W\\) 필수"
+      ],
+      [
+        "처짐·스프링 상수",
+        "\\(k = \\frac{F}{y} = \\frac{d^4 G}{8 D^3 N_a}\\)",
+        "Castigliano 변형에너지(비틀림+직접전단) 유도",
+        "유효감김수 \\(N_a\\)가 늘수록 유연(\\(k\\) 감소); \\(d^4\\)에 민감"
+      ],
+      [
+        "좌굴 안정성",
+        "양단 평행 절대 안정: \\(L_0 < 2.63\\frac{D}{\\alpha}\\)",
+        "세장비 \\(\\frac{L_0}{D}\\) 클수록 좌굴 위험 증가",
+        "한쪽 힌지 등 구속이 느슨하면 \\(\\alpha\\) 증가로 취약; 안내 봉·튜브 활용"
+      ],
+      [
+        "강선 물성·서징",
+        "\\(S_{ut} = \\frac{A}{d^m},\\ S_{sy} \\approx (0.4\\sim 0.75)S_{ut}\\)",
+        "서징 회피: \\(f_n \\ge 15 f_{\\mathrm{op}}\\)",
+        "가는 와이어일수록 냉간 인발 가공경화로 \\(S_{ut}\\) 상승"
+      ],
+      [
+        "Zimmerli 피로·특수형",
+        "비피닝 \\((379, 241)\\,\\mathrm{MPa}\\), 숏피닝 \\((534, 398)\\,\\mathrm{MPa}\\)",
+        "\\(d \\le 10\\,\\mathrm{mm}\\) 강종·지름 무관 공통 기준",
+        "인장스프링은 고리 선행 파손; 비틀림스프링은 굽힘응력 지배"
+      ]
+    ],
+    "footnote": "8장 반복 설계 흐름: \\(C\\)와 표준 선지름 \\(d\\) 가정 → \\(k\\)에서 \\(N_a\\) 결정 → 밀착길이, 좌굴, 정적 \\(n_s\\) 검증 → Zimmerli 피로 및 서징 공진(\\(f_n \\ge 15 f_{\\mathrm{op}}\\)) 확인."
+  },
+  "stageAssets": {
+    "causal-ch08-spring": {
+      "id": "causal-ch08-spring",
+      "targetSection": "sec-helical-spring-stress",
+      "driver": "causal-board",
+      "tabLabel": "8장 스프링 응력에서 강성, 좌굴, 서징, Zimmerli 피로까지의 설계 사슬",
+      "title": "와이어 비틀림-전단 중첩에서 Castigliano 강성, 좌굴 안정성, 서징 회피, Zimmerli 피로까지의 흐름",
+      "states": [
+        {
+          "btn": "1. 전단응력과 곡률효과",
+          "chain": "축방향 압축하중 \\(F\\) → 와이어 단면 직접전단 \\(F\\) + 비틀림 \\(T = \\frac{FD}{2}\\) + 내측 곡률 집중 → Bergsträsser 계수 \\(K_B\\)로 최대전단응력 산출",
+          "chunks": [
+            "\\tau = K_B\\frac{8FD}{\\pi d^3},\\qquad K_B = \\frac{4C+2}{4C-3}"
+          ],
+          "note": "스프링 지수 \\(C = \\frac{D}{d}\\)가 4보다 작으면 성형이 어렵고 곡률 응력이 급증하며, 12보다 크면 엉킴과 좌굴이 심해집니다."
+        },
+        {
+          "btn": "2. Castigliano 처짐과 좌굴",
+          "chain": "비틀림·직접전단 변형에너지 미분 → 스프링 상수 \\(k = \\frac{d^4 G}{8D^3 N_a}\\) → 끝단 형상별 밀착길이 \\(L_s\\)와 세장비 \\(\\frac{L_0}{D}\\) 좌굴 한계 검증",
+          "chunks": [
+            "k = \\frac{d^4 G}{8 D^3 N_a},\\qquad L_0 < 2.63\\frac{D}{\\alpha}"
+          ],
+          "note": "한쪽 끝이 자유롭게 회전하는 지지 조건은 유효 길이가 길어 양단 평행 고정보다 좌굴에 훨씬 취약합니다."
+        },
+        {
+          "btn": "3. 강선 물성과 서징 공진",
+          "chain": "냉간 인발 선재 \\(S_{ut} = \\frac{A}{d^m}\\) → 전단항복강도 \\(S_{sy}\\)로 밀착 정적 안전계수 확인 → 고속 캠·밸브 작동 시 고유진동수 \\(f_n \\ge 15 f_{\\mathrm{op}}\\) 확보",
+          "chunks": [
+            "S_{ut} = \\frac{A}{d^m},\\qquad f_n \\ge 15\\,f_{\\mathrm{op}}"
+          ],
+          "note": "캠 1회전당 작동 횟수가 늘어나면 작동 진동수도 비례해 올라가므로 서징 여유를 반드시 다시 확인합니다."
+        },
+        {
+          "btn": "4. Zimmerli 피로와 특수 스프링",
+          "chain": "선지름 10 mm 이하 강선의 보편 Zimmerli 전단 피로점 → 숏피닝으로 허용 강도 대폭 상향 / 인장(고리 집중), 비틀림(굽힘), 접시(비선형) 분화",
+          "chunks": [
+            "\\text{비피닝 } (379, 241)\\,\\mathrm{MPa} \\;\\to\\; \\text{숏피닝 } (534, 398)\\,\\mathrm{MPa}"
+          ],
+          "note": "비틀림스프링은 이름과 달리 코일 와이어에 굽힘응력이 주로 걸리며, 인장스프링은 몸체보다 고리에서 먼저 파손됩니다."
+        }
+      ]
+    }
+  },
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch08-ox-01",
+        "type": "ox",
+        "claim": "헬리컬 코일 비틀림스프링은 코일 축 둘레에 비틀림 모멘트가 가해지므로, 와이어 단면에도 압축스프링과 똑같이 비틀림 전단응력이 주로 작용합니다.",
+        "prompt": "헬리컬 코일 비틀림스프링은 코일 축 둘레에 비틀림 모멘트가 가해지므로, 와이어 단면에도 압축스프링과 똑같이 비틀림 전단응력이 주로 작용합니다.",
+        "answer": "X",
+        "targetAxis": "헬리컬 비틀림스프링 와이어의 굽힘응력 지배",
+        "explanation": "압축스프링은 와이어에 비틀림 전단응력이 걸리지만, 비틀림스프링은 코일을 감아 조이는 하중이므로 와이어 단면에는 굽힘응력이 주로 걸립니다.",
+        "objectives": [
+          "ch08-lo4"
+        ],
+        "misconception": "이름이 비틀림스프링이므로 와이어 단면 내부에 걸리는 주된 응력 역시 비틀림 전단응력일 것이라 어림짐작하는 오개념입니다.",
+        "refutation": "코일 축에 토크를 가해 감아 조이는 비틀림스프링에서는 각 와이어가 곡률 변화를 겪으므로 단면에는 굽힘 수직응력이 지배적으로 작용합니다."
+      },
+      {
+        "id": "ch08-ox-02",
+        "type": "ox",
+        "claim": "같은 냉간 인발 스프링 강선 재질이라면 와이어 지름이 더 가늘수록 가공경화가 커져 극한인장강도 \\(S_{ut} = \\frac{A}{d^m}\\)가 더 높게 나타납니다.",
+        "prompt": "같은 냉간 인발 스프링 강선 재질이라면 와이어 지름이 더 가늘수록 가공경화가 커져 극한인장강도 \\(S_{ut} = \\frac{A}{d^m}\\)가 더 높게 나타납니다.",
+        "answer": "O",
+        "targetAxis": "냉간 인발 스프링 강선의 지름 감소에 따른 강도 상승",
+        "explanation": "냉간 인발 공정에서 선지름을 가늘게 뽑을수록 단면 감소와 가공경화가 커지므로 \\(S_{ut} = \\frac{A}{d^m}\\)(\\(m > 0\\))에 따라 인장강도가 올라갑니다.",
+        "objectives": [
+          "ch08-lo4"
+        ],
+        "misconception": "굵은 강선이 가느다란 강선보다 재료 자체의 고유 인장강도 역시 더 높거나 같을 것이라 여기는 오개념입니다.",
+        "refutation": "냉간 인발 스프링 와이어는 지름을 가늘게 뽑을수록 가공경화가 심해지므로 지수 식 \\(S_{ut} = \\frac{A}{d^m}\\)에 따라 가는 선일수록 강도가 커집니다."
+      },
+      {
+        "id": "ch08-ox-03",
+        "type": "ox",
+        "claim": "헬리컬 압축스프링에서 \\(d, D\\)를 고정하고 유효감김수 \\(N_a\\)만 두 배로 늘리면 스프링 상수 \\(k\\)는 절반이 됩니다.",
+        "prompt": "헬리컬 압축스프링에서 \\(d, D\\)를 고정하고 유효감김수 \\(N_a\\)만 두 배로 늘리면 스프링 상수 \\(k\\)는 절반이 됩니다.",
+        "answer": "O",
+        "targetAxis": "스프링 상수 k와 유효감김수 \\(N_a\\)의 반비례 관계",
+        "explanation": "\\(k = \\frac{d^4 G}{8D^3 N_a}\\)이므로 \\(N_a\\)가 두 배가 되면 처짐이 두 배가 되어 스프링 상수 \\(k\\)는 정확히 절반이 됩니다.",
+        "objectives": [
+          "ch08-lo2"
+        ],
+        "misconception": "스프링 감김수를 늘리면 코일 전체가 튼튼해져 스프링 상수 \\(k\\)가 더 커지거나 변하지 않는다고 반대로 생각하는 오개념입니다.",
+        "refutation": "유효감김수 \\(N_a\\)는 직렬로 연결된 탄성 길이와 같으므로 \\(N_a\\)를 2배로 늘리면 같은 힘에 대한 처짐이 2배가 되어 강성 \\(k\\)는 절반으로 줄어듭니다."
+      },
+      {
+        "id": "ch08-ox-04",
+        "type": "ox",
+        "claim": "고속 밸브 스프링의 정적 밀착 안전계수가 2.0 이상으로 충분하다면, 작동 진동수가 스프링 고유진동수에 근접해도 서징 파손은 일어나지 않습니다.",
+        "prompt": "고속 밸브 스프링의 정적 밀착 안전계수가 2.0 이상으로 충분하다면, 작동 진동수가 스프링 고유진동수에 근접해도 서징 파손은 일어나지 않습니다.",
+        "answer": "X",
+        "targetAxis": "서징 공진과 정적 안전계수의 독립성",
+        "explanation": "작동 주파수 또는 가진에 포함된 고조파가 스프링의 고유진동수에 가까우면 정적 여유가 있어도 서징으로 동적 응력이 커질 수 있습니다. \\(f_n\\ge15 f_{\\mathrm{op}}\\)는 초기 설계 기준의 예입니다. 15차 성분이 크면 등호에서도 공진할 수 있으므로 실제 가진 스펙트럼과 감쇠를 확인합니다.",
+        "objectives": [
+          "ch08-lo4"
+        ],
+        "misconception": "정적 밀착 응력 여유만 크면 고속 반복 작동 시 동적 공진으로 인한 파손 걱정은 없다고 판단하는 오개념입니다.",
+        "refutation": "작동 주파수나 그 고조파가 스프링 고유진동수 \\(f_n\\)와 겹치면 서징 파동이 발생해 정적 여유와 무관하게 큰 동적 과응력으로 피로 파손될 수 있습니다."
+      },
+      {
+        "id": "ch08-ox-05",
+        "type": "ox",
+        "claim": "선지름 \\(10\\,\\mathrm{mm}\\) 이하의 압축스프링에 숏피닝을 적용하면 와이어 표면에 압축잔류응력이 생겨 Zimmerli 허용 전단 피로 강도가 크게 높아집니다.",
+        "prompt": "선지름 \\(10\\,\\mathrm{mm}\\) 이하의 압축스프링에 숏피닝을 적용하면 와이어 표면에 압축잔류응력이 생겨 Zimmerli 허용 전단 피로 강도가 크게 높아집니다.",
+        "answer": "O",
+        "targetAxis": "숏피닝 압축잔류응력에 의한 Zimmerli 피로강도 상승",
+        "explanation": "숏피닝은 표면에 압축잔류응력을 도입해 Zimmerli 기준을 비피닝(379, 241 MPa)에서 숏피닝(534, 398 MPa)으로 크게 끌어올립니다.",
+        "objectives": [
+          "ch08-lo4"
+        ],
+        "misconception": "숏피닝은 표면 거칠기만 바꾸는 후처리이므로 스프링 와이어의 피로 허용응력 기준 자체는 변하지 않는다고 여기는 오개념입니다.",
+        "refutation": "숏피닝은 와이어 표면에 압축잔류응력을 심어 균열 전파를 억제하므로 Zimmerli 피로 강도 기준을 비피닝 대비 크게 상향시킵니다."
+      },
+      {
+        "id": "ch08-ox-06",
+        "type": "ox",
+        "claim": "스프링 지수 \\(C = \\frac{D}{d}\\)를 2 정도로 매우 작게 설계하면 와이어가 코일 크기에 비해 굵고 단단해져 내측 곡률효과 보정계수 \\(K_B\\)가 1에 가까워집니다.",
+        "prompt": "스프링 지수 \\(C = \\frac{D}{d}\\)를 2 정도로 매우 작게 설계하면 와이어가 코일 크기에 비해 굵고 단단해져 내측 곡률효과 보정계수 \\(K_B\\)가 1에 가까워집니다.",
+        "answer": "X",
+        "targetAxis": "작은 스프링 지수 C에서의 곡률집중 급증",
+        "explanation": "\\(K_B = \\frac{4C+2}{4C-3}\\)은 \\(C\\)가 작아질수록 급격히 커지며(\\(C = 2\\)이면 \\(K_B = 2.0\\)), 성형도 어려워 실무 권장 범위는 \\(4 \\le C \\le 12\\)입니다.",
+        "objectives": [
+          "ch08-lo1"
+        ],
+        "misconception": "스프링 지수 \\(C = \\frac{D}{d}\\)가 작을수록 코일이 단단해져 응력집중 보정계수 \\(K_B\\)가 1에 가까워진다고 착각하는 오개념입니다.",
+        "refutation": "와이어 굵기에 비해 코일 반지름이 너무 작아지면 코일 안쪽 곡률이 급격해져 \\(K_B = \\frac{4C+2}{4C-3}\\)가 커지고 성형 중 균열 위험도 커집니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch08-bogi-01",
+        "type": "bogi",
+        "stem": "헬리컬 압축스프링의 응력, 강성, 좌굴 및 피로 설계에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "압축스프링의 한쪽 끝이 힌지로 자유롭게 회전하면 양단 평행 고정일 때보다 좌굴에 더 강해집니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "와이어 지름 \\(d\\)를 10 % 키우면서 코일 지름 \\(D\\)와 유효감김수 \\(N_a\\)를 유지하면 스프링 상수 \\(k\\)는 약 46 % 커집니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "피로 하중을 받는 압축스프링에서는 코일 안쪽 곡률응력 집중을 반영하는 \\(K_B\\) 또는 \\(K_W\\)를 써야 실제 피로수명에 가까운 판정을 얻습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "반복 인장을 받는 인장스프링은 끝단 고리보다 코일 몸체 중앙부에서 응력집중이 가장 커서 중앙 코일부터 파손이 시작됩니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ",
+          "ㄴ, ㄷ",
+          "ㄷ, ㄹ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄴ은 참입니다: \\(k \\propto d^4\\)이므로 \\(1.1^4 = 1.464\\)로 약 46 % 커집니다. ㄱ은 거짓입니다: 끝단 구속이 느슨할수록 \\(\\alpha\\)가 커져 좌굴에 취약합니다. ㄷ은 참입니다: 피로에서는 내측 곡률효과(\\(K_B, K_W\\)) 반영이 필수입니다. ㄹ은 거짓입니다: 인장스프링은 고리(hook)의 응력집중이 몸체보다 커 고리에서 먼저 파손됩니다.",
+        "objectives": [
+          "ch08-lo1",
+          "ch08-lo2",
+          "ch08-lo3",
+          "ch08-lo4"
+        ],
+        "misconception": "스프링 상수의 지름 거듭제곱 비례, 양단 고정 조건의 좌굴 영향, 인장스프링 고리의 취약성을 반대로 추론하는 오개념입니다.",
+        "refutation": "스프링 상수는 \\(d^4\\)에 비례하고 끝단 구속이 느슨할수록 좌굴에 약해지며, 피로에서는 내측 곡률효과 \\(K_B\\)와 인장스프링 고리 응력집중을 반드시 반영해야 합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch08-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "고속 엔진 밸브용 헬리컬 압축스프링 설계안에서 세 가지 결함이 지적되었습니다: ① 반복 피로 하중인데 정적 계수 \\(K_s\\)만 쓰고 스프링 지수를 \\(C = 3.0\\)으로 잡은 결함, ② 고유진동수가 \\(f_n = 110\\,\\mathrm{Hz}\\)인데 \\(6000\\,\\mathrm{rpm}\\)(1회전당 1회 작동) 캠에 장착해 정적 안전계수만 확인한 결함, ③ 양단 평행 고정 기준으로만 좌굴을 통과시켰으나 실제 하우징에서는 한쪽 끝이 힌지처럼 기울어질 수 있는 결함입니다. ① \\(C = 3.0\\)과 \\(K_s\\) 사용의 문제점과 개선 방향, ② 캠 작동 진동수 계산과 서징 공진 회피 기준, ③ 끝단 구속 변화가 좌굴 안정성에 미치는 영향과 방지 대책을 각각 서술하시오.",
+        "modelAnswer": "첫째, \\(C = 3.0\\)은 실무 권장 범위(\\(4 \\le C \\le 12\\)) 아래라 코일 안쪽 곡률응력이 급증하고 성형이 곤란하며, 반복 피로 하중에는 정적 계수 \\(K_s\\) 대신 곡률효과를 포함한 Bergsträsser 계수 \\(K_B\\)(또는 \\(K_W\\))를 적용하고 숏피닝 등으로 피로 여유를 높여야 합니다. 둘째, \\(6000\\,\\mathrm{rpm}\\)에서 작동 진동수는 \\(f_{\\mathrm{op}} = \\frac{6000}{60} = 100\\,\\mathrm{Hz}\\)로 고유진동수 \\(110\\,\\mathrm{Hz}\\)에 가까워 서징 위험이 있습니다. 실제 진폭은 감쇠와 가진력에 따라 다릅니다. 이 장의 설계 권고에 따르면 \\(f_n \\ge 15 f_{\\mathrm{op}}\\) 수준이 되도록 강성을 높이거나 코일 질량을 줄여야 합니다. 셋째, 한쪽 끝이 힌지처럼 기울어지면 끝단 구속 계수 \\(\\alpha\\)가 커져 절대 안정 자유길이 한계 \\(2.63\\frac{D}{\\alpha}\\)가 줄어들어 좌굴 위험이 커지므로, 양단 연마 평행 지지를 확보하거나 내·외부 안내 봉·튜브를 설치해 횡변위를 막아야 합니다.",
+        "atomicCriteria": [
+          "[1점] [지수 C·곡률계수 교정] \\(C = 3.0\\)은 권장 범위(4~12) 미만으로 곡률집중·성형 불리 → 피로 하중에는 \\(K_s\\) 대신 곡률효과 포함 \\(K_B\\)(또는 \\(K_W\\))를 적용해야 함을 밝힙니다.",
+          "[1점] [작동 진동수·서징 교정] \\(f_{\\mathrm{op}} = 100\\,\\mathrm{Hz}\\)가 \\(f_n = 110\\,\\mathrm{Hz}\\)에 근접해 서징 위험이 있으나 응답 크기는 감쇠와 가진력에 의존함 → 이 장의 권고는 고유진동수가 작동 진동수의 15배 이상(\\(f_n \\ge 15 f_{\\mathrm{op}}\\))이 되도록 재설계해야 함을 제시합니다.",
+          "[1점] [끝단 구속·좌굴 대책] 한쪽 힌지 허용 시 구속 계수 \\(\\alpha\\) 증가로 좌굴 한계 하락 → 양단 평행 고정(연마 끝단) 또는 안내 봉·튜브로 좌굴을 방지해야 함을 설명합니다."
+        ],
+        "acceptedEquivalents": [
+          "피로 개선으로 '숏피닝 적용으로 Zimmerli 피로 강도 상향' 병기 인정",
+          "서징 대책으로 '고조파 공진 회피를 위해 와이어 지름 증가 또는 감김수 조정으로 고유진동수 상향' 서술 인정"
+        ],
+        "negativeConstraints": [
+          "피로 하중에서도 정적 계수 \\(K_s\\)만으로 충분하거나 \\(C = 3.0\\)이 곡률응력을 줄인다고 쓰면 1번 항목 0점 처리",
+          "\\(100\\,\\mathrm{Hz} < 110\\,\\mathrm{Hz}\\)이므로 공진 아래라 서징 위험이 없다고 쓰면 2번 항목 0점 처리",
+          "한쪽 힌지가 양단 평행 고정보다 좌굴에 더 안정적이라고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "권장 범위",
+          "곡률효과",
+          "100 Hz",
+          "서징 공진",
+          "구속 계수",
+          "안내 봉"
+        ],
+        "objectives": [
+          "ch08-lo1",
+          "ch08-lo3",
+          "ch08-lo4"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1734 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 1학기",
+  "subject": "피로파괴 및 소성역학",
+  "chapterNumber": 6,
+  "chapterTitle": "소성가공 해석, 미끄럼선장, 에너지법과 이방성 (Metal Forming, Slip-Line, Upper Bound & Anisotropy)",
+  "summary": "강체-완전소성 대변형 소성가공에서 슬래브 평형법의 평면변형 단조 마찰 언덕과 고착 마찰 한계(\\(\\mu p \\le k\\)), 원추 다이 선재 인발과 최대 단면감소율(63.2 %), 평면변형률 \\(\\alpha,\\beta\\) 미끄럼선장과 Hencky, Geiringer 방정식 및 Prandtl 평펀치 압입(\\(5.14k\\)), 극한해석 상계 에너지법과 속도 호도그래프, 그리고 Hill 1948 직교 이방성 항복조건과 Lankford 비(\\(\\bar{r},\\ \\Delta r\\))를 통합합니다.",
+  "keywords": [
+    "슬래브해석법",
+    "마찰언덕",
+    "와이어인발",
+    "미끄럼선장",
+    "Hencky방정식",
+    "Prandtl압입",
+    "상계정리",
+    "속도불연속면",
+    "Hill이방성",
+    "Lankford계수"
+  ],
+  "chapterIntro": {
+    "summary": "단조, 압연, 압출, 인발, 판재 성형에서는 영구 변형이 탄성 변형보다 수백 배 커져 탄성을 무시한 강체-완전소성 해석이 주축을 이룹니다. 이 장에서는 평형 방정식을 적분하는 슬래브 해석법(마찰 언덕, 선재 인발 한계), 평면변형률 미끄럼선장과 Hencky 방정식, 운동학적 상계 에너지법, 그리고 압연 판재의 Hill 1948 직교 이방성 항복조건과 Lankford 비를 통합합니다.",
+    "question": "평면변형 단조에서 마찰계수가 0.1만 되어도 왜 금형 중심부 압력이 평면변형 항복응력 \\(2k\\)보다 두 배 가까이 치솟으며, 압연 판재에서 평균 Lankford 비 \\(\\bar{r}\\)이 높을수록 왜 딥드로잉이 잘 될까요?",
+    "prerequisite": "[[ch02:sec-vonmises-oct|2장]]의 von Mises 항복조건과 [[ch05:sec-3d-plasticity-flow|5장]]의 소성 비압축성·구성방정식을 바탕으로 대변형 소성가공 해법으로 확장합니다.",
+    "nextLink": "이 장으로 피로파괴 및 소성역학 전 범위가 완결되며, 실제 금속 성형 공정 설계와 비선형 유한요소 소성해석으로 곧바로 연결됩니다.",
+    "misconception": "「상계법(Upper Bound)으로 구한 하중이 실제보다 크므로 보수적 설계에는 하계법이 더 유용하다」고 헷갈리기 쉽지만, 성형 프레스 용량 선정에서는 실제 하중보다 절대 작지 않은 상계 하중이 프레스 정지를 막는 안전 측 기준입니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "슬래브 미소 요소 평형식으로부터 평면변형 단조의 마찰 언덕 압력 분포와 원형 와이어 인발 응력, 최대 단면감소율 한계를 계산할 수 있습니다.",
+      "text": "슬래브 미소 요소 평형식으로부터 평면변형 단조의 마찰 언덕 압력 분포와 원형 와이어 인발 응력, 최대 단면감소율 한계를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-slab-forging-drawing"
+      ],
+      "relatedFormulas": [
+        "df-06-slab-forging"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "평면변형률 \\(\\alpha, \\beta\\) 미끄럼선장을 따라 Hencky 방정식으로 정수압을 추적하고 Prandtl 평펀치 압입 압력 \\(2k\\left(1 + \\frac{\\pi}{2}\\right)\\) 를 유도할 수 있습니다.",
+      "text": "평면변형률 \\(\\alpha, \\beta\\) 미끄럼선장을 따라 Hencky 방정식으로 정수압을 추적하고 Prandtl 평펀치 압입 압력 \\(2k\\left(1 + \\frac{\\pi}{2}\\right)\\) 를 유도할 수 있습니다.",
+      "relatedSections": [
+        "sec-slipline-hencky"
+      ],
+      "relatedFormulas": [
+        "df-06-hencky-prandtl"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "극한해석 상·하계 정리를 바탕으로 속도 불연속면 전단 소산률 \\(k L \\Delta v^*\\) 을 합산해 단조, 압입의 상계 압력을 산정할 수 있습니다.",
+      "text": "극한해석 상·하계 정리를 바탕으로 속도 불연속면 전단 소산률 \\(k L \\Delta v^*\\) 을 합산해 단조, 압입의 상계 압력을 산정할 수 있습니다.",
+      "relatedSections": [
+        "sec-limit-upper-bound"
+      ],
+      "relatedFormulas": [
+        "df-06-upper-bound"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "Hill 1948 이방성 항복조건과 Lankford 비(\\(\\bar{r},\\ \\Delta r\\))로 압연 판재의 평면변형, 등2축 항복응력 상승과 딥드로잉 성형성을 계산할 수 있습니다.",
+      "text": "Hill 1948 이방성 항복조건과 Lankford 비(\\(\\bar{r},\\ \\Delta r\\))로 압연 판재의 평면변형, 등2축 항복응력 상승과 딥드로잉 성형성을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-hill-anisotropy"
+      ],
+      "relatedFormulas": [
+        "df-06-hill48"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "6장 슬래브법, 미끄럼선장, 상계 에너지법, Hill 1948 이방성 핵심 참조표",
+    "headers": [
+      "구분·해법",
+      "핵심 식·정의",
+      "물리 기제·적용 공정",
+      "설계 경계·주의점"
+    ],
+    "headersPlain": [
+      "구분·해법",
+      "핵심 식·정의",
+      "물리 기제·적용 공정",
+      "설계 경계·주의점"
+    ],
+    "rows": [
+      [
+        "슬래브 단조 마찰 언덕",
+        "\\(p(x) = 2k e^{\\frac{2\\mu}{h}(a-x)},\\ p_{\\text{avg}} = 2k\\left(1 + \\frac{m_f a}{2h}\\right)\\)",
+        "평면변형 항복 \\(2k = \\frac{2}{\\sqrt{3}}\\sigma_o\\); 중심부 압력 정점",
+        "\\(\\mu p > k\\) 초과 시 고착 마찰(\\(\\tau_f = k\\))로 모델 전환 필수"
+      ],
+      [
+        "선재 인발과 배면 인장",
+        "\\(\\sigma_{xf} = \\sigma_o\\frac{1+B}{B}[1-(1-r)^B] + \\sigma_{xb}(1-r)^B\\)",
+        "\\(B = \\mu\\cot\\alpha\\), 출구 파단 방지 \\(\\sigma_{xf} \\le \\sigma_o\\)",
+        "이상 무마찰 1패스 최대 단면감소율 \\(r_{\\max} = 1 - e^{-1} = 63.2\\,\\%\\)"
+      ],
+      [
+        "미끄럼선장과 Prandtl 압입",
+        "\\(p + 2k\\phi = C_1\\ (\\alpha),\\ p - 2k\\phi = C_2\\ (\\beta),\\ p_{\\text{punch}} = 2k\\left(1+\\frac{\\pi}{2}\\right)\\)",
+        "평면변형률 직교 특성선 + Geiringer 속도장",
+        "자유표면 출발점 \\(p_B = k\\); 주변 강체 구속으로 \\(5.14k\\) 상승"
+      ],
+      [
+        "극한해석 상계 에너지법",
+        "\\(P_{UB}V = \\int_V \\bar{\\sigma}\\dot{\\bar{\\varepsilon}}dV + \\sum kL_j\\Delta v_j^* + \\sum m_f k L_m v_{fm}\\)",
+        "체적 불변·운동학 허용 속도장(호도그래프 닫힘)",
+        "\\(P_{LB} \\le P_{\\text{exact}} \\le P_{UB}\\); 프레스 용량 선정은 상계 기준"
+      ],
+      [
+        "Hill 1948 이방성과 Lankford",
+        "\\(\\bar{r} = \\frac{r_0+2r_{45}+r_{90}}{4},\\ \\Delta r = \\frac{r_0-2r_{45}+r_{90}}{2},\\ \\sigma_b = \\sigma_o\\sqrt{\\frac{1+\\bar{r}}{2}}\\)",
+        "압연 판재 직교 이방성; \\(\\bar{r}=1\\)이면 von Mises 환원",
+        "큰 \\(\\bar{r}\\)은 딥드로잉성 향상, \\(|\\Delta r| \\to 0\\)은 이어링 방지"
+      ]
+    ],
+    "footnote": "6장 공정 설계 핵심: 슬래브 고착 한계(\\(\\mu p \\le k\\)) 검산 · 프레스 용량은 상계(\\(P_{UB}\\)) · 딥드로잉 판재는 높은 \\(\\bar{r}\\)과 낮은 \\(|\\Delta r|\\) 동시 확보."
+  },
+  "stageAssets": {
+    "causal-ch06-forming": {
+      "id": "causal-ch06-forming",
+      "targetSection": "sec-slab-forging-drawing",
+      "driver": "causal-board",
+      "tabLabel": "② 슬래브, 미끄럼선장, 상계, 이방성 인과 보드",
+      "title": "마찰 언덕 슬래브 평형에서 Hencky 회전장, 호도그래프 상계 동력, Hill 이방성 성형성으로 이어지는 소성가공 체계",
+      "states": [
+        {
+          "btn": "1. 슬래브 마찰 언덕과 인발",
+          "chain": "금형 계면 마찰이 측면 유동 구속 → 중심부 수직압력 지수 증가(\\(2k e^{2\\mu(a-x)/h}\\)) → \\(\\mu p = k\\) 도달 시 표면 내부 전단(고착 마찰) 전이 → 인발은 출구 항복 \\(\\sigma_{xf} = \\sigma_o\\)이 감소율 상한",
+          "chunks": [
+            "p(x) = 2k\\,e^{\\frac{2\\mu}{h}(a-x)},\\quad r_{\\max} = 1 - e^{-1} \\approx 63.2\\,\\%"
+          ],
+          "note": "폭 대 높이 비가 큰 단조에서는 반드시 \\(\\mu p \\le k\\) 고착 전이 경계를 검산해야 합니다."
+        },
+        {
+          "btn": "2. 미끄럼선장 Hencky 회전",
+          "chain": "평면변형 강체-완전소성 → 전 영역 응력이 \\((p, \\phi)\\) 두 변수로 압축 → \\(90^\\circ\\) 부채꼴 회전장 통과 시 정수압 \\(2k(\\frac{\\pi}{2})\\) 상승 → 평펀치 압입 압력 \\(5.14k\\)",
+          "chunks": [
+            "p + 2k\\phi = C_1,\\quad p_{\\text{punch}} = 2k\\left(1 + \\frac{\\pi}{2}\\right) \\approx 5.14k"
+          ],
+          "note": "단순 압축 \\(2k\\)보다 2.57배 큰 압력이 필요한 이유는 주변 강체 구속이 높은 정수압을 만들기 때문입니다."
+        },
+        {
+          "btn": "3. 호도그래프 상계 동력",
+          "chain": "체적 불변 운동학 허용 삼각형 블록 분할 → 닫힌 속도 다각형(호도그래프)으로 접선 속도 점프 \\(\\Delta v^*\\) 산출 → 내부 전단 소산(소성 마찰로 기계적 에너지가 열로 바뀌어 잃는 것) 합산 → 실제 하중 이상 \\(P_{UB}\\) 보장",
+          "chunks": [
+            "P_{UB}V = \\sum kL_j\\Delta v_j^* + \\sum m_f k L_m v_{fm},\\quad p_{UB} = 2k\\left(1 + \\frac{m_f W}{4H}\\right)"
+          ],
+          "note": "자유 각도 변수를 조절해 \\(P_{UB}\\)를 최소화하면 정해에 가까운 안전한 프레스 용량을 얻습니다."
+        },
+        {
+          "btn": "4. Hill 1948과 Lankford 비",
+          "chain": "압연 집합조직이 두께 방향 직교 이방성 형성 → 평균 수직이방성 \\(\\bar{r} > 1\\)이면 두께 감소 저항과 등2축 강도 \\(\\sigma_b\\) 상승 → 평면이방성 \\(|\\Delta r| \\to 0\\)이어야 컵 이어링 방지",
+          "chunks": [
+            "\\sigma_1^2 - \\frac{2\\bar{r}}{1+\\bar{r}}\\sigma_1\\sigma_2 + \\sigma_2^2 = \\sigma_o^2,\\quad \\sigma_b = \\sigma_o\\sqrt{\\frac{1+\\bar{r}}{2}}"
+          ],
+          "note": "\\(\\bar{r}\\)은 드로잉 깊이(LDR) 지표이고 \\(|\\Delta r|\\)은 컵 테두리 귀(이어링) 지표로 서로 독립 관리해야 합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-slab-forging-drawing",
+        "num": "6.1절",
+        "heading": "슬래브 해석법 — 단조 마찰 언덕과 인발 한계",
+        "topicTag": "강체-완전소성, 슬래브 평형, 단조 마찰 언덕, 고착 마찰, 선재 인발 한계",
+        "defaultAsset": "fig-06-slab-friction-hill",
+        "assets": [
+          "fig-06-slab-friction-hill",
+          "fig-06-wire-drawing",
+          "causal-ch06-forming"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-slab-friction-hill",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "소성가공에서 탄성 변형을 무시하고",
+            "rationale": "평면변형 단조 슬래브(폭 2a, 두께 h, 치수보조선 포함)에서 우측 미소 요소 dx 상·하면에 내향(←) 계면 마찰 τ_f가 작용하는 자유물체도와, μp≤k 구간 단일 Coulomb 지수 곡선에서 μp=k 전이점에 접선으로 분기하는 파란 선형 고착 마찰 언덕 압력 분포를 정밀 작도합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1.5 660 504.0' role='img' aria-label='평면변형 단조 슬래브 자유물체도(폭 2a, 두께 h, 치수보조선, 우측 미소 슬래브 dx 상·하면 내향 계면 마찰 τ_f)와 마찰 언덕 압력 분포(μp&lt;k 단일 Coulomb 지수 곡선 및 μp≥k 선형 고착 분기)'><text data-emph='title' x='330.0' y='20.0' font-size='18.0' font-weight='700' text-anchor='middle' fill='#1f2933'>평면변형 단조 슬래브와 마찰 언덕 압력 분포</text><rect x='12.0' y='34.0' width='636.0' height='200.0' rx='8' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><rect x='130.0' y='40.0' width='220.0' height='12.0' fill='#cbd5e1' stroke='#3a4252' stroke-width='1.4'/><rect x='130.0' y='158.0' width='220.0' height='12.0' fill='#cbd5e1' stroke='#3a4252' stroke-width='1.4'/><rect x='130.0' y='76.0' width='220.0' height='58.0' fill='#eff6ff' stroke='#1d4ed8' stroke-width='1.6'/><rect x='276.0' y='76.0' width='28.0' height='58.0' fill='#fed7aa' fill-opacity='0.78' stroke='#c2410c' stroke-width='1.6'/><line class='guide' x1='240.0' y1='40.0' x2='240.0' y2='170.0' stroke='#64748b' stroke-width='1.2' stroke-dasharray='5 3'/><line x1='340.0' y1='64.0' x2='281.0' y2='64.0' stroke='#b91c1c' stroke-width='2.1'/><path d='M272.00 64.00 L281.00 60.50 L281.00 67.50 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><line x1='340.0' y1='146.0' x2='281.0' y2='146.0' stroke='#b91c1c' stroke-width='2.1'/><path d='M272.00 146.00 L281.00 142.50 L281.00 149.50 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><line x1='140.0' y1='64.0' x2='199.0' y2='64.0' stroke='#b91c1c' stroke-width='2.1'/><path d='M208.00 64.00 L199.00 67.50 L199.00 60.50 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><line x1='140.0' y1='146.0' x2='199.0' y2='146.0' stroke='#b91c1c' stroke-width='2.1'/><path d='M208.00 146.00 L199.00 149.50 L199.00 142.50 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='358.0' y='69.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#b91c1c'>τ<tspan dy='2.5' font-size='85%'>f</tspan></text><text class='svg-math' x='358.0' y='151.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#b91c1c'>τ<tspan dy='2.5' font-size='85%'>f</tspan></text><g class='leader'><path d='M390.0 116.0 L362.0 116.0 L290.0 108.0' fill='none' stroke='#c2410c' stroke-width='1.15'/><circle cx='290.0' cy='108.0' r='2.6' fill='#c2410c'/></g><text class='svg-math' x='376.0' y='102.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#c2410c'>dx</text><g class='dim'>\n  <line x1='117.06' y1='76.00' x2='73.22' y2='76.00' stroke='#1f2933' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='117.06' y1='134.00' x2='73.22' y2='134.00' stroke='#1f2933' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='84.00' y1='59.28' x2='84.00' y2='150.72' stroke='#1f2933' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='84.00' y1='59.28' x2='84.00' y2='42.57' stroke='#1f2933' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='84.00' y1='150.72' x2='84.00' y2='167.43' stroke='#1f2933' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M84.00 76.00 L79.49 59.28 L88.51 59.28 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M84.00 134.00 L88.51 150.72 L79.49 150.72 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='78.13' y='105.00' font-size='16.3' fill='#1f2933' text-anchor='middle' transform='rotate(-90 78.13 105.00)'>h</text>\n</g><g class='dim'>\n  <line x1='130.00' y1='182.94' x2='130.00' y2='216.78' stroke='#1d4ed8' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='350.00' y1='182.94' x2='350.00' y2='216.78' stroke='#1d4ed8' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='146.72' y1='206.00' x2='333.28' y2='206.00' stroke='#1d4ed8' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M130.00 206.00 L146.72 201.49 L146.72 210.51 Z' fill='#1d4ed8' stroke='#1d4ed8' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M350.00 206.00 L333.28 210.51 L333.28 201.49 Z' fill='#1d4ed8' stroke='#1d4ed8' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='240.00' y='200.13' font-size='16.3' fill='#1d4ed8' text-anchor='middle'>2a</text>\n</g><text x='408.0' y='72.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#1f2933'>슬래브 평형 조건</text><text x='408.0' y='106.0' font-size='16.3' text-anchor='start' fill='#c2410c'>미소 폭 dx, 두께 h, 전폭 2a</text><text x='408.0' y='140.0' font-size='16.3' text-anchor='start' fill='#b91c1c'>계면 마찰 τ<tspan dy='2.5' font-size='85%'>f</tspan><tspan dy='-2.5' font-size='100%'> = min(μp, k)</tspan></text><text x='408.0' y='174.0' font-size='16.3' text-anchor='start' fill='#475569'>내향 마찰 → 중심 압력 상승</text><g class='axis'><line x1='62.0' y1='468.0' x2='379.5' y2='468.0' stroke='#3a4252' stroke-width='1.6'/><path d='M390.00 468.00 L379.50 472.40 L379.50 463.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='224.0' y1='476.0' x2='224.0' y2='270.5' stroke='#3a4252' stroke-width='1.6'/><path d='M224.00 260.00 L228.40 270.50 L219.60 270.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='398.0' y='473.0' font-size='16.3' text-anchor='start' fill='#1f2933'>x</text><text class='axis-name svg-math' x='235.0' y='259.0' font-size='16.3' text-anchor='start' fill='#1f2933'>p</text><line class='guide' x1='88.0' y1='415.0' x2='360.0' y2='415.0' stroke='#475569' stroke-width='1.5' stroke-dasharray='6 4'/><line class='guide' x1='88.0' y1='362.0' x2='360.0' y2='362.0' stroke='#b91c1c' stroke-width='1.5' stroke-dasharray='5 3'/><line class='guide' x1='88.0' y1='415.0' x2='88.0' y2='468.0' stroke='#cbd5e1' stroke-width='1.2' stroke-dasharray='4 3'/><line class='guide' x1='360.0' y1='415.0' x2='360.0' y2='468.0' stroke='#cbd5e1' stroke-width='1.2' stroke-dasharray='4 3'/><path d='M88.0 415.0 L91.1 413.4 L94.2 411.8 L97.3 410.2 L100.5 408.5 L103.6 406.8 L106.7 405.0 L109.8 403.1 L112.9 401.2 L116.0 399.3 L119.2 397.3 L122.3 395.2 L125.4 393.0 L128.5 390.9 L131.6 388.6 L134.8 386.3 L137.9 383.9 L141.0 381.4 L144.1 378.9 L147.2 376.3 L150.3 373.6 L153.4 370.8 L156.6 367.9 L159.7 365.0 L162.8 362.0' fill='none' stroke='#c2410c' stroke-width='2.8' stroke-linejoin='round'/><path d='M285.2 362.0 L288.3 365.0 L291.4 367.9 L294.6 370.8 L297.7 373.6 L300.8 376.3 L303.9 378.9 L307.0 381.4 L310.1 383.9 L313.2 386.3 L316.4 388.6 L319.5 390.9 L322.6 393.0 L325.7 395.2 L328.8 397.3 L331.9 399.3 L335.1 401.2 L338.2 403.1 L341.3 405.0 L344.4 406.8 L347.5 408.5 L350.6 410.2 L353.8 411.8 L356.9 413.4 L360.0 415.0' fill='none' stroke='#c2410c' stroke-width='2.8' stroke-linejoin='round'/><path class='guide' d='M162.8 362.0 L166.2 358.6 L169.6 355.1 L173.0 351.5 L176.4 347.8 L179.8 343.9 L183.2 339.9 L186.6 335.8 L190.0 331.6 L193.4 327.2 L196.8 322.7 L200.2 318.1 L203.6 313.3 L207.0 308.3 L210.4 303.2 L213.8 298.0 L217.2 292.5 L220.6 286.9 L224.0 281.1 L227.4 286.9 L230.8 292.5 L234.2 298.0 L237.6 303.2 L241.0 308.3 L244.4 313.3 L247.8 318.1 L251.2 322.7 L254.6 327.2 L258.0 331.6 L261.4 335.8 L264.8 339.9 L268.2 343.9 L271.6 347.8 L275.0 351.5 L278.4 355.1 L281.8 358.6 L285.2 362.0' fill='none' stroke='#c2410c' stroke-width='1.8' stroke-dasharray='5 4' stroke-linejoin='round'/><path d='M162.8 362.0 L166.2 358.7 L169.6 355.3 L173.0 352.0 L176.4 348.6 L179.8 345.3 L183.2 342.0 L186.6 338.6 L190.0 335.3 L193.4 331.9 L196.8 328.6 L200.2 325.3 L203.6 321.9 L207.0 318.6 L210.4 315.2 L213.8 311.9 L217.2 308.6 L220.6 305.2 L224.0 301.9 L227.4 305.2 L230.8 308.6 L234.2 311.9 L237.6 315.2 L241.0 318.6 L244.4 321.9 L247.8 325.3 L251.2 328.6 L254.6 331.9 L258.0 335.3 L261.4 338.6 L264.8 342.0 L268.2 345.3 L271.6 348.6 L275.0 352.0 L278.4 355.3 L281.8 358.7 L285.2 362.0' fill='none' stroke='#1d4ed8' stroke-width='2.9' stroke-linejoin='round'/><circle cx='162.8' cy='362.0' r='4.2' fill='#b91c1c' stroke='#ffffff' stroke-width='1.2'/><circle cx='285.2' cy='362.0' r='4.2' fill='#b91c1c' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='88.0' y='492.0' font-size='16.3' text-anchor='middle' fill='#1f2933'>−a</text><text class='svg-math' x='360.0' y='492.0' font-size='16.3' text-anchor='middle' fill='#1f2933'>+a</text><text class='svg-math' x='78.0' y='420.0' font-size='16.3' font-weight='700' text-anchor='end' fill='#475569'>2k</text><text class='svg-math' x='78.0' y='367.0' font-size='16.3' font-weight='700' text-anchor='end' fill='#b91c1c'>μp=k</text><rect x='420.0' y='258.0' width='228.0' height='198.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line x1='432.0' y1='284.0' x2='454.0' y2='284.0' stroke='#c2410c' stroke-width='2.8'/><text x='462.0' y='289.0' font-size='16.3' text-anchor='start' fill='#c2410c'>Coulomb 미끄럼 (μp≤k)</text><line x1='432.0' y1='320.0' x2='454.0' y2='320.0' stroke='#1d4ed8' stroke-width='2.9'/><text x='462.0' y='325.0' font-size='16.3' text-anchor='start' fill='#1d4ed8'>고착 전단 (μp≥k 선형)</text><line class='guide' x1='432.0' y1='356.0' x2='454.0' y2='356.0' stroke='#b91c1c' stroke-width='1.6' stroke-dasharray='5 3'/><text x='462.0' y='361.0' font-size='16.3' text-anchor='start' fill='#b91c1c'>고착 전이: μp = k</text><line class='guide' x1='432.0' y1='392.0' x2='454.0' y2='392.0' stroke='#475569' stroke-width='1.6' stroke-dasharray='6 4'/><text x='462.0' y='397.0' font-size='16.3' text-anchor='start' fill='#475569'>무마찰 균일압 2k</text><text x='432.0' y='436.0' font-size='16.3' text-anchor='start' fill='#1f2933'>가장자리 경계: p = 2k</text></svg>",
+            "afterParagraph": 2,
+            "title": "평면변형 단조의 슬래브 마찰 언덕 압력 분포",
+            "caption": "가장자리 2k에서 출발한 수직 압력이 마찰 때문에 중심부로 갈수록 지수적으로 솟아오릅니다.",
+            "tabLabel": "① 단조 마찰 언덕"
+          },
+          {
+            "id": "fig-06-wire-drawing",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "선재 인발에서 입구에",
+            "rationale": "마찰 매개변수 B = 0, 0.5, 1.0 별 무차원 인발응력 곡선과 출구 항복 한계 교점(최대 단면 감소율)을 정밀 계산해 보였습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1.5 660 451.0' role='img' aria-label='원추 다이 선재 인발 도식(반각 α, 입출구 단면 A_i에서 A_f, 인발응력 σ_xf)과 마찰계수 B별 인발응력비 σ_xf/σ_o 및 최대 감소율(0.50, 0.556, 0.632)'><text data-emph='title' x='330.0' y='20.0' font-size='18.0' font-weight='700' text-anchor='middle' fill='#1f2933'>원추 다이 선재 인발과 최대 단면 감소율</text><rect x='12.0' y='36.0' width='636.0' height='146.0' rx='8' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line class='guide' x1='52.0' y1='110.0' x2='356.0' y2='110.0' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='6 3'/><path d='M64.0 84.0 L170.0 84.0 L260.0 96.0 L356.0 96.0 L356.0 124.0 L260.0 124.0 L170.0 136.0 L64.0 136.0 Z' fill='#dbeafe' fill-opacity='0.65' stroke='#1d4ed8' stroke-width='1.8' stroke-linejoin='round'/><path d='M162.0 60.0 L268.0 60.0 L268.0 96.0 L260.0 96.0 L170.0 84.0 L162.0 84.0 Z' fill='#cbd5e1' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M162.0 160.0 L268.0 160.0 L268.0 124.0 L260.0 124.0 L170.0 136.0 L162.0 136.0 Z' fill='#cbd5e1' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><line class='guide' x1='176.0' y1='96.0' x2='260.0' y2='96.0' stroke='#b91c1c' stroke-width='1.2' stroke-dasharray='4 3'/><line x1='360.0' y1='110.0' x2='404.5' y2='110.0' stroke='#c2410c' stroke-width='2.4'/><path d='M414.00 110.00 L404.50 114.00 L404.50 106.00 Z' fill='#c2410c' stroke='#c2410c' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='388.0' y='92.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#c2410c'>σ<tspan dy='2.5' font-size='85%'>xf</tspan></text><text class='svg-math' x='100.0' y='66.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#1d4ed8'>A<tspan dy='2.5' font-size='85%'>i</tspan></text><text class='svg-math' x='316.0' y='74.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#1d4ed8'>A<tspan dy='2.5' font-size='85%'>f</tspan></text><g class='leader'><path d='M126.0 76.0 L152.0 76.0 L204.0 91.0' fill='none' stroke='#b91c1c' stroke-width='1.1'/><circle cx='204.0' cy='91.0' r='2.5' fill='#b91c1c'/></g><text class='svg-math' x='139.0' y='62.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#b91c1c'>α</text><text x='446.0' y='68.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#1f2933'>원추 다이 기하 변수</text><text x='446.0' y='100.0' font-size='16.3' text-anchor='start' fill='#b91c1c'>α: 다이 반각 (B = μ cot α)</text><text x='446.0' y='132.0' font-size='16.3' text-anchor='start' fill='#1d4ed8'>단면 A<tspan dy='2.5' font-size='85%'>i</tspan><tspan dy='-2.5' font-size='100%'> → A</tspan><tspan dy='2.5' font-size='85%'>f</tspan><tspan dy='-2.5' font-size='100%'>, 감소율 r</tspan></text><text x='446.0' y='164.0' font-size='16.3' text-anchor='start' fill='#c2410c'>출구 한계: σ<tspan dy='2.5' font-size='85%'>xf</tspan><tspan dy='-2.5' font-size='100%'> = σ</tspan><tspan dy='2.5' font-size='85%'>o</tspan></text><g class='axis'><line x1='70.0' y1='418.0' x2='373.5' y2='418.0' stroke='#3a4252' stroke-width='1.6'/><path d='M384.00 418.00 L373.50 422.40 L373.50 413.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='76.0' y1='426.0' x2='76.0' y2='222.5' stroke='#3a4252' stroke-width='1.6'/><path d='M76.00 212.00 L80.40 222.50 L71.60 222.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name' x='392.0' y='423.0' font-size='16.3' text-anchor='start' fill='#1f2933'>감소율 r</text><g class='frac'><text x='106' y='211.71' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='16.3' text-anchor='middle' fill='#1f2933' font-weight='700'>σ<tspan dy='2.5' font-size='84%'>xf</tspan></text><line x1='90.04' y1='218' x2='121.96' y2='218' stroke='#1f2933' stroke-width='1.06' stroke-linecap='butt'/><text x='106' y='235.86' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='16.3' text-anchor='middle' fill='#1f2933' font-weight='700'>σ<tspan dy='2.5' font-size='84%'>o</tspan></text></g><text x='136.0' y='224.0' font-size='16.3' text-anchor='start' fill='#475569'>(인발응력비)</text><line x1='160.0' y1='418.0' x2='160.0' y2='424.0' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='160.0' y='444.0' font-size='16.3' text-anchor='middle' fill='#1f2933'>0.2</text><line x1='244.0' y1='418.0' x2='244.0' y2='424.0' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='244.0' y='444.0' font-size='16.3' text-anchor='middle' fill='#1f2933'>0.4</text><line x1='328.0' y1='418.0' x2='328.0' y2='424.0' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='328.0' y='444.0' font-size='16.3' text-anchor='middle' fill='#1f2933'>0.6</text><line x1='70.0' y1='351.0' x2='76.0' y2='351.0' stroke='#3a4252' stroke-width='1.4'/><text class='svg-math' x='64.0' y='356.0' font-size='16.3' text-anchor='end' fill='#1f2933'>0.5</text><line x1='70.0' y1='284.0' x2='76.0' y2='284.0' stroke='#b91c1c' stroke-width='1.6'/><text class='svg-math' x='64.0' y='289.0' font-size='16.3' font-weight='700' text-anchor='end' fill='#b91c1c'>1.0</text><line class='guide' x1='76.0' y1='284.0' x2='361.6' y2='284.0' stroke='#b91c1c' stroke-width='1.5' stroke-dasharray='6 4'/><path d='M76.0 418.0 L80.4 416.6 L84.8 415.1 L89.3 413.7 L93.7 412.2 L98.1 410.7 L102.5 409.3 L107.0 407.7 L111.4 406.2 L115.8 404.7 L120.2 403.1 L124.7 401.5 L129.1 399.9 L133.5 398.3 L137.9 396.6 L142.4 395.0 L146.8 393.3 L151.2 391.6 L155.6 389.8 L160.1 388.1 L164.5 386.3 L168.9 384.5 L173.3 382.7 L177.8 380.8 L182.2 378.9 L186.6 377.0 L191.0 375.1 L195.5 373.1 L199.9 371.2 L204.3 369.1 L208.7 367.1 L213.2 365.0 L217.6 362.9 L222.0 360.8 L226.4 358.6 L230.9 356.4 L235.3 354.1 L239.7 351.8 L244.1 349.5 L248.6 347.1 L253.0 344.7 L257.4 342.2 L261.8 339.7 L266.3 337.2 L270.7 334.5 L275.1 331.9 L279.5 329.2 L284.0 326.4 L288.4 323.6 L292.8 320.7 L297.2 317.7 L301.7 314.7 L306.1 311.6 L310.5 308.5 L314.9 305.2 L319.4 301.9 L323.8 298.5 L328.2 295.0 L332.6 291.5 L337.1 287.8 L341.5 284.0' fill='none' stroke='#0f766e' stroke-width='2.6' stroke-dasharray='5 4' stroke-linejoin='round'/><path d='M76.0 418.0 L79.9 416.1 L83.8 414.3 L87.7 412.4 L91.6 410.5 L95.4 408.6 L99.3 406.7 L103.2 404.8 L107.1 402.8 L111.0 400.9 L114.9 398.9 L118.8 397.0 L122.7 395.0 L126.6 393.0 L130.4 391.0 L134.3 389.0 L138.2 387.0 L142.1 385.0 L146.0 383.0 L149.9 380.9 L153.8 378.9 L157.7 376.8 L161.6 374.7 L165.4 372.6 L169.3 370.5 L173.2 368.4 L177.1 366.3 L181.0 364.1 L184.9 362.0 L188.8 359.8 L192.7 357.6 L196.6 355.4 L200.4 353.2 L204.3 351.0 L208.2 348.8 L212.1 346.5 L216.0 344.2 L219.9 341.9 L223.8 339.6 L227.7 337.3 L231.6 335.0 L235.4 332.6 L239.3 330.3 L243.2 327.9 L247.1 325.5 L251.0 323.0 L254.9 320.6 L258.8 318.1 L262.7 315.6 L266.6 313.1 L270.4 310.6 L274.3 308.0 L278.2 305.5 L282.1 302.9 L286.0 300.3 L289.9 297.6 L293.8 294.9 L297.7 292.2 L301.6 289.5 L305.4 286.8 L309.3 284.0' fill='none' stroke='#1d4ed8' stroke-width='2.7' stroke-linejoin='round'/><path d='M76.0 418.0 L79.5 415.8 L83.0 413.5 L86.5 411.3 L90.0 409.1 L93.5 406.8 L97.0 404.6 L100.5 402.4 L104.0 400.1 L107.5 397.9 L111.0 395.7 L114.5 393.4 L118.0 391.2 L121.5 389.0 L125.0 386.7 L128.5 384.5 L132.0 382.3 L135.5 380.0 L139.0 377.8 L142.5 375.6 L146.0 373.3 L149.5 371.1 L153.0 368.9 L156.5 366.6 L160.0 364.4 L163.5 362.2 L167.0 359.9 L170.5 357.7 L174.0 355.5 L177.5 353.2 L181.0 351.0 L184.5 348.8 L188.0 346.5 L191.5 344.3 L195.0 342.1 L198.5 339.8 L202.0 337.6 L205.5 335.4 L209.0 333.1 L212.5 330.9 L216.0 328.7 L219.5 326.4 L223.0 324.2 L226.5 322.0 L230.0 319.7 L233.5 317.5 L237.0 315.3 L240.5 313.0 L244.0 310.8 L247.5 308.6 L251.0 306.3 L254.5 304.1 L258.0 301.9 L261.5 299.6 L265.0 297.4 L268.5 295.2 L272.0 292.9 L275.5 290.7 L279.0 288.5 L282.5 286.2 L286.0 284.0' fill='none' stroke='#c2410c' stroke-width='2.6' stroke-dasharray='7 3' stroke-linejoin='round'/><line class='guide' x1='286.0' y1='284.0' x2='286.0' y2='418.0' stroke='#c2410c' stroke-width='1.3' stroke-dasharray='5 3'/><line class='guide' x1='309.3' y1='284.0' x2='309.3' y2='418.0' stroke='#1d4ed8' stroke-width='1.3' stroke-dasharray='5 3'/><line class='guide' x1='341.5' y1='284.0' x2='341.5' y2='418.0' stroke='#0f766e' stroke-width='1.3' stroke-dasharray='5 3'/><circle cx='286.0' cy='284.0' r='4.4' fill='#c2410c' stroke='#ffffff' stroke-width='1.2'/><circle cx='309.3' cy='284.0' r='4.4' fill='#1d4ed8' stroke='#ffffff' stroke-width='1.2'/><circle cx='341.5' cy='284.0' r='4.4' fill='#0f766e' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='276.0' y='268.0' font-size='16.3' font-weight='700' text-anchor='end' fill='#c2410c'>0.50</text><text class='svg-math' x='313.3' y='246.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#1d4ed8'>0.556</text><text class='svg-math' x='351.5' y='268.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#0f766e'>0.632</text><rect x='468.0' y='212.0' width='180.0' height='196.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><text class='svg-math' x='480.0' y='240.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#1f2933'>B = μ cot α</text><line x1='480.0' y1='270.0' x2='502.0' y2='270.0' stroke='#0f766e' stroke-width='2.6' stroke-dasharray='5 4'/><text class='svg-math' x='510.0' y='275.0' font-size='16.3' text-anchor='start' fill='#0f766e'>B=0 (0.632)</text><line x1='480.0' y1='306.0' x2='502.0' y2='306.0' stroke='#1d4ed8' stroke-width='2.7'/><text class='svg-math' x='510.0' y='311.0' font-size='16.3' text-anchor='start' fill='#1d4ed8'>B=0.5 (0.556)</text><line x1='480.0' y1='342.0' x2='502.0' y2='342.0' stroke='#c2410c' stroke-width='2.6' stroke-dasharray='7 3'/><text class='svg-math' x='510.0' y='347.0' font-size='16.3' text-anchor='start' fill='#c2410c'>B=1.0 (0.50)</text><line class='guide' x1='480.0' y1='380.0' x2='502.0' y2='380.0' stroke='#b91c1c' stroke-width='1.6' stroke-dasharray='5 3'/><text x='510.0' y='385.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#b91c1c'>항복 한계 1.0</text></svg>",
+            "afterParagraph": 10,
+            "title": "원추 다이 선재 인발의 슬래브 평형과 감소율 한계",
+            "caption": "출구 인발응력이 항복강도에 닿는 지점이 1패스 최대 단면감소율 상한을 결정합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-slab-forging-drawing-b1",
+            "anchor": "평면변형 단조 슬래브 평형을 적분하면 가장자리 \\(2k\\)에서 중심부로 압력이 솟아오르는 마찰 언덕이 형성되며, \\(\\mu p\\)가 전단 항복강도 \\(k\\)에 닿으면 고착 마찰로 전환해야 합니다.",
+            "prose": "대변형 소성가공에서는 탄성 변형을 무시한 **강체-완전소성** 이상화를 쓰며, 폭 \\(2a\\), 두께 \\(h\\)인 평면변형 단조 소재의 평면변형 항복응력은 [[ch02:sec-vonmises-oct|2장]] von Mises 기준에서 \\(2k = \\frac{2}{\\sqrt{3}}\\sigma_o\\)입니다. 미소 슬래브 \\(dx\\)의 \\(x\\)방향 힘 평형과 경계 조건 \\(p(a) = 2k\\)를 적분하면 중심(\\(x = 0\\))으로 갈수록 압력이 치솟는 **마찰 언덕(friction hill)**이 얻어집니다.\n\n\\(p(x) = 2k\\, e^{\\frac{2\\mu}{h}(a - x)}, \\qquad p_{\\text{avg}} = \\frac{2k h}{2\\mu a}\\left(e^{\\frac{2\\mu a}{h}} - 1\\right) \\qquad (\\text{Coulomb 마찰 } \\tau_f = \\mu p)\\)\n\n\\(p(x) = 2k\\left[1 + \\frac{m_f}{h}(a - x)\\right], \\qquad p_{\\text{avg}} = 2k\\left(1 + \\frac{m_f a}{2h}\\right) \\qquad (\\text{점착 전단마찰 } \\tau_f = m_f k)\\)\n\n계면 마찰 전단응력 \\(\\mu p\\)는 모재 내부가 버틸 수 있는 전단 항복강도 \\(k\\)를 넘을 수 없으므로, \\(\\mu p \\ge k\\)인 영역부터는 지수식 대신 선형 점착 마찰(\\(\\tau_f = k\\))로 모델링을 전환해야 비현실적 압력 폭증을 막습니다.\n\n슬래브 해석법(slab method)은 단조 소재를 폭 방향 미소 수직 기둥(\\(dx\\))으로 잘라 \\(x\\)방향 수평 힘 평형 \\(h\\,d\\sigma_x - 2\\tau_f\\,dx = 0\\)을 세우고, 평면변형률 항복조건 \\(p + \\sigma_x = 2k\\)(\\(p = -\\sigma_y\\))을 대입해 \\(dp = -\\frac{2\\tau_f}{h}\\,dx\\) 미분방정식을 적분하는 고전 소성가공 기법입니다. 자유 가장자리(\\(x = a\\))에서는 측면 수평응력 \\(\\sigma_x(a) = 0\\)이므로 경계 압력이 \\(p(a) = 2k\\)로 확정되며, 중심 \\(x = 0\\)을 향해 적분할수록 금형-소재 계면 마찰이 소재의 바깥 유동을 막아 압력이 지수적(Coulomb 마찰) 또는 선형적(점착 전단마찰)으로 솟아오릅니다. 예컨대 폭 \\(2a = 60\\,\\mathrm{mm}\\)(\\(a = 30\\,\\mathrm{mm}\\)), 높이 \\(h = 10\\,\\mathrm{mm}\\), \\(k = 180\\,\\mathrm{MPa}\\), \\(\\mu = 0.10\\) 단조에서 중심 최대 압력은 \\(p_{\\max} = 360\\,e^{0.600} = 656\\,\\mathrm{MPa}\\)에 달해 가장자리 압력의 1.82배가 됩니다.\n\n같은 슬래브 마찰 언덕 원리를 반지름 \\(R\\)의 롤로 두께 \\(h_0 \\to h_f\\)를 줄이는 평판 압연에 근사 적용하면, 접촉 투영 길이 \\(L_c = \\sqrt{R(h_0 - h_f)}\\)와 평균 두께 \\(\\bar{h} = \\frac{h_0 + h_f}{2}\\)를 사용해 간이 평균 압연 압력 \\(p_{\\mathrm{avg}} = 2k\\left(1 + \\frac{\\mu L_c}{h_0 + h_f}\\right)\\)를 추정할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-06-slab-friction-hill",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "슬래브 힘 평형 유도와 Coulomb-고착 마찰 전환 경계",
+              "chunks": [
+                "h\\frac{dp}{dx} = -2\\tau_f, \\qquad p(a) = 2k = \\frac{2}{\\sqrt{3}}\\sigma_o, \\qquad \\tau_f = \\min(\\mu p,\\; k)"
+              ],
+              "items": [
+                "형상비 \\(\\frac{a}{h}\\) 민감도: 소재가 납작해져 \\(\\frac{a}{h}\\)가 커질수록 마찰 언덕의 중심 첨두 압력이 급격히 높아지므로, 박판 열간·냉간 단조에서는 윤활 관리가 프레스 용량과 금형 수명을 결정합니다.",
+                "고착 마찰 전환 조건: Coulomb 마찰이 \\(\\mu p > k\\)에 도달하면 계면에서 미끄러지는 대신 소재 내부가 전단 항복하므로, \\(p_s = \\frac{k}{\\mu}\\) 지점 안쪽에서는 반드시 \\(\\tau_f = k\\) 선형 기울기로 전환해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-slab-forging-drawing-b2",
+            "anchor": "원추 다이 선재 인발의 출구 응력 \\(\\sigma_{xf}\\)는 선재 파단을 막기 위해 \\(\\sigma_o\\) 이하여야 하며, 이상 무마찰 극한(\\(B \\to 0\\))에서도 1패스 최대 단면감소율은 \\(1 - e^{-1} = 63.2\\,\\%\\)로 제한됩니다.",
+            "prose": "원형 선재를 반각 \\(\\alpha\\)인 원추 다이로 단면적 \\(A_i \\to A_f\\)(감소율 \\(r = 1 - \\frac{A_f}{A_i} = 1 - \\left(\\frac{D_f}{D_i}\\right)^2\\))로 당기는 **선재 인발(wire drawing)**에서는 마찰 매개변수 \\(B = \\mu\\cot\\alpha\\)와 입구 배면 인장응력 \\(\\sigma_{xb}\\)을 포함한 슬래브 평형으로 출구 인발응력 \\(\\sigma_{xf}\\)를 구합니다.\n\n\\(\\sigma_{xf} = \\sigma_o \\frac{1 + B}{B}\\left[1 - (1 - r)^B\\right] + \\sigma_{xb}(1 - r)^B \\le \\sigma_o, \\qquad B = \\mu\\cot\\alpha\\)\n\n출구 선재가 끊어지지 않으려면 \\(\\sigma_{xf} \\le \\sigma_o\\)여야 합니다. 배면 인장이 없고 마찰이 0인 이상 극한(\\(B \\to 0\\))에서도 \\(\\sigma_{xf} = \\sigma_o\\ln\\frac{1}{1 - r} \\le \\sigma_o\\)이므로 1패스 이론 최대 단면감소율은 \\(r_{\\max} = 1 - e^{-1} \\approx 63.2\\,\\%\\)를 넘길 수 없으며, 배면 인장은 다이 면압을 줄이는 대신 출구 응력을 높여 최대 감소율을 더 줄입니다.\n\n원추 다이 선재 인발의 슬래브 평형에서 \\(B = \\mu\\cot\\alpha\\)는 다이 반각 \\(\\alpha\\)가 작아질수록 다이-선재 접촉 길이가 길어져 마찰 손실이 커지는 효과를 집약합니다. 반대로 다이 반각 \\(\\alpha\\)가 지나치게 크면 슬래브법이 생략한 잉여 전단 변형(redundant work)이 급증하므로, 실제 인발 현장에는 마찰 손실과 잉여 변형 손실 합이 최소가 되는 **최적 다이 반각**(보통 \\(6^\\circ\\sim 12^\\circ\\))이 존재합니다. 입구에 배면 인장응력 \\(\\sigma_{xb} > 0\\)을 걸면 항복 조건 \\(p + \\sigma_x = \\sigma_o\\)에 따라 다이 벽면 수직압력 \\(p\\)가 줄어들어 다이 마모가 크게 감소하지만, 출구 인발응력에 \\(\\sigma_{xb}(1-r)^B\\) 항이 더해져 출구 선재가 끊어지지 않는 최대 단면감소율 \\(r\\)은 그만큼 낮아지는 트레이드오프가 발생합니다.\n\n마찰과 잉여 전단 변형을 모두 무시한 평면변형률 압출(두께 \\(h_0 \\to h_f\\))의 이상 압출 압력은 단조와 같은 평면변형 항복응력 \\(2k = \\frac{2}{\\sqrt{3}}Y\\)에 대수 진변형률 \\(\\varepsilon = \\ln\\frac{h_0}{h_f}\\)을 곱해 \\(p_{\\mathrm{ideal}} = \\frac{2}{\\sqrt{3}}Y\\ln\\frac{h_0}{h_f}\\)로 얻어집니다.",
+            "stageState": {
+              "assetId": "fig-06-wire-drawing",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "선재 인발 파단 상한과 이상 일 63.2 % 극한 증명",
+              "chunks": [
+                "\\lim_{B \\to 0}\\sigma_{xf} = \\sigma_o\\ln\\frac{A_i}{A_f} = \\sigma_o\\ln\\frac{1}{1-r} \\le \\sigma_o \\;\\Longrightarrow\\; r_{\\max} = 1 - e^{-1} \\approx 63.2\\,\\%"
+              ],
+              "items": [
+                "단면감소율 정의 확인: 원형 선재에서는 \\(r = 1 - \\frac{A_f}{A_i} = 1 - \\left(\\frac{D_f}{D_i}\\right)^2\\)이므로 직경 감소율과 단면적 감소율을 혼동하지 않아야 합니다.",
+                "배면 인장 설계 트레이드오프: 다단 연속 인발기에서 적정 배면 인장 \\(\\sigma_{xb}\\)을 인가하면 다이 면압과 윤활막 파손을 억제해 공구 수명을 늘리는 대신, 각 패스의 단면감소율을 \\(\\sigma_{xf} < \\sigma_o\\) 여유 안으로 보수 조정해야 합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-slab-01",
+            "title": "무마찰 이상 선재 인발의 1패스 최대 단면감소율",
+            "prompt": "마찰과 배면 인장이 전혀 없는 이상적인 원형 선재 인발(\\(\\mu = 0\\))에서 선재가 끊어지지 않고 1패스에 줄일 수 있는 이론 최대 단면감소율 \\(r_{\\max}\\)은 얼마인가요?",
+            "answer": "약 63.2 %입니다 — \\(\\sigma_{xf} = \\sigma_o\\ln\\frac{1}{1 - r} \\le \\sigma_o\\)에서 \\(r_{\\max} = 1 - e^{-1} = 0.632\\)가 되기 때문입니다."
+          },
+          {
+            "id": "wu-ch06-slab-02",
+            "title": "고압 단조에서 Coulomb 지수식이 고착 마찰로 바뀌는 경계",
+            "prompt": "단조 폭 대 높이 비가 매우 커서 중심부 압력 \\(p\\)가 급등할 때 Coulomb 마찰식 \\(\\tau_f = \\mu p\\)을 끝까지 적용하면 안 되는 물리적 한계는 무엇인가요?",
+            "answer": "계면 마찰 전단응력 \\(\\mu p\\)가 모재 내부의 전단 항복강도 \\(k\\)에 도달하면 계면 슬립 대신 표면 직하부 모재 내부 전단(고착 마찰 \\(\\tau_f = k\\))이 지배하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "단조 마찰 모델 전환 판별과 선재 인발 한계 조건",
+          "prompt": "납작한 평판 단조의 중심 압력 계산과 원추 다이 선재 인발의 최대 감소율 산정에서 첫 점검을 고르시오.",
+          "slot1Label": "① Coulomb 마찰 단조식 적용 시 반드시 확인해야 할 고착 마찰 전이 조건",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "계면 마찰응력 \\(\\mu p\\)가 전단 항복강도 \\(k\\)를 넘는지 확인하고 초과 구간은 \\(\\tau_f = k\\)로 전환"
+            },
+            {
+              "id": "b",
+              "label": "\\(p(x)\\)가 \\(\\sigma_o\\)보다 작아지는 지점부터 탄성식으로 전환"
+            },
+            {
+              "id": "c",
+              "label": "\\(\\mu p > k\\)여도 지수식을 끝까지 적용해야 정확함"
+            }
+          ],
+          "slot2Label": "② 선재 인발 입구에 배면 인장응력 \\(\\sigma_{xb} > 0\\)을 추가로 걸었을 때 나타나는 두 효과",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "다이 접촉 면압과 마모는 줄지만 출구 인발응력 \\(\\sigma_{xf}\\)가 올라가 1패스 최대 감소율은 줄어듦"
+            },
+            {
+              "id": "y",
+              "label": "다이 면압 감소로 마찰 손실이 줄어 출구 인발응력이 낮아지고 1패스 최대 단면감소율이 63.2 %를 넘김"
+            },
+            {
+              "id": "z",
+              "label": "입구 쪽 배면 인장은 다이 내부 응력 분포만 바꿀 뿐 다이 면압과 출구 인발응력에는 영향 없음"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "계면 전단응력은 \\(k\\)를 넘을 수 없어 \\(\\mu p > k\\) 구간은 고착 마찰로 전환하며, 배면 인장은 다이 면압을 줄이는 대신 출구 응력을 높여 최대 감소율을 낮춥니다.",
+          "errMsg": "고착 한계 \\(\\mu p \\le k\\)를 무시하면 하중이 비현실적으로 폭증하며, 배면 인장은 \\(\\sigma_{xf}\\)에 양의 항 \\(\\sigma_{xb}(1-r)^B\\)을 더해 파단 한계에 더 빨리 닿게 합니다.",
+          "objectives": [
+            "lo1"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch06-slab-forging",
+          "title": "평면변형 단조의 마찰 언덕 중심 압력과 고착 한계 검산",
+          "given": "폭 \\(2a = 50.0\\,\\mathrm{mm}\\)(\\(a = 25.0\\,\\mathrm{mm}\\)), 높이 \\(h = 8.00\\,\\mathrm{mm}\\), 전단 항복강도 \\(k = 160\\,\\mathrm{MPa}\\)인 강체-완전소성 소재를 Coulomb 마찰계수 \\(\\mu = 0.080\\) 조건에서 평면변형 단조합니다.",
+          "objectives": [
+            "lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 지수 인자는 \\(\\frac{2\\mu a}{h} = \\frac{2(0.080)(25.0)}{8.00} = 0.500\\)이므로 중심부(\\(x = 0\\)) 최대 압력은 \\(p_{\\max} = 2k\\,e^{0.500} = 320\\,e^{0.500} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(528\\,\\mathrm{MPa}\\)",
+              "explain": "\\(320 \\times 1.6487 = 527.6 \\approx 528\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: 중심부 계면 마찰 전단응력은 \\(\\mu p_{\\max} = 0.080 \\times 527.6 =\\) ___BLANK_2___ 이므로 전단 항복강도 \\(k = 160\\,\\mathrm{MPa}\\) 미만이어서 전 구간 Coulomb 마찰 가정이 성립합니다.",
+              "blankId": "B2",
+              "ans": "\\(42.2\\,\\mathrm{MPa}\\)",
+              "explain": "\\(42.2\\,\\mathrm{MPa} < 160\\,\\mathrm{MPa}\\)이므로 고착 마찰로 전이되지 않습니다."
+            },
+            {
+              "text": "3단계: 전체 접촉 폭에 걸친 평균 단조 압력은 \\(p_{\\text{avg}} = \\frac{320}{0.500}(e^{0.500} - 1) =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(415\\,\\mathrm{MPa}\\)",
+              "explain": "\\(640 \\times (1.6487 - 1) = 415.2 \\approx 415\\,\\mathrm{MPa}\\)로 무마찰 \\(320\\,\\mathrm{MPa}\\)보다 29.7 % 높습니다."
+            }
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-06-coulomb-exceeds-shear-yield",
+            "belief": "고압 열간압연이나 밀폐형 성형 공정에서도 다이와 공작물 계면의 전단저항이 접촉 수직응력에 비례해 \\(\\tau_f = \\mu p\\) 대로 제한 없이 상승한다고 가정합니다.",
+            "refute": "접촉면 직하부 결정립이 버틸 수 있는 전단 한계는 모재 내부 전단 강도 \\(k\\) 이므로, \\(\\mu p\\) 가 \\(k\\) 에 도달한 경계부터는 계면 슬립 대신 표면층 내부 전단이 지배하는 점착 한계(\\(\\tau_f = k\\), \\(m_f = 1\\)) 로 모형을 바꾸어야 합니다.",
+            "why": "모재 표면 바로 아래 원소는 모어원 전단 반경이 \\(k\\) 를 넘는 응력 상태를 견디지 못하고 먼저 소성 유동하기 때문입니다.",
+            "model": "지수식을 적용하기 전에 \\(\\mu p\\) 와 \\(k\\) 의 대소를 먼저 점검해, 초과 구간을 선형 점착 구배로 매끄럽게 이어 줍니다.",
+            "note": "계면 마찰 전단응력 \\(\\mu p\\) 는 모재 전단 항복강도 \\(k\\) 를 상한으로 삼습니다."
+          },
+          {
+            "id": "pit-06-friction-limit",
+            "belief": "단조 폭 대 높이 비가 아무리 커져도 Coulomb 마찰 언덕 지수식을 끝까지 그대로 써도 됩니다.",
+            "refute": "계면 마찰응력이 재료의 전단 항복응력 k 에 도달하면 더 이상 미끄러지지 않는 고착 마찰로 바뀌므로 단순 지수식은 하중을 비현실적으로 폭증시킵니다.",
+            "why": "금속 계면이 견딜 수 있는 최대 전단응력은 전단 항복응력을 넘을 수 없기 때문입니다.",
+            "model": "언제나 계면 전단응력과 전단 항복응력을 비교해 고착 구간으로 전환합니다.",
+            "note": "단조 마찰 언덕은 고착 마찰 한계를 반드시 검산해야 합니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-slipline-hencky",
+        "num": "6.2절",
+        "heading": "평면변형률 미끄럼선장과 Hencky 방정식",
+        "topicTag": "미끄럼선장, Hencky 방정식, Geiringer 방정식, Prandtl 평펀치 압입",
+        "defaultAsset": "fig-06-prandtl-slipline",
+        "assets": [
+          "fig-06-prandtl-slipline",
+          "causal-ch06-forming"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-prandtl-slipline",
+            "kind": "structural",
+            "groundClass": "other",
+            "anchorText": "대표 응용인 마찰 없는",
+            "rationale": "Prandtl 평펀치 아래 강체 쐐기, 모서리를 중심으로 90도 회전하는 대칭 부채꼴 전단장(좌우 대칭 반전으로 좌측 부채꼴은 방사 α-선·원호 β-선, 우측 부채꼴은 방사 β-선·원호 α-선), 자유표면 출구 쐐기로 이어지는 미끄럼선장과 압력 상승 \\(2k\\left(1 + \\frac{\\pi}{2}\\right)\\) 구조를 보여줍니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1.5 660 320.0' role='img' aria-label='Prandtl 평펀치 압입 미끄럼선장: 펀치 압력 p_punch, 영역 A(45도 쐐기), 좌우 대칭 반전된 90도 부채꼴(좌 방사 α·원호 β, 우 방사 β·원호 α), 자유표면 출구 영역 B'><text data-emph='title' x='330.0' y='20.0' font-size='18.0' font-weight='700' text-anchor='middle' fill='#1f2933'>Prandtl 평펀치 압입 미끄럼선장과 90° 회전장</text><line x1='24.0' y1='128.0' x2='148.0' y2='128.0' stroke='#1f2933' stroke-width='2.2'/><line x1='260.0' y1='128.0' x2='384.0' y2='128.0' stroke='#1f2933' stroke-width='2.2'/><path d='M148.0 128.0 L204.0 128.0 L260.0 128.0 L204.0 184.0 Z' fill='#dbeafe' fill-opacity='0.65' stroke='#1d4ed8' stroke-width='2.2' stroke-linejoin='round'/><path d='M260.0 128.0 L316.0 128.0 L372.0 128.0 L316.0 184.0 Z' fill='#dcfce7' fill-opacity='0.75' stroke='#15803d' stroke-width='2.2' stroke-linejoin='round'/><path d='M148.0 128.0 L92.0 128.0 L36.0 128.0 L92.0 184.0 Z' fill='#dcfce7' fill-opacity='0.75' stroke='#15803d' stroke-width='2.2' stroke-linejoin='round'/><line x1='260.0' y1='128.0' x2='290.3' y2='201.2' stroke='#0f766e' stroke-width='1.5'/><line x1='148.0' y1='128.0' x2='178.3' y2='201.2' stroke='#0f766e' stroke-width='1.5'/><line x1='260.0' y1='128.0' x2='260.0' y2='207.2' stroke='#0f766e' stroke-width='1.5'/><line x1='148.0' y1='128.0' x2='148.0' y2='207.2' stroke='#0f766e' stroke-width='1.5'/><line x1='260.0' y1='128.0' x2='229.7' y2='201.2' stroke='#0f766e' stroke-width='1.5'/><line x1='148.0' y1='128.0' x2='117.7' y2='201.2' stroke='#0f766e' stroke-width='1.5'/><line x1='260.0' y1='128.0' x2='316.0' y2='184.0' stroke='#0f766e' stroke-width='2.2'/><line x1='148.0' y1='128.0' x2='92.0' y2='184.0' stroke='#0f766e' stroke-width='2.2'/><path d='M204.0 184.0 L207.0 186.9 L210.2 189.5 L213.4 192.1 L216.9 194.4 L220.4 196.6 L224.0 198.6 L227.8 200.3 L231.6 201.9 L235.5 203.3 L239.5 204.5 L243.5 205.5 L247.6 206.2 L251.7 206.8 L255.9 207.1 L260.0 207.2 L264.1 207.1 L268.3 206.8 L272.4 206.2 L276.5 205.5 L280.5 204.5 L284.5 203.3 L288.4 201.9 L292.2 200.3 L296.0 198.6 L299.6 196.6 L303.1 194.4 L306.6 192.1 L309.8 189.5 L313.0 186.9 L316.0 184.0' fill='none' stroke='#c2410c' stroke-width='2.6' stroke-linecap='round'/><path d='M204.0 184.0 L201.0 186.9 L197.8 189.5 L194.6 192.1 L191.1 194.4 L187.6 196.6 L184.0 198.6 L180.2 200.3 L176.4 201.9 L172.5 203.3 L168.5 204.5 L164.5 205.5 L160.4 206.2 L156.3 206.8 L152.1 207.1 L148.0 207.2 L143.9 207.1 L139.7 206.8 L135.6 206.2 L131.5 205.5 L127.5 204.5 L123.5 203.3 L119.6 201.9 L115.8 200.3 L112.0 198.6 L108.4 196.6 L104.9 194.4 L101.4 192.1 L98.2 189.5 L95.0 186.9 L92.0 184.0' fill='none' stroke='#c2410c' stroke-width='2.6' stroke-linecap='round'/><path class='guide' d='M227.5 160.5 L229.7 162.5 L232.0 164.4 L234.5 166.2 L237.0 167.8 L239.7 169.2 L242.4 170.4 L245.2 171.5 L248.1 172.4 L251.0 173.1 L254.0 173.5 L257.0 173.8 L260.0 173.9 L263.0 173.8 L266.0 173.5 L269.0 173.1 L271.9 172.4 L274.8 171.5 L277.6 170.4 L280.3 169.2 L283.0 167.8 L285.5 166.2 L288.0 164.4 L290.3 162.5 L292.5 160.5' fill='none' stroke='#c2410c' stroke-width='1.4' stroke-dasharray='4 3'/><path class='guide' d='M180.5 160.5 L178.3 162.5 L176.0 164.4 L173.5 166.2 L171.0 167.8 L168.3 169.2 L165.6 170.4 L162.8 171.5 L159.9 172.4 L157.0 173.1 L154.0 173.5 L151.0 173.8 L148.0 173.9 L145.0 173.8 L142.0 173.5 L139.0 173.1 L136.1 172.4 L133.2 171.5 L130.4 170.4 L127.7 169.2 L125.0 167.8 L122.5 166.2 L120.0 164.4 L117.7 162.5 L115.5 160.5' fill='none' stroke='#c2410c' stroke-width='1.4' stroke-dasharray='4 3'/><rect x='148.0' y='84.0' width='112.0' height='44.0' fill='#e2e8f0' stroke='#3a4252' stroke-width='1.8'/><line x1='204.0' y1='44.0' x2='204.0' y2='72.5' stroke='#b91c1c' stroke-width='2.6'/><path d='M204.00 82.00 L200.00 72.50 L208.00 72.50 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><text x='220.0' y='66.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#b91c1c'><tspan font-style='italic'>p</tspan><tspan dy='4.5' font-size='84%'>punch</tspan></text><text class='svg-math' x='204.0' y='158.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#1d4ed8'>A</text><text class='svg-math' x='316.0' y='158.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#15803d'>B</text><text class='svg-math' x='92.0' y='158.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#15803d'>B</text><text class='svg-math' x='80.0' y='114.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#15803d'>45°</text><text class='svg-math' x='148.0' y='233.2' font-size='16.3' font-weight='700' text-anchor='middle' fill='#c2410c'>β-선 (90°)</text><text class='svg-math' x='260.0' y='233.2' font-size='16.3' font-weight='700' text-anchor='middle' fill='#c2410c'>α-선 (90°)</text><rect x='404.0' y='44.0' width='244.0' height='270.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><line x1='414.0' y1='72.0' x2='435.0' y2='72.0' stroke='#b91c1c' stroke-width='2.4'/><path d='M444.00 72.00 L435.00 75.50 L435.00 68.50 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><text x='450.0' y='77.0' font-size='16.3' font-weight='700' text-anchor='start' fill='#b91c1c'><tspan font-style='italic'>p</tspan><tspan dy='4.5' font-size='84%'>punch</tspan><tspan dy='-4.5' font-size='100%'> = 5.14k</tspan></text><rect x='414.0' y='100.0' width='22.0' height='14.0' rx='2' fill='#dbeafe' stroke='#1d4ed8' stroke-width='1.4'/><text x='450.0' y='112.0' font-size='16.3' text-anchor='start' fill='#1d4ed8'>영역 A: 펀치 아래 쐐기</text><rect x='414.0' y='136.0' width='22.0' height='14.0' rx='2' fill='#dcfce7' stroke='#15803d' stroke-width='1.4'/><text x='450.0' y='148.0' font-size='16.3' text-anchor='start' fill='#15803d'>영역 B: 자유표면 (p = k)</text><line x1='414.0' y1='180.0' x2='436.0' y2='180.0' stroke='#0f766e' stroke-width='2.2'/><text x='450.0' y='185.0' font-size='16.3' text-anchor='start' fill='#0f766e'>방사선 (좌 α · 우 β)</text><line x1='414.0' y1='216.0' x2='436.0' y2='216.0' stroke='#c2410c' stroke-width='2.6'/><text x='450.0' y='221.0' font-size='16.3' text-anchor='start' fill='#c2410c'>90° 원호 (좌 β · 우 α)</text><g class='frac'><text x='479.59' y='258' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='16.3' text-anchor='end' fill='#475569'>좌 Δφ=+</text><g class='frac'><text x='489.63' y='247.76' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='16.3' text-anchor='middle' fill='#475569'>π</text><line x1='481.69' y1='254.06' x2='497.57' y2='254.06' stroke='#475569' stroke-width='1.06' stroke-linecap='butt'/><text x='489.63' y='271.92' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='16.3' text-anchor='middle' fill='#475569'>2</text></g><text x='565.26' y='258' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='16.3' text-anchor='end' fill='#475569'>· 우 −</text><g class='frac'><text x='575.3' y='247.76' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='16.3' text-anchor='middle' fill='#475569'>π</text><line x1='567.37' y1='254.06' x2='583.24' y2='254.06' stroke='#475569' stroke-width='1.06' stroke-linecap='butt'/><text x='575.3' y='271.92' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='16.3' text-anchor='middle' fill='#475569'>2</text></g></g><text x='414.0' y='298.0' font-size='16.3' text-anchor='start' fill='#475569'>정수압 상승 Δp = πk</text></svg>",
+            "afterParagraph": 6,
+            "title": "Prandtl 평펀치 압입의 미끄럼선장과 90도 회전장",
+            "caption": "자유표면에서 90도 부채꼴 회전장을 따라 정수압이 증가해 펀치 압력이 5.14k에 이릅니다.",
+            "tabLabel": "① Prandtl 미끄럼선장"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-slipline-hencky-b1",
+            "anchor": "평면변형률 강체-완전소성 유동은 정수압 \\(p\\)와 최대전단 방향각 \\(\\phi\\) 두 변수로 압축되며, 직교 특성선을 따라 Hencky 방정식 \\(p \\pm 2k\\phi = C\\)과 Geiringer 속도 방정식이 성립합니다.",
+            "prose": "평면변형률 소성 유동(\\(\\varepsilon_z = 0\\))에서는 체적 불변 때문에 면외 응력이 평균 수직응력 \\(\\sigma_z = -p\\)와 같아지고, 면내 두 주응력은 \\(\\sigma_1 = -p + k,\\ \\sigma_2 = -p - k\\)가 되어 전 영역의 응력이 **정수압 압력** \\(p\\)와 최대전단응력선 회전각 \\(\\phi\\) 두 변수로 결정됩니다.\n\n서로 직교하는 최대전단 특성선 족(\\(\\alpha\\)-선, \\(\\beta\\)-선)을 따라 힘 평형을 적분한 식이 **Hencky 방정식**이며, 비압축성 속도장 조건에서 유도되는 식이 **Geiringer 방정식**입니다.\n\n\\(p + 2k\\phi = C_1 \\quad (\\alpha\\text{-선}), \\qquad p - 2k\\phi = C_2 \\quad (\\beta\\text{-선})\\)\n\n\\(du_\\alpha - u_\\beta\\,d\\phi = 0 \\quad (\\alpha\\text{-선}), \\qquad du_\\beta + u_\\alpha\\,d\\phi = 0 \\quad (\\beta\\text{-선})\\)\n\n평면변형률 미끄럼선장(slip-line field) 이론은 슬래브법이 무시한 전단응력 분포와 2차원 소성 유동 기하를 엄밀하게 풀어냅니다. 부피 불변(\\(\\dot{\\varepsilon}_x + \\dot{\\varepsilon}_y = 0\\))과 평면변형률(\\(\\dot{\\varepsilon}_z = 0\\)) 조건에서 Levy-Mises 유동칙은 면외 응력이 정확히 면내 평균응력 \\(\\sigma_z = \\frac{\\sigma_x + \\sigma_y}{2} = -p\\)임을 강제하고, 모든 소성 영역의 모어원 반지름이 전단 항복강도 \\(k\\)로 고정되므로 응력 텐서 전체가 정수압 \\(p\\)와 \\(\\alpha\\)-미끄럼선 각도 \\(\\phi\\) 단 두 스칼라 장으로 축약됩니다. 여기서 최대 주응력 \\(\\sigma_1\\) 방향이 \\(\\alpha\\)-선으로부터 반시계 \\(45^\\circ\\) 회전 위치에 오도록 오른손 부호 규약을 고정하면, 직교 특성선 족을 따라 평형 미분방정식이 대수적 불변식인 Hencky 방정식으로 적분되며, Geiringer 방정식은 강체 영역과 속도 불연속 전파를 판별합니다.",
+            "stageState": {
+              "assetId": "causal-ch06-forming",
+              "step": 1
+            },
+            "rigor": {
+              "title": "미끄럼선장 (p, φ) 축약 전제와 Hencky, Geiringer 부호 규약",
+              "chunks": [
+                "\\sigma_1 = -p + k, \\qquad \\sigma_2 = -p - k, \\qquad p + 2k\\phi = C_1 \\;(\\alpha\\text{-선}), \\qquad p - 2k\\phi = C_2 \\;(\\beta\\text{-선})"
+              ],
+              "items": [
+                "적용 전제 조건: 강체-완전소성(탄성·가공경화 무시), 등방성, 평면변형률(\\(\\varepsilon_z = 0\\)), 준정적(관성·열연화 무시) 조건에서 엄밀히 성립합니다.",
+                "특성선 직교성과 회전 부호: \\(\\alpha\\)-선과 \\(\\beta\\)-선은 모든 점에서 수직 교차하며, 곡선 \\(\\alpha\\)-선을 따라 각도 \\(\\phi\\)가 변할 때 정수압 변화는 \\(\\Delta p = -2k\\Delta\\phi\\)로 방향 부호를 반드시 점검해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-slipline-hencky-b2",
+            "anchor": "마찰 없는 Prandtl 평펀치 압입에서는 자유표면 \\(p_B = k\\)에서 \\(90^\\circ\\) 부채꼴 회전장을 따라 Hencky 식을 적분해 펀치 압력 \\(p_{\\text{punch}} = 2k\\left(1 + \\frac{\\pi}{2}\\right) \\approx 5.14k\\)를 얻습니다.",
+            "prose": "대표 응용인 마찰 없는 **Prandtl 평펀치 압입**에서는 펀치 바깥 자유표면 인접 출구 삼각형에서 수직응력이 0(\\(\\sigma_y = -p_B + k = 0\\))이므로 출발 정수압이 \\(p_B = k\\)로 확정됩니다.\n\n펀치 모서리를 중심으로 \\(90^\\circ\\)(\\(\\Delta\\phi = \\frac{\\pi}{2}\\)) 회전하는 연속 부채꼴 영역을 따라 Hencky 방정식(\\(p = p_0 + 2k\\Delta\\phi\\))을 적용하면 펀치 바로 아래 정수압은 \\(p_A = k + 2k\\left(\\frac{\\pi}{2}\\right) = k(1 + \\pi)\\)가 되고, 여기에 전단 반지름 \\(k\\)를 더한 펀치면 압축 압력은 다음과 같이 닫힙니다.\n\n\\(p_{\\text{punch}} = p_A + k = 2k\\left(1 + \\frac{\\pi}{2}\\right) \\approx 5.14k = 2.57(2k)\\)\n\nPrandtl 평펀치 압입 해는 미끄럼선장이 공학 경도 시험의 물리적 의미를 어떻게 설명하는지 보여 주는 고전적 성과입니다. 펀치 바깥 자유표면 삼각형 영역에서는 표면 법선응력이 \\(\\sigma_y = 0\\)이고 재료가 좌우로 밀려 나오며 압축 \\(\\sigma_x = -2k\\)를 받으므로 \\(p_B = k\\)가 됩니다. 이 자유표면에서 중심 부채꼴을 따라 \\(\\Delta\\phi\\)만큼 회전해 펀치 밑으로 들어갈수록 정수압이 \\(p = p_0 + 2k\\Delta\\phi\\)로 선형 상승합니다. 예를 들어 \\(k = 180\\,\\mathrm{MPa}\\) 강재에서 \\(\\Delta\\phi = 60^\\circ = \\frac{\\pi}{3}\\) 회전한 점 A의 정수압은 \\(p_A = 180\\left(1 + \\frac{2\\pi}{3}\\right) = 557\\,\\mathrm{MPa}\\), 수직 압축응력은 \\(p_A + k = 737\\,\\mathrm{MPa}\\)입니다. 펀치 직하부까지 \\(90^\\circ\\)(\\(\\frac{\\pi}{2}\\)) 전체를 회전하면 \\(p_{\\text{punch}} = 2k\\left(1 + \\frac{\\pi}{2}\\right) \\approx 5.14k = 2.57(2k) \\approx 2.97\\sigma_o\\)가 되어, [[ch01:sec-other-tests|1장]]에서 배운 경도 압입 구속계수(약 3배, \\(H_V \\approx 3\\sigma_o\\))의 정확한 소성역학적 근거가 완성됩니다.",
+            "stageState": {
+              "assetId": "fig-06-prandtl-slipline",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "Prandtl 평펀치 압입 해와 경도 구속계수(~3σ_o) 연결",
+              "chunks": [
+                "p_A = k(1 + \\pi), \\qquad p_{\\text{punch}} = p_A + k = 2k\\left(1 + \\frac{\\pi}{2}\\right) \\approx 5.14k \\approx 2.97\\sigma_o"
+              ],
+              "items": [
+                "정수압과 수직압력 구분: 펀치 바로 아래의 정수압은 \\(p_A = k(1 + \\pi) \\approx 4.14k\\)이지만, 펀치 바닥에 가해지는 실제 수직 압축압력 \\(|\\sigma_y|\\)은 여기에 전단 반지름 \\(k\\)를 더한 \\(p_A + k \\approx 5.14k\\)입니다.",
+                "구속 효과의 실체: 주변의 정지 강체 재료가 펀치 아래 소성 유동을 가로막으며 높은 정수압(\\(4.14k\\))을 형성하므로, 단축 평면변형 항복압력 \\(2k\\)보다 2.57배 높은 압력이 있어야 압입이 일어납니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-slip-01",
+            "title": "평펀치 압입 압력이 단순 압축의 2.57배에 이르는 이유",
+            "prompt": "단순 단축 평면변형 압축에서는 \\(2k\\)만 가해도 항복하는 재료가 반무한 평면 위 Prandtl 평펀치 압입에서는 왜 약 \\(5.14k\\)(\\(2.57\\)배)의 압력이 필요한가요?",
+            "answer": "펀치 아래 소재가 옆으로 퍼지려 할 때 양쪽의 압입되지 않은 주변 강체 영역이 측면 구속(높은 정수압 \\(p\\))을 가하고 \\(90^\\circ\\) 부채꼴 전단 회전장을 거쳐 자유표면으로 밀어내야 하기 때문입니다."
+          },
+          {
+            "id": "wu-ch06-slip-02",
+            "title": "자유표면 출구 쐐기에서 정수압 출발값이 k인 이유",
+            "prompt": "Prandtl 미끄럼선장 해석에서 자유표면 인접 쐐기의 출발 정수압을 왜 \\(p_B = 0\\)이 아니라 \\(p_B = k\\)로 잡나요?",
+            "answer": "자유표면 수직응력이 0이므로 최대 주응력 \\(\\sigma_1 = -p_B + k = 0\\)을 만족해야 소성 항복 모어원이 성립해 \\(p_B = k\\)가 되기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "Hencky 방정식 출발 경계와 회전장 압력 증가 계산",
+          "prompt": "반무한 블록 위 마찰 없는 평펀치 압입 미끄럼선장을 풀 때 출발 경계값과 펀치면 법선 압력 변환을 고르시오.",
+          "slot1Label": "① 자유표면 인접 출구 삼각형의 정수압 \\(p_B\\) 결정식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "수직 응력이 0인 자유표면 경계이므로 정수압 성분 역시 그대로 \\(p_B = 0\\)으로 시작"
+            },
+            {
+              "id": "b",
+              "label": "최대 주응력 \\(\\sigma_1 = -p_B + k = 0\\)에서 \\(p_B = k\\)"
+            },
+            {
+              "id": "c",
+              "label": "평면변형 압축 항복응력 크기와 일치하므로 출발 정수압을 \\(p_B = 2k\\)로 설정"
+            }
+          ],
+          "slot2Label": "② 부채꼴 회전각 \\(\\Delta\\phi\\)를 거쳐 구한 펀치 아래 정수압 \\(p_A\\)로부터 펀치 수직 압력 \\(p_{\\text{punch}}\\) 산출",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "펀치 바로 아래 정수압이 압입 압력이므로 \\(p_{\\text{punch}} = p_A\\) 그대로 채택"
+            },
+            {
+              "id": "y",
+              "label": "최소 주응력 크기인 \\(p_{\\text{punch}} = p_A + k\\) 적용"
+            },
+            {
+              "id": "z",
+              "label": "모어원 반지름 \\(k\\)를 정수압에서 빼는 \\(p_{\\text{punch}} = p_A - k\\) 값으로 산정"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "y",
+          "okMsg": "자유표면에서는 \\(\\sigma_1 = -p_B + k = 0\\)에서 \\(p_B = k\\)로 출발하고, 펀치면 압축 압력은 \\(-\\sigma_2 = p_A + k\\)로 \\(k\\)를 더해 완성합니다.",
+          "errMsg": "자유표면 정수압은 0이 아니라 \\(k\\)이며, 펀치면 압축 압력은 정수압 \\(p_A\\)에 전단 반지름 \\(k\\)를 더한 \\(p_A + k\\)입니다.",
+          "objectives": [
+            "lo2"
+          ]
+        },
+        "pitfalls": []
+      },
+      {
+        "id": "sec-limit-upper-bound",
+        "num": "6.3절",
+        "heading": "극한해석과 상계 에너지법",
+        "topicTag": "상계 정리, 하계 정리, 속도 불연속면 소산, 호도그래프, 평판 단조 상계 압력",
+        "defaultAsset": "fig-06-upper-bound-hodograph",
+        "assets": [
+          "fig-06-upper-bound-hodograph",
+          "causal-ch06-forming"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-upper-bound-hodograph",
+            "kind": "structural",
+            "groundClass": "other",
+            "anchorText": "윤활 상태가 좋아져",
+            "rationale": "3-삼각형 대칭 펀치 압입 속도장과 닫힌 속도 호도그래프를 나란히 그려 속도 불연속으로부터 상계압력 6k 가 도출되는 구조를 보였습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1.5 660 359.0' role='img' aria-label='평펀치 압입 3-삼각형 상계법 속도장(블록 1, 2, 3과 정지 강체 O)과 경계선 평행 닫힌 속도 호도그래프 및 상계압력 6k 도출'><text data-emph='title' x='330.0' y='20.0' font-size='18.0' font-weight='700' text-anchor='middle' fill='#1f2933'>강체 삼각형 분할 속도장과 닫힌 호도그래프 (상계압력 6k)</text><text x='172.0' y='54.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#1f2933'>(a) 물리 속도장 (대칭 반쪽)</text><text x='488.0' y='54.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#1f2933'>(b) 닫힌 속도 호도그래프</text><line class='guide' x1='328.0' y1='42.0' x2='328.0' y2='274.0' stroke='#cbd5e1' stroke-width='1.3' stroke-dasharray='5 4'/><line class='guide' x1='82.0' y1='70.0' x2='82.0' y2='244.0' stroke='#64748b' stroke-width='1.3' stroke-dasharray='6 3'/><line x1='170.0' y1='122.0' x2='294.0' y2='122.0' stroke='#1f2933' stroke-width='2.0'/><rect x='82.0' y='92.0' width='88.0' height='30.0' fill='#e2e8f0' stroke='#3a4252' stroke-width='1.7'/><line x1='126.0' y1='58.0' x2='126.0' y2='79.0' stroke='#b91c1c' stroke-width='2.3'/><path d='M126.00 88.00 L122.40 79.00 L129.60 79.00 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='142.0' y='74.0' font-size='16.3' font-weight='500' text-anchor='start' fill='#b91c1c'>V</text><path d='M82.0 122.0 L126.0 122.0 L170.0 122.0 L82.0 210.0 Z' fill='#dbeafe' fill-opacity='0.60' stroke='#1d4ed8' stroke-width='2.2' stroke-linejoin='round'/><path d='M82.0 210.0 L126.0 210.0 L170.0 210.0 L170.0 122.0 Z' fill='#ccfbf1' fill-opacity='0.60' stroke='#0f766e' stroke-width='2.2' stroke-linejoin='round'/><path d='M170.0 122.0 L214.0 122.0 L258.0 122.0 L170.0 210.0 Z' fill='#fef3c7' fill-opacity='0.65' stroke='#c2410c' stroke-width='2.2' stroke-linejoin='round'/><text class='svg-math' x='110.0' y='156.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#1d4ed8'>1</text><text class='svg-math' x='144.0' y='190.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#0f766e'>2</text><text class='svg-math' x='198.0' y='156.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#c2410c'>3</text><text x='228.0' y='246.0' font-size='16.3' font-weight='500' text-anchor='start' fill='#475569'>O (정지)</text><g class='dim'><line x1='90.5' y1='234.0' x2='161.5' y2='234.0' stroke='#475569' stroke-width='1.3'/><path d='M82.00 234.00 L90.50 236.60 L90.50 231.40 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><path d='M170.00 234.00 L161.50 236.60 L161.50 231.40 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='126.0' y='258.0' font-size='16.3' font-weight='500' text-anchor='middle' fill='#475569'>a</text></g><g class='dim'><line x1='58.0' y1='130.5' x2='58.0' y2='201.5' stroke='#475569' stroke-width='1.3'/><path d='M58.00 122.00 L55.40 130.50 L60.60 130.50 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><path d='M58.00 210.00 L55.40 201.50 L60.60 201.50 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='46.0' y='171.0' font-size='16.3' font-weight='500' text-anchor='end' fill='#475569'>a</text></g><line x1='428.0' y1='168.0' x2='428.0' y2='237.2' stroke='#b91c1c' stroke-width='2.4'/><path d='M428.00 246.00 L424.80 237.20 L431.20 237.20 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><line x1='428.0' y1='168.0' x2='497.2' y2='168.0' stroke='#0f766e' stroke-width='2.4'/><path d='M506.00 168.00 L497.20 171.20 L497.20 164.80 Z' fill='#0f766e' stroke='#0f766e' stroke-width='0.75' stroke-linejoin='round'/><line x1='428.0' y1='252.0' x2='488.8' y2='191.2' stroke='#1d4ed8' stroke-width='2.4'/><path d='M495.03 184.97 L491.07 193.46 L486.54 188.93 Z' fill='#1d4ed8' stroke='#1d4ed8' stroke-width='0.75' stroke-linejoin='round'/><line x1='512.0' y1='168.0' x2='512.0' y2='98.8' stroke='#6d28d9' stroke-width='2.4'/><path d='M512.00 90.00 L515.20 98.80 L508.80 98.80 Z' fill='#6d28d9' stroke='#6d28d9' stroke-width='0.75' stroke-linejoin='round'/><line x1='428.0' y1='168.0' x2='488.8' y2='107.2' stroke='#c2410c' stroke-width='2.4'/><path d='M495.03 100.97 L491.07 109.46 L486.54 104.93 Z' fill='#c2410c' stroke='#c2410c' stroke-width='0.75' stroke-linejoin='round'/><circle cx='428.0' cy='168.0' r='4.2' fill='#1f2933' stroke='#ffffff' stroke-width='1.2'/><circle cx='428.0' cy='252.0' r='4.2' fill='#1d4ed8' stroke='#ffffff' stroke-width='1.2'/><circle cx='512.0' cy='168.0' r='4.2' fill='#0f766e' stroke='#ffffff' stroke-width='1.2'/><circle cx='512.0' cy='84.0' r='4.2' fill='#c2410c' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='414.0' y='173.0' font-size='16.3' font-weight='500' text-anchor='end' fill='#1f2933'>O</text><text class='svg-math' x='414.0' y='258.0' font-size='16.3' font-weight='500' text-anchor='end' fill='#1d4ed8'>1</text><text class='svg-math' x='526.0' y='174.0' font-size='16.3' font-weight='500' text-anchor='start' fill='#0f766e'>2</text><text class='svg-math' x='526.0' y='88.0' font-size='16.3' font-weight='500' text-anchor='start' fill='#c2410c'>3</text><text class='svg-math' x='414.0' y='215.0' font-size='16.3' font-weight='500' text-anchor='end' fill='#b91c1c'>V</text><text class='svg-math' x='526.0' y='131.0' font-size='16.3' font-weight='500' text-anchor='start' fill='#6d28d9'>V</text><rect x='417.51' y='108.31' width='2.80' height='1.27' rx='0.30' fill='#c2410c' stroke='none' transform='rotate(-35.54 418.92 108.95)'/><rect x='420.98' y='107.65' width='1.57' height='6.51' rx='0.30' fill='#c2410c' stroke='none' transform='rotate(-31.70 421.77 110.90)'/><rect x='424.69' y='99.55' width='1.50' height='14.40' rx='0.30' fill='#c2410c' stroke='none' transform='rotate(-164.23 425.44 106.75)'/><rect x='426.87' y='99.07' width='13.33' height='1.50' rx='0.3' fill='#c2410c' stroke='none'/><text class='svg-math' x='430.0' y='114.0' font-size='16.3' font-weight='500' text-anchor='start' fill='#c2410c'>2 V</text><rect x='485.51' y='222.31' width='2.80' height='1.27' rx='0.30' fill='#1d4ed8' stroke='none' transform='rotate(-35.54 486.92 222.95)'/><rect x='488.98' y='221.65' width='1.57' height='6.51' rx='0.30' fill='#1d4ed8' stroke='none' transform='rotate(-31.70 489.77 224.90)'/><rect x='492.69' y='213.55' width='1.50' height='14.40' rx='0.30' fill='#1d4ed8' stroke='none' transform='rotate(-164.23 493.44 220.75)'/><rect x='494.87' y='213.07' width='13.33' height='1.50' rx='0.3' fill='#1d4ed8' stroke='none'/><text class='svg-math' x='498.0' y='228.0' font-size='16.3' font-weight='500' text-anchor='start' fill='#1d4ed8'>2 V</text><text class='svg-math' x='478.0' y='154.0' font-size='16.3' font-weight='500' text-anchor='middle' fill='#0f766e'>V</text><rect x='16.0' y='282.0' width='628.0' height='74.0' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.2'/><text x='330.0' y='308.0' font-size='16.3' text-anchor='middle' fill='#1f2933'>불연속선 4개 소산: (1-2: 2kaV) + (O-2: kaV) + (2-3: kaV) + (O-3: 2kaV) = 6kaV</text><text class='svg-math' x='330.0' y='338.0' font-size='16.3' font-weight='700' text-anchor='middle' fill='#1d4ed8'>Ẇ = p<tspan dy='3.8' font-size='70%'>UB</tspan><tspan dy='-3.8' font-size='100%'> aV = 6kaV  ⇒  상계압력 p</tspan><tspan dy='3.8' font-size='70%'>UB</tspan><tspan dy='-3.8' font-size='100%'> = 6k</tspan></text></svg>",
+            "afterParagraph": 8,
+            "title": "강체 삼각형 분할과 속도 호도그래프 상계 해석",
+            "caption": "닫힌 속도 벡터 다각형으로 경계 불연속 속도를 구해 전단 소산 동력을 합산합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-limit-upper-bound-b1",
+            "anchor": "극한해석은 정적 허용 응력장의 하계(\\(P_{LB} \\le P_{\\text{exact}}\\))와 운동학 허용 속도장의 상계(\\(P_{UB} \\ge P_{\\text{exact}}\\))로 실제 붕괴 하중을 가두며, 프레스 용량 선정에는 상계법을 씁니다.",
+            "prose": "복잡한 성형 금형에서는 정확한 미끄럼선장을 구하기 어려우므로 **극한해석(limit analysis)** 두 정리로 실제 소성 붕괴 하중 \\(P_{\\text{exact}}\\)의 양쪽 경계를 협공합니다.\n\n- **하계 정리(\\(P_{LB} \\le P_{\\text{exact}}\\)):** 평형 방정식과 항복 조건(\\(f(\\sigma_{ij}) \\le 0\\))을 만족하는 정적 허용 응력장으로 하한 산출\n- **상계 정리(\\(P_{UB} \\ge P_{\\text{exact}}\\)):** 체적 불변(\\(\\dot{\\varepsilon}_{kk} = 0\\))과 속도 경계조건을 만족하는 운동학적 허용 속도장으로 상한 산출\n\n금속 성형 프레스 용량을 모자라지 않게 선정할 때는 실제 하중보다 절대 작지 않은 값을 보장하는 **상계법(Upper Bound Method)**이 안전 측 기준이 됩니다.\n\n실제 산업 금형은 복잡한 3차원 형상과 공구 마찰 때문에 응력과 속도를 동시에 만족하는 엄밀해를 구하기가 거의 불가능합니다. 극한해석의 두 정리는 엄밀해 조건을 절반씩 나누어 실제 소성 붕괴 하중 \\(P_{\\text{exact}}\\)의 하한과 상한을 양쪽에서 좁혀 들어갑니다. 하계 정리(\\(P_{LB} \\le P_{\\text{exact}}\\))는 속도 조건을 풀지 않는 대신 평형과 항복 조건만 만족하는 응력장으로 구조물이 버티는 안전한 최소 하중을 보장하므로 구조물 붕괴 안전성 평가에 적합합니다. 반면 상계 정리(\\(P_{UB} \\ge P_{\\text{exact}}\\))는 평형 조건을 풀지 않는 대신 비압축성과 속도 경계조건만 만족하는 속도장으로 성형에 필요한 최대 하중 상한을 보장하므로 프레스·압연기 동력 용량 선정의 표준 도구가 됩니다.",
+            "stageState": {
+              "assetId": "causal-ch06-forming",
+              "step": 2
+            },
+            "rigor": {
+              "title": "극한해석 하계·상계 정리의 허용 조건과 공학 용도 분기",
+              "chunks": [
+                "P_{LB} \\le P_{\\text{exact}} \\le P_{UB}"
+              ],
+              "items": [
+                "하계 정리(정적 허용장): 미분 평형 방정식, 응력 경계조건, 항복 조건 \\(f(\\sigma_{ij}) \\le 0\\)을 만족하면 어떤 응력장을 가정해도 실제 붕괴 하중보다 작거나 같습니다.",
+                "상계 정리(운동학적 허용장): 체적 불변 \\(\\dot{\\varepsilon}_{kk} = 0\\)과 공구 접촉면 속도 경계조건을 만족하면 어떤 속도장을 가정해도 실제 성형 하중보다 크거나 같으며, 여러 속도장 중 **가장 작은 \\(P_{UB}\\)**가 실제 해에 가장 가깝습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-limit-upper-bound-b2",
+            "anchor": "강체 블록 분할과 닫힌 속도 다각형(호도그래프)으로 불연속면 전단 소산(소성 마찰로 기계적 에너지가 열로 바뀌어 잃는 것)과 마찰 소산을 합산해 상계 하중을 구하고, 자유 각도를 조절해 최소화합니다.",
+            "prose": "외부 동력 \\(P_{UB} V\\)를 내부 변형 소산(소성 마찰로 기계적 에너지가 열로 바뀌어 잃는 것), 속도 불연속면 전단 소산, 공구 계면 마찰 소산의 합으로 등치하면 상계 하중 공식이 세워집니다.\n\n\\(P_{UB} V = \\int_V \\bar{\\sigma}\\dot{\\bar{\\varepsilon}}\\,dV + \\sum_j k\\, L_j\\, \\Delta v_j^* + \\sum_m m_f k\\, L_m\\, v_{fm}\\)\n\n블록 간 상대 속도가 미끄럼선에 나란하도록 닫힌 속도 벡터 다각형(**호도그래프, hodograph**)을 그리면 모든 \\(\\Delta v_j^*\\)를 기하학적으로 구할 수 있습니다. 선형 속도장을 적용한 평면변형 평판 단조(폭 \\(W\\), 높이 \\(H\\), 마찰 인자 \\(m_f\\))의 상계 평균압력은 \\(p_{\\mathrm{UB}} = 2k\\left(1 + \\frac{m_f W}{4 H}\\right)\\)이며, 윤활로 \\(m_f\\)를 줄이면 성형 하중이 뚜렷하게 낮아집니다.\n\n강체 삼각형 블록 분할 속도장에서는 블록 내부가 강체 이동하므로 내부 변형 소산 항(\\(\\int_V \\bar{\\sigma}\\dot{\\bar{\\varepsilon}}\\,dV\\))이 0으로 사라지고, 오직 블록 경계선(속도 불연속면)의 전단 소산 \\(\\sum k L_j \\Delta v_j^*\\)과 공구 계면 마찰 소산 \\(\\sum m_f k L_m v_{fm}\\)만 합산하면 되어 계산이 극적으로 간결해집니다. 이때 인접 블록 간 상대속도 벡터가 반드시 두 블록 사이 경계선에 평행하도록 닫힌 속도 다각형(호도그래프)을 그려야 경계면에서 빈틈이나 겹침이 없는 체적 불변 조건이 성립합니다. 예컨대 대칭 평펀치 3-삼각형 속도장에서는 불연속선 4개 소산 합 \\(6kaV\\)로부터 상계압력 \\(p_{UB} = 6k\\)(Prandtl 엄밀해 \\(5.14k\\)의 1.17배)가 얻어지며, 평판 단조(\\(k = 160\\,\\mathrm{MPa},\\ m_f = 0.50,\\ W = 60\\,\\mathrm{mm},\\ H = 15\\,\\mathrm{mm}\\))에서는 \\(p_{UB} = 320\\left(1 + \\frac{0.50\\times 4}{4}\\right) = 480\\,\\mathrm{MPa}\\)이 되고 윤활로 \\(m_f\\)를 1에서 0.3으로 낮추면 평균압력이 대폭 줄어듭니다.",
+            "stageState": {
+              "assetId": "fig-06-upper-bound-hodograph",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "호도그래프 체적 불변 조건과 평판 단조 상계압력 공식",
+              "chunks": [
+                "P_{UB}V = \\sum_j k L_j \\Delta v_j^* + \\sum_m m_f k L_m v_{fm}, \\qquad p_{\\mathrm{UB}} = 2k\\left(1 + \\frac{m_f W}{4H}\\right)"
+              ],
+              "items": [
+                "호도그래프 필수 검증: 각 삼각형 블록의 속도 벡터가 닫힌 다각형을 이루고, 블록 \\(i\\)-\\(j\\)를 잇는 벡터가 물리 평면의 불연속선 \\(i\\)-\\(j\\)와 평행해야 운동학적 허용 조건(부피 불변)이 충족됩니다.",
+                "최적화 원리: 상계 정리상 임의의 허용 속도장이 주는 하중은 모두 실제 하중 이상이므로, 미끄럼선 각도 \\(\\theta\\)를 자유 변수로 두고 \\(\\frac{dP_{UB}}{d\\theta} = 0\\)을 풀어 최솟값을 구할수록 엄밀해에 가까워집니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-ub-01",
+            "title": "프레스 용량 선정에 상계 정리를 쓰는 이유",
+            "prompt": "프레스 기계의 최대 성형 하중이 모자라 성형이 중단되는 사태를 막으려면 하계 정리와 상계 정리 중 어느 쪽을 기준으로 용량을 정해야 하나요?",
+            "answer": "상계 정리입니다 — 운동학 허용 속도장으로 구한 \\(P_{UB}\\)는 항상 실제 필요 하중 \\(P_{\\text{exact}}\\) 이상(\\(P_{UB} \\ge P_{\\text{exact}}\\))을 보장하기 때문입니다."
+          },
+          {
+            "id": "wu-ch06-ub-02",
+            "title": "속도 호도그래프가 닫힌 다각형을 이루어야 하는 이유",
+            "prompt": "강체 삼각형 블록 분할 상계법에서 속도 벡터를 모은 호도그래프가 반드시 닫힌 다각형을 이루고 경계 법선 속도가 연속이어야 하는 이유는 무엇인가요?",
+            "answer": "블록 경계에서 빈틈이 벌어지거나 소재가 겹치지 않는 소성 체적 불변(\\(\\dot{\\varepsilon}_{kk} = 0\\)) 조건을 만족해야 운동학적 허용 속도장이 성립하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "극한해석 상·하계 방향 판별과 상계 해 정밀화 전략",
+          "prompt": "성형 하중 추정과 자유 각도 \\(\\theta\\)가 포함된 상계식 최적화에서 올바른 판단을 고르시오.",
+          "slot1Label": "① 임의의 운동학 허용 속도장에서 계산된 상계 압력 \\(p_{UB}\\)와 실제 정해 \\(p_{\\text{exact}}\\)의 대소",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "운동학적으로 허용되는 속도장으로 산정하면 \\(p_{UB}\\ge p_{\\mathrm{exact}}\\)"
+            },
+            {
+              "id": "b",
+              "label": "정적 허용 응력장과 혼동해 운동학 속도장 해가 \\(p_{UB} \\le p_{\\text{exact}}\\)을 만족한다고 판정"
+            },
+            {
+              "id": "c",
+              "label": "계면 마찰 인자 \\(m_f\\)가 0.5보다 작게 설정된 경우에만 \\(p_{UB} \\ge p_{\\text{exact}}\\)가 성립"
+            }
+          ],
+          "slot2Label": "② 미끄럼 각도 \\(\\theta\\)를 변수로 둔 상계 함수 \\(P_{UB}(\\theta)\\)에서 가장 정밀한 상계값을 찾는 연산",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(\\frac{dP_{UB}}{d\\theta} = 0\\)으로 최댓값을 찾음"
+            },
+            {
+              "id": "y",
+              "label": "허용 범위에서 내부 정지점과 미분 불가능한 점, 경계의 상계 하중을 비교"
+            },
+            {
+              "id": "z",
+              "label": "항상 \\(\\theta = 45^\\circ\\)를 고정 대입함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "허용 속도장으로 얻은 상계 중 가장 작은 값이 가장 촘촘한 상한입니다. 도함수가 0인 점이 최댓값인 경우도 있으므로 경계와 다른 후보까지 비교합니다.",
+          "errMsg": "운동학 허용 해는 정해보다 크거나 같으며, 따라서 매개변수 최적화 방향은 최댓값이 아니라 최솟값 탐색입니다.",
+          "objectives": [
+            "lo3"
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-06-ub-vs-lb",
+            "belief": "에너지 극한법으로 구한 하중은 실제 프레스 용량보다 늘 작게 나와 위험합니다.",
+            "refute": "운동학 허용 속도장 기반 해는 항상 정해 이상의 보수적 압력을 주며, 평형 응력장 해가 실제 이하 값을 줍니다.",
+            "why": "임의의 변형 경로는 최소 에너지 경로보다 항상 소산 일이 크기 때문입니다.",
+            "model": "설계 시 하중을 더 정확히 알려면 매개변수를 바꿔 에너지 총합을 줄여 갑니다.",
+            "note": "운동학 허용 해는 정해보다 크거나 같습니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-hill-anisotropy",
+        "num": "6.4절",
+        "heading": "Hill 1948 이방성 항복이론과 판재 성형성",
+        "topicTag": "Hill 1948 이방성 항복조건, Lankford 비, 평균 수직이방성, 평면이방성과 이어링",
+        "defaultAsset": "fig-06-hill48-locus",
+        "assets": [
+          "fig-06-hill48-locus",
+          "causal-ch06-forming"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-hill48-locus",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "판재의 이방성 정도는",
+            "rationale": "Hill 1948 평면 등방 항복 방정식을 R = 0.5, 1.0, 2.0 에 대해 정확히 계산해 높은 R 값의 등이축 강화 효과를 시각화했습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0.0 630 306.5' role='img' aria-label='수직이방성 r̄ = 2.0, 1.0, 0.5에 따른 Hill 1948 평면응력 항복 궤적, 단축 항복 σ_o 및 등2축 대각선 σ_1 = σ_2 (σ_b)'><text data-emph='title' x='315.0' y='18.0' font-size='17.5' font-weight='700' text-anchor='middle' fill='#1f2933'>Hill 1948 평면응력 이방성 항복 궤적</text><g class='axis'><line x1='100.0' y1='184.0' x2='355.5' y2='184.0' stroke='#3a4252' stroke-width='1.6'/><path d='M366.00 184.00 L355.50 188.40 L355.50 179.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='226.0' y1='302.0' x2='226.0' y2='72.5' stroke='#3a4252' stroke-width='1.6'/><path d='M226.00 62.00 L230.40 72.50 L221.60 72.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text class='axis-name svg-math' x='374.0' y='189.0' font-size='15.5' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='70%'>1</tspan></text><text class='axis-name svg-math' x='214.8' y='61.0' font-size='15.5' text-anchor='end' fill='#1f2933'>σ<tspan dy='2.5' font-size='70%'>2</tspan></text><path class='guide' d='M136.0 274.0 L181.0 229.0 L226.0 184.0 L319.1 90.9' fill='none' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='6 4'/><path d='M319.1 90.9 L316.8 88.9 L314.2 87.1 L311.4 85.6 L308.4 84.3 L305.1 83.3 L301.7 82.6 L298.0 82.2 L294.1 82.0 L290.0 82.2 L285.8 82.6 L281.4 83.3 L276.8 84.2 L272.1 85.5 L267.3 87.0 L262.4 88.7 L257.3 90.8 L252.2 93.1 L247.0 95.6 L241.8 98.4 L236.5 101.4 L231.2 104.7 L225.8 108.1 L220.5 111.8 L215.2 115.6 L209.9 119.7 L204.6 123.9 L199.4 128.3 L194.3 132.9 L189.3 137.6 L184.4 142.4 L179.6 147.3 L174.9 152.3 L170.3 157.4 L165.9 162.6 L161.7 167.9 L157.6 173.2 L153.8 178.5 L150.1 183.8 L146.7 189.2 L143.4 194.5 L140.4 199.8 L137.6 205.0 L135.1 210.2 L132.8 215.3 L130.7 220.4 L129.0 225.3 L127.5 230.1 L126.2 234.8 L125.3 239.4 L124.6 243.8 L124.2 248.0 L124.0 252.1 L124.2 256.0 L124.6 259.7 L125.3 263.1 L126.3 266.4 L127.6 269.4 L129.1 272.2 L130.9 274.8 L132.9 277.1 L135.2 279.1 L137.8 280.9 L140.6 282.4 L143.6 283.7 L146.9 284.7 L150.3 285.4 L154.0 285.8 L157.9 286.0 L162.0 285.8 L166.2 285.4 L170.6 284.7 L175.2 283.8 L179.9 282.5 L184.7 281.0 L189.6 279.3 L194.7 277.2 L199.8 274.9 L205.0 272.4 L210.2 269.6 L215.5 266.6 L220.8 263.3 L226.2 259.9 L231.5 256.2 L236.8 252.4 L242.1 248.3 L247.4 244.1 L252.6 239.7 L257.7 235.1 L262.7 230.4 L267.6 225.6 L272.4 220.7 L277.1 215.7 L281.7 210.6 L286.1 205.4 L290.3 200.1 L294.4 194.8 L298.2 189.5 L301.9 184.2 L305.3 178.8 L308.6 173.5 L311.6 168.2 L314.4 163.0 L316.9 157.8 L319.2 152.7 L321.3 147.6 L323.0 142.7 L324.5 137.9 L325.8 133.2 L326.7 128.6 L327.4 124.2 L327.8 120.0 L328.0 115.9 L327.8 112.0 L327.4 108.3 L326.7 104.9 L325.7 101.6 L324.4 98.6 L322.9 95.8 L321.1 93.2 Z' fill='none' stroke='#1d4ed8' stroke-width='2.7' stroke-linejoin='round'/><path d='M302.0 108.0 L299.6 105.8 L297.0 103.8 L294.2 102.1 L291.2 100.5 L288.1 99.2 L284.7 98.2 L281.2 97.3 L277.6 96.7 L273.8 96.4 L269.9 96.2 L265.8 96.4 L261.7 96.7 L257.4 97.3 L253.1 98.2 L248.7 99.2 L244.2 100.5 L239.7 102.1 L235.2 103.8 L230.6 105.8 L226.0 108.0 L221.4 110.4 L216.8 113.0 L212.3 115.8 L207.8 118.8 L203.3 121.9 L198.9 125.3 L194.6 128.8 L190.3 132.4 L186.2 136.2 L182.1 140.1 L178.2 144.2 L174.4 148.3 L170.8 152.6 L167.3 156.9 L163.9 161.3 L160.8 165.8 L157.8 170.3 L155.0 174.8 L152.4 179.4 L150.0 184.0 L147.8 188.6 L145.8 193.2 L144.1 197.7 L142.5 202.2 L141.2 206.7 L140.2 211.1 L139.3 215.4 L138.7 219.7 L138.4 223.8 L138.2 227.9 L138.4 231.8 L138.7 235.6 L139.3 239.2 L140.2 242.7 L141.2 246.1 L142.5 249.2 L144.1 252.2 L145.8 255.0 L147.8 257.6 L150.0 260.0 L152.4 262.2 L155.0 264.2 L157.8 265.9 L160.8 267.5 L163.9 268.8 L167.3 269.8 L170.8 270.7 L174.4 271.3 L178.2 271.6 L182.1 271.8 L186.2 271.6 L190.3 271.3 L194.6 270.7 L198.9 269.8 L203.3 268.8 L207.8 267.5 L212.3 265.9 L216.8 264.2 L221.4 262.2 L226.0 260.0 L230.6 257.6 L235.2 255.0 L239.7 252.2 L244.2 249.2 L248.7 246.1 L253.1 242.7 L257.4 239.2 L261.7 235.6 L265.8 231.8 L269.9 227.9 L273.8 223.8 L277.6 219.7 L281.2 215.4 L284.7 211.1 L288.1 206.7 L291.2 202.2 L294.2 197.7 L297.0 193.2 L299.6 188.6 L302.0 184.0 L304.2 179.4 L306.2 174.8 L307.9 170.3 L309.5 165.8 L310.8 161.3 L311.8 156.9 L312.7 152.6 L313.3 148.3 L313.6 144.2 L313.8 140.1 L313.6 136.2 L313.3 132.4 L312.7 128.8 L311.8 125.3 L310.8 121.9 L309.5 118.8 L307.9 115.8 L306.2 113.0 L304.2 110.4 Z' fill='none' stroke='#64748b' stroke-width='2.2' stroke-dasharray='6 4' stroke-linejoin='round'/><path d='M291.8 118.2 L289.3 115.8 L286.6 113.7 L283.7 111.7 L280.7 109.9 L277.5 108.4 L274.2 107.0 L270.8 105.9 L267.2 104.9 L263.5 104.2 L259.7 103.7 L255.9 103.5 L251.9 103.4 L247.9 103.6 L243.8 103.9 L239.6 104.6 L235.5 105.4 L231.3 106.4 L227.0 107.7 L222.8 109.1 L218.6 110.8 L214.4 112.7 L210.3 114.7 L206.1 117.0 L202.1 119.4 L198.1 122.0 L194.2 124.8 L190.3 127.7 L186.6 130.8 L183.0 134.1 L179.5 137.5 L176.1 141.0 L172.8 144.6 L169.7 148.3 L166.8 152.2 L164.0 156.1 L161.4 160.1 L159.0 164.1 L156.7 168.3 L154.7 172.4 L152.8 176.6 L151.1 180.8 L149.7 185.0 L148.4 189.3 L147.4 193.5 L146.6 197.6 L145.9 201.8 L145.6 205.9 L145.4 209.9 L145.5 213.9 L145.7 217.7 L146.2 221.5 L146.9 225.2 L147.9 228.8 L149.0 232.2 L150.4 235.5 L151.9 238.7 L153.7 241.7 L155.7 244.6 L157.8 247.3 L160.2 249.8 L162.7 252.2 L165.4 254.3 L168.3 256.3 L171.3 258.1 L174.5 259.6 L177.8 261.0 L181.2 262.1 L184.8 263.1 L188.5 263.8 L192.3 264.3 L196.1 264.5 L200.1 264.6 L204.1 264.4 L208.2 264.1 L212.4 263.4 L216.5 262.6 L220.7 261.6 L225.0 260.3 L229.2 258.9 L233.4 257.2 L237.6 255.3 L241.7 253.3 L245.9 251.0 L249.9 248.6 L253.9 246.0 L257.8 243.2 L261.7 240.3 L265.4 237.2 L269.0 233.9 L272.5 230.5 L275.9 227.0 L279.2 223.4 L282.3 219.7 L285.2 215.8 L288.0 211.9 L290.6 207.9 L293.0 203.9 L295.3 199.7 L297.3 195.6 L299.2 191.4 L300.9 187.2 L302.3 183.0 L303.6 178.7 L304.6 174.5 L305.4 170.4 L306.1 166.2 L306.4 162.1 L306.6 158.1 L306.5 154.1 L306.3 150.3 L305.8 146.5 L305.1 142.8 L304.1 139.2 L303.0 135.8 L301.6 132.5 L300.1 129.3 L298.3 126.3 L296.3 123.4 L294.2 120.7 Z' fill='none' stroke='#c2410c' stroke-width='2.4' stroke-dasharray='4 3' stroke-linejoin='round'/><circle cx='302.0' cy='184.0' r='4.2' fill='#1f2933' stroke='#ffffff' stroke-width='1.2'/><circle cx='226.0' cy='108.0' r='4.2' fill='#1f2933' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='318.0' y='208.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>o</tspan></text><text class='svg-math' x='206.0' y='94.0' font-size='15.5' font-weight='700' text-anchor='end' fill='#1f2933'>σ<tspan dy='2.5' font-size='85%'>o</tspan></text><circle cx='319.1' cy='90.9' r='4.4' fill='#1d4ed8' stroke='#ffffff' stroke-width='1.2'/><circle cx='302.0' cy='108.0' r='4.2' fill='#64748b' stroke='#ffffff' stroke-width='1.2'/><circle cx='291.8' cy='118.2' r='4.2' fill='#c2410c' stroke='#ffffff' stroke-width='1.2'/><text class='svg-math' x='343.1' y='96.9' font-size='15.5' font-weight='700' text-anchor='start' fill='#1d4ed8'>σ<tspan dy='2.5' font-size='85%'>b</tspan></text><text class='svg-math' x='344.0' y='58.0' font-size='15.5' text-anchor='start' fill='#475569'>σ<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5' font-size='100%'> = σ</tspan><tspan dy='2.5' font-size='70%'>2</tspan></text><rect x='424.0' y='72.0' width='198.0' height='186.0' rx='6' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.2'/><text x='436.0' y='100.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1f2933'>수직이방성 r̄</text><line x1='436.0' y1='130.0' x2='460.0' y2='130.0' stroke='#1d4ed8' stroke-width='2.7'/><text class='svg-math' x='468.0' y='135.0' font-size='15.5' text-anchor='start' fill='#1d4ed8'>r̄ = 2.0 (강화)</text><line x1='436.0' y1='164.0' x2='460.0' y2='164.0' stroke='#64748b' stroke-width='2.2' stroke-dasharray='6 4'/><text class='svg-math' x='468.0' y='169.0' font-size='15.5' text-anchor='start' fill='#475569'>r̄ = 1.0 (등방)</text><line x1='436.0' y1='198.0' x2='460.0' y2='198.0' stroke='#c2410c' stroke-width='2.4' stroke-dasharray='4 3'/><text class='svg-math' x='468.0' y='203.0' font-size='15.5' text-anchor='start' fill='#c2410c'>r̄ = 0.5 (약화)</text><text x='436.0' y='240.0' font-size='15.5' font-weight='700' text-anchor='start' fill='#1d4ed8'>r̄ &gt; 1: 등2축 σ<tspan dy='2.5' font-size='85%'>b</tspan><tspan dy='-2.5' font-size='100%'> 증가</tspan></text></svg>",
+            "afterParagraph": 9,
+            "title": "수직이방성 r 값에 따른 Hill 1948 평면응력 항복 궤적",
+            "caption": "평균 수직이방성 r이 1보다 커지면 등2축 인장 항복강도와 딥드로잉 저항이 함께 상승합니다.",
+            "tabLabel": "① Hill 1948 항복 궤적"
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-hill-anisotropy-b1",
+            "anchor": "Hill 1948 직교 이방성 항복조건은 압연 판재의 방향별 소성 저항 차이를 2차 형식으로 일반화하며, Lankford 비로 평균 수직이방성 \\(\\bar{r}\\)과 이어링 지표 \\(\\Delta r\\)을 분리 측정합니다.",
+            "prose": "압연 공정으로 제조된 금속 판재는 결정립 집합조직 때문에 압연 방향(RD, 1축), 폭 방향(TD, 2축), 두께 방향(ND, 3축)의 소성 저항이 서로 다른 **직교 이방성(orthotropy)**을 띱니다. **Hill 1948 2차 이방성 항복조건**은 정수압 독립성과 대칭성을 유지한 채 von Mises 식을 일반화합니다.\n\n\\(F(\\sigma_y - \\sigma_z)^2 + G(\\sigma_z - \\sigma_x)^2 + H(\\sigma_x - \\sigma_y)^2 + 2L\\tau_{yz}^2 + 2M\\tau_{zx}^2 + 2N\\tau_{xy}^2 = 1\\)\n\n판재 성형성은 단축 인장 시 폭 진변형률 대 두께 진변형률 비인 **Lankford 소성 변형비** \\(r = \\frac{\\varepsilon_w}{\\varepsilon_t}\\)(\\(\\varepsilon_\\ell + \\varepsilon_w + \\varepsilon_t = 0\\))를 \\(0^\\circ, 45^\\circ, 90^\\circ\\) 시편에서 재어 두 독립 지표로 요약합니다.\n\n\\(\\bar{r} = \\frac{r_0 + 2r_{45} + r_{90}}{4}, \\qquad \\Delta r = \\frac{r_0 - 2r_{45} + r_{90}}{2}\\)\n\nHill 1948 항복식은 압연 방향(RD, 1축), 폭 방향(TD, 2축), 두께 방향(ND, 3축)에 대해 여섯 개의 이방성 계수 \\(F, G, H, L, M, N\\)을 두어 방향별 단축 항복강도와 전단 항복강도 차이를 2차 형식으로 포착합니다. 만약 판재가 완전 등방성이라면 \\(F = G = H = \\frac{1}{2\\sigma_o^2}\\), \\(L = M = N = \\frac{3}{2\\sigma_o^2}\\)이 되어 곧바로 2장의 von Mises 항복식으로 환원됩니다. 실제 얇은 판재의 두께 변화 \\(\\varepsilon_t\\)는 마이크로미터로 직접 정밀 측정하기 어려우므로, 소성 부피 불변 \\(\\varepsilon_\\ell + \\varepsilon_w + \\varepsilon_t = 0\\)을 이용해 길이와 폭 측정값만으로 \\(\\varepsilon_w = \\ln\\left(\\frac{w}{w_0}\\right)\\), \\(\\varepsilon_t = -\\left[\\ln\\left(\\frac{L}{L_0}\\right) + \\ln\\left(\\frac{w}{w_0}\\right)\\right]\\)에서 Lankford 비 \\(r = \\frac{\\varepsilon_w}{\\varepsilon_t}\\)을 구합니다.",
+            "stageState": {
+              "assetId": "causal-ch06-forming",
+              "step": 3
+            },
+            "rigor": {
+              "title": "Hill 1948 직교 이방성 조건과 Lankford 비 측정식",
+              "chunks": [
+                "r = \\frac{\\varepsilon_w}{\\varepsilon_t}, \\qquad \\varepsilon_w = \\ln\\frac{w}{w_0}, \\qquad \\varepsilon_t = -\\left(\\ln\\frac{L}{L_0} + \\ln\\frac{w}{w_0}\\right), \\qquad \\bar{r} = \\frac{r_0 + 2r_{45} + r_{90}}{4}, \\qquad \\Delta r = \\frac{r_0 - 2r_{45} + r_{90}}{2}"
+              ],
+              "items": [
+                "평균 수직이방성 가중치: \\(0^\\circ, 45^\\circ, 90^\\circ\\) 세 시편에서 \\(45^\\circ\\) 방향이 압연 대칭성상 \\(+45^\\circ\\)와 \\(-45^\\circ\\) 두 방향을 대표하므로 \\(\\bar{r}\\)과 \\(\\Delta r\\) 식에서 \\(r_{45}\\)에 가중치 2가 붙습니다.",
+                "Hill 1948 적용 경계: 강재(BCC 냉연 강판)의 이방성 항복 예측에는 정밀하지만, \\(\\bar{r} < 1\\)인 일부 알루미늄 합금(FCC)에서는 등2축 강도 역전 현상(anomalous behavior)이 나타나 고차 비이차 항복함수(Hill 1979, Barlat Yld2000)로 보완합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-hill-anisotropy-b2",
+            "anchor": "면내 등방 평면응력 Hill 항복식 \\(\\sigma_1^2 - \\frac{2\\bar{r}}{1 + \\bar{r}}\\sigma_1\\sigma_2 + \\sigma_2^2 = \\sigma_o^2\\)에서 \\(\\bar{r} > 1\\)이면 등2축 강도 \\(\\sigma_b\\)와 드로잉 깊이가 상승하고, \\(|\\Delta r| \\to 0\\)이어야 컵 이어링 결함을 막습니다.",
+            "prose": "면내 등방성(\\(\\Delta r = 0\\)) 평면응력에서 Hill 1948 항복식은 단일 매개변수 \\(\\bar{r}\\)로 간결해지며, \\(\\bar{r} = 1\\)을 넣으면 곧바로 [[ch02:sec-vonmises-oct|2장]]의 von Mises 타원으로 환원됩니다.\n\n\\(\\sigma_1^2 - \\frac{2\\bar{r}}{1 + \\bar{r}}\\sigma_1\\sigma_2 + \\sigma_2^2 = \\sigma_o^2, \\qquad \\sigma_b = \\sigma_o\\sqrt{\\frac{1 + \\bar{r}}{2}}, \\qquad \\sigma_{ps} = \\sigma_o\\frac{1 + \\bar{r}}{\\sqrt{1 + 2\\bar{r}}}\\)\n\n평균 수직이방성 \\(\\bar{r}\\)이 1보다 클수록 판재가 얇아지지 않고 폭 방향으로 잘 모여들어 딥드로잉 한계드로잉비(LDR)와 등2축 항복응력 \\(\\sigma_b\\)이 커집니다. 반면 컵 상단에 물결 모양 귀가 생기는 **이어링(earing)** 결함은 \\(|\\Delta r|\\)이 지배하므로, 이상적인 딥드로잉 강판은 높은 \\(\\bar{r}\\)과 0에 가까운 \\(|\\Delta r|\\)을 동시에 갖추어야 합니다.\n\n면내 등방 평면응력 Hill 항복식 \\(\\sigma_1^2 - \\frac{2\\bar{r}}{1+\\bar{r}}\\sigma_1\\sigma_2 + \\sigma_2^2 = \\sigma_o^2\\)에서 교차항 계수 \\(\\frac{2\\bar{r}}{1+\\bar{r}}\\)은 \\(\\bar{r} > 1\\)일수록 1보다 커지므로, 항복 타원이 제1, 3사분면 대각선(\\(\\sigma_1 = \\sigma_2\\)) 방향으로 길게 늘어납니다. 그 결과 펀치 바닥과 벽면이 받는 평면변형률 인장(\\(\\sigma_{ps}\\))과 등2축 인장(\\(\\sigma_b\\))에 대한 항복강도가 올라가는 반면, 플랜지 부위 원주 압축-반경 인장(2, 4사분면)은 상대적으로 쉽게 흘러 들어가 딥드로잉 시 벽면 찢어짐 없이 더 깊은 컵을 뽑아낼 수 있습니다. 실제 수치로 냉연 강판의 \\(r_0 = 1.80,\\ r_{45} = 1.40,\\ r_{90} = 2.00,\\ \\sigma_o = 200\\,\\mathrm{MPa}\\)을 계산하면 \\(\\bar{r} = 1.650\\), \\(\\Delta r = 0.500\\), 등2축 항복응력 \\(\\sigma_b = 200\\sqrt{\\frac{2.65}{2}} = 230\\,\\mathrm{MPa}\\)으로 등방재(\\(200\\,\\mathrm{MPa}\\))보다 15 % 높은 두께 감소 저항을 보입니다.",
+            "stageState": {
+              "assetId": "fig-06-hill48-locus",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "수직이방성(r-bar)에 따른 딥드로잉 강화와 이어링(Δr) 제어",
+              "chunks": [
+                "\\sigma_b = \\sigma_o\\sqrt{\\frac{1+\\bar{r}}{2}}, \\qquad \\sigma_{ps} = \\sigma_o\\frac{1+\\bar{r}}{\\sqrt{1+2\\bar{r}}}"
+              ],
+              "items": [
+                "이어링 방향 판별: \\(\\Delta r > 0\\)이면 컵 상단의 \\(0^\\circ\\)와 \\(90^\\circ\\) 위치에 4개의 귀(ear)가 솟고, \\(\\Delta r < 0\\)이면 \\(\\pm 45^\\circ\\) 위치에 귀가 형성되며, \\(\\Delta r = 0\\)일 때 트리밍 폐기물 없는 균일한 컵이 성형됩니다.",
+                "딥드로잉 소재 목표: 자동차 외판과 캔 성형용 초저탄소(IF) 냉연 강판은 집합조직 열처리 제어를 통해 \\(\\bar{r} \\approx 1.8\\sim 2.2\\)(높은 LDR)와 \\(|\\Delta r| \\approx 0\\)(최소 이어링)을 동시에 달성하도록 설계합니다."
+              ]
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-hill-01",
+            "title": "완전 등방성 판재에서 Hill 1948 항복식의 환원",
+            "prompt": "압연 판재가 완전 등방성(\\(\\bar{r} = 1.0,\\ \\Delta r = 0\\))이라면 Hill 1948 평면응력 항복식은 2장의 어떤 항복조건과 정확히 같아지나요?",
+            "answer": "von Mises 항복조건입니다 — \\(\\frac{2\\bar{r}}{1 + \\bar{r}} = 1\\)이 되어 \\(\\sigma_1^2 - \\sigma_1\\sigma_2 + \\sigma_2^2 = \\sigma_o^2\\)으로 정확히 환원됩니다."
+          },
+          {
+            "id": "wu-ch06-hill-02",
+            "title": "딥드로잉에서 평균 r과 평면이방성 Δr의 독립 역할",
+            "prompt": "평균 수직이방성 \\(\\bar{r} = 2.0\\)으로 매우 높은 강판인데도 딥드로잉 컵 상단에 4개의 큰 귀(earing)가 생겼다면 어느 지표가 원인인가요?",
+            "answer": "평면이방성 \\(|\\Delta r| = \\left|\\frac{r_0 - 2r_{45} + r_{90}}{2}\\right|\\)이 크기 때문입니다 — \\(\\bar{r}\\)은 드로잉 깊이(두께 감소 저항)를, \\(|\\Delta r|\\)은 면내 방향 편차에 따른 이어링을 각각 지배합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "딥드로잉 판재 선정 지표(r̄ 대 Δr) 분리 판정",
+          "prompt": "자동차 차체 딥드로잉 강판 두 후보 중 한계드로잉비(LDR)와 트리밍 손실(이어링)을 동시에 평가하는 기준을 고르시오.",
+          "slot1Label": "① 펀치 모서리 판재 두께 감소를 막아 깊은 컵을 찢어짐 없이 뽑는 데 유리한 조건",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "평균 수직이방성 \\(\\bar{r} > 1\\)이 커서 등2축 항복강도 \\(\\sigma_b > \\sigma_o\\) 확보"
+            },
+            {
+              "id": "b",
+              "label": "평균 수직이방성 \\(\\bar{r} < 0.5\\)로 낮추어 두께 감소 촉진"
+            },
+            {
+              "id": "c",
+              "label": "평면이방성 \\(|\\Delta r|\\)을 1.0 이상으로 극대화"
+            }
+          ],
+          "slot2Label": "② 컵 테두리 귀(earing) 결함과 트리밍 스크랩을 최소화하기 위한 조건",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(\\bar{r}\\)만 1.8 이상이면 이어링은 자동으로 0이 됨"
+            },
+            {
+              "id": "y",
+              "label": "평면이방성 \\(|\\Delta r| \\to 0\\)이 되도록 압연·열처리 제어"
+            },
+            {
+              "id": "z",
+              "label": "\\(r_0\\)과 \\(r_{90}\\)을 높이고 \\(r_{45}\\)를 0에 가깝게 낮춤"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "높은 \\(\\bar{r}\\)은 두께 감소 저항과 등2축 강도를 키워 드로잉 깊이를 높이고, \\(|\\Delta r| \\to 0\\)은 면내 방향 편차를 없애 이어링을 방지합니다.",
+          "errMsg": "\\(\\bar{r}\\)과 \\(\\Delta r\\)은 서로 다른 물성 축이므로 높은 \\(\\bar{r}\\)과 작은 \\(|\\Delta r|\\)을 동시에 만족해야 최상급 성형 판재가 됩니다.",
+          "objectives": [
+            "lo4"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch06-hill-lankford",
+          "title": "냉연 강판의 Lankford 이방성 지표와 Hill 1948 등2축·평면변형 항복응력",
+          "given": "단축 항복강도 \\(\\sigma_o = 200\\,\\mathrm{MPa}\\)인 냉연 강판의 방향별 Lankford 비가 \\(r_0 = 1.80,\\ r_{45} = 1.40,\\ r_{90} = 2.00\\)으로 측정되었습니다.",
+          "objectives": [
+            "lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 평균 수직이방성은 \\(\\bar{r} = \\frac{1.80 + 2(1.40) + 2.00}{4} =\\) ___BLANK_1___ 이고, 평면이방성은 \\(\\Delta r = \\frac{1.80 - 2.80 + 2.00}{2} = 0.500\\)입니다.",
+              "blankId": "B1",
+              "ans": "\\(1.650\\)",
+              "explain": "\\(\\frac{6.60}{4} = 1.650\\)으로 1보다 크므로 두께 감소 저항이 우수하며, \\(\\Delta r = +0.500\\)이므로 \\(0^\\circ, 90^\\circ\\) 방향에 귀가 생깁니다."
+            },
+            {
+              "text": "2단계: Hill 1948 면내 등방 근사로 구한 등2축 인장 항복응력은 \\(\\sigma_b = 200\\sqrt{\\frac{1 + 1.650}{2}} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(230\\,\\mathrm{MPa}\\)",
+              "explain": "\\(200\\sqrt{1.325} = 230.2 \\approx 230\\,\\mathrm{MPa}\\)로 등방재(\\(200\\,\\mathrm{MPa}\\))보다 15 % 높습니다."
+            },
+            {
+              "text": "3단계: 같은 판재의 평면변형 인장 항복응력은 \\(\\sigma_{ps} = 200\\frac{1 + 1.650}{\\sqrt{1 + 2(1.650)}} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(256\\,\\mathrm{MPa}\\)",
+              "explain": "\\(200\\frac{2.650}{\\sqrt{4.300}} = 255.6 \\approx 256\\,\\mathrm{MPa}\\)로 등방 von Mises 평면변형 값(\\(230.9\\,\\mathrm{MPa}\\))보다 10.7 % 상승합니다."
+            }
+          ]
+        },
+        "pitfalls": [
+          {
+            "id": "pit-06-rbar-vs-deltar-ear",
+            "belief": "평균 \\(\\bar{r}\\) 이 \\(1.8\\) 이상으로 매우 높기만 하면 딥드로잉 공정에서 컵 벽 두께도 잘 버티고 테두리 귀(earing) 결함도 저절로 사라진다고 여깁니다.",
+            "refute": "평균 \\(\\bar{r}\\) 이 클수록 두께 감소 저항이 높아져 드로잉 깊이(LDR)는 커지지만, 컵 상단에 4개 또는 8개의 물결 귀가 생기는 이어링 결함은 오직 \\(\\Delta r = \\frac{r_0 - 2r_{45} + r_{90}}{2}\\) 의 절댓값이 지배하므로 \\(\\bar{r}\\) 이 크면서 \\(|\\Delta r| \\approx 0\\) 이어야 이상적인 성형 판재입니다.",
+            "why": "\\(\\bar{r}\\) 은 두께 방향 대 면내 방향의 평균 이방성을, \\(\\Delta r\\) 은 판재 면내 \\(0^\\circ, 45^\\circ, 90^\\circ\\) 방향 간 강도 편차를 재기 때문입니다.",
+            "model": "판재 성형성 평가 시 항상 \\(\\bar{r}\\) (드로잉성 지표)과 \\(|\\Delta r|\\) (이어링 지표) 두 숫자를 별도로 계산해 판정합니다.",
+            "note": "높은 \\(\\bar{r}\\) 은 딥드로잉 한계를 키우고, \\(\\Delta r \\to 0\\) 은 이어링을 막습니다."
+          },
+          {
+            "id": "pit-06-hill-r-sign",
+            "belief": "평균 Lankford 비만 높으면 디프드로잉 컵 상단이 항상 반듯하게 나옵니다.",
+            "refute": "평균값이 높아도 방향별 차이인 평면 이방성이 크면 귀 모양 이어링이 심하게 생겨 트리밍 손실이 커집니다.",
+            "why": "성형성(평균값)과 형상 대칭성(차이값)은 서로 다른 지표이기 때문입니다.",
+            "model": "실제 판재 선정 때는 큰 평균값과 0 에 가까운 평면 이방성을 동시에 요구합니다.",
+            "note": "평균 R 값과 ΔR 값을 각각 따로 관리해야 합니다."
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "df-06-slab-forging",
+        "kind": "derivation",
+        "sectionRef": "sec-slab-forging-drawing",
+        "topic": "슬래브 단조 마찰 언덕",
+        "name": "평면변형 단조 슬래브 평형에서 마찰 언덕 압력 유도",
+        "latex": [
+          "p(x) = 2k\\, e^{\\frac{2\\mu}{h}(a - x)}",
+          "p_{\\text{avg}} = \\frac{2k h}{2\\mu a}\\left(e^{\\frac{2\\mu a}{h}} - 1\\right)"
+        ],
+        "appliesTo": "평면변형 오픈 다이 단조나 평판 압연에서 폭 대 두께 비가 크고 마찰이 작용할 때 금형 압력 분포와 총 하중을 추정할 때 씁니다.",
+        "assumptions": [
+          "슬래브 높이에 걸쳐 응력 \\(\\sigma_x\\) 와 압력 \\(p\\) 가 균일하며 주축이 직교축에 가깝습니다.",
+          "계면에서 \\(\\mu p \\le k\\) 인 Coulomb 마찰이 성립합니다."
+        ],
+        "notes": "자유 가장자리 \\(x = a\\) 에서는 \\(\\sigma_x = 0\\) 이므로 Tresca/von Mises 평면변형 조건 \\(p(a) = 2k\\) 를 경계로 씁니다.",
+        "variables": {
+          "p(x)": "중심으로부터 거리 \\(x\\) 에서의 다이 수직 압력 (\\(\\mathrm{MPa}\\))",
+          "k": "재료 전단 항복강도 \\(\\frac{\\sigma_o}{\\sqrt{3}}\\) (\\(\\mathrm{MPa}\\))",
+          "\\mu": "Coulomb 마찰계수 (무차원)",
+          "a": "단조 소재 반폭 (\\(\\mathrm{m}\\))",
+          "h": "단조 소재 높이 (\\(\\mathrm{m}\\))"
+        },
+        "derivationSteps": [
+          {
+            "text": "미소 슬래브 \\(dx\\) 의 \\(x\\) 방향 힘 평형 \\(h\\,d\\sigma_x - 2\\mu p\\,dx = 0\\) 과 평면변형 항복 조건 \\(p + \\sigma_x = 2k\\) (\\(dp = -d\\sigma_x\\)) 를 결합합니다.",
+            "equations": [
+              "\\frac{dp}{p} = -\\frac{2\\mu}{h}\\,dx"
+            ]
+          },
+          {
+            "text": "경계 조건 \\(p(a) = 2k\\) 로 적분해 압력 분포를 얻고, \\(0\\) 에서 \\(a\\) 까지 평균해 \\(p_{\\text{avg}}\\) 를 구합니다.",
+            "equations": [
+              "p(x) = 2k\\, e^{\\frac{2\\mu}{h}(a - x)}, \\qquad p_{\\text{avg}} = \\frac{2k h}{2\\mu a}\\left(e^{\\frac{2\\mu a}{h}} - 1\\right)"
+            ]
+          }
+        ],
+        "relatedFormulas": [
+          "df-06-upper-bound"
+        ]
+      },
+      {
+        "id": "df-06-drawing-backpull",
+        "kind": "derivation",
+        "sectionRef": "sec-slab-forging-drawing",
+        "topic": "슬래브 해석법",
+        "name": "배면 인장응력을 포함한 인발응력 식",
+        "latex": [
+          "\\sigma_{xf} = \\sigma_o\\frac{1 + B}{B}[1 - (1 - r)^B] + \\sigma_{xb}(1 - r)^B"
+        ],
+        "appliesTo": "원추 다이 선재 인발 공정에서 마찰 매개변수와 배면 인장응력을 반영해 출구 인발응력을 구합니다.",
+        "variables": {
+          "B": "마찰 매개변수",
+          "r": "단면 감소율",
+          "\\sigma_{xb}": "입구 배면 인장응력"
+        },
+        "derivationSteps": [
+          {
+            "text": "원추 슬래브 평형 미분방정식을 입구 경계조건 \\(\\sigma_x(A_i) = \\sigma_{xb}\\) 로 적분합니다.",
+            "equations": [
+              "\\frac{d\\sigma_x}{B\\sigma_x - (1 + B)\\sigma_o} = \\frac{dA}{A}"
+            ]
+          },
+          {
+            "text": "출구 면적비를 단면 감소율 \\(1 - r\\) 로 치환해 정리합니다.",
+            "equations": [
+              "\\sigma_{xf} = \\sigma_o\\frac{1 + B}{B}[1 - (1 - r)^B] + \\sigma_{xb}(1 - r)^B"
+            ]
+          }
+        ],
+        "assumptions": [
+          "일정 유동응력",
+          "작은 다이 반각"
+        ],
+        "notes": "배면 인장응력은 다이 마찰을 낮추는 대신 최대 단면 감소율을 줄입니다."
+      },
+      {
+        "id": "df-06-hencky-prandtl",
+        "kind": "derivation",
+        "sectionRef": "sec-slipline-hencky",
+        "topic": "미끄럼선장 Hencky 방정식",
+        "name": "Hencky 방정식과 Prandtl 평펀치 압입 압력",
+        "latex": [
+          "p + 2k\\phi = C_1 \\quad (\\alpha\\text{-line})",
+          "p - 2k\\phi = C_2 \\quad (\\beta\\text{-line})",
+          "p_{\\text{punch}} = 2k\\left(1 + \\frac{\\pi}{2}\\right)"
+        ],
+        "appliesTo": "평면변형률 강체-완전소성 문제에서 자유표면 압력으로부터 부채꼴 회전장을 따라 공구면 정수압과 압입·압출 압력을 구할 때 씁니다.",
+        "assumptions": [
+          "소재는 강체-완전소성이고 가공경화 및 탄성 변형이 없습니다.",
+          "평면변형률 상태(\\(\\sigma_z = -p\\))가 유지됩니다."
+        ],
+        "notes": "자유표면 인접 쐐기에서는 면외 법선응력이 0 이므로 \\(\\sigma_1 = -p + k = 0\\) 에서 출발점 \\(p_B = k\\) 를 잡습니다.",
+        "variables": {
+          "p": "정수압 압축응력 (\\(\\mathrm{MPa}\\))",
+          "k": "전단 항복강도 (\\(\\mathrm{MPa}\\))",
+          "\\phi": "기준축 대비 미끄럼선 회전각 (\\(\\mathrm{rad}\\))"
+        },
+        "derivationSteps": [
+          {
+            "text": "자유표면 출구 쐐기에서 수직응력이 0 이므로 모어원 중심 압축압력이 \\(p_B = k\\) 가 됩니다.",
+            "equations": [
+              "p_B = k"
+            ]
+          },
+          {
+            "text": "오른손 규약(\\(\\sigma_1\\)이 \\(\\alpha\\)-선에서 반시계 \\(45^\\circ\\), \\(\\theta_1 = \\phi + \\frac{\\pi}{4}\\))에서 좌우 대칭 반전으로 특성선 역할이 교차합니다. 좌측 부채꼴의 \\(90^\\circ\\) 원호는 \\(\\beta\\)-선(\\(\\Delta\\phi = +\\frac{\\pi}{2}\\))이므로 \\(p - 2k\\phi = C_2\\)를, 우측 부채꼴의 \\(90^\\circ\\) 원호는 \\(\\alpha\\)-선(\\(\\Delta\\phi = -\\frac{\\pi}{2}\\))이므로 \\(p + 2k\\phi = C_1\\)을 적용하며, 두 경로 모두 동일한 펀치 압력 \\(p_A + k\\)를 줍니다.",
+            "equations": [
+              "p_A = p_B + 2k\\left(+\\frac{\\pi}{2}\\right) = p_B - 2k\\left(-\\frac{\\pi}{2}\\right) = k(1 + \\pi)",
+              "p_{\\text{punch}} = p_A + k = 2k\\left(1 + \\frac{\\pi}{2}\\right)"
+            ]
+          }
+        ],
+        "relatedFormulas": [
+          "df-06-upper-bound"
+        ]
+      },
+      {
+        "id": "df-06-upper-bound",
+        "kind": "summary",
+        "sectionRef": "sec-limit-upper-bound",
+        "topic": "상계 에너지법",
+        "name": "속도 불연속면 전단 소산률 기반 상계 하중 공식",
+        "latex": [
+          "P_{UB} V = \\int_V \\bar{\\sigma}\\dot{\\bar{\\varepsilon}}\\,dV + \\sum_j k\\, L_j\\, \\Delta v_j^* + \\sum_m m_f k\\, L_m\\, v_{fm}"
+        ],
+        "appliesTo": "다각형 강체 블록 분할과 호도그래프를 구성해 실제 소성가공 하중보다 크거나 같은 보수적 프레스 하중을 계산할 때 씁니다.",
+        "assumptions": [
+          "가정한 속도장은 체적 불변(\\(\\dot{\\varepsilon}_{kk} = 0\\)) 과 속도 경계조건을 반드시 만족해야 합니다.",
+          "강체 블록 내부 변형이 없으면 체적 적분항은 0 이고 불연속면 합만 남습니다."
+        ],
+        "notes": "상계값은 항상 실제 하중 이상이므로 자유 각도 변수를 미분해 최솟값을 찾으면 정확 해에 가까워집니다.",
+        "variables": {
+          "P_{UB}": "상계 예측 성형 하중 (\\(\\mathrm{N}\\))",
+          "V": "금형 이동 속도 (\\(\\mathrm{m/s}\\))",
+          "L_j": "속도 불연속면 길이 (\\(\\mathrm{m}\\))",
+          "\\Delta v_j^*": "불연속면 접선 방향 상대 속도 차이 (\\(\\mathrm{m/s}\\))"
+        },
+        "derivationSteps": [
+          "각 강체 삼각형의 속도 벡터를 호도그래프에 그려 경계 법선 속도가 연속임을 확인하고 접선 속도 점프 \\(\\Delta v_j^*\\) 를 잽니다.",
+          "모든 내부 불연속면의 단위깊이 소산 동력 \\(k L_j \\Delta v_j^*\\) 와 마찰 동력을 더한 뒤 펀치 속도 \\(V\\) 로 나누어 \\(P_{UB}\\) 를 구합니다."
+        ],
+        "relatedFormulas": [
+          "df-06-slab-forging"
+        ]
+      },
+      {
+        "id": "df-06-ub-forging-mf",
+        "kind": "derivation",
+        "sectionRef": "sec-limit-upper-bound",
+        "topic": "상계 에너지법",
+        "name": "마찰 인자 기반 평판 단조 상계 평균압력",
+        "latex": [
+          "p_{\\mathrm{UB}} = 2k\\left(1 + \\frac{m_f W}{4 H}\\right)"
+        ],
+        "appliesTo": "평면변형률 평판 압축 단조에서 내부 소성 소산과 계면 마찰 소산의 합으로 보수적 하중 상한을 구합니다.",
+        "variables": {
+          "W, H": "소재 폭 및 높이",
+          "m_f": "계면 마찰 인자 (0~1)",
+          "k": "전단 항복응력"
+        },
+        "derivationSteps": [
+          {
+            "text": "균일 압축 속도장 \\(v_x = \\frac{2U}{H}x\\) 로 내부 일률과 마찰 일률을 합칩니다.",
+            "equations": [
+              "\\dot{W}_{\\mathrm{tot}} = 2k W L (2U) + m_f k \\frac{W^2}{H} L U"
+            ]
+          },
+          {
+            "text": "접촉 면적과 금형 상대 속도로 나누어 평균압력을 얻습니다.",
+            "equations": [
+              "p_{\\mathrm{UB}} = 2k\\left(1 + \\frac{m_f W}{4 H}\\right)"
+            ]
+          }
+        ],
+        "assumptions": [
+          "완전 소성 평면변형률",
+          "일정 마찰 인자"
+        ],
+        "notes": "고착 마찰 극한에서 상계 압력은 높게 평가되어 안전한 프레스 용량 산정에 유용합니다."
+      },
+      {
+        "id": "df-06-hill48",
+        "kind": "derivation",
+        "sectionRef": "sec-hill-anisotropy",
+        "topic": "Hill 1948 이방성 항복조건",
+        "name": "수직이방성 r̄ 를 이용한 Hill 1948 평면응력 항복식 유도",
+        "latex": [
+          "\\sigma_1^2 - \\frac{2\\bar{r}}{1 + \\bar{r}}\\sigma_1\\sigma_2 + \\sigma_2^2 = \\sigma_o^2",
+          "\\sigma_b = \\sigma_o\\sqrt{\\frac{1 + \\bar{r}}{2}}"
+        ],
+        "appliesTo": "압연 판재가 딥드로잉이나 이축 장출 성형(bulge/stretch forming) 을 받을 때 등방성 대비 항복 저항 변화를 계산할 때 씁니다.",
+        "assumptions": [
+          "판재는 두께 방향(3축) 에 직교 이방성을 가지며 면내 평균 Lankford 값 \\(\\bar{r}\\) 로 대표됩니다.",
+          "정수압은 소성 항복에 영향을 주지 않습니다."
+        ],
+        "notes": "\\(\\bar{r} = 1\\) 이면 곧장 2장의 von Mises 타원으로 돌아가며, \\(\\bar{r} > 1\\) 이면 등2축 인장 강도 \\(\\sigma_b > \\sigma_o\\) 가 됩니다.",
+        "variables": {
+          "\\bar{r}": "평균 수직이방성 계수 (무차원)",
+          "\\sigma_o": "판재 면내 평균 단축 항복강도 (\\(\\mathrm{MPa}\\))",
+          "\\sigma_b": "등2축 인장 항복응력 (\\(\\mathrm{MPa}\\))"
+        },
+        "derivationSteps": [
+          {
+            "text": "면내 등방 조건(\\(F = G\\)) 에서 유동칙 변형률 비 \\(r = \\frac{d\\varepsilon_2}{d\\varepsilon_3} = \\frac{H}{G}\\) 를 Hill 2차 식 \\((G+H)\\sigma_1^2 - 2H\\sigma_1\\sigma_2 + (F+H)\\sigma_2^2 = 1\\) 에 대입합니다.",
+            "equations": [
+              "\\sigma_1^2 - \\frac{2\\bar{r}}{1 + \\bar{r}}\\sigma_1\\sigma_2 + \\sigma_2^2 = \\sigma_o^2"
+            ]
+          },
+          {
+            "text": "등2축 인장(\\(\\sigma_1 = \\sigma_2 = \\sigma_b\\)) 을 대입해 \\(\\sigma_b\\) 에 대해 풉니다.",
+            "equations": [
+              "\\sigma_b^2\\left(2 - \\frac{2\\bar{r}}{1 + \\bar{r}}\\right) = \\sigma_o^2 \\Longrightarrow \\sigma_b = \\sigma_o\\sqrt{\\frac{1 + \\bar{r}}{2}}"
+            ]
+          }
+        ],
+        "relatedFormulas": []
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch06-p01",
+      "section": "sec-slab-forging-drawing",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-06-slab-forging"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 슬래브 해석 마찰 언덕 식으로 최대 압력, 평균 압력, 단조 하중을 계산하는 대수 문제입니다.",
+      "prompt": "평면변형 단조에서 소재 폭 \\(2a = 60\\,\\mathrm{mm}\\) (\\(a = 30\\,\\mathrm{mm}\\)), 두께 \\(h = 10\\,\\mathrm{mm}\\), 깊이 \\(L = 100\\,\\mathrm{mm}\\), \\(2k = 360\\,\\mathrm{MPa}\\), Coulomb 마찰 \\(\\mu = 0.10\\) 입니다. (1) 중심 최대 압력 \\(p_{\\max}\\), (2) 평균 압력 \\(p_{\\text{avg}}\\), (3) 총 하중 \\(F\\) (\\(\\mathrm{kN}\\)) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(p_{\\max},\\ p_{\\text{avg}},\\ F\\) · 조건: \\(a = 30,\\ h = 10,\\ L = 100\\,\\mathrm{mm},\\ 2k = 360\\,\\mathrm{MPa},\\ \\mu = 0.10\\)\n적용식: \\(p_{\\max} = 2k\\,e^{\\frac{2\\mu a}{h}},\\ p_{\\text{avg}} = \\frac{2kh}{2\\mu a}\\left(e^{\\frac{2\\mu a}{h}} - 1\\right),\\ F = p_{\\text{avg}}(2a)L\\)\n\n1. 무차원 지수 \\(\\frac{2(0.10)(30)}{10} = 0.600\\) 에서 \\(360\\,e^{0.600} =\\) ___BLANK_1___ \\(\\mathrm{MPa}\\) 입니다.\n2. 평균 압력은 \\(\\frac{360}{0.600}(e^{0.600} - 1) =\\) ___BLANK_2___ \\(\\mathrm{MPa}\\) 입니다.\n3. 투영 면적 \\(60\\times 100 = 6000\\,\\mathrm{mm^2}\\) 을 곱하면 총 하중은 ___BLANK_3___ \\(\\mathrm{kN}\\) 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(360 \\times e^{0.600}\\) 을 계산합니다.",
+          "answer": "656",
+          "explanation": "끝단 \\(360\\,\\mathrm{MPa}\\) 보다 1.82 배 치솟았습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(600 \\times (1.8221 - 1)\\) 을 계산합니다.",
+          "answer": "493",
+          "explanation": "평균 단조 압력은 약 493 MPa 입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(p_{\\text{avg}}\\) (MPa) 에 면적 \\(6000\\,\\mathrm{mm^2}\\) 을 곱하고 \\(1000\\) 으로 나눕니다.",
+          "answer": "2960",
+          "explanation": "약 2.96 MN (2960 kN) 의 프레스가 필요합니다."
+        }
+      ],
+      "expectedOutput": "\\(p_{\\max} = 656\\,\\mathrm{MPa},\\ p_{\\text{avg}} = 493\\,\\mathrm{MPa},\\ F = 2960\\,\\mathrm{kN}\\)"
+    },
+    {
+      "id": "ch06-p02",
+      "section": "sec-slipline-hencky",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-06-hencky-prandtl"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — β-미끄럼선 부채꼴 회전각을 따라 Hencky 방정식으로 정수압과 법선 압력을 추적하는 문제입니다.",
+      "prompt": "전단 항복강도 \\(k = 180\\,\\mathrm{MPa}\\) 인 강재 블록의 자유표면(\\(p_B = k\\)) 에서 \\(\\beta\\)-미끄럼선 반시계 회전각 \\(\\Delta\\phi = +\\frac{\\pi}{3}\\) 만큼 돌아 들어간 점 A 의 (1) 정수압 \\(p_A\\) 와 (2) 금형 법선 압축응력 \\(\\sigma_n = p_A + k\\) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(p_A,\\ \\sigma_n\\) · 조건: \\(k = 180\\,\\mathrm{MPa},\\ p_B = 180\\,\\mathrm{MPa},\\ \\beta\\text{-선}\\ \\Delta\\phi = +\\frac{\\pi}{3}\\)\n적용식: \\(p - 2k\\phi = C_2 \\Rightarrow p_A = p_B + 2k\\Delta\\phi,\\ \\sigma_n = p_A + k\\)\n\n1. \\(180 + 360\\left(\\frac{\\pi}{3}\\right) =\\) ___BLANK_1___ \\(\\mathrm{MPa}\\) 입니다.\n2. 법선 압축응력은 \\(p_A + 180 =\\) ___BLANK_2___ \\(\\mathrm{MPa}\\) 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(180 \\times (1 + 2.0944)\\) 를 계산합니다.",
+          "answer": "557",
+          "explanation": "회전각이 \\(60^\\circ\\) 여서 정수압이 \\(2k\\frac{\\pi}{3}\\) 만큼 올라갑니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(p_A + 180\\) 을 구합니다.",
+          "answer": "737",
+          "explanation": "금형면에 작용하는 압축 응력입니다."
+        }
+      ],
+      "expectedOutput": "\\(p_A = 557\\,\\mathrm{MPa},\\ \\sigma_n = 737\\,\\mathrm{MPa}\\)"
+    },
+    {
+      "id": "ch06-p03",
+      "section": "sec-hill-anisotropy",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-06-hill48"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 압연 방향별 Lankford r-값으로 평균 수직이방성, 평면이방성 및 등2축 항복응력을 계산하는 문제입니다.",
+      "prompt": "냉연 강판(\\(\\sigma_o = 220\\,\\mathrm{MPa}\\)) 의 방향별 Lankford 비가 \\(r_0 = 1.70,\\ r_{45} = 1.30,\\ r_{90} = 1.90\\) 입니다. (1) 평균 \\(\\bar{r}\\), (2) 평면이방성 \\(\\Delta r\\), (3) 등2축 인장 항복응력 \\(\\sigma_b\\) (\\(\\mathrm{MPa}\\)) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(\\bar{r},\\ \\Delta r,\\ \\sigma_b\\) · 조건: \\(r_0 = 1.70,\\ r_{45} = 1.30,\\ r_{90} = 1.90,\\ \\sigma_o = 220\\,\\mathrm{MPa}\\)\n적용식: \\(\\bar{r} = \\frac{r_0 + 2r_{45} + r_{90}}{4},\\ \\Delta r = \\frac{r_0 - 2r_{45} + r_{90}}{2},\\ \\sigma_b = \\sigma_o\\sqrt{\\frac{1 + \\bar{r}}{2}}\\)\n\n1. \\(\\frac{1.70 + 2(1.30) + 1.90}{4} =\\) ___BLANK_1___ 입니다.\n2. \\(\\frac{1.70 - 2(1.30) + 1.90}{2} =\\) ___BLANK_2___ 입니다.\n3. \\(220\\sqrt{\\frac{1 + 1.550}{2}} =\\) ___BLANK_3___ \\(\\mathrm{MPa}\\) 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "분자 합 \\(6.20\\) 을 \\(4\\) 로 나눕니다.",
+          "answer": "1.550",
+          "explanation": "평균 수직이방성이 \\(1.550 > 1\\) 이므로 딥드로잉 성형성이 양호합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "분자 \\(1.00\\) 을 \\(2\\) 로 나눕니다.",
+          "answer": "0.500",
+          "explanation": "\\(\\Delta r > 0\\) 이므로 딥드로잉 시 \\(0^\\circ, 90^\\circ\\) 방향에 귀(earing)가 생깁니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(220 \\times \\sqrt{1.275}\\) 를 계산합니다.",
+          "answer": "248",
+          "explanation": "단축 항복강도보다 약 12.9 % 높아진 248 MPa 입니다."
+        }
+      ],
+      "expectedOutput": "\\(\\bar{r} = 1.550,\\ \\Delta r = 0.500,\\ \\sigma_b = 248\\,\\mathrm{MPa}\\)"
+    },
+    {
+      "id": "ch06-p04",
+      "section": "sec-slab-forging-drawing",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-06-slab-forging"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 평판 압연 접촉 호 길이와 평균 압연 압력 근사 계산입니다.",
+      "prompt": "롤 반지름 \\(R = 200\\,\\mathrm{mm}\\) 인 압연기에서 판재 두께를 \\(h_0 = 4.0\\,\\mathrm{mm}\\) 에서 \\(h_f = 2.8\\,\\mathrm{mm}\\) 로 줄입니다(\\(\\mu = 0.12,\\ k = 160\\,\\mathrm{MPa}\\)). 접촉 투영 길이 \\(L_c\\) 와 간이 평균 압연 압력을 구하세요.",
+      "solutionTemplate": "구할 것: \\(L_c, p_{\\mathrm{avg}}\\)\n\n1. \\(L_c = \\sqrt{R(h_0 - h_f)} = \\sqrt{200 \\times 1.2} =\\) ___BLANK_1___ mm\n2. \\(p_{\\mathrm{avg}} = 2k\\left(1 + \\frac{\\mu L_c}{h_0 + h_f}\\right) =\\) ___BLANK_2___ MPa",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "answer": "15.49",
+          "hint": "240 의 제곱근입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "answer": "407.5",
+          "hint": "평균 두께는 3.4 mm 입니다."
+        }
+      ],
+      "expectedOutput": "\\(L_c = 15.49\\,\\mathrm{mm},\\ p_{\\mathrm{avg}} = 407.5\\,\\mathrm{MPa}\\)"
+    },
+    {
+      "id": "ch06-p05",
+      "section": "sec-slipline-hencky",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-06-hencky-prandtl"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Hencky 부채꼴 각도 회전 압력 대입입니다.",
+      "prompt": "전단 항복응력 \\(k = 175\\,\\mathrm{MPa}\\) 인 소성 재료에서 미끄럼선 부채꼴이 \\(120^\\circ\\) 회전할 때 예상 압입 압력 \\(p = 2k(1 + \\Delta\\phi)\\) 를 구하세요.",
+      "solutionTemplate": "구할 것: \\(p\\)\n\n1. 라디안 각도 \\(\\Delta\\phi = \\frac{2\\pi}{3} =\\) ___BLANK_1___ rad\n2. \\(p = 350(1 + \\Delta\\phi) =\\) ___BLANK_2___ MPa",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "answer": "2.0944",
+          "hint": "120 도는 3분의 2 파이 라디안입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "answer": "1083.0",
+          "hint": "단순 평면 압축 항복압력 350 MPa 의 세 배 남짓입니다."
+        }
+      ],
+      "expectedOutput": "\\(\\Delta\\phi = 2.0944\\,\\mathrm{rad},\\ p = 1083.0\\,\\mathrm{MPa}\\)"
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch06-q01",
+      "section": "sec-slab-forging-drawing",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-06-slab-forging"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 슬래브 인발 공식으로 인발 응력과 최대 단면감소율을 구하는 문제입니다.",
+      "prompt": "항복강도 \\(\\sigma_o = 320\\,\\mathrm{MPa}\\) 인 원형 강선을 지름 \\(12.0\\,\\mathrm{mm}\\) 에서 \\(9.6\\,\\mathrm{mm}\\) 로 인발합니다. 다이 반각 \\(\\alpha = 8^\\circ\\), 마찰계수 \\(\\mu = 0.08\\) 일 때 (a) 단면감소율 \\(r\\) 과 \\(B = \\mu\\cot\\alpha\\), (b) 인발 응력 \\(\\sigma_{xf}\\), (c) 출구 선재가 끊어지지 않는 최대 단면감소율 \\(r_{\\max}\\) (\\(\\%\\)) 를 구하세요.",
+      "answer": "(a) \\(r = 0.360,\\ B = 0.569\\), (b) \\(\\sigma_{xf} = 197.9\\,\\mathrm{MPa}\\), (c) \\(r_{\\max} = 54.7\\,\\%\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 지름비로 단면감소율 \\(r\\) 과 마찰 파라미터 \\(B\\) 를 구합니다.",
+          "equations": [
+            "r = 1 - \\left(\\frac{9.6}{12.0}\\right)^2 = 0.360,\\qquad B = \\frac{0.08}{\\tan 8^\\circ} = 0.569"
+          ]
+        },
+        {
+          "text": "(b) 원추 다이 슬래브 인발 응력 식에 대입합니다.",
+          "equations": [
+            "\\sigma_{xf} = 320\\left(\\frac{1 + 0.569}{0.569}\\right)\\left[1 - (1 - 0.36)^{0.569}\\right] = 197.9\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 출구 항복 한계 \\(\\sigma_{xf} = \\sigma_o\\) 에서 최대 감면율을 풉니다.",
+          "equations": [
+            "r_{\\max} = \\left[1 - \\left(\\frac{1}{1 + 0.569}\\right)^{1/0.569}\\right]\\times 100 = 54.7\\,\\%"
+          ]
+        }
+      ],
+      "parTimeSec": 150
+    },
+    {
+      "id": "ch06-q02",
+      "section": "sec-slab-forging-drawing",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-06-slab-forging"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 평면변형 단조의 Coulomb 마찰 언덕과 점착 전이 압력 문턱을 검토하는 문제입니다.",
+      "prompt": "평면변형 단조 소재(폭 \\(2a = 80\\,\\mathrm{mm}\\), 두께 \\(h = 12\\,\\mathrm{mm}\\), \\(k = 200\\,\\mathrm{MPa}\\)) 에 Coulomb 마찰 \\(\\mu = 0.14\\) 가 작용합니다. (a) 중심 최대 압력 \\(p_{\\max}\\), (b) 평균 압력 \\(p_{\\text{avg}}\\), (c) 전단마찰 한계 \\(\\mu p = k\\) 에 닿는 전이 압력 \\(p_c\\) 와 점착 마찰 발생 여부를 판정하세요.",
+      "answer": "(a) \\(p_{\\max} = 1017\\,\\mathrm{MPa}\\), (b) \\(p_{\\text{avg}} = 661\\,\\mathrm{MPa}\\), (c) \\(p_c = 1429\\,\\mathrm{MPa}\\) (미도달, 전구간 미끄럼)",
+      "solutionOutline": [
+        {
+          "text": "(a) 반폭 \\(a = 40\\,\\mathrm{mm}\\) 에서 마찰 지수 \\(\\frac{2(0.14)(40)}{12} = 0.9333\\) 을 구해 중심 압력을 계산합니다.",
+          "equations": [
+            "p_{\\max} = 400\\, e^{0.9333} = 1017\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 슬래브 적분식으로 평균 단조 압력을 구합니다.",
+          "equations": [
+            "p_{\\text{avg}} = \\frac{400}{0.9333}(e^{0.9333} - 1) = 661\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 점착 전이 압력 \\(p_c = \\frac{k}{\\mu}\\) 를 중심 압력과 비교합니다.",
+          "equations": [
+            "p_c = \\frac{200}{0.14} = 1429\\,\\mathrm{MPa} > 1017\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch06-q03",
+      "section": "sec-slipline-hencky",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "df-06-hencky-prandtl"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 미끄럼선장 Hencky 방정식으로 Prandtl 90도 부채꼴과 45도 경사 펀치의 압입 압력을 비교하는 문제입니다.",
+      "prompt": "전단 항복강도 \\(k = 190\\,\\mathrm{MPa}\\) 인 강체-완전소성 반무한 블록에 마찰 없는 평면변형 압입이 일어납니다. (a) 표준 \\(90^\\circ\\) 회전장 Prandtl 평펀치 압력 \\(p_{90}\\), (b) 부채꼴 회전각이 \\(\\Delta\\phi = 45^\\circ\\) 로 줄어든 경사 쐐기 압입 압력 \\(p_{45}\\), (c) 평면변형 항복응력 \\(2k\\) 대비 Prandtl 구속 배수 \\(\\frac{p_{90}}{2k}\\) 를 구하세요.",
+      "answer": "(a) \\(p_{90} = 977\\,\\mathrm{MPa}\\), (b) \\(p_{45} = 678\\,\\mathrm{MPa}\\), (c) \\(\\frac{p_{90}}{2k} = 2.57\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) Prandtl 평펀치 공식 \\(p = 2k\\left(1 + \\frac{\\pi}{2}\\right)\\) 에 \\(k = 190\\,\\mathrm{MPa}\\) 를 대입합니다.",
+          "equations": [
+            "p_{90} = 380\\left(1 + \\frac{\\pi}{2}\\right) = 977\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) Hencky 부채꼴 회전각 \\(\\Delta\\phi = \\frac{\\pi}{4}\\) 를 적용해 압입 압력을 구합니다.",
+          "equations": [
+            "p_{45} = 380\\left(1 + \\frac{\\pi}{4}\\right) = 678\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 단축 평면변형 저항 \\(2k\\) 대비 구속 증폭 배수를 확인합니다.",
+          "equations": [
+            "\\frac{p_{90}}{2k} = 1 + \\frac{\\pi}{2} = 2.57"
+          ]
+        }
+      ],
+      "parTimeSec": 210
+    },
+    {
+      "id": "ch06-q04",
+      "section": "sec-limit-upper-bound",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-06-upper-bound"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 평면변형 사각 단조에서 선형 속도장 내부 변형률 동력과 마찰 동력을 각각 적분해 상계 압력을 구하는 문제입니다.",
+      "prompt": "폭 \\(W = 72\\,\\mathrm{mm}\\), 높이 \\(H = 18\\,\\mathrm{mm}\\) (\\(h = 9\\,\\mathrm{mm}\\)), 깊이 \\(L = 120\\,\\mathrm{mm}\\) 판재(\\(k = 175\\,\\mathrm{MPa},\\ m_f = 0.65\\)) 를 양 금형이 각 \\(U = 10\\,\\mathrm{mm/s}\\) 로 압축합니다. \\(v_x = \\frac{U x}{h}\\) 일 때 (a) 내부 동력 \\(\\dot{W}_i\\) (\\(\\mathrm{kW}\\)), (b) 마찰 동력 \\(\\dot{W}_f\\), (c) 상계 압력 \\(p_{UB}\\) 를 구하세요.",
+      "answer": "(a) \\(\\dot{W}_i = 60.5\\,\\mathrm{kW}\\), (b) \\(\\dot{W}_f = 39.3\\,\\mathrm{kW}\\), (c) \\(p_{UB} = 578\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 균일 변형률 속도 \\(\\dot{\\varepsilon}_x = \\frac{U}{h}\\) 와 체적 \\(W H L\\) (\\(H = 2h\\)) 로 내부 소산 동력을 구합니다.",
+          "equations": [
+            "\\dot{W}_i = 2k\\frac{U}{h}(W H L) = 4 k W U L = 60.5\\,\\mathrm{kW}"
+          ]
+        },
+        {
+          "text": "(b) 네 개의 반폭 마찰면(\\(a = 36\\,\\mathrm{mm}\\)) 에 대해 일정 마찰전단응력과 국소 미끄럼 속도의 곱을 적분합니다.",
+          "equations": [
+            "\\dot{W}_f = 4 m_f k L \\int_0^a \\frac{U x}{h}\\,dx = \\frac{2 m_f k U L a^2}{h} = 39.3\\,\\mathrm{kW}"
+          ]
+        },
+        {
+          "text": "(c) 외부 동력 \\(p_{UB}(W L)(2U) = \\dot{W}_i + \\dot{W}_f\\) 로부터 상계 평균 압력을 구합니다.",
+          "equations": [
+            "p_{UB}=\\frac{\\dot{W}_i+\\dot{W}_f}{2WLU}=\\frac{(60.480+39.312)\\times10^3}{2(0.072)(0.120)(0.010)}\\ \\mathrm{Pa}",
+            "p_{UB}=577.5\\ \\mathrm{MPa}\\approx578\\ \\mathrm{MPa}"
+          ]
+        }
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch06-q05",
+      "section": "sec-limit-upper-bound",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-06-hencky-prandtl",
+        "df-06-upper-bound"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 3삼각형 대칭 45도 속도 불연속면 호도그래프로 평펀치 상계 압력을 구하고 Prandtl 정밀해와 비교하는 문제입니다.",
+      "prompt": "반폭 \\(a = 25\\,\\mathrm{mm}\\) (전체 폭 \\(50\\,\\mathrm{mm}\\)), 전단 항복강도 \\(k = 160\\,\\mathrm{MPa}\\) 인 판재에 마찰 없는 평펀치가 \\(V = 5.0\\,\\mathrm{mm/s}\\) 로 내려옵니다. 깊이 \\(h = a\\), 출구 폭 \\(b = a\\) 인 대칭 \\(45^\\circ\\) 3삼각형 속도장(\\(\\vec{v}_1 = (0, -V),\\ \\vec{v}_2 = (V, 0),\\ \\vec{v}_3 = (V, V)\\)) 을 사용합니다. 정지 영역을 O라 할 때 1–2, O–2, 2–3, O–3 경계의 길이는 차례로 \\(a\\sqrt{2},a,a,a\\sqrt{2}\\)입니다. (a) 반폭 소산 동력 \\(\\dot{W}_{\\text{half}}\\) (\\(\\mathrm{W/m}\\)), (b) 상계 압력 \\(p_{UB}\\), (c) Prandtl 해 대비 초과율(\\(\\%\\)) 을 구하세요.",
+      "answer": "(a) \\(\\dot{W}_{\\text{half}} = 120000\\,\\mathrm{W/m}\\), (b) \\(p_{UB} = 960\\,\\mathrm{MPa}\\), (c) \\(16.70\\,\\%\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 두 영역의 속도 차는 각 경계와 나란합니다. 그림의 1–2, O–2, 2–3, O–3 순서로 그 크기는 \\(\\sqrt{2}V,V,V,\\sqrt{2}V\\)입니다. 각각 경계 길이를 곱해 더합니다.",
+          "equations": [
+            "\\sum L_j \\Delta v_j^* = (a\\sqrt{2})(V\\sqrt{2}) + a V + a V + (a\\sqrt{2})(V\\sqrt{2}) = 6 a V",
+            "\\dot{W}_{\\text{half}} = 6 k a V = 120000\\,\\mathrm{W/m}"
+          ]
+        },
+        {
+          "text": "(b) 외부 동력 \\(p_{UB} a V = 6 k a V\\) 로부터 상계 압력을 얻습니다.",
+          "equations": [
+            "p_{UB} = 6 k = 960\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) Prandtl 정밀해 \\(p_{\\text{exact}} = 2k\\left(1 + \\frac{\\pi}{2}\\right) = 823\\,\\mathrm{MPa}\\) 와 비교합니다.",
+          "equations": [
+            "\\left(\\frac{p_{UB}}{p_{\\text{exact}}} - 1\\right)\\times 100 = 16.70\\,\\%"
+          ]
+        }
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch06-q06",
+      "section": "sec-hill-anisotropy",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-06-hill48"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — Hill 1948 판재 이방성으로부터 등2축 항복응력과 평면변형 항복응력을 계산하는 문제입니다.",
+      "prompt": "단축 항복강도 \\(\\sigma_o = 210\\,\\mathrm{MPa}\\) 인 압연 강판의 Lankford 비가 \\(r_0 = 1.65,\\ r_{45} = 1.35,\\ r_{90} = 1.95\\) 입니다. (a) 평균 \\(\\bar{r}\\) 와 \\(\\Delta r\\), (b) Hill 1948 등2축 인장 항복응력 \\(\\sigma_b\\), (c) 평면변형률 인장(\\(\\sigma_2 = \\frac{\\bar{r}}{1+\\bar{r}}\\sigma_1\\)) 항복응력 \\(\\sigma_{ps}\\) 를 구하세요.",
+      "answer": "(a) \\(\\bar{r} = 1.575,\\ \\Delta r = 0.450\\), (b) \\(\\sigma_b = 238\\,\\mathrm{MPa}\\), (c) \\(\\sigma_{ps} = 265\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 압연 방향별 Lankford 계수의 가중 평균과 평면이방성 편차를 구합니다.",
+          "equations": [
+            "\\bar{r} = \\frac{1.65 + 2(1.35) + 1.95}{4} = 1.575,\\qquad \\Delta r = \\frac{1.65 - 2(1.35) + 1.95}{2} = 0.450"
+          ]
+        },
+        {
+          "text": "(b) 등2축 인장 조건(\\(\\sigma_1 = \\sigma_2 = \\sigma_b\\)) 에서 항복응력을 계산합니다.",
+          "equations": [
+            "\\sigma_b = 210\\sqrt{\\frac{1 + 1.575}{2}} = 238\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 평면변형률 조건 \\(d\\varepsilon_2 = 0\\) 을 Hill 1948 식에 대입해 항복응력을 구합니다.",
+          "equations": [
+            "\\sigma_{ps} = 210\\frac{1 + 1.575}{\\sqrt{1 + 2(1.575)}} = 265\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch06-q07",
+      "section": "sec-hill-anisotropy",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-06-hill48"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 인장시편 치수 측정에서 Lankford r-값을 직접 산출하고 이축 성형 응력의 Hill 1948 안전계수를 판정하는 종합 문제입니다.",
+      "prompt": "표점거리 \\(L_0 = 50.0\\,\\mathrm{mm}\\), 폭 \\(w_0 = 12.50\\,\\mathrm{mm}\\) 인 이방성 판재(\\(\\sigma_o = 260\\,\\mathrm{MPa}\\)) 시편을 단축 인장한 뒤 제하해 \\(L = 60.0\\,\\mathrm{mm},\\ w = 11.00\\,\\mathrm{mm}\\) 를 얻었습니다. 소성 변형 중 부피는 일정하고 판면 안의 물성은 모든 방향에서 같다고 가정합니다. 성형 시 두 응력은 판면 내 주응력이고 두께 방향 응력은 0입니다. (a) 진변형률 \\(\\varepsilon_w, \\varepsilon_t\\) 와 Lankford 계수 \\(r\\), (b) 성형 응력 \\(\\sigma_1 = 240,\\ \\sigma_2 = 110\\,\\mathrm{MPa}\\) 에서 Hill 1948 유효응력 \\(\\bar{\\sigma}_{\\text{Hill}}\\), (c) 항복 안전계수 \\(X\\) 를 구하세요.",
+      "answer": "(a) \\(\\varepsilon_w = -0.1278,\\ \\varepsilon_t = -0.0545,\\ r = 2.35\\), (b) \\(\\bar{\\sigma}_{\\text{Hill}} = 180.8\\,\\mathrm{MPa}\\), (c) \\(X = 1.438\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 소성 체적 불변(\\(\\varepsilon_{\\ell} + \\varepsilon_w + \\varepsilon_t = 0\\)) 으로 두께 변형률과 \\(r\\) 을 구합니다.",
+          "equations": [
+            "\\varepsilon_{\\ell} = \\ln\\left(\\frac{60.0}{50.0}\\right) = 0.1823,\\qquad \\varepsilon_w = \\ln\\left(\\frac{11.00}{12.50}\\right) = -0.1278",
+            "\\varepsilon_t = -(\\varepsilon_{\\ell} + \\varepsilon_w) = -0.0545,\\qquad r = \\frac{\\varepsilon_w}{\\varepsilon_t} = 2.35"
+          ]
+        },
+        {
+          "text": "(b) 면내 등방이므로 두 방향의 항복계수가 같습니다. 두께 방향과의 차이는 \\(r\\)로 반영합니다. 계산에는 반올림 전의 \\(r\\)을 씁니다.",
+          "equations": [
+            "\\bar{\\sigma}_{\\text{Hill}} = \\sqrt{240^2 - \\frac{2r}{1+r}(240)(110) + 110^2} \\approx 180.8\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(c) 단축 항복강도 대비 항복 안전계수를 판정합니다.",
+          "equations": [
+            "X = \\frac{260}{\\bar{\\sigma}_{\\text{Hill}}} \\approx 1.438"
+          ]
+        }
+      ],
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch06-q08",
+      "section": "sec-slab-forging-drawing",
+      "difficulty": "basic",
+      "level": 4,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-06-slab-forging"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 평면변형률 압출 이상 변형 에너지 계산입니다.",
+      "prompt": "유동응력 \\(Y = 240\\,\\mathrm{MPa}\\) 인 금속을 두께 \\(40\\,\\mathrm{mm}\\) 에서 \\(10\\,\\mathrm{mm}\\) 로 평면변형률 압출할 때 진변형률과 마찰·여분 변형을 뺀 이상 압출 압력을 구하세요.",
+      "answer": "\\(\\varepsilon = 1.386,\\ p_{\\mathrm{ideal}} = 384\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "평면변형률 항복압력 \\(\\frac{2}{\\sqrt{3}}Y\\) 에 대수 변형률을 곱합니다.",
+          "equations": [
+            "\\varepsilon = \\ln\\frac{40}{10} = 1.3863",
+            "p_{\\mathrm{ideal}} = \\frac{2}{\\sqrt{3}}(240)(1.3863) = 384.2\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch06-q09",
+      "section": "sec-slab-forging-drawing",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "df-06-drawing-backpull"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 배면 인장응력을 포함한 슬래브법 인발응력 계산입니다.",
+      "prompt": "유동응력 \\(\\sigma_o = 350\\,\\mathrm{MPa}\\) 인 선재를 \\(D_i = 10.0\\,\\mathrm{mm}\\) 에서 \\(D_f = 8.20\\,\\mathrm{mm}\\) 로 인발합니다(\\(\\alpha = 7^\\circ,\\ \\mu = 0.06\\)). 입구 배면 인장응력이 \\(\\sigma_{xb} = 60.0\\,\\mathrm{MPa}\\) 일 때 출구 인발응력 \\(\\sigma_{xf}\\) 를 구하세요.",
+      "answer": "\\(r = 0.328,\\ B = 0.489,\\ \\sigma_{xf} = 237\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "단면 감소율과 마찰 매개변수를 구합니다.",
+          "equations": [
+            "r = 1 - \\left(\\frac{8.20}{10.0}\\right)^2 = 0.3276",
+            "B = \\frac{0.06}{\\tan 7^\\circ} = 0.4887"
+          ]
+        },
+        {
+          "text": "배면 인장응력 포함 공식에 대입합니다.",
+          "equations": [
+            "\\sigma_{xf} = 237.4\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch06-q10",
+      "section": "sec-hill-anisotropy",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "df-06-hill48"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 디프드로잉 강판의 Hill 1948 평균 Lankford 비와 강화 응력 계산입니다.",
+      "prompt": "디프드로잉용 강판(\\(\\sigma_o = 195\\,\\mathrm{MPa}\\))의 방향별 Lankford 비가 \\(r_0 = 2.10,\\ r_{45} = 1.40,\\ r_{90} = 2.30\\) 입니다. \\(\\bar{r}, \\Delta r\\), 등이축 항복응력 \\(\\sigma_b\\), 그리고 평면변형률 항복응력 \\(\\sigma_{ps}\\) 를 구하세요.",
+      "answer": "\\(\\bar{r} = 1.800,\\ \\Delta r = 0.800,\\ \\sigma_b = 231\\,\\mathrm{MPa},\\ \\sigma_{ps} = 255\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "평균을 구할 때는 대각 방향을 두 번 세고, 평면 이방성은 압연·직각 방향의 평균에서 대각 방향 값을 뺍니다.",
+          "equations": [
+            "\\bar{r} = \\frac{2.10 + 2(1.40) + 2.30}{4}=1.800,\\quad \\Delta r = \\frac{2.10+2.30}{2}-1.40=0.800"
+          ]
+        },
+        {
+          "text": "Hill 1948 등이축 및 평면변형률 공식에 대입합니다.",
+          "equations": [
+            "\\sigma_b = 195\\sqrt{\\frac{1 + 1.800}{2}} = 230.7\\,\\mathrm{MPa}",
+            "\\sigma_{ps} = 195\\frac{1+1.800}{\\sqrt{1+2(1.800)}} \\approx 254.6\\,\\mathrm{MPa}"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch06-q11",
+      "section": "sec-limit-upper-bound",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "df-06-ub-forging-mf"
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 윤활 마찰 인자에 따른 단조 상계 평균압력 절감 효과 비교입니다.",
+      "prompt": "폭 \\(W = 80\\,\\mathrm{mm}\\), 높이 \\(H = 20\\,\\mathrm{mm}\\), 전단 항복응력 \\(k = 180\\,\\mathrm{MPa}\\) 인 소재를 평면변형률 단조할 때 (a) 전단마찰응력이 항복값 k에 이른 조건(\\(m_f = 1.0\\))과 (b) 윤활 조건(\\(m_f = 0.30\\))의 상계 평균압력을 비교하세요. 양쪽 모두 수평 속도가 중심으로부터의 거리에 비례하는 같은 속도장을 씁니다.",
+      "answer": "(a) \\(720\\,\\mathrm{MPa}\\), (b) \\(468\\,\\mathrm{MPa}\\) (윤활 적용 시 상계 평균압력이 \\(252\\,\\mathrm{MPa}\\)(\\(35.0\\,\\%\\)) 감소합니다)",
+      "solutionOutline": [
+        {
+          "text": "(a) 형상 인자 \\(\\frac{W}{4H} = \\frac{80}{4(20)} = 1.0\\) 을 상계 평균압력 식에 넣고 \\(m_f = 1.0\\) 을 대입합니다. 여기서 쓴 속도장은 접촉면 미끄럼을 허용하므로 완전 고착 속도장 해석과는 구분합니다.",
+          "equations": [
+            "p_{\\mathrm{UB}} = 2k\\left(1 + m_f\\frac{W}{4H}\\right),\\qquad \\frac{W}{4H} = 1.0",
+            "p_{\\mathrm{sat}} = 2(180)(1 + 1.0\\times 1.0) = 720.0\\,\\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 같은 속도장에 윤활 마찰 인자 \\(m_f = 0.30\\) 을 대입해 절감 효과를 비교합니다.",
+          "equations": [
+            "p_{\\mathrm{lub}} = 2(180)(1 + 0.30\\times 1.0) = 468.0\\,\\mathrm{MPa}",
+            "\\Delta p = 720.0 - 468.0 = 252.0\\,\\mathrm{MPa}\\;\\left(\\frac{252.0}{720.0} = 35.0\\,\\%\\text{ 감소}\\right)"
+          ]
+        }
+      ],
+      "check": "script-verified",
+      "parTimeSec": 300
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch06-ox-01",
+        "type": "ox",
+        "claim": "평면변형 단조에서 폭 대 높이 비가 커져 계면 마찰응력 \\(\\mu p\\)가 모재의 전단 항복강도 \\(k\\)를 초과하더라도, 계면 마찰계수 \\(\\mu\\)가 일정하게 유지된다면 단조 중심까지 Coulomb 지수 압력 분포식을 그대로 적용합니다.",
+        "prompt": "평면변형 단조에서 폭 대 높이 비가 커져 계면 마찰응력 \\(\\mu p\\)가 모재의 전단 항복강도 \\(k\\)를 초과하더라도, 계면 마찰계수 \\(\\mu\\)가 일정하게 유지된다면 단조 중심까지 Coulomb 지수 압력 분포식을 그대로 적용합니다.",
+        "answer": "X",
+        "targetAxis": "단조 마찰 언덕의 고착 마찰 상한 전이",
+        "explanation": "소재 표면 직하부가 버틸 수 있는 전단응력 상한이 모재 전단 항복강도 \\(k\\)이므로, \\(\\mu p \\ge k\\)가 되는 지점부터는 계면 미끄럼 대신 고착 마찰(\\(\\tau_f = k\\)) 선형 압력 분포로 전환해야 합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "계면 마찰계수 \\(\\mu\\)가 상수로 주어지면 접촉 압력 \\(p\\)가 아무리 커져도 쿨롱 마찰 식 \\(\\tau_f = \\mu p\\)가 계속 성립한다고 오해하기 쉽습니다.",
+        "refutation": "계면 전단응력은 모재 표면 직하부 재료가 버틸 수 있는 전단 항복강도 \\(k\\)를 넘을 수 없으므로 \\(\\mu p \\ge k\\) 구간부터는 고착 마찰로 전환됩니다."
+      },
+      {
+        "id": "ch06-ox-02",
+        "type": "ox",
+        "claim": "마찰 없는 반무한 블록 위 Prandtl 평펀치 압입 압력이 단순 평면변형 압축 항복응력 \\(2k\\)보다 약 2.57배 큰 \\(5.14k\\)에 이르는 이유는 주변 강체 구속과 \\(90^\\circ\\) 회전장이 높은 정수압을 만들기 때문입니다.",
+        "prompt": "마찰 없는 반무한 블록 위 Prandtl 평펀치 압입 압력이 단순 평면변형 압축 항복응력 \\(2k\\)보다 약 2.57배 큰 \\(5.14k\\)에 이르는 이유는 주변 강체 구속과 \\(90^\\circ\\) 회전장이 높은 정수압을 만들기 때문입니다.",
+        "answer": "O",
+        "targetAxis": "Prandtl 압입의 측면 강체 구속과 Hencky 회전장 정수압 상승",
+        "explanation": "자유표면 \\(p_B = k\\)에서 \\(90^\\circ\\) 부채꼴을 따라 Hencky 방정식으로 정수압이 \\(k(1 + \\pi)\\)까지 올라가 펀치면 압축 압력이 \\(p_A + k = 2k(1 + \\frac{\\pi}{2}) \\approx 5.14k\\)가 됩니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "펀치 아래 재료의 항복 조건만 보고 마찰이 없는 평펀치 압입 압력 역시 단순 평면변형 압축 항복응력 \\(2k\\)와 같을 것이라고 착각하기 쉽습니다.",
+        "refutation": "반무한 블록에서는 주변의 강체 구속과 \\(90^\\circ\\) 회전 부채꼴 미끄럼선장을 따라 정수압이 상승해 압입 압력이 \\(2k\\)의 약 2.57배인 \\(5.14k\\)까지 증가합니다."
+      },
+      {
+        "id": "ch06-ox-03",
+        "type": "ox",
+        "claim": "원형 선재 인발에서 입구에 배면 인장응력 \\(\\sigma_{xb}\\)을 걸어 주면 다이 접촉 면압이 줄어들면서 출구 인발응력 \\(\\sigma_{xf}\\)도 함께 낮아져 1패스 최대 단면감소율이 커집니다.",
+        "prompt": "원형 선재 인발에서 입구에 배면 인장응력 \\(\\sigma_{xb}\\)을 걸어 주면 다이 접촉 면압이 줄어들면서 출구 인발응력 \\(\\sigma_{xf}\\)도 함께 낮아져 1패스 최대 단면감소율이 커집니다.",
+        "answer": "X",
+        "targetAxis": "배면 인장응력이 다이 면압과 출구 인발응력에 미치는 반대 효과",
+        "explanation": "배면 인장은 다이 접촉 면압을 줄이는 대신 출구 인발응력에 \\(\\sigma_{xb}(1 - r)^B > 0\\)을 더해 \\(\\sigma_o\\) 파단 한계에 더 빨리 도달하게 하므로 최대 단면감소율은 줄어듭니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "배면 인장을 걸어 다이 접촉 면압을 낮추면 마찰 손실이 줄어 선재가 덜 끊어지고 1패스 단면감소율 한계가 커질 것이라고 오해하기 쉽습니다.",
+        "refutation": "배면 인장은 다이 면압은 줄이지만 출구 인발응력 \\(\\sigma_{xf}\\)에 초기 인장 항을 직접 더해 출구 선재가 \\(\\sigma_o\\) 파단 한계에 더 일찍 도달하게 만듭니다."
+      },
+      {
+        "id": "ch06-ox-04",
+        "type": "ox",
+        "claim": "금속 성형 프레스 용량을 모자라지 않게 안전 측으로 선정하려면 정적 허용 응력장으로 구하는 하계 정리(\\(P_{LB}\\))가 운동학 허용 속도장의 상계 정리(\\(P_{UB}\\))보다 적합합니다.",
+        "prompt": "금속 성형 프레스 용량을 모자라지 않게 안전 측으로 선정하려면 정적 허용 응력장으로 구하는 하계 정리(\\(P_{LB}\\))가 운동학 허용 속도장의 상계 정리(\\(P_{UB}\\))보다 적합합니다.",
+        "answer": "X",
+        "targetAxis": "프레스 용량 선정의 상계 정리 대 하계 정리 방향",
+        "explanation": "\\(P_{LB} \\le P_{\\text{exact}} \\le P_{UB}\\)이므로 하계 하중으로 프레스를 고르면 용량 부족으로 성형이 멈출 수 있으며, 프레스 용량 선정은 항상 상계 하중 \\(P_{UB}\\)을 기준으로 삼습니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "하계 정리가 실제 하중보다 작거나 같은 보수적 하한을 준다는 말에 현혹되어 프레스 설비 용량 선정에도 하계 하중을 써야 안전하다고 착각하기 쉽습니다.",
+        "refutation": "프레스가 성형을 완수하지 못해 멈추는 위험을 막으려면 실제 필요 하중 이상을 보장하는 상계 하중 \\(P_{UB}\\)을 기준으로 설비 용량을 정해야 합니다."
+      },
+      {
+        "id": "ch06-ox-05",
+        "type": "ox",
+        "claim": "압연 판재에서 평균 수직이방성 \\(\\bar{r}\\)이 1보다 크면 Hill 1948 등2축 항복응력 \\(\\sigma_b\\)이 단축 항복강도 \\(\\sigma_o\\)보다 높아집니다.",
+        "prompt": "압연 판재에서 평균 수직이방성 \\(\\bar{r}\\)이 1보다 크면 Hill 1948 등2축 항복응력 \\(\\sigma_b\\)이 단축 항복강도 \\(\\sigma_o\\)보다 높아집니다.",
+        "answer": "O",
+        "targetAxis": "수직이방성 r̄ > 1에 따른 등2축 항복응력 상승",
+        "explanation": "\\(\\sigma_b = \\sigma_o\\sqrt{\\frac{1 + \\bar{r}}{2}}\\)이므로 \\(\\bar{r} > 1\\)일 때 \\(\\sigma_b > \\sigma_o\\)가 되어 딥드로잉 시 펀치 모서리 파단을 억제합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "이방성 계수 \\(\\bar{r}\\)은 판재의 면내 방향별 강도 차이만 나타낼 뿐 등2축 인장 항복강도의 절대 크기와는 무관하다고 여기기 쉽습니다.",
+        "refutation": "높은 평균 수직이방성 \\(\\bar{r} > 1\\)은 두께 방향 변형 저항이 크다는 뜻이므로 등2축 인장 시 두께 감소를 억제해 등2축 항복응력 \\(\\sigma_b\\)를 단축 \\(\\sigma_o\\)보다 높여 줍니다."
+      },
+      {
+        "id": "ch06-ox-06",
+        "type": "ox",
+        "claim": "딥드로잉용 강판에서 평균 Lankford 비 \\(\\bar{r}\\)만 2.0 이상으로 충분히 크다면 방향별 편차인 평면이방성 \\(\\Delta r\\)이 크더라도 컵 상단 이어링 결함은 생기지 않습니다.",
+        "prompt": "딥드로잉용 강판에서 평균 Lankford 비 \\(\\bar{r}\\)만 2.0 이상으로 충분히 크다면 방향별 편차인 평면이방성 \\(\\Delta r\\)이 크더라도 컵 상단 이어링 결함은 생기지 않습니다.",
+        "answer": "X",
+        "targetAxis": "평균 수직이방성 r̄과 평면이방성 Δr의 독립 역할",
+        "explanation": "\\(\\bar{r}\\)은 드로잉 깊이(LDR)를, \\(|\\Delta r|\\)은 면내 방향별 변형 편차로 인한 이어링 결함을 각각 지배하므로 \\(\\bar{r}\\)이 높아도 \\(|\\Delta r|\\)이 크면 심한 이어링이 발생합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "딥드로잉 성형성이 좋으려면 \\(\\bar{r}\\)만 크면 충분하다고 여겨 면내 이방성 차이인 \\(\\Delta r\\)이 이어링 결함을 독립적으로 유발함을 놓치기 쉽습니다.",
+        "refutation": "\\(\\bar{r}\\)은 평균 두께 감소 저항과 한계드로잉비를 지배하는 반면, 컵 상단 귀 모양 불균일인 이어링은 방향별 변형률 차이인 \\(|\\Delta r|\\)이 클 때 발생합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch06-bogi-01",
+        "type": "bogi",
+        "stem": "소성가공의 슬래브법, 미끄럼선장, 상계 에너지법 및 Hill 1948 이방성 이론에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "마찰과 배면 인장이 없는 이상적인 원형 선재 인발(\\(B \\to 0\\))에서 1패스 이론 최대 단면감소율은 \\(1 - e^{-1} \\approx 63.2\\,\\%\\)입니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "강체 블록의 닫힌 속도 다각형을 그릴 때 각 경계에서 두 블록의 상대속도를 해당 경계와 평행하게 두면 경계 양쪽의 법선속도가 같아 틈이나 겹침이 생기지 않습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "완전 등방성 판재(\\(\\bar{r} = 1.0,\\ \\Delta r = 0\\))에서는 Hill 1948 평면응력 항복식이 von Mises 항복식 \\(\\sigma_1^2 - \\sigma_1\\sigma_2 + \\sigma_2^2 = \\sigma_o^2\\)으로 환원됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "자유 각도 변수가 포함된 상계 하중식 \\(P_{UB}(\\theta)\\)에서 가장 정밀한 상계 해를 얻으려면 \\(P_{UB}(\\theta)\\)가 최댓값이 되는 각도 \\(\\theta\\)를 찾아야 합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄹ",
+          "ㄱ, ㄴ",
+          "ㄷ, ㄹ",
+          "ㄱ, ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ, ㄴ, ㄷ은 모두 참입니다. ㄴ에서 다각형이 닫히면 속도차의 벡터합이 0입니다. 경계별 체적 보존에는 각 속도차의 법선 성분도 0이어야 합니다. ㄹ은 거짓입니다. 상계 하중은 항상 정해 이상이므로 자유 각도 \\(\\theta\\)를 조절해 \\(P_{UB}(\\theta)\\)의 최솟값을 찾아야 실제 정해에 가장 가깝게 밀착됩니다.",
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "상계 정리라는 명칭 때문에 자유 각도 \\(\\theta\\)에 대해 상계 하중식 \\(P_{UB}(\\theta)\\)의 최댓값을 구해야 정해에 가장 가까워진다고 방향을 반대로 잡기 쉽습니다.",
+        "refutation": "운동학적 허용 속도장은 항상 정해 이상의 상한을 주므로 매개변수 \\(\\theta\\)를 변화시켜 \\(P_{UB}(\\theta)\\)의 최솟값을 찾아야 실제 정해에 가장 촘촘히 수렴합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch06-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "소성가공 공정 설계 회의에서 담당자가 ① '납작한 평판 단조에서 중심 압력을 구할 때 \\(\\mu p > k\\)가 되더라도 Coulomb 지수식을 끝까지 그대로 쓰는 것이 물리적으로 맞다', ② '프레스 용량을 안전하게 고르려고 운동학 허용 속도장으로 구한 상계 하중식 \\(P_{UB}(\\theta)\\)을 최대화해 기준 하중으로 삼았다', ③ '딥드로잉 강판으로 \\(\\bar{r} = 2.1,\\ \\Delta r = 0.9\\)인 강판을 골랐으니 컵 이어링 없이 완벽하게 성형될 것이다'라고 보고했습니다. ① 단조 계면 고착 마찰 전이 경계와 수정 방법, ② 상계 하중의 정해 대비 위치와 자유 각도 최적화 방향, ③ Lankford \\(\\bar{r}\\)과 \\(\\Delta r\\)의 역할 분리와 판재 선정 교정을 각각 설명하시오.",
+        "modelAnswer": "첫째, 단조 계면의 마찰 전단응력 \\(\\mu p\\)는 모재 내부가 견딜 수 있는 전단 항복강도 \\(k\\)를 넘을 수 없습니다. \\(\\mu p = k\\)에 도달한 지점 안쪽에서는 계면 슬립 대신 모재 표면 직하부 전단(고착 마찰 \\(\\tau_f = k\\))이 지배하므로 지수식을 끝까지 쓰면 하중이 비현실적으로 폭증하며, 초과 구간은 선형 점착 마찰 구배로 전환해야 합니다. 둘째, 운동학 허용 속도장으로 구한 상계 하중 \\(P_{UB}\\)는 임의의 변형 경로가 최소 에너지 경로보다 소산 일이 크므로 항상 실제 정해 이상(\\(P_{UB} \\ge P_{\\text{exact}}\\))입니다. 따라서 정해에 가장 가까운 합리적 프레스 용량을 얻으려면 \\(P_{UB}(\\theta)\\)를 최대화하는 것이 아니라 최소화(\\(\\min P_{UB}\\))해야 합니다. 셋째, 평균 수직이방성 \\(\\bar{r} = 2.1\\)은 두께 감소 저항과 등2축 강도를 높여 드로잉 깊이(LDR)에는 유리하지만, 컵 상단 이어링 결함은 평면이방성 \\(|\\Delta r|\\)이 지배합니다. \\(\\Delta r = 0.9\\)이면 심각한 이어링과 트리밍 손실이 생기므로 높은 \\(\\bar{r}\\)과 동시에 \\(|\\Delta r| \\to 0\\)인 판재를 선정해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [고착 마찰 전이 교정] 계면 마찰 전단응력 상한이 모재 전단 항복강도 \\(k\\)임을 밝힘 → \\(\\mu p > k\\) 구간을 지수식에서 고착 마찰(\\(\\tau_f = k\\)) 선형 구배로 전환해야 함을 설명합니다.",
+          "[1점] [상계법 최적화 방향 교정] 운동학 허용 해가 항상 정해 이상(\\(P_{UB} \\ge P_{\\text{exact}}\\))임을 밝힘 → 정밀한 상한을 얻으려면 최대화가 아니라 \\(\\min P_{UB}(\\theta)\\) 최소화를 해야 함을 교정합니다.",
+          "[1점] [Lankford r̄·Δr 역할 분리] 높은 \\(\\bar{r}\\)은 드로잉 깊이(두께 감소 저항)를 담당하고 \\(|\\Delta r|\\)이 컵 이어링을 지배함을 분리 → \\(\\Delta r = 0.9\\)의 이어링 위험을 지적하고 \\(|\\Delta r| \\to 0\\) 동시 충족 조건을 제시합니다."
+        ],
+        "acceptedEquivalents": [
+          "고착 마찰: \\(m_f = 1\\), 표면 직하부 모재 전단 항복, 지수식 과대 폭증 표현 인정",
+          "상계 최적화: 소산 동력 최소화(\\(\\frac{dP_{UB}}{d\\theta} = 0\\))로 정해 위쪽 근사 표현 인정",
+          "이어링: \\(0^\\circ, 90^\\circ\\) 방향 귀 발생 및 트리밍 스크랩 증가 언급 인정"
+        ],
+        "negativeConstraints": [
+          "\\(\\mu p > k\\) 구간에서도 Coulomb 지수식이 물리적으로 정확하다고 동조하면 1번 항목 0점",
+          "상계 하중이 정해 이하이거나 \\(P_{UB}\\)를 최대화해야 정해에 가까워진다고 쓰면 2번 항목 0점",
+          "\\(\\bar{r}\\)만 높으면 \\(\\Delta r = 0.9\\)여도 이어링이 사라진다고 적으면 3번 항목 0점"
+        ],
+        "gradingKeywords": [
+          "고착 마찰 상한 k",
+          "상계 하중 최소화",
+          "평균 r̄과 평면이방성 Δr 분리"
+        ],
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

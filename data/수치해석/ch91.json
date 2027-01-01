@@ -1,0 +1,1266 @@
+{
+  "subject": "수치해석",
+  "chapterNumber": 91,
+  "chapterTitle": "중간고사 모의고사 (1–6장)",
+  "chapterIntro": {
+    "summary": "중간 범위 여섯 장을 시험 한 번 분량으로 섞어 푸는 자리입니다. 어느 장의 문항인지 미리 말해 주지 않고, 마지막 문항은 앞 반복의 값을 다음 반복이 그대로 씁니다. 같은 설계도로 만든 두 벌이 「1판」·「2판」 탭에 있어 두 벌을 다 풀면 각 방법을 두 번씩 만납니다.",
+    "question": "장마다 따로는 풀 수 있는데, 장을 안 알려 주고 섞어 내면 그때도 어느 방법을 꺼낼지 고를 수 있나요.",
+    "prerequisite": "1장부터 6장까지의 이론과 문제를 한 번씩 지나온 상태를 전제합니다. 2장과 3장의 Python 은 참·거짓 진술로만 나옵니다.",
+    "nextLink": "채점 뒤에는 틀린 문항을 장으로 되돌립니다. 기말 범위(7~14장, 16장, 18장, 19장, 21장)는 92장에, 과목 전체의 지도는 90장에 있습니다."
+  },
+  "keywords": [
+    "중간고사",
+    "모의고사",
+    "오일러법",
+    "정지 기준",
+    "유한차분",
+    "이분법",
+    "가위치법",
+    "뉴턴-랩슨법",
+    "할선법"
+  ],
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "장을 알려 주지 않은 문항에서 1장부터 6장 가운데 어느 장의 방법을 꺼낼지 고를 수 있습니다.",
+      "relatedSections": [
+        "sec-scope-summary",
+        "sec-how-to-use"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "반복법의 값을 끊기지 않게 이어 가며 정지 기준으로 멈출 자리를 판정할 수 있습니다.",
+      "relatedSections": [
+        "sec-how-to-use"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "두 벌의 채점 결과를 견주어 다시 볼 장을 정할 수 있습니다.",
+      "relatedSections": [
+        "sec-after-grading",
+        "sec-second-set"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "examMode": true,
+  "examSets": [
+    {
+      "id": "1",
+      "label": "1판"
+    },
+    {
+      "id": "2",
+      "label": "2판"
+    }
+  ],
+  "noTheoryDiagramReason": "이 장의 이론 절 넷은 범위 식 표, 푸는 순서, 채점 뒤 되돌림, 두 벌 비교라 판정선과 절차만 있고 그릴 형상이 없다. 문항은 전부 지문이 함수식이나 값을 주는 반복 계산과 판정이다.",
+  "theoryLabel": "정리",
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-scope-summary",
+        "heading": "중간 범위 요약",
+        "content": "**중간 범위의 식 한 장**\n\n| 식 | 장 | 언제 꺼내나요 |\n|---|---|---|\n| \\(v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t\\) | 1 | 손으로 못 푸는 미분방정식을 한 걸음씩 밀 때 |\n| \\(v_t = \\sqrt{\\frac{gm}{c_d}}\\) | 1 | 변화량을 0 으로 놓는 정상상태 |\n| \\(\\varepsilon_t = \\frac{\\text{참값} - \\text{근사값}}{\\text{참값}} \\times 100\\,\\%\\) | 4 | 참값을 알 때의 오차 |\n| \\(\\varepsilon_a = \\frac{x^{\\text{new}} - x^{\\text{old}}}{x^{\\text{new}}} \\times 100\\,\\%\\)<br>\\(\\varepsilon_s = (0.5 \\times 10^{2-n})\\%\\) | 4 | 반복을 멈출지 판정(\\(\\varepsilon_a\\) 의 크기를 견줍니다) |\n| \\(f'(x_i) \\approx \\frac{f(x_{i+1}) - f(x_i)}{h}\\)<br>\\(f'(x_i) \\approx \\frac{f(x_i) - f(x_{i-1})}{h}\\) | 4 | 전진, 후진 차분(절단오차 \\(O(h)\\)) |\n| \\(f'(x_i) \\approx \\frac{f(x_{i+1}) - f(x_{i-1})}{2h}\\) | 4 | 중심차분(절단오차 \\(O(h^2)\\)) |\n| \\(x_r = \\frac{x_l + x_u}{2}\\), \\(n \\approx \\log_2\\!\\left(\\frac{\\Delta x_0}{E_{a,d}}\\right)\\) | 5 | 이분법과 반복 횟수 예측 |\n| \\(x_r = \\frac{f(x_u)x_l - f(x_l)x_u}{f(x_u) - f(x_l)}\\) | 5 | 가위치법 |\n| \\(x_{i+1} = x_i - \\frac{f(x_i)}{f'(x_i)}\\) | 6 | 도함수를 아는 개방법(뉴턴-랩슨) |\n| \\(x_{i+1} = x_i - \\frac{f(x_i)(x_i - x_{i-1})}{f(x_i) - f(x_{i-1})}\\) | 6 | 도함수 없는 개방법(할선법) |\n\n**자주 무너지는 자리**\n\n- 오일러법에서 다음 걸음의 기울기를 처음 속도로 계속 계산하는 것\n- 구간법에서 함숫값의 부호를 보지 않고 아무 쪽 끝이나 바꾸는 것\n- 정지 기준을 상대오차가 아니라 두 근삿값의 차이로 재는 것\n- NumPy 배열의 첫 원소를 인덱스 1 로 읽는 것",
+        "diagrams": []
+      },
+      {
+        "id": "sec-how-to-use",
+        "heading": "어떻게 푸나",
+        "content": "판마다 여섯 문항입니다. 첫 문항은 참·거짓 판정 다섯 진술이고, 나머지는 기초 → 중급 → 변별 순입니다. **어느 장의 문항인지 미리 말해 주지 않습니다.** 지문에서 주어진 것과 구할 것을 먼저 한 줄로 적고, 범위 요약 절 식 표의 「언제 꺼내나요」 칸으로 방법을 고릅니다.\n\n반복 문항은 앞 반복의 값을 다음 반복이 그대로 씁니다. 중간값은 반올림하지 말고 계산기에 둔 채 넘어가고, 답에 적을 때만 유효숫자를 맞춥니다.",
+        "diagrams": []
+      },
+      {
+        "id": "sec-after-grading",
+        "heading": "채점한 뒤에 할 일",
+        "content": "틀린 문항을 장으로 되돌립니다.\n\n| 틀린 자리 | 할 일 |\n|---|---|\n| **오일러법, 정상상태** | [[ch01:sec-euler|1장]] |\n| **Python 배열, 변수 유효범위** | [[ch02:sec-assignment|2장]], [[ch03:sec-script-scope|3장]] |\n| **정지 기준, 유한차분** | [[ch04:sec-finite-diff|4장]] |\n| **이분법, 가위치법** | [[ch05:sec-bisection|5장]] |\n| **뉴턴-랩슨법, 할선법** | [[ch06:sec-newton-raphson|6장]] |\n| **계산만 어긋난 것** | 중간값을 반올림해 다음 반복에 넣지 않았는지 봅니다 |",
+        "diagrams": []
+      },
+      {
+        "id": "sec-second-set",
+        "heading": "2판은 1판과 무엇이 다른가",
+        "content": "범위, 문항 수, 난이도 배치는 1판과 같습니다. 바뀐 것은 **숫자와 상황**입니다. 1판에서 멈추지 않던 정지 판정이 2판에서는 멈추고, 1판의 전진차분이 2판에서는 후진차분, 1판의 이분법과 뉴턴-랩슨법이 2판에서는 가위치법과 할선법이 됩니다.\n\n| 두 벌의 결과 | 할 일 |\n|---|---|\n| **두 벌 다 맞은 장** | 지금은 건드리지 않아도 됩니다 |\n| **한 벌만 틀린 장** | 그 문항이 물은 자리 하나만 다시 봅니다 |\n| **두 벌 다 틀린 장** | 그 장의 이론과 유도로 돌아갑니다 |",
+        "diagrams": []
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [],
+  "problems": [
+    {
+      "id": "ch91-q01",
+      "difficulty": "basic",
+      "exam": {
+        "steps": [
+          {
+            "id": "s1",
+            "label": "1.",
+            "prompt": "Halving the step size of Euler's method roughly halves the error at a fixed time.",
+            "type": "ox",
+            "answer": true,
+            "why": "오일러법은 1차 방법이라 같은 시각의 오차가 걸음 크기에 거의 비례합니다."
+          },
+          {
+            "id": "s2",
+            "label": "2.",
+            "prompt": "The first element of a NumPy array a is a[1].",
+            "type": "ox",
+            "answer": false,
+            "why": "Python 의 인덱스는 0 에서 시작해 첫 원소는 a[0] 입니다."
+          },
+          {
+            "id": "s3",
+            "label": "3.",
+            "prompt": "The centered difference approximation of a first derivative has a truncation error of order h squared.",
+            "type": "ox",
+            "answer": true,
+            "why": "테일러 전개에서 짝수 차 항이 상쇄되어 남는 첫 항이 h 의 제곱에 비례합니다."
+          },
+          {
+            "id": "s4",
+            "label": "4.",
+            "prompt": "Even when f is continuous and changes sign on the starting interval, the bisection method can fail to converge.",
+            "type": "ox",
+            "answer": false,
+            "why": "구간이 매번 절반이 되고 부호가 바뀌는 쪽을 늘 남기므로 반드시 근으로 좁혀 갑니다."
+          },
+          {
+            "id": "s5",
+            "label": "5.",
+            "prompt": "The secant method needs the analytical derivative of the function.",
+            "type": "ox",
+            "answer": false,
+            "why": "할선법은 도함수를 앞의 두 점을 잇는 기울기로 바꿔 씁니다. 도함수가 필요한 것은 뉴턴-랩슨법입니다."
+          }
+        ]
+      },
+      "prompt": "Judge each statement below about numerical methods and Python as true or false. Each correct judgement earns one mark.",
+      "answer": "1 O · 2 X · 3 O · 4 X · 5 X 입니다",
+      "solutionOutline": [
+        "다섯 진술은 1장, 2장, 4장, 5장, 6장의 판정선을 하나씩 건드립니다. 값을 구하는 자리가 아니라 **그 방법이 무엇을 보장하고 무엇을 요구하는가**를 묻습니다",
+        "1 과 3 은 오차의 차수입니다. 오일러법은 걸음 크기의 1제곱, 중심차분은 2제곱으로 줄어듭니다",
+        "4 와 5 는 구간법과 개방법의 차이입니다. 구간법은 수렴을 보장하고, 할선법은 도함수 없이 뉴턴-랩슨을 흉내 냅니다"
+      ],
+      "noDiagramReason": "기준 ⑶ — 진술의 참·거짓을 가리는 문항이라 그릴 형상이 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch91-q02",
+      "difficulty": "basic",
+      "exam": {
+        "steps": [
+          {
+            "id": "es",
+            "label": "1 · Stopping criterion",
+            "type": "number",
+            "unit": "%",
+            "answer": "0.0500",
+            "tol": 0.0005,
+            "why": "유효숫자 3자리이므로 n = 3 을 넣습니다.",
+            "equations": [
+              "\\varepsilon_s = (0.5 \\times 10^{2-n})\\%",
+              "\\varepsilon_s = (0.5 \\times 10^{2-3})\\% = 0.0500\\,\\%"
+            ]
+          },
+          {
+            "id": "ea",
+            "label": "2 · Approximate relative error",
+            "type": "number",
+            "unit": "%",
+            "answer": "0.1263",
+            "tol": 0.0002,
+            "why": "새 값으로 나눕니다. 두 값의 차이 0.004 만 보고 판정하면 안 됩니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x^{\\text{new}} - x^{\\text{old}}}{x^{\\text{new}}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{3.168 - 3.172}{3.168}\\right| \\times 100\\,\\% = 0.1263\\,\\%"
+            ]
+          },
+          {
+            "id": "stop",
+            "label": "3 · Stop or continue",
+            "prompt": "Answer in one word.",
+            "type": "written",
+            "why": "0.1263 % 가 0.0500 % 보다 크므로 아직 멈추지 않고 반복을 잇습니다."
+          }
+        ]
+      },
+      "prompt": "An iteration gives 3.172 and then 3.168. The result is wanted to at least three significant figures. By comparing the approximate relative error with the stopping criterion, decide whether the iteration may stop.",
+      "answer": "정지 기준은 0.0500 % 이고 근사 상대오차 0.1263 % 가 그보다 커서 반복을 잇습니다",
+      "solutionOutline": [
+        {
+          "text": "유효숫자 자릿수 n 으로 정지 기준을 정합니다",
+          "equations": [
+            "\\varepsilon_s = (0.5 \\times 10^{2-n})\\%",
+            "\\varepsilon_s = (0.5 \\times 10^{-1})\\% = 0.0500\\,\\%"
+          ]
+        },
+        {
+          "text": "두 근삿값의 차이를 새 값으로 나눕니다",
+          "equations": [
+            "\\varepsilon_a = \\left|\\frac{x^{\\text{new}} - x^{\\text{old}}}{x^{\\text{new}}}\\right| \\times 100\\,\\%",
+            "\\varepsilon_a = \\left|\\frac{3.168 - 3.172}{3.168}\\right| \\times 100\\,\\% = 0.1263\\,\\%"
+          ]
+        },
+        "근사 상대오차가 정지 기준보다 커서 반복을 잇습니다"
+      ],
+      "noDiagramReason": "기준 ⑷ — 두 근삿값과 자릿수만으로 정해지는 판정이라 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch91-q03",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "v2",
+            "label": "1 · (a) Velocity at t = 2 s",
+            "type": "number",
+            "unit": "\\(\\mathrm{m/s}\\)",
+            "answer": "19.62",
+            "tol": 0.01,
+            "why": "처음 속도가 0 이라 첫 기울기는 중력가속도 그대로입니다.",
+            "equations": [
+              "v_{i+1} = v_i + \\left(g - \\frac{c_d}{m}v_i^2\\right)\\Delta t",
+              "v(2) = 0 + (9.81 - 0)(2) = 19.62"
+            ]
+          },
+          {
+            "id": "v4",
+            "label": "2 · (b) Velocity at t = 4 s",
+            "type": "number",
+            "unit": "\\(\\mathrm{m/s}\\)",
+            "answer": "36.8",
+            "tol": 0.1,
+            "why": "두 번째 걸음의 기울기는 새 속도 19.62 \\(\\mathrm{m/s}\\) 로 다시 계산합니다.",
+            "equations": [
+              "v_{i+1} = v_i + \\left(g - \\frac{c_d}{m}v_i^2\\right)\\Delta t",
+              "v(4) = 19.62 + \\left(9.81 - \\frac{0.25}{80}(19.62)^2\\right)(2) = 36.8"
+            ]
+          },
+          {
+            "id": "vt",
+            "label": "3 · (c) Terminal velocity",
+            "type": "number",
+            "unit": "\\(\\mathrm{m/s}\\)",
+            "answer": "56.0",
+            "tol": 0.1,
+            "why": "속도 변화가 0 인 정상상태에서 중력과 항력이 같아집니다.",
+            "equations": [
+              "v_t = \\sqrt{\\frac{gm}{c_d}}",
+              "v_t = \\sqrt{\\frac{9.81(80)}{0.25}} = 56.0"
+            ]
+          }
+        ]
+      },
+      "prompt": "A skydiver of mass 80 kg falls from rest with a drag coefficient of 0.25 \\(\\mathrm{kg/m}\\), so \\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2\\) with g = 9.81 m/s². Using Euler's method with a step of 2 s, find (a) the velocity at t = 2 s, (b) the velocity at t = 4 s, and (c) the terminal velocity.",
+      "glossary": [
+        {
+          "term": "drag coefficient",
+          "ko": "항력계수"
+        }
+      ],
+      "answer": "(a) 2 s 의 속도는 19.62 \\(\\mathrm{m/s}\\), (b) 4 s 의 속도는 36.8 \\(\\mathrm{m/s}\\), (c) 종단속도는 56.0 \\(\\mathrm{m/s}\\) 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 첫 걸음은 처음 속도 0 에서의 기울기를 씁니다",
+          "equations": [
+            "v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t",
+            "v(2) = 0 + (9.81)(2) = 19.62\\ \\mathrm{m/s}"
+          ]
+        },
+        {
+          "text": "(b) 둘째 걸음은 19.62 \\(\\mathrm{m/s}\\) 에서 기울기를 다시 구합니다",
+          "equations": [
+            "v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t",
+            "v(4) = 19.62 + (8.607)(2) = 36.8\\ \\mathrm{m/s}"
+          ]
+        },
+        {
+          "text": "(c) 변화량을 0 으로 놓아 정상상태 속도를 풉니다",
+          "equations": [
+            "v_t = \\sqrt{\\frac{gm}{c_d}}",
+            "v_t = \\sqrt{\\frac{9.81(80)}{0.25}} = 56.0\\ \\mathrm{m/s}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 질량, 항력계수, 걸음 크기가 지문에 다 있어 속도-시간 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch91-q04",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "fwd",
+            "label": "1 · (a) Forward difference",
+            "type": "number",
+            "unit": "",
+            "answer": "0.446",
+            "tol": 0.001,
+            "why": "x = 2 와 오른쪽 이웃 x = 2.5 만 씁니다.",
+            "equations": [
+              "f'(x_i) \\approx \\frac{f(x_{i+1}) - f(x_i)}{h}",
+              "f'(2) \\approx \\frac{f(2.5) - f(2)}{0.5} = \\frac{\\ln 2.5 - \\ln 2}{0.5} = 0.446"
+            ]
+          },
+          {
+            "id": "cen",
+            "label": "2 · (b) Centered difference",
+            "type": "number",
+            "unit": "",
+            "answer": "0.511",
+            "tol": 0.001,
+            "why": "양쪽 이웃 x = 1.5 와 x = 2.5 를 쓰고 간격 2h 로 나눕니다.",
+            "equations": [
+              "f'(x_i) \\approx \\frac{f(x_{i+1}) - f(x_{i-1})}{2h}",
+              "f'(2) \\approx \\frac{f(2.5) - f(1.5)}{2(0.5)} = \\frac{\\ln 2.5 - \\ln 1.5}{2(0.5)} = 0.511"
+            ]
+          },
+          {
+            "id": "etf",
+            "label": "3 · (c) True error of (a)",
+            "type": "number",
+            "unit": "%",
+            "answer": "10.74",
+            "tol": 0.01,
+            "why": "참값은 \\(\\frac{1}{x}\\) 에 x = 2 를 넣은 0.5 입니다.",
+            "equations": [
+              "\\varepsilon_t = \\frac{\\text{참값} - \\text{근사값}}{\\text{참값}} \\times 100\\,\\%",
+              "|\\varepsilon_t| = \\left|\\frac{0.5 - 0.4463}{0.5}\\right| \\times 100\\,\\% = 10.74\\,\\%"
+            ]
+          },
+          {
+            "id": "etc",
+            "label": "4 · (c) True error of (b)",
+            "type": "number",
+            "unit": "%",
+            "answer": "2.17",
+            "tol": 0.01,
+            "why": "같은 h 에서 중심차분의 오차가 다섯 배쯤 작습니다.",
+            "equations": [
+              "\\varepsilon_t = \\frac{\\text{참값} - \\text{근사값}}{\\text{참값}} \\times 100\\,\\%",
+              "|\\varepsilon_t| = \\left|\\frac{0.5 - 0.5108}{0.5}\\right| \\times 100\\,\\% = 2.17\\,\\%"
+            ]
+          }
+        ]
+      },
+      "prompt": "For \\(f(x) = \\ln x\\) at x = 2 with h = 0.5, estimate f'(2) by (a) the forward difference and (b) the centered difference. (c) Using the exact derivative, find the magnitude of the true percent relative error of each estimate.",
+      "answer": "(a) 전진차분 0.446, (b) 중심차분 0.511, (c) 참 상대오차는 전진차분 10.74 %, 중심차분 2.17 % 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 전진차분은 한쪽 이웃만 씁니다",
+          "equations": [
+            "f'(x_i) \\approx \\frac{f(x_{i+1}) - f(x_i)}{h}",
+            "f'(2) \\approx \\frac{f(2.5) - f(2)}{0.5} = \\frac{\\ln 2.5 - \\ln 2}{0.5} = 0.446"
+          ]
+        },
+        {
+          "text": "(b) 중심차분은 양쪽 이웃을 씁니다",
+          "equations": [
+            "f'(x_i) \\approx \\frac{f(x_{i+1}) - f(x_{i-1})}{2h}",
+            "f'(2) \\approx \\frac{f(2.5) - f(1.5)}{2(0.5)} = \\frac{\\ln 2.5 - \\ln 1.5}{1} = 0.511"
+          ]
+        },
+        {
+          "text": "(c) 참값 0.5 와 견줍니다. 같은 h 에서 중심차분의 오차가 훨씬 작은 것은 절단오차가 \\(O(h^2)\\) 이기 때문입니다",
+          "equations": [
+            "|\\varepsilon_t| = \\left|\\frac{0.5 - 0.4463}{0.5}\\right| \\times 100\\,\\% = 10.74\\,\\%",
+            "|\\varepsilon_t| = \\left|\\frac{0.5 - 0.5108}{0.5}\\right| \\times 100\\,\\% = 2.17\\,\\%"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 함수식, 점, 간격이 지문에 다 있어 할선 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch91-q05",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "x1",
+            "label": "1 · (a) First midpoint",
+            "type": "number",
+            "unit": "",
+            "answer": "1.500",
+            "tol": 0.001,
+            "why": "처음 구간 [1, 2] 의 중점입니다. f(1.5) < 0 이라 아래끝을 1.5 로 옮깁니다.",
+            "equations": [
+              "x_r = \\frac{x_l + x_u}{2}",
+              "x_r = \\frac{1 + 2}{2} = 1.500"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "2 · (a) Second midpoint",
+            "type": "number",
+            "unit": "",
+            "answer": "1.750",
+            "tol": 0.001,
+            "why": "구간 [1.5, 2] 의 중점입니다. f(1.75) > 0 이라 위끝을 1.75 로 옮깁니다.",
+            "equations": [
+              "x_r = \\frac{x_l + x_u}{2}",
+              "x_r = \\frac{1.5 + 2}{2} = 1.750"
+            ]
+          },
+          {
+            "id": "x3",
+            "label": "3 · (a) Third midpoint",
+            "type": "number",
+            "unit": "",
+            "answer": "1.625",
+            "tol": 0.001,
+            "why": "구간 [1.5, 1.75] 의 중점입니다.",
+            "equations": [
+              "x_r = \\frac{x_l + x_u}{2}",
+              "x_r = \\frac{1.5 + 1.75}{2} = 1.625"
+            ]
+          },
+          {
+            "id": "ea",
+            "label": "4 · (b) Approximate relative error",
+            "type": "number",
+            "unit": "%",
+            "answer": "7.69",
+            "tol": 0.01,
+            "why": "셋째 중점과 둘째 중점의 차이를 새 값으로 나눕니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x_r^{\\text{new}} - x_r^{\\text{old}}}{x_r^{\\text{new}}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{1.625 - 1.75}{1.625}\\right| \\times 100\\,\\% = 7.69\\,\\%"
+            ]
+          },
+          {
+            "id": "n",
+            "label": "5 · (c) Iterations needed",
+            "type": "number",
+            "unit": "",
+            "answer": "10",
+            "tol": 0,
+            "why": "9.97 이 나오므로 올림해 10 번입니다.",
+            "equations": [
+              "n \\approx \\log_2\\!\\left(\\frac{\\Delta x_0}{E_{a,d}}\\right)",
+              "n \\approx \\log_2\\!\\left(\\frac{1}{0.001}\\right) = 9.97"
+            ]
+          }
+        ]
+      },
+      "prompt": "Apply bisection to \\(f(x) = x^3 + 2x - 7\\) on [1, 2]. (a) Find the first three midpoints. (b) Find the approximate relative error after the third. (c) How many iterations from the start are needed to make the interval width at most 0.001?",
+      "answer": "(a) 중점은 차례로 1.500, 1.750, 1.625, (b) 근사 상대오차는 7.69 %, (c) 반복은 10번 필요합니다",
+      "solutionOutline": [
+        {
+          "text": "(a) f(1) = −4, f(2) = 5 로 부호가 바뀝니다. 중점의 부호를 보고 같은 부호인 끝을 바꿉니다",
+          "equations": [
+            "x_r = \\frac{x_l + x_u}{2}",
+            "x_r = 1.500 \\to 1.750 \\to 1.625"
+          ]
+        },
+        {
+          "text": "(b) 마지막 두 중점으로 근사 상대오차를 잽니다",
+          "equations": [
+            "\\varepsilon_a = \\left|\\frac{x_r^{\\text{new}} - x_r^{\\text{old}}}{x_r^{\\text{new}}}\\right| \\times 100\\,\\%",
+            "\\varepsilon_a = \\left|\\frac{1.625 - 1.75}{1.625}\\right| \\times 100\\,\\% = 7.69\\,\\%"
+          ]
+        },
+        {
+          "text": "(c) 이분법은 구간 폭이 매번 절반이라 횟수를 미리 셀 수 있습니다",
+          "equations": [
+            "n \\approx \\log_2\\!\\left(\\frac{\\Delta x_0}{E_{a,d}}\\right)",
+            "n \\approx \\log_2 \\frac{1}{0.001} = \\log_2 1000 = 9.97"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 함수식과 처음 구간이 지문에 있어 구간이 줄어드는 그림이 답을 먼저 보여 줍니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1"
+    },
+    {
+      "id": "ch91-q06",
+      "difficulty": "advanced",
+      "exam": {
+        "steps": [
+          {
+            "id": "x1",
+            "label": "1 · (a) First iterate",
+            "type": "number",
+            "unit": "",
+            "answer": "1.387",
+            "tol": 0.001,
+            "why": "도함수는 \\(3x^2 + 1\\) 이고 x = 1.5 에서 7.75 입니다.",
+            "equations": [
+              "x_{i+1} = x_i - \\frac{f(x_i)}{f'(x_i)}",
+              "x_1 = 1.5 - \\frac{0.875}{7.75} = 1.387"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "2 · (a) Second iterate",
+            "type": "number",
+            "unit": "",
+            "answer": "1.379",
+            "tol": 0.001,
+            "why": "반올림하지 않은 첫 반복값을 그대로 넣습니다.",
+            "equations": [
+              "x_{i+1} = x_i - \\frac{f(x_i)}{f'(x_i)}",
+              "x_2 = 1.38710 - \\frac{0.05592}{6.7721} = 1.379"
+            ]
+          },
+          {
+            "id": "ea2",
+            "label": "3 · (b) Error after the second iterate",
+            "type": "number",
+            "unit": "%",
+            "answer": "0.599",
+            "tol": 0.002,
+            "why": "기준 0.00500 % 보다 커서 한 번 더 돕니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x_{i+1} - x_i}{x_{i+1}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{1.37884 - 1.38710}{1.37884}\\right| \\times 100\\,\\% = 0.599\\,\\%"
+            ]
+          },
+          {
+            "id": "ea3",
+            "label": "4 · (c) Error after the third iterate",
+            "type": "number",
+            "unit": "%",
+            "answer": "0.00306",
+            "tol": 2e-05,
+            "why": "셋째 반복값은 1.37880 이고 오차가 기준보다 작아져 멈춥니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x_{i+1} - x_i}{x_{i+1}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{1.378797 - 1.378839}{1.378797}\\right| \\times 100\\,\\% = 0.00306\\,\\%"
+            ]
+          },
+          {
+            "id": "stop",
+            "label": "5 · (c) Stop after which iterate",
+            "prompt": "Answer with the iterate number.",
+            "type": "written",
+            "why": "둘째 반복 뒤 0.599 % 는 기준보다 크고, 셋째 반복 뒤 0.00306 % 는 기준 0.00500 % 보다 작으므로 셋째 반복에서 멈춥니다."
+          }
+        ]
+      },
+      "prompt": "Find the root of \\(f(x) = x^3 + x - 4\\) by the Newton-Raphson method from \\(x_0 = 1.5\\), aiming for four significant figures. (a) Find the first two iterates. (b) Find the approximate relative error after the second iterate and compare it with the stopping criterion. (c) Perform one more iterate, find its error, and state after which iterate you stop.",
+      "answer": "(a) 반복값은 1.387, 1.379, (b) 근사 상대오차 0.599 % 가 정지 기준 0.00500 % 보다 커서 잇고, (c) 셋째 반복값도 1.379 이며 오차 0.00306 % 가 기준보다 작아 셋째 반복에서 멈춥니다",
+      "solutionOutline": [
+        "정지 기준은 유효숫자 4자리이므로 \\(\\varepsilon_s = (0.5 \\times 10^{-2})\\% = 0.00500\\,\\%\\) 입니다",
+        {
+          "text": "(a) 도함수 \\(f'(x) = 3x^2 + 1\\) 로 두 번 반복합니다",
+          "equations": [
+            "x_{i+1} = x_i - \\frac{f(x_i)}{f'(x_i)}",
+            "x_1 = 1.5 - \\frac{0.875}{7.75} = 1.387, \\quad x_2 = 1.379"
+          ]
+        },
+        {
+          "text": "(b) 두 반복값으로 근사 상대오차를 잽니다",
+          "equations": [
+            "\\varepsilon_a = \\left|\\frac{x_2 - x_1}{x_2}\\right| \\times 100\\,\\%",
+            "\\varepsilon_a = \\left|\\frac{1.37884 - 1.38710}{1.37884}\\right| \\times 100\\,\\% = 0.599\\,\\%"
+          ]
+        },
+        {
+          "text": "(c) 한 번 더 돌리면 오차가 기준 아래로 떨어집니다. 오차가 반복마다 제곱꼴로 줄어드는 것이 뉴턴-랩슨의 2차 수렴입니다",
+          "equations": [
+            "x_3 = 1.37884 - \\frac{0.000283}{6.7036} = 1.379",
+            "\\varepsilon_a = 0.00306\\,\\% < 0.00500\\,\\%"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 함수식과 시작값이 지문에 있어 접선 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "1",
+      "schematic": {
+        "kind": "process",
+        "title": "뉴턴-랩슨 2차 수렴 추적 (x₀ = 1.5 → 4유효숫자 정지)",
+        "in": "초기값 x₀ = 1.5",
+        "mid": "② x₂",
+        "out": "x₃ = 1.379 정지",
+        "stages": [
+          {
+            "box": "1~2회 접선 갱신",
+            "bottom": "x₂=1.379 (0.599 % > 기준)"
+          },
+          {
+            "box": "3회 접선 갱신",
+            "top": "0.00306 % ≤ 기준 0.00500 %"
+          }
+        ]
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "1회 반복 (i = 1)",
+          "2회 반복 (i = 2)",
+          "3회 반복 (i = 3)"
+        ],
+        "rows": [
+          [
+            "구분: 이전 추정치 · 접선 기울기"
+          ],
+          [
+            "입력 추정치 \\(x_{i-1}\\)",
+            {
+              "v": "1.5",
+              "k": "given"
+            },
+            {
+              "v": "1.38710",
+              "k": "calc"
+            },
+            {
+              "v": "1.37884",
+              "k": "calc"
+            }
+          ],
+          [
+            "정지 기준 \\(\\varepsilon_s\\) [4유효숫자]",
+            {
+              "v": "0.00500 %",
+              "k": "calc"
+            },
+            {
+              "v": "0.00500 %",
+              "k": "calc"
+            },
+            {
+              "v": "0.00500 %",
+              "k": "calc"
+            }
+          ],
+          [
+            "구분: 갱신 근 · 근사 상대오차 판정"
+          ],
+          [
+            "갱신 근 \\(x_i\\)",
+            {
+              "v": "1.387",
+              "k": "goal"
+            },
+            {
+              "v": "1.379",
+              "k": "goal"
+            },
+            {
+              "v": "1.379",
+              "k": "goal"
+            }
+          ],
+          [
+            "근사 상대오차 \\(\\varepsilon_a\\) [%]",
+            "—",
+            {
+              "v": "0.599 % (계속)",
+              "k": "goal"
+            },
+            {
+              "v": "0.00306 % (정지)",
+              "k": "goal"
+            }
+          ]
+        ]
+      },
+      "prepSteps": [
+        "도함수 및 초기값: \\(f'(x) = 3x^2 + 1\\), \\(f(1.5) = 0.875\\), \\(f'(1.5) = 7.75\\)",
+        "4유효숫자 Scarborough 정지 기준: \\(\\varepsilon_s = (0.5 \\times 10^{2-4})\\% = 0.00500\\,\\%\\)"
+      ]
+    },
+    {
+      "id": "ch91-q07",
+      "difficulty": "basic",
+      "exam": {
+        "steps": [
+          {
+            "id": "s1",
+            "label": "1.",
+            "prompt": "A steady-state calculation sets the rate of change in the balance equation to zero.",
+            "type": "ox",
+            "answer": true,
+            "why": "늘어나는 양과 줄어드는 양이 같아 변화량이 0 인 상태를 풉니다."
+          },
+          {
+            "id": "s2",
+            "label": "2.",
+            "prompt": "A variable created inside a Python function can still be used outside the function after the call returns.",
+            "type": "ox",
+            "answer": false,
+            "why": "함수 안에서 만든 변수는 지역 변수라 함수가 끝나면 사라집니다."
+          },
+          {
+            "id": "s3",
+            "label": "3.",
+            "prompt": "Subtracting two nearly equal floating-point numbers can lose many significant digits.",
+            "type": "ox",
+            "answer": true,
+            "why": "앞자리가 서로 지워지고 반올림오차가 섞인 뒷자리만 남는 감산 상쇄입니다."
+          },
+          {
+            "id": "s4",
+            "label": "4.",
+            "prompt": "The false-position method always converges faster than bisection.",
+            "type": "ox",
+            "answer": false,
+            "why": "곡률이 큰 함수에서는 한쪽 끝이 고정되어 이분법보다 느려질 수 있습니다."
+          },
+          {
+            "id": "s5",
+            "label": "5.",
+            "prompt": "Fixed-point iteration converges near a root when the magnitude of the slope of g is less than one there.",
+            "type": "ox",
+            "answer": true,
+            "why": "\\(|g'| < 1\\) 이면 반복마다 오차가 그 비율로 줄어듭니다."
+          }
+        ]
+      },
+      "prompt": "Judge each statement below about numerical methods and Python as true or false. Each correct judgement earns one mark.",
+      "answer": "1 O · 2 X · 3 O · 4 X · 5 O 입니다",
+      "solutionOutline": [
+        "다섯 진술은 1판과 같은 범위를 다른 자리에서 건드립니다",
+        "1 은 1장의 정상상태, 2 는 3장의 변수 유효범위, 3 은 4장의 감산 상쇄입니다",
+        "4 와 5 는 5장과 6장의 수렴 조건입니다. 가위치법은 빠를 때가 많을 뿐 늘 빠르지는 않고, 고정점 반복은 기울기 크기로 수렴이 갈립니다"
+      ],
+      "noDiagramReason": "기준 ⑶ — 진술의 참·거짓을 가리는 문항이라 그릴 형상이 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch91-q08",
+      "difficulty": "basic",
+      "exam": {
+        "steps": [
+          {
+            "id": "es",
+            "label": "1 · Stopping criterion",
+            "type": "number",
+            "unit": "%",
+            "answer": "0.00500",
+            "tol": 5e-05,
+            "why": "유효숫자 4자리이므로 n = 4 를 넣습니다.",
+            "equations": [
+              "\\varepsilon_s = (0.5 \\times 10^{2-n})\\%",
+              "\\varepsilon_s = (0.5 \\times 10^{2-4})\\% = 0.00500\\,\\%"
+            ]
+          },
+          {
+            "id": "ea",
+            "label": "2 · Approximate relative error",
+            "type": "number",
+            "unit": "%",
+            "answer": "0.00233",
+            "tol": 2e-05,
+            "why": "두 값의 차이를 새 값으로 나눕니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x^{\\text{new}} - x^{\\text{old}}}{x^{\\text{new}}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{4.73041 - 4.73052}{4.73041}\\right| \\times 100\\,\\% = 0.00233\\,\\%"
+            ]
+          },
+          {
+            "id": "stop",
+            "label": "3 · Stop or continue",
+            "prompt": "Answer in one word.",
+            "type": "written",
+            "why": "0.00233 % 가 0.00500 % 보다 작으므로 멈춥니다."
+          }
+        ]
+      },
+      "prompt": "An iteration gives 4.73052 and then 4.73041. The result is wanted to at least four significant figures. By comparing the approximate relative error with the stopping criterion, decide whether the iteration may stop.",
+      "answer": "정지 기준은 0.00500 % 이고 근사 상대오차 0.00233 % 가 그보다 작아 멈춥니다",
+      "solutionOutline": [
+        {
+          "text": "유효숫자 자릿수 n 으로 정지 기준을 정합니다",
+          "equations": [
+            "\\varepsilon_s = (0.5 \\times 10^{2-n})\\%",
+            "\\varepsilon_s = (0.5 \\times 10^{-2})\\% = 0.00500\\,\\%"
+          ]
+        },
+        {
+          "text": "두 근삿값의 차이를 새 값으로 나눕니다",
+          "equations": [
+            "\\varepsilon_a = \\left|\\frac{x^{\\text{new}} - x^{\\text{old}}}{x^{\\text{new}}}\\right| \\times 100\\,\\%",
+            "\\varepsilon_a = \\left|\\frac{4.73041 - 4.73052}{4.73041}\\right| \\times 100\\,\\% = 0.00233\\,\\%"
+          ]
+        },
+        "근사 상대오차가 정지 기준보다 작아 멈춥니다"
+      ],
+      "noDiagramReason": "기준 ⑷ — 두 근삿값과 자릿수만으로 정해지는 판정이라 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch91-q09",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "v1",
+            "label": "1 · (a) Velocity at t = 1 s",
+            "type": "number",
+            "unit": "\\(\\mathrm{m/s}\\)",
+            "answer": "28.2",
+            "tol": 0.1,
+            "why": "처음 속도가 20 \\(\\mathrm{m/s}\\) 라 첫 기울기부터 항력이 빠집니다.",
+            "equations": [
+              "v_{i+1} = v_i + \\left(g - \\frac{c_d}{m}v_i^2\\right)\\Delta t",
+              "v(1) = 20 + \\left(9.81 - \\frac{0.28}{70}(20)^2\\right)(1) = 28.2"
+            ]
+          },
+          {
+            "id": "v2",
+            "label": "2 · (b) Velocity at t = 2 s",
+            "type": "number",
+            "unit": "\\(\\mathrm{m/s}\\)",
+            "answer": "34.8",
+            "tol": 0.1,
+            "why": "새 속도 28.21 \\(\\mathrm{m/s}\\) 에서 기울기를 다시 구합니다.",
+            "equations": [
+              "v_{i+1} = v_i + \\left(g - \\frac{c_d}{m}v_i^2\\right)\\Delta t",
+              "v(2) = 28.21 + \\left(9.81 - \\frac{0.28}{70}(28.21)^2\\right)(1) = 34.8"
+            ]
+          },
+          {
+            "id": "vt",
+            "label": "3 · (c) Terminal velocity",
+            "type": "number",
+            "unit": "\\(\\mathrm{m/s}\\)",
+            "answer": "49.5",
+            "tol": 0.1,
+            "why": "처음 속도와 상관없이 정상상태는 질량과 항력계수만으로 정해집니다.",
+            "equations": [
+              "v_t = \\sqrt{\\frac{gm}{c_d}}",
+              "v_t = \\sqrt{\\frac{9.81(70)}{0.28}} = 49.5"
+            ]
+          }
+        ]
+      },
+      "prompt": "A rescue package of mass 70 kg leaves an aircraft with a downward speed of 20 m/s. Its drag coefficient is 0.28 \\(\\mathrm{kg/m}\\) and \\(\\frac{dv}{dt} = g - \\frac{c_d}{m}v^2\\) with g = 9.81 m/s². Using Euler's method with a step of 1 s, find (a) the velocity at t = 1 s, (b) the velocity at t = 2 s, and (c) the terminal velocity.",
+      "glossary": [
+        {
+          "term": "drag coefficient",
+          "ko": "항력계수"
+        }
+      ],
+      "answer": "(a) 1 s 의 속도는 28.2 \\(\\mathrm{m/s}\\), (b) 2 s 의 속도는 34.8 \\(\\mathrm{m/s}\\), (c) 종단속도는 49.5 \\(\\mathrm{m/s}\\) 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 처음 속도 20 \\(\\mathrm{m/s}\\) 에서의 기울기로 한 걸음 갑니다",
+          "equations": [
+            "v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t",
+            "v(1) = 20 + (8.21)(1) = 28.2\\ \\mathrm{m/s}"
+          ]
+        },
+        {
+          "text": "(b) 28.21 \\(\\mathrm{m/s}\\) 에서 기울기를 다시 구합니다",
+          "equations": [
+            "v_{i+1} = v_i + f(t_i, v_i)\\,\\Delta t",
+            "v(2) = 28.21 + (6.627)(1) = 34.8\\ \\mathrm{m/s}"
+          ]
+        },
+        {
+          "text": "(c) 변화량을 0 으로 놓습니다",
+          "equations": [
+            "v_t = \\sqrt{\\frac{gm}{c_d}}",
+            "v_t = \\sqrt{\\frac{9.81(70)}{0.28}} = 49.5\\ \\mathrm{m/s}"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 질량, 항력계수, 처음 속도, 걸음 크기가 지문에 다 있어 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch91-q10",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "bwd",
+            "label": "1 · (a) Backward difference",
+            "type": "number",
+            "unit": "",
+            "answer": "0.268",
+            "tol": 0.001,
+            "why": "x = 4 와 왼쪽 이웃 x = 3 만 씁니다.",
+            "equations": [
+              "f'(x_i) \\approx \\frac{f(x_i) - f(x_{i-1})}{h}",
+              "f'(4) \\approx \\frac{\\sqrt{4} - \\sqrt{3}}{1} = 0.268"
+            ]
+          },
+          {
+            "id": "cen",
+            "label": "2 · (b) Centered difference",
+            "type": "number",
+            "unit": "",
+            "answer": "0.252",
+            "tol": 0.001,
+            "why": "양쪽 이웃 x = 3 과 x = 5 를 쓰고 2h 로 나눕니다.",
+            "equations": [
+              "f'(x_i) \\approx \\frac{f(x_{i+1}) - f(x_{i-1})}{2h}",
+              "f'(4) \\approx \\frac{\\sqrt{5} - \\sqrt{3}}{2(1)} = 0.252"
+            ]
+          },
+          {
+            "id": "etb",
+            "label": "3 · (c) True error of (a)",
+            "type": "number",
+            "unit": "%",
+            "answer": "7.18",
+            "tol": 0.01,
+            "why": "참값은 \\(\\frac{1}{2\\sqrt{x}}\\) 에 x = 4 를 넣은 0.25 입니다.",
+            "equations": [
+              "\\varepsilon_t = \\frac{\\text{참값} - \\text{근사값}}{\\text{참값}} \\times 100\\,\\%",
+              "|\\varepsilon_t| = \\left|\\frac{0.25 - 0.26795}{0.25}\\right| \\times 100\\,\\% = 7.18\\,\\%"
+            ]
+          },
+          {
+            "id": "etc",
+            "label": "4 · (c) True error of (b)",
+            "type": "number",
+            "unit": "%",
+            "answer": "0.803",
+            "tol": 0.002,
+            "why": "같은 h 에서 중심차분의 오차가 아홉 배쯤 작습니다.",
+            "equations": [
+              "\\varepsilon_t = \\frac{\\text{참값} - \\text{근사값}}{\\text{참값}} \\times 100\\,\\%",
+              "|\\varepsilon_t| = \\left|\\frac{0.25 - 0.25201}{0.25}\\right| \\times 100\\,\\% = 0.803\\,\\%"
+            ]
+          }
+        ]
+      },
+      "prompt": "For \\(f(x) = \\sqrt{x}\\) at x = 4 with h = 1, estimate f'(4) by (a) the backward difference and (b) the centered difference. (c) Using the exact derivative, find the magnitude of the true percent relative error of each estimate.",
+      "answer": "(a) 후진차분 0.268, (b) 중심차분 0.252, (c) 참 상대오차는 후진차분 7.18 %, 중심차분 0.803 % 입니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 후진차분은 왼쪽 이웃만 씁니다",
+          "equations": [
+            "f'(x_i) \\approx \\frac{f(x_i) - f(x_{i-1})}{h}",
+            "f'(4) \\approx \\frac{f(4) - f(3)}{1} = \\frac{2 - \\sqrt{3}}{1} = 0.268"
+          ]
+        },
+        {
+          "text": "(b) 중심차분은 양쪽 이웃을 씁니다",
+          "equations": [
+            "f'(x_i) \\approx \\frac{f(x_{i+1}) - f(x_{i-1})}{2h}",
+            "f'(4) \\approx \\frac{f(5) - f(3)}{2(1)} = \\frac{\\sqrt{5} - \\sqrt{3}}{2} = 0.252"
+          ]
+        },
+        {
+          "text": "(c) 참값 0.25 와 견줍니다. 중심차분의 오차가 작은 까닭은 절단오차의 차수가 하나 높기 때문입니다",
+          "equations": [
+            "|\\varepsilon_t| = \\left|\\frac{0.25 - 0.26795}{0.25}\\right| \\times 100\\,\\% = 7.18\\,\\%",
+            "|\\varepsilon_t| = \\left|\\frac{0.25 - 0.25201}{0.25}\\right| \\times 100\\,\\% = 0.803\\,\\%"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 함수식, 점, 간격이 지문에 다 있어 할선 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch91-q11",
+      "difficulty": "intermediate",
+      "exam": {
+        "steps": [
+          {
+            "id": "x1",
+            "label": "1 · (a) First estimate",
+            "type": "number",
+            "unit": "",
+            "answer": "1.800",
+            "tol": 0.001,
+            "why": "f(1) = −8, f(2) = 2 를 잇는 직선이 x 축과 만나는 점입니다. f(1.8) < 0 이라 아래끝을 옮깁니다.",
+            "equations": [
+              "x_r = \\frac{f(x_u)x_l - f(x_l)x_u}{f(x_u) - f(x_l)}",
+              "x_r = \\frac{2(1) - (-8)(2)}{2 - (-8)} = 1.800"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "2 · (a) Second estimate",
+            "type": "number",
+            "unit": "",
+            "answer": "1.863",
+            "tol": 0.001,
+            "why": "위끝 2 는 그대로 두고 아래끝만 1.8 로 옮겨 다시 직선을 긋습니다.",
+            "equations": [
+              "x_r = \\frac{f(x_u)x_l - f(x_l)x_u}{f(x_u) - f(x_l)}",
+              "x_r = \\frac{2(1.8) - (-0.928)(2)}{2 - (-0.928)} = 1.863"
+            ]
+          },
+          {
+            "id": "ea",
+            "label": "3 · (b) Approximate relative error",
+            "type": "number",
+            "unit": "%",
+            "answer": "3.40",
+            "tol": 0.01,
+            "why": "두 추정값의 차이를 새 값으로 나눕니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x_r^{\\text{new}} - x_r^{\\text{old}}}{x_r^{\\text{new}}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{1.86339 - 1.8}{1.86339}\\right| \\times 100\\,\\% = 3.40\\,\\%"
+            ]
+          },
+          {
+            "id": "n",
+            "label": "4 · (c) Bisection iterations",
+            "type": "number",
+            "unit": "",
+            "answer": "11",
+            "tol": 0,
+            "why": "10.97 이 나오므로 올림해 11 번입니다. 가위치법은 이 횟수를 미리 셀 수 없습니다.",
+            "equations": [
+              "n \\approx \\log_2\\!\\left(\\frac{\\Delta x_0}{E_{a,d}}\\right)",
+              "n \\approx \\log_2\\!\\left(\\frac{1}{0.0005}\\right) = 10.97"
+            ]
+          }
+        ]
+      },
+      "prompt": "Apply false position to \\(f(x) = x^3 + x^2 - 10\\) on [1, 2]. (a) Find the first two estimates. (b) Find the approximate relative error after the second. (c) For comparison, how many bisection iterations would make the interval width at most 0.0005?",
+      "answer": "(a) 추정값은 차례로 1.800, 1.863, (b) 근사 상대오차는 3.40 %, (c) 이분법이라면 11번 필요합니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 두 끝의 함숫값을 잇는 직선의 x 절편을 구하고, 부호가 같은 끝을 바꿉니다",
+          "equations": [
+            "x_r = \\frac{f(x_u)x_l - f(x_l)x_u}{f(x_u) - f(x_l)}",
+            "x_r = 1.800 \\to 1.863"
+          ]
+        },
+        {
+          "text": "(b) 두 추정값으로 근사 상대오차를 잽니다",
+          "equations": [
+            "\\varepsilon_a = \\left|\\frac{x_r^{\\text{new}} - x_r^{\\text{old}}}{x_r^{\\text{new}}}\\right| \\times 100\\,\\%",
+            "\\varepsilon_a = \\left|\\frac{1.86339 - 1.8}{1.86339}\\right| \\times 100\\,\\% = 3.40\\,\\%"
+          ]
+        },
+        {
+          "text": "(c) 이분법은 구간이 매번 절반이라 횟수를 셀 수 있습니다. 가위치법은 위끝 2 가 고정된 채 움직이므로 같은 식을 쓸 수 없습니다",
+          "equations": [
+            "n \\approx \\log_2\\!\\left(\\frac{\\Delta x_0}{E_{a,d}}\\right)",
+            "n \\approx \\log_2 \\frac{1}{0.0005} = \\log_2 2000 = 10.97"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 함수식과 처음 구간이 지문에 있어 직선 보간 그림이 답을 먼저 보여 줍니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2"
+    },
+    {
+      "id": "ch91-q12",
+      "difficulty": "advanced",
+      "exam": {
+        "steps": [
+          {
+            "id": "x1",
+            "label": "1 · (a) First iterate",
+            "type": "number",
+            "unit": "",
+            "answer": "1.592",
+            "tol": 0.001,
+            "why": "f(1.5) = −1.125, f(2) = 5 인 두 점을 잇는 할선의 x 절편입니다.",
+            "equations": [
+              "x_{i+1} = x_i - \\frac{f(x_i)(x_i - x_{i-1})}{f(x_i) - f(x_{i-1})}",
+              "x_1 = 2 - \\frac{5(2 - 1.5)}{5 - (-1.125)} = 1.592"
+            ]
+          },
+          {
+            "id": "x2",
+            "label": "2 · (a) Second iterate",
+            "type": "number",
+            "unit": "",
+            "answer": "1.607",
+            "tol": 0.001,
+            "why": "가장 최근의 두 점 x = 2 와 x = 1.59184 를 씁니다.",
+            "equations": [
+              "x_{i+1} = x_i - \\frac{f(x_i)(x_i - x_{i-1})}{f(x_i) - f(x_{i-1})}",
+              "x_2 = 1.59184 - \\frac{(-0.19086)(1.59184 - 2)}{-0.19086 - 5} = 1.607"
+            ]
+          },
+          {
+            "id": "ea2",
+            "label": "3 · (b) Error after the second iterate",
+            "type": "number",
+            "unit": "%",
+            "answer": "0.934",
+            "tol": 0.002,
+            "why": "기준 0.0500 % 보다 커서 한 번 더 돕니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x_{i+1} - x_i}{x_{i+1}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{1.60684 - 1.59184}{1.60684}\\right| \\times 100\\,\\% = 0.934\\,\\%"
+            ]
+          },
+          {
+            "id": "x3",
+            "label": "4 · (c) Third iterate",
+            "type": "number",
+            "unit": "",
+            "answer": "1.610",
+            "tol": 0.001,
+            "why": "최근 두 점 x = 1.59184 와 x = 1.60684 를 씁니다.",
+            "equations": [
+              "x_{i+1} = x_i - \\frac{f(x_i)(x_i - x_{i-1})}{f(x_i) - f(x_{i-1})}",
+              "x_3 = 1.60684 - \\frac{(-0.030674)(1.60684 - 1.59184)}{-0.030674 - (-0.19086)} = 1.610"
+            ]
+          },
+          {
+            "id": "ea3",
+            "label": "5 · (c) Error after the third iterate",
+            "type": "number",
+            "unit": "%",
+            "answer": "0.1785",
+            "tol": 0.0002,
+            "why": "아직 기준 0.0500 % 보다 커서 셋째 반복에서도 멈추지 않습니다.",
+            "equations": [
+              "\\varepsilon_a = \\left|\\frac{x_{i+1} - x_i}{x_{i+1}}\\right| \\times 100\\,\\%",
+              "\\varepsilon_a = \\left|\\frac{1.60972 - 1.60684}{1.60972}\\right| \\times 100\\,\\% = 0.1785\\,\\%"
+            ]
+          }
+        ]
+      },
+      "prompt": "Find the root of \\(f(x) = x^3 + 3x - 9\\) by the secant method with \\(x_{-1} = 1.5\\) and \\(x_0 = 2\\), aiming for three significant figures. (a) Find the first two iterates. (b) Find the approximate relative error after the second iterate and compare it with the stopping criterion. (c) Perform one more iterate, find its error, and state whether you may stop.",
+      "answer": "(a) 반복값은 1.592, 1.607, (b) 근사 상대오차 0.934 % 가 정지 기준 0.0500 % 보다 커서 잇고, (c) 셋째 반복값 1.610 의 오차 0.1785 % 도 기준보다 커서 아직 멈추지 않습니다",
+      "solutionOutline": [
+        "정지 기준은 유효숫자 3자리이므로 \\(\\varepsilon_s = (0.5 \\times 10^{-1})\\% = 0.0500\\,\\%\\) 입니다",
+        {
+          "text": "(a) 가장 최근의 두 점으로 할선을 긋습니다",
+          "equations": [
+            "x_{i+1} = x_i - \\frac{f(x_i)(x_i - x_{i-1})}{f(x_i) - f(x_{i-1})}",
+            "x_1 = 1.592, \\quad x_2 = 1.607"
+          ]
+        },
+        {
+          "text": "(b) 두 반복값으로 근사 상대오차를 잽니다",
+          "equations": [
+            "\\varepsilon_a = \\left|\\frac{x_2 - x_1}{x_2}\\right| \\times 100\\,\\%",
+            "\\varepsilon_a = \\left|\\frac{1.60684 - 1.59184}{1.60684}\\right| \\times 100\\,\\% = 0.934\\,\\%"
+          ]
+        },
+        {
+          "text": "(c) 한 번 더 돌려도 기준에 못 미칩니다. 할선법은 뉴턴-랩슨보다 수렴이 조금 느립니다",
+          "equations": [
+            "x_3 = x_2 - \\frac{f(x_2)(x_2 - x_1)}{f(x_2) - f(x_1)} = 1.60684 - \\frac{(-0.03067)(0.01500)}{-0.03067 + 0.19086} = 1.610",
+            "\\varepsilon_a = 0.1785\\,\\% > 0.0500\\,\\%"
+          ]
+        }
+      ],
+      "noDiagramReason": "기준 ⑷ — 함수식과 시작값 둘이 지문에 있어 할선 그림이 더할 정보가 없습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "examSet": "2",
+      "schematic": {
+        "kind": "process",
+        "title": "할선법 반복 수렴 추적 (x₋₁=1.5, x₀=2 → 3유효숫자 판정)",
+        "in": "초기점 1.5, 2.0",
+        "mid": "② x₂",
+        "out": "x₃ = 1.610 미수렴",
+        "stages": [
+          {
+            "box": "1~2회 할선 갱신",
+            "bottom": "x₂=1.607 (0.934 % > 기준)"
+          },
+          {
+            "box": "3회 할선 갱신",
+            "top": "0.1785 % > 기준 0.0500 %"
+          }
+        ]
+      },
+      "stateTable": {
+        "layout": "cols",
+        "cols": [
+          "항목",
+          "1회 반복 (i = 1)",
+          "2회 반복 (i = 2)",
+          "3회 반복 (i = 3)"
+        ],
+        "rows": [
+          [
+            "구분: 두 기준점 · 정지 기준"
+          ],
+          [
+            "할선 두 점 \\((x_{i-2},\\; x_{i-1})\\)",
+            {
+              "v": "(1.5, 2.0)",
+              "k": "given"
+            },
+            {
+              "v": "(2.0, 1.59184)",
+              "k": "calc"
+            },
+            {
+              "v": "(1.59184, 1.60684)",
+              "k": "calc"
+            }
+          ],
+          [
+            "정지 기준 \\(\\varepsilon_s\\) [3유효숫자]",
+            {
+              "v": "0.0500 %",
+              "k": "calc"
+            },
+            {
+              "v": "0.0500 %",
+              "k": "calc"
+            },
+            {
+              "v": "0.0500 %",
+              "k": "calc"
+            }
+          ],
+          [
+            "구분: 갱신 근 · 근사 상대오차 판정"
+          ],
+          [
+            "갱신 근 \\(x_i\\)",
+            {
+              "v": "1.592",
+              "k": "goal"
+            },
+            {
+              "v": "1.607",
+              "k": "goal"
+            },
+            {
+              "v": "1.610",
+              "k": "goal"
+            }
+          ],
+          [
+            "근사 상대오차 \\(\\varepsilon_a\\) [%]",
+            "—",
+            {
+              "v": "0.934 % (계속)",
+              "k": "goal"
+            },
+            {
+              "v": "0.1785 % (미수렴·계속)",
+              "k": "goal"
+            }
+          ]
+        ]
+      },
+      "prepSteps": [
+        "초기 두 점 함숫값: \\(f(1.5) = -1.125\\), \\(f(2.0) = 5.00\\)",
+        "3유효숫자 Scarborough 정지 기준: \\(\\varepsilon_s = (0.5 \\times 10^{2-3})\\% = 0.0500\\,\\%\\)"
+      ]
+    }
+  ]
+}

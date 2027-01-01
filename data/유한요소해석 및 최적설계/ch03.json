@@ -1,0 +1,1778 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 2학기",
+  "subject": "유한요소해석 및 최적설계",
+  "chapterNumber": 3,
+  "chapterTitle": "1차원 봉 요소와 평면 트러스 해석 (1D Bar & Plane Truss)",
+  "summary": "선형 형상함수와 완비성 조건으로 1차원 봉 요소의 축 강성(\\(\\frac{EA}{L}\\)) 및 열하중 정식화를 세우고, 직교 좌표변환 행렬 \\([T]\\)를 통해 임의 각도 평면 트러스의 4×4 전역 강성행렬과 축 응력 복원 식을 유도합니다. 나아가 반사 대칭 축소, 경사 롤러 지점의 부분 회전 변환, 그리고 최소포텐셜에너지 기반 분포 축방향 등가절점하중과 절점 변위 초수렴성을 체계화합니다.",
+  "keywords": [
+    "봉 요소",
+    "형상함수",
+    "좌표변환 행렬",
+    "방향코사인",
+    "평면 트러스",
+    "반사 대칭",
+    "경사 지점",
+    "등가절점하중",
+    "수렴성",
+    "갤러킨법"
+  ],
+  "chapterIntro": {
+    "summary": "3장은 2장의 스프링 강성 k를 실제 재료와 기하 성질 \\(\\frac{EA}{L}\\)로 구체화한 1차원 봉 요소에서 출발해, 2차원 좌표변환 행렬 [T]를 거쳐 임의 각도의 평면 트러스로 확장합니다. 또한 반사 대칭과 경사 롤러 지점 처리, 최소포텐셜에너지 기반 분포 축방향 하중의 등가절점하중, 그리고 해석해와의 수렴성 비교까지 다룹니다.",
+    "question": "축 방향으로만 힘을 받는 봉 요소의 2×2 강성행렬을 어떻게 2차원 평면 임의 각도의 4×4 행렬로 회전 변환해 평면 트러스를 풀 수 있나요?",
+    "prerequisite": "축하중 부재의 늘어남([[고체역학@ch08:sec-force-displacement|고체역학 8장]])과 2장 직접강성법·포텐셜에너지 원리([[ch02:sec-direct-stiffness|2장]])를 바탕으로 합니다.",
+    "nextLink": "[[ch04:sec-beam-stiffness|4장]]에서는 축 방향 변위만 다루던 1차원 선 요소에 처짐과 회전각 자유도를 얹어 굽힘을 지탱하는 보(beam) 요소로 나아갑니다.",
+    "misconception": "「부재의 절점 1·2 번호를 바꿔도 [k]가 같으니 응력 부호도 같다」고 오해하기 쉽습니다. [k]는 같아도 응력 식 \\(\\sigma = \\frac{E}{L}[-C,-S,C,S]\\{d\\}\\)의 \\(C, S\\)는 1→2 기준이어야 부호가 맞습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "선형 변위 형상함수 \\(N_1, N_2\\)와 다항식 선택 기준을 바탕으로 1차원 봉 요소의 강성행렬 \\([k'] = \\frac{EA}{L}\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\)을 유도하고 단차 봉 조합계를 풀 수 있습니다.",
+      "text": "선형 변위 형상함수 \\(N_1, N_2\\)와 다항식 선택 기준을 바탕으로 1차원 봉 요소의 강성행렬 \\([k'] = \\frac{EA}{L}\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\)을 유도하고 단차 봉 조합계를 풀 수 있습니다.",
+      "relatedSections": [
+        "sec-bar-shape"
+      ],
+      "relatedFormulas": [
+        "f-03-bar-local"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "2차원 좌표변환 행렬 \\([T]\\)를 이용해 임의 각도 \\(\\theta\\)를 가진 봉 요소의 4×4 전역 강성행렬 \\([k] = [T]^T[k'][T]\\)와 축 응력 벡터 \\(\\{\\sigma\\} = [C']\\{d\\}\\)를 유도·적용할 수 있습니다.",
+      "text": "2차원 좌표변환 행렬 \\([T]\\)를 이용해 임의 각도 \\(\\theta\\)를 가진 봉 요소의 4×4 전역 강성행렬 \\([k] = [T]^T[k'][T]\\)와 축 응력 벡터 \\(\\{\\sigma\\} = [C']\\{d\\}\\)를 유도·적용할 수 있습니다.",
+      "relatedSections": [
+        "sec-2d-transform"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "평면 트러스 조합계의 변위, 부재 응력, 지점 반력을 직접강성법으로 계산하고, 반사 대칭 조건과 경사 롤러 지점 변환 \\([T_1]\\)을 적용할 수 있습니다.",
+      "text": "평면 트러스 조합계의 변위, 부재 응력, 지점 반력을 직접강성법으로 계산하고, 반사 대칭 조건과 경사 롤러 지점 변환 \\([T_1]\\)을 적용할 수 있습니다.",
+      "relatedSections": [
+        "sec-plane-truss"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "최소포텐셜에너지 원리로 분포 축방향 하중의 등가절점하중 \\(\\{f_s\\} = \\int_0^L [N]^T T_x\\,dx\\)를 구하고, 유한요소 응력 해와 해석해의 수렴 차이를 설명할 수 있습니다.",
+      "text": "최소포텐셜에너지 원리로 분포 축방향 하중의 등가절점하중 \\(\\{f_s\\} = \\int_0^L [N]^T T_x\\,dx\\)를 구하고, 유한요소 응력 해와 해석해의 수렴 차이를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-bar-energy"
+      ],
+      "relatedFormulas": [
+        "f-03-energy-load"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "3장 1차원 봉 요소, 2D 좌표변환, 평면 트러스 및 분포 축하중 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "rows": [
+      [
+        "1D 봉 및 열하중",
+        "\\([k'] = \\frac{EA}{L}\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix},\\ \\{f_{\\mathrm{th}}\\} = EA\\alpha\\Delta T\\begin{bmatrix}-1\\\\1\\end{bmatrix}\\)",
+        "\\(N_1 + N_2 = 1\\); 테이퍼 봉은 중앙 단면적 \\(A_{\\mathrm{mid}}\\) 분할",
+        "열응력은 \\(\\sigma = E(\\varepsilon - \\alpha\\Delta T)\\): 고정단 변위 0이어도 압축 응력 존재"
+      ],
+      [
+        "2D 전역 강성 및 응력",
+        "\\([k] = \\frac{EA}{L}\\begin{bmatrix} C^2 & CS & -C^2 & -CS \\\\ CS & S^2 & -CS & -S^2 \\\\ -C^2 & -CS & C^2 & CS \\\\ -CS & -S^2 & CS & S^2 \\end{bmatrix},\\ \\sigma = \\frac{E}{L}\\begin{bmatrix}-C&-S&C&S\\end{bmatrix}\\{d\\}\\)",
+        "\\(C = \\frac{x_2-x_1}{L},\\ S = \\frac{y_2-y_1}{L}\\), 대입 전 \\(C^2+S^2=1\\) 검산",
+        "\\([k]\\)는 1↔2 반전 불변이지만 응력 식의 \\(C, S\\)는 1→2 방향 일치 필수"
+      ],
+      [
+        "대칭 축소 및 경사 지점",
+        "대칭면 수직 변위 0, 대칭선 위 부재 \\(\\frac{A}{2}\\) · 하중 \\(\\frac{P}{2}\\); 경사 롤러 \\([T_1][K][T_1]^T\\)",
+        "경사 롤러는 국소 변환 후 법선 변위 \\(v'_i = 0\\)만 구속",
+        "좌굴·고유진동수 해석은 비대칭 모드 누락 우려로 반사 대칭 축소 주의"
+      ],
+      [
+        "분포 축 등가하중",
+        "\\(\\{f_s\\} = \\int_0^L [N]^T T_x\\,dx\\); 선형 분포 \\(f_{01}=\\frac{L}{6}(2q_1+q_2),\\ f_{02}=\\frac{L}{6}(q_1+2q_2)\\)",
+        "균일 단면 1D 봉은 절점 변위 엄밀해 일치(초수렴); 응력은 요소 중앙 최적",
+        "분포하중 부재의 절점 내력 복원은 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\) 차감"
+      ]
+    ],
+    "footnote": "3장 트러스 실무 검산 순서: 1. C²+S²=1 및 4분면 부호 확인 → 2. 대칭·기구(메커니즘) 유무 점검 → 3. 절점 변위 풀이 후 [C']{d} 내적으로 부재 응력과 전체 반력 평형 검산."
+  },
+  "stageAssets": {
+    "causal-ch03-bar-truss": {
+      "id": "causal-ch03-bar-truss",
+      "targetSection": "sec-bar-shape",
+      "driver": "causal-board",
+      "tabLabel": "3장 봉 형상함수, 2D 변환, 트러스 지점, 에너지 등가하중 보드",
+      "title": "1차원 봉 요소에서 2차원 회전 변환, 평면 트러스 경계 처리, 분포 축하중 정식화까지의 전개",
+      "states": [
+        {
+          "btn": "1. 1D 봉과 선형 형상함수",
+          "chain": "선형 보간 \\(u(x) = N_1 u_1 + N_2 u_2\\) → 크로네커·단위분할(\\(N_1+N_2=1\\))과 상수 변형률 완비성 충족 → 축 강성 \\(\\frac{EA}{L}\\) 및 열하중 \\(EA\\alpha\\Delta T\\) 도출",
+          "chunks": [
+            "N_1 = 1 - \\frac{x}{L},\\quad N_2 = \\frac{x}{L},\\qquad \\sigma = E(\\varepsilon - \\alpha\\Delta T)"
+          ],
+          "note": "단면이 변하는 테이퍼 봉은 구간 중앙 단면적으로 분할하며, 양단 고정 승온 시 변위가 0이어도 압축 열응력 \\(-E\\alpha\\Delta T\\)가 발생합니다."
+        },
+        {
+          "btn": "2. 2D 좌표변환과 응력 복원",
+          "chain": "절점 1→2 방향코사인 \\(C, S\\) 정의(\\(C^2+S^2=1\\)) → 에너지 불변 변환 \\([k] = [T]^T[k'][T]\\) → 전역 변위에서 행벡터 내적 1회로 축 응력 \\(\\sigma = [C']\\{d\\}\\) 즉시 복원",
+          "chunks": [
+            "[k] = [T]^T[k'][T],\\qquad \\sigma = \\frac{E}{L}\\begin{bmatrix}-C & -S & C & S\\end{bmatrix}\\{d\\}"
+          ],
+          "note": "2, 3사분면 부재는 \\(C < 0\\)이므로 예각 양수만 쓰면 \\(CS\\) 부호가 뒤집혀 강성행렬과 응력이 모두 틀어집니다."
+        },
+        {
+          "btn": "3. 트러스 대칭과 경사 롤러",
+          "chain": "평면 트러스(\\(2N\\times 2N\\)) → 반사 대칭 시 대칭선 부재 \\(\\frac{A}{2}\\)·하중 \\(\\frac{P}{2}\\) 적용 / 경사 롤러는 해당 절점만 \\([t_i]\\) 회전 후 법선 변위 \\(v'_i = 0\\) 구속",
+          "chunks": [
+            "[K^*] = [T_1][K][T_1]^T,\\qquad \\{d\\} = [T_1]^T\\{d^*\\}"
+          ],
+          "note": "변환 후 경사면에 수직한 \\(v'_i = 0\\)만 소거하고 경사면 접선 \\(u'_i\\)는 자유롭게 남겨 둔 뒤, 해를 역변환해 전역 변위로 돌립니다."
+        },
+        {
+          "btn": "4. 분포 축하중과 초수렴성",
+          "chain": "최소포텐셜에너지·갤러킨 약형 → 일 등가절점하중 \\(\\{f_s\\} = \\int_0^L [N]^T T_x\\,dx\\) → 1D 균일 봉 절점 변위 엄밀해 일치(초수렴), 계단형 응력은 요소 중앙 최적",
+          "chunks": [
+            "f_{01} = \\frac{L}{6}(2q_1 + q_2),\\qquad f_{02} = \\frac{L}{6}(q_1 + 2q_2)"
+          ],
+          "note": "분포하중이 걸린 요소의 실제 절점 내력은 \\([k]\\{d\\}\\)가 아니라 등가하중을 뺀 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 복원합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-bar-shape",
+        "num": "3.1절",
+        "heading": "1차원 봉 요소 강성행렬과 선형 형상함수",
+        "topicTag": "1D 봉 요소, 선형 형상함수, 단위분할, 완비성, 테이퍼 봉 분할, 열응력 봉",
+        "defaultAsset": "fig-03-bar-shape",
+        "assets": [
+          "fig-03-bar-shape",
+          "fig-03-axial-stress-recovery",
+          "causal-ch03-bar-truss"
+        ],
+        "beats": [
+          {
+            "id": "sec-bar-shape-b1",
+            "anchor": "등단면 봉 요소는 스프링 강성 자리에 \\(\\frac{EA}{L}\\)을 대입한 2×2 강성행렬을 가지며, 선형 형상함수 \\(N_1 = 1 - \\frac{x}{L}\\), \\(N_2 = \\frac{x}{L}\\)은 단위분할과 완비성을 충족합니다.",
+            "prose": "단면적 \\(A\\), 탄성계수 \\(E\\), 길이 \\(L\\)인 등단면 봉의 축 하중 힘-변위 관계([[고체역학@ch08:sec-force-displacement|고체역학 8장]])는 \\(T = \\frac{EA}{L}(u_2 - u_1)\\)이므로, [[ch02:sec-spring-element|2장]] 스프링 강성 \\(k\\) 자리에 \\(\\frac{EA}{L}\\)을 넣으면 1차원 봉 요소 방정식이 됩니다.\n\n\\(\\begin{bmatrix} f_{1x} \\\\ f_{2x} \\end{bmatrix} = \\frac{EA}{L}\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix}\\)\n\n(3.2절에서 2차원 경사 부재로 확장할 때는 전역 좌표와 구분하기 위해 국소 좌표에 프라임(')을 붙여 \\([k']\\), \\(u'_1, u'_2\\)로 표기합니다.)\n\n[[ch01:sec-eight-steps|1장]]의 2단계(변위함수 선택)에 따라 2자유도 선형 다항식 \\(u(x) = a_1 + a_2 x\\)에 경계값 \\(u(0) = u_1,\\ u(L) = u_2\\)를 대입하면 **선형 형상함수(shape function)**가 얻어집니다.\n\n\\(u(x) = N_1(x) u_1 + N_2(x) u_2, \\qquad N_1(x) = 1 - \\frac{x}{L}, \\quad N_2(x) = \\frac{x}{L}\\)\n\n- **크로네커·단위분할 성질:** 절점 \\(i\\)에서 \\(N_i = 1\\), 다른 절점에서 0이며 전 구간 \\(N_1 + N_2 = 1\\)이므로 강체 이동(\\(u_1 = u_2 = c\\))에서 거짓 변형률이 생기지 않습니다.\n- **완비성 조건:** 상수항 \\(a_1\\)(강체 이동)과 일차항 \\(a_2 x\\)(일정 변형률 \\(\\varepsilon_x = \\frac{u_2 - u_1}{L}\\))을 모두 포함해야 메쉬 세분화 시 참값에 수렴합니다.\n\n1차원 2절점 봉 요소의 선형 형상함수 \\(N_1(x) = 1 - \\frac{x}{L}\\), \\(N_2(x) = \\frac{x}{L}\\)은 1장 8단계 표준 절차 중 2단계(변위함수 선택)를 구체화한 첫 사례입니다. 이 선형 보간 다항식은 두 가지 필수 수학 조건을 모두 만족해야 메쉬를 세분화할 때 엄밀해로 수렴합니다. 첫째, 임의의 강체 평행이동 \\(u_1 = u_2 = c\\)에서 \\(u(x) = (N_1 + N_2)c = c\\)가 되어 변형률 \\(\\varepsilon_x = \\frac{du}{dx} = 0\\)을 유지하는 단위분할 조건이 성립해야 합니다. 둘째, 상수항 \\(a_1\\)과 일차항 \\(a_2 x\\)을 모두 품어 요소 내부의 임의 일정 변형률 상태 \\(\\varepsilon_x = \\frac{u_2 - u_1}{L}\\)를 오차 없이 표현할 수 있어야 합니다.",
+            "stageState": {
+              "assetId": "fig-03-bar-shape",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "1차원 봉 요소의 선형 형상함수 공리와 변형률 상수성",
+              "chunks": [
+                "\\(N_1(x) + N_2(x) = 1, \\qquad [B] = \\frac{d}{dx}[N_1,\\ N_2] = \\frac{1}{L}[-1,\\ 1]\\)"
+              ],
+              "items": [
+                "물리적 전제: 단면적 \\(A\\)와 탄성계수 \\(E\\)가 요소 구간 내에서 일정하고, 축 방향 하중만 작용하며 좌굴과 횡방향 굽힘이 무시되는 선형 탄성 봉에 성립합니다.",
+                "크로네커 델타 성질: 절점 1(\\(x=0\\))에서 \\(N_1=1, N_2=0\\)이고 절점 2(\\(x=L\\))에서 \\(N_1=0, N_2=1\\)이므로 다항식 계수가 곧 물리적 절점 변위 \\(u_1, u_2\\) 자신이 됩니다.",
+                "변형률-변위 행렬 상수성: 1차 변위장을 한 번 미분한 \\([B] = \\frac{1}{L}[-1, 1]\\)은 \\(x\\)에 무관한 상수이므로, 2절점 봉 요소 하나 안에서는 변형률과 축응력이 전 구간에서 일정하게 계산됩니다.",
+                "초학자 오해 반박: 단면적이 일정하고 절점에만 집중 축력이 걸리면 실제 응력도 상수이므로 단 1개 봉 요소만으로 변위와 응력 모두 해석해와 100 % 일치합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-bar-shape-b2",
+            "anchor": "단면이 변하는 테이퍼 봉은 각 요소의 중앙 단면적 \\(A_{\\mathrm{mid}} = \\frac{A_i + A_j}{2}\\)을 대표값으로 삼아 여러 등단면 봉으로 분할해 근사합니다.",
+            "prose": "단면적이 선형으로 변하는 테이퍼 봉 \\(A(x) = A_0\\left(1 + \\frac{x}{L}\\right)\\) (\\(A_0 = 400\\,\\mathrm{mm^2},\\ L = 1.0\\,\\mathrm{m},\\ E = 200\\,\\mathrm{GPa},\\ P = 80\\,\\mathrm{kN}\\))을 예로 듭니다.\n\n- **엄밀 적분 해:** \\(u(L) = \\frac{P L}{E A_0}\\ln 2 = 0.6931\\,\\mathrm{mm}\\)\n- **2요소 중앙 단면적 근사(\\(L_e = 500\\,\\mathrm{mm}\\)):** 요소 1은 \\(A_1 = 1.25 A_0 = 500\\,\\mathrm{mm^2}\\)(강성 \\(200\\,\\mathrm{kN/mm}\\)), 요소 2는 \\(A_2 = 1.75 A_0 = 700\\,\\mathrm{mm^2}\\)(강성 \\(280\\,\\mathrm{kN/mm}\\))입니다.\n- **2요소 끝단 처짐:** \\(u_{2e}(L) = 80\\left(\\frac{1}{200} + \\frac{1}{280}\\right) = 0.6857\\,\\mathrm{mm}\\)로 단 2개 요소만으로 상대오차 \\(1.07\\,\\%\\)에 도달하며, 요소 수를 늘릴수록 계단형 응력이 엄밀 곡선 \\(\\sigma(x) = \\frac{P}{A(x)}\\)에 수렴합니다.\n\n실제 기계 축이나 테이퍼 브래킷처럼 단면적이 연속적으로 변하는 부재를 2절점 등단면 봉 요소 여러 개로 나눌 때는 각 구간의 양 끝 단면적 평균인 중앙 단면적 \\(A_{\\mathrm{mid}} = \\frac{A_i + A_j}{2}\\)을 대표 단면적으로 채택합니다. 위 테이퍼 봉 예시(\\(A(x) = A_0\\left(1 + \\frac{x}{L}\\right)\\))에서 엄밀 적분 변위는 \\(u(L) = \\frac{PL}{EA_0}\\ln 2 = \\frac{80\\times 10^3 \\times 1000}{200\\times 10^3 \\times 400}\\ln 2 = 0.6931\\,\\mathrm{mm}\\)이고, 2요소 중앙 단면적 근사는 \\(u_{2e}(L) = 0.4000 + 0.2857 = 0.6857\\,\\mathrm{mm}\\)로 단 2개 요소만으로 상대오차가 \\(1.07\\,\\%\\)에 불과합니다. 요소 수를 4개, 8개로 늘릴수록 변위는 아래에서 엄밀해로 수렴하고, 각 요소의 계단형 상수 응력은 연속 곡선 \\(\\sigma(x) = \\frac{P}{A(x)}\\)에 밀착하게 됩니다.",
+            "stageState": {
+              "assetId": "fig-03-axial-stress-recovery",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "테이퍼 봉의 중앙 단면적 분할 규칙과 수렴 거동",
+              "chunks": [
+                "\\(A_{\\mathrm{mid}} = \\frac{A_i + A_j}{2}, \\qquad k_e = \\frac{E A_{\\mathrm{mid}}}{L_e}\\)"
+              ],
+              "items": [
+                "중앙 단면적의 정확도 근거: 선형으로 변하는 단면적 구간에서 중앙값 \\(A_{\\mathrm{mid}}\\)은 구간 평균 단면적과 정확히 같아, 양 끝값 중 하나를 택할 때보다 1차 오차가 상쇄됩니다.",
+                "하한 수렴 특성: 산술-조화 평균 부등식 때문에 \\(\\frac{1}{A_{\\mathrm{mid}}} < \\frac{1}{L_e}\\int \\frac{dx}{A(x)}\\)가 되어 중앙 단면적 등단면 근사는 엄밀 처짐보다 약간 작게(뻣뻣하게) 수렴합니다.",
+                "계단형 응력 해석: 2요소 근사에서 변위 오차는 1.07 %로 매우 작지만 응력은 구간별 상수로 계산되므로, 최대 응력이 걸리는 가장 가는 단면 쪽 메쉬를 더 조밀하게 나누어야 안전합니다.",
+                "계단형 변단면 처리: 단면적이 불연속으로 급변하는 단차 축에서는 반드시 단차 경계 위치에 절점을 배치해야 각 구간 단면적이 정확히 분리됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-bar-shape-b3",
+            "anchor": "온도 변화 \\(\\Delta T\\)를 받는 봉 요소는 등가 열하중 \\(\\{f_{\\mathrm{th}}\\} = EA\\alpha\\Delta T[-1,\\ 1]^T\\)을 우변에 더하며, 응력은 열변형률을 뺀 \\(\\sigma = E(\\varepsilon - \\alpha\\Delta T)\\)로 복원합니다.",
+            "prose": "온도가 \\(\\Delta T\\)만큼 변할 때 전체 기하 변형률 \\(\\varepsilon\\)은 기계적 변형률 \\(\\varepsilon_m\\)과 자유 열변형률 \\(\\alpha\\Delta T\\)의 합이므로 응력은 기계적 변형률에만 비례합니다.\n\n\\(\\sigma = E(\\varepsilon - \\alpha\\Delta T), \\qquad \\{f_{\\mathrm{th}}\\} = EA\\alpha\\Delta T\\begin{bmatrix} -1 \\\\ 1 \\end{bmatrix}\\)\n\n- **양단 완전 고정(\\(u_1 = u_2 = 0\\)):** 전체 변형률 \\(\\varepsilon = 0\\)이지만 열팽창이 막혀 압축 열응력 \\(\\sigma = -E\\alpha\\Delta T\\)가 발생합니다.\n- **한쪽 자유단 해방:** 봉이 자유롭게 \\(u_2 = \\alpha L \\Delta T\\)만큼 늘어나 \\(\\varepsilon = \\alpha\\Delta T\\)가 되므로 내부 응력은 0이 됩니다.\n\n열하중 정식화에서 등가 열절점하중 \\(\\{f_{\\mathrm{th}}\\} = EA\\alpha\\Delta T[-1,\\ 1]^T\\)은 온도가 올라갈 때(\\(\\Delta T > 0\\)) 봉이 양쪽 바깥으로 팽창하려는 경향을 절점 외력으로 환산한 값입니다. 따라서 전역 평형 방정식은 \\([K]\\{d\\} = \\{F\\} + \\{F_{\\mathrm{th}}\\}\\)으로 풀어 변위 \\(\\{d\\}\\)를 먼저 구하고, 후처리 응력 단계에서는 구한 전체 기하 변형률 \\(\\varepsilon = \\frac{u_2 - u_1}{L}\\)에서 반드시 자유 열변형률 \\(\\alpha\\Delta T\\)를 차감해 \\(\\sigma = E(\\varepsilon - \\alpha\\Delta T)\\)로 실제 열응력을 복원합니다.",
+            "stageState": {
+              "assetId": "causal-ch03-bar-truss",
+              "step": 0
+            },
+            "rigor": {
+              "title": "열응력 봉 요소의 변형률 분해와 구속 조건별 물리 응답",
+              "chunks": [
+                "\\(\\varepsilon = \\varepsilon_m + \\alpha\\Delta T, \\qquad \\sigma = E(\\varepsilon - \\alpha\\Delta T)\\)"
+              ],
+              "items": [
+                "초학자 오해 반박: 변위가 0이라고 응력도 0이라고 생각하기 쉬우나, 양단 고정 봉을 가열하면 기하 변형률 \\(\\varepsilon = 0\\)이므로 오히려 최대 압축 열응력 \\(\\sigma = -E\\alpha\\Delta T\\)가 걸립니다.",
+                "자유 팽창 검산: 한쪽 끝이 자유로운 정정 봉에 균일 온도 \\(\\Delta T\\)를 가하면 \\(u_2 = \\alpha L \\Delta T\\)가 되어 \\(\\varepsilon = \\alpha\\Delta T\\)이므로 기계적 변형률과 내부 응력이 정확히 0으로 상쇄됩니다.",
+                "내력 복원 공식: 등가 열하중을 우변에 더해 변위를 풀었으므로 실제 절점 반력과 부재 내력은 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_{\\mathrm{th}}\\}\\)으로 열하중 항을 빼야 평형이 맞습니다.",
+                "2D 트러스 확장: 경사진 2차원 트러스 부재에 온도 변화가 걸리면 국소 열하중 \\(\\{f'_{\\mathrm{th}}\\}\\)을 방향코사인 전치 \\([T]^T\\{f'_{\\mathrm{th}}\\}\\)로 전역 우변에 더해 조립합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-bar-shape",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -15.8 612 298' role='img' aria-label='1차원 2절점 봉 요소와 선형 형상함수 N1, N2의 그래프'><text x='306' y='2.2' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>1차원 봉 요소와 선형 형상함수 N₁(x), N₂(x)</text><rect data-group=\"body\" x='156' y='60' width='300' height='36' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><circle cx='156' cy='78' r='5.5' fill='#1f2933'/><circle cx='456' cy='78' r='5.5' fill='#1f2933'/><text x='156' y='46' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>절점 1 (x=0)</text><text x='456' y='46' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>절점 2 (x=L)</text><text x='306' y='83' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>단면적 A, 탄성계수 E</text><line x1='155.10' y1='210.00' x2='470.00' y2='210.00' stroke='#3a4252' stroke-width='1.8'/><line x1='156.00' y1='210.90' x2='156.00' y2='124.00' stroke='#3a4252' stroke-width='1.8'/><path d='M482.00 210.00 L470.00 214.80 L470.00 205.20 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M156.00 112.00 L160.80 124.00 L151.20 124.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='156' y1='210' x2='156' y2='216' stroke='#3a4252' stroke-width='1.4'/><line x1='456' y1='210' x2='456' y2='216' stroke='#3a4252' stroke-width='1.4'/><line class='hidden-edge' x1='456' y1='140' x2='456' y2='210' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='16.8 4.2'/><line x1='156' y1='140' x2='456' y2='210' stroke='#2f6690' stroke-width='2.4'/><line x1='156' y1='210' x2='456' y2='140' stroke='#b5651d' stroke-width='2.4'/><text x='146' y='145' font-size='15.06' text-anchor='end' fill='#1f2933' font-weight='400'>1</text><text x='146' y='214' font-size='15.06' text-anchor='end' fill='#1f2933' font-weight='400'>0</text><text x='156' y='239' font-size='15.06' text-anchor='middle' fill='#3a4252' font-weight='400'>0</text><text x='456' y='239' font-size='15.06' text-anchor='middle' fill='#3a4252' font-weight='400'>L</text><text x='494' y='215' font-size='15.06' text-anchor='start' fill='#3a4252' font-weight='700'>x</text><text x='224' y='130' font-size='15.06' text-anchor='middle' fill='#2f6690' font-weight='700'>N₁(x)</text><text x='388' y='130' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='700'>N₂(x)</text><text x='306' y='272' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>전 구간에서 N₁ + N₂ = 1 이 성립해 강체 이동(u₁ = u₂ = c)을 정확히 표현합니다</text></svg>",
+            "title": "1차원 2절점 봉 요소와 선형 형상함수 그래프",
+            "tabLabel": "1D 봉 요소와 선형 형상함수"
+          },
+          {
+            "id": "fig-03-axial-stress-recovery",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -7.9 612 278' role='img' aria-label='단면적이 2배로 커지는 테이퍼 봉의 2요소 이산화와 계단형 축응력 대 엄밀해 비교'><text x='306' y='12.1' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>테이퍼 봉의 2요소 근사와 계단형 축응력 분포 (A₂=2A₀)</text><line x1='72.0' y1='64.0' x2='72.0' y2='136.0' stroke='#3a4252' stroke-width='2.6'/><line x1='72.0' y1='72.0' x2='63.0' y2='79.0' stroke='#5a6472' stroke-width='1.3'/><line x1='72.0' y1='84.0' x2='63.0' y2='91.0' stroke='#5a6472' stroke-width='1.3'/><line x1='72.0' y1='96.0' x2='63.0' y2='103.0' stroke='#5a6472' stroke-width='1.3'/><line x1='72.0' y1='108.0' x2='63.0' y2='115.0' stroke='#5a6472' stroke-width='1.3'/><line x1='72.0' y1='120.0' x2='63.0' y2='127.0' stroke='#5a6472' stroke-width='1.3'/><line x1='72.0' y1='132.0' x2='63.0' y2='139.0' stroke='#5a6472' stroke-width='1.3'/><path d='M72.00 85.00 L470.00 70.00 L470.00 130.00 L72.00 115.00 Z' fill='#f4f6f8' stroke='#5a6472' stroke-width='1.4' stroke-linejoin='round'/><rect data-group='body' x='72' y='81.25' width='199' height='37.5' fill='none' stroke='#2f6690' stroke-width='2.0'/><rect data-group='body' x='271' y='73.75' width='199' height='52.5' fill='none' stroke='#2f6690' stroke-width='2.0'/><circle cx='72.0' cy='100.0' r='4.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><circle cx='271.0' cy='100.0' r='4.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><circle cx='470.0' cy='100.0' r='4.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><line x1='475.00' y1='100.00' x2='525.00' y2='100.00' stroke='#b5651d' stroke-width='2.2' stroke-linecap='butt'/><path d='M535.00 100.00 L525.00 104.50 L525.00 95.50 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='520.0' y='82.0' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>P</text><text x='171.0' y='56.0' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>요소 1 (A₁)</text><text x='370.0' y='56.0' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>요소 2 (A₂)</text><line x1='72.00' y1='224.00' x2='486.50' y2='224.00' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M498.00 224.00 L486.50 228.80 L486.50 219.20 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='72.00' y1='224.00' x2='72.00' y2='151.50' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M72.00 140.00 L76.80 151.50 L67.20 151.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='506.0' y='229.0' font-size='15.1' text-anchor='start' fill='#3a4252' font-weight='700'>x</text><text x='86.0' y='149.0' font-size='15.1' text-anchor='start' fill='#3a4252' font-weight='700'>σ(x)</text><line x1='66.0' y1='160.0' x2='72.0' y2='160.0' stroke='#3a4252' stroke-width='1.3'/><text x='56.0' y='165.0' font-size='15.1' text-anchor='end' fill='#5a6472'>σ₀</text><line x1='66.0' y1='192.0' x2='72.0' y2='192.0' stroke='#3a4252' stroke-width='1.3'/><g class='frac'><text x='44' y='186.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#5a6472'>σ₀</text><line x1='32.22' y1='192' x2='55.78' y2='192' stroke='#5a6472' stroke-width='1' stroke-linecap='butt'/><text x='44' y='208.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#5a6472'>2</text></g><text x='56.0' y='229.0' font-size='15.1' text-anchor='end' fill='#5a6472'>0</text><path d='M72.00 160.00 L91.90 163.05 L111.80 165.82 L131.70 168.35 L151.60 170.67 L171.50 172.80 L191.40 174.77 L211.30 176.59 L231.20 178.29 L251.10 179.86 L271.00 181.33 L290.90 182.71 L310.80 184.00 L330.70 185.21 L350.60 186.35 L370.50 187.43 L390.40 188.44 L410.30 189.41 L430.20 190.32 L450.10 191.18 L470.00 192.00' fill='none' stroke='#2a7f62' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><path d='M72.00 172.80 L271.00 172.80 L271.00 187.43 L470.00 187.43' fill='none' stroke='#b5651d' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/><line class='guide' x1='470.0' y1='192.0' x2='470.0' y2='224.0' stroke='#94a3b8' stroke-width='1.1' stroke-dasharray='4 3'/><circle cx='72.0' cy='160.0' r='3.0' fill='#2a7f62' stroke='#ffffff' stroke-width='1.0'/><circle cx='72.0' cy='192.0' r='3.0' fill='#5a6472' stroke='#ffffff' stroke-width='1.0'/><circle cx='470.0' cy='192.0' r='3.0' fill='#2a7f62' stroke='#ffffff' stroke-width='1.0'/><text x='172.0' y='204.0' font-size='15.1' text-anchor='middle' fill='#b5651d'>FEM 계단</text><text x='184.0' y='158.0' font-size='15.1' text-anchor='middle' fill='#2a7f62'>엄밀해 곡선</text><text x='306' y='258' font-size='15.1' text-anchor='middle' fill='#1f2933'>단면 2배 확대 시 축응력은 σ₀→0.5σ₀로 감소, 2요소 해는 계단형 평균</text></svg>",
+            "title": "테이퍼 봉의 2요소 계단형 응력과 엄밀해 비교",
+            "tabLabel": "테이퍼 봉 계단형 축응력"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-03-missing-linear-term",
+            "note": "「다항식 항 개수만 자유도(2개)와 맞추면 \\(u(x) = a_1 + a_2 x^2\\) 같은 함수를 써도 된다」고 생각하기 쉽습니다. 그렇지 않습니다 — 일차항 \\(x\\)가 빠지면 변형률 \\(\\varepsilon_x = 2a_2 x\\)가 \\(x=0\\)에서 항상 0이 되어 일정 변형률 상태를 표현할 수 없으므로 수렴하지 않습니다.",
+            "belief": "「자유도 수와 계수 개수만 같으면 임의 차수의 항 두 개를 골라도 된다」",
+            "refute": "변위 다항식은 강체 이동(상수항)과 일정 변형률(일차항)을 빠짐없이 포함해야 합니다.",
+            "why": "일차항이 누락되면 요소 크기를 줄여도 일정 응력/변형률 장으로 수렴하지 못합니다.",
+            "model": "2절점 1차원 요소는 반드시 최저차 완전 다항식 \\(u(x) = a_1 + a_2 x\\)를 사용합니다."
+          },
+          {
+            "id": "pit-03-thermal-zero-strain",
+            "note": "「양단이 고정된 봉에 온도가 오르면 늘어나지 않았으므로 응력도 0이다」고 착각하기 쉽습니다. 총 변형률 \\(\\varepsilon = 0\\)이더라도 열팽창이 구속되었으므로 기계적 변형률 \\(\\varepsilon_m = -\\alpha \\Delta T\\)가 존재해 압축 응력 \\(\\sigma = -E\\alpha\\Delta T\\)가 발생합니다.",
+            "belief": "「절점 변위가 모두 0이면 봉 내부 응력도 반드시 0이다」",
+            "refute": "열하중이 작용할 때는 변위에서 열변형률 αΔT를 반드시 빼야 실제 탄성 응력을 얻습니다.",
+            "why": "자유 열팽창을 막기 위해 지지점이 압축 반력을 가하기 때문입니다.",
+            "model": "열하중 해석 뒤에는 \\(\\sigma = E(\\frac{u_2 - u_1}{L} - \\alpha \\Delta T)\\) 식으로 탄성 응력을 복원합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-shape-01",
+            "title": "선형 형상함수 합 N₁ + N₂ = 1의 역학적 의미",
+            "prompt": "1차원 봉 요소의 선형 형상함수 합이 전 구간에서 항상 \\(N_1(x) + N_2(x) = 1\\)이어야 하는 역학적 이유는 무엇인가요?",
+            "answer": "요소가 변형 없이 통째로 이동하는 강체 변위(\\(u_1 = u_2 = c\\))를 가질 때 내부 모든 점의 변위 \\(u(x) = (N_1 + N_2)c\\)가 정확히 \\(c\\)로 유지되어야 거짓 변형률이 생기지 않기 때문입니다."
+          },
+          {
+            "id": "wu-ch03-shape-02",
+            "title": "양단 고정 승온 봉의 변위 0과 응력 판정",
+            "prompt": "양쪽 끝이 벽에 완전 고정(\\(u_1 = u_2 = 0\\))된 강철 봉의 온도를 \\(+40\\,^\\circ\\mathrm{C}\\) 올렸을 때, 절점 변위가 모두 0이므로 봉 내부의 축 응력도 0인지 답하세요.",
+            "answer": "0이 아닙니다. 전체 변형률 \\(\\varepsilon = 0\\)이어도 열응력 식 \\(\\sigma = E(\\varepsilon - \\alpha\\Delta T) = -E\\alpha\\Delta T\\)에 따라 열팽창을 막는 압축 응력이 발생합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "봉 형상함수 완비성 점검과 열응력 복원 판별",
+          "prompt": "1차원 2절점 봉 요소의 변위 다항식 선택 기준과, 온도 변화가 있는 봉의 후처리 응력 계산식을 고르시오.",
+          "slot1Label": "① 2절점 1차원 봉의 변위함수 u(x) = a₁ + a₂ x 대신 a₁ + a₂ x²을 쓰면 안 되는 이유",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "이차항을 쓰면 절점 1·2의 변위 경계값을 대입할 수 없기 때문"
+            },
+            {
+              "id": "b",
+              "label": "일차항이 빠져 일정 변형률 완비성이 깨져 수렴이 보장되지 않음"
+            },
+            {
+              "id": "c",
+              "label": "이차항을 쓰면 상수항 a₁이 사라져 강체 이동이 불가능하기 때문"
+            }
+          ],
+          "slot2Label": "② 열하중 ΔT가 가해진 봉 요소에서 전역 변위 u₁, u₂를 푼 뒤 실제 축 응력을 복원하는 식",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "자유 열변형률 αΔT를 더한 σ = E(ε + αΔT)로 축응력을 계산"
+            },
+            {
+              "id": "y",
+              "label": "전역 변위에 열하중이 반영되었으므로 σ = Eε만으로 충분함"
+            },
+            {
+              "id": "z",
+              "label": "전체 변형률에서 열변형률 αΔT를 뺀 σ = E(ε − αΔT)로 계산"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "일차항 누락은 일정 변형률 완비성을 깨뜨려 수렴을 막으며, 열하중 계의 응력은 반드시 전체 변형률에서 열변형률 αΔT를 빼서 복원합니다.",
+          "errMsg": "a₁ + a₂ x²은 상수항이 있어 강체 이동은 되지만 일정 변형률 상태가 빠져 완비성이 깨지며, 열응력은 ε − αΔT로 계산해야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch03-bar-thermal",
+          "title": "양단 고정 강봉의 축 강성, 등가 열하중 및 구속 열응력 산출",
+          "given": "길이 \\(L = 1.50\\,\\mathrm{m}\\), 단면적 \\(A = 600\\,\\mathrm{mm^2}\\), 탄성계수 \\(E = 200\\,\\mathrm{GPa}\\), 열팽창계수 \\(\\alpha = 12.0\\times 10^{-6}\\,\\mathrm{^{\\circ}C^{-1}}\\)인 강봉이 양단 완전 고정(\\(u_1 = u_2 = 0\\))된 상태에서 온도가 \\(\\Delta T = +50.0\\,^{\\circ}\\mathrm{C}\\) 상승했습니다. 축 강성 \\(k\\), 등가 열하중 크기 \\(f_{\\mathrm{th}}\\), 그리고 구속 축 응력 \\(\\sigma\\)를 구합니다.",
+          "objectives": [
+            "lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 일관 단위계(\\(\\mathrm{N, mm, MPa}\\))에서 축 강성은 \\(k = \\frac{EA}{L} = \\frac{(200\\times 10^3)(600)}{1500} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "80.0 kN/mm",
+              "explain": "\\(\\frac{1.20\\times 10^8}{1500} = 8.00\\times 10^4\\,\\mathrm{N/mm} = 80.0\\,\\mathrm{kN/mm}\\) (또는 \\(80.0\\,\\mathrm{MN/m}\\))입니다."
+            },
+            {
+              "text": "2단계: 요소 등가 열하중 크기는 \\(f_{\\mathrm{th}} = EA\\alpha\\Delta T = (200\\times 10^3)(600)(12.0\\times 10^{-6})(50.0) =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "72.0 kN",
+              "explain": "\\(72000\\,\\mathrm{N} = 72.0\\,\\mathrm{kN}\\)이며 절점 1에는 \\(-72.0\\,\\mathrm{kN}\\), 절점 2에는 \\(+72.0\\,\\mathrm{kN}\\)이 등가 하중으로 작용합니다."
+            },
+            {
+              "text": "3단계: 양단 고정으로 전체 변형률 \\(\\varepsilon = 0\\)이므로 구속 축 응력은 \\(\\sigma = E(0 - \\alpha\\Delta T) =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "-120 MPa",
+              "explain": "\\(-(200\\times 10^3)(12.0\\times 10^{-6})(50.0) = -120\\,\\mathrm{MPa}\\)의 압축 응력이 발생하며 \\(\\frac{-72.0\\,\\mathrm{kN}}{600\\,\\mathrm{mm^2}} = -120\\,\\mathrm{MPa}\\)와 일치합니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-2d-transform",
+        "num": "3.2절",
+        "heading": "2차원 좌표변환과 전역 봉 강성·응력 행렬",
+        "topicTag": "방향코사인, 직교 좌표변환 행렬, 4×4 전역 봉 강성, 전역 축응력 복원, 4분면 부호",
+        "defaultAsset": "fig-03-2d-transform",
+        "assets": [
+          "fig-03-2d-transform",
+          "causal-ch03-bar-truss"
+        ],
+        "beats": [
+          {
+            "id": "sec-2d-transform-b1",
+            "anchor": "전역 \\(+x\\)축에서 절점 1→2 방향의 방향코사인 \\(C = \\cos\\theta,\\ S = \\sin\\theta\\)로 직교 변환 \\([k] = [T]^T[k'][T]\\)을 수행하면 4×4 대칭 전역 봉 강성행렬이 얻어집니다.",
+            "prose": "평면 트러스 부재는 각기 다른 각도로 놓여 있으므로 국소 축(\\(x'\\)) 강성행렬을 전역 좌표계(\\(x, y\\))로 회전시켜야 한 행렬에 조립할 수 있습니다. 전역 \\(+x\\)축에서 절점 1→2 방향(\\(+x'\\))까지의 반시계 각도를 \\(\\theta\\)라 하면 방향코사인은 다음과 같습니다.\n\n\\(C = \\cos\\theta = \\frac{x_2 - x_1}{L}, \\qquad S = \\sin\\theta = \\frac{y_2 - y_1}{L}, \\qquad C^2 + S^2 = 1\\)\n\n각 절점 변위 사영 \\(u' = C u + S v,\\ v' = -S u + C v\\)와 에너지 불변성(\\(\\{d'\\}^T[k']\\{d'\\} = \\{d\\}^T[k]\\{d\\}\\)), 직교성(\\([T]^{-1} = [T]^T\\))을 결합하면 2×2 블록 \\([A] = \\begin{bmatrix} C^2 & CS \\\\ CS & S^2 \\end{bmatrix}\\)의 부호 반전으로 이루어진 4×4 대칭 행렬이 도출됩니다.\n\n\\([k] = [T]^T[k'][T] = \\frac{EA}{L}\\begin{bmatrix} C^2 & CS & -C^2 & -CS \\\\ CS & S^2 & -CS & -S^2 \\\\ -C^2 & -CS & C^2 & CS \\\\ -CS & -S^2 & CS & S^2 \\end{bmatrix}\\)\n\n2차원 평면 트러스에서는 부재마다 전역 \\(+x\\)축과 이루는 각도 \\(\\theta\\)가 다르므로, 국소 축 변위 \\(u' = Cu + Sv\\)와 \\(v' = -Su + Cv\\)를 두 절점 전체의 4×4 직교 변환 행렬 \\([T]\\)로 묶어 전역 좌표계 강성행렬을 구성합니다. 직교 행렬은 역행렬이 곧 전치행렬(\\([T]^{-1} = [T]^T\\))이므로 변형에너지 불변 조건 \\(\\frac{1}{2}\\{d'\\}^T[k']\\{d'\\} = \\frac{1}{2}\\{d\\}^T[k]\\{d\\}\\)에서 \\([k] = [T]^T[k'][T]\\)가 즉시 도출됩니다. 완성된 4×4 전역 강성행렬은 항상 대칭이며, 2×2 기본 블록 \\([A] = \\begin{bmatrix} C^2 & CS \\\\ CS & S^2 \\end{bmatrix}\\)의 부호 반전만으로 네 블록이 반복되는 규칙적인 패턴을 보입니다.",
+            "stageState": {
+              "assetId": "causal-ch03-bar-truss",
+              "step": 2
+            },
+            "rigor": {
+              "title": "2차원 봉 직교 좌표변환과 4×4 블록 행렬 불변량",
+              "chunks": [
+                "\\([k] = [T]^T[k'][T] = \\frac{EA}{L}\\begin{bmatrix} [A] & -[A] \\\\ -[A] & [A] \\end{bmatrix}, \\qquad [A] = \\begin{bmatrix} C^2 & CS \\\\ CS & S^2 \\end{bmatrix}\\)"
+              ],
+              "items": [
+                "에너지 불변성 근거: 좌표축을 회전해도 부재 안에 저장되는 물리적 탄성 변형에너지는 달라질 수 없으므로 \\(\\{d'\\}^T[k']\\{d'\\} = \\{d\\}^T[T]^T[k'][T]\\{d\\}\\)에서 변환 공식이 엄밀히 유도됩니다.",
+                "특수각 즉시 검산: 수평 부재(\\(\\theta = 0^\\circ, C=1, S=0\\))에서는 \\(u\\) 자유도만 \\(\\pm\\frac{EA}{L}\\)가 살아나고 \\(v\\) 행·열은 모두 0이 되며, 수직 부재(\\(\\theta = 90^\\circ, C=0, S=1\\))에서는 반대로 \\(v\\) 자유도만 살아납니다.",
+                "계수 검산 불변량: 모든 대각 항의 합(대각합)은 \\(\\frac{EA}{L}(C^2+S^2+C^2+S^2) = \\frac{2EA}{L}\\)로 경사각 \\(\\theta\\)에 무관한 불변량이며, 각 행의 합은 짝수·홀수 위치끼리 0으로 상쇄됩니다.",
+                "국소 횡강성 부재: 트러스 봉 요소는 축 방향 강성만 가지므로 국소 행렬 \\([k']\\)에서 횡변위 \\(v'_1, v'_2\\)에 해당하는 행과 열은 0이고, 단일 요소의 전역 행렬 계수(rank)는 1입니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-2d-transform-b2",
+            "anchor": "전역 변위를 푼 뒤에는 국소 좌표로 일일이 돌리지 않고 행벡터 내적 한 줄 \\(\\sigma = \\frac{E}{L}[-C, -S, C, S]\\{d\\}\\)로 축 응력과 인장·압축 부호를 바로 복원합니다.",
+            "prose": "국소 변형률 \\(\\varepsilon_{x'} = \\frac{u'_2 - u'_1}{L}\\)에 \\(u'_i = C u_i + S v_i\\)를 대입하면 전역 변위 벡터에서 축 응력을 직접 뽑아내는 식이 됩니다.\n\n\\(\\sigma = [C']\\{d\\} = \\frac{E}{L}\\begin{bmatrix} -C & -S & C & S \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ v_1 \\\\ u_2 \\\\ v_2 \\end{bmatrix}\\)\n\n양수(\\(\\sigma > 0\\))는 인장, 음수(\\(\\sigma < 0\\))는 압축입니다. 예를 들어 \\(E = 200\\,\\mathrm{GPa},\\ L = 2.0\\,\\mathrm{m},\\ \\theta = 120^\\circ\\)(\\(C = -0.500,\\ S = +0.866\\)) 부재에서 \\(u_1 = 0.250\\,\\mathrm{mm},\\ v_1 = 0.356\\,\\mathrm{mm},\\ u_2 = v_2 = 0\\)이면 \\(\\sigma = \\frac{200\\times 10^3}{2000}[0.500(0.250) - 0.866(0.356)] = -18.3\\,\\mathrm{MPa}\\)(압축)로 한 번에 산출됩니다.\n\n전역 변위 벡터 \\(\\{d\\} = [u_1,\\ v_1,\\ u_2,\\ v_2]^T\\)를 푼 뒤 7단계 후처리에서 축응력을 구할 때, 네 변위를 일일이 국소 좌표로 회전시킬 필요 없이 행벡터 \\([C'] = \\frac{E}{L}[-C,\\ -S,\\ C,\\ S]\\)와의 내적 한 줄로 바로 응력과 인장·압축 부호를 얻을 수 있습니다. 위 예시(\\(\\theta = 120^\\circ, C = -0.500, S = +0.866\\))처럼 음의 값이 나오면 부재가 압축을 받고 있음을 뜻하며, 이 축응력에 단면적 \\(A\\)를 곱하면 곧바로 부재 축력 \\(P = \\sigma A\\)이 복원되어 절점 평형 검산으로 이어집니다.",
+            "stageState": {
+              "assetId": "causal-ch03-bar-truss",
+              "step": 1
+            },
+            "rigor": {
+              "title": "전역 변위 기반 축응력 한 줄 복원식의 유도 및 단위 주의",
+              "chunks": [
+                "\\(\\sigma = E\\frac{u'_2 - u'_1}{L} = \\frac{E}{L}\\begin{bmatrix} -C & -S & C & S \\end{bmatrix}\\{d\\}\\)"
+              ],
+              "items": [
+                "유도 맥락: 국소 축 신장량 \\(u'_2 - u'_1 = C(u_2 - u_1) + S(v_2 - v_1)\\)을 부재 길이 \\(L\\)로 나누어 변형률을 얻고 탄성계수 \\(E\\)를 곱한 결과입니다.",
+                "인장·압축 부호 규칙: \\(C, S\\)를 절점 1에서 절점 2 방향으로 정의하고 변위 벡터를 \\([u_1, v_1, u_2, v_2]^T\\) 순서로 넣으면 양수는 항상 인장, 음수는 항상 압축입니다.",
+                "단위 일치 검산: \\(E\\)를 \\(\\mathrm{MPa}\\)(\\(\\mathrm{N/mm^2}\\)), 길이 \\(L\\)과 변위 \\(u, v\\)를 모두 \\(\\mathrm{mm}\\)로 넣으면 변형률이 무차원이 되어 응력이 즉시 \\(\\mathrm{MPa}\\) 단위로 출력됩니다.",
+                "절점 평형 교차검증: 한 절점에 모인 모든 부재의 축력 \\(P_e = \\sigma_e A_e\\)를 방향코사인으로 투영해 합산한 \\(\\sum P_e C_e\\), \\(\\sum P_e S_e\\)가 그 절점의 외력 \\((F_x, F_y)\\)과 일치하는지 검산합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-2d-transform-b3",
+            "anchor": "방향코사인 \\(C, S\\)는 반드시 절점 1→2 방향의 4분면 부호를 지켜야 하며, 강성행렬은 1↔2 반전에 불변이지만 응력 식은 1차항이라 순서가 어긋나면 부호가 뒤집힙니다.",
+            "prose": "좌표차로 방향코사인을 구할 때는 대입 전 항상 \\(C^2 + S^2 = 1\\)과 사분면 부호를 검산합니다.\n\n| 부재 방향(1→2) | 각도 범위 | \\(C = \\frac{x_2 - x_1}{L}\\) | \\(S = \\frac{y_2 - y_1}{L}\\) | \\(CS\\) 부호 |\n|---|---|---|---|---|\n| 우상향(1사분면) | \\(0^\\circ < \\theta < 90^\\circ\\) | 양(+) | 양(+) | 양(+) |\n| 좌상향(2사분면) | \\(90^\\circ < \\theta < 180^\\circ\\) | 음(−) | 양(+) | 음(−) |\n| 좌하향(3사분면) | \\(180^\\circ < \\theta < 270^\\circ\\) | 음(−) | 음(−) | 양(+) |\n| 우하향(4사분면) | \\(-90^\\circ < \\theta < 0^\\circ\\) | 양(+) | 음(−) | 음(−) |\n\n절점 1과 2를 맞바꾸면 \\(\\theta \\to \\theta + 180^\\circ\\)가 되어 \\(C, S\\) 부호가 모두 반전되므로 제곱·곱 항(\\(C^2, S^2, CS\\))으로만 이루어진 \\([k]\\)는 불변이지만, 응력 식에서는 반드시 \\(\\{d\\}\\)의 절점 순서와 같은 1→2 기준 \\(C, S\\)를 넣어야 인장·압축 부호가 맞습니다.\n\n실제 트러스 손계산에서 가장 빈번한 오류는 각도 \\(\\theta\\)를 예각 크기만 보고 대입해 2사분면이나 3사분면의 음수 부호를 빠뜨리는 실수입니다. 항상 좌표차 \\(C = \\frac{x_2 - x_1}{L}\\), \\(S = \\frac{y_2 - y_1}{L}\\)로 직접 계산하고 \\(C^2 + S^2 = 1\\)을 확인한 뒤 행렬에 대입하면 사분면 부호 실수를 원천 차단할 수 있습니다. 한 부재의 시작점과 끝점을 바꾸어 2→1로 번호를 매기더라도 \\(C, S\\)의 부호가 동시에 뒤집혀 \\(C^2, S^2, CS\\)가 변하지 않으므로 전역 강성행렬은 완벽히 불변이며, 응력 식에서도 변위 벡터를 \\([u_2, v_2, u_1, v_1]^T\\)로 맞춰 넣으면 물리적 축응력과 부호가 완전히 동일합니다.",
+            "stageState": {
+              "assetId": "fig-03-2d-transform",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "방향코사인 4분면 부호 규칙과 절점 순서 반전 불변성",
+              "chunks": [
+                "\\(C = \\frac{x_2 - x_1}{L}, \\quad S = \\frac{y_2 - y_1}{L}, \\quad C^2 + S^2 = 1\\)"
+              ],
+              "items": [
+                "좌표차 우선 원칙: 삼각함수 각도를 눈대중으로 재기보다 절점 좌표 \\((x_1, y_1)\\), \\((x_2, y_2)\\)의 차이로 \\(C, S\\)를 직접 계산하는 편이 2, 3, 4사분면 부호 실수를 막는 가장 안전한 방법입니다.",
+                "강성행렬 불변성: 1↔2 절점 순서를 맞바꾸면 \\(\\theta \\to \\theta + 180^\\circ\\)가 되어 \\((-C)^2 = C^2, (-S)^2 = S^2, (-C)(-S) = CS\\)이므로 전역 강성행렬 \\([k]\\)는 전혀 변하지 않습니다.",
+                "응력 식 주의점: 강성행렬과 달리 응력 행벡터 \\([-C, -S, C, S]\\)는 \\(C, S\\)의 1차 항이므로, \\(C, S\\)의 기준 방향(1→2)과 \\(\\{d\\}\\)의 절점 순서가 엇갈리면 인장과 압축 부호가 정반대로 뒤집힙니다.",
+                "반올림 정밀도: \\(C = 0.866\\)처럼 유효숫자를 너무 적게 자르면 \\(C^2 + S^2 = 1\\)이 깨지고 조건수가 나빠지므로 중간 계산에는 최소 4~5자리 유효숫자를 유지합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-2d-transform",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 2 612 264' role='img' aria-label='전역 x-y 평면에 θ 각도로 기울어진 2차원 봉 요소의 국소 및 전역 자유도'><text x='306' y='22' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>임의 각도 θ 로 기울어진 2D 봉 요소의 좌표변환</text><line x1='78.00' y1='218.00' x2='508.00' y2='218.00' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M520.00 218.00 L508.00 223.00 L508.00 213.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='78.00' y1='218.00' x2='78.00' y2='58.00' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M78.00 46.00 L83.00 58.00 L73.00 58.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='538' y='223' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='500'>x</text><text x='60' y='56' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='500'>y</text><line class='hidden-edge' x1='212' y1='178.0' x2='274' y2='178.0' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='16.8 4.2'/><line x1='148.0' y1='178.0' x2='318.0' y2='102.0' stroke='#2f6690' stroke-width='5.0'/><g data-group='dim' class='dim'><g class='dim'><path d='M240.00 178.00 A92.00 92.00 0 0 0 236.46 152.74' fill='none' stroke='#3a4252' stroke-width='1.40' stroke-linecap='butt'/><path d='M232.85 140.07 L239.88 151.76 L233.04 153.71 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='260' y='164' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='500'>θ</text></g><line x1='318.00' y1='102.00' x2='364.10' y2='81.39' stroke='#b5651d' stroke-width='1.9' stroke-linecap='butt'/><path d='M374.60 76.70 L366.06 85.77 L362.14 77.01 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='318.00' y1='102.00' x2='301.47' y2='65.03' stroke='#b5651d' stroke-width='1.9' stroke-linecap='butt'/><path d='M296.78 54.53 L305.85 63.07 L297.09 66.99 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='414' y='78' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>x' (u')</text><text x='262' y='56' font-size='15.1' text-anchor='end' fill='#b5651d' font-weight='500'>y' (v')</text><line x1='326.00' y1='102.00' x2='374.50' y2='102.00' stroke='#2f6690' stroke-width='1.9' stroke-linecap='butt'/><path d='M386.00 102.00 L374.50 106.80 L374.50 97.20 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='318.00' y1='94.00' x2='318.00' y2='55.50' stroke='#2f6690' stroke-width='1.9' stroke-linecap='butt'/><path d='M318.00 44.00 L322.80 55.50 L313.20 55.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='370' y='132' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>u₂</text><text x='336' y='54' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>v₂ (+y)</text><line x1='156.00' y1='178.00' x2='195.50' y2='178.00' stroke='#2f6690' stroke-width='1.7' stroke-linecap='butt'/><path d='M206.00 178.00 L195.50 182.40 L195.50 173.60 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='148.00' y1='170.00' x2='148.00' y2='130.50' stroke='#2f6690' stroke-width='1.7' stroke-linecap='butt'/><path d='M148.00 120.00 L152.40 130.50 L143.60 130.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='184' y='204' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>u₁</text><text x='132' y='132' font-size='15.1' text-anchor='end' fill='#2f6690' font-weight='500'>v₁</text><circle data-group='body' cx='148.0' cy='178.0' r='6' fill='#1f2933'/><circle data-group='body' cx='318.0' cy='102.0' r='6' fill='#1f2933'/><text x='124' y='184' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>1</text><text x='314' y='132' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>2</text><rect data-group='body' x='436' y='100' width='164' height='88' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.4'/><text x='518' y='126' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>오른손 좌표 변환</text><text x='518' y='152' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>u<tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'>' = Cu</tspan><tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'> + Sv</tspan><tspan dy='3' font-size='12.6'>i</tspan></text><text x='518' y='176' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>v<tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'>' = −Su</tspan><tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'> + Cv</tspan><tspan dy='3' font-size='12.6'>i</tspan></text><text x='306' y='254' font-size='15.1' text-anchor='middle' fill='#1f2933'>절점 1→2 방향(+x') 각도 θ 기준으로 방향코사인 C = cosθ, S = sinθ 를 정의합니다</text></svg>",
+            "title": "임의 각도 θ 로 기울어진 2D 봉 요소의 좌표변환",
+            "tabLabel": "2D 봉 요소 좌표변환"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-03-angle-orientation",
+            "note": "「기울어진 트러스 부재의 각도 \\(\\theta\\)는 무조건 수평축과 이루는 예각(\\(0^\\circ\\sim 90^\\circ\\))만 쓰면 된다」고 착각하기 쉽습니다. 그렇지 않습니다 — \\(C = \\frac{x_2 - x_1}{L},\\ S = \\frac{y_2 - y_1}{L}\\)로 부재가 2, 3, 4사분면을 향할 때 음의 부호를 포함해 계산해야 비대각 항 \\(CS\\)의 부호와 응력의 인장/압축 부호가 맞습니다.",
+            "belief": "「부재가 왼쪽 위로 기울어져도 수평선과 이루는 예각의 양수 cos, sin만 쓰면 된다」",
+            "refute": "예각만 쓰면 비대각 항 CS의 부호가 틀려 횡방향 변위 결합 방향이 반대로 조립됩니다.",
+            "why": "2사분면(120°) 부재는 C < 0, S > 0 이므로 CS < 0 이 되어야 인장 시 x, y 변위 방향이 맞습니다.",
+            "model": "항상 절점 1에서 절점 2로 향하는 좌표차로 \\(C = \\frac{x_2 - x_1}{L},\\ S = \\frac{y_2 - y_1}{L}\\)을 계산합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-2d-01",
+            "title": "강성행렬 불변성과 응력 식 방향 순서의 차이",
+            "prompt": "2D 봉 요소의 전역 강성행렬 \\([k]\\)는 1→2 방향을 2→1로 바꿔도 같지만, 응력 식 \\([C']\\{d\\}\\)에서는 왜 절점 1→2 순서를 꼭 일치시켜야 하나요?",
+            "answer": "강성행렬 \\([k]\\)에는 \\(C^2, S^2, CS\\)처럼 두 코사인의 곱만 들어가 부호가 동시에 바뀌어도 값이 같지만, 응력 식 \\([-C, -S, C, S]\\)는 1차항이라 절점 1→2 방향과 거꾸로 넣으면 인장과 압축의 부호가 뒤바뀌기 때문입니다."
+          },
+          {
+            "id": "wu-ch03-2d-02",
+            "title": "2사분면(좌상향) 경사 부재의 CS 항 부호 판별",
+            "prompt": "절점 1에서 절점 2로 왼쪽 위(2사분면, \\(135^\\circ\\))로 뻗은 트러스 부재의 전역 강성행렬에서 좌상단 비대각 성분 \\(k_{12} = \\frac{EA}{L}CS\\)의 부호는 양수인가요, 음수인가요?",
+            "answer": "음수입니다. 2사분면에서는 \\(C = \\cos 135^\\circ < 0\\), \\(S = \\sin 135^\\circ > 0\\)이므로 곱 \\(CS < 0\\)이 됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "2D 봉 방향코사인 부호 판정과 변환 행렬 직교성 활용",
+          "prompt": "임의 각도로 놓인 평면 트러스 부재의 전역 강성 조립과 후처리 응력 계산에서 핵심 부호·변환 규칙을 고르시오.",
+          "slot1Label": "① 좌상향(2사분면) 부재의 방향코사인을 구할 때의 올바른 계산",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "방향코사인 성분의 절댓값만 추출해 대입하고 행렬의 비대각 연성 항 부호는 양수로 고정"
+            },
+            {
+              "id": "b",
+              "label": "부재와 수평선이 이루는 예각만 읽어 두 성분 모두 양수로 입력한 뒤 응력 단계에서 부호 보정"
+            },
+            {
+              "id": "c",
+              "label": "절점 1→2 좌표차로 \\(C = \\frac{x_2 - x_1}{L}\\), \\(S = \\frac{y_2 - y_1}{L}\\) 부호를 유지"
+            }
+          ],
+          "slot2Label": "② 전역 변위 {d}를 구한 뒤 요소 축 응력을 가장 간결하게 복원하는 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "요소 전역 강성행렬의 역행렬을 구해 절점 외력 벡터를 곱한 값으로 축 응력을 직접 계산"
+            },
+            {
+              "id": "y",
+              "label": "전역 변위에 \\([C'] = \\frac{E}{L}[-C, -S, C, S]\\)를 내적해 바로 계산"
+            },
+            {
+              "id": "z",
+              "label": "수직 변위 성분을 제외하고 수평 변위 차이만 취한 식 \\(\\sigma = \\frac{E(u_2 - u_1)}{L}\\)으로 근사 계산"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "y",
+          "okMsg": "좌표차 정의 \\(\\frac{x_2-x_1}{L},\\ \\frac{y_2-y_1}{L}\\)이 4분면 부호를 자동으로 보존하며, [C']{d} 내적 한 줄로 축 응력을 정확히 복원합니다.",
+          "errMsg": "예각 양수만 쓰면 2, 4사분면의 CS 부호가 틀려져 강성행렬 전체가 망가지며, 단요소 [k]는 특이행렬이라 역행렬이 존재하지 않습니다."
+        },
+        "workedExample": {
+          "id": "we-ch03-2d-bar-stress",
+          "title": "경사 2차원 봉 요소의 방향코사인 검산 및 전역 변위 기반 축 응력 복원",
+          "given": "절점 1\\((0,\\ 0)\\)에서 절점 2\\((4.00,\\ 3.00)\\,\\mathrm{m}\\)로 향하는 2차원 강재 봉 요소(\\(E = 200\\,\\mathrm{GPa}\\))에서 절점 1은 핀 고정(\\(u_1 = v_1 = 0\\))이고 절점 2의 전역 변위가 \\(u_2 = 1.00\\,\\mathrm{mm},\\ v_2 = 0.500\\,\\mathrm{mm}\\)로 계산되었습니다. 길이 \\(L\\)과 방향코사인 \\(C, S\\), 국소 축 신장량 \\(\\Delta L'\\), 축 응력 \\(\\sigma\\)를 구합니다.",
+          "objectives": [
+            "lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 부재 길이 \\(L = \\sqrt{4.00^2 + 3.00^2} = 5.00\\,\\mathrm{m}\\)이므로 방향코사인은 \\(C =\\) ___BLANK_1___ , \\(S = 0.600\\)입니다.",
+              "blankId": "B1",
+              "ans": "0.800",
+              "explain": "\\(C = \\frac{4.00}{5.00} = 0.800\\), \\(S = \\frac{3.00}{5.00} = 0.600\\)이며 \\(0.800^2 + 0.600^2 = 1.00\\)로 검산됩니다."
+            },
+            {
+              "text": "2단계: 국소 축 방향 신장량은 \\(\\Delta L' = C(u_2 - u_1) + S(v_2 - v_1) =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "1.10 mm",
+              "explain": "\\(0.800 + 0.300 = 1.10\\,\\mathrm{mm}\\)만큼 축 방향으로 늘어납니다."
+            },
+            {
+              "text": "3단계: 축 응력 \\(\\sigma = \\frac{E}{L}\\Delta L' =\\) ___BLANK_3___ (인장)입니다.",
+              "blankId": "B3",
+              "ans": "44.0 MPa",
+              "explain": "\\(\\varepsilon_{x'} = \\frac{1.10}{5000} = 2.20\\times 10^{-4}\\), \\(\\sigma = (200\\times 10^3)(2.20\\times 10^{-4}) = +44.0\\,\\mathrm{MPa}\\) 인장입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-plane-truss",
+        "num": "3.3절",
+        "heading": "평면 트러스 해석, 반사 대칭, 경사 지점",
+        "topicTag": "평면 트러스, 반사 대칭 축소, 반대역폭 최적화, 경사 롤러 지점 변환, 3D 공간 트러스",
+        "defaultAsset": "fig-03-plane-truss",
+        "assets": [
+          "fig-03-plane-truss",
+          "fig-03-sparsity-bandwidth",
+          "fig-03-skew-support",
+          "causal-ch03-bar-truss"
+        ],
+        "beats": [
+          {
+            "id": "sec-plane-truss-b1",
+            "anchor": "평면 트러스는 절점당 2자유도(\\(u_i, v_i\\))로 \\(2N\\times 2N\\) 행렬을 조립하며, 반사 대칭 축소에서는 대칭선 위 부재 단면적과 하중을 절반(\\(\\frac{A}{2},\\frac{P}{2}\\))으로 넣습니다.",
+            "prose": "핀으로 연결된 평면 트러스는 절점당 자유도가 2개(\\(u_i, v_i\\))이므로 \\(N\\)절점 모델의 전역 행렬 크기는 \\(2N\\times 2N\\)입니다. 형상, 재료, 하중, 지지 조건이 거울 대칭이면 절반만 모델링해 자유도를 줄일 수 있습니다.\n\n- **대칭 경계조건:** 대칭면 위 절점의 대칭면 수직 변위를 0으로 구속합니다.\n- **대칭선 위 부재와 하중:** 대칭선 위에 정확히 놓인 부재와 하중은 좌우 절반이 반씩 나누어 가지므로 반쪽 모델에는 단면적 \\(\\frac{A}{2}\\), 절점 하중 \\(\\frac{P}{2}\\)을 입력합니다.\n\n예를 들어 자유 절점 1에 세 부재(1→2 \\(120^\\circ\\), 1→3 \\(180^\\circ\\), 1→4 \\(210^\\circ\\))가 모여 있고 나머지 절점이 핀 고정된 3부재 트러스(\\(L_x=2.0\\,\\mathrm{m},\\ E=200\\,\\mathrm{GPa},\\ A=4.0\\times 10^{-4}\\,\\mathrm{m^2},\\ F_{1x}=20\\,\\mathrm{kN},\\ F_{1y}=10\\,\\mathrm{kN}\\))에서는 자유 절점 1의 2×2 축소 행렬 \\([K_{11}]\\)이 세 부재 좌상단 블록의 합으로 바로 닫히며, \\(u_1 = 0.2500\\,\\mathrm{mm},\\ v_1 = 0.3557\\,\\mathrm{mm}\\)과 부재 응력(\\(-9.151,\\ +25.00,\\ +34.15\\,\\mathrm{MPa}\\))이 구해집니다.\n\n평면 트러스는 모든 부재가 마찰 없는 핀으로 연결되고 외력이 절점에만 작용하는 2차원 봉 요소의 집합이므로, 각 부재는 축력만 부담하며 굽힘모멘트를 전달하지 않습니다. 3부재 평면 트러스 예시(자유 절점 1, 핀 고정 절점 2, 3, 4, 수평 투영 \\(L_x = 2.0\\,\\mathrm{m}\\), 부재 1: \\(120^\\circ, L_1 = 4.0\\,\\mathrm{m}\\), 부재 2: \\(180^\\circ, L_2 = 2.0\\,\\mathrm{m}\\), 부재 3: \\(210^\\circ, L_3 = \\frac{2.0}{\\cos 30^\\circ}\\))에서는 구속된 절점 2, 3, 4의 자유도 6개가 모두 0으로 소거되므로, 자유 절점 1에 해당하는 2×2 축소 강성행렬 \\([K_{11}]\\)이 세 부재의 좌상단 2×2 블록 합만으로 즉시 조립됩니다. 이 2×2 연립방정식에서 \\(u_1 = 0.2500\\,\\mathrm{mm},\\ v_1 = 0.3557\\,\\mathrm{mm}\\)을 풀고 각 부재 응력 식에 대입하면 부재 1은 \\(-9.151\\,\\mathrm{MPa}\\)(압축), 부재 2는 \\(+25.00\\,\\mathrm{MPa}\\)(인장), 부재 3은 \\(+34.15\\,\\mathrm{MPa}\\)(인장)으로 세 부재의 응력이 한 번에 완결됩니다.",
+            "stageState": {
+              "assetId": "fig-03-plane-truss",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "평면 트러스 축소 조립과 반사 대칭 모델링의 절반 분할 규칙",
+              "chunks": [
+                "\\([K_{11}] = \\sum_{e=1}^{3} \\frac{E_e A_e}{L_e}\\begin{bmatrix} C_e^2 & C_e S_e \\\\ C_e S_e & S_e^2 \\end{bmatrix}, \\qquad A_{\\mathrm{half}} = \\frac{A}{2},\\ P_{\\mathrm{half}} = \\frac{P}{2}\\)"
+              ],
+              "items": [
+                "반사 대칭 성립 4조건: 기하 형상, 재료 물성, 작용 하중, 지지 경계조건 네 가지가 모두 대칭면 양쪽에서 거울처럼 동일해야 반쪽 축소 모델이 엄밀해와 일치합니다.",
+                "대칭선 위 절반 규칙: 수직 대칭선 위에 놓인 부재와 절점 하중은 좌우 반쪽이 절반씩 분담하므로 반쪽 모델에 단면적 \\(\\frac{A}{2}\\)와 하중 \\(\\frac{P}{2}\\)를 넣어야 강성과 하중 비율이 보존됩니다.",
+                "초학자 오해 반박: 대칭선 위 부재의 단면적을 그대로 \\(A\\)로 넣고 하중만 \\(\\frac{P}{2}\\)로 줄이면 그 부재가 실제보다 두 배 단단해져 전체 변위와 응력 분배가 틀어집니다.",
+                "2D 트러스 최소 구속: 평면 강체 운동은 \\(x\\)병진, \\(y\\)병진, 면내 회전 3개이므로 최소한 비공선인 3개 자유도를 구속해야 전역 강성행렬의 특이성이 제거됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-plane-truss-b2",
+            "anchor": "트러스 절점 번호는 짧은 단면 방향으로 순차 부여해 최대 연결 차 \\(D_{\\max}\\)와 반대역폭 \\(b = (D_{\\max}+1)d_n\\)을 줄이며, 3D 트러스는 방향코사인 셋으로 6×6 행렬로 확장합니다.",
+            "prose": "5절점 평면 트러스(\\(d_n = 2\\))에서도 번호 배열에 따라 대역 저장 폭이 크게 갈립니다.\n\n- **최적 배열:** 인접 연결 최대 차 \\(D_{\\max} = 2\\) → 반대역폭 \\(b = (2 + 1)\\times 2 = 6\\)\n- **비효율 배열:** 절점 1과 5가 직접 연결되어 \\(D_{\\max} = 4\\) → 반대역폭 \\(b = (4 + 1)\\times 2 = 10\\)\n\n또한 3차원 공간 트러스에서는 절점당 3자유도(\\(u_i, v_i, w_i\\))와 방향코사인 \\(C_x, C_y, C_z\\)(\\(C_x^2 + C_y^2 + C_z^2 = 1\\))로 6×6 전역 강성행렬을 조립하며, 나머지 조립, 구속, 응력 복원 절차는 평면 트러스와 동일합니다.\n\n5절점 평면 트러스에서 연결 쌍이 \\((1,2), (2,3), (3,4), (4,5), (1,3), (2,4), (3,5)\\)이면 최대 절점 번호 차가 \\(D_{\\max} = 2\\)로 억제되어 반대역폭이 \\(b = (2 + 1)\\times 2 = 6\\)에 그칩니다. 반면 같은 기하 구조라도 절점 번호를 섞어 절점 1과 절점 5가 한 부재로 이어지면 \\(D_{\\max} = 4\\)가 되어 반대역폭이 \\(b = (4 + 1)\\times 2 = 10\\)으로 불어나 저장 폭과 대역 풀이 연산량이 급증합니다. 3차원 공간 트러스에서는 절점당 자유도가 \\((u_i, v_i, w_i)\\) 3개로 늘고 세 방향코사인 \\(C_x = \\frac{x_2-x_1}{L}\\), \\(C_y = \\frac{y_2-y_1}{L}\\), \\(C_z = \\frac{z_2-z_1}{L}\\)이 \\(C_x^2 + C_y^2 + C_z^2 = 1\\)을 만족하는 6×6 행렬로 커질 뿐 조립, 구속, 응력 복원 흐름은 평면 트러스와 완전히 동일합니다.",
+            "stageState": {
+              "assetId": "fig-03-sparsity-bandwidth",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "트러스 반대역폭 최소화 전략과 3D 공간 트러스 확장",
+              "chunks": [
+                "\\(b = (D_{\\max} + 1)d_n, \\qquad C_x^2 + C_y^2 + C_z^2 = 1\\)"
+              ],
+              "items": [
+                "번호 부여 원칙: 길게 뻗은 트러스 교량이나 타워에서는 긴 길이 방향이 아니라 짧은 단면(폭·높이) 방향을 먼저 훑으며 순차 번호를 매겨야 \\(D_{\\max}\\)가 최소화됩니다.",
+                "물리적 불변성: 절점 번호 부여 순서는 오직 행렬의 비영 원소 분포(희소 패턴과 반대역폭)만 바꿀 뿐, 구해지는 절점 변위와 부재 응력 값은 100 % 동일합니다.",
+                "3D 공간 트러스 구속: 3차원 강체 운동은 병진 3개와 회전 3개로 총 6개이므로 공간 트러스는 최소 6개의 독립 지점 구속이 필요하며 한 평면에 쏠린 구속 배치를 피해야 합니다.",
+                "3D 응력 한 줄 복원: 공간 트러스에서도 \\(\\sigma = \\frac{E}{L}[-C_x, -C_y, -C_z, C_x, C_y, C_z]\\{d\\}\\)의 내적 한 줄로 축응력과 인장·압축 부호를 바로 얻습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-plane-truss-b3",
+            "anchor": "전역 축과 각도 \\(\\alpha\\)로 기울어진 경사 롤러 지점은 해당 절점 블록에만 2×2 회전 행렬 \\([t_i]\\)을 끼운 부분 변환 \\([T_1][K][T_1]^T\\) 뒤 법선 변위 \\(v'_i = 0\\)을 구속합니다.",
+            "prose": "롤러 지지면이 전역 \\(x\\)축과 각도 \\(\\alpha\\)를 이루면 구속 조건이 전역 \\(u_i = 0\\)이나 \\(v_i = 0\\)이 아니라 경사면 수직 변위 \\(v'_i = 0\\)으로 주어집니다. 이때 전체 구조물이 아니라 **경사 지점 절점 \\(i\\) 블록에만** 2×2 회전 행렬 \\([t_i] = \\begin{bmatrix}\\cos\\alpha & \\sin\\alpha \\\\ -\\sin\\alpha & \\cos\\alpha\\end{bmatrix}\\)을 배치하고 나머지 대각은 단위 행렬 \\([I]\\)로 둔 부분 변환 행렬 \\([T_1]\\)을 사용합니다.\n\n1. **변환 행렬 구성:** 기울어진 지지 절점 \\(i\\)의 대각 자리에만 2×2 회전 블록 \\([t_i]\\)을 두고 나머지 절점 블록은 단위 행렬 \\([I]\\)로 채워 \\([T_1]\\)을 만듭니다.\n2. **방정식 변환:** 전역 강성행렬과 하중 벡터를 \\([K^*] = [T_1][K][T_1]^T\\), \\(\\{F^*\\} = [T_1]\\{F\\}\\)로 변환합니다.\n3. **법선 구속 소거:** 경사면 수직 자유도 \\(v'_i = 0\\)만 일반 동차 경계조건으로 소거해 변환 변위 \\(\\{d^*\\}\\)를 풉니다.\n4. **전역 복원:** 풀이 후 \\(\\{d\\} = [T_1]^T\\{d^*\\}\\)로 전역 변위를 되돌린 뒤 각 부재 응력 \\([C']\\{d\\}\\)을 복원합니다.",
+            "stageState": {
+              "assetId": "fig-03-skew-support",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "경사 롤러 부분 회전 변환의 대칭 보존과 반력 해석",
+              "chunks": [
+                "\\([K^*] = [T_1][K][T_1]^T, \\quad \\{F^*\\} = [T_1]\\{F\\}, \\quad \\{d\\} = [T_1]^T\\{d^*\\}\\)"
+              ],
+              "items": [
+                "부분 변환의 효율: 경사 지지와 무관한 나머지 절점들은 단위 행렬 \\([I]\\)로 두므로, 실제로 바뀌는 성분은 경사 절점 \\(i\\)에 연결된 행과 열 블록뿐입니다.",
+                "변환 방향 주의: 전역에서 경사 국소 좌표로 바꾸는 식이 \\(\\{d^*\\} = [T_1]\\{d\\}\\)이므로 강성행렬 변환은 \\([T_1][K][T_1]^T\\)이고, 반대로 해를 전역으로 되돌릴 때는 전치 \\([T_1]^T\\{d^*\\}\\)을 곱합니다.",
+                "경사 지점 반력 의미: 변환된 방정식 \\([K^*]\\{d^*\\} - \\{F^*\\}\\)의 \\(v'_i\\) 행에서 복원되는 반력 \\(R_{v'_i}\\)는 경사 지지면에 수직인 법선 반력이며, 마찰 없는 롤러이므로 접선 반력 \\(R_{u'_i}\\)는 0이 됩니다.",
+                "응력 복원 필수 단계: \\(\\{d^*\\}\\) 안의 절점 \\(i\\) 성분은 경사 좌표계 값이므로 반드시 \\(\\{d\\} = [T_1]^T\\{d^*\\}\\)로 전역 좌표에 되돌린 뒤에 부재 응력 공식 \\([C']\\{d\\}\\)에 대입해야 합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-plane-truss",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 612 252' role='img' aria-label='벽면 핀 지지 절점 2, 3, 4와 자유 절점 1로 이루어진 120도, 180도, 210도 3부재 평면 트러스 모델'><text x='306' y='24' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>벽면 핀 지지 3부재 평면 트러스 구조물 (120°, 180°, 210°)</text><line x1='194' y1='44' x2='194' y2='210' stroke='#3a4252' stroke-width='2.6'/><line x1='182' y1='56' x2='194' y2='47' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='70' x2='194' y2='61' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='84' x2='194' y2='75' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='98' x2='194' y2='89' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='112' x2='194' y2='103' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='126' x2='194' y2='117' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='140' x2='194' y2='131' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='154' x2='194' y2='145' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='168' x2='194' y2='159' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='182' x2='194' y2='173' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='196' x2='194' y2='187' stroke='#5a6472' stroke-width='1.3'/><line x1='182' y1='210' x2='194' y2='201' stroke='#5a6472' stroke-width='1.3'/><line x1='194' y1='56.47' x2='248' y2='150' stroke='#2f6690' stroke-width='3.0'/><line x1='194' y1='150' x2='248' y2='150' stroke='#2f6690' stroke-width='3.0'/><line x1='194' y1='181.18' x2='248' y2='150' stroke='#2f6690' stroke-width='3.0'/><circle data-group='body' cx='194' cy='56.47' r='5.5' fill='#ffffff' stroke='#1f2933' stroke-width='2.2'/><circle data-group='body' cx='194' cy='150' r='5.5' fill='#ffffff' stroke='#1f2933' stroke-width='2.2'/><circle data-group='body' cx='194' cy='181.18' r='5.5' fill='#ffffff' stroke='#1f2933' stroke-width='2.2'/><text x='172' y='61' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='500'>2 (핀, 120°)</text><text x='172' y='154' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='500'>3 (핀, 180°)</text><text x='172' y='186' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='500'>4 (핀, 210°)</text><text x='212' y='62' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>요소 1</text><text x='218' y='136' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>2</text><text x='224' y='204' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>요소 3</text><circle data-group='body' cx='248' cy='150' r='6.0' fill='#1f2933'/><text x='262' y='175' font-size='15.1' text-anchor='start' fill='#1f2933' font-weight='700'>1 (u₁, v₁)</text><line x1='256.00' y1='150.00' x2='304.50' y2='150.00' stroke='#b5651d' stroke-width='2.2' stroke-linecap='butt'/><path d='M316.00 150.00 L304.50 155.00 L304.50 145.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='248.00' y1='142.00' x2='248.00' y2='96.50' stroke='#b5651d' stroke-width='2.2' stroke-linecap='butt'/><path d='M248.00 85.00 L253.00 96.50 L243.00 96.50 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='324' y='155' font-size='15.1' text-anchor='start' fill='#b5651d' font-weight='500'>F<tspan dy='3' font-size='12.6'>1x</tspan></text><text x='262' y='92' font-size='15.1' text-anchor='start' fill='#b5651d' font-weight='500'>F<tspan dy='3' font-size='12.6'>1y</tspan></text><rect data-group='body' x='432' y='48' width='166' height='166' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='515' y='76' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>경계조건 (핀)</text><text x='515' y='104' font-size='15.1' text-anchor='middle' fill='#1f2933'>u₂ = v₂ = 0</text><text x='515' y='125' font-size='15.1' text-anchor='middle' fill='#1f2933'>u₃ = v₃ = 0</text><text x='515' y='146' font-size='15.1' text-anchor='middle' fill='#1f2933'>u₄ = v₄ = 0</text><text x='515' y='198' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>축소 크기 2×2</text><text x='306' y='248' font-size='15.1' text-anchor='middle' fill='#1f2933'>절점 2, 3, 4를 소거하면 자유 절점 1의 2×2 식만으로 3부재 응력을 구합니다</text></svg>",
+            "title": "벽면 핀 지지 3부재 평면 트러스 구조물",
+            "tabLabel": "3부재 평면 트러스 모델"
+          },
+          {
+            "id": "fig-03-sparsity-bandwidth",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 1.9 612 250.1' role='img' aria-label='평면 트러스의 절점 번호 순서에 따른 반대역폭 비교'><text x='306' y='21.9' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>트러스 절점 번호 부여와 반대역폭(b) 비교</text><rect data-group=\"body\" x='32.0' y='54.0' width='260.0' height='148.0' rx='8' fill='#f8fafc' stroke='#dce3ea' stroke-width='1.4'/><text x='162.0' y='76.0' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>좋은 번호 (D = 2, b = 6)</text><line x1='62' y1='166' x2='112' y2='108' stroke='#2a7f62' stroke-width='2.2'/><line x1='112' y1='108' x2='162' y2='166' stroke='#2a7f62' stroke-width='2.2'/><line x1='162' y1='166' x2='212' y2='108' stroke='#2a7f62' stroke-width='2.2'/><line x1='212' y1='108' x2='262' y2='166' stroke='#2a7f62' stroke-width='2.2'/><line x1='62' y1='166' x2='162' y2='166' stroke='#2a7f62' stroke-width='2.2'/><line x1='112' y1='108' x2='212' y2='108' stroke='#2a7f62' stroke-width='2.2'/><line x1='162' y1='166' x2='262' y2='166' stroke='#2a7f62' stroke-width='2.2'/><circle cx='62.0' cy='166.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='62.0' y='188.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>1</text><circle cx='112.0' cy='108.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='112.0' y='94.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>2</text><circle cx='162.0' cy='166.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='162.0' y='188.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>3</text><circle cx='212.0' cy='108.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='212.0' y='94.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>4</text><circle cx='262.0' cy='166.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='262.0' y='188.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>5</text><rect data-group=\"body\" x='320.0' y='54.0' width='260.0' height='148.0' rx='8' fill='#f8fafc' stroke='#dce3ea' stroke-width='1.4'/><text x='450.0' y='76.0' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='700'>나쁜 번호 (D = 4, b = 10)</text><line x1='350' y1='166' x2='400' y2='108' stroke='#c0392b' stroke-width='2.8'/><line x1='400' y1='108' x2='450' y2='166' stroke='#5a6472' stroke-width='1.8'/><line x1='450' y1='166' x2='500' y2='108' stroke='#5a6472' stroke-width='1.8'/><line x1='500' y1='108' x2='550' y2='166' stroke='#5a6472' stroke-width='1.8'/><line x1='350' y1='166' x2='450' y2='166' stroke='#5a6472' stroke-width='1.8'/><line x1='400' y1='108' x2='500' y2='108' stroke='#5a6472' stroke-width='1.8'/><line x1='450' y1='166' x2='550' y2='166' stroke='#5a6472' stroke-width='1.8'/><circle cx='350.0' cy='166.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='350.0' y='188.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>1</text><circle cx='400.0' cy='108.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='400.0' y='94.0' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='400'>5</text><circle cx='450.0' cy='166.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='450.0' y='188.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>3</text><circle cx='500.0' cy='108.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='500.0' y='94.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>4</text><circle cx='550.0' cy='166.0' r='5.0' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='550.0' y='188.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>2</text><text x='306' y='238' font-size='15.1' text-anchor='middle' fill='#1f2933'>긴 방향이 아닌 짧은 단면 방향을 따라 번호를 매기면 반대역폭이 최소화됩니다</text></svg>",
+            "title": "평면 트러스 절점 번호 순서에 따른 반대역폭 비교",
+            "tabLabel": "트러스 절점 번호와 반대역폭"
+          },
+          {
+            "id": "fig-03-skew-support",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -4 612 272' role='img' aria-label='경사 롤러 지점의 삼각 하우징·연결 부재 및 오른손 국소 좌표변환 절차'><text x='306' y='16' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>경사 롤러 지점의 국소 좌표변환과 부분 회전 절차</text><rect data-group='body' x='12' y='40' width='316' height='190' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='170' y='64' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>경사 롤러 (오른손 법선 구속)</text><line x1='52.0' y1='134.0' x2='136.0' y2='134.0' stroke='#475569' stroke-width='4.2' stroke-linecap='round'/><line class='hidden-edge' x1='136.0' y1='134.0' x2='266.0' y2='134.0' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='12 4'/><g data-group='dim' class='dim'><path d='M192.00 134.00 A56.00 56.00 0 0 0 188.62 114.85' fill='none' stroke='#3a4252' stroke-width='1.4' stroke-linecap='butt'/><path d='M185.20 105.45 L191.44 113.82 L185.80 115.87 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='204.0' y='123.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='700'>α</text></g><path d='M136.0,134.0 L129.4,158.6 L160.6,140.6 Z' fill='#e2e8f0' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><circle cx='138.0' cy='159.4' r='4.6' fill='#ffffff' stroke='#3a4252' stroke-width='1.7'/><circle cx='157.0' cy='148.4' r='4.6' fill='#ffffff' stroke='#3a4252' stroke-width='1.7'/><line x1='110.2' y1='181.2' x2='188.1' y2='136.2' stroke='#3a4252' stroke-width='2.4'/><line x1='115.4' y1='178.2' x2='112.4' y2='187.2' stroke='#5a6472' stroke-width='1.2'/><line x1='126.6' y1='171.7' x2='123.6' y2='180.7' stroke='#5a6472' stroke-width='1.2'/><line x1='137.9' y1='165.2' x2='134.9' y2='174.2' stroke='#5a6472' stroke-width='1.2'/><line x1='149.1' y1='158.7' x2='146.1' y2='167.7' stroke='#5a6472' stroke-width='1.2'/><line x1='160.4' y1='152.2' x2='157.4' y2='161.2' stroke='#5a6472' stroke-width='1.2'/><line x1='171.7' y1='145.7' x2='168.7' y2='154.7' stroke='#5a6472' stroke-width='1.2'/><line x1='182.9' y1='139.2' x2='179.9' y2='148.2' stroke='#5a6472' stroke-width='1.2'/><line x1='136.0' y1='134.0' x2='194.02' y2='100.50' stroke='#2f6690' stroke-width='2.1' stroke-linecap='butt'/><path d='M205.28 94.00 L196.32 104.48 L191.72 96.52 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='136.0' y1='134.0' x2='116.50' y2='100.23' stroke='#b5651d' stroke-width='2.1' stroke-linecap='butt'/><path d='M110.00 88.97 L120.48 97.93 L112.52 102.53 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><circle data-group='body' cx='136.0' cy='134.0' r='5.6' fill='#1f2933'/><text x='98.0' y='122.0' font-size='15.1' text-anchor='end' fill='#475569' font-weight='700'>부재</text><text x='218.0' y='92.0' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='700'>+u'<tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'> (자유)</tspan></text><text x='98.0' y='88.0' font-size='15.1' text-anchor='end' fill='#b5651d' font-weight='700'>+v'<tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'> = 0</tspan></text><text x='274.0' y='139.0' font-size='15.1' text-anchor='start' fill='#5a6472' font-weight='700'>+x</text><text x='170' y='216' font-size='15.1' text-anchor='middle' fill='#1f2933'>절점 i만 각도 α 회전, 법선 변위만 구속</text><rect data-group='body' x='342' y='40' width='258' height='190' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='471' y='64' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>부분 회전 변환 [T₁] 절차</text><text x='358' y='96' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='700'>1. 절점 i 블록만 회전</text><text x='368' y='118' font-size='15.1' text-anchor='start' fill='#1f2933'>[K*] = [T₁][K][T₁]ᵀ</text><text x='358' y='148' font-size='15.1' text-anchor='start' fill='#b5651d' font-weight='700'>2. 법선 구속 소거</text><text x='368' y='170' font-size='15.1' text-anchor='start' fill='#1f2933'>v'<tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'> = 0 대입 → {d*} 풀이</tspan></text><text x='358' y='198' font-size='15.1' text-anchor='start' fill='#2a7f62' font-weight='700'>3. 전역 변위 복원</text><text x='368' y='218' font-size='15.1' text-anchor='start' fill='#1f2933'>{d} = [T₁]ᵀ{d*}</text><text x='306' y='256' font-size='15.1' text-anchor='middle' fill='#1f2933'>경사 롤러 절점 블록에만 [t<tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'>]를 적용해 v'</tspan><tspan dy='3' font-size='12.6'>i</tspan><tspan dy='-3'> = 0을 구속하고 [T₁]ᵀ로 전역 복원합니다</tspan></text></svg>",
+            "title": "경사 롤러 지점의 국소 좌표변환과 부분 회전 절차",
+            "tabLabel": "경사 롤러 지점 부분 회전"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-03-symmetry-buckling",
+            "note": "「정적 문제에서 쓰던 반사 대칭 절반 모델을 좌굴이나 고유진동수 해석에도 그대로 쓰면 된다」고 생각하기 쉽습니다. 그렇지 않습니다 — 대칭 구조물이라도 반대칭(antisymmetric) 진동·좌굴 모드가 존재하므로, 대칭 조건만 걸면 그 중요 모드를 놓칠 수 있습니다.",
+            "belief": "「형상과 지지 조건이 대칭이면 모든 공학 해석을 절반 모델로 줄여 풀 수 있다」",
+            "refute": "고유진동과 좌굴에는 반대칭 변형 모드가 있으므로 반사 대칭 구속을 걸면 해당 모드가 소거됩니다.",
+            "why": "대칭면에 수직 변위를 0으로 묶으면 대칭면이 좌우로 흔들리는 반대칭 거동을 막기 때문입니다.",
+            "model": "정적 선형 탄성 해석에만 반사 대칭 축소를 쓰고, 좌굴·진동은 전체 모델을 사용합니다."
+          },
+          {
+            "id": "pit-03-truss-mechanism",
+            "note": "「트러스 절점마다 핀 지지가 최소 두 개 있으면 무조건 안정하다」고 오해하기 쉽습니다. 한 절점에 모인 모든 부재가 일직선상에 놓이거나 대각 가새가 빠져 사각형 링크 기구(mechanism)가 형성되면, 축소 강성행렬 [K]가 다시 특이해져 솔버가 중단됩니다.",
+            "belief": "「지지점 수가 충분하면 부재를 빼도 유한요소 해석은 항상 풀린다」",
+            "refute": "삼각형 폐루프를 잃은 트러스는 자유 변위를 허용하는 기구 모드가 생겨 det[K_red] = 0이 됩니다.",
+            "why": "이상적인 핀 접합 트러스 부재는 휨 강성이 0이므로 수직 방향 외력을 막을 수 없기 때문입니다.",
+            "model": "모델링 뒤에는 모든 절점이 삼각형 트러스 구성을 유지하는지 확인하고 과대 변위나 특이 경고를 점검합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-truss-01",
+            "title": "경사 롤러 지점 변환 후 구속하는 자유도 방향",
+            "prompt": "전역 \\(x\\)축과 각도 \\(\\alpha\\)를 이루는 경사 롤러 지점 절점 \\(i\\)에 부분 회전 변환 \\([T_1]\\)을 적용한 뒤, 0으로 구속해야 하는 자유도는 경사면 접선(\\(u'_i\\))인가요, 법선(\\(v'_i\\))인가요?",
+            "answer": "경사면에 수직한 법선 방향 변위 \\(v'_i = 0\\)입니다. 롤러는 경사면(\\(x'\\))을 따라 미끄러질 수 있고 면에 수직인 이동만 막습니다."
+          },
+          {
+            "id": "wu-ch03-truss-02",
+            "title": "반사 대칭선 위 부재의 단면적 및 하중 처리",
+            "prompt": "좌우 대칭 평면 트러스의 수직 대칭선 위에 단면적 \\(A\\)인 수직 부재와 하향 하중 \\(P\\)가 놓여 있을 때, 반쪽 대칭 모델에는 단면적과 하중을 각각 얼마로 입력해야 하나요?",
+            "answer": "양쪽 반쪽 모델이 절반씩 나누어 부담하므로 단면적은 \\(\\frac{A}{2}\\), 하중은 \\(\\frac{P}{2}\\)로 입력하고 대칭선 절점의 수평 변위를 0으로 구속합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "트러스 대칭 모델링과 경사 롤러 부분 변환 판별",
+          "prompt": "평면 트러스의 경사 롤러 경계조건 처리와 내부 기구(불안정 메커니즘) 진단 원칙을 고르시오.",
+          "slot1Label": "① 경사 롤러가 절점 3 한 곳에만 있을 때 부분 변환 행렬 [T₁]의 구성과 역변환",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "트러스 전체 절점을 각도 \\(\\alpha\\)만큼 회전시켜 경사면 법선과 접선 변위를 함께 구속"
+            },
+            {
+              "id": "b",
+              "label": "절점 3 블록에만 [t₃]을 적용하고 [T₁]ᵀ{d*}로 전역 복원"
+            },
+            {
+              "id": "c",
+              "label": "경사 롤러를 수평 롤러 구속으로 치환해 좌표 회전 변환 없이 수직 변위만 소거"
+            }
+          ],
+          "slot2Label": "② 외측 지지 반력 수가 3개 이상인데도 축소 강성행렬이 특이(det = 0)로 나오는 대표 원인",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "트러스 절점 번호가 오름차순이 아니어서 대역폭이 넓어짐"
+            },
+            {
+              "id": "y",
+              "label": "각 트러스 부재의 탄성계수 E가 서로 다르게 설정되어 있음"
+            },
+            {
+              "id": "z",
+              "label": "대각 부재 누락 등 내부 기구가 형성돼 변형 없는 회전 발생"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "경사 롤러는 해당 절점 블록만 부분 회전해 \\(v'_i = 0\\)을 구속하고 역변환하며, 외측 지지가 충분해도 내부 삼각 분할이 빠져 기구가 생기면 [K_red]가 특이해집니다.",
+          "errMsg": "경사 롤러는 해당 절점만 회전 변환해 법선 변위만 막아야 하며, 절점 번호 순서나 재료 차이는 특이행렬의 원인이 아닙니다."
+        }
+      },
+      {
+        "id": "sec-bar-energy",
+        "num": "3.4절",
+        "heading": "에너지법 등가절점하중과 해석해 수렴 비교",
+        "topicTag": "에너지 등가절점하중, 선형 분포 축하중, 절점 초수렴성, 요소 중앙 응력, 갤러킨 등가성",
+        "defaultAsset": "fig-03-skew-support-dist",
+        "assets": [
+          "fig-03-skew-support-dist",
+          "causal-ch03-bar-truss"
+        ],
+        "beats": [
+          {
+            "id": "sec-bar-energy-b1",
+            "anchor": "축 방향 분포하중 \\(T_x(x)\\)는 최소포텐셜에너지 또는 갤러킨 약형으로부터 일 등가절점하중 \\(\\{f_s\\} = \\int_0^L [N(x)]^T T_x(x)\\,dx\\)로 치환됩니다.",
+            "prose": "봉 요소 구간 \\([0, L]\\)에 축 방향 분포하중 \\(T_x(x)\\) (\\(\\mathrm{N/m}\\))가 작용할 때 총 포텐셜에너지 \\(\\Pi_p = \\int_V \\frac{1}{2}\\sigma_x\\varepsilon_x\\,dV - \\int_0^L u(x) T_x(x)\\,dx - \\{d\\}^T\\{f\\}\\)를 최소화하면 요소 강성행렬 \\([k] = \\int_0^L [B]^T E [B] A\\,dx\\)과 함께 **일 등가절점하중(consistent nodal load)** 벡터가 도출됩니다.\n\n\\(\\{f_s\\} = \\int_0^L [N(x)]^T T_x(x)\\,dx\\)\n\n지배 미분방정식 \\(\\frac{d}{dx}\\left(EA\\frac{du}{dx}\\right) + T_x = 0\\)에 갤러킨 가중잔차법을 적용해 부분적분해도 완전히 동일한 \\([k]\\)와 \\(\\{f_s\\}\\)가 얻어집니다. \\(x=0\\)에서 \\(q_1\\), \\(x=L\\)에서 \\(q_2\\)로 선형 변화하는 분포 축 하중의 적분 공식은 다음과 같습니다.\n\n\\(f_{01} = \\frac{L}{6}(2q_1 + q_2), \\qquad f_{02} = \\frac{L}{6}(q_1 + 2q_2)\\)\n\n- **등분포(\\(q_1 = q_2 = q_0\\)):** 양 끝 절점에 각각 \\(\\frac{q_0 L}{2}\\)씩 균등 배분\n- **삼각형 분포(\\(q_1 = 0,\\ q_2 = q_0\\), 합력 \\(F = \\frac{1}{2}q_0 L\\)):** 0쪽 절점에 \\(\\frac{1}{3}F\\), 피크쪽 절점에 \\(\\frac{2}{3}F\\) 배분\n\n일 등가절점하중 \\(\\{f_s\\} = \\int_0^L [N(x)]^T T_x(x)\\,dx\\)는 분포하중이 요소 내부 변위장 \\(u(x) = [N(x)]\\{d\\}\\)을 따라 하는 일과 절점 등가하중이 절점 변위를 따라 하는 일이 똑같아지도록 만든 가상일 등가 치환입니다. 따라서 등분포 축 하중(\\(T_x = q_0\\))은 양 끝 절점에 절반(\\(\\frac{q_0 L}{2}\\))씩 균등 배분되고, 절점 1에서 0이고 절점 2에서 \\(q_0\\)로 선형 증가하는 삼각형 축 하중(합력 \\(F = \\frac{1}{2}q_0 L\\))은 0인 쪽 절점 1에 \\(\\frac{1}{3}F\\), 피크 쪽 절점 2에 \\(\\frac{2}{3}F\\)가 배분됩니다. 지배 미분방정식 \\(\\frac{d}{dx}\\left(EA\\frac{du}{dx}\\right) + T_x = 0\\)에 갤러킨 가중잔차법(\\(\\int_0^L N_i R\\,dx = 0\\))을 적용해 부분적분해도 최소포텐셜에너지 원리와 완전히 동일한 \\([k]\\)와 \\(\\{f_s\\}\\)가 도출됩니다.",
+            "stageState": {
+              "assetId": "fig-03-skew-support-dist",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "변분법·갤러킨법 등가성과 선형 분포 축 하중 적분 공식",
+              "chunks": [
+                "\\([k] = \\int_0^L [B]^T E [B] A\\,dx, \\qquad f_{01} = \\frac{L}{6}(2q_1 + q_2),\\quad f_{02} = \\frac{L}{6}(q_1 + 2q_2)\\)"
+              ],
+              "items": [
+                "가상일 등가 원리: 분포하중의 총 힘 합(\\(f_{01} + f_{02} = \\frac{q_1 + q_2}{2}L\\))뿐 아니라 하중 무게중심에 대한 모멘트 평형까지 정확히 보존하는 분배법입니다.",
+                "갤러킨 약형 일치성: 2계 미분방정식을 1회 부분적분하면 미분 차수가 시험함수와 가중함수에 1계씩 고르게 나뉘며(약형), 경계항은 자연 경계조건(절점력)으로, 내부 적분항은 강성행렬과 등가하중으로 정확히 분리됩니다.",
+                "집중 vs 일 등가 비교: 단순 절반 분배(lumped load)는 등분포에서만 일 등가와 같고, 삼각형처럼 비대칭 분포에서는 일 등가 공식(\\(\\frac{1}{3}F : \\frac{2}{3}F\\))을 써야 절점 변위 정확성이 보장됩니다.",
+                "다요소 조립 규칙: 인접 두 요소가 공유하는 중간 절점에는 왼쪽 요소의 2번 성분과 오른쪽 요소의 1번 성분을 더해 조립하며, 전체 조립 하중의 합은 원래 분포하중의 총 적분값과 정확히 일치합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-bar-energy-b2",
+            "anchor": "탄성계수와 단면적이 일정한 1차원 봉에서 일 등가절점하중을 정확히 적분하면 절점 변위가 해석해와 일치합니다. 요소 내 상수 응력은 실제 응력의 구간 평균입니다.",
+            "prose": "길이 \\(L = 2.0\\,\\mathrm{m}\\), \\(x = 2\\,\\mathrm{m}\\) 고정, \\(E = 200\\,\\mathrm{GPa}\\), \\(A = 500\\,\\mathrm{mm^2}\\) 봉에 \\(q(x) = 6x\\,\\mathrm{kN/m}\\)이 걸린 문제를 2균등 요소(\\(L_e = 1.0\\,\\mathrm{m},\\ k_e = 100\\,\\mathrm{kN/mm}\\))로 분할해 풀어 봅니다.\n\n- 요소 1(\\(q_1 = 0,\\ q_2 = 6\\,\\mathrm{kN/m}\\)): \\(f_{01}^{(1)} = 1.0\\,\\mathrm{kN}\\), \\(f_{02}^{(1)} = 2.0\\,\\mathrm{kN}\\)이 배분됩니다.\n- 요소 2(\\(q_2 = 6,\\ q_3 = 12\\,\\mathrm{kN/m}\\)): \\(f_{02}^{(2)} = 4.0\\,\\mathrm{kN}\\), \\(f_{03}^{(2)} = 5.0\\,\\mathrm{kN}\\)이 배분되어 조립 하중이 \\(F_1 = 1.0\\,\\mathrm{kN},\\ F_2 = 6.0\\,\\mathrm{kN},\\ F_3 = 5.0\\,\\mathrm{kN}\\)(총합 \\(12.0\\,\\mathrm{kN}\\))이 됩니다.\n- 절점 변위 초수렴성: 축소계를 풀면 \\(u_1 = 0.0800\\,\\mathrm{mm},\\ u_2 = 0.0700\\,\\mathrm{mm}\\)로 미분방정식 엄밀해 \\(u(x) = \\frac{q_0(L^3 - x^3)}{6LEA}\\)의 절점값과 소수 끝자리까지 정확히 일치(**초수렴성, superconvergence**)합니다.\n\n반면 2절점 선형 요소의 변형률과 응력은 각 요소 안에서 상수로 계산되어 계단식 불연속이 생기며, 요소 수를 2개, 4개, 8개로 늘릴수록 해석해 곡선에 수렴합니다. 이 예제의 첫 요소에서는 실제 응력이 \\(x^2\\)에 비례합니다. 구간 평균과 실제 응력이 일치하는 위치는 \\(x=\\frac{L_e}{\\sqrt{3}}\\)으로 중앙점보다 오른쪽입니다. 절점 내력 복원 시에는 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 등가절점하중을 차감해야 합니다.\n\n**3장 전체 핵심 정리:** 3장에서 확립한 1차원 봉 강성 \\(k = \\frac{EA}{L}\\), 선형 형상함수 \\(N_1 = 1 - \\frac{x}{L},\\ N_2 = \\frac{x}{L}\\), 열등가하중 \\(f_{\\mathrm{th}} = EA\\alpha\\Delta T\\)과 열응력 \\(\\sigma = E(\\varepsilon - \\alpha\\Delta T)\\), 2차원 방향코사인(\\(C^2+S^2=1\\)) 4×4 전역 강성과 응력 한 줄 복원, 짧은 단면 방향 반대역폭 최적화, 일 등가 분포하중 \\(\\{f_s\\} = \\int_0^L [N]^T T_x\\,dx\\)은 다음 4장 보 요소의 굽힘 강성과 결합되어 5장 평면 프레임으로 자연스럽게 이어집니다.",
+            "stageState": {
+              "assetId": "causal-ch03-bar-truss",
+              "step": 3
+            },
+            "rigor": {
+              "title": "1차원 봉의 절점 초수렴성과 내력 복원 차감 원칙",
+              "chunks": [
+                "\\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}, \\qquad x_{\\mathrm{best}} = \\frac{L_e}{2}\\)"
+              ],
+              "items": [
+                "초수렴성의 성립 조건: 단면적 \\(A\\)와 탄성계수 \\(E\\)가 균일한 1차원 봉에 일 등가절점하중을 쓰면 그린 함수가 조각별 선형 공간에 정확히 포함되므로, 요소 수와 무관하게 절점 변위 오차가 0이 됩니다.",
+                "초학자 오해 반박: 절점 변위가 엄밀해와 일치한다고 해서 요소 내부 변위나 응력까지 엄밀한 것은 아니며, 선형 요소는 곡선 변위장을 직선으로 잇기 때문에 내부 응력은 계단형 상수로 근사됩니다.",
+                "응력 판독점은 실제 응력 분포에 따라 달라집니다. 선형으로 변하는 응력은 중앙점에서 구간 평균과 일치하고, 매끄러운 비선형 분포에서는 중앙점을 대표값의 위치로 근사할 수 있습니다.",
+                "내력 복원 차감 필수: 분포하중이 실린 요소에서 \\(\\{f_0\\}\\)를 빼지 않고 \\([k]\\{d\\}\\)만 계산하면 요소 양 끝 내력이 분포하중을 무시한 거짓 값으로 나와 지점 반력과 맞지 않습니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-skew-support-dist",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -7.1 612 280' role='img' aria-label='등분포 및 삼각형 분포 축방향 하중의 일 등가절점하중 배분 비교'><text x='306' y='11.9' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>분포 축방향 하중의 일 등가절점하중 배분 (등분포 vs 삼각형)</text><rect data-group='body' x='12' y='40' width='288' height='198' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='156' y='64' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>등분포 축 하중 배분</text><rect x='58' y='82' width='182' height='36' fill='#dce8f5' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round'/><text x='250' y='96' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>q₀</text><line x1='74.00' y1='100.00' x2='101.50' y2='100.00' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M110.00 100.00 L101.50 103.60 L101.50 96.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='130.00' y1='100.00' x2='157.50' y2='100.00' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M166.00 100.00 L157.50 103.60 L157.50 96.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='186.00' y1='100.00' x2='213.50' y2='100.00' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M222.00 100.00 L213.50 103.60 L213.50 96.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='58' y1='118' x2='240' y2='118' stroke='#3a4252' stroke-width='4.2'/><circle cx='58' cy='118' r='5.0' fill='#1f2933'/><circle cx='240' cy='118' r='5.0' fill='#1f2933'/><text x='44' y='121' font-size='15.1' text-anchor='end' fill='#5a6472' font-weight='400'>1</text><text x='258' y='121' font-size='15.1' text-anchor='start' fill='#5a6472' font-weight='400'>2</text><line x1='58.00' y1='138.00' x2='92.50' y2='138.00' stroke='#b5651d' stroke-width='2.0' stroke-linecap='butt'/><path d='M102.00 138.00 L92.50 142.00 L92.50 134.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='200.00' y1='138.00' x2='234.50' y2='138.00' stroke='#b5651d' stroke-width='2.0' stroke-linecap='butt'/><path d='M244.00 138.00 L234.50 142.00 L234.50 134.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><g class='frac'><text x='80' y='167.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>q₀L</text><line x1='63.8' y1='173' x2='96.2' y2='173' stroke='#b5651d' stroke-width='1' stroke-linecap='butt'/><text x='80' y='189.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='400'>2</text></g><g class='frac'><text x='222' y='167.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>q₀L</text><line x1='205.8' y1='173' x2='238.2' y2='173' stroke='#b5651d' stroke-width='1' stroke-linecap='butt'/><text x='222' y='189.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='400'>2</text></g><text x='156' y='217' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>합력 F = q₀L (1 : 1 균등)</text><rect data-group='body' x='312' y='40' width='288' height='198' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='456' y='64' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>삼각형 분포 축 하중 배분</text><path d='M362 118 L544 118 L544 76 Z' stroke-linejoin='round' fill='#dce8f5' stroke='#2f6690' stroke-width='1.8'/><text x='554' y='88' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>q₀</text><line x1='424.00' y1='107.00' x2='447.50' y2='107.00' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M456.00 107.00 L447.50 110.60 L447.50 103.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.00' y1='102.00' x2='505.50' y2='102.00' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M514.00 102.00 L505.50 105.60 L505.50 98.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='502.00' y1='89.00' x2='529.50' y2='89.00' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M538.00 89.00 L529.50 92.60 L529.50 85.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='362' y1='118' x2='544' y2='118' stroke='#3a4252' stroke-width='4.2'/><circle cx='362' cy='118' r='5.0' fill='#1f2933'/><circle cx='544' cy='118' r='5.0' fill='#1f2933'/><text x='348' y='121' font-size='15.1' text-anchor='end' fill='#5a6472' font-weight='400'>1</text><text x='562' y='121' font-size='15.1' text-anchor='start' fill='#5a6472' font-weight='400'>2</text><text x='350' y='98' font-size='15.1' text-anchor='end' fill='#5a6472'>0</text><line x1='362.00' y1='138.00' x2='394.50' y2='138.00' stroke='#b5651d' stroke-width='2.0' stroke-linecap='butt'/><path d='M404.00 138.00 L394.50 142.00 L394.50 134.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='500.00' y1='138.00' x2='538.50' y2='138.00' stroke='#b5651d' stroke-width='2.0' stroke-linecap='butt'/><path d='M548.00 138.00 L538.50 142.00 L538.50 134.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><g class='frac'><text x='378' y='167.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>F</text><line x1='370.65' y1='173' x2='385.35' y2='173' stroke='#b5651d' stroke-width='1' stroke-linecap='butt'/><text x='378' y='189.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='400'>3</text></g><g class='frac'><text x='528' y='167.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>2F</text><line x1='516.22' y1='173' x2='539.78' y2='173' stroke='#b5651d' stroke-width='1' stroke-linecap='butt'/><text x='528' y='189.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='400'>3</text></g><text x='444.6' y='214' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='700'>합력 F =</text><g class='frac'><text x='458' y='202.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>1</text><line x1='450.65' y1='208' x2='465.35' y2='208' stroke='#1f2933' stroke-width='1' stroke-linecap='butt'/><text x='458' y='224.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>2</text></g><text x='471.4' y='214' font-size='15.1' text-anchor='start' fill='#1f2933' font-weight='500'>q₀L</text><text x='306' y='262' font-size='15.1' text-anchor='middle' fill='#1f2933'>형상함수 가중 적분 ∫[N]ᵀT<tspan dy='3' font-size='12.6'>x</tspan><tspan dy='-3'>(x)dx로 등분포는 1:1, 삼각형은 1:2로 배분합니다</tspan></text></svg>",
+            "title": "분포 축방향 하중의 일 등가절점하중 배분 (등분포 vs 삼각형)",
+            "tabLabel": "분포 축 하중 등가 배분"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-03-nodal-force-f0",
+            "note": "「분포하중이 작용한 요소의 절점 내력을 구할 때도 집중하중만 있을 때처럼 \\(\\{f\\} = [k]\\{d\\}\\)만 계산하면 된다」고 생각하기 쉽습니다. 그렇지 않습니다 — 등가절점하중 \\(\\{f_0\\}\\)를 빼는 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)를 계산해야 요소 자유물체도의 실제 절점 반력과 평형이 맞습니다.",
+            "belief": "「변위 {d}를 구한 뒤에는 언제나 [k]{d}만으로 요소 절점력을 얻는다」",
+            "refute": "요소 내부에 분포하중이 있으면 등가절점하중 {f₀}가 이미 하중 벡터에 들어가 있으므로 이를 차감해야 합니다.",
+            "why": "차감하지 않으면 요소 양 끝 힘의 합이 분포하중의 총합과 맞지 않아 평형이 깨집니다.",
+            "model": "분포하중이 있는 요소의 절점력 복원은 항상 {f} = [k]{d} − {f₀}를 사용합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-en-01",
+            "title": "선형 봉 요소에서 응력이 가장 정확한 위치",
+            "prompt": "균일한 봉에 일정한 분포 축하중이 걸리면 선형 2절점 요소가 계산한 상수 응력이 중앙점의 실제 응력과 일치하는 이유는 무엇인가요?",
+            "answer": "탄성계수와 단면적이 일정할 때 정확한 절점 변위의 차에서 얻은 응력은 요소 내 실제 응력의 평균입니다. 일정한 분포 축하중에서는 실제 응력이 선형으로 변하므로 그 평균이 중앙점의 값입니다."
+          },
+          {
+            "id": "wu-ch03-en-02",
+            "title": "분포하중 봉의 절점 내력 복원 시 등가하중 차감 이유",
+            "prompt": "분포 축방향 하중을 등가절점하중 \\(\\{f_0\\}\\)로 치환해 변위 \\(\\{d\\}\\)를 구한 뒤, 요소 양 끝의 실제 단면 내력을 \\([k]\\{d\\}\\)로만 계산하면 무엇이 빠지나요?",
+            "answer": "요소 내부에 분포하던 하중을 절점으로 옮겨 둔 등가절점하중 \\(\\{f_0\\}\\)의 기여를 빼지 않은 셈이 되므로, 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 보정해야 실제 끝단 내력과 평형이 맞습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "분포 축하중 등가 배분과 후처리 내력 복원 규칙 판별",
+          "prompt": "축 방향 분포하중이 걸린 1차원 봉 요소의 하중 분배와 변위·응력 정확도 판정 기준을 고르시오.",
+          "slot1Label": "① 절점 1에서 0, 절점 2에서 피크 q₀인 삼각형 축 하중(총합 F)의 일 등가절점하중 배분",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "총합 \\(F\\)를 부하 방향과 무관하게 양 끝 절점에 \\(\\frac{F}{2}\\)씩 균등 배분"
+            },
+            {
+              "id": "b",
+              "label": "총합 F 전부를 피크가 놓인 절점 2 한 곳에만 집중 배분"
+            },
+            {
+              "id": "c",
+              "label": "형상함수 적분에 따라 0쪽 절점 \\(\\frac{F}{3}\\), 피크쪽 절점 \\(\\frac{2F}{3}\\) 배분"
+            }
+          ],
+          "slot2Label": "② 등분포 축 하중을 받는 균일 단면 1D 봉을 2개 선형 요소로 풀었을 때 절점 변위와 요소 응력의 정확도",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "절점 변위와 요소 내부 응력 모두 2요소만으로 전 구간 엄밀 일치"
+            },
+            {
+              "id": "y",
+              "label": "절점 변위는 엄밀하나 요소 내부 응력은 상수 구간 평균으로 근사"
+            },
+            {
+              "id": "z",
+              "label": "절점 변위는 오차가 크지만 양 끝점 응력이 해석해와 정확히 일치"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "y",
+          "okMsg": "일 등가 적분은 삼각형 분포의 도심 위치(\\(\\frac{1}{3}\\) 대 \\(\\frac{2}{3}\\))를 반영하며, 탄성계수와 단면적이 일정한 봉에서 절점 변위는 정확하고 요소 내 응력은 구간 평균으로 얻습니다.",
+          "errMsg": "삼각형 분포를 절반씩 나누면 모멘트·가상일이 틀어지며, 선형 요소는 변형률이 상수이므로 응력은 요소 내부에서 계단형으로 근사됩니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-03-bar-local",
+        "kind": "derivation",
+        "sectionRef": "sec-bar-shape",
+        "topic": "1D 봉 요소 형상함수와 강성행렬",
+        "name": "선형 변위함수로부터 형상함수와 1D 봉 요소 강성행렬을 유도한다",
+        "latex": "[k'] = \\frac{EA}{L}\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}",
+        "appliesTo": "일정한 단면적 A와 탄성계수 E를 가지며 축 방향 인장·압축만 저항하는 1차원 봉 요소에 적용합니다.",
+        "assumptions": [
+          "선형 탄성 재료(σ = Eε)이며 미소 변형을 가정합니다.",
+          "축 방향 변위 u(x)가 요소 길이 L에 걸쳐 선형으로 변합니다."
+        ],
+        "variables": {
+          "E": "탄성계수",
+          "A": "단면적",
+          "L": "요소 길이",
+          "N_1, N_2": "선형 형상함수",
+          "[B]": "변형률-변위 행렬"
+        },
+        "derivationSteps": [
+          {
+            "text": "선형 변위 다항식 \\(u(x) = a_1 + a_2 x\\)에 양 끝 절점 조건을 대입해 계수를 풉니다.",
+            "equations": [
+              "u(0) = a_1 = u'_1, \\quad u(L) = a_1 + a_2 L = u'_2 \\Rightarrow a_2 = \\frac{u'_2 - u'_1}{L}"
+            ]
+          },
+          {
+            "text": "변위 식을 절점 변위로 묶어 형상함수 \\(N_1, N_2\\)를 분리하고 미분해 변형률 행렬 \\([B]\\)를 얻습니다.",
+            "equations": [
+              "u(x) = \\left(1 - \\frac{x}{L}\\right)u'_1 + \\frac{x}{L}u'_2 = [N_1 \\ N_2]\\begin{bmatrix} u'_1 \\\\ u'_2 \\end{bmatrix}",
+              "\\varepsilon_x = \\frac{du}{dx} = \\begin{bmatrix} -\\frac{1}{L} & \\frac{1}{L} \\end{bmatrix}\\begin{bmatrix} u'_1 \\\\ u'_2 \\end{bmatrix} = [B]\\{d'\\}"
+            ]
+          },
+          {
+            "text": "후크 법칙 \\(\\sigma_x = E\\varepsilon_x\\)와 단면 내력 \\(T = A\\sigma_x\\)를 양 끝 절점 평형에 적용하면 국소 강성행렬을 얻습니다.",
+            "equations": [
+              "\\begin{bmatrix} f'_{1x} \\\\ f'_{2x} \\end{bmatrix} = \\frac{EA}{L}\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\begin{bmatrix} u'_1 \\\\ u'_2 \\end{bmatrix}"
+            ]
+          }
+        ],
+        "notes": "형상함수의 합은 전 구간에서 N₁ + N₂ = 1 이 됩니다."
+      },
+      {
+        "id": "f-03-thermal-bar",
+        "kind": "derivation",
+        "sectionRef": "sec-bar-shape",
+        "topic": "열응력 봉 요소 정식화",
+        "name": "자유 열변형률을 차감해 등가 열하중과 열응력 복원 식을 유도한다",
+        "latex": "\\sigma = E(\\varepsilon - \\alpha \\Delta T)",
+        "appliesTo": "온도 변화 ΔT가 작용하는 1차원 봉 및 평면 트러스 부재의 변위와 구속 열응력을 구할 때 사용합니다.",
+        "assumptions": [
+          "선형 등방 열탄성 재료이며 부재 단면 전체에 균일한 온도 변화 ΔT가 발생합니다.",
+          "열팽창 계수 α와 탄성계수 E는 온도 구간에서 일정합니다."
+        ],
+        "variables": {
+          "\\alpha": "선열팽창계수",
+          "\\Delta T": "기준 온도 대비 온도 상승량",
+          "\\{f_{\\mathrm{th}}\\}": "등가 열절점하중 벡터"
+        },
+        "derivationSteps": [
+          {
+            "text": "총 축변형률은 기계적 탄성 변형률과 자유 열변형률의 합이므로 응력은 탄성 성분만으로 결정됩니다.",
+            "equations": [
+              "\\sigma = E(\\varepsilon - \\alpha \\Delta T)"
+            ]
+          },
+          {
+            "text": "변형에너지 내 열응력 항을 절점 변위로 편미분하면 등가 열하중 벡터가 나타납니다.",
+            "equations": [
+              "\\{f_{\\mathrm{th}}\\} = \\int_V [B]^T E \\alpha \\Delta T\\,dV = E A \\alpha \\Delta T \\begin{bmatrix} -1 \\\\ 1 \\end{bmatrix}"
+            ]
+          },
+          {
+            "text": "양단 고정(\\(u_1 = u_2 = 0\\)) 시 총 변형률이 0이므로 승온에 대해 압축 열응력이 남습니다.",
+            "equations": [
+              "\\sigma_{\\mathrm{fixed}} = -E \\alpha \\Delta T"
+            ]
+          }
+        ],
+        "notes": "자유 열팽창이 허용되면 변위가 αLΔT만큼 발생하고 내부 열응력은 0이 됩니다."
+      },
+      {
+        "id": "f-03-tapered-bar",
+        "kind": "derivation",
+        "sectionRef": "sec-bar-shape",
+        "topic": "테이퍼 봉 등가 단면적",
+        "name": "선형 단면 변화 봉을 구간 중앙 단면적 근사로 나누어 강성을 평가한다",
+        "latex": "A_{\\mathrm{mid}} = \\frac{A_i + A_j}{2}",
+        "appliesTo": "길이에 따라 단면적이 변하는 축 부재를 2절점 균일 단면 봉 요소로 분할 근사할 때 사용합니다.",
+        "assumptions": [
+          "단면적 변화가 각 요소 길이 안에서 완만한 선형 변화입니다.",
+          "축응력이 단면에 걸쳐 균일하게 분포한다고 봅니다."
+        ],
+        "variables": {
+          "A_i, A_j": "요소 양 끝 절점의 단면적",
+          "A_{\\mathrm{mid}}": "요소 중앙의 대표 단면적",
+          "k_e": "근사 균일 봉 요소의 축강성"
+        },
+        "derivationSteps": [
+          {
+            "text": "선형 변위장에서 변형률 행렬 \\([B]\\)는 상수이므로 강성 적분에서 단면적 함수만 남습니다.",
+            "equations": [
+              "[k] = \\int_0^L [B]^T E [B] A(x)\\,dx = \\frac{E}{L^2} \\left(\\int_0^L A(x)\\,dx\\right) \\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}"
+            ]
+          },
+          {
+            "text": "단면적 \\(A(x)\\)가 선형 변화할 때 적분값은 양 끝 평균 단면적과 길이의 곱으로 정확히 같습니다.",
+            "equations": [
+              "\\frac{1}{L}\\int_0^L A(x)\\,dx = \\frac{A_i + A_j}{2} = A_{\\mathrm{mid}}"
+            ]
+          },
+          {
+            "text": "따라서 균일 단면 봉 강성 공식에 \\(A_{\\mathrm{mid}}\\)를 대입해 요소 행렬을 만듭니다.",
+            "equations": [
+              "k_e = \\frac{E A_{\\mathrm{mid}}}{L}"
+            ]
+          }
+        ],
+        "notes": "강성 행렬은 선형 \\(A(x)\\)에서 적분이 정확하지만 실제 축응력은 \\(\\frac{1}{A(x)}\\)로 곡선 변화하므로 요소 세분화가 필요합니다."
+      },
+      {
+        "id": "f-03-2d-global",
+        "kind": "derivation",
+        "sectionRef": "sec-2d-transform",
+        "topic": "2D 봉 좌표변환과 응력",
+        "name": "직교 변환 행렬 [T]로 2차원 전역 강성행렬과 응력 식을 유도한다",
+        "latex": "[k] = [T]^T[k'][T] = \\frac{EA}{L}\\begin{bmatrix} C^2 & CS & -C^2 & -CS \\\\ CS & S^2 & -CS & -S^2 \\\\ -C^2 & -CS & C^2 & CS \\\\ -CS & -S^2 & CS & S^2 \\end{bmatrix}",
+        "appliesTo": "x-y 평면에서 전역 +x축과 반시계 각도 θ를 이루는 임의의 평면 트러스 부재에 적용합니다.",
+        "assumptions": [
+          "핀 접합으로 모멘트를 전달하지 않으며 요소 횡방향 강성은 0입니다.",
+          "θ는 전역 +x축에서 절점 1→2 방향(+x')까지 반시계로 잽니다."
+        ],
+        "variables": {
+          "C, S": "방향코사인 cosθ, sinθ",
+          "[T]": "4×4 좌표변환 행렬",
+          "\\sigma": "요소 축 방향 수직응력"
+        },
+        "derivationSteps": [
+          {
+            "text": "2절점의 전역 자유도를 국소 축 변위로 투영하는 축소 변환 행렬 \\([T^*]\\)를 적습니다.",
+            "equations": [
+              "\\begin{bmatrix} u'_1 \\\\ u'_2 \\end{bmatrix} = \\begin{bmatrix} C & S & 0 & 0 \\\\ 0 & 0 & C & S \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ v_1 \\\\ u_2 \\\\ v_2 \\end{bmatrix} = [T^*]\\{d\\}"
+            ]
+          },
+          {
+            "text": "변위법 에너지 불변(\\(\\{d'\\}^T[k']\\{d'\\} = \\{d\\}^T[k]\\{d\\}\\))으로부터 \\([k] = [T^*]^T[k'][T^*]\\)를 계산합니다.",
+            "equations": [
+              "[k] = \\frac{EA}{L}\\begin{bmatrix} C & 0 \\\\ S & 0 \\\\ 0 & C \\\\ 0 & S \\end{bmatrix}\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\begin{bmatrix} C & S & 0 & 0 \\\\ 0 & 0 & C & S \\end{bmatrix}"
+            ]
+          },
+          {
+            "text": "행렬 곱을 전개하면 4×4 대칭 전역 강성행렬을 얻고, 국소 응력 식에 \\([T^*]\\)를 넣으면 전역 변위 기준 응력 식을 얻습니다.",
+            "equations": [
+              "[k] = \\frac{EA}{L}\\begin{bmatrix} C^2 & CS & -C^2 & -CS \\\\ CS & S^2 & -CS & -S^2 \\\\ -C^2 & -CS & C^2 & CS \\\\ -CS & -S^2 & CS & S^2 \\end{bmatrix}",
+              "\\sigma = \\frac{E}{L}\\begin{bmatrix} -1 & 1 \\end{bmatrix}[T^*]\\{d\\} = \\frac{E}{L}\\begin{bmatrix} -C & -S & C & S \\end{bmatrix}\\{d\\}"
+            ]
+          }
+        ],
+        "notes": "4×4 확장 직교 행렬 [T]를 쓰더라도 중간 행·열이 0이므로 결과 [k]는 동일합니다."
+      },
+      {
+        "id": "f-03-energy-load",
+        "kind": "derivation",
+        "sectionRef": "sec-bar-energy",
+        "topic": "변분법과 등가절점하중",
+        "name": "최소포텐셜에너지 원리로 1D 봉 요소의 강성행렬과 분포하중 등가절점하중을 유도한다",
+        "latex": "\\Pi_p = \\frac{1}{2}\\{d'\\}^T\\left(\\int_0^L [B]^T E [B] A\\,dx\\right)\\{d'\\} - \\{d'\\}^T\\int_0^L [N]^T T_x(x)\\,dx - \\{d'\\}^T\\{f'\\}",
+        "appliesTo": "봉 요소 길이를 따라 축 방향 분포하중 \\(T_x(x)\\)가 작용할 때 일관된 절점 하중 벡터를 구할 때 씁니다.",
+        "assumptions": [
+          "분포하중 \\(T_x(x)\\)는 단위 길이당 축 방향 외력(\\(\\mathrm{N/m}\\))입니다.",
+          "선형 형상함수 \\(N_1, N_2\\)로 변위장을 근사합니다."
+        ],
+        "variables": {
+          "T_x(x)": "길이당 축 방향 분포하중",
+          "\\{f_s\\}": "분포하중의 등가절점하중 벡터",
+          "[N]": "형상함수 행렬 [N₁, N₂]"
+        },
+        "derivationSteps": [
+          {
+            "text": "봉 요소의 변형률 에너지와 분포하중 외력 포텐셜을 형상함수 행렬로 적습니다.",
+            "equations": [
+              "U = \\frac{1}{2}\\int_0^L \\sigma_x\\varepsilon_x A\\,dx = \\frac{1}{2}\\{d'\\}^T\\left(\\int_0^L [B]^T E [B] A\\,dx\\right)\\{d'\\}",
+              "\\Omega_s = -\\int_0^L u(x)T_x(x)\\,dx = -\\{d'\\}^T\\int_0^L [N]^T T_x(x)\\,dx"
+            ]
+          },
+          {
+            "text": "총 포텐셜에너지 \\(\\Pi_p\\)를 각 자유도 \\(u'_i\\)에 대해 미분해 0으로 놓으면 강성행렬과 등가절점하중 식이 분리됩니다.",
+            "equations": [
+              "\\frac{\\partial \\Pi_p}{\\partial u'_i} = 0 \\Rightarrow [k']\\{d'\\} - \\{f_s\\} - \\{f'\\} = \\{0\\}, \\quad \\{f_s\\} = \\int_0^L \\begin{bmatrix} 1 - \\frac{x}{L} \\\\ \\frac{x}{L} \\end{bmatrix} T_x(x)\\,dx"
+            ]
+          },
+          {
+            "text": "선형 분포하중 \\(T_x(x) = q_0\\frac{x}{L}\\)을 대입해 적분하면 \\(\\frac{1}{3}\\)과 \\(\\frac{2}{3}\\) 배분 비를 얻습니다.",
+            "equations": [
+              "\\{f_s\\} = q_0\\int_0^L \\begin{bmatrix} \\frac{x}{L} - \\frac{x^2}{L^2} \\\\ \\frac{x^2}{L^2} \\end{bmatrix}dx = \\begin{bmatrix} \\frac{1}{6}q_0 L \\\\ \\frac{1}{3}q_0 L \\end{bmatrix} = \\begin{bmatrix} \\frac{1}{3}F_{\\mathrm{tot}} \\\\ \\frac{2}{3}F_{\\mathrm{tot}} \\end{bmatrix}"
+            ]
+          }
+        ],
+        "notes": "등분포 하중 \\(T_x = q_0\\)을 대입하면 양 절점에 \\(\\frac{1}{2} q_0 L\\)씩 동일하게 배분됩니다."
+      },
+      {
+        "id": "f-03-linear-dist-bar",
+        "kind": "derivation",
+        "sectionRef": "sec-bar-energy",
+        "topic": "선형 분포 축 하중 등가 절점력",
+        "name": "형상함수 내적 적분으로 선형 분포 축 하중의 등가절점하중 공식을 유도한다",
+        "latex": "f_{01} = \\frac{L}{6}(2q_1 + q_2)",
+        "appliesTo": "자중, 마찰력, 회전 관성력처럼 축 방향으로 선형 분포하는 하중을 절점에 에너지 등가로 분배할 때 사용합니다.",
+        "assumptions": [
+          "2절점 선형 형상함수 \\(N_1 = 1 - \\frac{x}{L}\\), \\(N_2 = \\frac{x}{L}\\)을 사용합니다.",
+          "분포 하중이 요소 구간에서 직선 형태로 변합니다."
+        ],
+        "variables": {
+          "q_1, q_2": "요소 양 끝 절점에서의 단위 길이당 축 하중",
+          "f_{01}, f_{02}": "절점 1과 절점 2의 등가 절점하중"
+        },
+        "derivationSteps": [
+          {
+            "text": "선형 분포 하중을 형상함수로 보간하면 \\(q(x) = q_1 N_1(x) + q_2 N_2(x)\\)입니다.",
+            "equations": [
+              "\\{f_0\\} = \\int_0^L \\begin{bmatrix} N_1 \\\\ N_2 \\end{bmatrix} (q_1 N_1 + q_2 N_2)\\,dx"
+            ]
+          },
+          {
+            "text": "적분 공식 \\(\\int_0^L N_1^2\\,dx = \\frac{L}{3}\\), \\(\\int_0^L N_1 N_2\\,dx = \\frac{L}{6}\\)을 대입합니다.",
+            "equations": [
+              "f_{01} = \\frac{L}{3} q_1 + \\frac{L}{6} q_2 = \\frac{L}{6}(2q_1 + q_2)"
+            ]
+          },
+          {
+            "text": "대칭적으로 절점 2 하중은 \\(f_{02} = \\frac{L}{6}(q_1 + 2q_2)\\)이며 총합은 사다리꼴 면적 \\(\\frac{L}{2}(q_1+q_2)\\)와 같습니다.",
+            "equations": [
+              "f_{01} + f_{02} = \\frac{L}{2}(q_1 + q_2)"
+            ]
+          }
+        ],
+        "notes": "탄성계수와 단면적이 일정한 1차원 봉에서는 이 등가 하중으로 얻은 절점 변위가 엄밀 미분방정식 해와 일치합니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch03-p01",
+      "section": "sec-bar-shape",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-03-bar-local"
+      ],
+      "noDiagramReason": "본문 `fig-03-bar-shape`의 선형 봉 요소 형상함수 정의에 수치를 바로 대입하는 기초 연습입니다.",
+      "prompt": "길이 \\(L = 2.00\\,\\mathrm{m}\\)인 1차원 봉 요소의 양 끝 절점 변위가 \\(u'_1 = 1.00\\,\\mathrm{mm},\\ u'_2 = 5.00\\,\\mathrm{mm}\\)이고 탄성계수 \\(E = 200.0\\,\\mathrm{GPa}\\)입니다. 형상함수를 이용해 \\(x = 0.500\\,\\mathrm{m}\\) 지점의 변위 \\(u(0.500)\\)과 요소의 축 응력 \\(\\sigma_x\\)를 구하세요.",
+      "solutionTemplate": "\\(x = 0.500\\,\\mathrm{m}\\)에서 형상함수는 \\(N_1 = 1 - \\frac{0.500}{2.00} =\\) ___BLANK_1___, \\(N_2 =\\) ___BLANK_2___ 입니다.\n보간 변위 \\(u(0.500) = N_1 u'_1 + N_2 u'_2 =\\) ___BLANK_3___ \\(\\mathrm{mm}\\)이고, 축 응력 \\(\\sigma_x = E\\frac{u'_2 - u'_1}{L} =\\) ___BLANK_4___ \\(\\mathrm{MPa}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "0.750",
+          "hint": "\\(1 - 0.250\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "0.250",
+          "hint": "\\(N_1 + N_2 = 1\\) 입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "2.00",
+          "hint": "\\(0.750(1.00) + 0.250(5.00)\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_4",
+          "expected": "400",
+          "hint": "\\(200.0\\times 10^3\\,\\mathrm{MPa} \\times \\frac{4.00\\times 10^{-3}}{2.00}\\) 을 계산합니다."
+        }
+      ],
+      "expectedOutput": "선형 형상함수 보간 변위와 1차원 축 응력 산정"
+    },
+    {
+      "id": "ch03-p02",
+      "section": "sec-2d-transform",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ],
+      "noDiagramReason": "본문 `fig-03-2d-transform`의 방향코사인 정의에 좌표차를 대입해 전역 강성행렬 성분을 계산하는 연습입니다.",
+      "prompt": "절점 1의 좌표가 \\((0,\\ 0)\\), 절점 2의 좌표가 \\((3.00,\\ 4.00)\\,\\mathrm{m}\\)이고 \\(E = 200.0\\,\\mathrm{GPa},\\ A = 5.00\\times 10^{-4}\\,\\mathrm{m^2}\\)인 2차원 봉 요소의 방향코사인 \\(C, S\\)와 전역 강성행렬 성분 \\(k_{11}, k_{12}\\)를 구하세요(단위 \\(\\mathrm{MN/m}\\)).",
+      "solutionTemplate": "방향코사인 \\(C = \\frac{x_2 - x_1}{L} = \\frac{3.00}{5.00} =\\) ___BLANK_1___, \\(S = \\frac{y_2 - y_1}{L} = \\frac{4.00}{5.00} =\\) ___BLANK_2___ 입니다.\n축 강성 \\(\\frac{EA}{L} = 20.0\\,\\mathrm{MN/m}\\)을 곱하면 \\(k_{11} = \\frac{EA}{L} C^2 =\\) ___BLANK_3___ \\(\\mathrm{MN/m}\\), \\(k_{12} = \\frac{EA}{L} CS =\\) ___BLANK_4___ \\(\\mathrm{MN/m}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "0.600",
+          "hint": "\\(\\frac{3.00}{5.00}\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "0.800",
+          "hint": "\\(\\frac{4.00}{5.00}\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "7.20",
+          "hint": "\\(20.0 \\times 0.360\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_4",
+          "expected": "9.60",
+          "hint": "\\(20.0 \\times 0.480\\) 을 계산합니다."
+        }
+      ],
+      "expectedOutput": "3-4-5 삼각형 방향코사인과 2차원 봉 전역 강성 성분 계산"
+    },
+    {
+      "id": "ch03-p03",
+      "section": "sec-plane-truss",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ],
+      "noDiagramReason": "본문 `fig-03-plane-truss`와 동일한 대칭 2부재 90° V자 트러스 절점 1의 강성 조립 연습입니다.",
+      "prompt": "절점 2와 3이 벽에 핀 지지(\\(u_2 = v_2 = u_3 = v_3 = 0\\))되고 절점 1에서 \\(+45^\\circ\\)와 \\(-45^\\circ\\) 방향으로 같은 강성 \\(\\frac{EA}{L} = 40.0\\,\\mathrm{MN/m}\\)인 두 부재가 만납니다. 절점 1에 수직 하향 하중 \\(F_{1y} = -20.0\\,\\mathrm{kN}\\)이 작용할 때 절점 1의 2×2 축소 행렬 성분 \\(K_{11}, K_{22}\\)와 수직 변위 \\(v_1\\)을 구하세요.",
+      "solutionTemplate": "두 부재 모두 \\(C^2 = S^2 = 0.500\\)이고 \\(CS\\) 부호가 서로 반대이므로 합산 시 비대각 항이 상쇄되어 \\(K_{11} =\\) ___BLANK_1___ \\(\\mathrm{MN/m}\\), \\(K_{22} =\\) ___BLANK_2___ \\(\\mathrm{MN/m}\\)입니다.\n따라서 \\(40.0\\times 10^3 v_1 = -20.0\\)에서 \\(v_1 =\\) ___BLANK_3___ \\(\\mathrm{mm}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "40.0",
+          "hint": "\\(40.0(0.500) + 40.0(0.500)\\) 을 더합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "40.0",
+          "hint": "대칭이므로 \\(K_{11}\\)과 같습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "-0.500",
+          "hint": "\\(\\frac{F_{1y}}{K_{22}}\\) 계산에서 단위(\\(\\mathrm{kN} / (\\mathrm{MN/m}) = \\mathrm{mm}\\))를 확인합니다."
+        }
+      ],
+      "expectedOutput": "±45° 대칭 2부재 트러스 축소 강성과 수직 변위 산정"
+    },
+    {
+      "id": "ch03-p04",
+      "section": "sec-bar-energy",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-03-energy-load"
+      ],
+      "noDiagramReason": "본문 `fig-03-skew-support-dist`의 삼각형 분포하중 배분 도식과 동일한 계산입니다.",
+      "prompt": "길이 \\(L = 3.00\\,\\mathrm{m}\\)인 봉 요소에 절점 1(\\(x=0\\))에서 \\(0\\), 절점 2(\\(x=3.00\\,\\mathrm{m}\\))에서 \\(40.0\\,\\mathrm{kN/m}\\)로 선형 증가하는 축 방향 분포하중이 작용합니다. 에너지 등가절점하중 \\(f_{s1}, f_{s2}\\)를 구하세요.",
+      "solutionTemplate": "전체 분포하중 합력 \\(F_{\\mathrm{tot}} = \\frac{1}{2}(40.0)(3.00) =\\) ___BLANK_1___ \\(\\mathrm{kN}\\)입니다.\n형상함수 적분 결과 0인 쪽(절점 1)에 \\(\\frac{1}{3}\\), 피크 쪽(절점 2)에 \\(\\frac{2}{3}\\)가 걸리므로 \\(f_{s1} =\\) ___BLANK_2___ \\(\\mathrm{kN}\\), \\(f_{s2} =\\) ___BLANK_3___ \\(\\mathrm{kN}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "60.0",
+          "hint": "삼각형 넓이 \\(\\frac{1}{2} q_0 L\\) 을 구합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "20.0",
+          "hint": "\\(\\frac{1}{3} \\times 60.0\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "40.0",
+          "hint": "\\(\\frac{2}{3} \\times 60.0\\) 을 계산합니다."
+        }
+      ],
+      "expectedOutput": "삼각형 분포 축 하중 합력과 등가절점하중 산정"
+    },
+    {
+      "id": "ch03-p05",
+      "section": "sec-bar-shape",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-03-thermal-bar"
+      ],
+      "noDiagramReason": "양단 고정 봉의 열하중 등가절점력과 열응력 대입 빈칸입니다.",
+      "prompt": "\\(E = 200\\,\\mathrm{GPa}\\), \\(A = 500\\,\\mathrm{mm^2}\\), \\(\\alpha = 12.0 \\times 10^{-6}\\,\\mathrm{^\\circ C^{-1}}\\)인 강재 봉이 양단 고정 상태에서 \\(\\Delta T = +50\\,\\mathrm{^\\circ C}\\) 가열될 때 등가 열절점력과 구속 열응력을 구하세요.",
+      "solutionTemplate": "등가 열하중 크기: \\(f_{\\mathrm{th}} = E A \\alpha \\Delta T = (200 \\times 10^3)(500)(12.0 \\times 10^{-6})(50) =\\) ___BLANK_1___ \\(\\mathrm{kN}\\).\n양단 고정(\\(\\varepsilon = 0\\))이므로 구속 열응력은 \\(\\sigma = -(200 \\times 10^3)(12.0 \\times 10^{-6})(50) =\\) ___BLANK_2___ \\(\\mathrm{MPa}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "60.0",
+          "hint": "EAαΔT를 kN 단위로 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-120",
+          "hint": "완전 구속(ε=0)이므로 σ = −EαΔT를 MPa 단위로 구합니다."
+        }
+      ],
+      "explanation": "총 변형률이 0이어도 자유 열팽창이 막혀 120 MPa의 압축 열응력이 발생하며 등가 열하중 크기는 60.0 kN입니다.",
+      "expectedOutput": "양단 고정 봉의 등가 열하중과 구속 열응력 산정"
+    },
+    {
+      "id": "ch03-p06",
+      "section": "sec-bar-energy",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-03-linear-dist-bar"
+      ],
+      "noDiagramReason": "선형 분포 축 하중의 등가 절점력 공식 대입 빈칸입니다.",
+      "prompt": "길이 \\(L = 1.0\\,\\mathrm{m}\\)인 봉 요소에 \\(q_1 = 6.0\\,\\mathrm{kN/m}\\), \\(q_2 = 12.0\\,\\mathrm{kN/m}\\)로 선형 증가하는 축 하중이 작용할 때 두 절점의 등가 절점력을 구하세요.",
+      "solutionTemplate": "\\(f_{01} = \\frac{1.0}{6}(2 \\times 6.0 + 12.0) =\\) ___BLANK_1___ \\(\\mathrm{kN}\\).\n\\(f_{02} = \\frac{1.0}{6}(6.0 + 2 \\times 12.0) =\\) ___BLANK_2___ \\(\\mathrm{kN}\\).\n합계 검산: \\(f_{01} + f_{02} =\\) ___BLANK_3___ \\(\\mathrm{kN}\\).",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "4.00",
+          "hint": "\\(\\frac{L}{6}(2q_1 + q_2)\\)를 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "5.00",
+          "hint": "\\(\\frac{L}{6}(q_1 + 2q_2)\\)를 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "9.00",
+          "hint": "사다리꼴 분포하중의 총 면적(합력)을 확인합니다."
+        }
+      ],
+      "explanation": "사다리꼴 분포 하중은 4.00 kN과 5.00 kN으로 나뉘며 총합 9.00 kN이 실제 분포력 적분값과 정확히 일치합니다.",
+      "expectedOutput": "선형 사다리꼴 축 분포하중의 등가절점하중과 합력 검산"
+    },
+    {
+      "id": "ch03-p07",
+      "section": "sec-bar-shape",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-03-tapered-bar"
+      ],
+      "noDiagramReason": "테이퍼 봉의 중앙 평균 단면적 및 축강성 계산 빈칸입니다.",
+      "prompt": "단면적이 길이 방향으로 선형 변화합니다. 양 끝 단면적이 \\(A_1 = 400\\,\\mathrm{mm^2}\\), \\(A_2 = 600\\,\\mathrm{mm^2}\\)이고 길이 \\(L = 500\\,\\mathrm{mm}\\), \\(E = 200\\,\\mathrm{GPa}\\)인 테이퍼 봉의 2절점 선형 요소의 대표 단면적과 축강성 \\(k_e\\)를 구하세요.",
+      "solutionTemplate": "중앙 단면적 \\(A_{\\mathrm{mid}} = \\frac{400 + 600}{2} =\\) ___BLANK_1___ \\(\\mathrm{mm^2}\\).\n축강성 \\(k_e = \\frac{E A_{\\mathrm{mid}}}{L}\\) (\\(\\mathrm{N/mm} \\to \\mathrm{kN/mm}\\) 단위 환산 적용) \\(=\\) ___BLANK_2___ \\(\\mathrm{kN/mm}\\).",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "500",
+          "hint": "양 끝 단면적의 산술평균을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "200",
+          "hint": "\\(\\frac{E A_{\\mathrm{mid}}}{L}\\)을 \\(\\mathrm{kN/mm}\\) 단위로 계산합니다."
+        }
+      ],
+      "explanation": "선형 변위를 쓰면 변형률이 요소 안에서 일정합니다. 이때 강성 적분에 들어가는 평균 단면적은 단면적이 선형으로 변하므로 두 끝값의 산술평균입니다.",
+      "expectedOutput": "선형 테이퍼 봉의 중앙 단면적과 등가 축강성 산정"
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch03-q01",
+      "section": "sec-bar-shape",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-03-bar-local"
+      ],
+      "noDiagramReason": "두 개의 동축 직렬 봉(벽 고정 절점 1–2–3)이므로 연결 길이와 단면적만으로 즉시 조립됩니다.",
+      "prompt": "절점 1이 고정(\\(u_1 = 0\\))된 단차 강봉이 두 요소로 구성되어 있습니다: 요소 1(1–2, \\(L_1 = 1.00\\,\\mathrm{m},\\ A_1 = 6.00\\times 10^{-4}\\,\\mathrm{m^2}\\)), 요소 2(2–3, \\(L_2 = 1.00\\,\\mathrm{m},\\ A_2 = 3.00\\times 10^{-4}\\,\\mathrm{m^2}\\)), 공통 \\(E = 200.0\\,\\mathrm{GPa}\\)이며 자유단 절점 3에 인장력 \\(P = 60.0\\,\\mathrm{kN}\\)이 작용할 때 (a) \\(u_2, u_3\\)와 (b) 각 요소의 축 응력 \\(\\sigma_1, \\sigma_2\\)를 구하시오.",
+      "answer": "(a) \\(u_2 = 0.500\\,\\mathrm{mm},\\ u_3 = 1.500\\,\\mathrm{mm}\\), (b) \\(\\sigma_1 = 100.0\\,\\mathrm{MPa},\\ \\sigma_2 = 200\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        "(a) 요소 강성은 \\(k_1 = \\frac{200.0\\times 10^9 \\times 6.00\\times 10^{-4}}{1.00} = 120.0\\,\\mathrm{MN/m}\\), \\(k_2 = 60.0\\,\\mathrm{MN/m}\\)입니다.",
+        "(a) \\(u_1 = 0\\)을 소거한 축소 식 \\(\\begin{bmatrix} 180.0 & -60.0 \\\\ -60.0 & 60.0 \\end{bmatrix}\\begin{bmatrix} u_2 \\\\ u_3 \\end{bmatrix} = \\begin{bmatrix} 0 \\\\ 0.0600 \\end{bmatrix}\\) (\\(\\mathrm{MN}\\))을 풀면 \\(u_2 = 0.500\\,\\mathrm{mm},\\ u_3 = 1.500\\,\\mathrm{mm}\\)입니다.",
+        "(b) 축 응력 원식 \\(\\sigma = E\\frac{\\Delta u}{L}\\)에 대입하면 \\(\\sigma_1 = 200.0\\times 10^3 \\times \\frac{0.500\\times 10^{-3}}{1.00} = 100.0\\,\\mathrm{MPa}\\), \\(\\sigma_2 = 200.0\\times 10^3 \\times \\frac{1.000\\times 10^{-3}}{1.00} = 200\\,\\mathrm{MPa}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch03-q02",
+      "section": "sec-2d-transform",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ],
+      "noDiagramReason": "2D 봉의 절점 좌표와 전역 변위가 주어져 변환식과 응력 식에 직접 대입하는 문제입니다.",
+      "prompt": "절점 1\\((0,\\ 0)\\)에서 절점 2\\((-1.500,\\ 2.00)\\,\\mathrm{m}\\)로 향하는 2차원 봉 요소(\\(E = 210\\,\\mathrm{GPa}\\))의 전역 변위가 \\(u_1 = v_1 = 0,\\ u_2 = -0.300\\,\\mathrm{mm},\\ v_2 = 0.400\\,\\mathrm{mm}\\)로 측정되었습니다. (a) 국소 축 변위 \\(u'_2\\)와 (b) 요소 축 응력 \\(\\sigma\\)를 구하시오.",
+      "answer": "(a) \\(u'_2 = 0.500\\,\\mathrm{mm}\\), (b) \\(\\sigma = 42.0\\,\\mathrm{MPa}\\) (인장)",
+      "solutionOutline": [
+        "(a) 길이 \\(L = \\sqrt{(-1.500)^2 + 2.00^2} = 2.50\\,\\mathrm{m}\\)이므로 2사분면 방향코사인은 \\(C = \\frac{-1.500}{2.50} = -0.600,\\ S = \\frac{2.00}{2.50} = 0.800\\)입니다.",
+        "(a) 국소 변위 원식 \\(u'_2 = C u_2 + S v_2\\)에 대입하면 \\(u'_2 = (-0.600)(-0.300) + (0.800)(0.400) = 0.180 + 0.320 = 0.500\\,\\mathrm{mm}\\)입니다.",
+        "(b) 축 응력 원식 \\(\\sigma = \\frac{E}{L}(u'_2 - u'_1)\\)에 대입하면 \\(\\sigma = \\frac{210\\times 10^3\\,\\mathrm{MPa}}{2.50\\,\\mathrm{m}}(0.500\\times 10^{-3}\\,\\mathrm{m}) = 42.0\\,\\mathrm{MPa}\\) (인장)입니다."
+      ]
+    },
+    {
+      "id": "ch03-q03",
+      "section": "sec-plane-truss",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ],
+      "noDiagramReason": "직각삼각형 2부재 평면 트러스(수평 부재 1–2, 경사 부재 1–3)의 절점 좌표와 하중이 모두 주어졌습니다.",
+      "prompt": "절점 1\\((4.00,\\ 0)\\,\\mathrm{m}\\)에 수직 하향 하중 \\(F_{1y} = -30.0\\,\\mathrm{kN}\\)이 작용하고, 절점 2\\((0,\\ 0)\\)와 절점 3\\((0,\\ 3.00)\\,\\mathrm{m}\\)이 핀 지지된 2부재 평면 트러스가 있습니다(\\(E = 200.0\\,\\mathrm{GPa},\\ A = 5.00\\times 10^{-4}\\,\\mathrm{m^2}\\) 공통). 절점 1의 변위 \\(u_1, v_1\\)과 두 부재의 축 응력 \\(\\sigma_1, \\sigma_2\\)를 구하시오.",
+      "answer": "\\(u_1 = -1.600\\,\\mathrm{mm},\\ v_1 = -6.30\\,\\mathrm{mm}\\), 요소 1(2–1): \\(\\sigma_1 = -80.0\\,\\mathrm{MPa}\\) (압축), 요소 2(3–1): \\(\\sigma_2 = 100.0\\,\\mathrm{MPa}\\) (인장)",
+      "solutionOutline": [
+        "요소 1(2→1, 수평): \\(L_1 = 4.00\\,\\mathrm{m},\\ C_1 = 1,\\ S_1 = 0,\\ \\frac{EA}{L_1} = 25.0\\,\\mathrm{MN/m}\\)이고, 요소 2(3→1, 경사): \\(L_2 = 5.00\\,\\mathrm{m},\\ C_2 = 0.800,\\ S_2 = -0.600,\\ \\frac{EA}{L_2} = 20.0\\,\\mathrm{MN/m}\\)입니다.",
+        "절점 1(자유도 \\(u_1, v_1\\))의 2×2 축소 강성행렬을 조립하면 \\(\\begin{bmatrix} 25.0 + 20.0(0.640) & 20.0(-0.480) \\\\ 20.0(-0.480) & 20.0(0.360) \\end{bmatrix} = \\begin{bmatrix} 37.8 & -9.60 \\\\ -9.60 & 7.20 \\end{bmatrix}\\,\\mathrm{MN/m}\\)입니다.",
+        "\\(\\begin{bmatrix} 37.8 & -9.60 \\\\ -9.60 & 7.20 \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ v_1 \\end{bmatrix} = \\begin{bmatrix} 0 \\\\ -0.0300 \\end{bmatrix}\\)을 풀면 \\(u_1 = -1.600\\,\\mathrm{mm},\\ v_1 = -6.30\\,\\mathrm{mm}\\)입니다.",
+        "축 응력을 계산하면 \\(\\sigma_1 = \\frac{200.0\\times 10^3}{4.00}(-1.600\\times 10^{-3}) = -80.0\\,\\mathrm{MPa}\\) (압축), \\(\\sigma_2 = \\frac{200.0\\times 10^3}{5.00}[0.800(-1.600) - 0.600(-6.30)]\\times 10^{-3} = 100.0\\,\\mathrm{MPa}\\) (인장)입니다."
+      ]
+    },
+    {
+      "id": "ch03-q04",
+      "section": "sec-plane-truss",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ],
+      "noDiagramReason": "좌우 대칭 3부재 수렴 트러스(부재 1: 2–1, 부재 2: 3–1, 중앙 수직 부재 3: 4–1)이므로 좌표와 반사 대칭 조건만으로 명확합니다.",
+      "prompt": "좌우 대칭 평면 트러스의 상단 핀 절점 2\\((-3.00,\\ 4.00)\\), 절점 4\\((0,\\ 4.00)\\), 절점 3\\((3.00,\\ 4.00)\\)이 모두 고정되고, 하단 절점 1\\((0,\\ 0)\\)에 수직 하향 하중 \\(P = 100.0\\,\\mathrm{kN}\\)이 작용합니다(세 부재 모두 \\(E = 200.0\\,\\mathrm{GPa},\\ A = 5.00\\times 10^{-4}\\,\\mathrm{m^2}\\)). 반사 대칭을 적용해 절점 1의 수직 변위 \\(v_1\\)과 중앙 수직 부재 3의 응력 \\(\\sigma_3\\)를 구하시오.",
+      "answer": "\\(v_1 = -1.976\\,\\mathrm{mm}\\), 중앙 수직 부재 응력 \\(\\sigma_3 = 98.8\\,\\mathrm{MPa}\\) (인장)",
+      "solutionOutline": [
+        "수직 대칭선(\\(x = 0\\))으로 왼쪽 절반(부재 1: 2–1, 부재 3 절반: 4–1)만 떼어내면 대칭 조건 \\(u_1 = 0\\), 중앙 부재 단면적 \\(A_{3,\\mathrm{half}} = 2.50\\times 10^{-4}\\,\\mathrm{m^2}\\), 하중 \\(F_{1y,\\mathrm{half}} = -50.0\\,\\mathrm{kN}\\)이 됩니다.",
+        "부재 1(2→1): \\(L_1 = 5.00\\,\\mathrm{m},\\ S_1 = -0.800,\\ k_{1,yy} = \\frac{EA}{L_1}S_1^2 = 20.0(0.640) = 12.80\\,\\mathrm{MN/m}\\)이며, 부재 3 절반(4→1): \\(L_3 = 4.00\\,\\mathrm{m},\\ S_3 = -1,\\ k_{3,yy} = \\frac{E A}{2 L_3} = 12.50\\,\\mathrm{MN/m}\\)입니다.",
+        "반쪽 모델의 1자유도 평형식 \\((12.80 + 12.50)v_1 = -0.0500\\)을 풀면 \\(v_1 = -1.976\\,\\mathrm{mm}\\)이고, 중앙 부재 응력은 \\(\\sigma_3 = E\\frac{-v_1}{L_3} = 200.0\\times 10^3\\frac{1.976\\times 10^{-3}}{4.00} = 98.8\\,\\mathrm{MPa}\\) (인장)입니다."
+      ]
+    },
+    {
+      "id": "ch03-q05",
+      "section": "sec-plane-truss",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ],
+      "noDiagramReason": "2부재 직교 트러스에 절점 1의 30° 경사 롤러 구속이 걸린 2×2 부분 변환 문제입니다.",
+      "prompt": "절점 1\\((0,\\ 0)\\)이 수평면과 반시계 \\(\\alpha = 30^\\circ\\)를 이루는 경사 롤러 위에 놓여 있고(\\(v'_1 = 0\\)), 수평 부재(1–2, \\(\\theta_1 = 0^\\circ\\))와 수직 부재(1–3, \\(\\theta_2 = 90^\\circ\\))의 반대편 절점 2, 3은 고정되어 있습니다(두 부재 모두 \\(\\frac{EA}{L} = 100.0\\,\\mathrm{MN/m}\\)). 절점 1에 전역 수평력 \\(F_{1x} = 100.0\\,\\mathrm{kN},\\ F_{1y} = 0\\)이 작용할 때 (a) 경사면 방향 변위 \\(u'_1\\), (b) 전역 변위 \\(u_1, v_1\\), (c) 경사 롤러 수직 반력 \\(R_{1y'}\\)를 구하시오.",
+      "answer": "(a) \\(u'_1 = 0.866\\,\\mathrm{mm}\\), (b) \\(u_1 = 0.750\\,\\mathrm{mm},\\ v_1 = 0.433\\,\\mathrm{mm}\\), (c) \\(R_{1y'} = 50.0\\,\\mathrm{kN}\\)",
+      "solutionOutline": [
+        "(a) 절점 1의 전역 강성행렬은 수평·수직 강성이 동일하므로 등방성 대각 행렬 \\([K_{11}] = 100.0 [I]\\,\\mathrm{MN/m}\\)입니다.",
+        "(a) 회전 변환 \\([t_1][K_{11}][t_1]^T = 100.0 [I]\\,\\mathrm{MN/m}\\)이고, 회전 하중 벡터는 \\(\\begin{bmatrix} F'_{1x} \\\\ F'_{1y} \\end{bmatrix} = \\begin{bmatrix} \\cos 30^\\circ & \\sin 30^\\circ \\\\ -\\sin 30^\\circ & \\cos 30^\\circ \\end{bmatrix}\\begin{bmatrix} 100.0 \\\\ 0 \\end{bmatrix} = \\begin{bmatrix} 86.6 \\\\ -50.0 \\end{bmatrix}\\,\\mathrm{kN}\\)입니다.",
+        "(a) \\(v'_1 = 0\\)이므로 \\(100.0\\times 10^3 u'_1 = 86.6 \\Rightarrow u'_1 = 0.866\\,\\mathrm{mm}\\)입니다.",
+        "(b) 역변환 \\(\\{d\\} = [t_1]^T\\{d'\\}\\)으로 \\(u_1 = 0.866\\cos 30^\\circ = 0.750\\,\\mathrm{mm},\\ v_1 = 0.866\\sin 30^\\circ = 0.433\\,\\mathrm{mm}\\)입니다.",
+        "(c) 2번 행 평형식 \\(100.0(0) = F'_{1y} + R_{1y'} \\Rightarrow -50.0 + R_{1y'} = 0 \\Rightarrow R_{1y'} = 50.0\\,\\mathrm{kN}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch03-q06",
+      "section": "sec-bar-energy",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-03-energy-load"
+      ],
+      "noDiagramReason": "삼각형 분포 축방향 하중이 걸린 외팔 봉의 2요소 FEM 해석과 해석해 비교 문제입니다.",
+      "prompt": "왼쪽 끝(\\(x = 0\\))이 고정된 길이 \\(L = 2.00\\,\\mathrm{m}\\)인 균일 봉(\\(EA = 100.0\\,\\mathrm{MN}\\))에 \\(T_x(x) = 30.0 x\\,\\mathrm{kN/m}\\)의 선형 분포 축 인장하중이 작용합니다. 동일한 길이(\\(1.00\\,\\mathrm{m}\\))의 2개 봉 요소로 나누어 풀 때 (a) 등가절점하중으로 구한 절점 변위 \\(u_2, u_3\\), (b) 요소 1의 보정 절점력(\\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\))과 고정단 반력 \\(R_1\\), (c) 요소 1·2의 상수 축력과 해석해 \\(N_{\\mathrm{exact}}(x)\\)의 중앙점 값을 비교하시오.",
+      "answer": "(a) \\(u_2 = 0.550\\,\\mathrm{mm},\\ u_3 = 0.800\\,\\mathrm{mm}\\), (b) \\(R_1 = -60.0\\,\\mathrm{kN}\\), (c) \\(N_1 = 55.0\\,\\mathrm{kN},\\ N_2 = 25.0\\,\\mathrm{kN}\\) (중앙점 해석해 \\(N_{\\mathrm{exact}}(0.500)=56.3\\,\\mathrm{kN},\\ N_{\\mathrm{exact}}(1.500)=26.3\\,\\mathrm{kN}\\)과 근접)",
+      "solutionOutline": [
+        "(a) 요소 1(\\(0\\le x\\le 1.00\\)): \\(T_x\\)가 \\(0\\to 30.0\\,\\mathrm{kN/m}\\)(합력 \\(15.0\\,\\mathrm{kN}\\))이므로 \\(\\{f_{0,1}\\} = \\begin{bmatrix} 5.00 \\\\ 10.00 \\end{bmatrix}\\,\\mathrm{kN}\\), 요소 2(\\(1.00\\le x\\le 2.00\\)): \\(T_x\\)가 \\(30.0\\to 60.0\\,\\mathrm{kN/m}\\)이므로 \\(\\{f_{0,2}\\} = \\begin{bmatrix} 20.0 \\\\ 25.0 \\end{bmatrix}\\,\\mathrm{kN}\\)입니다.",
+        "(a) 전역 하중 \\(F_2 = 10.00 + 20.0 = 30.0\\,\\mathrm{kN},\\ F_3 = 25.0\\,\\mathrm{kN}\\)과 요소 강성 \\(k_1 = k_2 = 100.0\\,\\mathrm{MN/m}\\)을 연립해 풀면 \\(u_2 = 0.550\\,\\mathrm{mm},\\ u_3 = 0.800\\,\\mathrm{mm}\\)입니다.",
+        "(b) 요소 1의 보정 절점력 \\([k^{(1)}]\\{d^{(1)}\\} - \\{f_{0,1}\\} = \\begin{bmatrix} -55.0 \\\\ 55.0 \\end{bmatrix} - \\begin{bmatrix} 5.00 \\\\ 10.00 \\end{bmatrix} = \\begin{bmatrix} -60.0 \\\\ 45.0 \\end{bmatrix}\\,\\mathrm{kN}\\)이므로 고정단 반력은 \\(R_1 = -60.0\\,\\mathrm{kN}\\)으로 전체 하중 합력과 평형을 이룹니다.",
+        "(c) 각 요소 내 일정 축력은 \\(N_1 = EA\\frac{u_2}{1.00} = 55.0\\,\\mathrm{kN},\\ N_2 = EA\\frac{u_3 - u_2}{1.00} = 25.0\\,\\mathrm{kN}\\)이며, 해석해 \\(N_{\\mathrm{exact}}(x) = 60.0 - 15.0 x^2\\)의 요소 중앙값(\\(56.3\\,\\mathrm{kN},\\ 26.3\\,\\mathrm{kN}\\))과 \\(1.25\\,\\mathrm{kN}\\) 차이로 근접합니다."
+      ]
+    },
+    {
+      "id": "ch03-q07",
+      "section": "sec-bar-shape",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-03-bar-local"
+      ],
+      "noDiagramReason": "단면적이 선형으로 줄어드는 테이퍼 봉의 1요소·2요소 중앙단면적 근사와 정밀 적분 비교 문제입니다.",
+      "prompt": "왼쪽 끝이 고정(\\(u_1 = 0\\))된 길이 \\(L = 1.00\\,\\mathrm{m}\\)인 테이퍼 봉의 단면적이 \\(A(x) = A_0(1 - 0.500\\frac{x}{L})\\) (\\(A_0 = 8.00\\times 10^{-4}\\,\\mathrm{m^2},\\ E = 200.0\\,\\mathrm{GPa}\\))로 변하고 자유단에 인장력 \\(P = 60.0\\,\\mathrm{kN}\\)이 작용합니다. 각 요소 길이에 대해 중앙점 단면적을 택하는 1요소 모델과 2요소 모델로 자유단 변위 \\(u(L)\\)을 구하고 해석해와 비교하시오.",
+      "answer": "1요소: \\(u(L) = 0.500\\,\\mathrm{mm}\\), 2요소: \\(u(L) = 0.514\\,\\mathrm{mm}\\), 해석해: \\(u_{\\mathrm{exact}}(L) = 0.520\\,\\mathrm{mm}\\)",
+      "solutionOutline": [
+        "1요소(\\(x_{\\mathrm{mid}} = 0.500\\,\\mathrm{m}\\)): \\(A_{\\mathrm{mid}} = 8.00\\times 10^{-4}(0.750) = 6.00\\times 10^{-4}\\,\\mathrm{m^2}\\), \\(k = 120.0\\,\\mathrm{MN/m} \\Rightarrow u(L) = \\frac{60.0\\times 10^3}{120.0\\times 10^6} = 0.500\\,\\mathrm{mm}\\)입니다.",
+        "2요소(\\(L_e = 0.500\\,\\mathrm{m}\\)): 요소 1 중앙(\\(x = 0.250\\,\\mathrm{m}\\)) \\(A_1 = 7.00\\times 10^{-4}\\,\\mathrm{m^2},\\ k_1 = 280\\,\\mathrm{MN/m}\\), 요소 2 중앙(\\(x = 0.750\\,\\mathrm{m}\\)) \\(A_2 = 5.00\\times 10^{-4}\\,\\mathrm{m^2},\\ k_2 = 200\\,\\mathrm{MN/m}\\)입니다.",
+        "직렬 유연도 합: \\(u(L) = \\frac{P}{k_1} + \\frac{P}{k_2} = \\frac{60.0}{280\\times 10^3} + \\frac{60.0}{200\\times 10^3} = 0.2143 + 0.3000 = 0.514\\,\\mathrm{mm}\\)입니다.",
+        "해석해 적분: \\(u_{\\mathrm{exact}}(L) = \\int_0^L \\frac{P}{E A(x)}\\,dx = \\frac{PL}{E A_0 (0.500)}\\ln(2) = 0.750 \\ln(2) = 0.520\\,\\mathrm{mm}\\)로 2요소만으로도 오차가 1.1 % 이내로 수렴합니다."
+      ]
+    },
+    {
+      "id": "ch03-q08",
+      "section": "sec-plane-truss",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ],
+      "noDiagramReason": "3부재 부정정 평면 트러스(절점 1에 3부재 수렴)에서 자유도 2×2를 풀어 각 부재 응력과 평형을 검산하는 종합 문제입니다.",
+      "prompt": "절점 1\\((0,\\ 0)\\)에서 세 부재가 각각 고정 절점 2\\((-3.00,\\ 4.00)\\), 절점 3\\((0,\\ 4.00)\\), 절점 4\\((3.00,\\ 4.00)\\) (단위 \\(\\mathrm{m}\\))에 핀 연결되어 있습니다(\\(E = 200.0\\,\\mathrm{GPa},\\ A = 5.00\\times 10^{-4}\\,\\mathrm{m^2}\\) 공통). 절점 1에 경사진 외력 \\(F_{1x} = 60.0\\,\\mathrm{kN},\\ F_{1y} = -80.0\\,\\mathrm{kN}\\)이 작용할 때 (a) \\(u_1, v_1\\)과 (b) 세 부재 응력 \\(\\sigma_1, \\sigma_2, \\sigma_3\\)를 구하시오.",
+      "answer": "(a) \\(u_1 = 4.17\\,\\mathrm{mm},\\ v_1 = -1.581\\,\\mathrm{mm}\\), (b) \\(\\sigma_1 = 150.6\\,\\mathrm{MPa},\\ \\sigma_2 = 79.1\\,\\mathrm{MPa},\\ \\sigma_3 = -49.4\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        "(a) 절점 1에서 각 고정점으로 향하는 방향코사인과 강성은 1→2(\\(C_1 = -0.600,\\ S_1 = 0.800,\\ k_1 = 20.0\\,\\mathrm{MN/m}\\)), 1→3(\\(C_2 = 0,\\ S_2 = 1,\\ k_2 = 25.0\\,\\mathrm{MN/m}\\)), 1→4(\\(C_3 = 0.600,\\ S_3 = 0.800,\\ k_3 = 20.0\\,\\mathrm{MN/m}\\))입니다.",
+        "(a) 절점 1의 2×2 강성행렬을 조립하면 \\(K_{xx} = 20.0(0.360) + 0 + 20.0(0.360) = 14.40\\,\\mathrm{MN/m}\\), \\(K_{yy} = 20.0(0.640) + 25.0 + 20.0(0.640) = 50.6\\,\\mathrm{MN/m}\\), \\(K_{xy} = 0\\)이므로 \\(u_1 = \\frac{60.0\\times 10^{-3}}{14.40} = 4.17\\,\\mathrm{mm},\\ v_1 = \\frac{-80.0\\times 10^{-3}}{50.6} = -1.581\\,\\mathrm{mm}\\)입니다.",
+        "(b) 각 부재의 \\(\\sigma = \\frac{E}{L}\\begin{bmatrix}-C & -S & C & S\\end{bmatrix}\\{d\\}\\) (여기서는 절점 2, 3, 4가 고정되어 \\(\\sigma = \\frac{E}{L}(-C u_1 - S v_1)\\))에 대입하면 \\(\\sigma_1 = 150.6\\,\\mathrm{MPa}\\) (인장), \\(\\sigma_2 = 79.1\\,\\mathrm{MPa}\\) (인장), \\(\\sigma_3 = -49.4\\,\\mathrm{MPa}\\) (압축)입니다."
+      ]
+    },
+    {
+      "id": "ch03-q09",
+      "section": "sec-bar-shape",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-03-thermal-bar"
+      ],
+      "noDiagramReason": "열팽창 봉과 끝단 탄성 스프링의 연성 평형 계산 문제입니다.",
+      "prompt": "\\(E = 200\\,\\mathrm{GPa}\\), \\(A = 1000\\,\\mathrm{mm^2}\\), \\(L = 1.0\\,\\mathrm{m}\\), \\(\\alpha = 12.0 \\times 10^{-6}\\,\\mathrm{^\\circ C^{-1}}\\)인 봉이 왼쪽 고정되고 오른쪽에 스프링(\\(k_s = 40.0\\,\\mathrm{MN/m}\\))이 부착됩니다. \\(\\Delta T = +100\\,\\mathrm{^\\circ C}\\)일 때 (a) 등가 열하중 \\(F_{\\mathrm{th}}\\)와 자유단 변위 \\(u_2\\), (b) 봉 축응력 \\(\\sigma\\)와 스프링 반력 \\(R_s\\)를 구하시오.",
+      "answer": "(a) \\(F_{\\mathrm{th}} = 240\\,\\mathrm{kN}\\), \\(u_2 = 1.000\\,\\mathrm{mm}\\), (b) \\(\\sigma = -40.0\\,\\mathrm{MPa}\\), \\(R_s = -40.0\\,\\mathrm{kN}\\)",
+      "solutionOutline": [
+        "(a) 봉 강성 \\(k_b = \\frac{EA}{L} = 200\\,\\mathrm{MN/m}\\), 등가 열하중 \\(F_{\\mathrm{th}} = EA\\alpha\\Delta T = 240\\,\\mathrm{kN}\\)입니다. 평형식 \\((200 + 40)u_2 = 240 \\times 10^{-3}\\,\\mathrm{m}\\)에서 \\(u_2 = 1.000\\,\\mathrm{mm}\\)입니다.",
+        "(b) 축응력은 \\(\\sigma = 200 \\times 10^3 \\left(\\frac{1.000}{1000} - 1.200 \\times 10^{-3}\\right) = -40.0\\,\\mathrm{MPa}\\)이고 스프링 반력은 \\(R_s = -40.0 \\times 1.000 = -40.0\\,\\mathrm{kN}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch03-q10",
+      "section": "sec-plane-truss",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-03-2d-global"
+      ],
+      "noDiagramReason": "3부재 평면 트러스의 축소 강성 조립과 응력 복원 계산 문제입니다.",
+      "prompt": "수평 투영 \\(L_x = 2.0\\,\\mathrm{m}\\), \\(E = 200\\,\\mathrm{GPa}\\), \\(A = 4.00 \\times 10^{-4}\\,\\mathrm{m^2}\\)인 3부재 평면 트러스에서 자유 절점 1이 고정 절점 2(\\(120^\\circ\\)), 3(\\(180^\\circ\\)), 4(\\(210^\\circ\\))에 연결되고 \\(F_{1x} = 20.0\\,\\mathrm{kN}\\), \\(F_{1y} = 10.0\\,\\mathrm{kN}\\)이 작용할 때 (a) \\(u_1, v_1\\)과 (b) 세 부재 축응력을 구하시오.",
+      "answer": "(a) \\(u_1 = 0.250\\,\\mathrm{mm}\\), \\(v_1 = 0.356\\,\\mathrm{mm}\\), (b) \\(\\sigma_1 = -9.15\\,\\mathrm{MPa}\\), \\(\\sigma_2 = 25.0\\,\\mathrm{MPa}\\), \\(\\sigma_3 = 34.2\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        "(a) 세 부재 길이 \\(L_1 = 4.00\\,\\mathrm{m}\\), \\(L_2 = 2.00\\,\\mathrm{m}\\), \\(L_3 = \\frac{2.00}{\\cos 30^\\circ} = 2.309\\,\\mathrm{m}\\)의 2×2 전역 강성을 절점 1에서 합산해 풀면 \\(u_1 = 0.2500\\,\\mathrm{mm}\\), \\(v_1 = 0.3557\\,\\mathrm{mm}\\)입니다.",
+        "(b) 응력 행벡터 \\(\\sigma = \\frac{E}{L}(-C u_1 - S v_1)\\)를 각 부재에 적용하면 \\(\\sigma_1 = -9.151\\,\\mathrm{MPa}\\), \\(\\sigma_2 = +25.00\\,\\mathrm{MPa}\\), \\(\\sigma_3 = +34.15\\,\\mathrm{MPa}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch03-q11",
+      "section": "sec-bar-shape",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-03-tapered-bar"
+      ],
+      "noDiagramReason": "테이퍼 봉 2요소 근사와 해석적 적분 엄밀해 오차 비교 문제입니다.",
+      "prompt": "왼쪽 끝(\\(x = 0\\))이 고정된 \\(A(x) = A_0(1 + \\frac{x}{L})\\) (\\(A_0 = 400\\,\\mathrm{mm^2}\\), \\(L = 1.0\\,\\mathrm{m}\\), \\(E = 200\\,\\mathrm{GPa}\\))인 테이퍼 봉의 자유단(\\(x = L\\))에 인장력 \\(P = 80.0\\,\\mathrm{kN}\\)이 작용합니다. (a) 엄밀 적분 변위 \\(u_{\\mathrm{ex}}(L)\\)을 구하고, (b) 2균등 요소 중앙 단면적 근사 변위 \\(u_{2e}(L)\\)과 상대오차를 구하시오.",
+      "answer": "(a) \\(u_{\\mathrm{ex}} = 0.693\\,\\mathrm{mm}\\), (b) \\(u_{2e} = 0.686\\,\\mathrm{mm}\\), 상대오차 \\(1.072\\,\\%\\)",
+      "solutionOutline": [
+        "(a) 치환 적분 \\(u_{\\mathrm{ex}} = \\frac{P L}{E A_0} \\ln(1 + 1) = \\frac{P L}{E A_0} \\ln 2 = (1.000)(0.6931) = 0.6931\\,\\mathrm{mm}\\)입니다.",
+        "(b) 중앙 단면적 \\(A_1 = 500\\,\\mathrm{mm^2}\\), \\(A_2 = 700\\,\\mathrm{mm^2}\\)에서 \\(k_1 = 200\\,\\mathrm{kN/mm}\\), \\(k_2 = 280\\,\\mathrm{kN/mm}\\)이므로 \\(u_{2e} = 80(\\frac{1}{200} + \\frac{1}{280}) = 0.6857\\,\\mathrm{mm}\\)이고 상대오차는 \\(1.072\\,\\%\\)입니다."
+      ]
+    },
+    {
+      "id": "ch03-q12",
+      "section": "sec-bar-energy",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-03-energy-load",
+        "f-03-linear-dist-bar"
+      ],
+      "noDiagramReason": "선형 분포 축 하중 2요소 봉의 등가 절점하중 조립과 엄밀해 대조 문제입니다.",
+      "prompt": "\\(L = 2.0\\,\\mathrm{m}\\), \\(E = 200\\,\\mathrm{GPa}\\), \\(A = 500\\,\\mathrm{mm^2}\\) 봉을 절점 1(\\(x = 0\\)), 절점 2(\\(x = 1.0\\,\\mathrm{m}\\)), 절점 3(\\(x = 2.0\\,\\mathrm{m}\\), 고정)으로 2균등 분할하고 \\(+x\\) 방향 선형 분포하중 \\(q(x) = 6x\\,\\mathrm{kN/m}\\)가 작용합니다. (a) 2균등 요소의 전역 등가 절점하중 벡터 \\(\\{F_0\\}\\)를 구하고, (b) \\(u_1, u_2\\) 및 엄밀해 \\(u(x) = \\frac{12(2^3 - x^3)}{6(2)EA}\\)와의 차이를 구하시오.",
+      "answer": "(a) \\(\\{F_0\\} = [1.000,\\ 6.00,\\ 5.00]^T\\,\\mathrm{kN}\\) (\\(F_1 = 1.000\\,\\mathrm{kN}\\), \\(F_2 = 6.00\\,\\mathrm{kN}\\), \\(F_3 = 5.00\\,\\mathrm{kN}\\)), (b) \\(u_1 = 0.0800\\,\\mathrm{mm}\\), \\(u_2 = 0.0700\\,\\mathrm{mm}\\) (오차 \\(0.00\\,\\%\\))",
+      "solutionOutline": [
+        "(a) 요소 1(\\(q=0, 6\\))에서 \\(f_{01}=1.000\\,\\mathrm{kN}, f_{02}=2.00\\,\\mathrm{kN}\\), 요소 2(\\(q=6, 12\\))에서 \\(f_{02}=4.00\\,\\mathrm{kN}, f_{03}=5.00\\,\\mathrm{kN}\\)이므로 \\(F_1 = 1.000\\,\\mathrm{kN}\\), \\(F_2 = 6.00\\,\\mathrm{kN}\\), \\(F_3 = 5.00\\,\\mathrm{kN}\\)입니다.",
+        "(b) \\(u_3=0\\)을 적용한 뒤에만 첫 두 하중 성분을 씁니다. 축소 방정식 \\(100\\begin{bmatrix} 1 & -1 \\\\ -1 & 2 \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix} = \\begin{bmatrix} 1.000 \\\\ 6.00 \\end{bmatrix}\\)을 풀면 \\(u_1 = 0.0800\\,\\mathrm{mm}\\), \\(u_2 = 0.0700\\,\\mathrm{mm}\\)이며 엄밀해 절점값과 정확히 같습니다.",
+        "전체 분포하중의 합은 12 kN입니다. 고정점에 조립한 5 kN까지 빼면 지지 반력은 \\(R_3=100(u_3-u_2)-5=-12\\) kN이고 합력이 0이 됩니다. 여기서 변위의 단위는 mm입니다."
+      ]
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch03-ox-01",
+        "type": "ox",
+        "claim": "왼쪽 끝이 고정되고 오른쪽 끝이 자유로운(\\(u_1 = 0\\), \\(u_2\\) 자유) 균일 강철 봉을 외력 없이 \\(+50\\,^{\\circ}\\mathrm{C}\\) 균일 가열하면, 절점 변위 \\(u_2 = \\alpha \\Delta T L\\)은 0이 아니지만 축 응력 \\(\\sigma\\)는 0입니다.",
+        "prompt": "왼쪽 끝이 고정되고 오른쪽 끝이 자유로운(\\(u_1 = 0\\), \\(u_2\\) 자유) 균일 강철 봉을 외력 없이 \\(+50\\,^{\\circ}\\mathrm{C}\\) 균일 가열하면, 절점 변위 \\(u_2 = \\alpha \\Delta T L\\)은 0이 아니지만 축 응력 \\(\\sigma\\)는 0입니다.",
+        "answer": "O",
+        "targetAxis": "열하중 구속 봉의 변위 0과 압축 열응력 발생",
+        "explanation": "자유 팽창이 가능한 정정 봉에서는 전체 기하 변형률 \\(\\varepsilon = \\frac{u_2}{L} = \\alpha\\Delta T\\)가 자유 열변형률과 정확히 같으므로, 기계적 변형률 \\(\\varepsilon - \\alpha\\Delta T = 0\\)이 되어 축 응력 \\(\\sigma = E(\\varepsilon - \\alpha\\Delta T) = 0\\)입니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "온도 변화가 있고 절점 변위 \\(u_2\\)가 0이 아니면 봉 내부에 비례하는 열응력도 함께 발생한다고 오인하기 쉽습니다.",
+        "refutation": "응력은 전체 변형률이 아니라 구속으로 억제된 기계적 변형률 \\(\\varepsilon - \\alpha\\Delta T\\)에 비례하므로 자유 열팽창 상태에서는 축 응력이 0입니다."
+      },
+      {
+        "id": "ch03-ox-02",
+        "type": "ox",
+        "claim": "2차원 평면 트러스 봉 요소에서 절점 1과 절점 2의 번호를 서로 맞바꾸어 좌표차를 계산하면 방향코사인 \\(C, S\\)의 부호가 모두 반전되지만, 2차 항으로만 이루어진 4×4 전역 강성행렬 \\([k]\\) 자체는 완전히 동일합니다.",
+        "prompt": "2차원 평면 트러스 봉 요소에서 절점 1과 절점 2의 번호를 서로 맞바꾸어 좌표차를 계산하면 방향코사인 \\(C, S\\)의 부호가 모두 반전되지만, 2차 항으로만 이루어진 4×4 전역 강성행렬 \\([k]\\) 자체는 완전히 동일합니다.",
+        "answer": "O",
+        "targetAxis": "방향코사인 반전에 대한 전역 강성행렬 불변성",
+        "explanation": "전역 강성행렬 \\([k]\\)의 성분은 \\(C^2, S^2, CS\\)처럼 2차 항으로만 이루어져 \\(C, S\\)의 동시 부호 반전에 영향을 받지 않습니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "절점 1과 2의 순서를 바꾸어 \\(C, S\\)의 부호가 모두 뒤집히면 4×4 전역 강성행렬의 비대각 부호도 반전된다고 혼동하기 쉽습니다.",
+        "refutation": "전역 강성행렬 \\([k]\\)는 \\(C^2, S^2, CS\\) 같은 2차 항으로만 구성되어 \\(C, S\\)가 동시에 부호 반전되어도 행렬 성분은 완전히 불변입니다."
+      },
+      {
+        "id": "ch03-ox-03",
+        "type": "ox",
+        "claim": "2사분면(좌상향)으로 놓인 2차원 봉 요소라도 수평선과 이루는 예각의 양수 \\(\\cos, \\sin\\) 값만 넣으면 \\(C^2 + S^2 = 1\\)이 성립하므로 올바른 전역 강성행렬을 얻습니다.",
+        "prompt": "2사분면(좌상향)으로 놓인 2차원 봉 요소라도 수평선과 이루는 예각의 양수 \\(\\cos, \\sin\\) 값만 넣으면 \\(C^2 + S^2 = 1\\)이 성립하므로 올바른 전역 강성행렬을 얻습니다.",
+        "answer": "X",
+        "targetAxis": "2, 4사분면 방향코사인 CS 부호 오류",
+        "explanation": "2사분면에서는 \\(C < 0,\\ S > 0\\)이므로 비대각 결합 항 \\(CS\\)가 음수여야 합니다. 예각 양수만 쓰면 \\(CS\\) 부호가 반대로 들어가 강성행렬이 틀립니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "예각 크기만 맞고 \\(C^2+S^2=1\\) 피타고라스 조건만 만족하면 사분면에 따른 부호는 무관하다고 오해하기 쉽습니다.",
+        "refutation": "2사분면에서는 \\(C < 0,\\ S > 0\\)이므로 비대각 연성 항 \\(CS\\)가 음수여야 하며, 양수 예각만 넣으면 축 방향과 수직 방향의 강성 연성이 반대로 조립됩니다."
+      },
+      {
+        "id": "ch03-ox-04",
+        "type": "ox",
+        "claim": "좌우 대칭인 평면 트러스를 절반만 모델링할 때, 수직 대칭선 위에 정확히 놓인 수직 부재의 단면적과 그 위 절점 하중은 각각 원래 값의 절반으로 입력해야 합니다.",
+        "prompt": "좌우 대칭인 평면 트러스를 절반만 모델링할 때, 수직 대칭선 위에 정확히 놓인 수직 부재의 단면적과 그 위 절점 하중은 각각 원래 값의 절반으로 입력해야 합니다.",
+        "answer": "O",
+        "targetAxis": "반사 대칭선 위 부재 강성 및 하중 절반 분할",
+        "explanation": "대칭선 위에 놓인 부재와 하중은 좌우 대칭 반쪽 모델이 절반씩 공유하므로, 반쪽 모델에는 \\(\\frac{A}{2}\\)와 \\(\\frac{P}{2}\\)를 넣어야 전체 모델과 동일한 변위가 나옵니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "대칭선 위에 정확히 놓인 부재와 절점 하중도 반쪽 모델에 원래 크기 그대로 입력해야 한다고 착각하기 쉽습니다.",
+        "refutation": "대칭 평면 위 부재의 강성과 하중은 좌우 반쪽 구조물이 절반씩 분담하므로 절반 대칭 모델에는 \\(\\frac{A}{2}\\)와 \\(\\frac{P}{2}\\)를 입력해야 합니다."
+      },
+      {
+        "id": "ch03-ox-05",
+        "type": "ox",
+        "claim": "요소마다 축강성 계수 \\(EA\\)가 일정한 1차원 선형 2절점 봉 요소에 일 등가절점하중을 정확히 적분해 적용하면 분포 축방향 하중 아래에서도 절점 변위가 연속체 해석해의 절점값과 정확히 일치하는 초수렴성을 보입니다.",
+        "prompt": "요소마다 축강성 계수 \\(EA\\)가 일정한 1차원 선형 2절점 봉 요소에 일 등가절점하중을 정확히 적분해 적용하면 분포 축방향 하중 아래에서도 절점 변위가 연속체 해석해의 절점값과 정확히 일치하는 초수렴성을 보입니다.",
+        "answer": "O",
+        "targetAxis": "요소별 축강성이 일정한 봉의 절점 변위와 정확한 하중 적분",
+        "explanation": "요소 안에서 \\(EA\\)가 일정하고 형상함수의 기울기도 상수이므로 약형의 내력은 양 끝 변위 차만으로 결정됩니다. 하중 적분이 정확하면 절점 변위는 엄밀해의 절점값과 같습니다. 단면적이 같아도 탄성계수가 요소 안에서 달라지면 이 일치는 보장되지 않습니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "분포 축하중이 걸린 봉은 2절점 선형 요소로는 절점 변위조차 근사치에 그치고 요소 수를 무한히 늘려야만 맞다고 오해하기 쉽습니다.",
+        "refutation": "요소 내 \\(EA\\)가 일정할 때 일 등가절점하중을 정확히 적분해 넣으면 1차원 선형 봉 요소의 절점 변위는 엄밀해의 절점값과 정확히 일치합니다."
+      },
+      {
+        "id": "ch03-ox-06",
+        "type": "ox",
+        "claim": "전역 축과 각도 \\(\\alpha\\)로 기울어진 경사 롤러 지점을 부분 회전 변환 \\([T_1]\\)으로 처리한 뒤에는, 경사면을 따라 미끄러지는 접선 변위 \\(u'_i\\)를 0으로 소거하고 법선 변위 \\(v'_i\\)를 자유롭게 둡니다.",
+        "prompt": "전역 축과 각도 \\(\\alpha\\)로 기울어진 경사 롤러 지점을 부분 회전 변환 \\([T_1]\\)으로 처리한 뒤에는, 경사면을 따라 미끄러지는 접선 변위 \\(u'_i\\)를 0으로 소거하고 법선 변위 \\(v'_i\\)를 자유롭게 둡니다.",
+        "answer": "X",
+        "targetAxis": "경사 롤러의 법선 구속(\\(v'_i=0\\)) 대 접선 자유 혼동",
+        "explanation": "롤러는 경사면 접선(\\(u'_i\\)) 이동은 자유롭게 허용하고 경사면에 수직한 법선 방향 변위(\\(v'_i = 0\\))만 구속합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "경사 롤러 국소 좌표계에서 미끄러지는 접선 변위 \\(u'_i\\)와 수직 법선 변위 \\(v'_i\\) 중 어느 성분을 구속할지 거꾸로 혼동하기 쉽습니다.",
+        "refutation": "롤러는 경사면 접선 방향(\\(u'_i\\)) 이동을 자유롭게 허용하고 경사면에 수직한 법선 방향 변위(\\(v'_i=0\\))만 구속합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch03-bogi-01",
+        "type": "bogi",
+        "stem": "1차원 봉 요소의 선형 형상함수, 2차원 평면 트러스 변환, 분포 축하중 등가절점하중에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "2절점 봉 요소의 변위 다항식에 상수항과 이차항만 넣은 \\(u(x) = a_1 + a_2 x^2\\)을 쓰더라도 미지수 개수가 절점 수와 같으므로 메쉬 세분화 시 해석해로 수렴합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "전역 변위로부터 2D 봉 축 응력을 구하는 \\(\\sigma = \\frac{E}{L}[-C, -S, C, S]\\{d\\}\\)에서는 방향코사인 \\(C, S\\)가 반드시 벡터 \\(\\{d\\}\\)의 절점 1→2 방향과 일치해야 인장·압축 부호가 맞습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "경사 롤러가 절점 \\(i\\) 한 곳에만 있을 때는 해당 절점의 2×2 블록에만 회전 행렬 \\([t_i]\\)을 넣고 나머지는 단위 행렬로 둔 \\([T_1]\\)으로 변환해 \\(v'_i = 0\\)을 구속합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "분포 축방향 하중을 일 등가절점하중 \\(\\{f_0\\}\\)로 치환해 변위를 푼 뒤에도 요소 양 끝의 실제 절점 내력은 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 보정해 복원해야 합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄷ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄹ",
+          "ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 4,
+        "explanation": "ㄱ은 거짓입니다: 일차항이 빠지면 일정 변형률 상태(완비성)를 표현하지 못해 수렴이 보장되지 않습니다. ㄴ은 참입니다: 응력 식은 \\(C, S\\)의 1차항이므로 1→2 순서가 틀리면 부호가 반전됩니다. ㄷ은 참입니다: 해당 절점만 부분 회전해 \\(v'_i = 0\\)을 구속하고 역변환합니다. ㄹ은 참입니다: 분포하중의 등가절점하중을 빼야 실제 끝단 내력이 복원됩니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "절점 수와 계수 수만 맞추면 1차항이 빠진 다항식도 수렴하거나 응력 식에서 \\(C, S\\) 방향 순서를 바꿔도 괜찮다고 오해하기 쉽습니다.",
+        "refutation": "완비성을 위해 1차항이 필수이며 응력 식은 \\(C, S\\)의 1차 선형 결합이므로 절점 1→2 방향과 일관되게 부호를 맞춰야 합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch03-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "한 해석자가 좌우 대칭 평면 트러스와 가열된 구속 봉, 분포 축하중 봉을 해석하며 다음 세 가지 실수를 저질렀습니다: ① 2사분면(좌상향 \\(120^{\\circ}\\)) 부재의 강성행렬에 예각 \\(60^{\\circ}\\)의 양수 \\(\\cos 60^{\\circ}, \\sin 60^{\\circ}\\)를 그대로 넣어 조립했습니다, ② 양단 고정 강봉에 \\(\\Delta T > 0\\)을 주고 \\(u_1 = u_2 = 0\\)이 나왔으므로 축 응력을 \\(\\sigma = 0\\)으로 보고했습니다, ③ 선형 분포 축하중(\\(x=0\\)에서 \\(0\\), \\(x=L\\)에서 \\(q_0\\))을 양 끝 절점에 절반씩 나누어 넣고 변위를 푼 뒤 \\([k]\\{d\\}\\)만으로 절점 내력을 복원했습니다. ① 2사분면 방향코사인 부호 오류의 영향과 교정, ② 구속 열응력 복원 식과 물리 부호, ③ 일 등가절점하중 배분 비율과 내력 복원 보정식을 각각 서술하시오.",
+        "modelAnswer": "첫째, 2사분면(120°) 부재는 절점 1에서 절점 2로 갈 때 \\(C = \\cos 120^{\\circ} = -0.500 < 0\\), \\(S = \\sin 120^{\\circ} = +0.866 > 0\\)이므로 비대각 결합 성분 \\(CS\\)가 음수여야 합니다. 예각 60°의 양수 코사인을 쓰면 \\(CS\\) 부호가 반대로 들어가 전역 강성행렬의 결합 항이 틀리고 응력의 크기나 부호도 달라질 수 있으므로 반드시 좌표차 \\(C = \\frac{x_2 - x_1}{L},\\ S = \\frac{y_2 - y_1}{L}\\)로 부호를 유지해야 합니다. 둘째, 양단 고정 승온 봉은 기하 변형률 \\(\\varepsilon = 0\\)이지만 자유 열팽창 \\(\\alpha\\Delta T\\)가 구속되므로 응력은 \\(\\sigma = E(\\varepsilon - \\alpha\\Delta T) = -E\\alpha\\Delta T\\)의 압축 응력이 발생합니다. 셋째, 삼각형 분포 축하중은 형상함수 가중 적분 \\(\\{f_s\\} = \\int_0^L [N]^T T_x\\,dx\\)에 따라 0쪽 절점에 총합 \\(F\\)의 \\(\\frac{1}{3}\\), 피크쪽 절점에 \\(\\frac{2}{3}\\)로 배분해야 하며, 변위 풀이 후 실제 절점 내력은 등가절점하중을 차감한 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 복원해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [2사분면 방향코사인 교정] \\(120^{\\circ}\\) 부재는 \\(C < 0,\\ S > 0\\)이라 \\(CS < 0\\)임 → 예각 양수 대입 시 비대각 결합 부호가 뒤집히므로 좌표차 정의 \\(\\frac{x_2-x_1}{L},\\ \\frac{y_2-y_1}{L}\\)로 부호를 지켜야 함을 밝힙니다.",
+          "[1점] [열응력 복원식 및 부호 교정] 양단 고정 시 \\(\\varepsilon = 0\\)이어도 열팽창 구속으로 응력이 0이 아님 → \\(\\sigma = E(\\varepsilon - \\alpha\\Delta T) = -E\\alpha\\Delta T\\) 압축 응력 발생을 제시합니다.",
+          "[1점] [삼각형 등가하중 배분 및 내력 보정] 삼각형 분포는 일 등가 적분으로 0쪽 \\(\\frac{1}{3}F\\), 피크쪽 \\(\\frac{2}{3}F\\)로 배분함 → 후처리 절점 내력은 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 등가하중을 차감해 복원함을 밝힙니다."
+        ],
+        "acceptedEquivalents": [
+          "선형 분포 공식 \\(f_{01}=\\frac{L}{6}(2q_1+q_2),\\ f_{02}=\\frac{L}{6}(q_1+2q_2)\\)에 \\(q_1=0, q_2=q_0\\) 대입 전개 인정",
+          "열하중 반력 복원으로 \\(\\{f\\} = [k]\\{d\\} - \\{f_{\\mathrm{th}}\\}\\)에서 압축 축력 \\(-EA\\alpha\\Delta T\\) 도출 인정",
+          "2사분면 각도 \\(\\theta = 120^\\circ\\) 대신 \\(90^\\circ < \\theta < 180^\\circ\\) 일반 서술 인정"
+        ],
+        "negativeConstraints": [
+          "2사분면 부재의 CS 항이 양수라거나 C²+S²=1만 맞으면 예각을 써도 된다고 서술하면 1번 항목 0점 처리",
+          "양단 고정 승온 봉의 축 응력이 0이거나 인장(+EαΔT)이라고 서술하면 2번 항목 0점 처리",
+          "삼각형 분포를 절반(\\(\\frac{1}{2}\\))씩 나누어 넣거나 [k]{d}만으로 내력을 복원해도 된다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "방향코사인",
+          "CS 부호",
+          "열응력",
+          "압축",
+          "일 등가절점하중",
+          "등가하중 차감"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

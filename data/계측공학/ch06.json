@@ -1,0 +1,1435 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A4-signal-measurement",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "subject": "계측공학",
+  "chapterNumber": 6,
+  "chapterTitle": "아날로그 전기 소자와 계측 (Analog Electrical Devices and Measurements)",
+  "summary": "D'Arsonval 계기 원리와 전류계(직렬) 대 전압계(병렬) 연결법, 그리고 저항 센서의 자체 발열 한계를 정립합니다. 이어서 휘트스톤 브리지의 평형 조건, 영위법 대 편위법과 등저항 단일 활성 선형 직결식, 그리고 단간 임피던스 전압 분배에 의한 부하 오차와 단위 이득 버퍼 절연 원리를 통합합니다.",
+  "keywords": [
+    "전류계와 전압계",
+    "휘트스톤 브리지",
+    "영위법과 편위법",
+    "부하 오차",
+    "입력 임피던스"
+  ],
+  "chapterIntro": {
+    "summary": "전기 신호를 지시하는 D'Arsonval 계기의 연결법과 자체 발열 한계, 미소 저항 변화를 정밀 측정하는 휘트스톤 브리지의 영위법·편위법, 그리고 계측기 연결 자체가 값을 바꾸는 부하 오차와 버퍼 해결책을 다룹니다.",
+    "question": "센서가 만든 전기 신호를 계측기로 재려고 연결하는 행위 자체가 왜 원래 전압을 깎아내릴 수 있으며, 브리지와 버퍼 회로로 어떻게 정밀 측정하나요?",
+    "prerequisite": "[[ch01:sec-calibration-sensitivity|1장]]의 정적 민감도와 오차 개념, 그리고 옴의 법칙(\\(V = IR\\)) 수준의 기초 회로 지식을 전제합니다.",
+    "nextLink": "이 장에서 조절하고 계측한 아날로그 전압 신호는 [[ch07:sec-sampling-nyquist|7장]]에서 표본화와 양자화를 거쳐 디지털 데이터로 변환됩니다.",
+    "misconception": "「계측기를 붙이는 행위는 원래 회로에 영향을 주지 않으며, 브리지 회로는 어떤 방식이든 전원 변동과 무관하다」고 생각하기 쉽습니다. 실제로는 \\(\\frac{Z_m}{Z_m + Z_1}\\)만큼 전압이 떨어지는 부하 오차가 생기며, 편위법 브리지는 전원 표류가 비례 오차로 직결됩니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "전류계·전압계가 D'Arsonval 계기 구조로 전류를 재는 원리를 설명할 수 있습니다.",
+      "text": "전류계·전압계가 D'Arsonval 계기 구조로 전류를 재는 원리를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-analog-meters"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "휘트스톤 브리지의 평형 조건을 계산하고, 영위법과 편위법을 구분할 수 있습니다.",
+      "text": "휘트스톤 브리지의 평형 조건을 계산하고, 영위법과 편위법을 구분할 수 있습니다.",
+      "relatedSections": [
+        "sec-bridge-circuits"
+      ],
+      "relatedFormulas": [
+        "bridge-balance"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "부하 오차의 원인을 설명하고, 계측기의 입력 임피던스가 부하 오차에 미치는 영향을 계산할 수 있습니다.",
+      "text": "부하 오차의 원인을 설명하고, 계측기의 입력 임피던스가 부하 오차에 미치는 영향을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-loading-error"
+      ],
+      "relatedFormulas": [
+        "loading-error"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "6장 아날로그 전기 소자와 계측 핵심 참조표 및 결정 지도",
+    "headers": [
+      "구분 영역",
+      "핵심 관계식",
+      "이상 임피던스 및 전원 민감도",
+      "적용 용도 및 설계 경계"
+    ],
+    "headersPlain": [
+      "구분 영역",
+      "핵심 관계식",
+      "이상 임피던스 및 전원 민감도",
+      "적용 용도 및 설계 경계"
+    ],
+    "rows": [
+      [
+        "전류계 대 전압계",
+        "D'Arsonval 코일 토크 = 스프링 복원력",
+        "전류계 직렬(\\(Z_m \\to 0\\)), 전압계 병렬(\\(Z_m \\to \\infty\\))",
+        "전압계는 계기에 큰 직렬 저항을 붙여 미소 전류로 전압 판독; 고속 파형은 오실로스코프"
+      ],
+      [
+        "휘트스톤 브리지 영위법",
+        "\\(\\frac{R_2}{R_1} = \\frac{R_4}{R_3}\\)",
+        "전원 \\(E_i\\) 약분(변동 무관), 평형 전류 0(부하 오차 0)",
+        "가변 저항 \\(R_2\\) 조절로 평형 복원; 느린 정적 고정밀 측정 적합"
+      ],
+      [
+        "휘트스톤 브리지 편위법",
+        "\\(E_o = E_i\\left(\\frac{R_1}{R_1+R_2} - \\frac{R_3}{R_3+R_4}\\right)\\)",
+        "\\(E_o \\propto E_i\\)(전원 표류 직접 전파), 검출단 \\(Z_m \\to \\infty\\) 필요",
+        "고속 동적 실시간 측정 적합; 등저항 단일 활성 \\(\\frac{E_o}{E_i} \\approx \\frac{\\Delta R}{4R}\\)"
+      ],
+      [
+        "센서 자체 발열 한계",
+        "초기 평형 등저항 브리지(\\(R_1=R_2=R\\)): \\(P_1 = \\frac{E_i^2}{4R} \\le P_{\\max} \\Rightarrow E_{i,\\max} = 2\\sqrt{P_{\\max} R}\\)",
+        "단일 저항 직접 인가 \\(P = \\frac{E_s^2}{R}\\)(\\(E_{s,\\max}=\\sqrt{P_{\\max}R}\\)), 등저항 브리지 분압(\\(E_1 = \\frac{E_i}{2}\\))으로 센서 암 소비전력 \\(\\frac{E_i^2}{4R}\\)",
+        "감도만 보고 \\(E_i\\)를 무리하게 높이면 RTD, 스트레인 게이지 물리량 자체가 왜곡"
+      ],
+      [
+        "단간 부하 오차와 버퍼",
+        "\\(\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m + Z_1}\\)",
+        "\\(Z_m \\gg Z_1\\)일수록 \\(E_m \\to E_1\\)",
+        "버퍼(\\(Z_{\\mathrm{in}} \\gg Z_1\\), \\(Z_{\\mathrm{out}} \\ll Z_{\\mathrm{DAQ}}\\))는 이득 1이어도 부하 오차 해소"
+      ]
+    ],
+    "footnote": "6장 3단 사다리: 1단 평형 조건으로 영위법 미지 저항 산출 → 2단 ΔR에서 개방 편위 출력 E_o 계산 → 3단 등가 출력 임피던스 Z_th와 계기 입력 임피던스 Z_m 결합으로 실제 전압 E_m 및 부하 오차 판정."
+  },
+  "stageAssets": {
+    "causal-ch06-concepts": {
+      "id": "causal-ch06-concepts",
+      "targetSection": "sec-analog-meters",
+      "driver": "causal-board",
+      "tabLabel": "6장 아날로그 계기, 휘트스톤 브리지, 부하 오차 인과 보드",
+      "title": "D'Arsonval 계기의 직렬과 병렬 연결에서 휘트스톤 브리지 영위법과 편위법과 단간 임피던스 부하 오차 및 버퍼 절연으로 이어지는 흐름",
+      "states": [
+        {
+          "btn": "1. D'Arsonval 계기와 연결법",
+          "chain": "오목 곡면 자극과 원통 철심이 만든 방사형 자기장 속 코일 전자기 토크 = 스프링 복원력 평형 → 바늘 회전각 ∝ 전류 / 전류계는 직렬(내부저항 극소), 전압계는 큰 직렬저항 붙여 병렬(입력저항 극대)",
+          "chunks": [
+            "\\text{전류계: 직렬 }(Z_m \\to 0), \\qquad \\text{전압계: 병렬 }(Z_m \\to \\infty)"
+          ],
+          "note": "빠르게 변하는 파형, 주파수, 위상차를 시간축으로 직접 관측할 때는 오실로스코프를 사용합니다."
+        },
+        {
+          "btn": "2. 휘트스톤 브리지 평형과 영위법",
+          "chain": "마름모 4저항 회로에서 검류계 전류 0(등전위) 도달 → 분기 전류 약분 → 전원 전압과 무관한 저항비 평형 조건 성립",
+          "chunks": [
+            "\\frac{R_2}{R_1} = \\frac{R_4}{R_3} \\quad (E_i\\text{ 변동 무관})"
+          ],
+          "note": "영위법은 전원 변동에 영향을 받지 않고 평형 시 전류가 0이라 검류계 부하 오차도 없지만, 저항 조절 때문에 느린 정적 측정에 맞습니다."
+        },
+        {
+          "btn": "3. 편위법과 자체 발열 한계",
+          "chain": "저항 고정 후 불균형 전압 \\(E_o\\) 직접 판독 → 고속 동적 실시간 측정 가능 / 단, 출력이 전원 \\(E_i\\)에 비례하고 과도한 \\(E_i\\)는 센서 자체 발열 유발",
+          "chunks": [
+            "E_o = E_i\\left(\\frac{R_1}{R_1+R_2} - \\frac{R_3}{R_3+R_4}\\right), \\qquad \\frac{E_o}{E_i} \\approx \\frac{\\Delta R}{4R}"
+          ],
+          "note": "허용 전력 \\(P_{\\max}\\)에서 인가 전압 상한 \\(E_{i,\\max} = 2\\sqrt{P_{\\max} R}\\)을 먼저 확인하고 정밀 정전압원을 써야 합니다."
+        },
+        {
+          "btn": "4. 단간 부하 오차와 버퍼 증폭기",
+          "chain": "출력 임피던스 \\(Z_1\\)과 후단 입력 임피던스 \\(Z_m\\)이 전압 분배 형성 → \\(Z_m\\)이 충분치 않으면 측정 전압 하락 → 고입력, 저출력 버퍼 증폭기로 단간 분리",
+          "chunks": [
+            "\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m + Z_1}, \\qquad Z_{\\mathrm{in}} \\gg Z_1,\\ Z_{\\mathrm{out}} \\ll Z_{\\mathrm{DAQ}}"
+          ],
+          "note": "단위 이득 버퍼는 입력 임피던스가 커서 센서에서 끌어오는 전류가 작고 출력 임피던스가 낮아 기록계 부하에 따른 전압 강하도 작습니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-analog-meters",
+        "num": "6.1절",
+        "heading": "전류계와 전압계의 원리",
+        "topicTag": "D'Arsonval 계기, 전류계 직렬 연결, 전압계 병렬 연결, 오실로스코프, 자체 발열",
+        "defaultAsset": "fig-ch06-darsonval",
+        "assets": [
+          "fig-ch06-darsonval",
+          "fig-ch06-meter-placement",
+          "fig-ch06-voltmeter",
+          "causal-ch06-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-am-b1",
+            "anchor": "아날로그 전류계와 전압계의 기본 구조인 D'Arsonval 계기는 방사형 자기장 속 코일의 전자기 토크와 스프링 복원력이 균형을 이루는 각도로 전류를 지시합니다.",
+            "prose": "물리량이 전기 신호로 변환된 뒤 이를 직접 지시하는 대부분의 아날로그 전류계와 전압계는 **D'Arsonval 계기(D'Arsonval movement)**를 핵심으로 씁니다. 오목한 곡면 N, S 자극과 중앙의 연철 원통 철심 사이 공극에는 **방사형(radial) 자기장**이 형성되어 코일이 어느 각도로 돌아가더라도 코일 면과 자기장이 항상 평행(코일 면의 법선 벡터와는 항상 수직)을 이루어 전자기력이 항상 코일 팔에 수직으로 작용합니다. 이 방사형 자기장 안에 놓인 코일에 전류가 흐르면 회전각과 무관하게 전류에 비례하는 일정한 전자기 토크(\\(T_m = NBIA\\))가 발생해 코일이 돌아가고, 이 회전이 복원 스프링의 탄성 토크(\\(T_s = k_s\\theta\\))와 맞서는 지점에서 바늘이 멈춥니다.\n\n평탄한 평행 자기장이라면 회전각 \\(\\theta\\)에 따라 \\(\\cos\\theta\\) 항이 끼어들어 눈금이 비선형으로 찌그러지지만, 곡면 자극과 원통 철심이 만든 방사형 자기장 덕분에 평형 조건 \\(NBIA = k_s\\theta\\)에서 바늘의 편향각 \\(\\theta\\)가 코일 전류 \\(I\\)에 선형 비례하므로 눈금판에 균일한 간격으로 전류값을 새길 수 있습니다. 한편 시간에 따라 빠르게 변하는 신호의 파형, 주파수, 위상차를 눈으로 직접 확인해야 할 때는 세로축 전압, 가로축 시간으로 화면에 그려 주는 **오실로스코프(oscilloscope)**를 사용합니다.\n\n거울 눈금판이 달린 아날로그 지시 계기를 읽을 때는 시차 오차를 막기 위해 바늘 정면으로 눈 위치를 옮긴 뒤 거울 속 바늘 상과 실제 바늘이 하나로 완전히 겹치는 위치에서 눈금을 판독해야 합니다. 옆에서 비스듬히 어림짐작하면 바늘과 눈금판 사이 간격 때문에 계통적인 읽기 오차가 생깁니다.",
+            "stageState": {
+              "assetId": "fig-ch06-darsonval",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "D'Arsonval 계기 평형 원리와 시차 오차 제거",
+              "items": [
+                "평형 원리: 오목 곡면 자극과 연철 원통 철심이 만드는 방사형 자기장 덕분에 모든 회전각에서 전자기 토크(\\(T_m = NBIA\\))가 각도에 무관하게 전류에 비례하며, 복원 스프링의 탄성 토크(\\(T_s = k_s\\theta\\))와 평형을 이루어 편향각 \\(\\theta\\)가 전류 \\(I\\)에 선형 비례합니다.",
+                "거울 눈금 판독: 실제 바늘과 거울에 비친 상이 정확히 겹칠 때 시선이 눈금판에 수직이 되어 시차 오차가 사라집니다.",
+                "오실로스코프 역할: 관성이 있는 기계 바늘은 빠른 동적 신호를 못 따라가므로, 고주파 파형과 주파수, 위상차 관측에는 오실로스코프를 씁니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-am-b2",
+            "anchor": "전류계는 회로를 끊고 직렬로 끼워 넣어 통과 전류를 재며, 전압계는 D'Arsonval 계기에 큰 직렬 저항을 붙인 뒤 두 지점에 병렬로 걸쳐 전압을 잽니다.",
+            "prose": "같은 D'Arsonval 계기를 쓰더라도 전류계와 전압계는 회로 연결 방식과 내부 저항 설계가 정반대입니다.\n\n- **전류계(ammeter):** 측정하려는 회로를 끊고 **직렬**로 끼워 넣어 회로 전류가 계기를 그대로 통과하게 합니다. 원래 전류를 방해하지 않으려면 이상 내부 저항은 \\(0\\)에 가까워야 합니다.\n- **전압계(voltmeter):** D'Arsonval 계기에 **큰 저항을 직렬**로 붙여 전체 입력 저항을 크게 만든 뒤, 측정할 두 지점 양단에 **병렬**로 연결합니다. 그러면 계기로 아주 작은 전류만 흘러들어 두 지점 사이의 전압에 비례하는 편향을 만듭니다.\n\n자전거 발전기와 전조등 회로라면 전류계는 발전기와 전조등 사이에 직렬로 끼우고, 전압계는 전조등 양단에 병렬로 걸쳐 연결합니다.\n\n예를 들어 직렬 저항을 합쳐 전체 내부 저항이 \\(100\\,\\mathrm{k\\Omega}\\)인 전압계에 \\(0.05\\,\\mathrm{mA}\\)의 미소 전류가 흐른다면 두 지점 사이 전압은 \\(V = IR = (0.05 \\times 10^{-3})(100 \\times 10^3) = 5\\,\\mathrm{V}\\)로 환산됩니다. 전류계를 병렬로 잘못 꽂으면 낮은 내부 저항 때문에 단락 과전류가 흘러 계기가 손상되고, 전압계를 직렬로 잘못 꽂으면 큰 내부 저항 때문에 회로 전류가 거의 차단되므로 연결 방식을 절대 혼동해서는 안 됩니다.",
+            "stageState": {
+              "assetId": "fig-ch06-meter-placement",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "전류계 직렬 연결과 전압계 병렬 연결의 임피던스 설계",
+              "chunks": [
+                "V = I R_{\\mathrm{meter}}, \\qquad Z_{\\mathrm{ammeter}} \\to 0, \\qquad Z_{\\mathrm{voltmeter}} \\to \\infty"
+              ],
+              "items": [
+                "전류계 조건: 회로를 끊고 직렬로 삽입하므로 원래 회로 전류를 방해하지 않도록 내부 저항이 최대한 작아야 합니다.",
+                "전압계 조건: 측정 대상 양단에 병렬로 걸치므로 계기 쪽으로 분기되는 전류를 최소화해 원래 단자 전압을 유지하도록 큰 직렬 저항을 넣습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-am-b3",
+            "anchor": "저항 센서의 출력 전압을 키우려고 인가 전압을 무리하게 높이면 자체 발열이 일어나 측정 물리량이 왜곡되며, 초기 평형 등저항 브리지(\\(R_1 = R_2 = R\\))에서는 센서 암 소비전력 \\(P_1 = \\frac{E_i^2}{4R} \\le P_{\\max}\\)에서 \\(E_{i,\\max} = 2\\sqrt{P_{\\max} R}\\) 상한이 정해집니다.",
+            "prose": "전압계의 큰 직렬 저항이 계기 전류를 제한해 전압에 비례하는 편향을 만드는 것과 마찬가지로, 저항 기반 센서(RTD, 스트레인 게이지 등)를 구동할 때도 전류와 소비전력 제한을 반드시 지켜야 합니다.\n\n단일 저항 센서에 전압 \\(E_s\\)를 직접 걸면 소비전력이 \\(P = \\frac{E_s^2}{R}\\)로 커지므로 허용 전력 \\(P_{\\max}\\)에서 직접 인가 상한은 \\(E_{s,\\max} = \\sqrt{P_{\\max} R}\\)입니다. 한편 **초기 평형 등저항 브리지**(\\(R_1 = R_2 = R\\))에서는 센서 암에 인가전압의 절반(\\(E_1 = \\frac{E_i}{2}\\))이 분압되어 걸리므로 센서 암 소비전력은 \\(P_1 = \\frac{E_1^2}{R} = \\frac{E_i^2}{4R} \\le P_{\\max}\\)가 되고, 이로부터 브리지 인가전압 상한 \\(E_{i,\\max} = 2\\sqrt{P_{\\max} R}\\)을 먼저 계산해 그보다 낮게 운용해야 **자체 발열(self-heating)**로 인한 측정 물리량 왜곡을 막을 수 있습니다.\n\n특히 작은 저항 온도계(RTD)나 소형 스트레인 게이지는 열방출 면적이 좁아 몇 밀리와트의 전력만 넘겨도 센서 온도가 주위 매질보다 눈에 띄게 올라갑니다. 따라서 감도를 높이려고 전원 전압을 무작정 올리기 전에 허용 전력 \\(P_{\\max}\\)에서 계산한 인가전압 상한을 먼저 확정하고 그 아래에서 증폭기로 이득을 보충하는 것이 정석입니다.",
+            "stageState": {
+              "assetId": "fig-ch06-voltmeter",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "저항 센서 자체 발열 한계와 브리지 인가전압 상한",
+              "chunks": [
+                "E_{s,\\max} = \\sqrt{P_{\\max} R}, \\qquad E_{i,\\max} = 2\\sqrt{P_{\\max} R}"
+              ],
+              "items": [
+                "분압 2배 여유: 초기 평형 등저항 브리지에서는 센서 암에 인가전압의 절반(\\(\\frac{E_i}{2}\\))만 걸리므로 소비전력이 \\(\\frac{E_i^2}{4R}\\)가 되어 단일 직접 인가보다 브리지 전원 상한이 2배 넓습니다.",
+                "설계 원칙: 자체 발열은 측정하려는 온도나 변형률에 계통적 편향을 심으므로, 전원 상한을 넘겨 신호를 키우기보다 허용 전압 이내에서 저잡음 계측 증폭기를 후단에 붙입니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch06-meter-placement",
+            "title": "끊고 들어가는 것과 걸쳐 붙는 것",
+            "anchorText": "**2. 전류계 대 전압계 연결**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 124 640 286' role='img' aria-label='전원과 저항으로 이루어진 고리 회로. 위 도선이 끊기고 그 자리에 전류계 동그라미가 들어가 있으며, 저항의 양쪽 마디에 걸쳐 전압계 동그라미가 따로 붙어 있다'><path d='M140.00 180.00 L294.00 180.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M346.00 180.00 L500.00 180.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M140.00 320.00 L500.00 320.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M140.00 180.00 L140.00 237.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M140.00 263.00 L140.00 320.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M500.00 180.00 L500.00 218.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M500.00 282.00 L500.00 320.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M420.00 180.00 L420.00 224.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M420.00 276.00 L420.00 320.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle data-group=\"body\" cx='140.00' cy='250.00' r='13.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='164.00' y='245.00' font-size='15.75' fill='#c62828' text-anchor='middle'>+</text><text x='164.00' y='265.00' font-size='15.75' fill='#1f5fa8' text-anchor='middle'>−</text><path d='M500.00 218.00 L500.00 230.00 L507.00 232.22 L493.00 236.67 L507.00 241.11 L493.00 245.56 L507.00 250.00 L493.00 254.44 L507.00 258.89 L493.00 263.33 L507.00 267.78 L500.00 270.00 L500.00 282.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='420.00' cy='180.00' r='4.00' fill='#3a4252'/><circle cx='420.00' cy='320.00' r='4.00' fill='#3a4252'/><circle data-group=\"body\" cx='320.00' cy='180.00' r='26.0' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='320.00' y='186.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>A</text><circle data-group=\"body\" cx='420.00' cy='250.00' r='26.0' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='420.00' y='256.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>V</text><text x='320' y='141' font-size='15.75' fill='#1f2933' text-anchor='middle'>전류계</text><text x='386.00' y='256.00' font-size='15.75' fill='#1f2933' text-anchor='end'>전압계</text><text x='120.00' y='256.00' font-size='15.75' fill='#1f2933' text-anchor='end'>발전기</text><text x='515' y='256' font-size='15.75' fill='#1f2933' text-anchor='start'>전조등</text><text x='320.00' y='380.00' font-size='13.89' fill='#6b7280' text-anchor='middle'>전류계는 도선을 끊고 들어가고, 전압계는 두 마디에 걸쳐 붙습니다</text><text x='320.00' y='402.00' font-size='13.89' fill='#6b7280' text-anchor='middle'>직렬과 병렬은 성질의 이름이 아니라 회로도 위의 자리입니다</text></svg>",
+            "afterParagraph": 3,
+            "groundClass": "device"
+          },
+          {
+            "id": "fig-ch06-darsonval",
+            "title": "D'Arsonval 계기 — 코일 토크와 스프링이 맞서는 각",
+            "anchorText": "**1. D'Arsonval 계기 원리**",
+            "groundClass": "other",
+            "rationale": "오목 곡면 N, S 자극과 중앙 연철 원통 철심이 만드는 방사형 자기장 B 속에서 코일 도선(⊙, ⊗)에 작용하는 전자기력 F(도체 테두리 밀착)가 모든 회전각에서 일정한 시계 방향 토크를 만들어 복원 스프링과 선형 평형(θ ∝ I)을 이룸을 보인다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 340' role='img' aria-label='왼쪽은 오목 곡면 N극과 S극이 연철 원통 철심을 감싸 형성한 방사형 자기장 B 속 코일 단면으로, 왼쪽 도선 ⊙(나옴) 상단에 밀착된 위쪽 힘 F와 오른쪽 도선 ⊗(들어감) 하단에 밀착된 아래쪽 힘 F가 모든 회전각에서 일정한 시계 방향 토크를 만든다. 오른쪽은 눈금 0에서 시계 방향으로 편향된 바늘과 회전축의 나선형 복원 스프링이 균형을 이루는 D’Arsonval 계기다'><rect x='4' y='4' width='632' height='332' rx='10' fill='#f8fafc' stroke='#e2e8f0' stroke-width='1.2'/><text x='178' y='34' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#334155' text-anchor='middle'>방사형 자기장 <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>B</tspan></text><path data-group='body' d='M26.0 80.3 L133.7 80.3 A86.0 86.0 0 0 0 133.7 227.7 L26.0 227.7 Q22.0 227.7 22.0 223.7 L22.0 84.3 Q22.0 80.3 26.0 80.3 Z' fill='#fde8d8' stroke='#D55E00' stroke-width='1.8' stroke-linejoin='round'/><path data-group='body' d='M330.0 80.3 L222.3 80.3 A86.0 86.0 0 0 1 222.3 227.7 L330.0 227.7 Q334.0 227.7 334.0 223.7 L334.0 84.3 Q334.0 80.3 330.0 80.3 Z' fill='#dbeafe' stroke='#0072B2' stroke-width='1.8' stroke-linejoin='round'/><text x='57' y='160' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#D55E00' text-anchor='middle'>N</text><text x='299' y='160' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#0072B2' text-anchor='middle'>S</text><line x1='137.20' y1='88.70' x2='152.78' y2='113.63' stroke='#64748b' stroke-width='1.5'/><path d='M157.86 121.77 L149.38 115.75 L156.17 111.51 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='108.21' y1='186.54' x2='134.86' y2='174.12' stroke='#64748b' stroke-width='1.5'/><path d='M143.56 170.06 L136.55 177.74 L133.17 170.49 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='137.20' y1='219.30' x2='152.78' y2='194.37' stroke='#64748b' stroke-width='1.5'/><path d='M157.86 186.23 L156.17 196.49 L149.38 192.25 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='198.14' y1='121.77' x2='213.72' y2='96.84' stroke='#64748b' stroke-width='1.5'/><path d='M218.80 88.70 L217.11 98.96 L210.32 94.72 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='212.44' y1='137.94' x2='239.09' y2='125.52' stroke='#64748b' stroke-width='1.5'/><path d='M247.79 121.46 L240.78 129.14 L237.39 121.89 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><line x1='198.14' y1='186.23' x2='213.72' y2='211.16' stroke='#64748b' stroke-width='1.5'/><path d='M218.80 219.30 L210.32 213.28 L217.11 209.04 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><circle data-group='body' cx='178' cy='154' r='30' fill='#e2e8f0' stroke='#64748b' stroke-width='1.6'/><line x1='132.0' y1='154.0' x2='224.0' y2='154.0' stroke='#475569' stroke-width='1.8'/><circle cx='178' cy='154' r='4.2' fill='#334155'/><text x='178' y='250' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#475569' text-anchor='middle'>원통 철심</text><path d='M165.02 114.06 A42.0 42.0 0 0 1 188.16 113.25' fill='none' stroke='#D55E00' stroke-width='1.8'/><path d='M197.48 115.57 L187.19 117.13 L189.13 109.37 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><circle data-group='body' cx='122' cy='154' r='10' fill='#ffffff' stroke='#1f2933' stroke-width='2.0'/><circle cx='122' cy='154' r='3.0' fill='#1f2933'/><line x1='122.0' y1='144.0' x2='122.00' y2='114.50' stroke='#D55E00' stroke-width='2.4'/><path d='M122.00 104.00 L126.80 114.50 L117.20 114.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='135' y='135' font-size='15.8' font-weight='700' fill='#D55E00' text-anchor='start'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>F</tspan></text><circle data-group='body' cx='234' cy='154' r='10' fill='#ffffff' stroke='#1f2933' stroke-width='2.0'/><line x1='228' y1='148' x2='240' y2='160' stroke='#1f2933' stroke-width='1.8'/><line x1='228' y1='160' x2='240' y2='148' stroke='#1f2933' stroke-width='1.8'/><line x1='234.0' y1='164.0' x2='234.00' y2='193.50' stroke='#D55E00' stroke-width='2.4'/><path d='M234.00 204.00 L229.20 193.50 L238.80 193.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='221' y='185' font-size='15.8' font-weight='700' fill='#D55E00' text-anchor='end'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>F</tspan></text><text x='178' y='282' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#1f2933' text-anchor='middle'>일정한 시계 방향 토크 (방사형 <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>B</tspan>)</text><line x1='352' y1='32' x2='352' y2='290' stroke='#cbd5e1' stroke-width='1.2'/><path d='M399.1 157.0 A98.0 98.0 0 0 1 568.9 157.0' fill='none' stroke='#334155' stroke-width='2.0'/><line x1='407.8' y1='162.0' x2='399.1' y2='157.0' stroke='#334155' stroke-width='1.5'/><line x1='427.4' y1='138.6' x2='421.0' y2='130.9' stroke='#334155' stroke-width='1.5'/><line x1='453.9' y1='123.3' x2='450.5' y2='113.9' stroke='#334155' stroke-width='1.5'/><line x1='484.0' y1='118.0' x2='484.0' y2='108.0' stroke='#334155' stroke-width='1.5'/><line x1='514.1' y1='123.3' x2='517.5' y2='113.9' stroke='#334155' stroke-width='1.5'/><line x1='540.6' y1='138.6' x2='547.0' y2='130.9' stroke='#334155' stroke-width='1.5'/><line x1='560.2' y1='162.0' x2='568.9' y2='157.0' stroke='#334155' stroke-width='1.5'/><text x='387.0' y='154.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-size='15.8' font-weight='700' fill='#1f2933' text-anchor='end'>0</text><path d='M448.0 163.1 A56 56 0 0 1 495.6 151.2' fill='none' stroke='#0072B2' stroke-width='1.6'/><path d='M504.4 153.1 L494.8 155.1 L496.5 147.3 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='484.0' y1='206.0' x2='519.5' y2='129.9' stroke='#0072B2' stroke-width='2.8' stroke-linecap='round'/><path d='M490.0 206.0 L490.0 207.3 L489.8 208.7 L489.2 210.0 L488.4 211.2 L487.2 212.2 L485.9 212.9 L484.3 213.4 L482.7 213.4 L481.0 213.2 L479.4 212.5 L478.0 211.5 L476.8 210.2 L475.9 208.6 L475.3 206.8 L475.2 204.8 L475.4 202.9 L476.2 201.0 L477.3 199.3 L478.8 197.8 L480.6 196.7 L482.7 196.0 L484.9 195.8 L487.1 196.0 L489.3 196.8 L491.3 198.0 L493.1 199.7 L494.4 201.7 L495.3 204.0 L495.6 206.5 L495.4 209.1 L494.7 211.6 L493.4 213.9 L491.6 215.9 L489.3 217.4 L486.8 218.5 L484.0 219.0 L481.1 218.9 L478.3 218.1 L475.7 216.8 L473.4 214.9 L471.6 212.5 L470.3 209.7 L469.7 206.6 L469.7 203.5 L470.4 200.4 L471.8 197.4 L473.8 194.8 L476.3 192.7 L479.3 191.2 L482.6 190.3 L486.1 190.2 L489.5 190.9 L492.8 192.2 L495.7 194.3 L498.1 197.0 L499.9 200.2 L500.9 203.8 L501.2 207.5 L500.7 211.3 L499.3 214.8 L497.2 218.1 L494.4 220.8 L491.0 222.9 L487.2 224.2 L483.2 224.6 L479.1 224.2 L475.2 222.9 L471.6 220.7 L468.6 217.8 L466.2 214.3 L464.7 210.3 L464.0 206.0' fill='none' stroke='#D55E00' stroke-width='1.6'/><circle cx='484.0' cy='206.0' r='4.2' fill='#334155'/><text x='512.0' y='212.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#D55E00' text-anchor='start'>복원 스프링</text><text x='492' y='254' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#1f2933' text-anchor='middle'>전류 토크 = 스프링 토크</text><text x='492' y='282' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#0072B2' text-anchor='middle'>시계 방향 편향각 ∝ 전류</text><text x='320' y='322' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#334155' text-anchor='middle'>범례: ⊙ 전류 나옴, ⊗ 전류 들어감, <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>B</tspan> 방사형 자기장, <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>F</tspan> 전자기력</text></svg>",
+            "afterParagraph": 1,
+            "tabLabel": "D'Arsonval 계기 원리"
+          },
+          {
+            "id": "fig-ch06-voltmeter",
+            "title": "전압계 = D'Arsonval 계기 + 큰 직렬 저항",
+            "anchorText": "**예시 (자전거 발전기 회로 측정)**",
+            "groundClass": "other",
+            "rationale": "교재 그림 6.6(PDF 230쪽, 직렬저항으로 만든 전압계)이 없었다. 본문 「큰 저항을 직렬로 붙인 다음 두 지점에 병렬로」의 회로를 그렸다. mx(100 kΩ · 0.05 mA)의 값은 그림에 적지 않았다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 282' role='img' aria-label='지점 A와 지점 B 사이의 측정 대상 부하(점선) 양단에 병렬로 접속된 전압계 회로. 내부는 큰 직렬 저항과 D’Arsonval 계기(G)가 직렬로 이어진다'><rect x='4' y='4' width='632' height='274' rx='10' fill='#f8fafc' stroke='#e2e8f0' stroke-width='1.2'/><rect class='guide' x='144' y='24' width='354' height='126' rx='8' fill='#ffffff' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='6 4'/><text x='160' y='48' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#475569' text-anchor='start'>전압계 내부 (병렬 접속)</text><line x1='110' y1='102' x2='170' y2='102' stroke='#3a4252' stroke-width='2.0'/><path d='M170.0 102.0 L186.2 102.0 L189.7 109.5 L196.7 94.5 L203.6 109.5 L210.6 94.5 L217.6 109.5 L224.5 94.5 L231.5 109.5 L238.4 94.5 L245.4 109.5 L252.4 94.5 L259.3 109.5 L266.3 94.5 L269.8 102.0 L286.0 102.0' fill='none' stroke='#D55E00' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/><line x1='286' y1='102' x2='376' y2='102' stroke='#3a4252' stroke-width='2.0'/><circle data-group='body' cx='402' cy='102' r='26' fill='#eef1f5' stroke='#0072B2' stroke-width='2.2'/><text x='402' y='108' font-size='15.8' font-weight='700' fill='#0072B2' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>G</tspan></text><text x='402' y='60' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='500' fill='#0072B2' text-anchor='middle'>D'Arsonval 계기 (<tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>G</tspan>)</text><line x1='428' y1='102' x2='530' y2='102' stroke='#3a4252' stroke-width='2.0'/><line x1='110' y1='102' x2='110' y2='208' stroke='#3a4252' stroke-width='2.0'/><line x1='530' y1='102' x2='530' y2='208' stroke='#3a4252' stroke-width='2.0'/><text x='228' y='136' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='500' fill='#D55E00' text-anchor='middle'>큰 직렬 저항</text><line class='guide' x1='66' y1='208' x2='110' y2='208' stroke='#64748b' stroke-width='1.8' stroke-dasharray='5 3'/><line class='guide' x1='530' y1='208' x2='574' y2='208' stroke='#64748b' stroke-width='1.8' stroke-dasharray='5 3'/><line class='guide' x1='110' y1='208' x2='230' y2='208' stroke='#64748b' stroke-width='1.8' stroke-dasharray='5 3'/><line class='guide' x1='410' y1='208' x2='530' y2='208' stroke='#64748b' stroke-width='1.8' stroke-dasharray='5 3'/><rect class='guide' data-group='body' x='230' y='184' width='180' height='48' rx='6' fill='#f1f5f9' stroke='#475569' stroke-width='1.8' stroke-dasharray='6 4'/><text x='320' y='214' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='500' fill='#334155' text-anchor='middle'>측정 대상 부하 (병렬)</text><circle cx='110' cy='208' r='4.8' fill='#3a4252'/><circle cx='530' cy='208' r='4.8' fill='#3a4252'/><text x='110' y='248' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='400' fill='#1f2933' text-anchor='middle'>지점 A</text><text x='530' y='248' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='400' fill='#1f2933' text-anchor='middle'>지점 B</text></svg>",
+            "afterParagraph": 6,
+            "tabLabel": "전압계의 직렬저항·병렬접속"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-06-bridge-power-self-heating",
+            "note": "「브리지 출력 전압을 키우려고 인가전압 \\(E_i\\)를 마음껏 높이면 무조건 좋다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 단일 저항 직접 인가 시 소비전력은 \\(P = \\frac{E_s^2}{R}\\)(\\(E_{s,\\max} = \\sqrt{P_{\\max} R}\\))이고, 초기 평형 등저항 브리지(\\(R_1 = R_2 = R\\), 센서 분압 \\(E_1 = \\frac{E_i}{2}\\))에서도 센서 암 소비전력이 \\(P_1 = \\frac{E_i^2}{4R}\\)로 제곱 비례해 커지므로 저항 센서(RTD, 스트레인 게이지)가 자체 발열(self-heating)해 측정하려는 물리량 자체가 바뀝니다. 이렇게 믿기 쉬운 까닭은 감도 식 \\(E_o \\propto E_i\\)만 보고 열적 한계를 무시하기 때문입니다. 바르게 보면 초기 평형 등저항 브리지 조건에서 허용 전력 \\(P_{\\max}\\)로부터 \\(P_1 = \\frac{E_i^2}{4R} \\le P_{\\max} \\Rightarrow E_{i,\\max} = 2\\sqrt{P_{\\max} R}\\)를 먼저 계산하고, 가능하면 그보다 낮게 운용합니다.",
+            "belief": "「브리지 출력 전압을 키우려고 인가전압 \\(E_i\\)를 마음껏 높이면 무조건 좋다」",
+            "refute": "초기 평형 등저항 브리지(\\(R_1 = R_2 = R\\), 센서 분압 \\(E_1 = \\frac{E_i}{2}\\))에서 센서 암 소비전력이 \\(P_1 = \\frac{E_i^2}{4R}\\)로 커지므로(단일 저항 직접 인가 시 \\(\\frac{E_s^2}{R}\\)) 저항 센서(RTD, 스트레인 게이지)가 자체 발열(self-heating)해 측정하려는 물리량 자체가 바뀝니다.",
+            "why": "감도 식 \\(E_o \\propto E_i\\)만 보고 열적 한계를 무시하기 때문입니다.",
+            "model": "초기 평형 등저항 브리지(\\(R_1 = R_2 = R\\))에서 센서 암 소비전력 \\(P_1 = \\frac{E_i^2}{4R} \\le P_{\\max}\\)로부터 \\(E_{i,\\max} = 2\\sqrt{P_{\\max} R}\\)를 먼저 계산하고(단일 저항 직접 인가는 \\(\\sqrt{P_{\\max} R}\\)), 가능하면 그보다 낮게 운용합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-am-01",
+            "title": "전압계 직렬 저항과 옴의 법칙 판독",
+            "prompt": "내부 직렬 저항을 합쳐 \\(100\\,\\mathrm{k\\Omega}\\)인 아날로그 전압계에 \\(0.05\\,\\mathrm{mA}\\)의 전류가 흘러 바늘이 멈췄습니다. 두 지점 사이의 전압은 얼마이며, 왜 이 계기는 병렬로 연결해야 하나요?",
+            "answer": "옴의 법칙으로 \\(V = IR = (0.05 \\times 10^{-3}\\,\\mathrm{A})(100 \\times 10^3\\,\\Omega) = 5.00\\,\\mathrm{V}\\)입니다. 큰 입력 저항으로 두 지점의 전위차에 비례하는 미소 전류만 끌어와야 하므로 부하 양단에 병렬로 연결합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "전류계·전압계 연결법과 자체 발열 한계 점검",
+          "prompt": "부하 저항에 걸리는 전압을 재면서 동시에 저항 센서의 출력 신호를 키우려 합니다. 전압계 연결 방식과 센서 인가 전압 설정 원칙을 고르시오.",
+          "slot1Label": "1. 전압계의 올바른 회로 연결과 이상 입력 저항",
+          "slot1": [
+            "회로에 직렬 연결, 이상 저항 0",
+            "부하 양단에 병렬 연결, 이상 저항 ∞",
+            "부하 양단에 병렬 연결, 이상 저항 0"
+          ],
+          "slot2Label": "2. 저항 센서 인가 전압 E_i 증대 시 제약 조건",
+          "slot2": [
+            "전압이 높을수록 감도가 커지므로 제한 없이 증대",
+            "자체 발열 허용 전력 P_max 상한 이내로 제한",
+            "전압 대신 오실로스코프로 교체하면 발열 소멸"
+          ],
+          "ans1": "부하 양단에 병렬 연결, 이상 저항 ∞",
+          "ans2": "자체 발열 허용 전력 P_max 상한 이내로 제한",
+          "okMsg": "정확합니다. 전압계는 부하 양단에 병렬로 연결해 이상 입력 저항이 무한대여야 하며, 저항 센서의 인가 전압은 자체 발열 허용 전력 한계 이내로 묶어야 합니다.",
+          "errMsg": "전압계는 병렬(이상 저항 ∞), 전류계는 직렬(이상 저항 0)이며, 저항 센서는 자체 발열 한계 때문에 인가 전압을 무한정 높일 수 없습니다."
+        }
+      },
+      {
+        "id": "sec-bridge-circuits",
+        "num": "6.2절",
+        "heading": "휘트스톤 브리지와 저항 측정",
+        "topicTag": "휘트스톤 브리지, 평형 조건, 영위법 대 편위법, 등저항 단일 활성 브리지 선형 근사",
+        "defaultAsset": "fig-06-wheatstone-bridge",
+        "assets": [
+          "fig-06-wheatstone-bridge",
+          "fig-null-vs-deflection",
+          "causal-ch06-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-bc-b1",
+            "anchor": "휘트스톤 브리지에서 중앙 검류계 전류가 \\(0\\)인 평형 상태에서는 양쪽 갈래 전류가 약분되어 전원 전압과 무관한 저항비 조건 \\(\\frac{R_2}{R_1} = \\frac{R_4}{R_3}\\)이 성립합니다.",
+            "prose": "변형률 게이지처럼 아주 작은 저항 변화를 정밀하게 잴 때 **휘트스톤 브리지(Wheatstone bridge)**를 씁니다. 저항 네 개(\\(R_1, R_2, R_3, R_4\\))를 마름모꼴로 배치해 마주보는 두 꼭짓점에 전원 \\(E_i\\)를 연결하고, 나머지 두 꼭짓점 사이를 검류계로 관찰합니다.\n\n검류계에 전류가 전혀 흐르지 않는 **평형(balanced)** 상태에서는 중앙 양 끝 전위가 같아 \\(I_1 R_1 = I_3 R_3\\), \\(I_2 R_2 = I_4 R_4\\)이고, 갈라지는 전류가 없어 \\(I_1 = I_2\\), \\(I_3 = I_4\\)입니다. 둘째 식을 첫째 식으로 나누면 전류와 전원 전압이 모두 약분되어 평형 조건만 남습니다.\n\n\\(\\frac{R_2}{R_1} = \\frac{R_4}{R_3}\\)\n\n예를 들어 \\(R_1 = 100\\,\\Omega\\), \\(R_2 = 250\\,\\Omega\\), \\(R_3 = 200\\,\\Omega\\)일 때 브리지가 평형을 이루는 저항은 \\(R_4 = \\frac{R_2 R_3}{R_1} = \\frac{(250)(200)}{100} = 500\\,\\Omega\\)입니다. 이 평형 조건식에는 전원 전압 \\(E_i\\)가 전혀 들어 있지 않으므로, 평형 상태에서 검류계 전류가 \\(0\\)인 순간에는 전원 전압이 흔들려도 미지 저항 계산값이 영향을 받지 않습니다.",
+            "stageState": {
+              "assetId": "fig-06-wheatstone-bridge",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "휘트스톤 브리지 평형 조건의 유도 전제",
+              "chunks": [
+                "I_1 R_1 = I_3 R_3, \\quad I_2 R_2 = I_4 R_4 \\implies \\frac{R_2}{R_1} = \\frac{R_4}{R_3}"
+              ],
+              "items": [
+                "유도 핵심: 평형 시 중앙 검류계 전류가 \\(0\\)이므로 위 갈래 \\(I_1 = I_2\\), 아래 갈래 \\(I_3 = I_4\\)가 성립해 두 전압 평형식을 나누면 전류가 완전히 약분됩니다.",
+                "불평형 검출: 네 저항 중 스트레인 게이지 하나만 미세하게 늘어나도 저항 비가 깨져 두 분압점 사이에 변형률에 비례하는 미소 전위차가 나타납니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-bc-b2",
+            "anchor": "영위법은 전원 변동에 무관한 정적 고정밀 방식이고, 편위법은 불균형 전압 \\(E_o\\)를 직접 읽어 고속 동적 측정이 가능하지만 전원 표류가 비례 오차로 직결됩니다.",
+            "prose": "휘트스톤 브리지로 저항 변화를 읽는 두 방식은 장단점이 또렷하게 갈립니다.\n\n- **영위법(null method):** \\(R_1\\)이 변하면 가변 저항 \\(R_2\\)를 조절해 검류계를 다시 0으로 되돌리고, 그 조절량으로 \\(R_1\\)을 산출합니다. 전원 \\(E_i\\)가 식에서 약분되어 전원 변동에 무관하고 평형 시 전류가 0이라 검류계 부하 오차도 없지만, 조절 시간이 걸려 빠른 변화에는 쓰기 어렵습니다.\n- **편위법(deflection method):** 저항을 고정한 채 평형이 깨지며 나오는 출력 전압 \\(E_o\\)를 직접 읽습니다. 개방회로(\\(Z_m \\to \\infty\\))에서 두 전압 분배기의 전위차는 다음과 같습니다.\n\n\\(E_o = E_i\\left(\\frac{R_1}{R_1 + R_2} - \\frac{R_3}{R_3 + R_4}\\right)\\)\n\n| 비교 항목 | 영위법 (Null) | 편위법 (Deflection) |\n| :--- | :--- | :--- |\n| 측정 절차 | 가변 저항 \\(R_2\\) 조절로 \\(E_o = 0\\) 복원 | 저항 고정 후 출력 전압 \\(E_o\\) 직접 판독 |\n| 전원 \\(E_i\\) 변동 민감도 | 식에서 약분되어 무관 | \\(E_o \\propto E_i\\)로 표류 오차 직접 유입 |\n| 응답 속도와 용도 | 느림, 정적 정밀 측정 | 빠름, 동적 실시간 측정 (정전압원 필수) |\n| 계기 임피던스 조건 | 평형 시 전류 0으로 부하 영향 없음 | 검출단 전압계 \\(Z_m \\to \\infty\\) 필요 |\n\n변형률 게이지처럼 미세한 저항 변화를 감지할 때 정적 하중 실험에서 최고 정밀도가 필요하면 영위법을 쓰고, 진동이나 충격처럼 빠르게 변하는 동적 하중을 실시간 기록해야 하면 정전압원을 결합한 편위법을 선택합니다.",
+            "stageState": {
+              "assetId": "fig-null-vs-deflection",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "영위법 대 편위법 운용 조건과 검출단 임피던스",
+              "chunks": [
+                "E_o = E_i\\left(\\frac{R_1}{R_1 + R_2} - \\frac{R_3}{R_3 + R_4}\\right)"
+              ],
+              "items": [
+                "개방회로 전제: 편위법 전압 분배 차감식은 검출단 전압계의 입력 임피던스가 매우 커서(\\(Z_m \\to \\infty\\)) 중앙 가지로 전류가 흐르지 않는 개방 조건에서 성립합니다.",
+                "전원 안정성 차이: 영위법은 \\(E_i\\)가 약분되어 전원 변동에 무관하지만, 편위법은 \\(E_o\\)가 \\(E_i\\)에 직접 비례하므로 전원 표류가 그대로 측정 오차가 됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-bc-b3",
+            "anchor": "초기 등저항 단일 활성 편위 브리지는 미소 저항 변화(\\(\\left|\\frac{\\Delta R}{R}\\right| \\le 0.02\\))에서 선형 직결식 \\(\\frac{E_o}{E_i} \\approx \\frac{\\Delta R}{4R}\\)로 1 % 이내 정확도로 계산합니다.",
+            "prose": "변형률 게이지(strain gauge) 하나만 \\(R_1\\) 자리에 넣은 **등저항 단일 활성 브리지**(\\(R_1 = R_2 = R_3 = R_4 = R\\) 초기 평형에서 \\(R_1 = R + \\Delta R\\)로 변화)의 개방 출력 정확식은 다음과 같습니다.\n\n\\(\\frac{E_o}{E_i} = \\frac{\\Delta R}{4R + 2\\Delta R}\\)\n\n**실전 속산 (선형 직결식):** 저항 변화율이 \\(\\left|\\frac{\\Delta R}{R}\\right| \\le 0.02\\)인 미소 영역에서는 분모의 \\(2\\Delta R\\)을 생략해 \\(\\frac{E_o}{E_i} \\approx \\frac{\\Delta R}{4R}\\)로 한 줄 계산합니다(게이지율 \\(G_F = \\frac{\\Delta R}{R\\varepsilon}\\) 대입 시 \\(\\frac{E_o}{E_i} \\approx \\frac{G_F \\varepsilon}{4}\\)). 정확식 대비 비선형 오차는 1 % 이하이며 금속 스트레인 게이지 구간에서는 0.05 % 미만입니다. 다만 편위법에서는 \\(E_i\\)가 바깥쪽에 통째로 곱해지므로, 배터리가 5 % 닳으면 판독 변형률도 그대로 5 % 작게 찍히기 때문에 정밀 정전압원이나 비율형 계측이 필수입니다.\n\n또한 변형률 게이지에 가해지는 실제 저항 변화율 \\(\\frac{\\Delta R}{R}\\)은 수천 마이크로스트레인 구간에서도 \\(1\\,\\%\\) 미만인 경우가 많으므로, 이 선형 직결식을 쓰면 복잡한 분수 차감 없이도 현장 손계산과 변형률 역산을 오차 \\(0.05\\,\\%\\) 미만으로 빠르게 마칠 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch06-concepts",
+              "step": 2
+            },
+            "rigor": {
+              "title": "등저항 단일 활성 브리지 선형 직결식과 오차 경계",
+              "chunks": [
+                "\\frac{E_o}{E_i} = \\frac{\\Delta R}{4R + 2\\Delta R} \\approx \\frac{\\Delta R}{4R} = \\frac{G_F \\varepsilon}{4}"
+              ],
+              "items": [
+                "적용 조건: 초기 평형 등저항(\\(R_1 = R_2 = R_3 = R_4 = R\\)) 단일 활성 편위 브리지에서 \\(\\left|\\frac{\\Delta R}{R}\\right| \\le 0.02\\)일 때 사용합니다.",
+                "비선형 오차 한계: \\(\\left|\\frac{\\Delta R}{R}\\right| \\le 0.02\\) 구간에서 정확식 대비 상대 비선형 오차는 \\(1\\,\\%\\) 이하이며, 금속 스트레인 게이지 구간에서는 \\(0.05\\,\\%\\) 미만입니다.",
+                "전원 표류 주의: 편위법에서 배터리 전압 \\(E_i\\)가 \\(5\\,\\%\\) 낮아지면 판독 변형률도 그대로 \\(5\\,\\%\\) 작게 찍히므로 정밀 정전압원이나 비율형 계측을 적용합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-wheatstone-bridge",
+            "title": "휘트스톤 브리지 마름모 회로도",
+            "anchorText": "**1. 휘트스톤 브리지(Wheatstone bridge) 구성과 평형**",
+            "groundClass": "device",
+            "rationale": "본문 평형 유도식 I1R1=I3R3, I2R2=I4R4 및 편위 출력식과 1:1 일치하는 표준 마름모 배치를 시각화한다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 356' width='100%' role='img' aria-label='지그재그 저항 R1, R2(가변), R3, R4로 이루어진 마름모 휘트스톤 브리지. 좌우에 전원 E_i(+ 왼쪽, − 오른쪽), 중앙에 검류계 G와 출력 전압 E_o(아래 마디 +, 위 마디 −)를 표시했다'><rect x='8' y='6' width='624' height='344' rx='10' fill='#f5f7fa' stroke='#d8dee6' stroke-width='1.4'/><text x='320' y='34' text-anchor='middle' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#1f2933' data-emph='title'>휘트스톤 브리지 회로 (평형: <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>2</tspan><tspan dy='-3.0' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>3</tspan><tspan dy='-3.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'> = </tspan><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>1</tspan><tspan dy='-3.0' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>4</tspan><tspan dy='-3.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>)</tspan></text><path d='M174.0 162.0 L206.1 140.9 L214.3 144.5 L214.3 126.5 L230.7 133.7 L230.6 115.8 L247.0 123.0 L247.0 105.0 L263.4 112.2 L263.3 94.3 L279.7 101.5 L279.7 83.5 L287.9 87.1 L320.0 66.0' fill='none' stroke='#0072B2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/><path d='M320.0 66.0 L352.1 87.1 L352.1 96.1 L368.5 88.9 L368.4 106.8 L384.9 99.7 L384.8 117.6 L401.2 110.4 L401.1 128.3 L417.6 121.2 L417.5 139.1 L433.9 131.9 L433.9 140.9 L466.0 162.0' fill='none' stroke='#D55E00' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/><path d='M174.0 162.0 L206.1 183.1 L206.1 192.1 L222.5 184.9 L222.4 202.8 L238.9 195.7 L238.8 213.6 L255.2 206.4 L255.1 224.3 L271.6 217.2 L271.5 235.1 L287.9 227.9 L287.9 236.9 L320.0 258.0' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/><path d='M320.0 258.0 L352.1 236.9 L360.3 240.5 L360.3 222.5 L376.7 229.7 L376.6 211.8 L393.0 219.0 L393.0 201.0 L409.4 208.2 L409.3 190.3 L425.7 197.5 L425.7 179.5 L433.9 183.1 L466.0 162.0' fill='none' stroke='#3a4252' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/><line x1='376.0' y1='136.0' x2='406.3' y2='95.6' stroke='#D55E00' stroke-width='1.8'/><path d='M412.0 88.0 L409.7 98.2 L402.9 93.0 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='320' y1='66' x2='320' y2='138' stroke='#3a4252' stroke-width='2.0'/><line x1='320' y1='186' x2='320' y2='258' stroke='#3a4252' stroke-width='2.0'/><circle data-group='body' cx='320' cy='162' r='24' fill='#ffffff' stroke='#3a4252' stroke-width='2.2'/><text x='320' y='168' text-anchor='middle' font-size='15.8' font-weight='700' fill='#1f2933'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>G</tspan></text><text x='342' y='118' text-anchor='start' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-size='15.8' font-weight='500' fill='#0072B2'>−</text><text x='342' y='218' text-anchor='start' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-size='15.8' font-weight='500' fill='#0072B2'>+</text><text x='358' y='168' text-anchor='start' font-size='15.8' font-weight='700' fill='#0072B2'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>E</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>o</tspan></text><polyline points='174,162 116,162 116,296 302,296' fill='none' stroke='#3a4252' stroke-width='2.0'/><polyline points='338,296 524,296 524,162 466,162' fill='none' stroke='#3a4252' stroke-width='2.0'/><line x1='302' y1='280' x2='302' y2='312' stroke='#3a4252' stroke-width='2.0'/><line x1='314' y1='288' x2='314' y2='304' stroke='#3a4252' stroke-width='4.2'/><line x1='326' y1='280' x2='326' y2='312' stroke='#3a4252' stroke-width='2.0'/><line x1='338' y1='288' x2='338' y2='304' stroke='#3a4252' stroke-width='4.2'/><text x='282' y='284' text-anchor='end' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-size='15.8' font-weight='500' fill='#1f2933'>+</text><text x='358' y='284' text-anchor='start' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-size='15.8' font-weight='500' fill='#1f2933'>−</text><text x='320' y='338' text-anchor='middle' font-size='15.8' font-weight='500' fill='#1f2933'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>E</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>i</tspan><tspan dy='-3.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif'> (직류 인가 전원)</tspan></text><circle cx='174' cy='162' r='4.2' fill='#3a4252'/><circle cx='320' cy='66' r='4.2' fill='#3a4252'/><circle cx='466' cy='162' r='4.2' fill='#3a4252'/><circle cx='320' cy='258' r='4.2' fill='#3a4252'/><text x='214' y='92' text-anchor='end' font-size='15.8' font-weight='700' fill='#0072B2'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>1</tspan><tspan dy='-3.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif'> (센서)</tspan></text><text x='426' y='92' text-anchor='start' font-size='15.8' font-weight='700' fill='#D55E00'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>2</tspan><tspan dy='-3.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif'> (가변)</tspan></text><text x='214' y='244' text-anchor='end' font-size='15.8' font-weight='400' fill='#1f2933'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>3</tspan></text><text x='426' y='244' text-anchor='start' font-size='15.8' font-weight='400' fill='#1f2933'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>4</tspan></text></svg>",
+            "afterParagraph": 1,
+            "tabLabel": "휘트스톤 브리지 마름모 회로"
+          },
+          {
+            "id": "fig-null-vs-deflection",
+            "kind": "illustrative",
+            "title": "영위법과 편위법의 차이",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 326' role='img' aria-label='왼쪽 영위법은 가변저항 R2를 조절해 검류계 G 바늘을 중앙 0으로 되돌려 평형 조건으로 저항을 구하고, 오른쪽 편위법은 저항을 고정한 채 출력 전압 Eo(t)의 편향과 파형을 실시간 판독한다'><rect x='4' y='4' width='632' height='318' rx='10' fill='#f8fafc' stroke='#e2e8f0' stroke-width='1.2'/><text x='320' y='30' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#1f2933' text-anchor='middle' data-emph='title'>영위법 대 편위법 — 회로 동작과 계기 판독 비교</text><rect data-group='body' x='16' y='44' width='292' height='264' rx='8' fill='#ffffff' stroke='#0072B2' stroke-width='1.8'/><text x='162' y='68' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#0072B2' text-anchor='middle'>영위법 (정적, 고정밀)</text><line x1='108' y1='118' x2='162' y2='82' stroke='#0072B2' stroke-width='2.4'/><line x1='162' y1='82' x2='216' y2='118' stroke='#D55E00' stroke-width='2.4'/><line x1='108' y1='118' x2='162' y2='154' stroke='#475569' stroke-width='1.8'/><line x1='162' y1='154' x2='216' y2='118' stroke='#475569' stroke-width='1.8'/><line x1='162' y1='82' x2='162' y2='99' stroke='#334155' stroke-width='1.6'/><line x1='162' y1='137' x2='162' y2='154' stroke='#334155' stroke-width='1.6'/><circle data-group='body' cx='162' cy='118' r='19' fill='#ffffff' stroke='#334155' stroke-width='1.8'/><text x='162' y='123' font-size='15.8' font-weight='700' fill='#1f2933' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>G</tspan></text><line x1='178.0' y1='110.0' x2='199.8' y2='89.8' stroke='#D55E00' stroke-width='1.8'/><path d='M206.0 84.0 L202.4 92.6 L197.2 87.0 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='100' y='100' font-size='15.8' fill='#0072B2' text-anchor='end'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>1</tspan></text><text x='222' y='100' font-size='15.8' font-weight='700' fill='#D55E00' text-anchor='start'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>2</tspan><tspan dy='-3.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif'> 조절</tspan></text><path d='M127.4 212.0 A40.0 40.0 0 0 1 196.6 212.0' fill='none' stroke='#334155' stroke-width='1.8'/><line x1='162.0' y1='192.0' x2='162.0' y2='200.0' stroke='#0072B2' stroke-width='2.0'/><text x='162.0' y='178.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-size='15.8' font-weight='700' fill='#0072B2' text-anchor='middle'>0</text><line class='guide' x1='162.0' y1='232.0' x2='181.5' y2='204.1' stroke='#94a3b8' stroke-width='1.8' stroke-dasharray='4 3'/><line x1='162.0' y1='232.0' x2='162.0' y2='198.0' stroke='#0072B2' stroke-width='2.6' stroke-linecap='round'/><circle cx='162.0' cy='232.0' r='4.0' fill='#334155'/><path d='M174.2 209.0 A26 26 0 0 0 164.3 206.1' fill='none' stroke='#D55E00' stroke-width='1.8'/><text x='214' y='218' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#D55E00' text-anchor='start'>0 복귀</text><text x='162' y='266' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#1f2933' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>2</tspan><tspan dy='-3.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif'> 조절 → </tspan><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>E</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>o</tspan><tspan dy='-3.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'> = 0</tspan> 복귀</text><text x='162' y='292' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#0072B2' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>E</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>i</tspan><tspan dy='-3.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif'> 약분, 전원 변동 무관</tspan></text><rect data-group='body' x='332' y='44' width='292' height='264' rx='8' fill='#ffffff' stroke='#D55E00' stroke-width='1.8'/><text x='478' y='68' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' font-weight='700' fill='#D55E00' text-anchor='middle'>편위법 (동적, 실시간)</text><line x1='424' y1='118' x2='478' y2='82' stroke='#0072B2' stroke-width='2.4'/><line x1='478' y1='82' x2='532' y2='118' stroke='#475569' stroke-width='2.4'/><line x1='424' y1='118' x2='478' y2='154' stroke='#475569' stroke-width='1.8'/><line x1='478' y1='154' x2='532' y2='118' stroke='#475569' stroke-width='1.8'/><line x1='478' y1='82' x2='478' y2='99' stroke='#334155' stroke-width='1.6'/><line x1='478' y1='137' x2='478' y2='154' stroke='#334155' stroke-width='1.6'/><circle data-group='body' cx='478' cy='118' r='19' fill='#ffffff' stroke='#334155' stroke-width='1.8'/><text x='478' y='123' font-size='15.8' font-weight='700' fill='#1f2933' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>G</tspan></text><text x='416' y='100' font-size='15.8' font-weight='700' fill='#0072B2' text-anchor='end'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>1</tspan><tspan dy='-3.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>+Δ</tspan><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>R</tspan></text><text x='538' y='100' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#475569' text-anchor='start'>저항 고정</text><line x1='366.0' y1='240.0' x2='366.0' y2='183.0' stroke='#475569' stroke-width='1.4'/><path d='M366.0 174.0 L362.0 183.0 L370.0 183.0 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><line x1='366.0' y1='214.0' x2='583.0' y2='214.0' stroke='#475569' stroke-width='1.4'/><path d='M592.0 214.0 L583.0 210.0 L583.0 218.0 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><text x='382' y='184' font-size='15.8' font-weight='700' fill='#D55E00' text-anchor='start'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>E</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>o</tspan><tspan dy='-3.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>(</tspan><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>t</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>)</tspan></text><text x='602' y='219' font-size='15.8' fill='#334155' text-anchor='start'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>t</tspan></text><path d='M368.0 214.0 L372.4 210.7 L376.8 207.6 L381.2 204.6 L385.7 202.0 L390.1 199.7 L394.5 197.8 L398.9 196.4 L403.3 195.6 L407.8 195.3 L412.2 195.5 L416.6 196.2 L421.0 197.4 L425.4 199.0 L429.8 201.0 L434.2 203.3 L438.7 205.8 L443.1 208.3 L447.5 210.9 L451.9 213.5 L456.3 215.9 L460.8 218.2 L465.2 220.2 L469.6 221.8 L474.0 223.2 L478.4 224.2 L482.8 224.8 L487.2 225.1 L491.7 225.1 L496.1 224.7 L500.5 224.1 L504.9 223.3 L509.3 222.2 L513.8 221.0 L518.2 219.8 L522.6 218.4 L527.0 217.1 L531.4 215.8 L535.8 214.5 L540.2 213.3 L544.7 212.2 L549.1 211.2 L553.5 210.4 L557.9 209.6 L562.3 209.1 L566.8 208.6 L571.2 208.3 L575.6 208.1 L580.0 208.0' fill='none' stroke='#D55E00' stroke-width='2.4'/><text x='478' y='266' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#1f2933' text-anchor='middle'>저항 고정 → <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>E</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>o</tspan><tspan dy='-3.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>(</tspan><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>t</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>)</tspan> 직접 판독</text><text x='478' y='292' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#D55E00' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>E</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>o</tspan><tspan dy='-3.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'> ∝ </tspan><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>E</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>i</tspan><tspan dy='-3.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif'>, 정전압원 필수</tspan></text></svg>",
+            "rationale": "영위법(가변저항 R₂ 조절 → 검류계 G 바늘 0 복귀)과 편위법(저항 고정 → 출력 전압 E_o(t) 편향·파형 직접 판독)의 회로 및 계기 동작을 시각적으로 대비한다.",
+            "afterParagraph": 6,
+            "anchorText": "**2. 영위법 대 편위법**",
+            "groundClass": "other",
+            "tabLabel": "영위법 대 편위법 동작 비교"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-06-deflection-bridge-excitation-drift",
+            "belief": "브리지 회로는 전원 배터리가 조금 닳아도 스스로 오차를 지워 주므로, 고속 동적 변형률을 전압계로 바로 읽을 때 공급 전압 안정도는 신경 쓰지 않아도 된다고 착각합니다.",
+            "refute": "공급 전압이 약분되는 경우는 검류계 눈금을 0으로 되돌려 맞추는 정적 균형 방식뿐이며, 불균형 전압을 직접 읽는 방식에서는 공급 전압이 5 % 떨어지면 판독 변형률도 그대로 5 % 작게 찍힙니다.",
+            "why": "불균형 출력 공식의 바깥쪽에 공급 전압이 통째로 곱해져 있어, 공급 전압 자체가 센서 감도의 눈금 배율 역할을 하기 때문입니다.",
+            "model": "동적 실시간 측정 회로에는 정밀 레귤레이터 정전압원을 붙이거나 출력 대 공급 전압 비율을 동시에 기록하는 비율형 계측을 적용합니다.",
+            "note": "불균형 전압을 직접 읽는 방식에서는 공급 전압 표류가 곧바로 비례 계통오차로 전파됩니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-bc-01",
+            "title": "동적 진동 구조물 계측에서의 브리지 방식 선택",
+            "prompt": "교량이 흔들리는 동안 스트레인 게이지의 저항 변화를 실시간으로 끊김 없이 기록하려 합니다. 영위법과 편위법 중 어느 쪽이 알맞으며, 이때 전원 전압 안정도가 왜 중요해지나요?",
+            "answer": "편위법이 알맞습니다. 영위법은 값이 바뀔 때마다 \\(R_2\\)를 다시 조절해 평형을 맞춰야 해서 빠른 진동을 따라가지 못합니다. 반면 편위법은 출력 \\(E_o\\)가 전원 \\(E_i\\)에 정비례하므로, 전원 표류가 곧바로 비례 계통오차로 들어와 정밀 정전압원이 필수입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "브리지 방식 선택과 전원 전압 변동 영향 판정",
+          "prompt": "공급 전압이 시간에 따라 ±4 % 흔들리는 현장 배터리 환경에서 브리지 회로로 정적 저항값 하나를 정밀 측정하려 합니다. 최적 측정 방식과 전원 변동의 영향을 고르시오.",
+          "slot1Label": "1. 배터리 변동 환경에서 정적 측정에 유리한 방식",
+          "slot1": [
+            "가변 저항을 고정하고 불균형 출력 전압 E_o를 직접 읽는 편위법",
+            "가변 저항 R_2를 조절해 검류계를 0으로 맞추는 영위법",
+            "검류계 대신 전원 공급단에 직렬 전류계를 넣어 전체 전류 측정"
+          ],
+          "slot2Label": "2. 선택 방식에서 공급 전압 ±4 % 표류의 오차 영향",
+          "slot2": [
+            "저항비 평형식에서 E_i가 약분되어 오차 0 %",
+            "출력 저항값에 ±4 % 비례 계통오차 그대로 유입",
+            "오차가 제곱되어 ±16 %로 증폭"
+          ],
+          "ans1": "가변 저항 R_2를 조절해 검류계를 0으로 맞추는 영위법",
+          "ans2": "저항비 평형식에서 E_i가 약분되어 오차 0 %",
+          "okMsg": "정확합니다. 정적 측정에서는 가변 저항으로 평형을 복원하는 영위법을 쓰면 평형 저항비 식에서 전원 E_i가 완전히 사라져 배터리 변동의 영향을 받지 않습니다.",
+          "errMsg": "편위법은 전원 표류가 비례 오차로 직결되지만, 영위법은 평형 저항비에서 공급 전압이 약분됩니다."
+        }
+      },
+      {
+        "id": "sec-loading-error",
+        "num": "6.3절",
+        "heading": "부하 오차와 입력 임피던스",
+        "topicTag": "부하 오차, 출력 임피던스, 입력 임피던스, 전압 분배, 단위 이득 버퍼 증폭기",
+        "defaultAsset": "fig-ch06-loading",
+        "assets": [
+          "fig-ch06-loading",
+          "causal-ch06-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-le-b1",
+            "anchor": "출력 임피던스 \\(Z_1\\)인 신호원에 입력 임피던스 \\(Z_m\\)인 계기를 연결하면 전압 분배가 일어나 실제 측정 전압이 \\(\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m + Z_1}\\)로 줄어드는 부하 오차가 발생합니다.",
+            "prose": "고저항 회로 양단에 전압계를 붙였더니 이론값보다 전압이 뚝 떨어졌다고 해서 계측기가 고장 난 것은 아닙니다. 계측기를 회로에 연결하는 행위 자체가 회로에서 에너지를 끌어다 쓰며 원래 전압을 깎아내리는데, 이를 **부하 오차(loading error)**라 합니다.\n\n내부 출력 임피던스가 \\(Z_1\\)이고 연결 전 개방 전압이 \\(E_1\\)인 센서 출력단에 입력 임피던스 \\(Z_m\\)인 계측기를 물리면 두 임피던스가 전압 분배기를 이루어 실제 측정 전압 \\(E_m\\)은 다음과 같이 줄어듭니다.\n\n\\(\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m + Z_1}\\)\n\n양의 저항으로 이루어진 분압기에서는 전압 감소율 \\(d_L=1-\\frac{E_m}{E_1}\\)을 양수로 씁니다. 측정값에서 기준값을 뺀 상대 부하 오차는 \\(\\varepsilon_L=\\frac{E_m-E_1}{E_1}=-d_L\\)입니다.\n\n\\(Z_m\\)과 \\(Z_1\\)의 사양을 알면 계측기를 연결하기 전에도 부하 오차를 미리 계산할 수 있습니다. 계측기 사양표에서 '입력 임피던스가 높다'는 항목이 핵심으로 다뤄지는 이유가 바로 \\(Z_m \\gg Z_1\\)일수록 분배 비가 1에 수렴해 부하 오차가 작아지기 때문입니다.\n\n예를 들어 출력 임피던스가 \\(Z_1 = 4\\,\\mathrm{k\\Omega}\\), 원래 개방 전압이 \\(E_1 = 3\\,\\mathrm{V}\\)인 센서에 입력 임피던스 \\(Z_m = 1\\,\\mathrm{M\\Omega}\\)인 계기를 물리면 실제 읽히는 전압은 \\(E_m = (3)\\frac{1000}{1000 + 4} \\approx 2.988\\,\\mathrm{V}\\)로 약 \\(0.4\\,\\%\\) 감소합니다. 출력 임피던스가 큰 센서 회로에 전압계를 병렬로 연결할 때는 계기로 흐르는 전류를 줄여 단자 전압의 변화를 작게 하도록 전압계 입력 임피던스를 센서 출력 임피던스보다 압도적으로 크게 선정해야 합니다.",
+            "stageState": {
+              "assetId": "fig-ch06-loading",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "단간 전압 분배 부하 오차식과 임피던스 비율 기준",
+              "chunks": [
+                "\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m + Z_1}, \\qquad e_{\\mathrm{load}} = \\frac{E_m - E_1}{E_1} = -\\frac{Z_1}{Z_m + Z_1}"
+              ],
+              "items": [
+                "오해 반박: 고저항 회로 양단에 전압계를 붙였을 때 이론값보다 전압이 낮게 찍히는 현상은 계측기 고장이 아니라 병렬 합성 저항 저하에 따른 물리적 부하 효과입니다.",
+                "임피던스 설계 기준: 부하 오차를 \\(1\\,\\%\\) 미만으로 억제하려면 후단 계기의 입력 임피던스 \\(Z_m\\)이 신호원 출력 임피던스 \\(Z_1\\)의 약 \\(100\\)배 이상이어야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-le-b2",
+            "anchor": "고출력임피던스 센서와 저입력임피던스 기록계 사이에 단위 이득 버퍼 증폭기를 끼우면 \\(Z_{\\mathrm{in}} \\gg Z_1\\)과 \\(Z_{\\mathrm{out}} \\ll Z_{\\mathrm{DAQ}}\\)로 양단 분배 비가 모두 1에 수렴해 부하 오차가 사라집니다.",
+            "prose": "출력 임피던스가 매우 큰 화학 센서나 압전 센서를 입력 임피던스가 낮은 데이터로거에 직결하면 전압 강하가 심각해집니다. 이때 두 장치 사이에 전압 이득이 1인 **버퍼 증폭기(buffer amplifier)**를 삽입하면 신호를 증폭하지 않고도 부하 오차를 크게 줄일 수 있습니다.\n\n버퍼는 입력 임피던스가 극도로 크고(\\(Z_{\\mathrm{in}} \\gg Z_1\\)) 출력 임피던스가 극도로 작아(\\(Z_{\\mathrm{out}} \\ll Z_{\\mathrm{DAQ}}\\)), 센서에서 버퍼로 들어가는 단과 버퍼에서 데이터로거로 나가는 단 모두 전압 분배 비가 1에 가까워집니다. 아날로그 브리지와 단간 연결의 3단 사다리(1단 평형 저항 → 2단 개방 편위 출력 \\(E_o\\) → 3단 등가 출력 임피던스 \\(Z_{\\mathrm{th}}\\)와 \\(Z_m\\) 결합으로 \\(E_m\\)과 부하 오차 판정)로 회로 끝단까지 오차를 추적합니다.\n\n이때 휘트스톤 브리지처럼 다중 저항망의 출력단에 계기를 붙일 때는 먼저 전원 단락 테브난 등가 출력 임피던스 \\(Z_{\\mathrm{th}}\\)를 구한 뒤 후단 입력 임피던스 \\(Z_m\\)과 결합해 실제 측정 전압 \\(E_m = E_o\\frac{Z_m}{Z_m + Z_{\\mathrm{th}}}\\)과 부하 오차율을 연쇄 판정합니다.",
+            "stageState": {
+              "assetId": "causal-ch06-concepts",
+              "step": 3
+            },
+            "rigor": {
+              "title": "버퍼 증폭기 격리 조건과 아날로그 브리지 3단 사다리",
+              "chunks": [
+                "Z_{\\mathrm{in}} \\gg Z_1, \\quad Z_{\\mathrm{out}} \\ll Z_{\\mathrm{DAQ}} \\implies E_m = E_o \\frac{Z_m}{Z_m + Z_{\\mathrm{th}}}"
+              ],
+              "items": [
+                "버퍼 역할: 전압 이득이 1인 버퍼 증폭기(전압 팔로워)는 신호 크기를 키우지 않고 임피던스만 변환해 고출력임피던스 센서와 저입력임피던스 기록계 사이의 전압 강하를 줄입니다.",
+                "6장 3단 사다리: 1단(평형 조건으로 미지 저항 산출) → 2단(저항 변화에서 개방 편위 출력 \\(E_o\\) 계산 또는 변형률 역산) → 3단(테브난 등가 출력 임피던스 \\(Z_{\\mathrm{th}}\\)와 \\(Z_m\\) 결합으로 부하 오차율 판정) 순으로 완성합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch06-loading",
+            "title": "붙이는 순간 둘이 전압을 나눠 갖는다",
+            "anchorText": "**1. 부하 오차(loading error) 원리와 식**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 118 640 244' role='img' aria-label='왼쪽은 전원과 내부 임피던스만 있고 단자가 열려 있는 회로, 오른쪽은 그 단자에 계측기의 입력 임피던스를 붙인 회로다. 붙인 쪽에서는 두 임피던스가 한 줄에 놓이고, 단자 사이의 전압에 화살표가 붙어 있다'><circle data-group=\"body\" cx='60.00' cy='250.00' r='13.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='88.00' y='246.00' font-size='15.75' fill='#c62828' text-anchor='middle'>+</text><text x='88.00' y='266.00' font-size='15.75' fill='#1f5fa8' text-anchor='middle'>−</text><path d='M60.00 180.00 L60.00 237.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M60.00 263.00 L60.00 320.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M60.00 180.00 L113.00 180.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M113.00 180.00 L125.00 180.00 L127.22 173.00 L131.67 187.00 L136.11 173.00 L140.56 187.00 L145.00 173.00 L149.44 187.00 L153.89 173.00 L158.33 187.00 L162.78 173.00 L165.00 180.00 L177.00 180.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M177.00 180.00 L230.00 180.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M60.00 320.00 L230.00 320.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='230.00' cy='180.00' r='5' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><circle cx='230.00' cy='320.00' r='5' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='36.00' y='256.00' font-size='15.75' fill='#1f2933' text-anchor='end'>E<tspan dy='2.5' font-size='83.3%'>1</tspan></text><text x='145.00' y='158.72' font-size='15.75' fill='#1f2933' text-anchor='middle'>Z<tspan dy='2.5' font-size='83.3%'>1</tspan></text><circle data-group=\"body\" cx='380.00' cy='250.00' r='13.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='408.00' y='246.00' font-size='15.75' fill='#c62828' text-anchor='middle'>+</text><text x='408.00' y='266.00' font-size='15.75' fill='#1f5fa8' text-anchor='middle'>−</text><path d='M380.00 180.00 L380.00 237.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M380.00 263.00 L380.00 320.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M380.00 180.00 L438.00 180.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M438.00 180.00 L450.00 180.00 L452.22 173.00 L456.67 187.00 L461.11 173.00 L465.56 187.00 L470.00 173.00 L474.44 187.00 L478.89 173.00 L483.33 187.00 L487.78 173.00 L490.00 180.00 L502.00 180.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M502.00 180.00 L560.00 180.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M380.00 320.00 L560.00 320.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M560.00 180.00 L560.00 218.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M560.00 282.00 L560.00 320.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M560.00 218.00 L560.00 230.00 L567.00 232.22 L553.00 236.67 L567.00 241.11 L553.00 245.56 L567.00 250.00 L553.00 254.44 L567.00 258.89 L553.00 263.33 L567.00 267.78 L560.00 270.00 L560.00 282.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='560.00' cy='180.00' r='4.00' fill='#3a4252'/><circle cx='560.00' cy='320.00' r='4.00' fill='#3a4252'/><text x='356.00' y='256.00' font-size='15.75' fill='#1f2933' text-anchor='end'>E<tspan dy='2.5' font-size='83.3%'>1</tspan></text><text x='470.00' y='158.72' font-size='15.75' fill='#1f2933' text-anchor='middle'>Z<tspan dy='2.5' font-size='83.3%'>1</tspan></text><text x='577.20' y='256' font-size='15.75' fill='#1f2933' text-anchor='start'>Z<tspan dy='2.5' font-size='83.3%'>m</tspan></text><path d='M500.00 306.00 L500.00 205.00' fill='none' stroke='#3a4252' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/><path d='M504.50 205.00 L495.50 205.00 L500.00 194.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='484.00' y='256.00' font-size='15.75' fill='#1f2933' text-anchor='end'>E<tspan dy='2.5' font-size='83.3%'>m</tspan></text><text x='145.00' y='135.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>연결 전</text><text x='470.00' y='135.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>연결 후</text><text x='145.00' y='354.00' font-size='15.0' fill='#6b7280' text-anchor='middle'>단자 전압이 그대로입니다</text><text x='470.00' y='354.00' font-size='15.0' fill='#6b7280' text-anchor='middle'>둘이 전압을 나눠 갖습니다</text></svg>",
+            "afterParagraph": 3,
+            "groundClass": "device"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-high-input-impedance",
+            "note": "「부하 오차는 계측기를 연결해 봐야 알 수 있다」라고 생각하기 쉽습니다. 그렇지 않습니다 — \\(Z_m\\)과 \\(Z_1\\)을 알면 연결 전에도 미리 계산할 수 있습니다. 이렇게 믿기 쉬운 까닭은 계측기를 붙인 뒤 읽음값이 달라진 것을 보고서야 눈에 띄기 때문입니다. 바르게 보면 특히 출력 임피던스가 큰 센서(고임피던스 센서)에는 **연결할 계측기의 입력 임피던스가 그보다 충분히 큰지**(\\(Z_m\\) ≫ \\(Z_1\\))를 사양표에서 반드시 확인해야 합니다.",
+            "belief": "「부하 오차는 계측기를 연결해 봐야 알 수 있다」",
+            "refute": "\\(Z_m\\)과 \\(Z_1\\)을 알면 연결 전에도 미리 계산할 수 있습니다.",
+            "why": "계측기를 붙인 뒤 읽음값이 달라진 것을 보고서야 눈에 띄기 때문입니다.",
+            "model": "특히 출력 임피던스가 큰 센서(고임피던스 센서)에는 **연결할 계측기의 입력 임피던스가 그보다 충분히 큰지**(\\(Z_m\\) ≫ \\(Z_1\\))를 사양표에서 반드시 확인해야 합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-le-01",
+            "title": "전압 이득 1 버퍼 증폭기의 부하 오차 해소 원리",
+            "prompt": "전압을 전혀 증폭하지 않는(전압 이득 = 1) 버퍼 회로를 출력 저항이 큰 센서와 기록계 사이에 끼웠는데 측정값이 실제 개방 전압에 훨씬 가까워졌습니다. 이득이 1인데 왜 오차가 줄어들었나요?",
+            "answer": "입력 임피던스가 \\(Z_{\\mathrm{in}}\\gg Z_1\\)이면 센서에서 버퍼로 흐르는 전류가 작아져 첫 단의 전압 강하가 줄어듭니다. 출력 임피던스가 \\(Z_{\\mathrm{out}}\\ll Z_{\\mathrm{DAQ}}\\)이면 기록계를 구동할 때의 전압 강하도 작습니다. 실제 버퍼에서는 두 전압 강하가 모두 정확히 0일 필요는 없습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "부하 오차 사전 진단과 임피던스 정합 해법",
+          "prompt": "출력 저항이 \\(100\\,\\mathrm{k\\Omega}\\)인 센서에 입력 저항이 같은 데이터로거를 직결합니다. 센서의 무부하 출력 전압을 기준으로 전압 손실과 회로 개선책을 고르세요.",
+          "slot1Label": "1. 직결 시 측정 전압 E_m과 부하 오차 예측",
+          "slot1": [
+            "Z_m = Z_1이므로 임피던스 정합되어 오차 0 %",
+            "전압이 절반으로 떨어져 -50 % 부하 오차 발생",
+            "직결 전에는 부하 오차를 알 수 없음"
+          ],
+          "slot2Label": "2. 부하 오차를 1 % 이하로 줄이는 설계 대책",
+          "slot2": [
+            "입력과 출력의 부하 오차를 합쳐 1 % 이내가 되도록 선정한 버퍼를 삽입",
+            "입력 부하 저항을 낮추기 위해 로거 입력단에 100 kΩ 저항을 병렬로 추가",
+            "동일한 직결 회로를 유지한 채 측정 반복 횟수만 100회로 늘려 평균값 산출"
+          ],
+          "ans1": "전압이 절반으로 떨어져 -50 % 부하 오차 발생",
+          "ans2": "입력과 출력의 부하 오차를 합쳐 1 % 이내가 되도록 선정한 버퍼를 삽입",
+          "okMsg": "정확합니다. 전압 측정에서는 \\(Z_m = Z_1\\)이면 분배 비가 절반이 되어 전압의 절반을 잃습니다. 고입력·저출력 버퍼를 삽입하거나 \\(Z_m \\ge 99 Z_1\\)인 계기를 써야 합니다.",
+          "errMsg": "저항을 같게 하면 부하가 받는 전력이 최대가 되지만 부하 전압은 무부하 전압의 절반입니다. 전압을 측정할 때는 센서에서 끌어가는 전류를 줄이세요."
+        },
+        "workedExample": {
+          "id": "we-ch06-bridge-load-chain",
+          "title": "단일 활성 브리지 편위 출력과 후단 전압계 부하 오차의 연쇄 계산",
+          "given": "초기 평형 등저항 \\(R_1 = R_2 = R_3 = R_4 = 200\\,\\Omega\\), 전원 \\(E_i = 10.0\\,\\mathrm{V}\\)인 단일 활성 브리지에서 센서가 \\(\\Delta R_1 = +0.800\\,\\Omega\\) 변했습니다(\\(\\frac{\\Delta R_1}{R} = 0.0040 \\le 0.02\\)). 이 브리지의 등가 출력 임피던스는 \\(Z_{\\mathrm{th}} = 200\\,\\Omega\\)이며, 출력단에 입력 임피던스 \\(Z_m = 9.80\\,\\mathrm{k\\Omega}\\)(\\(9800\\,\\Omega\\))인 전압계를 연결합니다.",
+          "objectives": [
+            "lo2",
+            "lo3"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 등저항 단일 활성 브리지 선형 직결식 \\(E_o \\approx E_i \\frac{\\Delta R_1}{4R}\\)으로 구한 개방 편위 출력 전압 \\(E_o\\)는 ___BLANK_1___ 입니다.",
+              "ans": "\\(10.0\\,\\mathrm{mV}\\)",
+              "explain": "\\(E_o \\approx 10.0 \\times \\frac{0.800}{4 \\times 200} = 0.0100\\,\\mathrm{V} = 10.0\\,\\mathrm{mV}\\)입니다(정확식 \\(9.98\\,\\mathrm{mV}\\) 대비 차이 0.2 %)."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 전압계(\\(Z_m = 9800\\,\\Omega\\))를 연결했을 때 실제 측정되는 전압 \\(E_m = E_o \\frac{Z_m}{Z_m + Z_{\\mathrm{th}}}\\)은 ___BLANK_2___ 입니다.",
+              "ans": "\\(9.80\\,\\mathrm{mV}\\)",
+              "explain": "\\(E_m = 10.0 \\times \\frac{9800}{9800 + 200} = 10.0 \\times 0.980 = 9.80\\,\\mathrm{mV}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 이 연결로 발생한 부하 오차의 크기(백분율) \\(\\left|\\frac{E_m - E_o}{E_o}\\right| \\times 100\\)은 ___BLANK_3___ 입니다.",
+              "ans": "\\(2.00\\,\\%\\)",
+              "explain": "\\(\\left|\\frac{9.80 - 10.0}{10.0}\\right| \\times 100 = 2.00\\,\\%\\)이며, \\(\\frac{Z_{\\mathrm{th}}}{Z_m + Z_{\\mathrm{th}}} = \\frac{200}{10000} = 2.00\\,\\%\\)와 같습니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "bridge-balance",
+        "kind": "summary",
+        "topic": "브리지 회로",
+        "name": "휘트스톤 브리지의 평형 조건",
+        "latex": "\\frac{R_2}{R_1} = \\frac{R_4}{R_3}",
+        "variables": {
+          "R_1, R_2, R_3, R_4": "브리지를 이루는 네 저항"
+        },
+        "derivationSteps": [
+          "평형 상태에서는 검류계에 전류가 흐르지 않으므로(\\(I_g=0\\)), 두 갈래(위쪽 \\(R_1\\)-\\(R_2\\), 아래쪽 \\(R_3\\)-\\(R_4\\))를 흐르는 전류가 각각 같습니다: \\(I_1=I_2\\), \\(I_3=I_4\\)",
+          "각 갈래에서 두 노드 사이의 전압 강하가 같다는 조건과 결합하면 \\(\\frac{R_2}{R_1} = \\frac{R_4}{R_3}\\)라는 평형 조건을 얻습니다."
+        ],
+        "assumptions": [
+          "검류계에 전류가 흐르지 않는 평형 상태를 전제"
+        ],
+        "notes": "네 저항 중 하나(측정 대상)가 변하면 이 관계가 깨지고, 다시 평형을 맞추거나(영위법) 깨진 정도를 읽어(편위법) 그 변화를 알아냅니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-bb-r1",
+            "stage": "recall",
+            "prompt": "\\(R_1\\)=100Ω, \\(R_3\\)=200Ω, \\(R_4\\)=400Ω일 때, 브리지가 평형이 되는 \\(R_2\\)는 ___ Ω입니다.",
+            "answer": "200",
+            "explanation": "\\(\\frac{R_2}{R_1}=\\frac{R_4}{R_3}\\)이므로 \\(R_2=R_1\\times\\frac{R_4}{R_3}=100\\times\\frac{400}{200}=200\\)Ω입니다"
+          }
+        ]
+      },
+      {
+        "id": "deflection-bridge-linear",
+        "sectionRef": "sec-bridge-circuits",
+        "kind": "derivation",
+        "topic": "브리지 회로",
+        "name": "4분의 1 브리지의 미소 저항 변화 출력식 유도",
+        "latex": "\\frac{E_o}{E_i} = \\frac{\\Delta R}{4R + 2\\Delta R} \\approx \\frac{\\Delta R}{4R}",
+        "appliesTo": "스트레인 게이지나 RTD 1개가 들어간 대칭 브리지의 미소 저항 변화를 전압으로 바꿀 때",
+        "variables": {
+          "E_o": "브리지 출력전압",
+          "E_i": "브리지 인가전압",
+          "R": "초기 기준 저항",
+          "\\Delta R": "센서 저항 변화량"
+        },
+        "assumptions": [
+          "초기 평형 상태에서 \\(R_1 = R_2 = R_3 = R_4 = R\\)이고 전압계 입력 임피던스는 무한대입니다"
+        ],
+        "derivationSteps": [
+          {
+            "text": "편위 브리지 정확식에 \\(R_1 = R + \\Delta R\\), 나머지 암에 \\(R\\)을 대입합니다.",
+            "equations": [
+              "\\frac{E_o}{E_i} = \\frac{R + \\Delta R}{2R + \\Delta R} - \\frac{1}{2}"
+            ]
+          },
+          {
+            "text": "통분해 정리하면 정확한 비선형 출력식을 얻습니다.",
+            "equations": [
+              "\\frac{E_o}{E_i} = \\frac{\\Delta R}{4R + 2\\Delta R}"
+            ]
+          },
+          {
+            "text": "미소 저항 변화(\\(\\Delta R \\ll R\\))일 때 분모의 \\(2\\Delta R\\) 항을 생략합니다.",
+            "equations": [
+              "\\frac{E_o}{E_i} \\approx \\frac{1}{4}\\frac{\\Delta R}{R}"
+            ]
+          }
+        ],
+        "notes": "분모의 \\(2\\Delta R\\) 항 때문에 단일 암(\\(\\frac{1}{4}\\) 브리지)은 본질적으로 비선형이며, \\(\\frac{\\Delta R}{R} = 10\\,\\%\\)이면 선형 근사 오차가 약 5 %가 됩니다."
+      },
+      {
+        "id": "loading-error",
+        "kind": "summary",
+        "topic": "부하 오차",
+        "name": "단간 연결의 부하 오차",
+        "latex": "\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m+Z_1}",
+        "variables": {
+          "E_1": "연결 전 원래 전압",
+          "E_m": "연결 후 실제로 측정되는 전압",
+          "Z_1": "신호원의 출력 임피던스",
+          "Z_m": "계측기의 입력 임피던스"
+        },
+        "derivationSteps": [
+          "계측기를 연결하면 \\(Z_1\\)과 \\(Z_m\\)이 직렬로 전압을 나눠 갖는 회로가 되므로, 전압분배 관계로부터 \\(\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m+Z_1}\\)를 얻습니다.",
+          "\\(Z_m \\to \\infty\\)이면 이 비는 1로 수렴해 부하 오차가 사라집니다."
+        ],
+        "assumptions": [
+          "신호원과 계측기가 순수 저항성(또는 임피던스로 일반화된) 단순 직렬 회로로 근사된다고 전제"
+        ],
+        "notes": "실무 기준으로 \\(Z_m\\)이 \\(Z_1\\)의 100배 이상이면 부하 오차를 대개 무시할 만한 수준으로 봅니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-le-r1",
+            "stage": "recall",
+            "prompt": "\\(Z_1=1\\ \\mathrm{k\\Omega}\\), \\(Z_m=99\\ \\mathrm{k\\Omega}\\)일 때, \\(\\frac{E_m}{E_1}\\)은 약 ___입니다.",
+            "answer": "0.99",
+            "explanation": "\\(\\frac{E_m}{E_1}=\\frac{Z_m}{Z_m+Z_1}=\\frac{99}{100}\\approx0.99\\)입니다."
+          }
+        ]
+      },
+      {
+        "id": "voltage-divider-loading-err",
+        "sectionRef": "sec-loading-error",
+        "kind": "derivation",
+        "topic": "부하 오차",
+        "name": "전압분배 회로의 상대 부하 오차식 유도",
+        "latex": "\\frac{e_L}{E_i} = -\\frac{k^2(1-k) R_T}{k(1-k) R_T + R_m}",
+        "appliesTo": "유한 입력저항 \\(R_m\\)의 전압계를 전위차계에 연결할 때 부하 오차를 설계 전에 예측하는 자리",
+        "variables": {
+          "e_L": "부하 오차 (\\(E_L - E_o\\))",
+          "E_i": "입력 전압",
+          "k": "전위차계 위치비 \\(\\frac{R_1}{R_T}\\)",
+          "R_m": "전압계 입력저항",
+          "R_T": "전위차계 전체저항"
+        },
+        "assumptions": [
+          "전원 내부저항은 0이고 전위차계 전체 저항 \\(R_T = R_1 + R_2\\)는 일정합니다"
+        ],
+        "derivationSteps": [
+          {
+            "text": "전압계 연결 시 하단 저항과 병렬 등가저항을 구합니다.",
+            "equations": [
+              "R_{eq} = \\frac{k R_T R_m}{k R_T + R_m}"
+            ]
+          },
+          {
+            "text": "부하가 걸린 출력 전압을 전압분배 식으로 적습니다.",
+            "equations": [
+              "E_L = E_i\\frac{R_{eq}}{R_{eq} + (1-k)R_T} = E_i\\frac{k R_m}{k(1-k)R_T + R_m}"
+            ]
+          },
+          {
+            "text": "무부하 출력 \\(E_o = k E_i\\)를 빼고 통분하면 상대 부하 오차식이 나옵니다.",
+            "equations": [
+              "\\frac{e_L}{E_i} = -\\frac{k^2(1-k) R_T}{k(1-k) R_T + R_m}"
+            ]
+          }
+        ],
+        "notes": "분자가 \\(k^2(1-k)\\)이므로 최대 부하 오차는 중앙(\\(k = 0.5\\))이 아니라 \\(k = \\frac{2}{3}\\) 부근에서 나타납니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch06-pr01",
+      "ramp": 1,
+      "section": "sec-bridge-circuits",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "휘트스톤 브리지가 평형일 때 \\(R_1\\) = 120 Ω, \\(R_3\\) = 240 Ω, \\(R_4\\) = 480 Ω입니다. \\(R_2\\) [Ω]를 구하시오.",
+      "solutionTemplate": "구할 것: R_2\\ [\\Omega] · 조건: R_1 = 120\\ \\Omega,\\ R_3 = 240\\ \\Omega,\\ R_4 = 480\\ \\Omega\nR_2 = R_1\\times\\frac{R_4}{R_3} = 120\\times\\frac{480}{240} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "평형 조건 \\(\\frac{R_2}{R_1}=\\frac{R_4}{R_3}\\)을 \\(R_2\\)에 대해 정리",
+          "answer": "240 Ω",
+          "explanation": "\\(120\\times\\frac{480}{240} = 120\\times2 = 240\\)Ω 입니다",
+          "figureSlot": "fig-06-pr01-slot"
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "bridge-balance"
+      ],
+      "diagrams": [
+        {
+          "id": "fig-06-pr01",
+          "revealMode": "values",
+          "kind": "illustrative",
+          "title": "휘트스톤 브리지, \\(R_1\\)=120Ω, \\(R_3\\)=240Ω, \\(R_4\\)=480Ω",
+          "rationale": "평형 조건에 대입할 세 저항값을 직접 제시한다.",
+          "svg": "<svg viewBox='-32 15.5 640 179' xmlns='http://www.w3.org/2000/svg'><rect x='-32' y='15.5' width='640' height='179' fill='#f2f5ee' rx='10'/><path d='M230.00 24.00 L230.00 36.00 L237.00 38.22 L223.00 42.67 L237.00 47.11 L223.00 51.56 L237.00 56.00 L223.00 60.44 L237.00 64.89 L223.00 69.33 L237.00 73.78 L230.00 76.00 L230.00 88.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M230.00 88.00 L230.00 100.00 L237.00 102.22 L223.00 106.67 L237.00 111.11 L223.00 115.56 L237.00 120.00 L223.00 124.44 L237.00 128.89 L223.00 133.33 L237.00 137.78 L230.00 140.00 L230.00 152.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M380.00 24.00 L380.00 36.00 L387.00 38.22 L373.00 42.67 L387.00 47.11 L373.00 51.56 L387.00 56.00 L373.00 60.44 L387.00 64.89 L373.00 69.33 L387.00 73.78 L380.00 76.00 L380.00 88.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M380.00 88.00 L380.00 100.00 L387.00 102.22 L373.00 106.67 L387.00 111.11 L373.00 115.56 L387.00 120.00 L373.00 124.44 L387.00 128.89 L373.00 133.33 L387.00 137.78 L380.00 140.00 L380.00 152.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 74.00 L90.00 24.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 24.00 L380.00 24.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 102.00 L90.00 152.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 152.00 L380.00 152.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle data-group=\"body\" cx='90.00' cy='88.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='119.00' y='84.00' font-size='15.75' fill='#c62828' text-anchor='middle'>+</text><text x='119.00' y='104.00' font-size='15.75' fill='#1f5fa8' text-anchor='middle'>−</text><path d='M230.00 88.00 L291.00 88.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M319.00 88.00 L380.00 88.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle data-group=\"body\" cx='305' cy='88' r='14' fill='#ffffff' stroke='#3a4252' stroke-width='2'/><text x='305' y='94' font-size='15.75' text-anchor='middle' fill='#1f2933'>G</text><circle cx='230.00' cy='24.00' r='4.00' fill='#3a4252'/><circle cx='380.00' cy='24.00' r='4.00' fill='#3a4252'/><circle cx='230.00' cy='88.00' r='4.00' fill='#3a4252'/><circle cx='380.00' cy='88.00' r='4.00' fill='#3a4252'/><circle cx='230.00' cy='152.00' r='4.00' fill='#3a4252'/><circle cx='380.00' cy='152.00' r='4.00' fill='#3a4252'/><text data-reveal='1' x='216' y='62' font-size='15.75' text-anchor='end' fill='#2c3a44'>R<tspan dy='2.5' font-size='83.3%'>1</tspan><tspan dy='-2.5'> = 120 Ω</tspan></text><text x='216' y='126' font-size='15.75' text-anchor='end' fill='#2c3a44'>R<tspan dy='2.5' font-size='83.3%'>2</tspan></text><text data-reveal='1' x='394' y='62' font-size='15.75' text-anchor='start' fill='#2c3a44'>R<tspan dy='2.5' font-size='83.3%'>3</tspan><tspan dy='-2.5'> = 240 Ω</tspan></text><text data-reveal='1' x='394' y='126' font-size='15.75' text-anchor='start' fill='#2c3a44'>R<tspan dy='2.5' font-size='83.3%'>4</tspan><tspan dy='-2.5'> = 480 Ω</tspan></text><text x='288' y='186' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2c3a44'>R2 = <tspan id='fig-06-pr01-slot'>?</tspan></text></svg>",
+          "numericLabels": "intentional",
+          "groundClass": "device"
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch06-pr02",
+      "ramp": 1,
+      "section": "sec-loading-error",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "센서의 출력 임피던스가 \\(Z_1\\) = 2 kΩ이고, 입력 임피던스가 \\(Z_m\\) = 198 kΩ인 데이터 로거에 연결되어 있습니다. \\(E_1\\)에 대한 \\(E_m\\)의 비(부하비)를 구하시오.",
+      "solutionTemplate": "구할 것: \\frac{E_m}{E_1} · 조건: Z_1 = 2\\ \\mathrm{k\\Omega},\\ Z_m = 198\\ \\mathrm{k\\Omega}\n표: 단 구성 | 기호 | 임피던스 \\([\\mathrm{k\\Omega}]\\) // 센서 출력단 | \\(Z_1\\) | 2 // 데이터 로거 입력단 | \\(Z_m\\) | 198\n기호: \\(Z_1\\): 센서 출력 임피던스 · \\(Z_m\\): 측정기 입력 임피던스\n\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m+Z_1} = \\frac{198}{200} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m+Z_1}\\) 식에 값을 대입",
+          "answer": "0.990",
+          "explanation": "\\(\\frac{E_m}{E_1}=\\frac{Z_m}{Z_m+Z_1}=\\frac{198}{200}\\approx0.990\\)입니다",
+          "figureSlot": "fig-06-pr02-slot"
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "loading-error"
+      ],
+      "diagrams": [
+        {
+          "id": "fig-06-pr02",
+          "revealMode": "values",
+          "kind": "illustrative",
+          "title": "출력 임피던스 2kΩ, 입력 임피던스 198kΩ",
+          "rationale": "부하 오차 계산에 필요한 두 임피던스 값을 직접 제시한다.",
+          "svg": "<svg viewBox='-80 3 640 194.5' xmlns='http://www.w3.org/2000/svg'><rect x='-80' y='3' width='640' height='194.5' fill='#f2f5ee' rx='10'/><path d='M138.00 40.00 L150.00 40.00 L152.22 33.00 L156.67 47.00 L161.11 33.00 L165.56 47.00 L170.00 33.00 L174.44 47.00 L178.89 33.00 L183.33 47.00 L187.78 33.00 L190.00 40.00 L202.00 40.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M260.00 58.00 L260.00 70.00 L267.00 72.22 L253.00 76.67 L267.00 81.11 L253.00 85.56 L267.00 90.00 L253.00 94.44 L267.00 98.89 L253.00 103.33 L267.00 107.78 L260.00 110.00 L260.00 122.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 76.00 L90.00 40.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 40.00 L138.00 40.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M202.00 40.00 L260.00 40.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M260.00 40.00 L260.00 58.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M260.00 122.00 L260.00 140.00 L90.00 140.00 L90.00 104.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle data-group=\"body\" cx='90.00' cy='90.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='119.00' y='86.00' font-size='15.75' fill='#c62828' text-anchor='middle'>+</text><text x='119.00' y='106.00' font-size='15.75' fill='#1f5fa8' text-anchor='middle'>−</text><circle cx='260.00' cy='40.00' r='4.00' fill='#3a4252'/><circle cx='260.00' cy='140.00' r='4.00' fill='#3a4252'/><path d='M300 44 L300 136' stroke='#2f6b63' stroke-width='1.4' fill='none' stroke-dasharray='4 3' class='datum'/><text x='312' y='96' font-size='15.75' fill='#2f6b63' text-anchor='start'>E<tspan dy='2.5' font-size='83.3%'>m</tspan></text><text x='62' y='96' font-size='15.75' text-anchor='end' fill='#2c3a44'>E<tspan dy='2.5' font-size='83.3%'>1</tspan></text><text data-reveal='1' x='170' y='20' font-size='15.75' text-anchor='middle' fill='#2c3a44'>Z<tspan dy='2.5' font-size='83.3%'>1</tspan><tspan dy='-2.5'> = 2 kΩ</tspan></text><text data-reveal='1' x='242' y='96' font-size='15.75' text-anchor='end' fill='#2c3a44'>Z<tspan dy='2.5' font-size='83.3%'>m</tspan><tspan dy='-2.5'> = 198 kΩ</tspan></text><g class='frac'><g class='frac'><text x='224.48' y='165.71' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>Em</text><line x1='212.2' y1='171.79' x2='236.77' y2='171.79' stroke='#2c3a44' stroke-width='1.02' stroke-linecap='butt'/><text x='224.48' y='189.05' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#2c3a44' font-weight='700'>E1</text></g><text x='244.34' y='175.01' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='start' fill='#2c3a44' font-weight='700'>= <tspan id='fig-06-pr02-slot'>?</tspan></text></g></svg>",
+          "numericLabels": "intentional",
+          "groundClass": "device"
+        }
+      ],
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch06-pr03",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "section": "sec-bridge-circuits",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "변형률 게이지를 휘트스톤 브리지의 \\(R_1\\) 자리에 넣었습니다. \\(R_1\\) = 120 Ω, \\(R_3\\) = 200 Ω, \\(R_4\\) = 500 Ω 에서 평형이었는데, 게이지가 늘어나 \\(R_1\\) 이 121.2 Ω 이 되었습니다. \\(R_2\\) 를 조절해 평형을 되찾을 때 필요한 조절량을 구하고, 평형을 되찾은 뒤의 \\(R_2\\) 값도 구하시오.",
+      "diagrams": [],
+      "noDiagramReason": "불필요(기준 ⑷) — 평형 조건에서 저항 비를 내고 조절량과 평형 뒤 저항값을 구하는 계산이라 그릴 형상이 없다.",
+      "solutionTemplate": "구할 것: \\Delta R_2\\ [\\Omega],\\ R_2'\\ [\\Omega],\\ \\text{조절 방향} · 조건: R_1 = 120\\ \\Omega,\\ R_1' = 121.2\\ \\Omega,\\ R_3 = 200\\ \\Omega,\\ R_4 = 500\\ \\Omega\n표: 브리지 암 | 초기 평형 \\([\\Omega]\\) | 변형 후 \\([\\Omega]\\) // 활성 게이지 \\(R_1\\) | 120 | 121.2 // 가변 암 \\(R_2\\) | 300 | — // 고정 암 \\(R_3\\) | 200 | 200 // 고정 암 \\(R_4\\) | 500 | 500\n➜ 평형 조건 \\(\\frac{R_2}{R_1}=\\frac{R_4}{R_3}\\) 에서 \\(R_2=R_1\\times\\frac{R_4}{R_3}\\) 이므로, 먼저 \\(R_1\\) 에 곱해지는 저항 비를 구합니다\n \\(\\frac{R_4}{R_3}=\\frac{500}{200}\\) = ___BLANK_1___\n➜ 평형을 되찾으려면 \\(R_2\\) 도 \\(R_1\\) 의 변화에 이 비를 곱한 만큼 바뀌어야 합니다\n \\(\\Delta R_2=\\frac{R_4}{R_3}\\,\\Delta R_1=___@BLANK_1___\\times(121.2-120)\\) = ___BLANK_2___\n➜ 처음 평형에서 \\(R_2=R_1\\times\\frac{R_4}{R_3}=120\\times___@BLANK_1___=300\\) Ω 이었으므로, 평형을 되찾은 뒤의 값은 여기에 조절량을 더합니다\n \\(R_2' = 300+___@BLANK_2___\\) = ___BLANK_3___\n➜ 조절 방향은 \\(R_2\\) 가 \\(R_1\\) 에 비례해 따라 움직이는 것으로 확인합니다\n \\(R_1\\) 이 커졌으므로 \\(R_2\\) 의 값은 처음보다 ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "500 을 200 으로 나눕니다",
+          "answer": "2.50",
+          "explanation": "평형 조건에서 \\(R_2\\) 는 \\(R_1\\) 의 2.50 배로 따라 움직입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "저항 비에 \\(R_1\\) 의 변화 1.2 Ω 을 곱합니다",
+          "answer": "3.00\\ \\mathrm{\\Omega}",
+          "explanation": "게이지가 1.2 Ω 늘면 \\(R_2\\) 를 3.00 Ω 늘려야 다시 평형이 됩니다. 이 조절량이 곧 게이지의 저항 변화를 알려 줍니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "처음 평형의 300 Ω 에 조절량을 더합니다",
+          "answer": "303\\ \\mathrm{\\Omega}",
+          "explanation": "새 평형에서는 \\(R_2'=121.2\\times2.50=303\\) Ω 로, 처음 300 Ω 에서 조절량 3.00 Ω 만큼 늘었습니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "평형 조건에서 \\(R_2\\) 는 \\(R_1\\) 에 비례합니다",
+          "answer": "커집니다",
+          "explanation": "\\(R_1\\) 이 늘었으니 \\(R_2\\) 도 같은 비로 늘어야 균형이 다시 맞아서, 값이 처음보다 커집니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "bridge-balance"
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch06-pr04",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "section": "sec-loading-error",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "출력 임피던스 5 kΩ 인 센서를 입력 임피던스 20 kΩ 인 데이터로거에 연결했습니다. 전압 감소율을 백분율로 구하고, 감소율을 1 % 이내로 묶으려면 입력 임피던스가 출력 임피던스의 몇 배여야 하는지 구한 뒤, 이 데이터로거를 그대로 써도 되는지 판단하시오.",
+      "diagrams": [],
+      "noDiagramReason": "불필요(기준 ⑷) — 전압 비에서 오차를 내고 기준 오차에 필요한 임피던스 배수를 역산해 판단하는 계산이라 그릴 형상이 없다.",
+      "solutionTemplate": "구할 것: d_L\\ [\\%],\\ \\left(\\frac{Z_m}{Z_1}\\right)_{1\\%},\\ \\text{적합 여부 판정} · 조건: Z_1 = 5\\ \\mathrm{k\\Omega},\\ Z_m = 20\\ \\mathrm{k\\Omega}\n표: 구성 요소 | 기호 | 값 // 센서 출력 임피던스 | \\(Z_1\\) | \\(5\\,\\mathrm{k\\Omega}\\) // 로거 입력 임피던스 | \\(Z_m\\) | \\(20\\,\\mathrm{k\\Omega}\\) // 목표 감소율 상한 | \\(d_{L,\\max}\\) | \\(1\\,\\%\\)\n기호: \\(d_L = 1 - \\frac{E_m}{E_1}\\): 전압 감소율\n➜ 연결 뒤 읽는 전압의 비는 분압식으로 구합니다\n \\(\\frac{E_m}{E_1}=\\frac{Z_m}{Z_m+Z_1}=\\frac{20}{20+5}\\) = ___BLANK_1___\n➜ 전압 감소율은 읽은 값이 원래 값보다 모자란 비율입니다\n \\(\\frac{E_1-E_m}{E_1}=1-___@BLANK_1___\\) = ___BLANK_2___\n➜ 감소율 1 % 는 전압 비 0.99 이므로 분압식을 \\(\\frac{Z_m}{Z_1}\\) 에 대해 풉니다\n \\(\\frac{Z_m}{Z_1}=\\frac{0.99}{1-0.99}\\) = ___BLANK_3___\n➜ 이 데이터로거의 \\(Z_m\\) 이 \\(Z_1\\) 의 몇 배인지 필요한 배수와 견줍니다\n 이 데이터로거는 ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "20 을 25 로 나눕니다",
+          "answer": "0.800",
+          "explanation": "계측기를 연결하자 읽는 전압이 원래의 0.800 배로 줄었습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "1 에서 0.800 을 빼고 백분율로 바꿉니다",
+          "answer": "20.0 %",
+          "explanation": "읽은 값이 원래 값보다 20.0 % 모자랍니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "0.99 를 0.01 로 나눕니다",
+          "answer": "99.0",
+          "explanation": "입력 임피던스가 출력 임피던스의 99.0 배는 되어야 오차가 1 % 안입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "이 데이터로거의 \\(Z_m\\) 은 \\(Z_1\\) 의 4 배뿐입니다",
+          "answer": "그대로 쓸 수 없습니다",
+          "explanation": "필요한 배수에 한참 못 미쳐 전압이 20.0 %나 감소합니다. 입력 임피던스가 더 큰 계기를 고르거나 센서와 계기 사이에 버퍼 증폭기를 둡니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "loading-error"
+      ],
+      "objectives": [
+        "lo3"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch06-q01",
+      "ramp": 3,
+      "relatedFormulas": [
+        "bridge-balance"
+      ],
+      "difficulty": "basic",
+      "prompt": "평형 상태인 휘트스톤 브리지에서 \\(R_2 = 150\\,\\Omega\\), \\(R_3 = 100\\,\\Omega\\), \\(R_4 = 300\\,\\Omega\\)일 때 \\(R_1\\) [\\(\\Omega\\)]을 구하시오.",
+      "answer": "R1 = 50.0 Ω",
+      "solutionOutline": [
+        "평형 조건 \\(\\frac{R_2}{R_1}=\\frac{R_4}{R_3}\\)을 \\(R_1\\)에 대해 정리: \\(R_1 = R_2\\times\\frac{R_3}{R_4}\\)",
+        "\\(R_1 = 150\\times\\frac{100}{300} = 150\\times0.333 \\approx 50.0\\) Ω"
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-ch06-q01-bridge",
+          "kind": "illustrative",
+          "title": "평형 휘트스톤 브리지",
+          "rationale": "네 저항 자리와 지문이 준 세 값만 표기한다(구할 저항은 값 없음).",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 61.5 640 217' role='img'><path d='M284.58 99.51 L275.36 107.20 L278.14 114.00 L265.76 106.09 L271.31 119.69 L258.93 111.78 L264.48 125.38 L252.10 117.47 L257.65 131.07 L245.28 123.16 L250.82 136.76 L244.64 132.80 L235.42 140.49' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M320.00 70.00 L284.58 99.51' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M235.42 140.49 L200.00 170.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='242.00' y='112.00' font-size='15.75' fill='#1f2933' text-anchor='end'>R<tspan dy='2.5' font-size='13.2'>1</tspan><tspan dy='-2.5'/></text><path d='M235.42 199.51 L244.64 207.20 L250.82 203.24 L245.28 216.84 L257.65 208.93 L252.10 222.53 L264.48 214.62 L258.93 228.22 L271.31 220.31 L265.76 233.91 L278.14 226.00 L275.36 232.80 L284.58 240.49' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M200.00 170.00 L235.42 199.51' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M284.58 240.49 L320.00 270.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='220.00' y='214.00' font-size='15.75' fill='#1f2933' text-anchor='end'>R<tspan dy='2.5' font-size='83.3%'>2</tspan></text><text x='220.00' y='240.00' font-size='15.75' fill='#1f2933' text-anchor='end'>150 Ω</text><path d='M355.42 99.51 L364.64 107.20 L370.82 103.24 L365.28 116.84 L377.65 108.93 L372.10 122.53 L384.48 114.62 L378.93 128.22 L391.31 120.31 L385.76 133.91 L398.14 126.00 L395.36 132.80 L404.58 140.49' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M320.00 70.00 L355.42 99.51' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M404.58 140.49 L440.00 170.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='420.00' y='92.00' font-size='15.75' fill='#1f2933' text-anchor='start'>R<tspan dy='2.5' font-size='83.3%'>3</tspan></text><text x='420.00' y='118.00' font-size='15.75' fill='#1f2933' text-anchor='start'>100 Ω</text><path d='M404.58 199.51 L395.36 207.20 L398.14 214.00 L385.76 206.09 L391.31 219.69 L378.93 211.78 L384.48 225.38 L372.10 217.47 L377.65 231.07 L365.28 223.16 L370.82 236.76 L364.64 232.80 L355.42 240.49' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M440.00 170.00 L404.58 199.51' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M355.42 240.49 L320.00 270.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='420.00' y='214.00' font-size='15.75' fill='#1f2933' text-anchor='start'>R<tspan dy='2.5' font-size='83.3%'>4</tspan></text><text x='420.00' y='240.00' font-size='15.75' fill='#1f2933' text-anchor='start'>300 Ω</text><circle data-group=\"body\" cx='90.00' cy='170.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='119.00' y='166.00' font-size='15.75' fill='#c62828' text-anchor='middle'>+</text><text x='119.00' y='186.00' font-size='15.75' fill='#1f5fa8' text-anchor='middle'>−</text><path d='M90.00 156.00 L90.00 70.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 70.00 L320.00 70.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 184.00 L90.00 270.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 270.00 L320.00 270.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle data-group=\"body\" cx='320' cy='170' r='17' fill='#ffffff' stroke='#3a4252' stroke-width='2'/><text x='320.00' y='176.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>G</text><path d='M200.00 170.00 L303.00 170.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M337.00 170.00 L440.00 170.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='320.00' cy='70.00' r='4.00' fill='#3a4252'/><circle cx='200.00' cy='170.00' r='4.00' fill='#3a4252'/><circle cx='440.00' cy='170.00' r='4.00' fill='#3a4252'/><circle cx='320.00' cy='270.00' r='4.00' fill='#3a4252'/></svg>"
+        }
+      ],
+      "figureSlots": [],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-bridge-circuits",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q02",
+      "ramp": 4,
+      "relatedFormulas": [
+        "loading-error"
+      ],
+      "difficulty": "intermediate",
+      "prompt": "개방 전압 \\(E_1 = 5\\,\\mathrm{V}\\), 출력 임피던스 \\(Z_1 = 10\\,\\mathrm{k\\Omega}\\)인 전압원에 계측기를 연결합니다. (a) 계측기 입력 임피던스가 \\(Z_m = 10\\,\\mathrm{k\\Omega}\\)(\\(Z_1\\)과 동일)일 때 측정 전압 \\(E_m\\) [V]을 구하시오. (b) 대신 \\(Z_m = 1000\\,\\mathrm{k\\Omega}\\)일 때 측정 전압 \\(E_m\\) [V]을 구하고 두 결과를 비교하시오.",
+      "answer": "(a) \\(E_m\\) = 2.50 V (50 % 오차); (b) \\(E_m\\) ≈ 4.95 V (약 1 % 오차)",
+      "solutionOutline": [
+        "(a) \\(\\frac{Z_1}{Z_m}=\\frac{10}{10}=1\\)이므로 \\(E_m = \\frac{E_1}{1+1} = \\frac{5.00}{2} = 2.50\\) V — 참값의 절반밖에 안 되는 큰 오차",
+        "(b) \\(\\frac{Z_1}{Z_m}=\\frac{10}{1000}=0.01\\)이므로 \\(E_m = \\frac{5.00}{1.01} \\approx 4.95\\) V — 오차가 약 1 %로 크게 줄어듦",
+        "입력 임피던스가 출력 임피던스와 같은 수준일 때는 부하 오차가 매우 크고, 100배 이상 크면 오차가 무시할 만한 수준으로 줄어든다는 것을 보여줍니다"
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-ch06-q02-loading",
+          "kind": "illustrative",
+          "title": "전원, 출력 임피던스, 계기 입력 임피던스",
+          "rationale": "전원 5 V, 출력 임피던스 10 kΩ 와 계기 입력 임피던스의 직렬 배치만 표기한다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 81 640 163.5' role='img'><circle data-group=\"body\" cx='150.00' cy='180.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='179.00' y='176.00' font-size='15.75' fill='#c62828' text-anchor='middle'>+</text><text x='179.00' y='196.00' font-size='15.75' fill='#1f5fa8' text-anchor='middle'>−</text><text x='128.88' y='170.00' font-size='15.75' fill='#1f2933' text-anchor='end'>E<tspan dy='2.5' font-size='83.3%'>1</tspan></text><text x='128.88' y='194.00' font-size='15.75' fill='#1f2933' text-anchor='end'>5 V</text><path d='M150.00 166.00 L150.00 120.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M150.00 194.00 L150.00 240.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M224.00 120.00 L236.00 120.00 L238.22 113.00 L242.67 127.00 L247.11 113.00 L251.56 127.00 L256.00 113.00 L260.44 127.00 L264.89 113.00 L269.33 127.00 L273.78 113.00 L276.00 120.00 L288.00 120.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M150.00 120.00 L224.00 120.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='256.00' y='98.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>Z<tspan dy='2.5' font-size='83.3%'>1</tspan></text><text x='256.00' y='150.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>10 kΩ</text><path d='M362.00 120.00 L374.00 120.00 L376.22 113.00 L380.67 127.00 L385.11 113.00 L389.56 127.00 L394.00 113.00 L398.44 127.00 L402.89 113.00 L407.33 127.00 L411.78 113.00 L414.00 120.00 L426.00 120.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M288.00 120.00 L362.00 120.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='394.00' y='98.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>Z<tspan dy='2.5' font-size='83.3%'>m</tspan></text><path d='M426.00 120.00 L500.00 120.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M500.00 120.00 L500.00 240.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M500.00 240.00 L150.00 240.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+        }
+      ],
+      "figureSlots": [],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-loading-error",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q03",
+      "ramp": 4,
+      "relatedFormulas": [],
+      "difficulty": "intermediate",
+      "prompt": "변형률 게이지를 휘트스톤 브리지의 \\(R_1\\) 자리에 두었습니다. 시험 도중 공급 전압이 조금 표류하더라도 평형을 되찾는 데 필요한 \\(R_2\\) 조절량을 재는 영위법이 왜 신뢰할 수 있는 변형률 측정을 주는지 평형 조건 식을 근거로 설명하시오.",
+      "answer": "평형은 저항비로 결정됩니다. \\(R_3, R_4\\)가 일정하면 전원 전압이 조금 바뀌어도 \\(R_2\\)의 조절량은 게이지 저항 변화량에 비례합니다.",
+      "solutionOutline": [
+        "검류계 전류가 0일 때 두 중점 전위가 같습니다. 양쪽 전압 분배식에서 공통 전원 전압을 약분하면 \\(\\frac{R_2}{R_1}=\\frac{R_4}{R_3}\\)입니다.",
+        "조절 전후의 평형식 \\(R_2=\\frac{R_4}{R_3}R_1\\)과 \\(R_2+\\Delta R_2=\\frac{R_4}{R_3}(R_1+\\Delta R_1)\\)의 차를 취하면 \\(\\Delta R_2=\\frac{R_4}{R_3}\\Delta R_1\\)입니다. 두 변화량이 같은 경우는 \\(R_3=R_4\\)일 때입니다."
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-ch06-q03-bridge",
+          "kind": "illustrative",
+          "title": "변형률 게이지가 든 브리지",
+          "rationale": "게이지가 한 변에 들고 다른 한 변을 조절해 평형을 맞추는 배치만 표기한다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 61.5 640 217' role='img'><path d='M284.58 99.51 L275.36 107.20 L278.14 114.00 L265.76 106.09 L271.31 119.69 L258.93 111.78 L264.48 125.38 L252.10 117.47 L257.65 131.07 L245.28 123.16 L250.82 136.76 L244.64 132.80 L235.42 140.49' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M320.00 70.00 L284.58 99.51' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M235.42 140.49 L200.00 170.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='220.00' y='92.00' font-size='15.75' fill='#1f2933' text-anchor='end'>R<tspan dy='2.5' font-size='83.3%'>1</tspan></text><text x='220.00' y='118.00' font-size='15.75' fill='#1f2933' text-anchor='end'>게이지</text><path d='M235.42 199.51 L244.64 207.20 L250.82 203.24 L245.28 216.84 L257.65 208.93 L252.10 222.53 L264.48 214.62 L258.93 228.22 L271.31 220.31 L265.76 233.91 L278.14 226.00 L275.36 232.80 L284.58 240.49' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M200.00 170.00 L235.42 199.51' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M284.58 240.49 L320.00 270.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='220.00' y='214.00' font-size='15.75' fill='#1f2933' text-anchor='end'>R<tspan dy='2.5' font-size='83.3%'>2</tspan></text><text x='220.00' y='240.00' font-size='15.75' fill='#1f2933' text-anchor='end'>가변</text><path d='M355.42 99.51 L364.64 107.20 L370.82 103.24 L365.28 116.84 L377.65 108.93 L372.10 122.53 L384.48 114.62 L378.93 128.22 L391.31 120.31 L385.76 133.91 L398.14 126.00 L395.36 132.80 L404.58 140.49' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M320.00 70.00 L355.42 99.51' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M404.58 140.49 L440.00 170.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='398.00' y='112.00' font-size='15.75' fill='#1f2933' text-anchor='start'>R<tspan dy='2.5' font-size='13.2'>3</tspan><tspan dy='-2.5'/></text><path d='M404.58 199.51 L395.36 207.20 L398.14 214.00 L385.76 206.09 L391.31 219.69 L378.93 211.78 L384.48 225.38 L372.10 217.47 L377.65 231.07 L365.28 223.16 L370.82 236.76 L364.64 232.80 L355.42 240.49' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M440.00 170.00 L404.58 199.51' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M355.42 240.49 L320.00 270.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='405.00' y='238.00' font-size='15.75' fill='#1f2933' text-anchor='start'>R<tspan dy='2.5' font-size='13.2'>4</tspan><tspan dy='-2.5'/></text><circle data-group=\"body\" cx='90.00' cy='170.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='119.00' y='166.00' font-size='15.75' fill='#c62828' text-anchor='middle'>+</text><text x='119.00' y='186.00' font-size='15.75' fill='#1f5fa8' text-anchor='middle'>−</text><path d='M90.00 156.00 L90.00 70.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 70.00 L320.00 70.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 184.00 L90.00 270.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M90.00 270.00 L320.00 270.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle data-group=\"body\" cx='320' cy='170' r='17' fill='#ffffff' stroke='#3a4252' stroke-width='2'/><text x='320.00' y='176.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>G</text><path d='M200.00 170.00 L303.00 170.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M337.00 170.00 L440.00 170.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='320.00' cy='70.00' r='4.00' fill='#3a4252'/><circle cx='200.00' cy='170.00' r='4.00' fill='#3a4252'/><circle cx='440.00' cy='170.00' r='4.00' fill='#3a4252'/><circle cx='320.00' cy='270.00' r='4.00' fill='#3a4252'/></svg>"
+        }
+      ],
+      "figureSlots": [],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-bridge-circuits",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q04",
+      "ramp": 4,
+      "noDiagramReason": "별도 SVG 삽화 대신 schematic 개략도(주어진 조건·구할 것 분리)로 핵심 구조를 표현한다(기준 ⑷) — 평형 조건으로 저항을 구하고 분압식에 넣어 읽는 전압과 오차를 내는 계산이라 그릴 형상이 없습니다. 브리지와 분압의 자리는 이 장 이론 절의 삽화가 정본입니다.",
+      "relatedFormulas": [
+        "bridge-balance",
+        "loading-error"
+      ],
+      "difficulty": "advanced",
+      "prompt": "저항 센서를 휘트스톤 브리지의 \\(R_1\\) 자리에 두었더니 \\(R_2 = 600\\,\\Omega\\), \\(R_3 = 300\\,\\Omega\\), \\(R_4 = 1200\\,\\Omega\\)에서 평형이 되었습니다. 이후 이 센서를 출력 임피던스가 자기 저항값과 같고 개방 전압이 \\(E_1 = 2\\,\\mathrm{V}\\)인 신호원으로 사용하여 입력 임피던스 \\(Z_m = 15\\,\\mathrm{k\\Omega}\\)인 계기로 읽습니다. 센서 저항, 계기 측정 전압 \\(E_m\\), 그리고 전압 감소율을 백분율로 구하시오.",
+      "answer": "\\(R_1\\) = 150 Ω; \\(E_m\\) ≈ 1.980 V; 전압 감소율 ≈ 0.990 %",
+      "solutionOutline": [
+        "구할 것: \\(R_1\\), \\(E_m\\), 전압 감소율(%) · 조건: 평형 상태, \\(Z_m=15\\ \\mathrm{k\\Omega}\\)",
+        "평형 조건에서 센서 저항을 구합니다: \\(R_1=R_2\\times\\frac{R_3}{R_4}=600\\times\\frac{300}{1200}=150\\) Ω",
+        "센서 저항이 출력 임피던스이므로 \\(Z_1=150\\) Ω 입니다. 전압 비는 \\(\\frac{E_m}{E_1}=\\frac{Z_m}{Z_m+Z_1}=\\frac{15000}{15000+150}\\approx 0.9901\\)",
+        "읽는 전압은 \\(E_m\\approx 0.9901\\times2.00\\approx 1.980\\) V",
+        "전압 감소율은 \\(d_L=\\frac{E_1-E_m}{E_1}\\approx 1-0.9901=0.00990\\) 이므로 약 0.990 % 입니다"
+      ],
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "hint",
+      "schematic": {
+        "kind": "process",
+        "title": "브리지 평형 측정 → 센서·계측기 부하 개략도",
+        "in": "① 브리지 (R₂=600, R₃=300, R₄=1200 Ω)",
+        "mid": "② Z₁ = R₁",
+        "out": "③ 계측기 입력 15 kΩ, 출력 전압 = ?",
+        "stages": [
+          {
+            "box": "휘트스톤 브리지",
+            "top": "R₁ = ?"
+          },
+          {
+            "box": "분압 부하 회로",
+            "top": "E₁ = 2 V, 부하 오차 = ?"
+          }
+        ]
+      },
+      "stateTable": {
+        "layout": "rows",
+        "cols": [
+          "구간 / 소자",
+          "기호",
+          "값",
+          "역할"
+        ],
+        "rows": [
+          [
+            "구분: ① 브리지 4개 저항 (평형)"
+          ],
+          [
+            "센서 암",
+            "\\(R_1\\)",
+            {
+              "v": "150 \\(\\Omega\\)",
+              "k": "goal"
+            },
+            "평형 계산 대상"
+          ],
+          [
+            "가변 암",
+            "\\(R_2\\)",
+            {
+              "v": "600 \\(\\Omega\\)",
+              "k": "given"
+            },
+            "주어진 저항"
+          ],
+          [
+            "비율 암 3",
+            "\\(R_3\\)",
+            {
+              "v": "300 \\(\\Omega\\)",
+              "k": "given"
+            },
+            "주어진 저항"
+          ],
+          [
+            "비율 암 4",
+            "\\(R_4\\)",
+            {
+              "v": "1200 \\(\\Omega\\)",
+              "k": "given"
+            },
+            "주어진 저항"
+          ],
+          [
+            "구분: ②③ 센서-계측기 분압 부하"
+          ],
+          [
+            "센서 출력 임피던스",
+            "\\(Z_1\\)",
+            {
+              "v": "150 \\(\\Omega\\)",
+              "k": "calc"
+            },
+            "\\(Z_1 = R_1\\)"
+          ],
+          [
+            "계측기 입력 임피던스",
+            "\\(Z_m\\)",
+            {
+              "v": "15000 \\(\\Omega\\)",
+              "k": "given"
+            },
+            "\\(15\\,\\mathrm{k\\Omega}\\)"
+          ],
+          [
+            "개방 전압 / 부하비",
+            "\\(E_1,\\ \\frac{E_m}{E_1}\\)",
+            {
+              "v": "2.00 V, 0.9901",
+              "k": "calc"
+            },
+            "분압비 계산"
+          ],
+          [
+            "읽는 전압 / 부하 오차",
+            "\\(E_m,\\ d_L\\)",
+            {
+              "v": "1.980 V, 0.990 %",
+              "k": "goal"
+            },
+            "최종 출력"
+          ]
+        ]
+      },
+      "prepSteps": [
+        "단위 통일: \\( Z_m = 15\\,\\mathrm{k\\Omega} = 15000\\,\\Omega \\)",
+        "평형 저항: \\( R_1 = R_2 \\frac{R_3}{R_4} = 600 \\times \\frac{300}{1200} = 150\\,\\Omega \\) → 센서 출력 임피던스 \\( Z_1 = 150\\,\\Omega \\)"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-loading-error",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-cp01",
+      "section": "sec-bridge-circuits",
+      "checkpoint": {
+        "range": "1~2절",
+        "minutes": 8,
+        "sections": [
+          "sec-analog-meters",
+          "sec-bridge-circuits"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "relatedFormulas": [
+        "bridge-balance"
+      ],
+      "prompt": "(a) 전류계와 전압계를 회로 갈래에 연결하는 방식과 각각의 이상 내부 저항을 답하시오. (b) 저항 네 개가 모두 \\(120\\,\\Omega\\)이고 \\(E_i = 8.0\\,\\mathrm{V}\\)인 평형 4분의 1 브리지 변형률 게이지 회로에서 \\(\\Delta R_1 = +0.48\\,\\Omega\\) 변했을 때 개방 출력 전압 \\(E_o\\) [mV]를 구하고, \\(E_i\\)가 +5 % 표류할 때 편위법과 영위법이 받는 영향을 비교하시오.",
+      "answer": "(a) 전류계는 회로에 직렬 연결하며 이상 내부 저항은 \\(0\\), 전압계는 병렬 연결하며 이상 입력 저항은 \\(\\infty\\)입니다. (b) 개방 출력 전압은 선형 속산 \\(E_o = 8.00\\,\\mathrm{mV}\\)(정확식 \\(7.98\\,\\mathrm{mV}\\))이며, 전원 \\(E_i\\)가 +5 % 표류하면 편위법 출력은 그대로 +5 % 오차가 생기지만 영위법 평형 저항비는 \\(E_i\\)와 무관해 오차가 \\(0\\,\\%\\)입니다.",
+      "solutionOutline": [
+        "(a) 전류계는 같은 전류가 흐르도록 직렬 연결하고 이상 내부 저항이 0이어야 합니다.",
+        "(a) 전압계는 같은 전압을 재도록 병렬 연결하고 이상 입력 저항이 무한대여야 합니다.",
+        {
+          "text": "(b) 상대 저항 변화와 등저항 단일 활성 브리지의 개방 편위 출력을 구합니다.",
+          "equations": [
+            "\\frac{\\Delta R_1}{R} = \\frac{0.48}{120} = 0.00400",
+            "E_o \\approx E_i\\frac{\\Delta R_1}{4R} = 8.0 \\times \\frac{0.00400}{4} = 8.00\\,\\mathrm{mV}",
+            "E_{o,\\mathrm{exact}} = 8.0\\frac{0.00400}{4 + 0.00800} \\approx 7.98\\,\\mathrm{mV}"
+          ]
+        },
+        "(b) 편위법에서는 \\(E_o \\propto E_i\\)이므로 전원이 +5 % 오르면 출력도 그대로 +5 % 커지지만, 영위법 평형 조건 \\(\\frac{R_2}{R_1} = \\frac{R_4}{R_3}\\)에는 \\(E_i\\)가 없어 오차가 0 %입니다.",
+        "(종합) 상대 저항 변화가 \\(0.4\\,\\%\\)로 작아 선형 속산 \\(8.00\\,\\mathrm{mV}\\)와 정확식 \\(7.98\\,\\mathrm{mV}\\)의 차이가 약 \\(0.2\\,\\%\\)에 불과합니다."
+      ],
+      "noDiagramReason": "등저항 단일 활성 브리지 출력 계산과 계기 연결 원리 판정 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "schematic": {
+        "kind": "network",
+        "title": "단일 활성 쿼터 휘트스톤 브리지 개략도",
+        "in": "전원 8.0 V",
+        "out": "개방 출력 = ?",
+        "branches": [
+          "상단: R₁+ΔR₁, R₂",
+          "하단: R₃, R₄"
+        ]
+      },
+      "stateTable": {
+        "layout": "rows",
+        "cols": [
+          "암 / 항목",
+          "기호",
+          "값",
+          "비고"
+        ],
+        "rows": [
+          [
+            "구분: 4개 브리지 암 (등저항 초기 평형)"
+          ],
+          [
+            "활성 게이지 암",
+            "\\(R_1 + \\Delta R_1\\)",
+            {
+              "v": "120.48 \\(\\Omega\\)",
+              "k": "calc"
+            },
+            "\\(\\Delta R_1 = +0.48\\,\\Omega\\)"
+          ],
+          [
+            "고정 암 2, 3, 4",
+            "\\(R_2, R_3, R_4\\)",
+            {
+              "v": "각 120 \\(\\Omega\\)",
+              "k": "given"
+            },
+            "초기 평형 기준"
+          ],
+          [
+            "상대 저항 변화",
+            "\\(\\frac{\\Delta R_1}{R}\\)",
+            {
+              "v": "0.00400",
+              "k": "calc"
+            },
+            "0.40 %"
+          ],
+          [
+            "구분: 출력 및 전원 +5 % 표류 영향"
+          ],
+          [
+            "개방 출력 (선형 / 정확)",
+            "\\(E_o\\)",
+            {
+              "v": "8.00 mV (정확 7.98 mV)",
+              "k": "goal"
+            },
+            "\\(E_i = 8.0\\,\\mathrm{V}\\)"
+          ],
+          [
+            "편위법 표류 오차",
+            "\\(\\frac{\\Delta E_o}{E_o}\\)",
+            {
+              "v": "+5 %",
+              "k": "goal"
+            },
+            "\\(E_o \\propto E_i\\)"
+          ],
+          [
+            "영위법 표류 오차",
+            "평형 저항비",
+            {
+              "v": "0 %",
+              "k": "goal"
+            },
+            "\\(E_i\\) 무관"
+          ]
+        ],
+        "solutionOnly": true
+      },
+      "prepSteps": [
+        "상대 저항 변화: \\( \\frac{\\Delta R_1}{R} = \\frac{0.48}{120} = 0.00400\\ (0.40\\,\\%) \\)"
+      ],
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-cp02",
+      "section": "sec-loading-error",
+      "checkpoint": {
+        "range": "2~3절",
+        "minutes": 8,
+        "sections": [
+          "sec-bridge-circuits",
+          "sec-loading-error"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "relatedFormulas": [
+        "loading-error"
+      ],
+      "prompt": "개방 전압 \\(E_1 = 2.50\\,\\mathrm{V}\\), 출력 임피던스 \\(Z_1 = 50\\,\\mathrm{k\\Omega}\\)인 센서를 입력 임피던스 \\(Z_m = 200\\,\\mathrm{k\\Omega}\\)인 데이터로거에 직결했습니다. (a) 측정 전압 \\(E_m\\)과 부호를 포함한 상대 부하 오차를 백분율로 구하시오. (b) 부하 오차의 크기를 0.5 % 이내로 묶기 위한 최소 입력 임피던스 \\(Z_m\\)을 구하고, 단위 이득 버퍼가 이 문제를 어떻게 해결하는지 설명하시오.",
+      "answer": "(a) 측정 전압은 \\(E_m = 2.00\\,\\mathrm{V}\\), 상대 부하 오차는 \\(-20.0\\,\\%\\)입니다. (b) 부하 오차 크기를 \\(0.500\\,\\%\\) 이내로 줄이려면 최소 입력 임피던스 \\(Z_{m,\\min} = 9.95\\,\\mathrm{M\\Omega}\\)가 필요하며, 단위 이득 버퍼를 삽입하면 높은 입력 임피던스와 낮은 출력 임피던스로 두 단을 분리해 부하 오차를 줄입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 직렬 전압 분배 식에서 측정 전압과 부호가 있는 상대 부하 오차를 구합니다. 음수는 전압이 감소했다는 뜻입니다.",
+          "equations": [
+            "E_m = 2.50\\frac{200}{200 + 50} = 2.00\\,\\mathrm{V}",
+            "\\varepsilon_L = \\frac{E_m - E_1}{E_1} = \\frac{2.00 - 2.50}{2.50} = -0.200 = -20.0\\,\\%"
+          ]
+        },
+        {
+          "text": "(b) 부하 오차 크기 허용 조건에서 최소 입력 임피던스를 역산합니다.",
+          "equations": [
+            "\\frac{Z_1}{Z_m + Z_1} \\le 0.005 \\Rightarrow Z_m \\ge 199 Z_1",
+            "Z_{m,\\min} = 199(50\\,\\mathrm{k\\Omega}) = 9.95\\,\\mathrm{M\\Omega}"
+          ]
+        },
+        "(b) 단위 이득 버퍼 증폭기는 \\(Z_{\\mathrm{in}} \\gg Z_1\\), \\(Z_{\\mathrm{out}} \\ll Z_m\\)을 제공하므로 두 단의 전압 강하를 줄입니다. 실제 버퍼의 입력 임피던스는 유한하므로 오차가 완전히 사라지지는 않습니다.",
+        "(종합) \\(Z_m = 4 Z_1\\)일 때 전체 전압의 5분의 1(\\(20.0\\,\\%\\))이 내부 임피던스에 걸려 손실되고, \\(0.5\\,\\%\\) 이하를 얻으려면 약 200배(\\(199 Z_1\\))가 필요하므로 타당합니다."
+      ],
+      "noDiagramReason": "전압 분배 부하 오차 계산과 임피던스 역산 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch06-ox-01",
+        "type": "ox",
+        "claim": "휘트스톤 브리지에서 평형이 깨진 출력 전압 \\(E_o\\)를 직접 읽는 편위법도 저항비 원리를 쓰므로 공급 전압 \\(E_i\\)가 5 % 표류해도 측정 변형률에는 오차가 생기지 않습니다.",
+        "prompt": "휘트스톤 브리지에서 평형이 깨진 출력 전압 \\(E_o\\)를 직접 읽는 편위법도 저항비 원리를 쓰므로 공급 전압 \\(E_i\\)가 5 % 표류해도 측정 변형률에는 오차가 생기지 않습니다.",
+        "answer": "X",
+        "targetAxis": "편위법의 전원 전압 표류 비례 민감도",
+        "explanation": "공급 전압이 약분되는 것은 검류계를 0으로 되돌리는 영위법뿐이며, 편위법은 \\(E_o\\)가 \\(E_i\\)에 정비례하므로 전원 5 % 표류가 그대로 5 % 비례 계통오차로 전파됩니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "휘트스톤 브리지는 저항비 회로이므로 영위법이든 편위법이든 관계없이 공급 전압 변동이 측정 결과에 영향을 주지 않는다고 혼동하기 쉽습니다.",
+        "refutation": "공급 전압 \\(E_i\\)가 약분되는 경우는 출력이 0인 영위법 평형 조건뿐이며, 출력 전압 \\(E_o\\)를 직접 읽는 편위법에서는 전원 변동 비율만큼 오차가 그대로 비례 유입됩니다."
+      },
+      {
+        "id": "ch06-ox-03",
+        "type": "ox",
+        "claim": "아날로그 전압계는 측정 대상 두 지점에 병렬로 연결되므로, 원래 회로 전류를 끌어가지 않기 위해 내부 저항이 극도로 작아야 이상적입니다.",
+        "prompt": "아날로그 전압계는 측정 대상 두 지점에 병렬로 연결되므로, 원래 회로 전류를 끌어가지 않기 위해 내부 저항이 극도로 작아야 이상적입니다.",
+        "answer": "X",
+        "targetAxis": "전압계 대 전류계의 이상 내부 저항 방향",
+        "explanation": "병렬로 연결하는 전압계는 전류가 계기 쪽으로 새지 않도록 입력 저항이 극도로 커야(\\(Z_m \\to \\infty\\)) 하며, 내부 저항이 극도로 작아야(\\(Z_m \\to 0\\)) 하는 것은 직렬 연결하는 전류계입니다.",
+        "objectives": [
+          "lo1",
+          "lo3"
+        ],
+        "misconception": "전압계든 전류계든 계기 자체에서 전압 강하나 에너지 손실이 없으려면 내부 저항이 0에 가까워야 이상적이라고 혼동하기 쉽습니다.",
+        "refutation": "병렬로 연결하는 전압계는 회로 전류가 계기로 분기되지 않도록 입력 저항이 무한대에 가까워야 하며, 내부 저항이 0이어야 하는 것은 직렬로 연결하는 전류계입니다."
+      },
+      {
+        "id": "ch06-ox-02",
+        "type": "ox",
+        "claim": "센서와 데이터로거 사이에 전압 이득이 1인 버퍼 증폭기를 삽입하면 신호를 전혀 증폭하지 않더라도 높은 입력 임피던스와 낮은 출력 임피던스 덕분에 단간 부하 오차를 줄일 수 있습니다.",
+        "prompt": "센서와 데이터로거 사이에 전압 이득이 1인 버퍼 증폭기를 삽입하면 신호를 전혀 증폭하지 않더라도 높은 입력 임피던스와 낮은 출력 임피던스 덕분에 단간 부하 오차를 줄일 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "단위 이득 버퍼의 임피던스 변환 역할",
+        "explanation": "버퍼는 \\(Z_{\\mathrm{in}} \\gg Z_1\\)로 센서 쪽 전압 강하를 줄이고 \\(Z_{\\mathrm{out}} \\ll Z_{\\mathrm{DAQ}}\\)로 로거 쪽 전압 강하도 줄여 이득이 1이어도 부하 오차가 작아집니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "전압 이득이 1인 버퍼는 신호를 전혀 증폭하지 않으므로 회로에 넣어도 임피던스나 부하 오차 측면에서 아무런 이득이 없다고 생각하기 쉽습니다.",
+        "refutation": "단위 이득 버퍼는 높은 입력 임피던스로 앞단 센서 전류를 차단하고 낮은 출력 임피던스로 뒷단 로거를 구동해 이득 증폭 없이도 단간 전압 손실을 제거합니다."
+      },
+      {
+        "id": "ch06-ox-04",
+        "type": "ox",
+        "claim": "초기 평형 등저항 브리지(\\(R_1 = R_2 = R\\))에서 센서 암 하나의 허용 소비전력이 \\(P_{\\max}\\)일 때, 브리지 전체의 최대 허용 인가 전압 \\(E_{i,\\max}\\)은 단일 저항과 마찬가지로 \\(\\sqrt{P_{\\max} R}\\)입니다.",
+        "prompt": "초기 평형 등저항 브리지(\\(R_1 = R_2 = R\\))에서 센서 암 하나의 허용 소비전력이 \\(P_{\\max}\\)일 때, 브리지 전체의 최대 허용 인가 전압 \\(E_{i,\\max}\\)은 단일 저항과 마찬가지로 \\(\\sqrt{P_{\\max} R}\\)입니다.",
+        "answer": "X",
+        "targetAxis": "저항 센서 브리지의 자체 발열 한계",
+        "explanation": "등저항 브리지에서는 각 센서 암에 인가 전압의 절반(\\(E_1 = \\frac{E_i}{2}\\))만 걸리므로 소비전력이 \\(P_1 = \\frac{E_i^2}{4R}\\)가 되어, 허용 인가 전압 상한은 단일 저항의 2배인 \\(2\\sqrt{P_{\\max} R}\\)까지 높아집니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "브리지의 한 암에 있는 센서 저항 \\(R\\)의 최대 허용 전력이 \\(P_{\\max}\\)이면 브리지 전체 공급 전압 상한도 단일 저항에 걸 때와 같은 \\(\\sqrt{P_{\\max}R}\\)이라고 착각하기 쉽습니다.",
+        "refutation": "초기 평형 등저항 브리지에서는 두 직렬 저항이 전압을 절반씩 나누어 가지므로 각 암에 걸리는 전압이 \\(\\frac{E_i}{2}\\)가 되어 최대 허용 인가 전압은 \\(2\\sqrt{P_{\\max}R}\\)로 2배 커집니다."
+      },
+      {
+        "id": "ch06-ox-05",
+        "type": "ox",
+        "claim": "부하 오차는 센서의 출력 임피던스 \\(Z_1\\)과 계측기의 입력 임피던스 \\(Z_m\\)을 사양표에서 알더라도 실제 회로를 연결해 측정하기 전에는 크기를 계산할 수 없습니다.",
+        "prompt": "부하 오차는 센서의 출력 임피던스 \\(Z_1\\)과 계측기의 입력 임피던스 \\(Z_m\\)을 사양표에서 알더라도 실제 회로를 연결해 측정하기 전에는 크기를 계산할 수 없습니다.",
+        "answer": "X",
+        "targetAxis": "사양표 임피던스 기반 부하 오차 사전 계산 가능성",
+        "explanation": "\\(Z_1\\)과 \\(Z_m\\)만 알면 연결 전에도 전압 분배 식 \\(\\frac{E_m}{E_1} = \\frac{Z_m}{Z_m + Z_1}\\)으로 부하 오차율을 정확히 예측할 수 있습니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "부하 오차는 센서가 연결될 때 비로소 발생하는 동적 현상이므로 사양서상의 임피던스 수치만으로는 연결 전 미리 예측할 수 없다고 생각하기 쉽습니다.",
+        "refutation": "센서 출력 임피던스 \\(Z_1\\)과 계기 입력 임피던스 \\(Z_m\\)을 알면 연결 전에도 전압 분배 법칙 \\(\\frac{Z_m}{Z_m+Z_1}\\)으로 측정 전압 감쇠와 부하 오차율을 정확히 계산할 수 있습니다."
+      },
+      {
+        "id": "ch06-ox-06",
+        "type": "ox",
+        "claim": "초기 등저항 \\(R\\)로 평형 잡힌 단일 활성 브리지에서 저항 변화율이 \\(2\\,\\%\\) 이하로 작다면, 선형 근사식 \\(\\frac{E_o}{E_i} \\approx \\frac{\\Delta R}{4R}\\)은 정확식과 1 % 이하의 오차로 일치합니다.",
+        "prompt": "초기 등저항 \\(R\\)로 평형 잡힌 단일 활성 브리지에서 저항 변화율이 \\(2\\,\\%\\) 이하로 작다면, 선형 근사식 \\(\\frac{E_o}{E_i} \\approx \\frac{\\Delta R}{4R}\\)은 정확식과 1 % 이하의 오차로 일치합니다.",
+        "answer": "O",
+        "targetAxis": "등저항 단일 활성 브리지 선형 근사의 유효 범위",
+        "explanation": "정확식 \\(\\frac{\\Delta R}{4R + 2\\Delta R}\\)에서 \\(\\left|\\frac{\\Delta R}{R}\\right| \\le 0.02\\)이면 분모의 \\(2\\Delta R\\) 항이 \\(4R\\)의 1 % 이하이므로 선형 직결식이 매우 정확합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "단일 활성 휘트스톤 브리지의 출력 전압식은 비선형이므로 저항 변화가 아주 작더라도 선형 근사식을 쓰면 큰 오차가 난다고 과잉 우려하기 쉽습니다.",
+        "refutation": "정확식의 분모 항 \\(4R + 2\\Delta R\\)에서 변화율 \\(\\left|\\frac{\\Delta R}{R}\\right| \\le 0.02\\)이면 비선형 보정 항이 1 % 미만으로 작아 선형 근사식 \\(\\frac{\\Delta R}{4R}\\)이 1 % 이내 정확도로 일치합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch06-bogi-01",
+        "type": "bogi",
+        "stem": "출력 임피던스 \\(Z_1 = 20\\,\\mathrm{k\\Omega}\\), 개방 전압 \\(E_1 = 4.00\\,\\mathrm{V}\\)인 센서를 전압계로 측정하거나 휘트스톤 브리지와 연동하는 회로에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "이 센서에 입력 임피던스 \\(Z_m = 20\\,\\mathrm{k\\Omega}\\)인 전압계를 연결하면 임피던스가 일치해 부하 오차 없이 \\(4.00\\,\\mathrm{V}\\)를 그대로 읽습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "입력 임피던스 \\(Z_m = 180\\,\\mathrm{k\\Omega}\\)인 전압계를 직결하면 실제 측정 전압은 \\(3.60\\,\\mathrm{V}\\)로 떨어져 크기가 \\(10.0\\,\\%\\)인 부하 오차가 생깁니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "센서와 저입력임피던스 기록계 사이에 단위 이득 버퍼를 삽입하면 \\(Z_{\\mathrm{in}} \\gg Z_1\\)과 \\(Z_{\\mathrm{out}} \\ll Z_{\\mathrm{DAQ}}\\) 조건으로 양단 전압 분배 비가 1에 수렴합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "휘트스톤 브리지에서 평형 상태는 검류계 전류가 0이므로 영위법은 검류계 내부 저항에 의한 부하 오차와 전원 전압 표류의 영향을 받지 않습니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄷ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄴ, ㄷ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ",
+          "ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 거짓입니다: 전압 측정에서 \\(Z_m = Z_1\\)이면 분배 비가 \\(\\frac{1}{2}\\)이 되어 \\(2.00\\,\\mathrm{V}\\)만 읽히는 50 % 부하 오차가 발생합니다. ㄴ은 참입니다: \\(E_m = 4.00 \\times \\frac{180}{180 + 20} = 3.60\\,\\mathrm{V}\\)(부하 오차 10.0 %)입니다. ㄷ은 참입니다: 버퍼의 고입력·저출력 임피던스가 두 단의 전압 강하를 줄입니다. ㄹ은 참입니다: 평형 시 검류계 전류가 0이고 평형 저항비에 \\(E_i\\)가 들어가지 않습니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "신호 전달에서 부하 저항과 출력 저항이 같으면 최대 전력 전송 조건처럼 전압 측정에서도 부하 오차가 0이 된다고 오해하기 쉽습니다.",
+        "refutation": "전압 계측에서는 전력 정합(\\(Z_m = Z_1\\)) 시 전압이 절반(50 % 오차)으로 떨어지므로 \\(Z_m \\gg Z_1\\) 조건 또는 버퍼 삽입이 필요하며, 영위법만이 전원 표류와 검류계 부하를 배제합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch06-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "변형률 계측 설계안에 세 가지 판단이 적혀 있습니다: ① 진동하는 보의 변형률을 실시간 측정하는 편위 브리지에서 출력 전압을 키우기 위해 게이지 소비전력이 허용 전력의 4배가 되도록 인가 전압 \\(E_i\\)를 올리고, 브리지 회로이므로 전원 배터리 전압이 떨어져도 오차가 없다는 판단, ② 등가 출력 임피던스 \\(10\\,\\mathrm{k\\Omega}\\)인 회로에 입력 임피던스 \\(10\\,\\mathrm{k\\Omega}\\)인 계측기를 붙이면 임피던스 정합으로 부하 오차가 0 %가 된다는 판단, ③ 이득이 1인 버퍼 증폭기는 전압을 키우지 못하므로 부하 오차 개선에 도움이 되지 않는다는 판단입니다. ① 자체 발열 한계와 편위법 전원 민감도에 근거한 판단 ①의 교정, ② 전압 분배 식 \\(\\frac{Z_m}{Z_m + Z_1}\\)에 근거한 판단 ②의 수치 교정, ③ 버퍼의 입출력 임피던스 분리 원리에 근거한 판단 ③의 교정을 각각 서술하시오.",
+        "modelAnswer": "첫째, 초기 평형 등저항 브리지(\\(R_1 = R_2 = R\\), 센서 분압 \\(E_1 = \\frac{E_i}{2}\\))에서 센서 암 소비전력은 \\(P_1 = \\frac{E_i^2}{4R}\\)이므로(단일 저항 직접 인가 시 \\(\\frac{E_s^2}{R}\\)) 허용 전력 상한(\\(E_{i,\\max} = 2\\sqrt{P_{\\max} R}\\))을 넘겨 인가 전압을 키우면 자체 발열로 게이지 저항 자체가 왜곡됩니다. 또한 편위법에서 절대 출력 전압만 읽는 경우 \\(E_o \\propto E_i\\)이므로 전원 변동이 오차로 이어져 공급 전압을 안정화해야 합니다. 출력과 공급 전압을 함께 읽어 \\(\\frac{E_o}{E_i}\\)를 쓰는 비율형 계측도 가능합니다. 둘째, 전압 계측에서 \\(Z_m = Z_1 = 10\\,\\mathrm{k\\Omega}\\)으로 연결하면 \\(\\frac{E_m}{E_1} = \\frac{10}{10 + 10} = 0.50\\)이 되어 부하 오차가 0 %가 아니라 -50 %나 발생하므로 \\(Z_m \\gg Z_1\\)이어야 합니다. 셋째, 단위 이득 버퍼는 전압을 증폭하지 않더라도 극도로 큰 입력 임피던스(\\(Z_{\\mathrm{in}} \\gg Z_1\\))로 센서에서 끌어오는 전류를 줄이고 극도로 작은 출력 임피던스(\\(Z_{\\mathrm{out}} \\ll Z_{\\mathrm{DAQ}}\\))로 후단 기록계를 구동해 양단 전압 분배 비를 1에 가깝게 만들어 부하 오차를 줄입니다.",
+        "atomicCriteria": [
+          "[1점] [자체 발열 한계 및 편위법 전원 민감도 교정] 초기 평형 등저항 브리지(\\(R_1 = R_2 = R\\))에서 과도한 \\(E_i\\)는 \\(P_1 = \\frac{E_i^2}{4R}\\) 소비전력(상한 \\(E_{i,\\max} = 2\\sqrt{P_{\\max} R}\\))으로 센서 자체 발열 왜곡을 일으킴 → 편위법의 절대 출력 전압은 \\(E_o \\propto E_i\\)이므로 전원 표류가 비례 오차로 직결되어 전원 안정화가 필요하거나 비율형 계측으로 보정할 수 있음을 밝힙니다.",
+          "[1점] [전압 분배 부하 오차 수치 교정] \\(Z_m = Z_1\\) 연결 시 전압 분배 비가 \\(\\frac{10}{20} = 0.5\\)로 -50 % 부하 오차가 발생함 → 전압 측정에서는 \\(Z_m \\gg Z_1\\) 조건이 필요함을 밝힙니다.",
+          "[1점] [단위 이득 버퍼의 임피던스 분리 교정] 버퍼는 전압 이득이 1이어도 \\(Z_{\\mathrm{in}} \\gg Z_1\\)과 \\(Z_{\\mathrm{out}} \\ll Z_{\\mathrm{DAQ}}\\)으로 두 단의 전압 분배 비를 모두 1에 가깝게 하여 부하 오차를 줄임을 밝힙니다."
+        ],
+        "acceptedEquivalents": [
+          "편위법에서 출력과 공급 전압 비를 동시에 기록하는 비율형 계측 대안 제시 인정",
+          "부하 오차 1 % 이내를 위해 \\(Z_m \\ge 99 Z_1\\) 조건을 병기한 설명 인정"
+        ],
+        "negativeConstraints": [
+          "편위법도 브리지 회로이므로 전원 표류와 무관하다고 쓰거나 인가 전압 제한이 없다고 쓰면 1번 항목 0점 처리",
+          "\\(Z_m = Z_1\\)일 때 부하 오차가 0 %라거나 최소가 된다고 쓰면 2번 항목 0점 처리",
+          "전압 이득이 1인 버퍼는 부하 오차를 줄이지 못한다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "자체 발열",
+          "편위법",
+          "전압 분배",
+          "-50 %",
+          "버퍼 증폭기"
+        ],
+        "objectives": [
+          "lo2",
+          "lo3"
+        ]
+      }
+    ]
+  }
+}

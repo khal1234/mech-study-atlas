@@ -1,0 +1,1778 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 2학기",
+  "subject": "유한요소해석 및 최적설계",
+  "chapterNumber": 2,
+  "chapterTitle": "직접강성법·스프링 요소와 최소포텐셜에너지 (Stiffness Method & Potential Energy)",
+  "summary": "1차원 선형 스프링 요소의 일관 양(+) 부호 규약과 2×2 강성행렬 유도에서 출발해, 적합조건과 절점 평형을 행렬 중첩으로 압축하는 직접강성법을 정립합니다. 나아가 동차·비동차 경계조건의 소거법, 대입법, 벌칙법 처리와 지점 반력·요소 내력 복원, 그리고 총 포텐셜에너지 정류 조건이 직접강성법과 동일한 평형 방정식을 낳음을 선형·비선형 계에서 증명합니다.",
+  "keywords": [
+    "스프링 요소",
+    "직접강성법",
+    "적합조건",
+    "동차 경계조건",
+    "비동차 경계조건",
+    "페널티법",
+    "최소포텐셜에너지",
+    "변형률 에너지",
+    "외력 포텐셜",
+    "요소 내력"
+  ],
+  "chapterIntro": {
+    "summary": "2장에서는 가장 단순한 1차원 선형 스프링 요소를 이용해 변위법의 전체 구조를 손으로 끝까지 밟아 봅니다. 스프링 한 개의 2×2 강성행렬 유도에서 출발해, 여러 스프링을 직접강성법으로 중첩 조립하고, 동차·비동차 경계조건을 처리해 반력과 요소 내력까지 구합니다. 이어서 최소포텐셜에너지 원리가 직접강성법과 동일한 평형 방정식을 낳음을 증명합니다.",
+    "question": "여러 개의 스프링이 직렬과 병렬로 얽혀 있을 때, 어떻게 일관된 부호 규약과 행렬 중첩만으로 모든 절점 변위, 반력, 요소 내력을 한꺼번에 구할 수 있나요?",
+    "prerequisite": "1장의 전역 방정식 \\(\\{F\\} = [K]\\{d\\}\\)와 특이행렬 개념([[ch01:sec-matrix-stiffness|1장]]), 그리고 연립일차방정식의 가우스 소거법([[공학수학 2@ch08:sec-elimination|공학수학 2 8장]])이 바탕입니다.",
+    "nextLink": "[[ch03:sec-bar-shape|3장]]에서는 스프링 강성 \\(k\\)를 실제 재료의 단면적, 탄성계수, 길이(\\(\\frac{EA}{L}\\))로 바꾼 1차원 봉 요소로 나아가고, 2차원 좌표변환을 얹어 평면 트러스를 풉니다.",
+    "misconception": "「양 끝 힘이 반대이므로 왼쪽 끝 힘 \\(f_{1x}\\)는 왼쪽을 양으로 잡는다」고 헷갈리기 쉽습니다. 두 절점 모두 국소 +x 방향을 양으로 통일해야 인접 요소끼리 행렬을 바로 더할 수 있습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "1차원 선형 스프링 요소의 양(+)의 부호 규약을 바탕으로 직접평형법에 의해 2×2 요소 강성행렬 \\([k]\\)를 유도할 수 있습니다.",
+      "text": "1차원 선형 스프링 요소의 양(+)의 부호 규약을 바탕으로 직접평형법에 의해 2×2 요소 강성행렬 \\([k]\\)를 유도할 수 있습니다.",
+      "relatedSections": [
+        "sec-spring-element"
+      ],
+      "relatedFormulas": [
+        "f-02-spring-k"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "적합조건과 절점 평형으로부터 직접강성법(direct stiffness method)을 사용해 직렬, 분기, 병렬 스프링 조합계의 전역 강성행렬 \\([K]\\)를 조립할 수 있습니다.",
+      "text": "적합조건과 절점 평형으로부터 직접강성법(direct stiffness method)을 사용해 직렬, 분기, 병렬 스프링 조합계의 전역 강성행렬 \\([K]\\)를 조립할 수 있습니다.",
+      "relatedSections": [
+        "sec-direct-stiffness"
+      ],
+      "relatedFormulas": [
+        "f-02-summary"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "동차 경계조건(행·열 제거), 비동차 처짐(우변 이항), 페널티법을 적용해 절점 변위, 지점 반력, 각 요소의 내력을 구하고 평형을 검산할 수 있습니다.",
+      "text": "동차 경계조건(행·열 제거), 비동차 처짐(우변 이항), 페널티법을 적용해 절점 변위, 지점 반력, 각 요소의 내력을 구하고 평형을 검산할 수 있습니다.",
+      "relatedSections": [
+        "sec-boundary-conditions"
+      ],
+      "relatedFormulas": [
+        "f-02-summary"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "총 포텐셜에너지 \\(\\Pi_p = U + \\Omega_p\\)를 세우고 정류 조건(\\(\\frac{\\partial \\Pi_p}{\\partial d_i} = 0\\))을 적용해 스프링 요소 및 조합계의 평형 방정식을 유도·해석할 수 있습니다.",
+      "text": "총 포텐셜에너지 \\(\\Pi_p = U + \\Omega_p\\)를 세우고 정류 조건(\\(\\frac{\\partial \\Pi_p}{\\partial d_i} = 0\\))을 적용해 스프링 요소 및 조합계의 평형 방정식을 유도·해석할 수 있습니다.",
+      "relatedSections": [
+        "sec-potential-energy"
+      ],
+      "relatedFormulas": [
+        "f-02-potential-energy"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "2장 스프링 요소, 직접강성법, 경계조건 및 최소포텐셜에너지 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "rows": [
+      [
+        "스프링 요소 행렬",
+        "\\(\\begin{bmatrix} f_{1x} \\\\ f_{2x} \\end{bmatrix} = \\begin{bmatrix} k & -k \\\\ -k & k \\end{bmatrix} \\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix}\\)",
+        "양 절점 모두 \\(+x\\) 양 규약; \\(u_2 > u_1\\)이면 인장",
+        "인장·압축 모두 동일 행렬 사용 — 압축 부재에 별도 부호 반전 금지"
+      ],
+      [
+        "직렬·병렬 속산",
+        "직렬 \\(\\frac{1}{k_e} = \\sum \\frac{1}{k_i}\\), 병렬 \\(k_e = \\sum k_i\\)",
+        "동일 두 절점 공유 병렬 요소는 \\([K]\\) 같은 자리에 직접 합산",
+        "중간 분기 절점에 외력이 있거나 2D 각도 혼재 시 직접강성법 조립 필수"
+      ],
+      [
+        "경계조건 3기법",
+        "소거법(\\(F_i^{\\mathrm{eff}} = F_i - K_{ik}\\delta_0\\)) / 대입법 / 벌칙법(\\(K_{kk}+k_p\\))",
+        "벌칙 강성 권장: \\(k_p \\approx (10^4\\text{–}10^5)\\times K_{\\max}\\)",
+        "비동차 지정 변위 \\(\\delta_0 \\ne 0\\)에서 \\(-K_{ik}\\delta_0\\) 이항 누락 금지; 과대 \\(k_p\\)는 조건수 악화"
+      ],
+      [
+        "반력 및 내력 복원",
+        "\\(\\{R\\} = [K]\\{d\\} - \\{F\\}\\), \\(\\{f^{(e)}\\} = [k^{(e)}]\\{d^{(e)}\\}\\)",
+        "전체 평형 \\(\\sum R_{\\mathrm{support}} + \\sum F_{\\mathrm{ext}} = 0\\) 필수 검산",
+        "자유 자유도 행의 잔차 \\(R_f \\approx 0\\)으로 풀이 정확도 교차 확인"
+      ],
+      [
+        "최소포텐셜에너지",
+        "\\(\\Pi_p = U + \\Omega_p = \\frac{1}{2}\\{d\\}^T[K]\\{d\\} - \\{d\\}^T\\{F\\}\\), \\(\\frac{\\partial \\Pi_p}{\\partial \\{d\\}} = \\{0\\}\\)",
+        "선형 평형점 항상 \\(\\Pi_{\\min} = -U = -\\frac{1}{2}\\{d\\}^T\\{F\\} < 0\\)",
+        "비선형 스프링은 \\(\\frac{1}{2}f\\delta\\) 금지 — 반드시 \\(U = \\int_0^{\\delta} f(\\xi)\\,d\\xi\\) 적분"
+      ]
+    ],
+    "footnote": "2장 조립→구속→복원 3단 검산: 1. 조립 직후 대칭·행 합 0 확인 → 2. 비동차 이항·축소계 양의 정부호 확인 → 3. 반력 합 + 외력 합 = 0 및 선형 계 Π_min = -U 검산."
+  },
+  "stageAssets": {
+    "causal-ch02-dsm-pe": {
+      "id": "causal-ch02-dsm-pe",
+      "targetSection": "sec-spring-element",
+      "driver": "causal-board",
+      "tabLabel": "2장 스프링 행렬, 직접강성법, 경계조건, 포텐셜에너지 보드",
+      "title": "양의 부호 규약에서 직접강성 중첩, 경계조건 처리, 최소포텐셜에너지 등가성까지의 전개",
+      "states": [
+        {
+          "btn": "1. 부호 규약과 2×2 강성",
+          "chain": "절점 1, 2 모두 \\(+x\\) 양 통일 → 신장량 \\(\\delta = u_2 - u_1\\) → 내력 \\(T = k\\delta\\), 절점력 \\(f_{1x} = -T,\\ f_{2x} = +T\\) → 인장·압축 공통 대칭 행렬 \\([k]\\) 확정",
+          "chunks": [
+            "\\begin{bmatrix} f_{1x} \\\\ f_{2x} \\end{bmatrix} = \\begin{bmatrix} k & -k \\\\ -k & k \\end{bmatrix} \\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix}"
+          ],
+          "note": "왼쪽 끝 힘까지 \\(+x\\)를 양으로 통일해야 인접 요소가 공유 절점에서 같은 부호 기준으로 바로 더해집니다."
+        },
+        {
+          "btn": "2. 직접강성법 중첩 조립",
+          "chain": "적합조건(\\(u_2^{(1)}=u_2^{(2)}\\)) + 절점 평형(\\(F_2 = f_{2x}^{(1)}+f_{2x}^{(2)}\\)) → 요소 연결표 기반 전역 자유도 자리에 직접 합산 → 병렬 스프링도 동일 위치 자동 합산",
+          "chunks": [
+            "[K] = \\sum_{e} [k^{(e)}]_{\\mathrm{global}},\\qquad K_{ii} = \\sum_{e \\ni i} k_e"
+          ],
+          "note": "행렬 차원은 요소 개수가 아니라 독립 절점 자유도 개수로 결정되며, 회로 컨덕턴스 \\(\\{I\\}=[C]\\{V\\}\\)와 동일한 구조를 갖습니다."
+        },
+        {
+          "btn": "3. 경계조건과 반력 복원",
+          "chain": "동차(\\(u_k=0\\): 행·열 소거) · 비동차(\\(u_k=\\delta_0\\): \\(-K_{ik}\\delta_0\\) 우변 이항) · 벌칙법(\\(K_{kk}+k_p\\)) → 자유 변위 풀이 → 전역 구속 행에서 반력 및 요소 내력 복원",
+          "chunks": [
+            "F_i^{\\mathrm{eff}} = F_i - K_{ik}\\delta_0,\\qquad R_k \\approx -k_p(u_k - \\delta_0)"
+          ],
+          "note": "비동차 지정 변위에서는 수정 우변 이항이 필수이며, 벌칙 계수 \\(k_p\\)는 구속 정확도와 조건수의 균형점(\\(10^4\\)~\\(10^5\\)배)을 고릅니다."
+        },
+        {
+          "btn": "4. 최소포텐셜에너지 원리",
+          "chain": "변형에너지 \\(U = \\int f\\,d\\delta\\) + 외력 포텐셜 \\(\\Omega_p = -\\{d\\}^T\\{F\\}\\) → 정류 조건 \\(\\frac{\\partial\\Pi_p}{\\partial\\{d\\}} = \\{0\\}\\) → 직접강성법과 동일한 \\([K]\\{d\\}=\\{F\\}\\) 도출",
+          "chunks": [
+            "\\Pi_p = U + \\Omega_p,\\qquad \\frac{\\partial \\Pi_p}{\\partial u_i} = 0,\\qquad \\Pi_{\\min} = -U"
+          ],
+          "note": "선형 탄성계 평형점에서는 \\(\\Omega_p = -2U\\)이므로 총 포텐셜에너지가 항상 음수(\\(\\Pi_{\\min} = -U\\))가 됩니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-spring-element",
+        "num": "2.1절",
+        "heading": "스프링 요소 강성행렬과 부호 규약",
+        "topicTag": "스프링 강성행렬, 양의 부호 규약, 인장·압축 불변성, 직렬·병렬 등가 강성",
+        "defaultAsset": "fig-02-spring-element",
+        "assets": [
+          "fig-02-spring-element",
+          "fig-02-series-parallel",
+          "causal-ch02-dsm-pe"
+        ],
+        "beats": [
+          {
+            "id": "sec-spring-element-b1",
+            "anchor": "스프링 요소의 두 절점 변위와 절점력을 모두 국소 \\(+x\\) 방향으로 통일하면 대칭 2×2 강성행렬 \\([k] = k\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\)이 유도됩니다.",
+            "prose": "강성 상수가 \\(k\\)인 선형 스프링의 양 끝을 절점 1과 절점 2로 두고, 1에서 2로 향하는 방향을 국소 \\(+x\\)축으로 설정합니다. 핵심은 두 절점 변위 \\(u_1, u_2\\)와 절점력 \\(f_{1x}, f_{2x}\\)를 **모두 \\(+x\\) 방향을 양으로 통일**하는 것입니다.\n\n- **신장량과 내부 인장력:** \\(\\delta = u_2 - u_1\\), \\(T = k\\delta = k(u_2 - u_1)\\)\n- **절점 외력 평형:** 왼쪽 끝은 \\(-x\\) 방향으로 당겨야 평형이 맞으므로 \\(f_{1x} = -T = k u_1 - k u_2\\), 오른쪽 끝은 \\(f_{2x} = +T = -k u_1 + k u_2\\)입니다.\n\n\\(\\begin{bmatrix} f_{1x} \\\\ f_{2x} \\end{bmatrix} = \\begin{bmatrix} k & -k \\\\ -k & k \\end{bmatrix} \\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix}\\)\n\n이 행렬은 대칭(\\(k_{12} = k_{21} = -k\\))이고 각 행 합이 0이며, 강체 평행이동(\\(u_1 = u_2 = c\\))을 대입하면 신장이 0이라 절점력이 \\(\\{0\\}\\)이 됩니다.\n\n스프링 요소 정식화에서 가장 먼저 익혀야 할 약속은 **부호 규약의 일관성**입니다. 절점 1에서 절점 2로 향하는 국소 \\(+x\\)축을 기준으로 두 절점 변위 \\(u_1, u_2\\)와 절점 외력 \\(f_{1x}, f_{2x}\\)를 모두 \\(+x\\) 방향으로 통일해 두어야 여러 요소를 조립할 때 부호 충돌이 생기지 않습니다. 만약 인장 변형 \\(\\delta = u_2 - u_1 > 0\\)이 생기면 스프링은 양 끝을 안쪽으로 당기므로, 절점 1에는 왼쪽(\\(-x\\)) 외력 \\(f_{1x} = -k(u_2 - u_1) = ku_1 - ku_2\\)이, 절점 2에는 오른쪽(\\(+x\\)) 외력 \\(f_{2x} = +k(u_2 - u_1) = -ku_1 + ku_2\\)이 작용해 정적 평형을 이룹니다.",
+            "stageState": {
+              "assetId": "fig-02-spring-element",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "1차원 스프링 요소 강성행렬의 유도 근거와 불변 성질",
+              "chunks": [
+                "\\(\\begin{bmatrix} f_{1x} \\\\ f_{2x} \\end{bmatrix} = \\begin{bmatrix} k & -k \\\\ -k & k \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix}, \\qquad \\delta = u_2 - u_1\\)"
+              ],
+              "items": [
+                "물리적 전제: 선형 탄성 후크 법칙(\\(T = k\\delta\\))과 미소 변위 범위가 성립하며, 스프링 자체의 질량과 횡방향 변형은 무시합니다.",
+                "대칭성과 내부 평형: 비대각 항이 \\(k_{12} = k_{21} = -k\\)로 대칭이며 각 행과 열의 합이 \\(k - k = 0\\)이므로, 스프링 양 끝 절점력의 합 \\(f_{1x} + f_{2x} = 0\\)이 항상 자동 만족됩니다.",
+                "강체 이동 검산: \\(u_1 = u_2 = c\\)인 순수 평행이동에서는 신장량 \\(\\delta = 0\\)이 되어 절점력이 \\(\\{0\\}\\)으로 떨어지며, 이 때문에 구속 전 단일 요소 행렬식 \\(\\det[k] = k^2 - k^2 = 0\\)인 특이행렬입니다.",
+                "초학자 오해 반박: 절점 1의 힘을 관습적으로 왼쪽(\\(-x\\)) 양으로 잡으면 행렬 대칭성과 전역 조립 일관성이 깨지므로, 반드시 모든 절점에서 동일 좌표축 \\(+x\\)를 양으로 통일해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-spring-element-b2",
+            "anchor": "스프링이 압축될 때도 같은 강성행렬이 그대로 성립하며, 변위 풀이 후 \\(f = k(u_2 - u_1)\\)의 부호로 인장과 압축을 판정합니다.",
+            "prose": "스프링이 압축되는 상태를 가정해 유도하더라도 \\(f_{1x} = +k(u_1 - u_2)\\), \\(f_{2x} = -k(u_1 - u_2)\\)가 되어 완전히 동일한 강성행렬 \\([k]\\)가 나옵니다. 따라서 부재가 인장인지 압축인지 미리 짐작해 행렬 부호를 바꿀 필요가 전혀 없습니다.\n\n전역 연립방정식을 풀어 \\(u_1, u_2\\)를 얻은 뒤 \\(f = k(u_2 - u_1)\\)을 계산했을 때 양수(\\(u_2 > u_1\\))이면 인장, 음수(\\(u_2 < u_1\\))이면 압축으로 사후 판정하며, 각 행 합이 0이므로 요소 자체 평형 \\(f_{1x} + f_{2x} = 0\\)도 자동으로 유지됩니다.\n\n실제로 압축 상태(\\(u_1 > u_2\\))를 가정하고 압축력 \\(C = k(u_1 - u_2)\\)로 자유물체도를 다시 세워 보아도 왼쪽 절점 1에는 오른쪽으로 미는 힘 \\(f_{1x} = +C = k u_1 - k u_2\\), 오른쪽 절점 2에는 왼쪽으로 미는 힘 \\(f_{2x} = -C = -k u_1 + k u_2\\)이 걸려 2×2 강성행렬의 성분과 부호가 한 글자도 다르지 않습니다. 이는 직접강성법이 인장·압축 여부를 사전에 가정하지 않고도 연립방정식을 풀어낸 뒤 \\(f = k(u_2 - u_1)\\)의 부호만으로 내력 상태를 객관적으로 판별할 수 있게 해 주는 핵심 근거입니다.",
+            "stageState": {
+              "assetId": "causal-ch02-dsm-pe",
+              "step": 0
+            },
+            "rigor": {
+              "title": "인장·압축 상태 무관 불변성과 사후 내력 판정 규칙",
+              "chunks": [
+                "\\(f_{\\mathrm{internal}} = k(u_2 - u_1) \\quad (>0\\text{: 인장},\\ <0\\text{: 압축})\\)"
+              ],
+              "items": [
+                "압축 유도 일치성: 압축을 가정해 \\(f_{1x} = +k(u_1 - u_2)\\), \\(f_{2x} = -k(u_1 - u_2)\\)를 행렬로 묶어도 인장 유도 결과와 완전히 동일한 \\([k]\\)가 도출됩니다.",
+                "절점력 대 축내력 구분: \\(f_{1x} = -T\\)이고 \\(f_{2x} = +T\\)이므로 절점 1의 힘 부호만 보고 곧바로 압축이라고 단정하면 안 되며, 항상 절점 2 쪽 힘 \\(f_{2x} = k(u_2 - u_1)\\)으로 인장·압축을 판정합니다.",
+                "행렬 4대 불변 체크: 정방 2×2, 대칭(\\(k_{12} = k_{21}\\)), 대각 양수(\\(k > 0\\)), 행 합 0(\\(k + (-k) = 0\\)) 네 조건이 스프링 요소의 기본 무결성 기준입니다.",
+                "단위 일관성 주의: 강성이 \\(\\mathrm{kN/m}\\)이고 변위가 \\(\\mathrm{mm}\\)로 주어지면 변위를 \\(\\mathrm{m}\\)로 환산하거나 강성을 \\(\\mathrm{N/mm}\\)로 통일한 뒤 곱해야 절점력 단위 오류가 없습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-spring-element-b3",
+            "anchor": "중간 외력이 없는 동일 축 조합계에서는 직렬 \\(\\frac{1}{k_e} = \\sum\\frac{1}{k_i}\\)와 병렬 \\(k_e = \\sum k_i\\) 축약으로 빠르게 검산할 수 있습니다.",
+            "prose": "강성 \\(k_1 = 200\\,\\mathrm{N/mm}\\), \\(k_2 = 300\\,\\mathrm{N/mm}\\), \\(k_3 = 500\\,\\mathrm{N/mm}\\), \\(k_4 = 400\\,\\mathrm{N/mm}\\)에서 \\(k_2 \\parallel k_3\\) 묶음이 \\(k_1\\)과 직렬을 이루고 전체가 \\(k_4\\)와 병렬로 외력 \\(F = 5600\\,\\mathrm{N}\\)을 받을 때 등가 강성 속산은 다음과 같습니다.\n\n1. 병렬 묶음: \\(k_{23} = 300 + 500 = 800\\,\\mathrm{N/mm}\\)\n2. 직렬 구간: \\(\\frac{1}{k_{123}} = \\frac{1}{200} + \\frac{1}{800} = \\frac{5}{800} \\Rightarrow k_{123} = 160\\,\\mathrm{N/mm}\\)\n3. 전체 병렬: \\(k_{\\mathrm{eq}} = 160 + 400 = 560\\,\\mathrm{N/mm}\\), 처짐 \\(\\delta = \\frac{5600}{560} = 10.00\\,\\mathrm{mm}\\)\n\n단, 직렬·병렬 축약은 중간 분기 절점에 외력이 없고 모든 부재가 같은 축을 따라 움직일 때만 성립합니다. 중간 절점에 외력이 걸리거나 2차원 경사 부재가 섞이면 반드시 직접강성법 행렬 조립을 사용합니다.\n\n직렬 연결에서는 각 스프링이 동일한 하중 \\(F\\)를 분담하므로 변위가 더해져 유연도(강성의 역수)가 합산되고(\\(\\frac{1}{k_e} = \\sum \\frac{1}{k_i}\\)), 등가 강성은 개별 스프링 중 가장 약한 것보다도 작아집니다. 반면 병렬 연결에서는 모든 스프링이 동일한 변위 \\(\\delta\\)를 공유하므로 복원력이 직접 합산되어 강성이 그대로 더해집니다(\\(k_e = \\sum k_i\\)). 이 직렬·병렬 축약 속산은 손계산 검산 도구로 매우 유용하지만, 분기 절점에 중간 외력이 작용하거나 부재들이 2차원 각도로 기울어져 있을 때는 적용할 수 없으므로 반드시 직접강성법 행렬 조립으로 풀어야 합니다.",
+            "stageState": {
+              "assetId": "fig-02-series-parallel",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "직렬·병렬 등가 강성 속산의 성립 조건과 적용 한계",
+              "chunks": [
+                "\\(\\frac{1}{k_{\\mathrm{series}}} = \\sum_i \\frac{1}{k_i}, \\qquad k_{\\mathrm{parallel}} = \\sum_i k_i\\)"
+              ],
+              "items": [
+                "물리적 근거: 직렬에서는 힘 동일·변위 합산 조건이, 병렬에서는 변위 동일·힘 합산 조건이 성립하므로 등가 강성 공식이 서로 쌍대(dual) 구조를 이룹니다.",
+                "타당성 경계: 중간 분기 절점에 외부 집중 하중이 없고, 모든 스프링이 동일한 1차원 축 방향으로만 병진 운동할 때만 축약 공식이 엄밀합니다.",
+                "적용 불가 사례: 중간 절점에 외력이 걸리거나(예: 2번 절점과 3번 절점에 동시에 하중 작용), 브리지 형태 회로나 2차원 경사 트러스 구조에서는 축약할 수 없어 전역 강성행렬 조립이 필수입니다.",
+                "검산 활용: 직접강성법으로 구한 끝단 변위와 끝단 외력의 비 \\(\\frac{F}{\\delta}\\)가 직렬·병렬 등가 강성 \\(k_{\\mathrm{eq}}\\)과 일치하는지 확인하면 행렬 풀이 실수를 즉시 검출할 수 있습니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-spring-element",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 8 612 214' role='img' aria-label='1차원 선형 스프링 요소의 절점 번호, 양의 변위 및 양의 절점력 부호 규약'><text x='306' y='28' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>1차원 스프링 요소와 양(+)의 부호 규약</text><line x1='166.0' y1='110.0' x2='188.0' y2='110.0' stroke='#2f6690' stroke-width='2.2'/><polyline points='188.0,110.0 199.8,123.0 223.4,97.0 247.0,123.0 270.6,97.0 294.2,123.0 317.8,97.0 341.4,123.0 365.0,97.0 388.6,123.0 412.2,97.0 424.0,110.0' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linejoin='round'/><line x1='424.0' y1='110.0' x2='446.0' y2='110.0' stroke='#2f6690' stroke-width='2.2'/><text x='306' y='80' font-size='15.06' text-anchor='middle' fill='#2f6690' font-weight='400'>강성 상수 k</text><circle data-group=\"body\" cx='166' cy='110' r='6' fill='#1f2933'/><circle data-group=\"body\" cx='446' cy='110' r='6' fill='#1f2933'/><text x='166' y='84' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>절점 1</text><text x='446' y='84' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>절점 2</text><line x1='92.00' y1='110.00' x2='144.50' y2='110.00' stroke='#b5651d' stroke-width='2.0' stroke-linecap='butt'/><path d='M160.00 110.00 L144.50 116.59 L144.50 103.41 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='110' y='92' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='400'>f<tspan dy='3' font-size='12.6'>1x</tspan><tspan dy='-3'>, u</tspan><tspan dy='3' font-size='10.5'>1</tspan></text><line x1='452.00' y1='110.00' x2='504.50' y2='110.00' stroke='#b5651d' stroke-width='2.0' stroke-linecap='butt'/><path d='M520.00 110.00 L504.50 116.59 L504.50 103.41 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='502' y='92' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='400'>f<tspan dy='3' font-size='12.6'>2x</tspan><tspan dy='-3'>, u</tspan><tspan dy='3' font-size='10.5'>2</tspan></text><line x1='210.00' y1='166.00' x2='314.50' y2='166.00' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M330.00 166.00 L314.50 172.59 L314.50 159.41 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='386' y='171' font-size='15.06' text-anchor='middle' fill='#3a4252' font-weight='400'>국소 x축</text><text x='306' y='210' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='400'>두 절점의 힘과 변위는 모두 +x 방향을 양으로 정의합니다 (δ = u<tspan dy='3' font-size='10.5'>2</tspan><tspan dy='-3'> − u</tspan><tspan dy='3' font-size='10.5'>1</tspan><tspan dy='-3'>)</tspan></text></svg>",
+            "title": "1차원 스프링 요소의 절점 번호와 양의 부호 규약",
+            "tabLabel": "스프링 요소와 부호 규약"
+          },
+          {
+            "id": "fig-02-series-parallel",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.1 612 254.1' role='img' aria-label='직렬 및 병렬 스프링 연결의 등가 강성 비교'><text x='306' y='19.9' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>직렬과 병렬 스프링 조합의 등가 강성 비교</text><rect data-group=\"body\" x='36.0' y='52.0' width='258.0' height='160.0' rx='8' fill='#f8fafc' stroke='#dce3ea' stroke-width='1.4'/><text x='165.0' y='76.0' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>직렬 연결 (하중 동일)</text><line x1='62.0' y1='102.0' x2='62.0' y2='156.0' stroke='#3a4252' stroke-width='2.6'/><line x1='62.0' y1='110.0' x2='53.0' y2='117.0' stroke='#5a6472' stroke-width='1.3'/><line x1='62.0' y1='120.0' x2='53.0' y2='127.0' stroke='#5a6472' stroke-width='1.3'/><line x1='62.0' y1='130.0' x2='53.0' y2='137.0' stroke='#5a6472' stroke-width='1.3'/><line x1='62.0' y1='140.0' x2='53.0' y2='147.0' stroke='#5a6472' stroke-width='1.3'/><line x1='62.0' y1='150.0' x2='53.0' y2='157.0' stroke='#5a6472' stroke-width='1.3'/><line x1='62.0' y1='129.0' x2='74.2' y2='129.0' stroke='#2f6690' stroke-width='2.2'/><path d='M74.16 129.00 L77.39 138.00 L83.85 120.00 L90.31 138.00 L96.77 120.00 L103.23 138.00 L109.69 120.00 L116.15 138.00 L122.61 120.00 L125.84 129.00' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><line x1='125.8' y1='129.0' x2='138.0' y2='129.0' stroke='#2f6690' stroke-width='2.2'/><circle cx='138.0' cy='129.0' r='4.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><line x1='138.0' y1='129.0' x2='150.2' y2='129.0' stroke='#2f6690' stroke-width='2.2'/><path d='M150.16 129.00 L153.39 138.00 L159.85 120.00 L166.31 138.00 L172.77 120.00 L179.23 138.00 L185.69 120.00 L192.15 138.00 L198.61 120.00 L201.84 129.00' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><line x1='201.8' y1='129.0' x2='214.0' y2='129.0' stroke='#2f6690' stroke-width='2.2'/><circle cx='214.0' cy='129.0' r='4.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><line x1='220.00' y1='129.00' x2='260.00' y2='129.00' stroke='#b5651d' stroke-width='2.2' stroke-linecap='butt'/><path d='M270.00 129.00 L260.00 133.50 L260.00 124.50 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='100.0' y='102.0' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>k₁</text><text x='176.0' y='102.0' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>k₂</text><text x='254.0' y='111.0' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>P</text><text x='138.1' y='188.0' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='500'>k<tspan dy='3' font-size='12.6'>e</tspan><tspan dy='-3'> =</tspan></text><g class='frac'><text x='178' y='177.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>k₁k₂</text><line x1='144.1' y1='183' x2='211.9' y2='183' stroke='#1f2933' stroke-width='1' stroke-linecap='butt'/><text x='178' y='199.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>k₁ + k₂</text></g><rect data-group=\"body\" x='318.0' y='52.0' width='258.0' height='160.0' rx='8' fill='#f8fafc' stroke='#dce3ea' stroke-width='1.4'/><text x='447.0' y='76.0' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>병렬 연결 (변위 동일)</text><line x1='344.0' y1='96.0' x2='344.0' y2='162.0' stroke='#3a4252' stroke-width='2.6'/><line x1='344.0' y1='104.0' x2='335.0' y2='111.0' stroke='#5a6472' stroke-width='1.3'/><line x1='344.0' y1='114.0' x2='335.0' y2='121.0' stroke='#5a6472' stroke-width='1.3'/><line x1='344.0' y1='124.0' x2='335.0' y2='131.0' stroke='#5a6472' stroke-width='1.3'/><line x1='344.0' y1='134.0' x2='335.0' y2='141.0' stroke='#5a6472' stroke-width='1.3'/><line x1='344.0' y1='144.0' x2='335.0' y2='151.0' stroke='#5a6472' stroke-width='1.3'/><line x1='344.0' y1='154.0' x2='335.0' y2='161.0' stroke='#5a6472' stroke-width='1.3'/><line x1='344.0' y1='114.0' x2='358.0' y2='114.0' stroke='#2a7f62' stroke-width='2.2'/><path d='M358.00 114.00 L362.70 122.00 L372.10 106.00 L381.50 122.00 L390.90 106.00 L400.30 122.00 L409.70 106.00 L419.10 122.00 L428.50 106.00 L437.90 122.00 L447.30 106.00 L452.00 114.00' fill='none' stroke='#2a7f62' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><line x1='452.0' y1='114.0' x2='466.0' y2='114.0' stroke='#2a7f62' stroke-width='2.2'/><line x1='344.0' y1='146.0' x2='358.0' y2='146.0' stroke='#2a7f62' stroke-width='2.2'/><path d='M358.00 146.00 L362.70 154.00 L372.10 138.00 L381.50 154.00 L390.90 138.00 L400.30 154.00 L409.70 138.00 L419.10 154.00 L428.50 138.00 L437.90 154.00 L447.30 138.00 L452.00 146.00' fill='none' stroke='#2a7f62' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><line x1='452.0' y1='146.0' x2='466.0' y2='146.0' stroke='#2a7f62' stroke-width='2.2'/><line x1='466' y1='102' x2='466' y2='158' stroke='#3a4252' stroke-width='3.2'/><line x1='469.00' y1='130.00' x2='518.00' y2='130.00' stroke='#b5651d' stroke-width='2.2' stroke-linecap='butt'/><path d='M528.00 130.00 L518.00 134.50 L518.00 125.50 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='405.0' y='95' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='500'>k₁</text><text x='405.0' y='174.0' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='500'>k₂</text><text x='508.0' y='113.0' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>P</text><text x='447.0' y='192.0' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>k<tspan dy='3' font-size='12.6'>e</tspan><tspan dy='-3'> =</tspan> k₁ + k₂</text><text x='306' y='240' font-size='15.1' text-anchor='middle' fill='#1f2933'>직렬은 유연도가 더해지고 병렬은 강성이 직접 더해집니다</text></svg>",
+            "title": "직렬과 병렬 스프링 조합의 등가 강성 비교",
+            "tabLabel": "직렬·병렬 스프링 등가 강성"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-02-sign-node1",
+            "note": "「인장이면 양 끝 힘이 바깥쪽이므로 \\(f_{1x}\\)도 양수(\\(+T\\))로 넣는다」고 착각하기 쉽습니다. 그렇지 않습니다 — 두 절점 모두 \\(+x\\) 방향을 양으로 정의하므로, 인장 상태에서는 \\(f_{1x} = -T\\)(음수), \\(f_{2x} = +T\\)(양수)입니다.",
+            "belief": "「인장 시 왼쪽 절점 힘 \\(f_{1x}\\)는 왼쪽을 향하므로 \\(+T\\)로 표기하면 된다」",
+            "refute": "모든 절점 자유도와 힘은 공통 전역 \\(+x\\) 방향을 양으로 정의해야 행렬 조립이 가능합니다.",
+            "why": "요소마다 왼쪽·오른쪽 방향을 따로 잡으면 공유 절점에서 힘의 합산 부호가 맞지 않습니다.",
+            "model": "공통 \\(+x\\) 좌표계 기준으로 \\(f_{1x} = k(u_1 - u_2)\\), \\(f_{2x} = k(u_2 - u_1)\\)을 써서 일관된 \\([k]\\)를 유지합니다."
+          },
+          {
+            "id": "pit-02-comp-vs-tension",
+            "note": "「압축을 받는 스프링은 강성행렬 부호를 뒤집어 써야 한다」고 오해하기 쉽습니다. 직접강성법에서는 인장이든 압축이든 모든 절점 변위와 절점력을 전역 양(+)의 좌표 방향으로 통일하므로 요소 강성행렬 [k]의 부호는 변하지 않으며, 풀이 결과 변위 차 \\(u_2 - u_1 < 0\\)으로 압축이 자연스럽게 드러납니다.",
+            "belief": "「압축 부재에는 음의 부호를 붙인 다른 강성행렬을 조립해야 한다」",
+            "refute": "압축 상태로 자유물체도를 세워 유도해도 양 절점 +x 부호 규약을 유지하면 [k]는 완전히 동일합니다.",
+            "why": "강성행렬은 물리적 신장량 δ = u₂ − u₁에 대한 선형 계수 관계일 뿐 외력 방향에 의존하지 않기 때문입니다.",
+            "model": "모든 요소에 동일한 표준 [k]를 조립하고, 풀이 후 \\(f = k(u_2 - u_1)\\)의 부호로 인장(+)과 압축(-)을 판정합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-sp-01",
+            "title": "절점 1 힘 f_1x에 음수가 붙는 물리적 이유",
+            "prompt": "스프링 요소에서 인장(\\(u_2 > u_1\\)) 시 절점 1의 힘 \\(f_{1x} = -k(u_2 - u_1)\\)이 음수로 나오는 물리적 이유는 무엇인가요?",
+            "answer": "절점 1의 힘 \\(f_{1x}\\)도 \\(+x\\) 방향(오른쪽)을 양으로 통일했기 때문에, 인장 상태에서 왼쪽 끝을 왼쪽(\\(-x\\) 방향)으로 당겨야 평형이 맞으므로 \\(f_{1x}\\)가 음수가 됩니다."
+          },
+          {
+            "id": "wu-ch02-sp-02",
+            "title": "직렬·병렬 등가 강성 축약의 적용 한계",
+            "prompt": "직렬로 이어진 두 스프링 사이의 중간 절점에 별도의 집중 외력이 추가로 작용할 때, 직렬 등가 강성 식만으로 두 절점 변위를 모두 구할 수 있나요?",
+            "answer": "구할 수 없습니다. 중간 절점에 외력이 작용하면 두 스프링의 내력이 서로 달라지므로 직렬 등가 축약이 깨지고, 직접강성법으로 전역 강성행렬을 조립해 풀어야 합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "스프링 부호 규약과 직렬·병렬 속산 경계 판별",
+          "prompt": "1차원 스프링 요소의 행렬 정식화에서 부호 규약과 직렬·병렬 축약 적용 가능 조건을 고르시오.",
+          "slot1Label": "① 압축을 받을 것으로 예상되는 스프링 요소의 강성행렬 작성 방법",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "압축 부재로 예상되므로 두 절점의 양의 방향을 마주 보게 뒤집고 강성행렬 부호를 반전해 조립"
+            },
+            {
+              "id": "b",
+              "label": "왼쪽 절점은 왼쪽을 양으로, 오른쪽 절점은 오른쪽을 양으로 잡아 대각 항 부호를 반대로 설정"
+            },
+            {
+              "id": "c",
+              "label": "인장·압축 구분 없이 k[1,-1;-1,1]을 조립하고 k(u₂−u₁) 부호로 판정"
+            }
+          ],
+          "slot2Label": "② 직렬·병렬 등가 강성 속산으로 전체 변위를 검산할 수 있는 조건",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "중간 절점마다 외력이 걸려 있어도 강성만 알면 항상 성립"
+            },
+            {
+              "id": "y",
+              "label": "동일 축 배치이며 중간 분기 절점에 추가 외력이 없을 때"
+            },
+            {
+              "id": "z",
+              "label": "병렬 스프링은 강성이 달라도 항상 직렬 공식으로 합산할 때"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "y",
+          "okMsg": "일관된 +x 부호 규약 덕분에 인장·압축 모두 같은 요소 행렬을 쓰며, 직렬·병렬 축약은 동일 축·중간 외력 없음 조건에서만 성립합니다.",
+          "errMsg": "압축이라고 행렬 부호를 뒤집으면 대각 양수성과 평형이 깨지며, 중간 절점 외력이 있으면 직렬 내력이 달라져 행렬 조립이 필요합니다."
+        }
+      },
+      {
+        "id": "sec-direct-stiffness",
+        "num": "2.2절",
+        "heading": "직접강성법 — 적합·평형에서 직접 중첩으로",
+        "topicTag": "적합조건, 절점 평형, 직접강성법, 요소 연결표, 물리 상사성, 조립 검산",
+        "defaultAsset": "fig-02-two-springs-fbd",
+        "assets": [
+          "fig-02-two-springs-fbd",
+          "causal-ch02-dsm-pe"
+        ],
+        "beats": [
+          {
+            "id": "sec-direct-stiffness-b1",
+            "anchor": "공유 절점의 변위 적합조건과 외력 평형을 행렬로 압축하면 요소 강성을 전역 자유도 자리에 직접 중첩 합산하는 직접강성법이 됩니다.",
+            "prose": "절점 1–2(요소 1, 강성 \\(k_1\\))과 절점 2–3(요소 2, 강성 \\(k_2\\))이 직렬로 만날 때, 공유 절점 2에서는 두 요소가 떨어지지 않는 **적합조건(compatibility)** \\(u_2^{(1)} = u_2^{(2)} = u_2\\)과 **절점 평형** \\(F_{2x} = f_{2x}^{(1)} + f_{2x}^{(2)}\\)이 동시에 성립합니다. 여기서 f는 절점이 각 요소에 가하는 힘입니다. 그림 아래쪽 화살표는 반대로 두 스프링이 절점 2를 당기는 힘입니다. 3에만 P가 작용하는 이 예에서 두 힘의 합은 0입니다.\n\n매번 자유물체도를 전개하는 대신, 각 요소 행렬의 행·열에 전역 자유도 번호를 붙이고 빈 \\(N \\times N\\) 전역 행렬 \\([K]\\)의 대응 자리에 직접 더하는 방식이 **직접강성법(direct stiffness method)**입니다.\n\n\\([K] = \\begin{bmatrix} k_1 & -k_1 & 0 \\\\ -k_1 & k_1 + k_2 & -k_2 \\\\ 0 & -k_2 & k_2 \\end{bmatrix}\\)\n\n같은 두 절점 사이에 병렬 스프링이 여럿 놓이면 동일 전역 자유도 위치에 그대로 합산되어 등가 강성 \\(k_1 + k_2\\)가 자동 반영되며, 행렬 차원은 요소 수가 아니라 독립 절점 자유도 수로 정해집니다.\n\n직접강성법이 강력한 이유는 구조물의 요소 수가 수백, 수천 개로 늘어나도 자유물체도를 일일이 그려 연립식을 전개할 필요가 없기 때문입니다. 각 요소의 2×2 강성행렬이 차지하는 행·열에 전역 절점 번호를 붙여 두고, 빈 \\(N \\times N\\) 전역 강성행렬 \\([K]\\)의 대응 행-열 칸에 그대로 중첩 합산(superposition)하면 적합조건(\\(u_2^{(1)} = u_2^{(2)} = u_2\\))과 절점 평형(\\(F_{2x} = f_{2x}^{(1)} + f_{2x}^{(2)}\\))이 대수적으로 한 번에 구현됩니다.",
+            "stageState": {
+              "assetId": "fig-02-two-springs-fbd",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "직접강성법 중첩 원리의 적합·평형 대수 동치성",
+              "chunks": [
+                "\\(u_2^{(1)} = u_2^{(2)} = u_2, \\qquad F_{2x} = f_{2x}^{(1)} + f_{2x}^{(2)}\\)"
+              ],
+              "items": [
+                "적합조건 자동 만족: 공유 절점에 단일 전역 변수 \\(u_2\\)를 배정함으로써 인접 요소들이 변형 후 떨어지거나 겹치지 않는 기하학적 연속성이 자동으로 보장됩니다.",
+                "절점 평형 자동 조립: 같은 절점 행에 연결된 모든 요소 강성 성분을 더하면 각 요소가 그 절점에 가하는 내력의 합이 외력과 같다는 평형 방정식이 그대로 완성됩니다.",
+                "병렬 요소의 행렬 차원: 절점 2와 3 사이에 스프링을 10개 병렬로 추가해도 독립 절점 수가 늘지 않으면 전역 행렬 크기는 변하지 않고 \\((2,2), (2,3), (3,2), (3,3)\\) 칸의 값만 커집니다.",
+                "초학자 오해 반박: 전역 행렬 \\([K]\\)의 차원을 요소 수로 착각하기 쉬우나, 차원은 언제나 전체 독립 절점 자유도 수로 결정됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-direct-stiffness-b2",
+            "anchor": "요소가 네 개 이상인 직렬·병렬 조합계는 요소 연결표를 먼저 작성한 뒤 대응 블록을 중첩해 인덱스 실수를 차단합니다.",
+            "prose": "절점 1–2(\\(k_1 = 300\\)), 2–3 병렬(\\(k_2 = 500,\\ k_3 = 700\\)), 3–4(\\(k_4 = 600\\,\\mathrm{N/mm}\\))가 연결되고 \\(u_1 = u_4 = 0\\), \\(F_2 = 6000\\,\\mathrm{N}\\)인 4절점 조합계를 연결표로 조립합니다.\n\n| 요소 | 연결 절점 | 강성 (\\(\\mathrm{N/mm}\\)) | 전역 기여 위치 |\n|---|---|---|---|\n| 1 | \\((1, 2)\\) | 300 | \\((1,1),\\ (1,2),\\ (2,1),\\ (2,2)\\) |\n| 2 | \\((2, 3)\\) | 500 | \\((2,2),\\ (2,3),\\ (3,2),\\ (3,3)\\) |\n| 3 | \\((2, 3)\\) | 700 | \\((2,2),\\ (2,3),\\ (3,2),\\ (3,3)\\) |\n| 4 | \\((3, 4)\\) | 600 | \\((3,3),\\ (3,4),\\ (4,3),\\ (4,4)\\) |\n\n요소 2와 3이 같은 쌍 \\((2, 3)\\)에 합쳐져 \\(1200\\,\\mathrm{N/mm}\\)가 되며, \\(u_1 = u_4 = 0\\)을 적용한 중앙 2×2 축소계 \\(\\begin{bmatrix} 1500 & -1200 \\\\ -1200 & 1800 \\end{bmatrix}\\begin{bmatrix} u_2 \\\\ u_3 \\end{bmatrix} = \\begin{bmatrix} 6000 \\\\ 0 \\end{bmatrix}\\)을 풀면 \\(u_2 = 8.571\\,\\mathrm{mm}\\), \\(u_3 = 5.714\\,\\mathrm{mm}\\)입니다. 구속 행에서 복원한 지점 반력은 \\(R_1 = -2571\\,\\mathrm{N}\\), \\(R_4 = -3429\\,\\mathrm{N}\\)으로 합이 \\(-6000\\,\\mathrm{N}\\)이 되어 외력과 정확히 평형을 이룹니다.\n\n요소 수가 4개 이상으로 늘어나면 눈으로 행과 열을 더하다가 부호나 블록 위치를 놓치기 쉬우므로, 상용 코드와 동일하게 요소 연결표를 먼저 작성한 뒤 대응 블록 \\((i, j)\\)에만 2×2 행렬을 가산합니다. 위 연결표의 네 요소를 중첩 합산해 완성한 4×4 전역 강성행렬은 다음과 같습니다.\n\n\\([K] = \\begin{bmatrix} 300 & -300 & 0 & 0 \\\\ -300 & 1500 & -1200 & 0 \\\\ 0 & -1200 & 1800 & -600 \\\\ 0 & 0 & -600 & 600 \\end{bmatrix}\\,\\mathrm{N/mm}\\)\n\n대칭성과 모든 행 합 0(\\(300-300=0\\), \\(-300+1500-1200=0\\), \\(-1200+1800-600=0\\), \\(-600+600=0\\))을 확인한 뒤 중앙 2×2 축소계를 풀면 \\(u_2 = 8.571\\,\\mathrm{mm},\\ u_3 = 5.714\\,\\mathrm{mm}\\)가 되고, 구속 행 1과 4에서 복원한 지점 반력 \\(R_1 = -2571\\,\\mathrm{N}\\), \\(R_4 = -3429\\,\\mathrm{N}\\)의 합이 \\(-6000\\,\\mathrm{N}\\)으로 외력 \\(+6000\\,\\mathrm{N}\\)과 정확히 평형을 이룹니다.",
+            "stageState": {
+              "assetId": "causal-ch02-dsm-pe",
+              "step": 1
+            },
+            "rigor": {
+              "title": "요소 연결표 기반 조립과 다요소 평형 검산 절차",
+              "chunks": [
+                "\\(R_1 + R_4 = -2571 - 3429 = -6000\\,\\mathrm{N} = -F_2\\)"
+              ],
+              "items": [
+                "연결표의 실수 차단 효과: 각 요소의 시작·끝 절점 쌍과 기여 좌표를 표로 고정해 두면 병렬 요소 합산(\\(500 + 700 = 1200\\))과 부호 배치를 실수 없이 추적할 수 있습니다.",
+                "대각과 비대각의 물리 의미: 대각 성분 \\(K_{22} = k_1 + k_2 + k_3 = 1500\\)은 절점 2에 매달린 모든 스프링 강성의 합이고, 비대각 성분 \\(K_{23} = -(k_2 + k_3) = -1200\\)은 절점 2와 3을 직접 잇는 강성 합의 음수값입니다.",
+                "미연결 절점의 0 블록: 절점 1과 절점 4는 직접 연결된 요소가 없으므로 \\(K_{14} = K_{41} = 0\\)이며, 이 성질이 대규모 행렬의 희소성을 만듭니다.",
+                "요소 내력 사후 복원: 변위 해로부터 각 요소 내력 \\(f^{(1)} = 2571\\,\\mathrm{N}\\)(인장), \\(f^{(2)} = -1429\\,\\mathrm{N}\\)(압축), \\(f^{(3)} = -2000\\,\\mathrm{N}\\)(압축), \\(f^{(4)} = -3429\\,\\mathrm{N}\\)(압축)을 구해 절점 2·3 평형을 교차 검증할 수 있습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-direct-stiffness-b3",
+            "anchor": "스프링 직접강성법은 전기 회로망·1D 열전도와 물리 상사성(서로 다른 물리계의 지배 방정식 구조가 같음)을 공유하며 4단계 코드 검산으로 검증됩니다.",
+            "prose": "옴의 법칙 \\(V = IR\\)을 컨덕턴스 \\(c = \\frac{1}{R}\\)로 적으면 절점 전류–전압 식이 \\(\\{I\\} = [C]\\{V\\}\\)가 되어 스프링의 \\(\\{F\\} = [K]\\{d\\}\\)와 수학적으로 똑같습니다. 이러한 물리 상사성(서로 다른 물리계의 지배 방정식 구조가 같음) 덕분에 스프링 조립 코드는 1차원 봉, 열전도, 유압·회로망 해석에 그대로 재사용됩니다.\n\n| 코드 단계 | 핵심 연산 | 필수 검산 조건 |\n|---|---|---|\n| 조립 직후 | \\(K \\leftarrow K + k_e\\) | 대칭성 \\(K = K^T\\), 모든 행 합 0 |\n| 경계조건 후 | \\(K_{ff},\\ F_f - K_{fc} d_c\\) | \\(\\det(K_{ff}) > 0\\), 조건수 점검 |\n| 반력 복원 | \\(R = K d - F\\) | 자유 자유도 행의 잔차 \\(R_f \\approx 0\\) |\n| 전체 평형 | \\(\\sum R_{\\mathrm{support}} + \\sum F_{\\mathrm{ext}}\\) | 0에 수렴(부동소수점 오차 수준) |\n\n다자유도 스프링 조합계를 MATLAB이나 Python 코드로 직접 구현할 때는 다음 여섯 단계 순서를 표준으로 밟습니다.\n\n1. 절점 수와 요소 연결표(`conn`)를 정의합니다.\n2. 각 요소의 강성 상수 배열(`k_elem`)을 입력합니다.\n3. \\(N\\times N\\) 영행렬을 초기화한 뒤 요소별 2×2 강성행렬을 대응 자유도 블록에 중첩 합산합니다.\n4. 경계조건에 따라 구속 자유도와 자유 자유도 목록(`free_dofs`)을 분리하고 비동차 이항을 반영합니다.\n5. 축소 선형방정식 \\([K_{ff}]\\{d_f\\} = \\{F_f^{\\mathrm{eff}}\\}\\)를 풀어 전체 변위 벡터 \\(\\{d\\}\\)를 완성합니다.\n6. 원래 전역 행렬로 반력 벡터 \\(\\{R\\} = [K]\\{d\\} - \\{F\\}\\)를 복원하고 자유 자유도 잔차와 전체 힘 평형을 검증합니다.",
+            "stageState": {
+              "assetId": "fig-02-two-springs-fbd",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "물리 상사성 기반 범용 코드 확장과 4단계 수치 검산",
+              "chunks": [
+                "\\(\\{I\\} = [C]\\{V\\} \\quad \\longleftrightarrow \\quad \\{F\\} = [K]\\{d\\}, \\qquad \\{R\\} = [K]\\{d\\} - \\{F\\}\\)"
+              ],
+              "items": [
+                "물리 상사성(서로 다른 물리계의 지배 방정식 구조가 같음): 전기 회로의 전류-컨덕턴스-전압, 1차원 열전도의 열유속-열컨덕턴스-온도, 유압 관로의 유량-유압전도도-압력 강하가 모두 스프링의 힘-강성-변위 행렬식과 동형입니다.",
+                "자유 자유도 잔차 검산: 풀이 후 원래 전역 행렬로 계산한 \\(\\{R\\} = [K]\\{d\\} - \\{F\\}\\)에서 구속되지 않은 자유 자유도 행의 값은 부동소수점 반올림 오차 수준(\\(\\approx 0\\))이어야 합니다.",
+                "전체 외력-반력 평형: 모든 구속 지점 반력의 합과 외부 작용 하중의 합이 0으로 닫히지 않으면 경계조건 이항이나 연결표 입력 오류를 즉시 의심해야 합니다.",
+                "다음 장 재사용성: 이 6단계 코드는 3장 1차원 봉 요소에서 요소 강성만 \\(k = \\frac{EA}{L}\\)로 바꾸면 수정 없이 그대로 작동합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-two-springs-fbd",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 8 612 266' role='img' aria-label='직렬 연결된 두 스프링의 전역 모델과 절점 2의 자유물체도 평형'><text x='306' y='28' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>두 스프링 조합계와 공유 절점 2의 힘 평형</text><line x1='66' y1='64' x2='66' y2='116' stroke='#3a4252' stroke-width='2.5'/><line x1='56' y1='76' x2='66' y2='68' stroke='#5a6472' stroke-width='1.4'/><line x1='56' y1='88' x2='66' y2='80' stroke='#5a6472' stroke-width='1.4'/><line x1='56' y1='100' x2='66' y2='92' stroke='#5a6472' stroke-width='1.4'/><line x1='56' y1='112' x2='66' y2='104' stroke='#5a6472' stroke-width='1.4'/><line x1='66' y1='90' x2='88' y2='90' stroke='#2f6690' stroke-width='2.0'/><polyline points='88,90 95.8,101 111.4,79 127,101 142.6,79 158.2,101 173.8,79 189.4,101 205,79 220.6,101 236.2,79 244,90' fill='none' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><line x1='244' y1='90' x2='266' y2='90' stroke='#2f6690' stroke-width='2.0'/><line x1='266' y1='90' x2='288' y2='90' stroke='#2f6690' stroke-width='2.0'/><polyline points='288,90 295.8,101 311.4,79 327,101 342.6,79 358.2,101 373.8,79 389.4,101 405,79 420.6,101 436.2,79 444,90' fill='none' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><line x1='444' y1='90' x2='466' y2='90' stroke='#2f6690' stroke-width='2.0'/><circle cx='66' cy='90' r='5.5' fill='#1f2933'/><text x='66' y='54' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>1</text><circle cx='266' cy='90' r='5.5' fill='#1f2933'/><text x='266' y='54' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>2</text><circle cx='466' cy='90' r='5.5' fill='#1f2933'/><text x='466' y='54' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>3</text><text x='166' y='68' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>요소 1 (k₁)</text><text x='366' y='68' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>요소 2 (k₂)</text><line x1='474.00' y1='90.00' x2='526.00' y2='90.00' stroke='#b5651d' stroke-width='2.0' stroke-linecap='butt'/><path d='M538.00 90.00 L526.00 95.20 L526.00 84.80 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='558' y='95' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>P</text><rect data-group='body' x='24' y='132' width='564' height='132' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='306' y='157' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>절점 2에 따로 가한 힘 F₂ = 0</text><circle data-group='body' cx='306' cy='193' r='6.5' fill='#1f2933'/><line x1='294' y1='193' x2='221' y2='193' stroke='#2f6690' stroke-width='2.4'/><path d='M209 193 L221 188 L221 198 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.8' stroke-linejoin='round'/><line x1='318' y1='193' x2='391' y2='193' stroke='#2a7f62' stroke-width='2.4'/><path d='M403 193 L391 188 L391 198 Z' fill='#2a7f62' stroke='#2a7f62' stroke-width='0.8' stroke-linejoin='round'/><text x='197' y='199' font-size='15.1' text-anchor='end' fill='#2f6690' font-weight='500'>왼쪽 스프링의 힘 −P</text><text x='415' y='199' font-size='15.1' text-anchor='start' fill='#22654e' font-weight='500'>오른쪽 스프링의 힘 +P</text><text x='306' y='243' font-size='15.1' text-anchor='middle' fill='#1f2933'>−k₁(u₂ − u₁) + k₂(u₃ − u₂) = 0</text></svg>",
+            "title": "두 스프링 조합계와 공유 절점 2의 힘 평형",
+            "tabLabel": "직렬 스프링 절점 2 자유물체도"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-02-parallel-double-count",
+            "note": "「서로 나란히 연결된 부재를 모델링할 때마다 절점 번호를 새로 만들어 행렬 크기를 늘려야 한다」고 잘못 생각할 수 있습니다. 두 부재 양 끝이 같은 변위 상태를 공유하면 별도 미지수가 생기지 않으므로, 기존 자유도 위치에 강성 값을 누적해 더합니다.",
+            "belief": "「부재가 늘어나면 전역 강성행렬 차원도 요소 개수만큼 커져야 한다」",
+            "refute": "행렬 차원은 요소 개수가 아니라 독립적인 절점 변위 미지수 개수만으로 정해집니다.",
+            "why": "양 끝단이 묶인 병렬 부재는 동일한 절점 변위 값을 공유하기 때문입니다.",
+            "model": "연결표를 먼저 적고 중복되는 자유도 쌍의 강성 기여분을 한 행렬 성분에 합산합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-dsm-01",
+            "title": "전역 강성행렬 대각·비대각 성분의 연결 규칙",
+            "prompt": "1차원 선형 스프링을 직접강성법으로 조립할 때 전역 강성행렬 \\([K]\\)의 대각 성분 \\(K_{ii}\\)와 비대각 성분 \\(K_{ij}\\)(\\(i \\ne j\\))는 각각 어떤 연결 규칙으로 채워지나요?",
+            "answer": "대각 성분 \\(K_{ii}\\)는 절점 \\(i\\)에 연결된 모든 요소 강성의 합(양수)이고, 비대각 성분 \\(K_{ij}\\)는 절점 \\(i\\)와 \\(j\\)를 직접 잇는 요소 강성 합에 음(-)을 붙인 값이며 직접 연결이 없으면 0입니다."
+          },
+          {
+            "id": "wu-ch02-dsm-02",
+            "title": "병렬 스프링 추가 시 전역 행렬 크기 변화",
+            "prompt": "기존 절점 2와 절점 3 사이에 병렬 스프링을 한 개 더 추가하면 전역 강성행렬 \\([K]\\)의 차원(행·열 수)과 성분 \\(K_{22}, K_{23}\\)은 어떻게 달라지나요?",
+            "answer": "새 절점이 늘지 않았으므로 행렬 차원은 그대로 유지되며, \\(K_{22}, K_{33}\\)에는 새 강성이 더해지고 \\(K_{23}, K_{32}\\)에는 새 강성이 빠집니다."
+          }
+        ],
+        "firstMove": {
+          "title": "직접강성법 행렬 차원 결정과 조립 후 검산 기준",
+          "prompt": "다수의 직렬·병렬 스프링이 얽힌 조합계를 직접강성법으로 조립할 때 행렬 크기 결정 기준과 풀이 후 검증 항목을 고르시오.",
+          "slot1Label": "① 4개 절점 사이에 스프링 6개(직렬·병렬 혼합)가 연결된 1차원 계의 전역 [K] 크기",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "요소 개수에 맞춰 6×6 행렬을 만들고 병렬 요소마다 행을 추가"
+            },
+            {
+              "id": "b",
+              "label": "독립 자유도 수인 4×4이며 병렬 요소는 같은 (i,j) 항에 합산"
+            },
+            {
+              "id": "c",
+              "label": "요소 수와 절점 수를 더한 10×10 행렬을 전역 강성으로 조립"
+            }
+          ],
+          "slot2Label": "② 축소계 풀이 후 복원한 반력 벡터 R = K d − F에서 풀이 정확도를 확인하는 이중 검산",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "지점 반력 벡터의 각 성분이 양수 부호인지만 점검하고 외력과의 전체 평형 합산은 생략"
+            },
+            {
+              "id": "y",
+              "label": "자유 자유도 행의 잔차 벡터가 초기 외력 벡터의 부호 반대 값과 같은 크기인지 확인"
+            },
+            {
+              "id": "z",
+              "label": "자유 행 잔차 R_f ≈ 0과 전체 지점 반력 + 외력 = 0을 모두 확인"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "전역 행렬 차원은 독립 자유도 수로 정해지며, 자유 행 잔차 0과 전체 반력·외력 평형으로 풀이를 이중 검증합니다.",
+          "errMsg": "병렬 요소는 같은 자유도 쌍에 합산되므로 행렬 차원이 늘지 않으며, 자유 자유도 행의 R_f는 0에 수렴해야 올바른 해입니다."
+        },
+        "workedExample": {
+          "id": "we-ch02-branch-assembly",
+          "title": "양단 고정 2스프링 계의 직접강성 조립과 지점 반력 분배",
+          "given": "양쪽 벽(절점 1과 절점 3, \\(u_1 = u_3 = 0\\)) 사이에 스프링 \\(k_1 = 250\\,\\mathrm{N/mm}\\)(절점 1–2)과 \\(k_2 = 350\\,\\mathrm{N/mm}\\)(절점 2–3)이 연결되어 있고, 가운데 절점 2에 오른쪽으로 외력 \\(F_2 = 3600\\,\\mathrm{N}\\)이 작용합니다. \\(K_{22}\\), 변위 \\(u_2\\), 지점 반력 \\(R_1, R_3\\)를 구합니다.",
+          "objectives": [
+            "lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 절점 2에 두 스프링이 모두 연결되므로 전역 대각 강성은 \\(K_{22} = 250 + 350 =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "600 N/mm",
+              "explain": "요소 1과 요소 2의 \\(k_{22}\\) 항이 전역 (2,2) 자리에 중첩되어 \\(K_{22} = 600\\,\\mathrm{N/mm}\\)입니다."
+            },
+            {
+              "text": "2단계: \\(u_1 = u_3 = 0\\)을 소거하면 1×1 축소식 \\(K_{22} u_2 = 3600\\)에서 변위는 \\(u_2 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "6.00 mm",
+              "explain": "\\(u_2 = \\frac{3600}{600} = 6.00\\,\\mathrm{mm}\\)로 오른쪽 이동입니다."
+            },
+            {
+              "text": "3단계: 1행 \\(R_1 = -k_1 u_2\\)에서 왼쪽 벽의 지점 반력은 \\(R_1 =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "-1.50 kN",
+              "explain": "\\(R_1 = -250(6.00) = -1500\\,\\mathrm{N} = -1.50\\,\\mathrm{kN}\\)입니다(인장 측 스프링 1이 벽 1을 오른쪽으로 당기므로 벽 반력은 왼쪽)."
+            },
+            {
+              "text": "4단계: 3행 \\(R_3 = -k_2 u_2\\)에서 오른쪽 벽의 지점 반력은 \\(R_3 =\\) ___BLANK_4___ 이며, 합 \\(R_1 + R_3\\)이 외력과 평형을 이룹니다.",
+              "blankId": "B4",
+              "ans": "-2.10 kN",
+              "explain": "\\(R_3 = -350(6.00) = -2100\\,\\mathrm{N} = -2.10\\,\\mathrm{kN}\\)이며, 두 지점 반력이 강성비 \\(250 : 350 = 5 : 7\\)로 분배됩니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-boundary-conditions",
+        "num": "2.3절",
+        "heading": "경계조건 처리와 반력·요소 내력 복원",
+        "topicTag": "동차·비동차 경계조건, 소거법, 대입법, 벌칙법, 조건수, 반력·내력 복원",
+        "defaultAsset": "fig-02-nonhomog-bc",
+        "assets": [
+          "fig-02-nonhomog-bc",
+          "fig-02-penalty-method",
+          "causal-ch02-dsm-pe"
+        ],
+        "beats": [
+          {
+            "id": "sec-boundary-conditions-b1",
+            "anchor": "지정 변위가 0이 아닌 비동차 경계조건에서는 \\(K_{ik}\\delta_0\\) 항을 우변 하중으로 이항한 뒤 자유 변위를 풀고, 구속 행에서 지점 반력을 복원합니다.",
+            "prose": "전역 방정식 \\(\\{F\\} = [K]\\{d\\}\\)에서 같은 절점·같은 방향에 대해서는 변위와 외력 중 하나만 주어지고 나머지가 미지수가 됩니다(변위 지정 → 반력 미지, 외력 지정 → 변위 미지).\n\n1. **동차 경계조건(\\(u_k = 0\\)):** 구속 자유도 \\(k\\)의 행과 열을 제거해 축소계 \\([K_{\\mathrm{ff}}]\\{d_{\\mathrm{f}}\\} = \\{F_{\\mathrm{f}}\\}\\)를 풉니다.\n2. **비동차 경계조건(\\(u_k = \\delta_0 \\ne 0\\)):** 지반 침하나 지정 이동처럼 0이 아닌 변위가 주어지면, 각 자유 행 \\(i\\)에서 \\(K_{ik}\\delta_0\\)를 우변으로 넘겨 수정 하중 \\(F_i^{\\mathrm{eff}} = F_i - K_{ik}\\delta_0\\)를 만든 뒤 \\(k\\)행·열을 제외하고 풉니다.\n3. **후처리 복원:** 모든 변위 \\(\\{d\\}\\)를 구한 뒤 원래 전역 방정식의 구속 행에서 지점 반력을, 각 요소의 \\(\\{f^{(e)}\\} = [k^{(e)}]\\{d^{(e)}\\}\\)에서 요소 내력을 복원해 전체 평형(\\(\\sum R + \\sum F = 0\\))을 검산합니다.\n\n경계조건 처리에서 반드시 기억해야 할 쌍대 원리는 한 절점의 같은 자유도 방향에서 변위와 외력 중 정확히 하나만 알려져 있고 나머지 하나는 미지수라는 점입니다. 지점이 고정되거나 강제 변위 \\(\\delta_0\\)가 부여되면 그 자리의 외력은 사용자가 입력하는 값이 아니라 솔버가 사후에 복원해야 할 미지 지점 반력으로 바뀝니다. 또한 수정 우변 항 \\(-K_{ik}\\delta_0\\)은 자유도 \\(i\\)가 지정 변위 절점 \\(k\\)와 요소로 직접 연결되어 \\(K_{ik} \\ne 0\\)일 때만 0이 아니므로, 연결되지 않은 먼 절점의 하중에는 영향을 주지 않습니다.",
+            "stageState": {
+              "assetId": "fig-02-nonhomog-bc",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "동차·비동차 경계조건의 자유도 분할과 반력-내력 복원",
+              "chunks": [
+                "\\([K_{ff}]\\{d_f\\} = \\{F_f\\} - [K_{fc}]\\{d_c\\}, \\qquad \\{R_c\\} = [K_{cf}]\\{d_f\\} + [K_{cc}]\\{d_c\\} - \\{F_c\\}\\)"
+              ],
+              "items": [
+                "자유도 분할 원리: 전역 변위를 미지 자유 자유도 \\(\\{d_f\\}\\)와 지정 구속 자유도 \\(\\{d_c\\}\\)로 나누면 비동차 경계조건의 우변 이항 \\(-[K_{fc}]\\{d_c\\}\\)이 행렬 블록 연산으로 깔끔하게 정리됩니다.",
+                "반력 복원 부호 주의: 지점 반력을 구할 때는 반드시 경계조건 소거 전의 원래 전역 강성행렬 \\([K]\\)의 구속 행에 전체 변위 해 \\(\\{d\\}\\)를 대입해야 합니다.",
+                "초학자 오해 반박: 지정 변위 \\(u_k = \\delta_0 \\ne 0\\)가 주어졌을 때 동차 조건처럼 \\(k\\)열을 그냥 버리면 강제 변위가 인접 절점에 전달하는 하중 항 \\(-K_{ik}\\delta_0\\)가 통째로 누락되어 오답이 됩니다.",
+                "요소 내력 평형 검증: 각 요소에서 복원한 \\(\\{f^{(e)}\\} = [k^{(e)}]\\{d^{(e)}\\}\\)을 공유 절점별로 합산하면 외력 및 지점 반력과 정확히 일치해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-boundary-conditions-b2",
+            "anchor": "코드 구현에서는 행렬 크기를 유지하는 대입법이나 가상 초강성 스프링을 더하는 벌칙법을 쓰며, 벌칙 계수 \\(k_p\\)는 조건수 악화를 피해 최대 강성의 \\(10^4\\)~\\(10^5\\)배로 잡습니다.",
+            "prose": "상용 프로그램은 행·열 삭제 시 번호가 바뀌는 번거로움을 피하려 **대입법**이나 **벌칙법(penalty method)**을 주로 씁니다.\n\n| 방법 | 행렬 크기 변화 | 강제 변위 \\(u_m = \\delta_0\\) 처리 | 반력 복원 식 | 주요 장점 및 주의점 |\n|---|---|---|---|---|\n| 소거법 | 축소됨 | \\(-K_{im}\\delta_0\\)를 우변 이항 후 \\(m\\)행·열 삭제 | \\(R_m = \\sum K_{mj} u_j - F_m\\) | 손계산에 가장 명확하고 정밀 |\n| 대입법 | 유지됨 | 자유 행 우변 \\(F_i \\leftarrow F_i - K_{im}\\delta_0\\) 이항 후 \\(m\\)행·열 0, \\(K_{mm}=1\\), \\(F_m=\\delta_0\\) | 원래 \\(m\\)행으로 별도 계산 | 코드 구현 간결, 대칭 유지 |\n| 벌칙법 | 유지됨 | \\(K_{mm} \\leftarrow K_{mm} + k_p\\), \\(F_m \\leftarrow F_m + k_p \\delta_0\\) | \\(R_m \\approx -k_p (u_m - \\delta_0)\\) | 구현 단순, \\(k_p\\) 과대 시 조건수 악화 |\n\n예를 들어 \\(k_1 = 100,\\ k_2 = 200\\,\\mathrm{N/mm}\\) 직렬 스프링(\\(u_1 = 0,\\ F_3 = 1000\\,\\mathrm{N}\\), 엄밀해 \\(u_2 = 10.00,\\ u_3 = 15.00\\,\\mathrm{mm}\\))에서 \\(k_p = 10^5\\,\\mathrm{N/mm}\\)이면 \\(u_1 = 0.0100\\,\\mathrm{mm}\\)(조건수 약 \\(2.29\\times 10^3\\)), \\(k_p = 10^8\\,\\mathrm{N/mm}\\)이면 \\(u_1 = 1.00\\times 10^{-5}\\,\\mathrm{mm}\\)(조건수 약 \\(2.28\\times 10^6\\))가 됩니다. 배정밀도 실무에서는 구속 오차와 반올림 오차의 균형점으로 최대 강성의 \\(10^4\\)~\\(10^5\\)배를 권장합니다.\n\n위 직렬 스프링 비교(\\(k_1 = 100,\\ k_2 = 200\\,\\mathrm{N/mm},\\ u_1 = 0,\\ F_3 = 1000\\,\\mathrm{N}\\))의 전체 수치 결과를 나란히 보면 벌칙 계수 선택의 트레이드오프가 분명해집니다.\n\n- 엄밀해: \\(u_1 = 0\\), \\(u_2 = 10.00\\,\\mathrm{mm}\\), \\(u_3 = 15.00\\,\\mathrm{mm}\\), \\(R_1 = -1000\\,\\mathrm{N}\\)입니다.\n- \\(k_p = 10^5\\,\\mathrm{N/mm}\\) 적용 시: \\(u_1 = 0.0100\\,\\mathrm{mm}\\), \\(u_2 = 10.01\\,\\mathrm{mm}\\), \\(u_3 = 15.01\\,\\mathrm{mm}\\), \\(R_1 = -1000\\,\\mathrm{N}\\), 조건수 약 \\(2.29\\times 10^3\\)입니다.\n- \\(k_p = 10^8\\,\\mathrm{N/mm}\\) 적용 시: \\(u_1 = 1.000\\times 10^{-5}\\,\\mathrm{mm}\\), \\(u_2 = 10.00\\,\\mathrm{mm}\\), \\(u_3 = 15.00\\,\\mathrm{mm}\\), \\(R_1 = -1000\\,\\mathrm{N}\\), 조건수 약 \\(2.28\\times 10^6\\)입니다.\n\n벌칙 계수를 너무 작게 잡으면 구속 절점에 잔류 변위 오차가 크게 남고, 반대로 너무 크게 잡으면 조건수가 폭발해 부동소수점 반올림 오차가 커지므로 배정밀도 실무에서는 최대 강성 성분의 \\(10^4\\)배에서 \\(10^5\\)배 사이(최대 약 \\(10^6\\)배 이내)로 균형을 맞춥니다.",
+            "stageState": {
+              "assetId": "fig-02-penalty-method",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "소거법, 대입법, 벌칙법의 수치 특성 및 조건수 균형",
+              "chunks": [
+                "\\(K_{mm} \\leftarrow K_{mm} + k_p, \\quad F_m \\leftarrow F_m + k_p \\delta_0, \\quad R_m \\approx -k_p(u_m - \\delta_0)\\)"
+              ],
+              "items": [
+                "소거법 대 대입법: 손계산에서는 행·열을 지우는 소거법이 차수를 줄여 가장 간결하지만, 전산 코드에서는 배열 인덱스를 재정렬하지 않고 대칭성도 유지하는 수정 대입법이 유리합니다.",
+                "대입법의 대칭성 보존: \\(m\\)행과 \\(m\\)열을 모두 0으로 만들고 \\(K_{mm} = 1,\\ F_m = \\delta_0\\)으로 치환하기 전에 반드시 자유 행 우변에서 \\(K_{im}\\delta_0\\)를 먼저 빼야 대칭성과 해의 정확성이 유지됩니다.",
+                "벌칙법의 물리적 해석: 구속 절점에 강성 \\(k_p \\gg k\\)인 가상 지반 스프링을 달고 지정 변위 \\(\\delta_0\\) 위치로 끌어당기는 힘 \\(k_p\\delta_0\\)를 가하는 것과 물리적으로 동일합니다.",
+                "반올림 한계 주의: 배정밀도 유효숫자는 약 15~16자리이므로 \\(\\frac{k_p}{k_{\\max}}\\)를 \\(10^{12}\\) 이상으로 키우면 원래 구조물 강성 항이 덧셈 과정에서 소실되어 해가 무너집니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-boundary-conditions-b3",
+            "anchor": "특이 오류, 변위 폭발, 반력 불일치의 3대 증상은 강체 구속 누락, 단위·벌칙비 오류, 비동차 이항 누락으로 즉시 역추적됩니다.",
+            "prose": "비동차 강제 변위를 넣을 때는 ① 지정 변위 절점의 외력 \\(F_m\\)은 입력이 아닌 미지 반력이고, ② 수정 우변 항 \\(-K_{im}\\delta_0\\)는 지정 절점 \\(m\\)과 직접 연결된 자유도 \\(i\\)에서만 0이 아니며, ③ 벌칙법에서는 우변에 \\(k_p \\delta_0\\)를 더하고 풀이 후 \\(R_m \\approx -k_p(u_m - \\delta_0)\\)로 반력을 복원합니다.\n\n| 나타나는 증상 | 가장 흔한 원인 | 즉시 해결 방법 |\n|---|---|---|\n| 행렬식 0 또는 특이 오류 | 강체 병진 운동이 완전히 구속되지 않음 | 최소 1개 고정점(1D) 또는 3개 비공선 구속(2D) 확인 |\n| 변위가 \\(10^{12}\\)배로 폭발 | 단위 혼용 또는 과소한 벌칙 강성 | 강성 단위와 벌칙 계수 비율(\\(10^4\\)~\\(10^5\\)배) 점검 |\n| 반력 합이 외력과 불일치 | 지정 변위 절점의 \\(-K_{im}\\delta_0\\) 이항 누락 | 수정 우변 벡터 부호 및 반력 복원식 재확인 |\n\n실제 교량 교각의 지반 침하, 볼트 체결 예압, 프레스 성형 공구의 지정 행정량처럼 0이 아닌 강제 변위(\\(u_m = \\delta_0 \\ne 0\\))를 모델링할 때는 지점 반력 복원 단계에서 특히 주의해야 합니다. 지정 변위 절점에 외력을 별도로 가하지 않았더라도 강제 변위가 인접 요소를 압축·인장시키므로 상당한 크기의 지점 반력이 발생하며, 이 반력이 다른 지점 반력과 합쳐져 전체 평형을 만족해야 정상적인 해석 결과입니다.",
+            "stageState": {
+              "assetId": "causal-ch02-dsm-pe",
+              "step": 2
+            },
+            "rigor": {
+              "title": "비동차 강제 변위 실무 모델링과 3대 오류 역추적",
+              "chunks": [
+                "\\(\\sum R_{\\mathrm{support}} + \\sum F_{\\mathrm{ext}} = 0\\)"
+              ],
+              "items": [
+                "지반 침하·예압 모델링: 비동차 경계조건은 외력 없이도 구조물 내부에 부정정 응력을 유발하므로(정정 구조물은 강체 회전·이동만 발생), 부정정 차수에 따라 반력 발생 여부가 완전히 달라집니다.",
+                "특이 오류 진단: 솔버가 행렬식 0 또는 제로 피벗 오류를 내면 1차원 최소 1개 고정점, 2차원 비공선 3개 구속이 빠졌거나 내부 메커니즘(자유 회전·이탈)이 생겼는지 먼저 확인합니다.",
+                "변위 폭발 진단: 변위가 비정상적으로 \\(10^6\\sim 10^{12}\\)배 크게 나오면 탄성계수·길이 단위 혼용이나 과소한 벌칙 계수 설정이 가장 흔한 원인입니다.",
+                "반력 불일치 진단: 전체 반력 합과 외력 합이 어긋나면 대입법에서 \\(-K_{im}\\delta_0\\) 이항을 빼먹었거나, 반력 복원 시 수정된 행렬을 잘못 사용했는지 점검합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-nonhomog-bc",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -9.8 612 221.8' role='img' aria-label='절점 3에 지정된 변위 δ₀가 주어지는 비동차 경계조건 스프링 계'><text x='306' y='10.2' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>비동차 경계조건: 지정 변위 δ₀ ≠ 0 인 절점 처리</text><line x1='74' y1='64' x2='74' y2='132' stroke='#3a4252' stroke-width='2.5'/><line x1='64' y1='76' x2='74' y2='68' stroke='#5a6472' stroke-width='1.4'/><line x1='64' y1='88' x2='74' y2='80' stroke='#5a6472' stroke-width='1.4'/><line x1='64' y1='100' x2='74' y2='92' stroke='#5a6472' stroke-width='1.4'/><line x1='64' y1='112' x2='74' y2='104' stroke='#5a6472' stroke-width='1.4'/><line x1='64' y1='124' x2='74' y2='116' stroke='#5a6472' stroke-width='1.4'/><line x1='64' y1='136' x2='74' y2='128' stroke='#5a6472' stroke-width='1.4'/><line x1='74.0' y1='98.0' x2='96.0' y2='98.0' stroke='#2f6690' stroke-width='2.0'/><polyline points='96.0,98.0 103.5,109.0 118.5,87.0 133.5,109.0 148.5,87.0 163.5,109.0 178.5,87.0 193.5,109.0 208.5,87.0 223.5,109.0 238.5,87.0 246.0,98.0' fill='none' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><line x1='246.0' y1='98.0' x2='268.0' y2='98.0' stroke='#2f6690' stroke-width='2.0'/><line x1='268.0' y1='98.0' x2='290.0' y2='98.0' stroke='#2f6690' stroke-width='2.0'/><polyline points='290.0,98.0 297.2,109.0 311.6,87.0 326.0,109.0 340.4,87.0 354.8,109.0 369.2,87.0 383.6,109.0 398.0,87.0 412.4,109.0 426.8,87.0 434.0,98.0' fill='none' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><line x1='434.0' y1='98.0' x2='456.0' y2='98.0' stroke='#2f6690' stroke-width='2.0'/><circle cx='74' cy='98' r='5.5' fill='#1f2933'/><text x='74' y='154' font-size='15.06' text-anchor='middle' fill='#1f2933'>u₁ = 0</text><circle cx='268' cy='98' r='5.5' fill='#1f2933'/><text x='268' y='131' font-size='15.06' text-anchor='middle' fill='#1f2933'>u₂ (미지)</text><circle cx='456' cy='98' r='5.5' fill='#b5651d'/><text x='456' y='54' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='700'>u₃ = δ₀ (지정)</text><line class='hidden-edge' x1='456' y1='68' x2='456' y2='156' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='16.8 4.2'/><line x1='456.00' y1='138.00' x2='506.50' y2='138.00' stroke='#b5651d' stroke-width='2.0' stroke-linecap='butt'/><path d='M522.00 138.00 L506.50 144.59 L506.50 131.41 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='489' y='162' font-size='15.06' text-anchor='middle' fill='#b5651d'>δ₀</text><text x='171' y='72' font-size='15.06' text-anchor='middle' fill='#2f6690'>k₁</text><text x='362' y='72' font-size='15.06' text-anchor='middle' fill='#2f6690'>k₂</text><text x='306' y='198' font-size='15.06' text-anchor='middle' fill='#1f2933'>u₃ = δ₀는 미지수가 아니므로 −K₂₃δ₀를 우변 하중으로 이항해 u₂를 풉니다</text></svg>",
+            "title": "비동차 경계조건(지정 변위)이 주어진 스프링 계",
+            "tabLabel": "비동차 경계조건 지정 변위"
+          },
+          {
+            "id": "fig-02-penalty-method",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 8 612 246' role='img' aria-label='벌칙법을 이용한 가상 초강성 스프링 경계조건 모델'><text x='306' y='28' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>벌칙법(Penalty Method): 가상 초강성 스프링 추가</text><line x1='88.0' y1='76.0' x2='88.0' y2='148.0' stroke='#3a4252' stroke-width='2.6'/><line x1='88.0' y1='84.0' x2='79.0' y2='91.0' stroke='#5a6472' stroke-width='1.3'/><line x1='88.0' y1='94.0' x2='79.0' y2='101.0' stroke='#5a6472' stroke-width='1.3'/><line x1='88.0' y1='104.0' x2='79.0' y2='111.0' stroke='#5a6472' stroke-width='1.3'/><line x1='88.0' y1='114.0' x2='79.0' y2='121.0' stroke='#5a6472' stroke-width='1.3'/><line x1='88.0' y1='124.0' x2='79.0' y2='131.0' stroke='#5a6472' stroke-width='1.3'/><line x1='88.0' y1='134.0' x2='79.0' y2='141.0' stroke='#5a6472' stroke-width='1.3'/><line x1='88.0' y1='144.0' x2='79.0' y2='151.0' stroke='#5a6472' stroke-width='1.3'/><line x1='88.0' y1='112.0' x2='102.0' y2='112.0' stroke='#c0392b' stroke-width='2.6'/><path d='M102.00 112.00 L106.80 123.00 L116.40 101.00 L126.00 123.00 L135.60 101.00 L145.20 123.00 L154.80 101.00 L164.40 123.00 L174.00 101.00 L183.60 123.00 L193.20 101.00 L198.00 112.00' fill='none' stroke='#c0392b' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/><line x1='198.0' y1='112.0' x2='212.0' y2='112.0' stroke='#c0392b' stroke-width='2.6'/><text x='150.0' y='88.0' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='700'>가상 k<tspan dy='3' font-size='12.6'>p</tspan><tspan dy='-3'> ≫ k</tspan></text><text x='150.0' y='152.0' font-size='15.1' text-anchor='middle' fill='#1f2933'>미소 잔류 u₁ ≈ 0</text><circle cx='212.0' cy='112.0' r='5.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.2'/><text x='212.0' y='138.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>1</text><line x1='212.0' y1='112.0' x2='226.0' y2='112.0' stroke='#2f6690' stroke-width='2.2'/><path d='M226.00 112.00 L231.10 121.00 L241.30 103.00 L251.50 121.00 L261.70 103.00 L271.90 121.00 L282.10 103.00 L292.30 121.00 L302.50 103.00 L312.70 121.00 L322.90 103.00 L328.00 112.00' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><line x1='328.0' y1='112.0' x2='342.0' y2='112.0' stroke='#2f6690' stroke-width='2.2'/><text x='277.0' y='88.0' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>k₁</text><circle cx='342.0' cy='112.0' r='5.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.2'/><text x='342.0' y='138.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>2</text><line x1='342.0' y1='112.0' x2='356.0' y2='112.0' stroke='#2f6690' stroke-width='2.2'/><path d='M356.00 112.00 L361.10 121.00 L371.30 103.00 L381.50 121.00 L391.70 103.00 L401.90 121.00 L412.10 103.00 L422.30 121.00 L432.50 103.00 L442.70 121.00 L452.90 103.00 L458.00 112.00' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><line x1='458.0' y1='112.0' x2='472.0' y2='112.0' stroke='#2f6690' stroke-width='2.2'/><text x='407.0' y='88.0' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>k₂</text><circle cx='472.0' cy='112.0' r='5.5' fill='#ffffff' stroke='#3a4252' stroke-width='2.2'/><text x='472.0' y='138.0' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>3</text><line x1='478.00' y1='112.00' x2='538.00' y2='112.00' stroke='#b5651d' stroke-width='2.2' stroke-linecap='butt'/><path d='M548.00 112.00 L538.00 116.50 L538.00 107.50 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='520.0' y='94.0' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>F₃</text><rect data-group=\"body\" x='122.0' y='170.0' width='368.0' height='36.0' rx='6' fill='#f4f6f8' stroke='#2f6690' stroke-width='1.4'/><text x='306.0' y='194.0' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>행렬 크기 유지: K₁₁ ← K₁₁ + k<tspan dy='3' font-size='12.6'>p</tspan><tspan dy='-3'>,   R₁ ≈ −k</tspan><tspan dy='3' font-size='12.6'>p</tspan><tspan dy='-3'> u₁</tspan></text><text x='306' y='240' font-size='15.1' text-anchor='middle' fill='#1f2933'>k<tspan dy='3' font-size='12.6'>p</tspan><tspan dy='-3'>를 너무 크게</tspan> 잡으면 조건수가 악화되므로 보통 최대 강성의 10⁴~10⁵배를 씁니다</text></svg>",
+            "title": "벌칙법(Penalty Method): 가상 초강성 스프링 추가",
+            "tabLabel": "벌칙법 가상 초강성 스프링"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-02-nonhomog-omit",
+            "note": "「비동차 경계조건 \\(u_k = \\delta_0\\)에서도 \\(u_k = 0\\)일 때처럼 \\(k\\)번째 열을 그냥 지우고 풀면 된다」고 생각하기 쉽습니다. 그렇지 않습니다 — \\(\\delta_0 \\ne 0\\)이므로 자유 방정식에 남아 있던 \\(K_{ik} \\delta_0\\) 항을 반드시 빼서 우변으로 이항해야 정확한 해를 얻습니다.",
+            "belief": "「구속된 절점 \\(k\\)는 지점 조건이므로 \\([K]\\)의 \\(k\\)행·\\(k\\)열을 무조건 버리면 된다」",
+            "refute": "변위 \\(u_k = \\delta_0 \\ne 0\\)이면 \\(K_{ik} u_k\\) 항이 \\(0\\)이 아니므로 우변 하중으로 이항한 뒤 소거해야 합니다.",
+            "why": "\\(k\\)열을 이항하지 않고 지우면 지점이 \\(u_k = 0\\)에 고정된 전혀 다른 문제를 푸는 셈이 됩니다.",
+            "model": "자유 행 \\(i\\)마다 \\(F_i \\leftarrow F_i - K_{ik} \\delta_0\\) 로 우변을 수정한 다음 \\(k\\)행·\\(k\\)열을 제거합니다."
+          },
+          {
+            "id": "pit-02-penalty-cond",
+            "note": "「벌칙법에서 가상 스프링 강성 \\(k_p\\)를 \\(10^{20}\\)처럼 무한히 크게 넣으면 무조건 가장 정확한 답이 나온다」고 생각하기 쉽습니다. 부동소수점 유효숫자(배정밀도 약 15자리) 한계 때문에 \\(k_p\\)를 과도하게 키우면 원래 강성 \\(k_{ij}\\)가 덧셈에서 잘려 나가 행렬이 수치적으로 특이해집니다.",
+            "belief": "「벌칙 계수는 클수록 오차가 0에 가까워지므로 무조건 최댓값을 넣으면 된다」",
+            "refute": "벌칙 계수가 구조 강성의 \\(10^{12}\\)배를 넘으면 배정밀도 덧셈에서 실제 강성 정보가 소실되어 해가 틀어집니다.",
+            "why": "컴퓨터 부동소수점은 약 15~16자리의 유효숫자만 표현하므로 10¹⁶ + 1 = 10¹⁶으로 반올림되기 때문입니다.",
+            "model": "최대 대각 강성의 10⁴~10⁵배 수준을 사용하고, 계산 뒤 \\(u_m\\)의 잔류 오차와 전체 반력 평형을 함께 검증합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-bc-01",
+            "title": "코드 구현에서 벌칙법을 선호하는 실용적 이유",
+            "prompt": "컴퓨터 프로그램에서 경계조건을 처리할 때 행·열 소거법 대신 벌칙법(\\(k_p\\) 추가)을 쓰면 어떤 구현상 이점이 있나요?",
+            "answer": "행과 열을 삭제하면 전역 행렬 크기와 자유도 번호 매김이 매번 바뀌지만, 벌칙법은 대각 항에 \\(k_p\\)를 더하고 우변에 \\(k_p \\delta_0\\)만 더하면 되므로 행렬 크기를 고정한 채 코딩이 매우 간단합니다."
+          },
+          {
+            "id": "wu-ch02-bc-02",
+            "title": "비동차 경계조건에서 열 삭제만 하면 생기는 오류",
+            "prompt": "절점 3에 0이 아닌 지정 변위 \\(u_3 = \\delta_0\\)가 주어졌을 때, \\(-K_{i3}\\delta_0\\) 항을 우변에 넘기지 않고 3행·3열을 그대로 지우면 어떤 물리 조건을 푼 셈이 되나요?",
+            "answer": "절점 3이 움직이지 않는 동차 구속(\\(u_3 = 0\\)) 문제를 푼 셈이 되어 지정 변위가 만드는 탄성력과 변위가 완전히 누락됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "비동차 경계조건 처리와 벌칙 계수 적정 범위 판별",
+          "prompt": "0이 아닌 강제 변위 경계조건의 소거법 수정과 벌칙법 계수 선정 원칙을 고르시오.",
+          "slot1Label": "① 비동차 경계조건 \\(u_m = \\delta_0 \\ne 0\\)을 소거법으로 처리할 때 우변 하중 벡터 수정",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(K_{im}\\delta_0\\) 항을 자유 행 우변에 그대로 더한 뒤 구속 행의 주대각 항을 0으로 설정"
+            },
+            {
+              "id": "b",
+              "label": "자유 행의 우변 하중은 수정하지 않고 구속 행과 열만 제거한 뒤 풀린 변위에 \\(\\delta_0\\)를 합산"
+            },
+            {
+              "id": "c",
+              "label": "자유 행 \\(i\\)의 \\(F_i\\)에서 \\(K_{im}\\delta_0\\)를 뺀 뒤 \\(m\\)행·\\(m\\)열을 소거해 풀이"
+            }
+          ],
+          "slot2Label": "② 벌칙법에서 가상 스프링 강성 k_p를 무조건 컴퓨터 표현 최댓값(10³⁰배 등)으로 넣으면 안 되는 이유",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "k_p가 커지면 구속 절점의 잔류 변위가 오히려 점점 커지기 때문"
+            },
+            {
+              "id": "y",
+              "label": "조건수가 악화돼 부동소수점 연산에서 본래 강성 정보가 소실됨"
+            },
+            {
+              "id": "z",
+              "label": "k_p가 커지면 전역 강성행렬의 대칭성이 완전히 깨지기 때문"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "y",
+          "okMsg": "소거법은 좌변 항 \\(K_{im}\\delta_0\\)를 우변으로 이항(\\(\\!-K_{im}\\delta_0\\))해야 하며, 과도한 벌칙 계수는 조건수를 악화시켜 유효숫자 손실을 일으킵니다.",
+          "errMsg": "\\(K_{im}\\delta_0\\)를 우변으로 넘기면 부호가 음(-)이 되며, \\(k_p\\)는 대칭성을 유지하지만 지나치게 크면 부동소수점 반올림 오차가 폭발합니다."
+        }
+      },
+      {
+        "id": "sec-potential-energy",
+        "num": "2.4절",
+        "heading": "최소포텐셜에너지 원리와 변분 정식화",
+        "topicTag": "최소포텐셜에너지 원리, 변형률 에너지, 외력 포텐셜, 정류 조건, 비선형 스프링",
+        "defaultAsset": "fig-02-potential-energy-curve",
+        "assets": [
+          "fig-02-potential-energy-curve",
+          "causal-ch02-dsm-pe"
+        ],
+        "beats": [
+          {
+            "id": "sec-potential-energy-b1",
+            "anchor": "총 포텐셜에너지 \\(\\Pi_p = U + \\Omega_p\\)의 정류 조건 \\(\\frac{\\partial \\Pi_p}{\\partial u_i} = 0\\)은 직접강성법의 전역 평형 방정식 \\([K]\\{d\\} = \\{F\\}\\)과 정확히 동치입니다.",
+            "prose": "직접평형법은 1차원 스프링에는 직관적이지만 2차원 삼각형·사각형 연속체 요소에서는 한계가 뚜렷합니다. **최소포텐셜에너지 원리(principle of minimum potential energy)**는 힘 평형 대신 스칼라 에너지에서 출발합니다. 총 포텐셜에너지 \\(\\Pi_p\\)는 내부 변형률 에너지 \\(U\\)와 외력 포텐셜에너지 \\(\\Omega_p\\)의 합입니다.\n\n\\(\\Pi_p = U + \\Omega_p = \\frac{1}{2} k (u_2 - u_1)^2 - (f_{1x} u_1 + f_{2x} u_2)\\)\n\n기하학적 적합조건을 만족하는 모든 가능한 변위 가운데 실제 평형 변위 \\(\\{d\\}\\)는 \\(\\Pi_p\\)를 정류(최소)화합니다.\n\n\\(\\frac{\\partial \\Pi_p}{\\partial u_i} = 0 \\quad (i = 1, 2, \\ldots, n)\\)\n\n선형 탄성계에서는 강성행렬이 양의 정부호(\\(k > 0\\))이므로 2계 도함수가 항상 양수가 되어 정류점이 곧 안정 평형(최솟값)이며, 편미분 결과는 직접강성법 방정식 \\([K]\\{d\\} = \\{F\\}\\)과 완전히 일치합니다.\n\n최소포텐셜에너지 원리가 유한요소법의 가장 강력한 이론적 토대가 되는 까닭은 스칼라 에너지 함수 하나로 어떤 차원의 탄성체라도 동일한 행렬 방정식을 끌어낼 수 있기 때문입니다. 단일 스프링이나 다중 스프링 조합계의 총 포텐셜에너지 \\(\\Pi_p = \\frac{1}{2}\\{d\\}^T[K]\\{d\\} - \\{d\\}^T\\{F\\}\\)를 각 미지 자유도로 편미분해 0으로 놓으면 직접강성법으로 구한 \\([K]\\{d\\} = \\{F\\}\\)와 토씨 하나 틀리지 않는 동일한 연립방정식이 도출됩니다. 특히 선형 탄성계에서는 강성행렬이 양의 정부호이므로 2차 도함수가 항상 양수가 되어 정류점이 단순 극값이 아니라 안정 평형 상태인 전역 최솟값임을 수학적으로 보장합니다.",
+            "stageState": {
+              "assetId": "fig-02-potential-energy-curve",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "최소포텐셜에너지 변분 정식화의 성립 조건과 안정 평형 증명",
+              "chunks": [
+                "\\(\\Pi_p(\\{d\\}) = \\frac{1}{2}\\{d\\}^T[K]\\{d\\} - \\{d\\}^T\\{F\\}, \\qquad \\frac{\\partial \\Pi_p}{\\partial \\{d\\}} = [K]\\{d\\} - \\{F\\} = \\{0\\}\\)"
+              ],
+              "items": [
+                "적용 전제: 보존력장(외력이 경로에 무관한 포텐셜 \\(\\Omega_p = -\\{d\\}^T\\{F\\}\\)를 가짐)과 기하학적 적합조건(필수 경계조건)을 만족하는 허용 변위장 안에서 성립합니다.",
+                "외력 포텐셜의 음수 부호 근거: 외력이 변위 방향으로 양의 일 \\(W = \\{d\\}^T\\{F\\}\\)을 하면 외력 자체의 위치에너지(잠재적 일할 능력)는 그만큼 감소하므로 \\(\\Omega_p = -W\\)가 됩니다.",
+                "안정성 판별: 2차 편미분 행렬(헤시안)이 곧 축소 강성행렬 \\([K_{\\mathrm{red}}]\\)이며, 양의 정부호성 덕분에 임의의 미소 교란에 대해 에너지가 증가하므로 평형점은 항상 안정 최솟값입니다.",
+                "고차원 확장성: 3장 봉 분포하중, 4장 보 굽힘 에너지, 6장 2차원 CST 요소 강성행렬이 모두 이 변분 원리에서 통일되게 유도됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-potential-energy-b2",
+            "anchor": "비선형 스프링은 \\(\\frac{1}{2}f\\delta\\)가 성립하지 않으므로 반드시 힘–변위 곡선 아래 면적 \\(U(\\delta) = \\int_0^{\\delta} f(\\xi)\\,d\\xi\\)를 적분해 \\(\\Pi_p\\)를 세웁니다.",
+            "prose": "복원력이 \\(f(\\delta) = k\\delta^2\\)인 비선형 스프링에 외력 \\(P\\)가 작용할 때는 선형 공식 \\(\\frac{1}{2}f\\delta\\)를 쓰면 오답이 되며, 정의식대로 적분해야 합니다.\n\n1. **변형에너지 적분:** \\(U(\\delta) = \\int_0^{\\delta} k\\xi^2\\,d\\xi = \\frac{1}{3}k\\delta^3\\)\n2. **총 포텐셜에너지:** \\(\\Pi_p(\\delta) = \\frac{1}{3}k\\delta^3 - P\\delta\\)\n3. **정류 조건 및 안정성:** \\(\\frac{d\\Pi_p}{d\\delta} = k\\delta^2 - P = 0 \\Rightarrow \\delta = \\sqrt{\\frac{P}{k}}\\), 그리고 \\(\\frac{d^2\\Pi_p}{d\\delta^2} = 2k\\delta > 0\\)이므로 양의 변위 해가 안정 평형점입니다.\n\n선형 탄성체에서는 힘-변위 그래프가 원점을 지나는 직선이어서 삼각형 넓이 \\(U = \\frac{1}{2}f\\delta = \\frac{1}{2}k\\delta^2\\)이 성립하지만, 경화 스프링(\\(f(\\delta) = k\\delta^2\\))이나 비선형 탄성 재료에서는 직선 가정이 깨지므로 반드시 적분 정의식 \\(U(\\delta) = \\int_0^{\\delta} f(\\xi)\\,d\\xi\\)으로 면적을 계산해야 합니다. 정류 조건 \\(\\frac{d\\Pi_p}{d\\delta} = k\\delta^2 - P = 0\\)은 두 해 \\(\\delta = \\pm\\sqrt{\\frac{P}{k}}\\)를 내지만, 2차 도함수 \\(\\frac{d^2\\Pi_p}{d\\delta^2} = 2k\\delta\\)의 부호를 조사하면 양의 변위 해(\\(\\delta > 0\\))만 2차 도함수가 양수인 안정 평형(최솟값)임을 명확히 가려낼 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch02-dsm-pe",
+              "step": 3
+            },
+            "rigor": {
+              "title": "비선형 스프링 변형에너지 적분과 정류점 안정성 판별",
+              "chunks": [
+                "\\(U(\\delta) = \\int_0^{\\delta} f(\\xi)\\,d\\xi, \\qquad \\frac{d^2\\Pi_p}{d\\delta^2} = f'(\\delta) > 0\\)"
+              ],
+              "items": [
+                "초학자 오해 반박: 비선형 복원력 \\(f(\\delta) = k\\delta^2\\)에 선형 공식 \\(\\frac{1}{2}f\\delta = \\frac{1}{2}k\\delta^3\\)을 잘못 대입하면 실제 변형에너지 \\(\\frac{1}{3}k\\delta^3\\)보다 50 % 과대 계산되어 평형 방정식이 틀어집니다.",
+                "정류점 다중 해 판별: 비선형 방정식에서 복수의 정류점이 나올 때는 반드시 2차 도함수 부호를 확인해 양수(안정 최솟값)와 음수(불안정 극댓값)를 물리적으로 구분해야 합니다.",
+                "접선 강성의 의미: 2차 도함수 \\(\\frac{d^2\\Pi_p}{d\\delta^2} = \\frac{df}{d\\delta}\\)가 곧 현재 변형 상태에서의 접선 강성(tangent stiffness)이며 비선형 FEM 뉴턴-랩슨 반복법의 핵심 행렬이 됩니다.",
+                "보존계 한계: 소성 항복이나 마찰처럼 경로 의존적인 비보존 에너지 소실이 있으면 총 포텐셜에너지 범함수가 존재하지 않으므로 증분 가상일 원리로 확장해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-potential-energy-b3",
+            "anchor": "선형 다자유도 탄성계의 평형점에서는 \\(\\Omega_p = -2U\\)가 성립하므로 최소 총 포텐셜에너지가 항상 음수(\\(\\Pi_{\\min} = -U\\))가 되어 검산에 바로 쓰입니다.",
+            "prose": "천장에서 스프링과 질량(\\(k_1 = 1000\\,\\mathrm{N/m}\\), \\(m_1 = 50\\,\\mathrm{kg}\\), \\(k_2 = 500\\,\\mathrm{N/m}\\), \\(m_2 = 30\\,\\mathrm{kg}\\))이 직렬로 수직 매달린 계(\\(W_1 = 490.5\\,\\mathrm{N},\\ W_2 = 294.3\\,\\mathrm{N}\\))의 총 포텐셜에너지는 다음과 같습니다.\n\n\\(\\Pi_p(u_1, u_2) = \\frac{1}{2}k_1 u_1^2 + \\frac{1}{2}k_2 (u_2 - u_1)^2 - W_1 u_1 - W_2 u_2\\)\n\n편미분 정류 조건 \\(\\frac{\\partial\\Pi_p}{\\partial u_1} = \\frac{\\partial\\Pi_p}{\\partial u_2} = 0\\)을 정리하면 \\(\\begin{bmatrix} 1500 & -500 \\\\ -500 & 500 \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix} = \\begin{bmatrix} 490.5 \\\\ 294.3 \\end{bmatrix}\\)이 되어 \\(u_1 = 0.7848\\,\\mathrm{m}\\), \\(u_2 = 1.373\\,\\mathrm{m}\\)을 얻습니다. 이때 선형 탄성계에서는 항상 \\(U = -\\frac{1}{2}\\Omega_p\\)이므로 최소 총 포텐셜에너지는 \\(\\Pi_{\\min} = -U = -\\frac{1}{2}\\{u\\}^T\\{W\\} = -394.6\\,\\mathrm{J}\\)로 즉시 검산됩니다.\n\n중력 하중이 걸린 다자유도 계에서 중력 가속도 \\(g = 9.81\\,\\mathrm{m/s^2}\\)을 적용해 각 질량의 자중 \\(W_1 = 50 \\times 9.81 = 490.5\\,\\mathrm{N}\\), \\(W_2 = 30 \\times 9.81 = 294.3\\,\\mathrm{N}\\)을 구하면 총 포텐셜에너지의 편미분이 직접강성법 행렬식과 완전히 일치함을 확인할 수 있습니다. 특히 선형 탄성 평형점에서는 \\(U = \\frac{1}{2}\\{d\\}^T[K]\\{d\\} = \\frac{1}{2}\\{d\\}^T\\{F\\}\\)이고 \\(\\Omega_p = -\\{d\\}^T\\{F\\} = -2U\\)이므로, 최소 총 포텐셜에너지는 언제나 변형에너지의 음수값 \\(\\Pi_{\\min} = U + (-2U) = -U = -\\frac{1}{2}\\{d\\}^T\\{F\\}\\)로 닫혀 즉석 검산에 쓰입니다.\n\n**2장 전체 핵심 정리:** 2장에서 확립한 스프링 요소 강성행렬 \\(k\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\)(인장·압축 공통), 전역 직접강성법 조립 \\([K] = \\sum_e [k^{(e)}]_{\\mathrm{global}}\\), 비동차 경계조건 수정 우변 \\(F_i^{\\mathrm{eff}} = F_i - K_{ik}\\delta_0\\) 및 벌칙법(\\(k_p \\approx 10^4\\sim 10^5\\)배), 그리고 최소포텐셜에너지 정식화 \\(\\frac{\\partial\\Pi_p}{\\partial\\{d\\}} = \\{0\\}\\)는 3장 1차원 봉 요소에서 \\(k = \\frac{EA}{L}\\)만 갈아 끼우면 그대로 작동하는 전 과목의 핵심 골격입니다.",
+            "stageState": {
+              "assetId": "fig-02-potential-energy-curve",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "다자유도 에너지 평형 검산과 2장 핵심 정본 체계",
+              "chunks": [
+                "\\(U = -\\frac{1}{2}\\Omega_p, \\qquad \\Pi_{\\min} = -U = -\\frac{1}{2}\\{d\\}^T\\{F\\}\\)"
+              ],
+              "items": [
+                "부호 검산 불변량: 선형 탄성 구조물의 평형점에서는 내부 변형에너지 \\(U > 0\\), 외력 포텐셜 \\(\\Omega_p = -2U < 0\\)이므로 총 포텐셜에너지 최솟값 \\(\\Pi_{\\min} = -U\\)는 언제나 음수입니다.",
+                "에너지와 변위 수렴: 근사 유한요소해는 허용 변위 공간을 제한해 \\(\\Pi_p\\)를 최소화하므로, 변위법 FEM은 실제 연속체보다 총 포텐셜에너지가 크거나 같고(즉 변형에너지와 처짐이 작거나 같아) 하한에서 수렴합니다.",
+                "2장 전체 검산 4축: ① 스프링 양(+) 부호 통일과 인장·압축 동일 행렬 ② 직렬·병렬 등가 강성 속산 경계 ③ 소거법, 대입법, 벌칙법 선택과 반력 평형 ④ \\(\\Pi_{\\min} = -U\\) 에너지 검산입니다.",
+                "3장 연결 고리: 다음 장에서는 스프링 강성 \\(k\\)를 축강성 \\(\\frac{EA}{L}\\)로 대체하고 선형 형상함수와 2차원 방향코사인 회전 변환을 얹어 평면 트러스 해석으로 확장합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-potential-energy-curve",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -3.8 612 258' role='img' aria-label='총 포텐셜에너지 Πp(d) 곡선과 최소 포텐셜에너지 평형점'><text x='306' y='14' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>총 포텐셜에너지 Π<tspan dy='3' font-size='13.0'>p</tspan><tspan dy='-3'> = U + Ω</tspan><tspan dy='3' font-size='13.0'>p</tspan><tspan dy='-3'> 곡선과 평형점</tspan></text><line x1='86.00' y1='146.00' x2='494.00' y2='146.00' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M506.00 146.00 L494.00 151.00 L494.00 141.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='216.00' y1='200.00' x2='216.00' y2='58.00' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M216.00 46.00 L221.00 58.00 L211.00 58.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='524' y='151' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='500'><tspan font-family='Georgia,\"Times New Roman\",serif' font-style='italic'>d</tspan></text><text x='172' y='56' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='500'>Π<tspan dy='3' font-size='12.6'>p</tspan><tspan dy='-3'>(d)</tspan></text><polyline points='148.8,78.0 153.6,84.0 158.4,89.8 163.2,95.5 168.0,101.0 172.8,106.3 177.6,111.4 182.4,116.4 187.2,121.2 192.0,125.8 196.8,130.2 201.6,134.4 206.4,138.4 211.2,142.3 216.0,146.0 220.8,149.5 225.6,152.8 230.4,156.0 235.2,159.0 240.0,161.8 244.8,164.4 249.6,166.8 254.4,169.0 259.2,171.1 264.0,173.0 268.8,174.7 273.6,176.2 278.4,177.6 283.2,178.8 288.0,179.8 292.8,180.6 297.6,181.2 302.4,181.6 307.2,181.9 312.0,182.0 316.8,181.9 321.6,181.6 326.4,181.2 331.2,180.6 336.0,179.8 340.8,178.8 345.6,177.6 350.4,176.2 355.2,174.7 360.0,173.0 364.8,171.1 369.6,169.0 374.4,166.8 379.2,164.4 384.0,161.8 388.8,159.0 393.6,156.0 398.4,152.8 403.2,149.5 408.0,146.0 412.8,142.3 417.6,138.4 422.4,134.4 427.2,130.2 432.0,125.8 436.8,121.2 441.6,116.4 446.4,111.4' fill='none' stroke='#2f6690' stroke-width='2.6' stroke-linejoin='round'/><g class='frac'><text x='458.6' y='94' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='end' fill='#2f6690' font-weight='500'>Π<tspan dy='3' font-size='12.6'>p</tspan><tspan dy='-3'>(d) =</tspan></text><g class='frac'><text x='476.75' y='84.52' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='400'>1</text><line x1='469.4' y1='90.35' x2='484.11' y2='90.35' stroke='#2f6690' stroke-width='1' stroke-linecap='butt'/><text x='476.75' y='106.9' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='400'>2</text></g><text x='486.05' y='94' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='start' fill='#2f6690' font-weight='500'>kd<tspan dy='-6.04' font-size='83%'>2</tspan><tspan dy='6.04'> − Fd</tspan></text></g><line class='hidden-edge' x1='312' y1='146' x2='312' y2='182' stroke='#b5651d' stroke-width='1.4' stroke-dasharray='16.8 4.2'/><circle cx='312' cy='182' r='5.5' fill='#b5651d' stroke='#ffffff' stroke-width='1.2'/><line x1='266' y1='182' x2='358' y2='182' stroke='#b5651d' stroke-width='1.6'/><text x='312' y='130' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>평형점 d*</text><text x='312' y='214' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>정류점 Π<tspan dy='3' font-size='12.6'>p</tspan><tspan dy='-3'>'(d*) = 0 (최소 포텐셜에너지)</tspan></text><text x='306' y='246' font-size='15.1' text-anchor='middle' fill='#1f2933'>선형 탄성 계에서 Π<tspan dy='3' font-size='12.6'>p</tspan><tspan dy='-3'>''(d) = k &gt; 0 이므로 정류점은 항상 안정 최솟값입니다</tspan></text></svg>",
+            "title": "총 포텐셜에너지 \\(\\Pi_p = U + \\Omega_p\\) 곡선과 평형점",
+            "tabLabel": "총 포텐셜에너지 곡선"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-02-nonlinear-half-energy",
+            "note": "「변형에너지는 어떤 스프링이든 항상 \\(U = \\frac{1}{2} f \\delta\\)로 계산하면 된다」고 착각하기 쉽습니다. \\(\\frac{1}{2} f \\delta\\)는 힘-변위 관계가 선형(삼각형 면적)일 때만 성립합니다. \\(f = k\\delta^2\\) 같은 비선형 스프링은 반드시 적분 \\(U = \\int_0^\\delta f(\\xi)\\,d\\xi\\)로 구해야 합니다.",
+            "belief": "「비선형 스프링도 평형점의 힘과 변위를 곱해 절반으로 나누면 변형에너지가 나온다」",
+            "refute": "\\(f = k\\delta^2\\)의 변형에너지는 삼각형이 아닌 포물선 아래 면적이므로 \\(\\frac{k\\delta^3}{3} = \\frac{f\\delta}{3}\\)입니다.",
+            "why": "하중이 0에서 \\(f\\)까지 증가할 때 에너지 면적 계수는 지수 \\(n\\)에 따라 \\(\\frac{1}{n+1}\\)로 달라지기 때문입니다.",
+            "model": "비선형 하중-변위 관계가 주어지면 항상 적분 정의로 변형에너지 U를 먼저 구한 뒤 Π′ = 0을 풉니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-pe-01",
+            "title": "평형점 총 포텐셜에너지가 음수가 되는 까닭",
+            "prompt": "무변형 상태를 에너지 기준으로 하고 지점 변위는 0으로 고정합니다. 일정한 외력으로 선형 탄성체가 변형된 평형점에서 왜 총 포텐셜에너지 \\(\\Pi_p\\)가 음수인가요?",
+            "answer": "평형식 \\(Kd=F\\)에서 \\(d^TF=2U\\)입니다. 외력 포텐셜의 값은 \\(\\Omega_p=-2U\\), 크기는 \\(2U\\)이므로 \\(\\Pi_p=U-2U=-U\\)입니다. 변형이 있으면 음수이고 무변형이면 0입니다."
+          },
+          {
+            "id": "wu-ch02-pe-02",
+            "title": "비선형 스프링에서 변형에너지 적분 필요성",
+            "prompt": "복원력이 \\(f(\\delta) = k_n \\delta^2\\)인 비선형 스프링의 변형에너지를 \\(\\frac{1}{2} f(\\delta)\\delta\\)로 계산하면 실제 값보다 크게 나오나요, 작게 나오나요?",
+            "answer": "크게 나옵니다. 실제 적분값은 \\(\\int_0^{\\delta} k_n\\xi^2\\,d\\xi = \\frac{1}{3}k_n\\delta^3\\)인데 삼각형 근사 \\(\\frac{1}{2}f\\delta = \\frac{1}{2}k_n\\delta^3\\)은 이보다 1.5배 과대평가합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "포텐셜에너지 정식화와 비선형 안정성 판별",
+          "prompt": "최소포텐셜에너지 원리로 평형 방정식을 세울 때 변형에너지 적분 규칙과 평형점의 안정성 판별 기준을 고르시오.",
+          "slot1Label": "① 비선형 복원력 f(δ)를 가진 탄성 요소의 변형률 에너지 U(δ) 정식화",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "선형·비선형 구분 없이 항상 U = (\\(\\frac{1}{2}\\))f(δ)δ를 대입"
+            },
+            {
+              "id": "b",
+              "label": "곡선 아래 면적 \\(\\int f(\\xi)\\,d\\xi\\)로 적분해 \\(\\Pi_p = U - P\\delta\\)를 구성"
+            },
+            {
+              "id": "c",
+              "label": "변형에너지 U는 음수로, 외력 포텐셜 Ω_p는 양수로 합산"
+            }
+          ],
+          "slot2Label": "② 정류 조건 \\(\\frac{d\\Pi_p}{d\\delta} = 0\\)을 만족하는 평형점이 안정 평형(최솟값)인지 판정하는 기준",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "평형점에서 총 포텐셜에너지 \\(\\Pi_p\\) 값이 양수이면 안정, 음수이면 불안정 평형으로 판정"
+            },
+            {
+              "id": "y",
+              "label": "총 포텐셜에너지의 1계 도함수가 0이면 2계 도함수 부호나 곡률과 관계없이 안정 평형으로 판정"
+            },
+            {
+              "id": "z",
+              "label": "2계 도함수 \\(\\frac{d^2\\Pi_p}{d\\delta^2} > 0\\)(다자유도는 양의 정부호)인지 확인"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "비선형 변형에너지는 곡선 아래 면적 적분으로 구하며, 안정 평형 여부는 Π_p의 부호가 아니라 2계 도함수(양의 정부호성)로 판정합니다.",
+          "errMsg": "비선형 스프링에 \\(\\frac{1}{2}\\) 공식을 쓰면 오차가 생기며, 선형 안정 평형점의 \\(\\Pi_p\\)는 오히려 음수(\\(\\!-U\\))이므로 2계 도함수 양수 여부로 판정합니다."
+        },
+        "workedExample": {
+          "id": "we-ch02-nonhomog-pe",
+          "title": "최소포텐셜에너지 원리로 1자유도 스프링 평형 변위와 최소 에너지 검산",
+          "given": "강성 \\(k = 600\\,\\mathrm{N/mm}\\)인 선형 스프링의 왼쪽 끝이 고정(\\(u_1 = 0\\))되고 오른쪽 자유단에 인장력 \\(P = 3000\\,\\mathrm{N}\\)이 작용합니다. 총 포텐셜에너지 \\(\\Pi_p(u_2)\\)를 세워 평형 변위 \\(u_2\\), 변형률 에너지 \\(U\\), 최소 총 포텐셜에너지 \\(\\Pi_{p,\\min}\\)을 구합니다.",
+          "objectives": [
+            "lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 총 포텐셜에너지 \\(\\Pi_p(u_2) = \\frac{1}{2}(600)u_2^2 - 3000 u_2\\)에 정류 조건 \\(\\frac{d\\Pi_p}{du_2} = 600 u_2 - 3000 = 0\\)을 적용하면 평형 변위는 \\(u_2 =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "5.00 mm",
+              "explain": "\\(u_2 = \\frac{3000}{600} = 5.00\\,\\mathrm{mm}\\)이며 \\(\\frac{d^2\\Pi_p}{du_2^2} = 600 > 0\\)이므로 안정 평형입니다."
+            },
+            {
+              "text": "2단계: 평형점의 내부 변형률 에너지는 \\(U = \\frac{1}{2}k u_2^2 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "7.50 J",
+              "explain": "\\(1\\,\\mathrm{N\\cdot mm} = 10^{-3}\\,\\mathrm{J}\\)이므로 \\(7500\\,\\mathrm{N\\cdot mm} = 7.50\\,\\mathrm{J}\\)입니다."
+            },
+            {
+              "text": "3단계: 외력 포텐셜 \\(\\Omega_p = -P u_2\\)를 더하면 최소 총 포텐셜에너지는 \\(\\Pi_{p,\\min} = U + \\Omega_p =\\) ___BLANK_3___ 로 \\(-U\\)와 일치합니다.",
+              "blankId": "B3",
+              "ans": "-7.50 J",
+              "explain": "\\(\\Pi_{p,\\min} = 7.50 - 15.0 = -7.50\\,\\mathrm{J} = -U\\)로 선형 평형 에너지 관계가 정확히 검산됩니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-02-spring-k",
+        "kind": "derivation",
+        "sectionRef": "sec-spring-element",
+        "topic": "스프링 요소 강성행렬",
+        "name": "직접평형법으로 1D 스프링 요소의 2×2 강성행렬을 유도한다",
+        "latex": "[k] = \\begin{bmatrix} k & -k \\\\ -k & k \\end{bmatrix}",
+        "appliesTo": "양 끝 절점의 변위와 힘이 모두 국소 +x 방향을 양으로 정의된 선형 탄성 스프링 요소에 적용합니다.",
+        "assumptions": [
+          "후크 법칙 T = kδ를 따르는 선형 탄성 스프링입니다.",
+          "축 방향(x) 변위만 존재하며 양 끝 절점의 정적 평형이 성립합니다."
+        ],
+        "variables": {
+          "k": "스프링 강성 상수",
+          "u_1, u_2": "절점 1, 2의 x 방향 변위",
+          "f_{1x}, f_{2x}": "절점 1, 2의 x 방향 절점력",
+          "T": "스프링 내부 인장력"
+        },
+        "derivationSteps": [
+          {
+            "text": "양 끝 변위에 의한 스프링 전체 늘어남과 인장력 관계를 적습니다.",
+            "equations": [
+              "\\delta = u_2 - u_1, \\quad T = k\\delta = k(u_2 - u_1)"
+            ]
+          },
+          {
+            "text": "국소 +x 방향 양(+) 규약에 맞춰 양 끝 절점 평형식을 세우고 인장력 \\(T\\) 식을 대입합니다.",
+            "equations": [
+              "f_{1x} = -T = -k(u_2 - u_1) = k u_1 - k u_2",
+              "f_{2x} = T = k(u_2 - u_1) = -k u_1 + k u_2"
+            ]
+          },
+          {
+            "text": "두 식을 절점 변위 벡터 \\(\\{d\\} = [u_1,\\ u_2]^T\\)에 대한 행렬 꼴로 정리합니다.",
+            "equations": [
+              "\\begin{bmatrix} f_{1x} \\\\ f_{2x} \\end{bmatrix} = \\begin{bmatrix} k & -k \\\\ -k & k \\end{bmatrix} \\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix}"
+            ]
+          }
+        ],
+        "notes": "유도된 [k]는 대칭이며 det[k]=0인 특이행렬입니다."
+      },
+      {
+        "id": "f-02-series-parallel",
+        "kind": "derivation",
+        "sectionRef": "sec-spring-element",
+        "topic": "직렬과 병렬 등가 강성",
+        "name": "힘 평형과 변위 적합 조건으로부터 직렬 및 병렬 등가 강성을 유도한다",
+        "latex": "\\frac{1}{k_{\\mathrm{eq,s}}} = \\frac{1}{k_1} + \\frac{1}{k_2}",
+        "appliesTo": "중간 외력이 없는 1차원 스프링 또는 축방향 부재의 등가 강성을 빠르게 축약 검산할 때 사용합니다.",
+        "assumptions": [
+          "직렬 구간은 공유 절점에 외력이 없어 모든 스프링이 같은 축력을 받습니다.",
+          "병렬 구간은 두 스프링 양 끝이 동일한 변위를 공유합니다."
+        ],
+        "variables": {
+          "k_1, k_2": "개별 스프링의 강성 상수",
+          "k_{\\mathrm{eq,s}}": "직렬 연결의 등가 강성 상수"
+        },
+        "derivationSteps": [
+          {
+            "text": "직렬 연결에서 외력 \\(P\\)가 두 스프링에 동일하게 전달되면 총 신장량은 두 신장량의 합입니다.",
+            "equations": [
+              "\\delta = \\delta_1 + \\delta_2 = \\frac{P}{k_1} + \\frac{P}{k_2}"
+            ]
+          },
+          {
+            "text": "등가 강성 정의 \\(\\delta = \\frac{P}{k_{\\mathrm{eq,s}}}\\)와 비교해 양변을 \\(P\\)로 나눕니다.",
+            "equations": [
+              "\\frac{1}{k_{\\mathrm{eq,s}}} = \\frac{1}{k_1} + \\frac{1}{k_2}"
+            ]
+          },
+          {
+            "text": "병렬 연결에서는 두 스프링의 변위 \\(\\delta\\)가 같고 힘이 나뉘므로 \\(P = k_1\\delta + k_2\\delta\\)를 \\(\\delta\\)로 묶어 등가 강성을 얻습니다.",
+            "equations": [
+              "k_{\\mathrm{eq,p}} = k_1 + k_2"
+            ]
+          }
+        ],
+        "notes": "중간 절점에 집중 하중이 작용하거나 경사 부재가 섞이면 축약 속산 대신 직접강성법 행렬 조립을 씁니다."
+      },
+      {
+        "id": "f-02-summary",
+        "kind": "summary",
+        "sectionRef": "sec-direct-stiffness",
+        "topic": "직접강성법과 경계조건 요약",
+        "name": "직접강성법 조립, 비동차 경계조건 이항, 요소 내력 복원 절차 요약",
+        "latex": "\\{F\\} = [K]\\{d\\}, \\quad F_i^{\\mathrm{eff}} = F_i - K_{ik}\\delta_0, \\quad \\{f^{(e)}\\} = [k^{(e)}]\\{d^{(e)}\\}",
+        "appliesTo": "1차원 스프링 조합계의 모델링부터 후처리 검산까지 전 과정을 정리합니다.",
+        "assumptions": [
+          "선형 탄성 정적 평형 상태입니다."
+        ],
+        "variables": {
+          "[K]": "직접 중첩으로 조립한 전역 강성행렬",
+          "\\delta_0": "절점 k에 주어진 0이 아닌 지정 변위",
+          "\\{f^{(e)}\\}": "요소 e의 국소 절점력 벡터"
+        },
+        "derivationSteps": [
+          "요소 강성행렬 조립: 각 요소 \\([k^{(e)}]\\)를 전역 자유도 번호에 맞춰 \\([K]\\)에 중첩 합산",
+          "경계조건 처리: \\(u_k = 0\\)은 행·열 제거, \\(u_k = \\delta_0\\)은 \\(-K_{ik}\\delta_0\\)를 우변으로 이항 후 행·열 제거",
+          "후처리 복원: 전체 식 \\(\\{F\\}=[K]\\{d\\}\\)로 반력 계산, 요소 식 \\(\\{f^{(e)}\\}=[k^{(e)}]\\{d^{(e)}\\}\\)로 내력 및 인장/압축 판정"
+        ],
+        "notes": "외력의 합 + 반력의 합 = 0 으로 반드시 전체 평형을 확인합니다."
+      },
+      {
+        "id": "f-02-penalty-bc",
+        "kind": "derivation",
+        "sectionRef": "sec-boundary-conditions",
+        "topic": "벌칙법 경계조건",
+        "name": "가상 초강성 스프링 추가로 비동차 경계조건을 행렬 축소 없이 반영하는 식을 유도한다",
+        "latex": "(K_{mm} + k_p) u_m + \\sum_{j \\ne m} K_{mj} u_j = F_m + k_p \\delta_0",
+        "appliesTo": "행렬 크기와 인덱스를 그대로 유지한 채 경계조건을 컴퓨터 코드에 간단히 구현할 때 사용합니다.",
+        "assumptions": [
+          "벌칙 매개변수 \\(k_p\\)는 구조물 최대 강성 성분의 약 \\(10^4\\)에서 \\(10^5\\)배로 잡습니다.",
+          "배정밀도 부동소수점 연산 환경을 사용합니다."
+        ],
+        "variables": {
+          "k_p": "가상 경계 스프링의 초강성 벌칙 계수",
+          "\\delta_0": "m번 자유도에 지정된 경계 변위",
+          "R_m": "m번 자유도 지지점의 반력"
+        },
+        "derivationSteps": [
+          {
+            "text": "지정 변위 \\(u_m = \\delta_0\\) 조건을 만족시키도록 총 포텐셜에너지에 벌칙 항 \\(\\frac{1}{2}k_p(u_m - \\delta_0)^2\\)을 더합니다.",
+            "equations": [
+              "\\Pi_p^* = \\frac{1}{2}\\{u\\}^T[K]\\{u\\} - \\{u\\}^T\\{F\\} + \\frac{1}{2}k_p (u_m - \\delta_0)^2"
+            ]
+          },
+          {
+            "text": "수정된 범함수를 \\(u_m\\)으로 편미분해 0으로 두면 대각 강성에 \\(k_p\\), 우변 하중에 \\(k_p \\delta_0\\)가 추가됩니다.",
+            "equations": [
+              "(K_{mm} + k_p) u_m + \\sum_{j \\ne m} K_{mj} u_j = F_m + k_p \\delta_0"
+            ]
+          },
+          {
+            "text": "풀이 후 \\(k_p \\gg K_{mm}\\)이므로 반력은 가상 스프링이 발휘한 힘으로 근사 복원됩니다.",
+            "equations": [
+              "R_m \\approx -k_p (u_m - \\delta_0)"
+            ]
+          }
+        ],
+        "notes": "벌칙 강성이 너무 크면 유효숫자 손실로 조건수가 악화되므로 적절한 스케일 선택이 필수입니다."
+      },
+      {
+        "id": "f-02-potential-energy",
+        "kind": "derivation",
+        "sectionRef": "sec-potential-energy",
+        "topic": "최소포텐셜에너지 정식화",
+        "name": "총 포텐셜에너지 정류 조건으로부터 스프링 요소 강성 방정식을 유도한다",
+        "latex": "\\frac{\\partial \\Pi_p}{\\partial u_1} = 0,\\ \\frac{\\partial \\Pi_p}{\\partial u_2} = 0 \\Rightarrow \\begin{bmatrix} k & -k \\\\ -k & k \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix} = \\begin{bmatrix} f_{1x} \\\\ f_{2x} \\end{bmatrix}",
+        "appliesTo": "선형 탄성 스프링 요소 및 다자유도 조합계의 평형 방정식을 변분 원리로 유도할 때 씁니다.",
+        "assumptions": [
+          "보존 외력과 선형 탄성 변형률 에너지가 존재합니다.",
+          "변위장 {d}는 기하학적 적합조건을 만족합니다."
+        ],
+        "variables": {
+          "\\Pi_p": "총 포텐셜에너지",
+          "U": "탄성 변형률 에너지",
+          "\\Omega_p": "외력의 포텐셜에너지"
+        },
+        "derivationSteps": [
+          {
+            "text": "스프링 변형률 에너지 \\(U\\)와 절점 외력 포텐셜 \\(\\Omega_p\\)를 합쳐 총 포텐셜에너지 \\(\\Pi_p\\)를 세웁니다.",
+            "equations": [
+              "\\Pi_p = U + \\Omega_p = \\frac{1}{2} k (u_2 - u_1)^2 - f_{1x} u_1 - f_{2x} u_2"
+            ]
+          },
+          {
+            "text": "제곱항을 전개합니다.",
+            "equations": [
+              "\\Pi_p = \\frac{1}{2} k (u_1^2 - 2u_1 u_2 + u_2^2) - f_{1x} u_1 - f_{2x} u_2"
+            ]
+          },
+          {
+            "text": "최소포텐셜에너지 조건을 적용해 \\(u_1, u_2\\)로 각각 편미분하여 0으로 놓습니다.",
+            "equations": [
+              "\\frac{\\partial \\Pi_p}{\\partial u_1} = k u_1 - k u_2 - f_{1x} = 0",
+              "\\frac{\\partial \\Pi_p}{\\partial u_2} = -k u_1 + k u_2 - f_{2x} = 0"
+            ]
+          },
+          {
+            "text": "외력 항을 우변으로 넘겨 행렬로 묶으면 직접평형법과 동일한 강성 방정식이 됩니다.",
+            "equations": [
+              "\\begin{bmatrix} k & -k \\\\ -k & k \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix} = \\begin{bmatrix} f_{1x} \\\\ f_{2x} \\end{bmatrix}"
+            ]
+          }
+        ],
+        "notes": "다수의 요소가 모이면 전체 변형률 에너지를 합한 뒤 자유도마다 편미분해 전역 [K]{d}={F}를 얻습니다."
+      },
+      {
+        "id": "f-02-nonlinear-pe",
+        "kind": "derivation",
+        "sectionRef": "sec-potential-energy",
+        "topic": "비선형 스프링 포텐셜에너지",
+        "name": "힘-변형 적분과 정류 조건으로부터 비선형 스프링 평형 변위를 유도한다",
+        "latex": "\\Pi_p(\\delta) = \\int_0^{\\delta} f(\\xi)\\,d\\xi - P\\delta",
+        "appliesTo": "경화 또는 연화 스프링처럼 힘-변형 관계가 비선형인 1자유도 계의 안정 평형 위치를 찾을 때 사용합니다.",
+        "assumptions": [
+          "보존력 하중 \\(P\\)가 준정적으로 작용합니다.",
+          "힘-변형 함수 \\(f(\\xi)\\)가 원점부터 연속적으로 적분 가능합니다."
+        ],
+        "variables": {
+          "f(\\xi)": "변형량 \\(\\xi\\)에 따른 비선형 복원력",
+          "P": "작용 외력",
+          "\\delta": "자유단의 평형 변위"
+        },
+        "derivationSteps": [
+          {
+            "text": "하중이 0에서 \\(\\delta\\)까지 늘어나는 동안 내부에 저장되는 변형에너지는 적분으로 정의됩니다.",
+            "equations": [
+              "U(\\delta) = \\int_0^{\\delta} f(\\xi)\\,d\\xi"
+            ]
+          },
+          {
+            "text": "외력 포텐셜 \\(\\Omega = -P\\delta\\)를 더해 총 포텐셜에너지를 세우고 1차 미분 정류 조건을 적용합니다.",
+            "equations": [
+              "\\frac{d\\Pi_p}{d\\delta} = f(\\delta) - P = 0"
+            ]
+          },
+          {
+            "text": "2차 미분 부호가 양수이면 안정 평형(최솟값), 음수이면 불안정 평형(최댓값)으로 판정합니다.",
+            "equations": [
+              "\\frac{d^2\\Pi_p}{d\\delta^2} = f'(\\delta) > 0"
+            ]
+          }
+        ],
+        "notes": "선형 탄성 계에서는 평형점에서 최소 포텐셜에너지가 변형에너지의 음수값과 같습니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch02-p01",
+      "section": "sec-spring-element",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-02-spring-k"
+      ],
+      "noDiagramReason": "본문 `fig-02-spring-element`의 부호 규약을 그대로 사용해 단일 스프링 절점력을 계산하는 연습입니다.",
+      "prompt": "강성 \\(k = 300\\,\\mathrm{kN/m}\\)인 스프링 요소에서 절점 1의 변위가 \\(u_1 = 4.00\\,\\mathrm{mm}\\), 절점 2의 변위가 \\(u_2 = 1.00\\,\\mathrm{mm}\\)일 때, 요소 내력 상태(인장/압축)와 양 끝 절점력 \\(f_{1x}, f_{2x}\\)를 구하세요.",
+      "solutionTemplate": "늘어남 \\(\\delta = u_2 - u_1 = 1.00 - 4.00 =\\) ___BLANK_1___ \\(\\mathrm{mm}\\)이므로 스프링은 ___BLANK_2___ 상태입니다.\n강성 방정식에 대입하면 \\(f_{1x} = k(u_1 - u_2) =\\) ___BLANK_3___ \\(\\mathrm{kN}\\), \\(f_{2x} = -f_{1x} =\\) ___BLANK_4___ \\(\\mathrm{kN}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "-3.00",
+          "hint": "\\(u_2\\)에서 \\(u_1\\)을 뺍니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "압축",
+          "hint": "\\(\\delta < 0\\)이면 길이가 줄어들었습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "0.900",
+          "hint": "\\(300\\,\\mathrm{kN/m} \\times 0.00300\\,\\mathrm{m}\\) 를 계산합니다."
+        },
+        {
+          "id": "BLANK_4",
+          "expected": "-0.900",
+          "hint": "\\(f_{1x} + f_{2x} = 0\\) 이어야 합니다."
+        }
+      ],
+      "expectedOutput": "늘어남 δ = 1.00 - 4.00 (압축)과 300 kN/m 기준 양 끝 절점력 산정"
+    },
+    {
+      "id": "ch02-p02",
+      "section": "sec-direct-stiffness",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-02-summary"
+      ],
+      "noDiagramReason": "절점 연결 번호(1-2, 2-3, 1-3)만 주어져 직접 중첩 규칙으로 전역 행렬 원소를 채우는 연습입니다.",
+      "prompt": "절점 1–2에 \\(k_1 = 100\\,\\mathrm{kN/m}\\), 절점 2–3에 \\(k_2 = 200\\,\\mathrm{kN/m}\\), 절점 1–3에 \\(k_3 = 150\\,\\mathrm{kN/m}\\)인 삼각 연결 스프링 조합계가 있습니다. 직접강성법으로 3×3 전역 강성행렬 \\([K]\\)의 성분 \\(K_{11}, K_{13}, K_{22}, K_{23}\\)을 채우세요(단위 \\(\\mathrm{kN/m}\\)).",
+      "solutionTemplate": "절점 1에는 \\(k_1, k_3\\)가 걸리므로 \\(K_{11} =\\) ___BLANK_1___, 절점 1과 3 사이에는 \\(k_3\\)만 연결되므로 \\(K_{13} =\\) ___BLANK_2___ 입니다.\n절점 2에는 \\(k_1, k_2\\)가 걸리므로 \\(K_{22} =\\) ___BLANK_3___, 절점 2와 3 사이에는 \\(k_2\\)가 연결되므로 \\(K_{23} =\\) ___BLANK_4___ 입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "250",
+          "hint": "\\(k_1 + k_3\\) 를 더합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-150",
+          "hint": "절점 1–3을 잇는 요소 강성에 음(-)을 붙입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "300",
+          "hint": "\\(k_1 + k_2\\) 를 더합니다."
+        },
+        {
+          "id": "BLANK_4",
+          "expected": "-200",
+          "hint": "절점 2–3을 잇는 요소 강성에 음(-)을 붙입니다."
+        }
+      ],
+      "expectedOutput": "직접강성법 중첩 규칙에 의한 3×3 전역 강성행렬 [K] 성분 산정"
+    },
+    {
+      "id": "ch02-p03",
+      "section": "sec-boundary-conditions",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-02-summary"
+      ],
+      "noDiagramReason": "본문 `fig-02-nonhomog-bc`의 2요소 비동차 경계조건 그림과 동일한 구조에 수치를 넣어 풉니다.",
+      "prompt": "왼쪽 끝이 고정(\\(u_1 = 0\\))된 두 직렬 스프링(\\(k_1 = 100\\,\\mathrm{kN/m}\\), \\(k_2 = 300\\,\\mathrm{kN/m}\\))의 오른쪽 끝 절점 3을 오른쪽으로 \\(u_3 = 8.00\\,\\mathrm{mm}\\)만큼 강제 변위시켰습니다(절점 2 외력 \\(F_2 = 0\\)). 중앙 절점 2의 변위 \\(u_2\\)와 절점 1의 반력 \\(F_1\\)을 구하세요.",
+      "solutionTemplate": "2번 행의 식은 \\(-k_1 u_1 + (k_1 + k_2)u_2 - k_2 u_3 = 0\\)입니다.\n\\(u_1 = 0,\\ u_3 = 8.00\\,\\mathrm{mm}\\)를 넣고 이항하면 \\(400 u_2 = 300 \\times 8.00 =\\) ___BLANK_1___ (\\(\\mathrm{kN/m\\cdot mm}\\))이므로 \\(u_2 =\\) ___BLANK_2___ \\(\\mathrm{mm}\\)입니다.\n1번 행에서 반력 \\(F_1 = -k_1 u_2 =\\) ___BLANK_3___ \\(\\mathrm{kN}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "2400",
+          "hint": "\\(300 \\times 8.00\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "6.00",
+          "hint": "\\(\\frac{2400}{400}\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "-0.600",
+          "hint": "\\(-100\\,\\mathrm{kN/m} \\times 0.00600\\,\\mathrm{m}\\) 를 계산합니다."
+        }
+      ],
+      "expectedOutput": "비동차 경계조건 u₃ = 8.00 mm 이항을 통한 중앙 변위 u₂와 지점 반력 F₁ 산정"
+    },
+    {
+      "id": "ch02-p04",
+      "section": "sec-potential-energy",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-02-potential-energy"
+      ],
+      "noDiagramReason": "본문 `fig-02-potential-energy-curve`와 동일한 단일 스프링 에너지 최소화 계산입니다.",
+      "prompt": "한쪽 끝이 고정(\\(u_1 = 0\\))된 스프링(\\(k = 500\\,\\mathrm{N/mm}\\))의 자유단 절점 2에 인장력 \\(P = 1500\\,\\mathrm{N}\\)이 작용합니다. 총 포텐셜에너지 \\(\\Pi_p(u_2)\\)를 세우고 평형 변위 \\(u_2\\)와 그때의 최소 포텐셜에너지 \\(\\Pi_{p,\\min}\\)을 구하세요.",
+      "solutionTemplate": "\\(\\Pi_p(u_2) = \\frac{1}{2}k u_2^2 - P u_2 =\\) ___BLANK_1___ \\(u_2^2 - 1500 u_2\\) (\\(\\mathrm{N\\cdot mm}\\))입니다.\n\\(\\frac{d\\Pi_p}{du_2} = 500 u_2 - 1500 = 0\\)에서 평형 변위 \\(u_2 =\\) ___BLANK_2___ \\(\\mathrm{mm}\\)이고, 이때 \\(\\Pi_{p,\\min} =\\) ___BLANK_3___ \\(\\mathrm{J}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "250",
+          "hint": "\\(\\frac{1}{2} \\times 500\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "3.00",
+          "hint": "\\(\\frac{1500}{500}\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "-2.25",
+          "hint": "\\(\\frac{1}{2}k u_2^2 - P u_2\\) 식에 평형 변위를 대입한 뒤 단위 환산(\\(1\\,\\mathrm{N\\cdot mm} = 10^{-3}\\,\\mathrm{J}\\))을 적용합니다."
+        }
+      ],
+      "expectedOutput": "총 포텐셜에너지 Π 정류 조건을 통한 평형 변위 u₂와 최솟값 산정"
+    },
+    {
+      "id": "ch02-p05",
+      "section": "sec-spring-element",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-02-series-parallel"
+      ],
+      "noDiagramReason": "직렬과 병렬 조합의 등가 강성 산정 빈칸 문제입니다.",
+      "prompt": "\\(k_2 = 300\\,\\mathrm{N/mm}\\)와 \\(k_3 = 500\\,\\mathrm{N/mm}\\)가 병렬로 연결된 뒤 \\(k_1 = 200\\,\\mathrm{N/mm}\\)와 직렬 연결되고, 전체가 \\(k_4 = 400\\,\\mathrm{N/mm}\\)와 병렬로 묶인 계의 등가 강성과 \\(F = 5600\\,\\mathrm{N}\\) 작용 시 처짐을 구하세요.",
+      "solutionTemplate": "병렬 묶음 \\(k_{23} = 300 + 500 =\\) ___BLANK_1___ \\(\\mathrm{N/mm}\\).\n직렬 구간 \\(k_{123} = \\frac{k_1 k_{23}}{k_1 + k_{23}} =\\) ___BLANK_2___ \\(\\mathrm{N/mm}\\).\n전체 등가 강성 \\(k_{\\mathrm{eq}} = k_{123} + 400 =\\) ___BLANK_3___ \\(\\mathrm{N/mm}\\), 처짐 \\(\\delta = \\frac{P}{k_{\\mathrm{eq}}} =\\) ___BLANK_4___ \\(\\mathrm{mm}\\).",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "800",
+          "hint": "병렬 스프링 강성 k₂ + k₃를 더합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "160",
+          "hint": "직렬 공식 \\(\\frac{k_1 k_{23}}{k_1 + k_{23}}\\)을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "560",
+          "hint": "바깥 병렬 k₁₂₃ + k₄를 더합니다."
+        },
+        {
+          "id": "BLANK_4",
+          "expected": "10.00",
+          "hint": "처짐 \\(\\delta = \\frac{F}{k_{\\mathrm{eq}}}\\)를 \\(\\mathrm{mm}\\) 단위로 구합니다."
+        }
+      ],
+      "explanation": "안쪽 병렬 묶음(800 N/mm)부터 차례로 직렬(160 N/mm), 바깥 병렬(560 N/mm)로 축약하면 10.00 mm 처짐을 즉시 검산할 수 있습니다.",
+      "expectedOutput": "직렬·병렬 혼합 스프링계의 등가 강성과 전체 처짐 산정"
+    },
+    {
+      "id": "ch02-p06",
+      "section": "sec-boundary-conditions",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-02-penalty-bc"
+      ],
+      "noDiagramReason": "벌칙법 수정 대각 항과 근사 반력 식을 채우는 절차 문제입니다.",
+      "prompt": "\\(k_1 = 1000\\,\\mathrm{N/mm}\\), \\(k_2 = 2000\\,\\mathrm{N/mm}\\) 직렬 스프링에서 절점 1(\\(u_1 = 0\\))에 벌칙 강성 \\(k_p = 10^6\\,\\mathrm{N/mm}\\)을 적용하고 절점 3에 \\(F_3 = 3000\\,\\mathrm{N}\\)을 가했을 때 수정 대각 항과 근사 변위 \\(u_1\\), 반력 \\(R_1\\)을 채우세요.",
+      "solutionTemplate": "수정 1행 1열 대각 항: \\(K_{11}^* = 1000 + 10^6 =\\) ___BLANK_1___ \\(\\mathrm{N/mm}\\).\n전체 평형에서 반력 \\(R_1 \\approx\\) ___BLANK_2___ \\(\\mathrm{N}\\)이므로 잔류 변위 \\(u_1 \\approx -\\frac{R_1}{k_p} =\\) ___BLANK_3___ \\(\\mathrm{mm}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "1001000",
+          "hint": "k₁ + k_p를 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-3000",
+          "hint": "전체 수평 평형 R₁ + F₃ = 0에서 반력을 구합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "0.003",
+          "hint": "근사 식 \\(u_1 \\approx -\\frac{R_1}{k_p}\\)를 계산합니다."
+        }
+      ],
+      "explanation": "가상 벌칙 강성이 클수록 구속 절점의 잔류 변위는 0에 가까워지지만 너무 크게 잡으면 부동소수점 반올림 오차가 커집니다.",
+      "expectedOutput": "벌칙법 수정 대각 항과 근사 구속 변위·반력 산정"
+    },
+    {
+      "id": "ch02-p07",
+      "section": "sec-potential-energy",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-02-nonlinear-pe"
+      ],
+      "noDiagramReason": "비선형 스프링 변형에너지 적분과 평형점 계산 빈칸 문제입니다.",
+      "prompt": "비선형 스프링 \\(f(\\delta) = 250\\,\\delta^2\\) (\\(\\mathrm{N}\\), \\(\\delta\\)는 \\(\\mathrm{mm}\\))에 외력 \\(P = 2500\\,\\mathrm{N}\\)이 작용할 때 인장 구간 \\(\\delta\\ge 0\\)에서 변형에너지 식과 평형 변위를 구하세요.",
+      "solutionTemplate": "변형에너지 적분 \\(U(\\delta) = \\int_0^\\delta 250\\,\\xi^2\\,d\\xi =\\) ___BLANK_1___ \\(\\mathrm{N\\cdot mm}\\).\n정류 조건 \\(250\\,\\delta^2 - 2500 = 0\\)에서 평형 변위는 \\(\\delta = \\sqrt{10} \\approx\\) ___BLANK_2___ \\(\\mathrm{mm}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "\\(\\frac{250\\delta^3}{3}\\)",
+          "hint": "250ξ²을 0부터 δ까지 적분한 식을 적습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "3.16",
+          "hint": "정류 조건의 양의 근 \\(\\sqrt{10}\\)을 소수 둘째 자리로 구합니다.",
+          "explanation": "제곱 방정식의 두 근 중 인장 조건을 만족하는 양의 근을 택합니다. 이 점에서 접선강성 \\(500\\delta\\)가 양수이므로 하중이 일정할 때 안정한 평형입니다."
+        }
+      ],
+      "explanation": "비선형 스프링의 변형에너지는 하중-변위 곡선 아래 면적을 직접 적분해야 하며, 선형 공식의 절반 계수를 그대로 쓸 수 없습니다.",
+      "expectedOutput": "비선형 스프링 변형에너지 적분과 평형 변위 산정"
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch02-q01",
+      "section": "sec-direct-stiffness",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-02-spring-k",
+        "f-02-summary"
+      ],
+      "noDiagramReason": "절점 1 고정, 1–2(k₁), 2–3(k₂), 절점 3 하중 P의 2요소 직렬 계이므로 텍스트 연결 정보만으로 즉시 조립됩니다.",
+      "prompt": "절점 1이 벽에 고정(\\(u_1 = 0\\))되고 절점 1–2에 \\(k_1 = 200\\,\\mathrm{kN/m}\\), 절점 2–3에 \\(k_2 = 300\\,\\mathrm{kN/m}\\)인 두 스프링이 직렬로 연결되어 있습니다. 자유단 절점 3에 오른쪽으로 \\(P = 6.00\\,\\mathrm{kN}\\)이 작용할 때 (a) 절점 변위 \\(u_2, u_3\\), (b) 절점 1의 반력 \\(F_{1x}\\), (c) 두 요소의 인장력을 구하시오.",
+      "answer": "(a) \\(u_2 = 30.0\\,\\mathrm{mm},\\ u_3 = 50.0\\,\\mathrm{mm}\\), (b) \\(F_{1x} = -6.00\\,\\mathrm{kN}\\), (c) 두 요소 모두 \\(6.00\\,\\mathrm{kN}\\) (인장)",
+      "solutionOutline": [
+        "(a) 전역 강성 방정식: \\(\\begin{bmatrix} 200 & -200 & 0 \\\\ -200 & 500 & -300 \\\\ 0 & -300 & 300 \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ u_2 \\\\ u_3 \\end{bmatrix} = \\begin{bmatrix} F_{1x} \\\\ 0 \\\\ 6.00 \\end{bmatrix}\\)",
+        "(a) \\(u_1 = 0\\)을 반영해 1행·1열을 제거한 축소식 \\(\\begin{bmatrix} 500 & -300 \\\\ -300 & 300 \\end{bmatrix}\\begin{bmatrix} u_2 \\\\ u_3 \\end{bmatrix} = \\begin{bmatrix} 0 \\\\ 6.00 \\end{bmatrix}\\)의 두 행을 더하면 \\(200 u_2 = 6.00 \\Rightarrow u_2 = 0.0300\\,\\mathrm{m} = 30.0\\,\\mathrm{mm}\\)이고, 둘째 식에서 \\(u_3 = 50.0\\,\\mathrm{mm}\\)입니다.",
+        "(b) 1번 행에 대입하면 지점 반력 \\(F_{1x} = -200(0.0300) = -6.00\\,\\mathrm{kN}\\)입니다.",
+        "(c) 요소 1, 2 인장력은 각각 \\(200(0.0300) = 6.00\\,\\mathrm{kN}\\), \\(300(0.0500 - 0.0300) = 6.00\\,\\mathrm{kN}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch02-q02",
+      "section": "sec-direct-stiffness",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-02-summary"
+      ],
+      "noDiagramReason": "양쪽 벽(절점 1, 3) 사이에 놓인 두 스프링이 중앙 절점 2를 공유하는 대칭 연결이므로 도면 없이 바로 식을 세울 수 있습니다.",
+      "prompt": "양쪽 벽(절점 1과 절점 3, \\(u_1 = u_3 = 0\\)) 사이에 절점 1–2 스프링(\\(k_1 = 150\\,\\mathrm{kN/m}\\))과 절점 2–3 스프링(\\(k_2 = 250\\,\\mathrm{kN/m}\\))이 연결되어 있습니다. 중앙 절점 2에 오른쪽으로 \\(P = 8.00\\,\\mathrm{kN}\\)을 가할 때 (a) \\(u_2\\), (b) 양쪽 벽의 반력 \\(F_{1x}, F_{3x}\\), (c) 각 스프링의 내력 상태(인장/압축)를 구하시오.",
+      "answer": "(a) \\(u_2 = 20.0\\,\\mathrm{mm}\\), (b) \\(F_{1x} = -3.00\\,\\mathrm{kN},\\ F_{3x} = -5.00\\,\\mathrm{kN}\\), (c) 요소 1은 \\(3.00\\,\\mathrm{kN}\\) 인장, 요소 2는 \\(5.00\\,\\mathrm{kN}\\) 압축",
+      "solutionOutline": [
+        "(a) 절점 2의 평형식 \\((k_1 + k_2)u_2 = P\\)에 대입하면 \\((150 + 250)u_2 = 8.00\\,\\mathrm{kN} \\Rightarrow u_2 = 0.0200\\,\\mathrm{m} = 20.0\\,\\mathrm{mm}\\)입니다.",
+        "(b) 전역 방정식 1행과 3행에서 반력 \\(F_{1x} = -k_1 u_2 = -150(0.0200) = -3.00\\,\\mathrm{kN}\\), \\(F_{3x} = -k_2 u_2 = -250(0.0200) = -5.00\\,\\mathrm{kN}\\)입니다.",
+        "(c) 요소 1은 \\(u_2 - u_1 = +20.0\\,\\mathrm{mm} > 0\\)이므로 \\(3.00\\,\\mathrm{kN}\\) 인장, 요소 2는 \\(u_3 - u_2 = -20.0\\,\\mathrm{mm} < 0\\)이므로 \\(5.00\\,\\mathrm{kN}\\) 압축입니다."
+      ]
+    },
+    {
+      "id": "ch02-q03",
+      "section": "sec-boundary-conditions",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-02-summary"
+      ],
+      "noDiagramReason": "비동차 경계조건 그림 `fig-02-nonhomog-bc`와 같은 연결 구조에서 중간 절점 하중이 추가된 경우입니다.",
+      "prompt": "절점 1이 고정(\\(u_1 = 0\\))이고 절점 1–2에 \\(k_1 = 200\\,\\mathrm{kN/m}\\), 절점 2–3에 \\(k_2 = 400\\,\\mathrm{kN/m}\\)가 직렬로 연결된 계에서, 절점 2에 오른쪽으로 \\(F_{2x} = 3.00\\,\\mathrm{kN}\\)의 외력이 작용하고 절점 3이 오른쪽으로 \\(u_3 = 5.00\\,\\mathrm{mm}\\) 강제 변위되었습니다. \\(u_2\\)와 두 지점 반력 \\(F_{1x}, F_{3x}\\)를 구하시오.",
+      "answer": "\\(u_2 = 8.33\\,\\mathrm{mm}\\), \\(F_{1x} = -1.667\\,\\mathrm{kN}\\), \\(F_{3x} = -1.333\\,\\mathrm{kN}\\)",
+      "solutionOutline": [
+        "2번 행 방정식: \\(-k_1 u_1 + (k_1 + k_2)u_2 - k_2 u_3 = F_{2x}\\)",
+        "\\(u_1 = 0\\), \\(u_3 = 0.00500\\,\\mathrm{m}\\) 대입 후 이항: \\((200 + 400)u_2 = 3.00 + 400(0.00500) = 5.00\\,\\mathrm{kN}\\)",
+        "따라서 \\(u_2 = \\frac{5.00}{600} = 0.008333\\,\\mathrm{m} \\approx 8.33\\,\\mathrm{mm}\\)입니다.",
+        "반력 계산: \\(F_{1x} = -200(0.008333) \\approx -1.667\\,\\mathrm{kN}\\), \\(F_{3x} = -400(0.008333) + 400(0.00500) \\approx -1.333\\,\\mathrm{kN}\\)입니다.",
+        "평형 검산: \\(F_{1x} + F_{2x} + F_{3x} = -1.667 + 3.00 - 1.333 = 0\\)이 성립합니다."
+      ]
+    },
+    {
+      "id": "ch02-q04",
+      "section": "sec-direct-stiffness",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-02-summary"
+      ],
+      "noDiagramReason": "4개 절점(양단 1, 4 고정)과 4개 스프링(2–3 사이 병렬 2개 포함) 연결이 명확히 정의된 복합 1차원 네트워크입니다.",
+      "prompt": "양쪽 벽(절점 1과 4, \\(u_1 = u_4 = 0\\)) 사이에 4개의 스프링이 연결되어 있습니다: 요소 1(1–2, \\(k_1 = 200\\,\\mathrm{N/mm}\\)), 요소 2, 3(2–3 병렬, \\(k_2 = 150,\\ k_3 = 250\\,\\mathrm{N/mm}\\)), 요소 4(3–4, \\(k_4 = 400\\,\\mathrm{N/mm}\\)). 절점 2에 왼쪽으로 \\(1200\\,\\mathrm{N}\\), 절점 3에 오른쪽으로 \\(2400\\,\\mathrm{N}\\)이 작용할 때 (a) \\(u_2, u_3\\)와 (b) 벽 반력 \\(F_{1x}, F_{4x}\\)를 구하시오.",
+      "answer": "(a) \\(u_2 = 0.00\\,\\mathrm{mm},\\ u_3 = 3.00\\,\\mathrm{mm}\\), (b) \\(F_{1x} = 0.00\\,\\mathrm{N},\\ F_{4x} = -1200\\,\\mathrm{N}\\)",
+      "solutionOutline": [
+        "(a) 병렬 요소 2, 3의 합 강성 \\(k_{23} = 150 + 250 = 400\\,\\mathrm{N/mm}\\)을 적용하고 고정단 \\(u_1 = u_4 = 0\\)을 소거한 축소 식은 \\(\\begin{bmatrix} 600 & -400 \\\\ -400 & 800 \\end{bmatrix}\\begin{bmatrix} u_2 \\\\ u_3 \\end{bmatrix} = \\begin{bmatrix} -1200 \\\\ 2400 \\end{bmatrix}\\)입니다.",
+        "(a) 첫째 식을 2배해 둘째 식에 더하면 \\(800 u_2 = 0 \\Rightarrow u_2 = 0.00\\,\\mathrm{mm}\\), 대입하면 \\(800 u_3 = 2400 \\Rightarrow u_3 = 3.00\\,\\mathrm{mm}\\)입니다.",
+        "(b) 반력을 구하면 \\(F_{1x} = -200(0) = 0.00\\,\\mathrm{N}\\), \\(F_{4x} = -400(3.00) = -1200\\,\\mathrm{N}\\)이며 전체 힘 합이 \\(0\\)으로 평형입니다."
+      ]
+    },
+    {
+      "id": "ch02-q05",
+      "section": "sec-boundary-conditions",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-02-summary"
+      ],
+      "noDiagramReason": "페널티법의 수치 근사 오차와 반력 추출 식을 검증하는 행렬 문제입니다.",
+      "prompt": "스프링 하나(\\(k = 100\\,\\mathrm{N/mm}\\), 절점 1–2)에서 \\(u_1 = 2.00\\,\\mathrm{mm}\\)로 지정하고 절점 2에 \\(F_{2x} = 500\\,\\mathrm{N}\\)을 가하는 문제에 페널티 강성 \\(k_b = 1.00\\times 10^8\\,\\mathrm{N/mm}\\)를 적용합니다. (a) 수정된 2×2 방정식으로 근사 오차 \\(\\Delta u_1 = u_1 - 2.00\\)과 자유단 변위 \\(u_2\\)를 구하고, (b) 페널티 반력 식 \\(R_1 = -k_b(u_1 - \\delta_0)\\)으로 반력을 구하시오.",
+      "answer": "(a) 오차 \\(\\Delta u_1 = 5.00\\times 10^{-6}\\,\\mathrm{mm}\\ (u_1 \\approx 2.00\\,\\mathrm{mm}),\\ u_2 \\approx 7.00\\,\\mathrm{mm}\\), (b) \\(R_1 = -500\\,\\mathrm{N}\\)",
+      "solutionOutline": [
+        "(a) 페널티법 적용 식은 \\(\\begin{bmatrix} 100 + k_b & -100 \\\\ -100 & 100 \\end{bmatrix}\\begin{bmatrix} u_1 \\\\ u_2 \\end{bmatrix} = \\begin{bmatrix} 2.00 k_b \\\\ 500 \\end{bmatrix}\\)입니다.",
+        "(a) 두 행을 더하면 \\(k_b u_1 = 2.00 k_b + 500 \\Rightarrow \\Delta u_1 = u_1 - 2.00 = \\frac{500}{10^8} = 5.00\\times 10^{-6}\\,\\mathrm{mm}\\)이고, 둘째 행에서 \\(u_2 = u_1 + \\frac{500}{100} \\approx 7.00\\,\\mathrm{mm}\\)입니다.",
+        "(b) 페널티 반력 원식 \\(R_1 = -k_b(u_1 - \\delta_0)\\)에 대입하면 \\(R_1 = -10^8 (5.00\\times 10^{-6}) = -500\\,\\mathrm{N}\\)으로 정밀 반력과 일치합니다."
+      ]
+    },
+    {
+      "id": "ch02-q06",
+      "section": "sec-potential-energy",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-02-potential-energy"
+      ],
+      "noDiagramReason": "직렬 2스프링 계에 대한 에너지 범함수 구성과 정류 조건 계산 문제입니다.",
+      "prompt": "절점 1이 고정(\\(u_1 = 0\\))된 두 직렬 스프링(\\(k_1 = 100\\,\\mathrm{N/mm}\\), \\(k_2 = 200\\,\\mathrm{N/mm}\\))의 절점 2와 절점 3에 각각 외력 \\(F_2 = 300\\,\\mathrm{N},\\ F_3 = 600\\,\\mathrm{N}\\)이 작용합니다. (a) 총 포텐셜에너지 \\(\\Pi_p(u_2, u_3)\\)를 작성하고, (b) 정류 조건으로 \\(u_2, u_3\\)와 최소 포텐셜에너지 \\(\\Pi_{p,\\min}\\)을 구하시오.",
+      "answer": "(a) \\(\\Pi_p = 50 u_2^2 + 100(u_3 - u_2)^2 - 300 u_2 - 600 u_3\\) (단위 \\(\\mathrm{N\\cdot mm}\\)), (b) \\(u_2 = 9.00\\,\\mathrm{mm},\\ u_3 = 12.00\\,\\mathrm{mm},\\ \\Pi_{p,\\min} = -4.95\\,\\mathrm{J}\\)",
+      "solutionOutline": [
+        "(a) 변형률 에너지는 \\(U = \\frac{1}{2}(100)u_2^2 + \\frac{1}{2}(200)(u_3 - u_2)^2 = 50u_2^2 + 100(u_3 - u_2)^2\\), 외력 포텐셜은 \\(\\Omega_p = -300u_2 - 600u_3\\)입니다.",
+        "(b) 편미분 정류 조건: \\(\\frac{\\partial \\Pi_p}{\\partial u_2} = 300 u_2 - 200 u_3 - 300 = 0\\), \\(\\frac{\\partial \\Pi_p}{\\partial u_3} = 200(u_3 - u_2) - 600 = 0 \\Rightarrow u_3 - u_2 = 3.00\\,\\mathrm{mm}\\)",
+        "(b) 첫째 식에 \\(u_3 = u_2 + 3.00\\)을 넣으면 \\(100 u_2 = 900 \\Rightarrow u_2 = 9.00\\,\\mathrm{mm}\\), 따라서 \\(u_3 = 12.00\\,\\mathrm{mm}\\)이고 \\(\\Pi_{p,\\min} = -4.95\\,\\mathrm{J}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch02-q07",
+      "section": "sec-potential-energy",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-02-potential-energy"
+      ],
+      "noDiagramReason": "비선형 스프링과 선형 스프링이 직렬로 결합된 계에서 총 포텐셜에너지를 최소화하는 심화 문제입니다.",
+      "prompt": "절점 1이 고정(\\(u_1 = 0\\))된 비선형 스프링(1–2, 복원력 \\(f_1 = k_n \\delta_1^2,\\ k_n = 250\\,\\mathrm{N/mm^2}\\))과 선형 스프링(2–3, \\(k_2 = 1000\\,\\mathrm{N/mm}\\))이 직렬로 연결되어 있고, 자유단 절점 3에 \\(P = 2250\\,\\mathrm{N}\\)이 작용합니다. 총 포텐셜에너지 \\(\\Pi_p(u_2, u_3)\\)를 적분으로 세우고 평형 변위 \\(u_2, u_3\\)(단 \\(u_2 > 0\\))와 안정성을 판정하시오.",
+      "answer": "\\(u_2 = 3.00\\,\\mathrm{mm},\\ u_3 = 5.25\\,\\mathrm{mm}\\), 2계 도함수가 양의 정부호이므로 안정 평형입니다.",
+      "solutionOutline": [
+        "비선형 스프링 변형률 에너지: \\(U_1 = \\int_0^{u_2} k_n x^2\\,dx = \\frac{1}{3} k_n u_2^3\\)",
+        "전체 포텐셜에너지: \\(\\Pi_p(u_2, u_3) = \\frac{1}{3}(250)u_2^3 + \\frac{1}{2}(1000)(u_3 - u_2)^2 - 2250 u_3\\)",
+        "정류 조건 \\(\\frac{\\partial \\Pi_p}{\\partial u_3} = 1000(u_3 - u_2) - 2250 = 0 \\Rightarrow u_3 - u_2 = 2.25\\,\\mathrm{mm}\\)",
+        "\\(\\frac{\\partial \\Pi_p}{\\partial u_2} = 250 u_2^2 - 1000(u_3 - u_2) = 0\\)에 대입하면 \\(250 u_2^2 = 2250 \\Rightarrow u_2 = 3.00\\,\\mathrm{mm}\\) (\\(u_2 > 0\\))이고 \\(u_3 = 5.25\\,\\mathrm{mm}\\)입니다.",
+        "\\(u_2 > 0\\)에서 접선 강성 \\(2 k_n u_2 = 1500 > 0\\) 및 \\(k_2 = 1000 > 0\\)으로 헤세 행렬이 양의 정부호이므로 안정 평형입니다."
+      ]
+    },
+    {
+      "id": "ch02-q08",
+      "section": "sec-boundary-conditions",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-02-summary"
+      ],
+      "noDiagramReason": "2스프링 비동차 경계조건과 중간 외력 중첩 대수 문제입니다.",
+      "prompt": "직렬 두 스프링(\\(k_1 = 400\\,\\mathrm{N/mm}\\), \\(k_2 = 600\\,\\mathrm{N/mm}\\))에서 절점 1 고정(\\(u_1 = 0\\)), 절점 2에 외력 \\(F_2 = 1000\\,\\mathrm{N}\\), 절점 3에 지정 변위 \\(u_3 = 5.00\\,\\mathrm{mm}\\)가 주어질 때 (a) \\(u_2\\), (b) 지지 반력 \\(R_1, R_3\\), (c) 두 스프링 내력을 구하시오.",
+      "answer": "(a) \\(u_2 = 4.00\\,\\mathrm{mm}\\), (b) \\(R_1 = -1600\\,\\mathrm{N}\\), \\(R_3 = 600\\,\\mathrm{N}\\), (c) \\(f_1 = 1600\\,\\mathrm{N}\\), \\(f_2 = 600\\,\\mathrm{N}\\)",
+      "solutionOutline": [
+        "(a) 절점 2 평형식 \\((400 + 600)u_2 - 600(5.00) = 1000\\)에서 \\(u_2 = \\frac{4000}{1000} = 4.00\\,\\mathrm{mm}\\)입니다.",
+        "(b) 반력은 \\(R_1 = -400(4.00) = -1600\\,\\mathrm{N}\\), \\(R_3 = 600(5.00 - 4.00) = +600\\,\\mathrm{N}\\)이며 \\(R_1 + F_2 + R_3 = 0\\)으로 평형입니다.",
+        "(c) 각 스프링 축력은 \\(f_1 = 400(4.00) = 1600\\,\\mathrm{N}\\)(인장), \\(f_2 = 600(5.00 - 4.00) = 600\\,\\mathrm{N}\\)(인장)입니다."
+      ]
+    },
+    {
+      "id": "ch02-q09",
+      "section": "sec-direct-stiffness",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-02-summary",
+        "f-02-series-parallel"
+      ],
+      "noDiagramReason": "4절점 직렬-병렬 스프링계의 직접강성법 연립 풀이입니다.",
+      "prompt": "절점 1–2에 \\(k_1 = 300\\,\\mathrm{N/mm}\\), 절점 2–3에 병렬 \\(k_2 = 500\\,\\mathrm{N/mm}\\)와 \\(k_3 = 700\\,\\mathrm{N/mm}\\), 절점 3–4에 \\(k_4 = 600\\,\\mathrm{N/mm}\\)가 연결되고 양 끝 고정(\\(u_1 = u_4 = 0\\)), 절점 2에 \\(F_2 = 6000\\,\\mathrm{N}\\)이 작용합니다. (a) 자유 변위 \\(u_2, u_3\\)와 (b) 반력 \\(R_1, R_4\\)를 구하시오.",
+      "answer": "(a) \\(u_2 = 8.57\\,\\mathrm{mm}\\), \\(u_3 = 5.71\\,\\mathrm{mm}\\), (b) \\(R_1 = -2570\\,\\mathrm{N}\\), \\(R_4 = -3430\\,\\mathrm{N}\\)",
+      "solutionOutline": [
+        "(a) 병렬 합산 \\(k_{23} = 1200\\,\\mathrm{N/mm}\\)를 반영한 축소 방정식 \\(\\begin{bmatrix} 1500 & -1200 \\\\ -1200 & 1800 \\end{bmatrix}\\begin{bmatrix} u_2 \\\\ u_3 \\end{bmatrix} = \\begin{bmatrix} 6000 \\\\ 0 \\end{bmatrix}\\)을 풀면 \\(u_2 = 8.571\\,\\mathrm{mm}\\), \\(u_3 = 5.714\\,\\mathrm{mm}\\)입니다.",
+        "(b) 지점 반력은 \\(R_1 = -300(8.571) = -2571\\,\\mathrm{N}\\), \\(R_4 = -600(5.714) = -3429\\,\\mathrm{N}\\)이며 합계는 \\(-6000\\,\\mathrm{N}\\)으로 외력과 평형입니다."
+      ]
+    },
+    {
+      "id": "ch02-q10",
+      "section": "sec-boundary-conditions",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-02-penalty-bc"
+      ],
+      "noDiagramReason": "벌칙 매개변수 크기에 따른 구속 잔류 변위와 조건수 비교 문제입니다.",
+      "prompt": "\\(k_1 = 100\\,\\mathrm{N/mm}\\), \\(k_2 = 200\\,\\mathrm{N/mm}\\) 직렬 스프링(절점 1 고정, \\(F_3 = 1000\\,\\mathrm{N}\\))에 벌칙법으로 (a) \\(k_p = 10^5\\,\\mathrm{N/mm}\\)와 (b) \\(k_p = 10^8\\,\\mathrm{N/mm}\\)를 적용할 때 각각의 구속 오차 \\(u_1\\)과 끝단 변위 \\(u_3\\), 반력 \\(R_1\\)을 비교하시오.",
+      "answer": "(a) \\(u_1 = 0.01000\\,\\mathrm{mm}\\), \\(u_3 = 15.01\\,\\mathrm{mm}\\), \\(R_1 = -1000\\,\\mathrm{N}\\), (b) \\(u_1 = 1.000 \\times 10^{-5}\\,\\mathrm{mm}\\), \\(u_3 = 15.00\\,\\mathrm{mm}\\), \\(R_1 = -1000\\,\\mathrm{N}\\)",
+      "solutionOutline": [
+        "(a) 엄밀 끝단 변위는 \\(u_{3,\\mathrm{ex}} = 1000(\\frac{1}{100} + \\frac{1}{200}) = 15.00\\,\\mathrm{mm}\\), 반력은 \\(-1000\\,\\mathrm{N}\\)입니다. \\(k_p = 10^5\\)이면 \\(u_1 = \\frac{1000}{10^5} = 0.0100\\,\\mathrm{mm}\\), \\(u_3 = 15.01\\,\\mathrm{mm}\\)입니다.",
+        "(b) \\(k_p = 10^8\\)이면 \\(u_1 = \\frac{1000}{10^8} = 1.000 \\times 10^{-5}\\,\\mathrm{mm}\\), \\(u_3 = 15.00\\,\\mathrm{mm}\\)이며 두 경우 모두 반력 \\(R_1 = -k_p u_1 = -1000\\,\\mathrm{N}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch02-q11",
+      "section": "sec-potential-energy",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-02-potential-energy",
+        "f-02-nonlinear-pe"
+      ],
+      "noDiagramReason": "2자유도 중력 스프링계의 최소포텐셜에너지 정류 방정식 풀이입니다.",
+      "prompt": "천장 고정 절점 0(\\(u_0 = 0\\))에서 스프링 \\(k_1 = 1000\\,\\mathrm{N/m}\\), 질량 \\(m_1 = 50\\,\\mathrm{kg}\\), 스프링 \\(k_2 = 500\\,\\mathrm{N/m}\\), 질량 \\(m_2 = 30\\,\\mathrm{kg}\\)이 수직 매달려 있습니다(\\(g = 9.81\\,\\mathrm{m/s^2}\\), 연직 하향을 변위·힘의 양(+) 방향으로 정의). (a) 총 포텐셜에너지 정류 조건으로 \\(u_1, u_2\\)를 구하고, (b) 최솟값 \\(\\Pi_{\\min}\\)과 전역 평형규약(\\(\\{R\\} = [K]\\{d\\} - \\{F\\}\\))에 따른 천장 반력 \\(R_0\\)를 구하시오.",
+      "answer": "(a) \\(u_1 = 0.785\\,\\mathrm{m}\\), \\(u_2 = 1.373\\,\\mathrm{m}\\), (b) \\(\\Pi_{\\min} = -395\\,\\mathrm{J}\\), \\(R_0 = -785\\,\\mathrm{N}\\) (연직 상향, 크기 \\(785\\,\\mathrm{N}\\))",
+      "solutionOutline": [
+        "(a) 하중 \\(W_1 = 490.5\\,\\mathrm{N}\\), \\(W_2 = 294.3\\,\\mathrm{N}\\)에 대해 \\(\\Pi_p = \\frac{1}{2}k_1 u_1^2 + \\frac{1}{2}k_2(u_2-u_1)^2 - W_1 u_1 - W_2 u_2\\)를 편미분하면 \\(u_1 = \\frac{W_1 + W_2}{k_1} = 0.7848\\,\\mathrm{m}\\), \\(u_2 = u_1 + \\frac{W_2}{k_2} = 1.3734\\,\\mathrm{m}\\)입니다.",
+        "(b) 선형 평형 성질로 \\(\\Pi_{\\min} = -\\frac{1}{2}(W_1 u_1 + W_2 u_2) = -394.6\\,\\mathrm{J}\\)입니다. 연직 하향을 양(+)으로 둔 전역 방정식 \\(\\{R\\} = [K]\\{d\\} - \\{F\\}\\)의 0번 구속 행(\\(u_0 = 0\\))에서 천장 반력은 \\(R_0 = K_{00}u_0 + K_{01}u_1 - 0 = -k_1 u_1 = -784.8\\,\\mathrm{N} \\approx -785\\,\\mathrm{N}\\)(연직 상향)이며, 전체 평형 \\(R_0 + W_1 + W_2 = -784.8 + 490.5 + 294.3 = 0\\)을 만족합니다."
+      ]
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch02-ox-01",
+        "type": "ox",
+        "claim": "1차원 스프링 요소가 압축 상태를 받을 것으로 예상되더라도, 두 절점 모두 \\(+x\\) 방향을 양으로 잡은 동일한 요소 강성행렬 \\(k\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\)을 그대로 조립합니다.",
+        "prompt": "1차원 스프링 요소가 압축 상태를 받을 것으로 예상되더라도, 두 절점 모두 \\(+x\\) 방향을 양으로 잡은 동일한 요소 강성행렬 \\(k\\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}\\)을 그대로 조립합니다.",
+        "answer": "O",
+        "targetAxis": "인장·압축 공통 요소 강성행렬 불변성",
+        "explanation": "일관된 \\(+x\\) 부호 규약 아래에서는 인장과 압축 모두 같은 강성행렬이 유도되며, 풀이 후 \\(k(u_2 - u_1)\\)의 부호로 인장·압축을 판정합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "부재가 압축을 받을 것 같으면 요소 강성행렬 부호 규약까지 미리 음수로 뒤집어 조립해야 한다고 착각하기 쉽습니다.",
+        "refutation": "모든 절점 변위를 일관된 \\(+x\\) 방향으로 정의하면 인장·압축과 무관하게 동일한 요소 강성행렬을 조립한 뒤 \\(k(u_2-u_1)\\) 부호로 내력을 판정합니다."
+      },
+      {
+        "id": "ch02-ox-02",
+        "type": "ox",
+        "claim": "동일한 두 절점 사이에 병렬 스프링을 하나 더 추가해 모델링할 때는, 기존 전역 강성행렬 \\([K]\\)에 새 행과 열을 하나씩 덧붙여 행렬 차원을 요소 개수와 같게 맞춰야 합니다.",
+        "prompt": "동일한 두 절점 사이에 병렬 스프링을 하나 더 추가해 모델링할 때는, 기존 전역 강성행렬 \\([K]\\)에 새 행과 열을 하나씩 덧붙여 행렬 차원을 요소 개수와 같게 맞춰야 합니다.",
+        "answer": "X",
+        "targetAxis": "직접강성법 행렬 차원과 병렬 요소 중첩",
+        "explanation": "전역 행렬 차원은 요소 개수가 아니라 독립 절점 자유도 개수로 결정되므로, 병렬 스프링은 기존 자유도 쌍의 성분에 중첩 합산할 뿐 행렬 차원이 늘지 않습니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "전역 강성행렬의 행과 열 차원이 모델에 들어간 요소 개수와 같아진다고 잘못 기억하기 쉽습니다.",
+        "refutation": "전역 행렬 크기는 독립 절점 자유도 수로 정해지므로 같은 두 절점 사이에 병렬 요소를 추가해도 행렬 차원은 늘지 않고 해당 성분에 중첩 합산됩니다."
+      },
+      {
+        "id": "ch02-ox-03",
+        "type": "ox",
+        "claim": "비동차 경계조건 \\(u_k = \\delta_0 \\ne 0\\)을 소거법으로 처리할 때, 자유 행 \\(i\\)의 수정 우변 항 \\(-K_{ik}\\delta_0\\)은 지정 절점 \\(k\\)와 직접 요소로 연결된 자유도 \\(i\\)에서만 0이 아닌 값을 가집니다.",
+        "prompt": "비동차 경계조건 \\(u_k = \\delta_0 \\ne 0\\)을 소거법으로 처리할 때, 자유 행 \\(i\\)의 수정 우변 항 \\(-K_{ik}\\delta_0\\)은 지정 절점 \\(k\\)와 직접 요소로 연결된 자유도 \\(i\\)에서만 0이 아닌 값을 가집니다.",
+        "answer": "O",
+        "targetAxis": "비동차 경계조건 이항 항의 희소성",
+        "explanation": "비대각 강성 성분 \\(K_{ik}\\)는 절점 \\(i\\)와 \\(k\\)가 요소로 직접 연결될 때만 0이 아니므로, 지정 변위 이항 항 역시 인접 자유도 행에만 기여합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "지정 변위 \\(\\delta_0\\)를 소거법으로 이항할 때 전역 하중 벡터의 모든 자유 행이 일제히 바뀐다고 오해하기 쉽습니다.",
+        "refutation": "이항 항 \\(-K_{ik}\\delta_0\\)은 절점 \\(k\\)와 요소로 직접 연결된 인접 자유도 \\(i\\)에서만 \\(K_{ik} \\ne 0\\)이므로 희소 행렬의 연결 행만 수정됩니다."
+      },
+      {
+        "id": "ch02-ox-05",
+        "type": "ox",
+        "claim": "지점 중 한 곳에 0이 아닌 강제 변위 \\(u_1 = \\delta_0 \\ne 0\\)이 주어진 선형 탄성 스프링 계에서도, 무변형 상태를 기준으로 계산한 총 포텐셜에너지의 평형 최솟값 \\(\\Pi_{\\min}\\)은 \\(-U\\)와 같습니다.",
+        "prompt": "지점 중 한 곳에 0이 아닌 강제 변위 \\(u_1 = \\delta_0 \\ne 0\\)이 주어진 선형 탄성 스프링 계에서도, 무변형 상태를 기준으로 계산한 총 포텐셜에너지의 평형 최솟값 \\(\\Pi_{\\min}\\)은 \\(-U\\)와 같습니다.",
+        "answer": "X",
+        "targetAxis": "선형 탄성계 평형점의 Π_min = -U 관계",
+        "explanation": "외력 포텐셜 \\(\\Omega_p = -\\{d_f\\}^T\\{F_f\\}\\) 항은 자유 절점 변위에만 곱해지므로, 비동차 강제 변위 \\(\\delta_0 \\ne 0\\)가 지점 반력을 통해 변형에너지를 만들면 \\(\\Pi_{\\min} = U + \\Omega_p\\) 관계가 깨져 \\(-U\\)와 일치하지 않습니다. 동차 경계조건(\\(u_s = 0\\))인 선형 탄성계에서만 \\(\\Pi_{\\min} = -U\\)가 성립합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "선형 탄성 구조물이라면 지점 경계조건의 동차 여부와 관계없이 평형점 총 포텐셜에너지가 \\(-U\\)로 고정된다고 오해하기 쉽습니다.",
+        "refutation": "강제 변위 \\(\\delta_0 \\ne 0\\)가 가해지면 지점 반력 구간에서 변형에너지가 추가로 저장되므로 외력 포텐셜 \\(-2U\\) 관계가 성립하지 않아 \\(\\Pi_{\\min} \\ne -U\\)입니다."
+      },
+      {
+        "id": "ch02-ox-04",
+        "type": "ox",
+        "claim": "벌칙법에서 가상 초강성 스프링 \\(k_p\\)를 클수록 구속 오차가 0에 가까워지므로, 배정밀도 컴퓨터에서도 최대 강성의 \\(10^{16}\\)배 이상으로 최대한 크게 잡을수록 항상 더 정확한 변위 해를 얻습니다.",
+        "prompt": "벌칙법에서 가상 초강성 스프링 \\(k_p\\)를 클수록 구속 오차가 0에 가까워지므로, 배정밀도 컴퓨터에서도 최대 강성의 \\(10^{16}\\)배 이상으로 최대한 크게 잡을수록 항상 더 정확한 변위 해를 얻습니다.",
+        "answer": "X",
+        "targetAxis": "벌칙 계수 과대 설정 시 조건수 악화와 반올림 손실",
+        "explanation": "벌칙 계수가 지나치게 크면 행렬 조건수가 폭발해 부동소수점 반올림 과정에서 원래 구조 강성 정보가 뭉개지므로 보통 최대 강성의 \\(10^4\\)~\\(10^5\\)배를 권장합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "벌칙 계수 \\(k_p\\)가 클수록 구속 오차가 줄어들므로 수치 정밀도 역시 한없이 좋아진다고 오판하기 쉽습니다.",
+        "refutation": "벌칙 계수를 \\(10^{16}\\)배 이상 키우면 행렬 조건수가 폭증해 배정밀도 유효숫자가 소실되어 본래 강성 항 정보가 뭉개집니다."
+      },
+      {
+        "id": "ch02-ox-06",
+        "type": "ox",
+        "claim": "복원력이 \\(f(\\delta) = k_n \\delta^2\\)인 비선형 스프링이라도 평형 변위 \\(\\delta\\)에서의 변형률 에너지는 선형 스프링과 동일하게 \\(\\frac{1}{2} f(\\delta)\\delta\\)로 계산해 총 포텐셜에너지에 넣습니다.",
+        "prompt": "복원력이 \\(f(\\delta) = k_n \\delta^2\\)인 비선형 스프링이라도 평형 변위 \\(\\delta\\)에서의 변형률 에너지는 선형 스프링과 동일하게 \\(\\frac{1}{2} f(\\delta)\\delta\\)로 계산해 총 포텐셜에너지에 넣습니다.",
+        "answer": "X",
+        "targetAxis": "비선형 스프링 변형에너지 적분 필수성",
+        "explanation": "비선형 스프링의 힘–변위 선도는 직선이 아니므로 반드시 \\(U(\\delta) = \\int_0^{\\delta} f(\\xi)\\,d\\xi = \\frac{1}{3}k_n\\delta^3\\)으로 적분해야 올바른 평형 방정식이 나옵니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "힘-변위 관계가 비선형이어도 평형점에서의 탄성 변형에너지를 \\(\\frac{1}{2}f(\\delta)\\delta\\) 삼각형 공식으로 구할 수 있다고 오용하기 쉽습니다.",
+        "refutation": "비선형 스프링은 하중 곡선이 직선이 아니므로 반드시 \\(U(\\delta)=\\int_0^{\\delta} f(\\xi)\\,d\\xi\\)로 적분해야 올바른 정류 조건이 도출됩니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch02-bogi-01",
+        "type": "bogi",
+        "stem": "직렬·병렬 스프링 조합계의 직접강성법 조립, 비동차 경계조건 처리, 최소포텐셜에너지 정식화에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "공유 절점 \\(i\\)에서 대각 강성 \\(K_{ii}\\)는 그 절점에 연결된 모든 스프링 강성의 양의 합이며, 비대각 강성 \\(K_{ij}\\)는 절점 \\(i\\)와 \\(j\\)를 직접 잇는 요소 강성 합의 음수입니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "직렬로 연결된 두 스프링의 중간 절점에 별도 집중 외력이 작용해도 직렬 등가 강성 식만으로 중간 절점 변위와 각 스프링 내력을 바로 구할 수 있습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "벌칙법으로 지정 변위 \\(u_m = \\delta_0\\)을 부여하면 대각 항에 \\(k_p\\)를 더하고 우변에 \\(k_p\\delta_0\\)를 더한 뒤, 풀이 후 지점 반력을 \\(R_m \\approx -k_p(u_m - \\delta_0)\\)로 복원합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "최소포텐셜에너지 원리의 정류 조건 \\(\\frac{\\partial\\Pi_p}{\\partial u_i} = 0\\)은 에너지 관점에서 유도되므로 직접강성법의 전역 행렬 방정식과 서로 다른 평형 변위 해를 줍니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄷ",
+          "ㄷ, ㄹ",
+          "ㄱ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 참입니다: 직접강성법 중첩 규칙에 따라 대각은 연결 강성 합, 비대각은 직접 연결 강성 합의 음수입니다. ㄴ은 거짓입니다: 중간 절점에 외력이 걸리면 두 스프링 내력이 달라져 직렬 축약이 성립하지 않습니다. ㄷ은 참입니다: 벌칙법은 대각에 \\(k_p\\), 우변에 \\(k_p\\delta_0\\)를 더해 행렬 크기를 유지하며 \\(R_m \\approx -k_p(u_m-\\delta_0)\\)로 반력을 복원합니다. ㄹ은 거짓입니다: 정류 조건은 직접강성법과 완전히 동일한 전역 평형 방정식과 해를 낳습니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "중간 절점에 외력이 걸린 직렬 스프링을 등가 강성으로 축약하거나 최소포텐셜에너지가 직접강성법과 다른 해를 준다고 오해하기 쉽습니다.",
+        "refutation": "중간 외력이 있으면 직렬 내력이 달라져 축약이 성립하지 않으며, 최소포텐셜에너지 정류 조건은 직접강성법과 동일한 평형 방정식을 줍니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch02-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "절점 1이 벽에 고정(\\(u_1 = 0\\))되고 절점 3에 지정 침하 변위 \\(u_3 = \\delta_0 > 0\\)이 주어지는 3절점 스프링 계를 해석하는 과정에서, 한 설계자가 ① 비동차 구속 절점 3의 3행·3열을 우변 수정 없이 그대로 삭제해 \\(u_2\\)를 구했고, ② 벌칙법으로 검산할 때는 오차를 없애기 위해 \\(k_p = 10^{20} K_{\\max}\\)을 넣었으며, ③ 추가된 비선형 완충 스프링(\\(f = k_n \\delta^2\\))의 변형에너지를 \\(U = \\frac{1}{2} f\\delta\\)로 적어 포텐셜에너지를 최소화했습니다. ① 소거법에서 우변 이항 누락의 오류와 올바른 수정식, ② 과도한 벌칙 계수가 초래하는 수치 문제와 계수를 정할 때 확인할 기준, ③ 비선형 스프링 변형에너지 식의 오류와 올바른 적분 정식화를 각각 서술하시오.",
+        "modelAnswer": "첫째, 비동차 경계조건 \\(u_3 = \\delta_0 \\ne 0\\)에서 좌변의 \\(K_{23}u_3 = K_{23}\\delta_0\\) 항을 우변으로 이항하지 않고 3행·3열만 삭제하면 실제로는 \\(u_3 = 0\\)인 동차 고정 문제를 푼 셈이 됩니다. 따라서 자유 행 2의 우변을 \\(F_2^{\\mathrm{eff}} = F_2 - K_{23}\\delta_0\\)로 수정한 뒤 축소계를 풀어야 지정 침하가 만드는 변위와 반력이 정확히 반영됩니다. 둘째, 벌칙 강성 \\(k_p\\)가 지나치게 크면 구속 방향과 나머지 방향의 강성 차이로 조건수가 커져 유효숫자를 잃을 수 있습니다. 반대로 너무 작으면 구속 오차가 커집니다. \\(K_{\\max}\\)의 \\(10^4\\)배에서 \\(10^5\\)배는 초기 추정의 예입니다. 강성 \\(k\\)인 한 자유도 스프링을 벌칙으로 고정하고 힘 \\(P\\)를 가하면 잔류변위는 \\(\\frac{P}{k+k_p}\\)입니다. 이처럼 허용 구속 오차와 수치 안정성을 함께 확인해 계수를 조정합니다. 셋째, 비선형 스프링 \\(f(\\delta) = k_n \\delta^2\\)의 힘–변위 곡선은 포물선이므로 삼각형 공식 \\(\\frac{1}{2}f\\delta\\)를 쓰면 실제 변형에너지를 1.5배 과대평가해 틀린 평형 방정식이 나옵니다. 반드시 곡선 아래 면적인 \\(U(\\delta) = \\int_0^{\\delta} k_n \\xi^2\\,d\\xi = \\frac{1}{3}k_n \\delta^3\\)으로 적분한 뒤 \\(\\Pi_p = U - P\\delta\\)의 정류 조건을 적용해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [비동차 경계조건 이항 교정] 우변 수정 없이 행·열만 삭제하면 \\(u_3 = 0\\) 동차 조건으로 왜곡됨 → 자유 행 우변에 \\(F_i^{\\mathrm{eff}} = F_i - K_{i3}\\delta_0\\)를 이항해 풀어야 함을 밝힙니다.",
+          "[1점] [벌칙 계수] 큰 계수는 구속 오차를 줄이는 반면 조건수 악화로 정밀도를 떨어뜨릴 수 있습니다. 주어진 허용 오차와 수치 안정성으로 조정한다고 설명합니다.",
+          "[1점] [비선형 변형에너지 적분 교정] 비선형 스프링에 \\(\\frac{1}{2}f\\delta\\)를 쓰면 면적이 과대평가되어 평형식이 틀어짐 → \\(U(\\delta) = \\int_0^{\\delta} k_n\\xi^2\\,d\\xi = \\frac{1}{3}k_n\\delta^3\\) 적분 정식화를 제시합니다."
+        ],
+        "acceptedEquivalents": [
+          "비동차 이항 대안으로 대입법(3행·열 0, K₃₃=1, 우변 이항 및 F₃=δ₀) 절차 제시 인정",
+          "벌칙법 조건수 표현으로 '유효숫자 상실(round-off error)' 또는 'ill-conditioning' 병기 인정",
+          "비선형 적분 근거로 '\\(\\frac{dU}{d\\delta} = f(\\delta)\\)가 되어야 정류 조건에서 평형식 \\(f(\\delta)=P\\)가 복원됨' 서술 인정"
+        ],
+        "negativeConstraints": [
+          "우변에 \\(+K_{i3}\\delta_0\\)를 더하거나 행·열 삭제만으로 비동차 변위가 자동 반영된다고 쓰면 1번 항목 0점 처리",
+          "벌칙 계수는 클수록 부동소수점 정밀도 손실 없이 항상 더 정확하다고 쓰면 2번 항목 0점 처리",
+          "비선형 스프링도 평형점에서 \\(\\frac{1}{2}f\\delta\\)로 변형에너지를 구할 수 있다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "비동차 경계조건",
+          "우변 이항",
+          "벌칙 계수",
+          "조건수",
+          "비선형 변형에너지",
+          "적분"
+        ],
+        "objectives": [
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

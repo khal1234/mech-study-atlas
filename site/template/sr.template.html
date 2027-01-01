@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>약점 복습 · 전공 정리</title>{{STUDY_THEME_HEAD}}
+<style>
+@font-face{font-family:"Jeongri Sans"; font-weight:400; font-style:normal; font-display:swap;
+  src:url("fonts/JeongriSans-Regular.woff2") format("woff2");}
+@font-face{font-family:"Jeongri Sans"; font-weight:700; font-style:normal; font-display:swap;
+  src:url("fonts/JeongriSans-Bold.woff2") format("woff2");}
+@font-face{font-family:"Jeongri Serif"; font-weight:700; font-style:normal; font-display:swap;
+  src:url("fonts/JeongriSerif-Bold.woff2") format("woff2");}
+/* 색은 본문 style.css에서 가져온다. 움직임(전환·글로우·페이드)은 쓰지 않는다. */
+:root{
+  {{STUDY_LIGHT}}
+  --page-bg:#f4f6fb; --accent:#394cc2; --accent-soft:#eaeefe; --radius:13px; --shadow:0 4px 16px rgba(23,55,96,0.05);
+  --fs-micro:11.5px; --fs-small:13px; --fs-body:15.5px; --fs-head:19px; --fs-cover-title:28px;
+}
+html:root[data-study-theme="dark"],html:root[data-theme="dark"]:not([data-study-theme="light"]){
+  --page-bg:#111519; --accent:#afbfff; --accent-soft:#293863; --shadow:0 10px 30px rgba(0,0,0,0.38);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-study-theme="light"]){ {{STUDY_DARK}} --page-bg:#111519; --accent:#afbfff; --accent-soft:#293863; --shadow:0 10px 30px rgba(0,0,0,0.38); }
+}
+*{box-sizing:border-box;}
+html{background:var(--page-bg);}
+html[data-study-theme] body,body{margin:0; background-color:var(--page-bg); color:var(--ink);
+  font-family:"Jeongri Sans","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:var(--fs-body); line-height:1.65;}
+.jr-topbar{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line);}
+.jr-topbar-in{max-width:1240px;margin:0 auto;padding:0 20px;min-height:58px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.jr-brand{font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap;}
+.jr-nav{display:flex;align-items:stretch;gap:2px;margin:0 auto;}
+.jr-nav a{display:inline-flex;align-items:center;padding:0 14px;min-height:58px;font-size:14.5px;font-weight:700;color:var(--sub);text-decoration:none;position:relative;white-space:nowrap;}
+.jr-nav a:hover{color:var(--accent);background:var(--accent-soft);}
+.jr-nav a.active{color:var(--accent);}
+.jr-nav a.active::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent);}
+html[data-study-theme] #studyTheme.jr-theme-btn,.jr-theme-btn{border-radius:8px;padding:6px 11px;font:700 var(--fs-small)/1.2 inherit;background:var(--accent-soft);color:var(--accent);border:1px solid var(--line);cursor:pointer;white-space:nowrap;min-height:0;}
+.jr-theme-btn:hover{border-color:var(--accent);}
+.wrap{max-width:960px; margin:0 auto; padding:28px 20px 80px;}
+.sr-title{font-family:"Jeongri Sans","Pretendard","Malgun Gothic",sans-serif;
+  font-size:var(--fs-cover-title); font-weight:800; letter-spacing:-.035em; margin:0 0 8px; line-height:1.28;}
+.sr-sub{color:var(--sub); font-size:var(--fs-small); margin:0 0 20px;}
+.sr-stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 18px; padding:0; list-style:none;}
+.sr-stats li{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; font-size:var(--fs-small); color:var(--sub); display:flex; align-items:baseline; justify-content:space-between; gap:6px;}
+.sr-stats b{font-size:20px; color:var(--ink); font-weight:800;}
+.sr-tools{display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin:0 0 14px; font-size:var(--fs-small); color:var(--sub);}
+.sr-tools select,.sr-tools input[type="date"]{font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:6px 10px; max-width:100%;}
+.sr-modes{display:inline-flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--paper); box-shadow:var(--shadow);}
+.sr-mode-btn{font:inherit; font-size:var(--fs-small); font-weight:700; color:var(--sub); background:transparent; border:0; border-right:1px solid var(--line); padding:7px 13px; cursor:pointer;}
+.sr-mode-btn:last-child{border-right:0;}
+.sr-mode-btn:hover{color:var(--accent); background:var(--accent-soft);}
+.sr-mode-btn[aria-pressed="true"]{background:var(--accent); color:#ffffff; font-weight:700;}
+html[data-study-theme="dark"] .sr-mode-btn[aria-pressed="true"],html[data-theme="dark"] .sr-mode-btn[aria-pressed="true"]{color:#111519;}
+.sr-chk{display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:var(--sub); font-weight:600;}
+.sr-chk input{accent-color:var(--accent);}
+.sr-cram-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 16px; padding:12px 16px;
+  background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:var(--radius); box-shadow:var(--shadow); font-size:var(--fs-small);}
+.sr-cram-bar input[type="date"]{font:inherit; color:var(--ink); background:var(--paper-raised); border:1px solid var(--line); border-radius:8px; padding:4px 8px;}
+.sr-dday{display:inline-block; font-weight:800; color:var(--accent); background:var(--accent-soft); padding:2px 9px; border:1px solid var(--line); border-radius:999px; font-size:var(--fs-micro);}
+.sr-cram-note{width:100%; font-size:var(--fs-micro); color:var(--sub); margin:2px 0 0;}
+.sr-mini-btn{font:inherit; font-size:var(--fs-micro); font-weight:700; color:var(--sub); background:var(--paper-raised); border:1px solid var(--line); border-radius:7px; padding:4px 9px; cursor:pointer;}
+.sr-mini-btn:hover{border-color:var(--accent); color:var(--accent);}
+.sr-h{font-size:15px; font-weight:800; color:var(--ink); margin:26px 0 10px; display:flex; align-items:baseline; gap:10px; letter-spacing:-.01em;}
+.sr-h::after{content:""; flex:1; height:1px; background:var(--line);}
+.sr-list{list-style:none; margin:0; padding:0;}
+.sr-row{display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px 14px; background:var(--paper);
+  border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:13px 16px; margin:0 0 9px;}
+.sr-row.is-retry{border-left:4px solid var(--accent);}
+.sr-mark{flex:none; width:28px; height:28px; line-height:26px; text-align:center; border:1.5px solid var(--accent); color:var(--accent); background:var(--accent-soft); border-radius:8px; font-weight:800; font-size:var(--fs-small); margin-top:2px;}
+.sr-mark.m-x{background:var(--warn-soft); color:var(--warn); border-color:var(--warn);}
+.sr-mark.m-o{border-style:dashed; color:var(--sub); border-color:var(--line-strong); background:var(--paper-raised);}
+.sr-main{flex:1; min-width:200px; max-width:100%;}
+.sr-where{display:block; font-size:var(--fs-micro); color:var(--sub); margin-bottom:2px;}
+.sr-link{color:var(--ink); font-weight:700; text-decoration:none; border-bottom:1px solid var(--line); word-break:break-word;}
+.sr-link:hover{color:var(--accent); border-bottom-color:var(--accent);}
+.sr-meta{display:block; margin-top:4px; font-size:var(--fs-micro); color:var(--sub);}
+.sr-late{color:var(--warn); font-weight:700;}
+.sr-badge{display:inline-block; margin-right:6px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:700; background:var(--accent-soft); color:var(--accent);}
+.sr-rel{display:flex; flex-wrap:wrap; align-items:center; gap:5px 6px; margin-top:8px; font-size:var(--fs-micro);}
+.sr-rel-lbl{color:var(--sub); font-weight:700;}
+.sr-chip{display:inline-block; color:var(--accent); background:var(--accent-soft); border:1px solid var(--line); border-radius:7px; padding:2px 8px; text-decoration:none; font-weight:600; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.sr-chip:hover{border-color:var(--accent);}
+.sr-chip.is-cross{border-style:dashed; background:var(--paper-raised); color:var(--sub);}
+.sr-btns{flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:var(--fs-micro); color:var(--sub); margin-top:2px;}
+.sr-btns button{font:inherit; font-size:var(--fs-small); font-weight:700; min-width:34px; height:30px; padding:0 8px; cursor:pointer;
+  color:var(--ink); background:var(--paper-raised); border:1px solid var(--line); border-radius:8px;}
+.sr-btns button:hover{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+.sr-more{font:inherit; font-size:var(--fs-small); font-weight:700; color:var(--accent); background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:7px 14px; cursor:pointer; box-shadow:var(--shadow);}
+.sr-more:hover{border-color:var(--accent); background:var(--accent-soft);}
+.sr-empty{color:var(--sub); font-size:var(--fs-small); padding:18px; background:var(--paper); border:1px dashed var(--line-strong); border-radius:var(--radius);}
+.sr-rule{margin:28px 0 0; padding:14px 18px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:var(--radius); background:var(--paper); box-shadow:var(--shadow); color:var(--sub); font-size:var(--fs-small);}
+.sr-rule b{color:var(--ink);}
+.sr-rule ul{margin:6px 0 0; padding-left:18px;}
+details > summary{cursor:pointer; list-style:none;}
+details > summary::-webkit-details-marker{display:none;}
+[hidden]{display:none!important;}
+@media (max-width:720px){
+  .jr-topbar-in{padding:8px 14px;min-height:0;gap:6px;}
+  .jr-nav{order:3;width:100%;margin:0;overflow-x:auto;}
+  .jr-nav a{min-height:40px;padding:0 10px;font-size:13.5px;}
+  .jr-theme-btn{margin-left:auto;}
+  .sr-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:520px){
+  .wrap{padding:20px 14px 64px;}
+  .sr-row{flex-direction:column; gap:8px;}
+  .sr-main{min-width:0; width:100%;}
+  .sr-btns{width:100%; justify-content:flex-end;}
+  .sr-chip{white-space:normal;}
+}
+</style>
+</head>
+<body>
+<div class="jr-topbar"><div class="jr-topbar-in">
+  <a class="jr-brand" href="index.html">전공 정리</a>
+  <nav class="jr-nav" aria-label="주요 화면"><a href="index.html">통합 목차</a><a href="복습대시보드.html">겨울방학 복습 대시보드</a><a class="active" href="sr.html">약점 복습</a><a href="시험판.html">시험판 · 기출과 진도</a><a href="3d-atlas.html">3D 원리 도감</a></nav>
+  <button type="button" class="jr-theme-btn" id="studyTheme" aria-label="화면 테마 전환">다크 모드</button>
+</div></div>
+<div class="wrap">
+<h1 class="sr-title">약점 복습</h1>
+<p class="sr-sub">문제 카드의 자가 채점과 객관식·OX 채점 결과를 모아 평시에는 <b>FSRS-6 망각곡선</b>으로, 시험 직전에는 <b>시험일 예상 기억률 순 벼락치기</b>로 다시 꺼내 줍니다. 각 문항 아래 연관 이론 절을 바로 열 수 있고, 모든 기록은 이 브라우저에만 남습니다.</p>
+<div id="srSaveStatus" role="alert" hidden><span id="srSaveText"></span>
+<button type="button" class="sr-more" id="srRetry">다시 저장</button></div>
+<ul class="sr-stats" id="srStats"></ul>
+<div class="sr-tools">
+  <div class="sr-modes" role="group" aria-label="복습 스케줄 모드">
+    <button type="button" class="sr-mode-btn" data-mode="fsrs" aria-pressed="true">FSRS-6 평시</button>
+    <button type="button" class="sr-mode-btn" data-mode="cram" aria-pressed="false">시험 D-day 벼락치기</button>
+    <button type="button" class="sr-mode-btn" data-mode="leitner" aria-pressed="false">라이트너</button>
+  </div>
+  <label>과목 <select id="srSubject"></select></label>
+  <label class="sr-chk"><input type="checkbox" id="srShowRel" checked> 연관 개념</label>
+</div>
+<div class="sr-cram-bar" id="srCramBar" hidden>
+  <label>시험일 <input type="date" id="srExamDate"></label>
+  <span class="sr-dday" id="srDday">D-3</span>
+  <label class="sr-chk"><input type="checkbox" id="srIncludeGrad"> 졸업 문항 포함</label>
+  <button type="button" class="sr-mini-btn" id="srResetSession" hidden>세션 초기화</button>
+  <p class="sr-cram-note" id="srCramNote">시험 당일 예상 기억률 R(D-day)이 낮은 문항부터 먼저 꺼냅니다. 이번 세션에서 X·△를 누른 문항은 O/O+를 맞힐 때까지 상단 재확인 대기열에 남습니다.</p>
+</div>
+<h2 class="sr-h"><span id="srDueTitle">오늘 복습할 것</span> <span id="srDueCount"></span></h2>
+<ul class="sr-list" id="srDue"></ul>
+<div id="srMoreBox" hidden><button type="button" class="sr-more" id="srMore">더 보기</button></div>
+<h2 class="sr-h"><span id="srLaterTitle">앞으로 예정</span> <span id="srLaterCount"></span></h2>
+<details id="srLaterBox"><summary class="sr-more" style="display:inline-block" id="srLaterSummary">날짜순으로 펼치기</summary>
+<ul class="sr-list" id="srLater" style="margin-top:8px"></ul></details>
+<div class="sr-rule" id="srRule"></div>
+</div>
+<script src="_assets/concept-index.js"></script>
+<script>
+/*@include src_v26/learning.js*/
+var SR_INDEX = {{SR_INDEX}};
+/*@sr-core*/
+// 무엇을 재나: 문항마다 「다시 꺼낼 날」을 라이트너(1·3·7·14·30일 상자)와 FSRS-6(21-가중치 DSR 망각곡선) 두 축으로 동시에 추적한다.
+// 호환 계약: 기존 라이트너 필드(box·due·grad·m·seen·at·t)와 모든 반환 규약(reconcile 변경 여부 포함)은 100% 보존한다.
+// FSRS-6 파라미터: Open Spaced Repetition FSRS-6 기본 21가중치(목표 기억률 0.90), 기존 라이트너 기록은 ensure()에서 무손실 지연 이관한다.
+var SR = (function(){
+  var INTERVAL_DAYS = [1, 3, 7, 14, 30];
+  var START_BOX = {x:0, tri:1, o:3};
+  var LAST_BOX = INTERVAL_DAYS.length - 1;
+  var MARKS = {x:1, tri:1, o:1};
+  var MARK_GRADE = {x:1, tri:2, o:3, easy:4};
+
+  // FSRS-6 기본 21 파라미터 (open-spaced-repetition 표준 기본값)
+  var W = [
+    0.212, 1.2931, 2.3065, 8.2956,
+    6.4133, 0.8334, 3.0194, 0.001,
+    1.8722, 0.1666, 0.796, 1.4835,
+    0.0614, 0.2629, 1.6483, 0.6014,
+    1.8729, 0.5425, 0.0912, 0.0658,
+    0.1542
+  ];
+  var DECAY = -W[20];
+  var FACTOR = Math.pow(0.9, 1 / DECAY) - 1;
+  var DEFAULT_RETENTION = 0.9;
+  var MAX_INTERVAL = 365;
+
+  function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+  function r2(v){ return Math.round(v * 100) / 100; }
+  function dayIndex(date){ return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000); }
+  function dayLabel(idx){ return new Date(idx * 86400000).toISOString().slice(0, 10); }
+  function parseDateStr(str, fallback){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+    if(!m) return fallback;
+    return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+  }
+
+  function d0(g){ return clamp(W[4] - Math.exp(W[5] * (g - 1)) + 1, 1, 10); }
+  function s0(g){ return clamp(W[g - 1], 0.1, MAX_INTERVAL); }
+  function retrievability(elapsed, s){
+    var t = Math.max(0, elapsed || 0);
+    var stab = Math.max(0.05, s || 0.1);
+    return clamp(Math.pow(1 + FACTOR * t / stab, DECAY), 0, 1);
+  }
+  function nextInterval(s, reqR){
+    var r = clamp(reqR || DEFAULT_RETENTION, 0.7, 0.99);
+    var ivl = (Math.max(0.05, s) / FACTOR) * (Math.pow(r, 1 / DECAY) - 1);
+    return clamp(Math.round(ivl), 1, MAX_INTERVAL);
+  }
+  function fsrsInit(grade, today, reqR){
+    var g = clamp(Math.round(grade || 3), 1, 4);
+    var s = r2(s0(g)), d = r2(d0(g));
+    var ivl = (g === 1) ? 1 : nextInterval(s, reqR);
+    return {d:d, s:s, reps:1, lapses:(g === 1 ? 1 : 0), last:today, fdue:today + ivl};
+  }
+  // 순수 지연 이관(비파괴): 옛 라이트너 항목(e.fs 없음)을 원본 변경 없이 FSRS-6 DSR 상태로 환산한다.
+  function fsrsEnsure(e, today){
+    if(e && e.fs && typeof e.fs.s === 'number' && typeof e.fs.d === 'number'){
+      return e.fs;
+    }
+    var box = (e && typeof e.box === 'number') ? clamp(e.box, 0, LAST_BOX) : 0;
+    var stabMap = [0.8, 3.0, 7.0, 14.0, 30.0];
+    var s = (e && e.grad) ? 45.0 : stabMap[box];
+    var m = (e && e.m) || 'o';
+    var d = m === 'x' ? 7.2 : (m === 'tri' ? 5.5 : (box >= 3 ? 3.2 : 4.2));
+    var last = (e && typeof e.t === 'number') ? e.t : today;
+    var fdue = (e && e.grad) ? (last + 45) : ((e && typeof e.due === 'number') ? e.due : (last + nextInterval(s, DEFAULT_RETENTION)));
+    return {d:r2(d), s:r2(s), reps:Math.max(1, box + 1), lapses:(m === 'x' ? 1 : 0), last:last, fdue:fdue};
+  }
+  function fsrsReview(e, grade, today, reqR){
+    var g = clamp(Math.round(grade || 3), 1, 4);
+    var prev = fsrsEnsure(e, today);
+    var elapsed = Math.max(0, today - prev.last);
+    var deltaD = -W[6] * (g - 3);
+    var dPrime = prev.d + deltaD * (10 - prev.d) / 9;
+    var newD = clamp(W[7] * d0(4) + (1 - W[7]) * dPrime, 1, 10);
+    var newS, lapses = prev.lapses || 0;
+    if(elapsed === 0){
+      var sInc = Math.exp(W[17] * (g - 3 + W[18])) * Math.pow(Math.max(0.05, prev.s), -W[19]);
+      if(g >= 3) sInc = Math.max(1, sInc);
+      newS = clamp(prev.s * sInc, 0.1, MAX_INTERVAL);
+      if(g === 1) lapses += 1;
+    } else {
+      var R = retrievability(elapsed, prev.s);
+      if(g === 1){
+        var sFail = W[11] * Math.pow(newD, -W[12]) * (Math.pow(prev.s + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R));
+        newS = clamp(Math.min(sFail, prev.s), 0.1, MAX_INTERVAL);
+        lapses += 1;
+      } else {
+        var hardPen = (g === 2) ? W[15] : 1;
+        var easyBon = (g === 4) ? W[16] : 1;
+        var inc = Math.exp(W[8]) * (11 - newD) * Math.pow(Math.max(0.05, prev.s), -W[9])
+          * (Math.exp(W[10] * (1 - R)) - 1) * hardPen * easyBon;
+        newS = clamp(prev.s * (1 + Math.max(0, inc)), 0.1, MAX_INTERVAL);
+      }
+    }
+    var ivl = (g === 1) ? 1 : nextInterval(newS, reqR);
+    var next = {d:r2(newD), s:r2(newS), reps:(prev.reps || 0) + 1, lapses:lapses, last:today, fdue:today + ivl};
+    e.fs = next;
+    return next;
+  }
+  function fsrsRetentionAt(e, targetDay, today){
+    var fs = fsrsEnsure(e, today);
+    return retrievability(Math.max(0, targetDay - fs.last), fs.s);
+  }
+  function isDueFsrs(e, today){
+    if(e.grad) return false;
+    var fs = fsrsEnsure(e, today);
+    return fs.fdue <= today;
+  }
+  function byFsrsUrgency(today){
+    return function(a, b){
+      var ra = fsrsRetentionAt(a.e, today, today), rb = fsrsRetentionAt(b.e, today, today);
+      if(Math.abs(ra - rb) > 1e-4) return ra - rb;
+      var fa = fsrsEnsure(a.e, today), fb = fsrsEnsure(b.e, today);
+      return (fa.fdue - fb.fdue) || (fb.d - fa.d);
+    };
+  }
+  function byCramUrgency(examDay, today, retryMap){
+    return function(a, b){
+      var qa = retryMap && retryMap[a.r.key], qb = retryMap && retryMap[b.r.key];
+      if(!!qa !== !!qb) return qa ? -1 : 1;
+      if(qa && qb){
+        var pa = qa.m === 'x' ? 0 : 1, pb = qb.m === 'x' ? 0 : 1;
+        if(pa !== pb) return pa - pb;
+        return qa.seq - qb.seq;
+      }
+      var ra = fsrsRetentionAt(a.e, examDay, today), rb = fsrsRetentionAt(b.e, examDay, today);
+      if(Math.abs(ra - rb) > 1e-4) return ra - rb;
+      var fa = fsrsEnsure(a.e, today), fb = fsrsEnsure(b.e, today);
+      return (fb.d - fa.d) || (fa.s - fb.s);
+    };
+  }
+
+  function startEntry(mark, today, at){
+    var box = START_BOX[mark];
+    var e = {m:mark, seen:mark, at:(at === undefined ? null : at), box:box, t:today, due:today + INTERVAL_DAYS[box], grad:false};
+    e.fs = fsrsInit(MARK_GRADE[mark] || 3, today, DEFAULT_RETENTION);
+    return e;
+  }
+  function applyResult(e, r, today){
+    // 기존 라이트너 항목(e.fs 없음)을 정확히 이관하려면 e.m·e.box·e.t 변경 전에 FSRS-6 갱신을 먼저 수행한다.
+    fsrsReview(e, MARK_GRADE[r] || 3, today, DEFAULT_RETENTION);
+    var lr = (r === 'easy') ? 'o' : r;
+    e.m = lr; e.t = today;
+    if(lr === 'o'){
+      if(e.box >= LAST_BOX){ e.grad = true; e.due = null; }
+      else { e.box += 1; e.due = today + INTERVAL_DAYS[e.box]; e.grad = false; }
+    } else {
+      e.box = (lr === 'x') ? 0 : 1; e.due = today + INTERVAL_DAYS[e.box]; e.grad = false;
+    }
+    return e;
+  }
+  // observed: {키: 'o'|'tri'|'x' 또는 {m:채점, at:시각ms|null}} — 이번에 저장소에서 읽은 채점(문자열은 시각 없는 옛 꼴). items: 장부 {키: 항목}. 바뀐 게 있으면 true.
+  function parseObs(v){
+    if(typeof v === 'string') return MARKS[v] ? {m:v, at:null} : null;
+    if(v && typeof v === 'object' && MARKS[v.m]) return {m:v.m, at:(typeof v.at === 'number' && isFinite(v.at)) ? v.at : null};
+    return null;
+  }
+  // 기준일 = 채점 시각의 날짜(앞날이면 오늘로 눌러 둔다 — 기기 시계 어긋남). 시각이 없으면 오늘(처음 본 날).
+  function dayOf(at, today){ return at === null ? today : Math.min(today, dayIndex(new Date(at))); }
+  function reconcile(items, observed, today){
+    var changed = false, k;
+    for(k in observed){
+      if(!Object.prototype.hasOwnProperty.call(observed, k)) continue;
+      var o = parseObs(observed[k]);
+      if(!o) continue;
+      var e = items[k], day = dayOf(o.at, today);
+      if(!e){ items[k] = startEntry(o.m, day, o.at); changed = true; }
+      else if(e.seen !== o.m){ e.seen = o.m; e.at = o.at; applyResult(e, o.m, day); changed = true; }
+      else if(o.at !== null && (e.at === undefined || e.at === null || o.at > e.at)){ e.at = o.at; applyResult(e, o.m, day); changed = true; }
+    }
+    for(k in items){
+      if(Object.prototype.hasOwnProperty.call(items, k) && !parseObs(observed[k])){ delete items[k]; changed = true; }
+    }
+    return changed;
+  }
+  function isDue(e, today){ return !e.grad && e.due !== null && e.due <= today; }
+  // 돌아올 차례 순 — 낮은 상자(틀린 것) 먼저, 같으면 더 밀린 것 먼저.
+  function byUrgency(a, b){ return (a.e.box - b.e.box) || (a.e.due - b.e.due); }
+  return {
+    INTERVAL_DAYS:INTERVAL_DAYS, START_BOX:START_BOX, LAST_BOX:LAST_BOX,
+    dayIndex:dayIndex, dayLabel:dayLabel, parseDateStr:parseDateStr,
+    startEntry:startEntry, applyResult:applyResult, reconcile:reconcile, isDue:isDue, byUrgency:byUrgency,
+    FSRS6:{
+      W:W, DECAY:DECAY, FACTOR:FACTOR, DEFAULT_RETENTION:DEFAULT_RETENTION,
+      retrievability:retrievability, nextInterval:nextInterval,
+      init:fsrsInit, ensure:fsrsEnsure, review:fsrsReview,
+      retentionAt:fsrsRetentionAt, isDue:isDueFsrs,
+      byUrgency:byFsrsUrgency, byCramUrgency:byCramUrgency
+    }
+  };
+})();
+/*@end-sr-core*/
+(function(){
+  if(typeof document === 'undefined') return;
+  var LEDGER_KEY = 'jeongri:sr:v1', PREF_KEY = 'jeongri:sr:prefs:v1', PAGE = 20;
+  var MARK_TEXT = {x:'X', tri:'△', o:'O', easy:'O+'};
+  var today = SR.dayIndex(new Date());
+  function readJson(key){
+    var raw = localStorage.getItem(key);
+    if(raw === null) return null;
+    var v = JSON.parse(raw);
+    if(!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('저장 형식 확인 필요');
+    return v;
+  }
+  var prefs = {mode:'fsrs', examDate:SR.dayLabel(today + 3), includeGrad:false, showRel:true};
+  try {
+    var savedPrefs = readJson(PREF_KEY);
+    if(savedPrefs){
+      if(savedPrefs.mode === 'fsrs' || savedPrefs.mode === 'cram' || savedPrefs.mode === 'leitner') prefs.mode = savedPrefs.mode;
+      if(typeof savedPrefs.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(savedPrefs.examDate)) prefs.examDate = savedPrefs.examDate;
+      if(typeof savedPrefs.includeGrad === 'boolean') prefs.includeGrad = savedPrefs.includeGrad;
+      if(typeof savedPrefs.showRel === 'boolean') prefs.showRel = savedPrefs.showRel;
+    }
+  } catch(_err){}
+  function savePrefs(){
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch(_err){}
+  }
+
+  // 연관 개념 색인 전처리(window.__JEONGRI_CONCEPT_INDEX — 없으면 조용히 비활성화)
+  var STOP = {
+    '구하라':1,'계산':1,'적용':1,'조건':1,'상태':1,'문제':1,'경우':1,'단위':1,'값은':1,'때의':1,'이용':1,
+    '다음':1,'대해':1,'구분':1,'정의':1,'관계':1,'변화':1,'과정':1,'성질':1,'결과':1,'그림':1,'표에서':1,
+    '사이':1,'가지':1,'대한':1,'가장':1,'설명':1,'원리':1,'개념':1,'기본':1,'해석':1,'모델':1,'시스템':1,
+    '함수':1,'방정식':1,'공식':1,'방법':1,'이용해':1,'구하는':1,'나타내는':1,'비교':1,'요소':1,'구조':1
+  };
+  function tokenize(str){
+    var s = String(str || '').toLowerCase().replace(/[^가-힣a-z0-9]+/g, ' ');
+    var parts = s.split(/\s+/), out = [], seen = Object.create(null);
+    for(var i = 0; i < parts.length; i++){
+      var w = parts[i];
+      if(w.length < 2 || /^\d+$/.test(w) || STOP[w] || seen[w]) continue;
+      seen[w] = 1;
+      out.push(w);
+    }
+    return out;
+  }
+  var conceptsBySubj = Object.create(null), allConcepts = [], relCache = Object.create(null);
+  (function buildConceptLookup(){
+    var raw = window.__JEONGRI_CONCEPT_INDEX;
+    if(!Array.isArray(raw) || !raw.length) return;
+    for(var i = 0; i < raw.length; i++){
+      var it = raw[i];
+      if(!it || !it.subject || !it.file || !it.secId || !it.heading) continue;
+      var hToks = tokenize(it.heading);
+      var kToks = tokenize(String(it.keywords || '').slice(0, 260));
+      var hSet = Object.create(null), kSet = Object.create(null);
+      hToks.forEach(function(t){ hSet[t] = 1; });
+      kToks.forEach(function(t){ kSet[t] = 1; });
+      var rec = {it:it, hSet:hSet, kSet:kSet};
+      allConcepts.push(rec);
+      (conceptsBySubj[it.subject] || (conceptsBySubj[it.subject] = [])).push(rec);
+    }
+  })();
+  function chapterNumOf(file){
+    var m = /^ch0*(\d+)\.html$/.exec(String(file || ''));
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  function relatedConceptsFor(r){
+    if(!allConcepts.length) return [];
+    if(relCache[r.key]) return relCache[r.key];
+    var chNum = chapterNumOf(r.ch.f);
+    var snipToks = tokenize(r.snip);
+    var titleToks = tokenize(r.ch.t);
+    var samePool = conceptsBySubj[r.subject] || [];
+    var sameScored = [];
+    for(var i = 0; i < samePool.length; i++){
+      var rec = samePool[i], sc = 0, hits = 0;
+      var sameCh = rec.it.chapterNumber === chNum;
+      if(sameCh) sc += 1.4;
+      for(var j = 0; j < snipToks.length; j++){
+        var t = snipToks[j];
+        if(rec.hSet[t]){ sc += 3.0; hits++; }
+        else if(rec.kSet[t]){ sc += 1.2; hits++; }
+      }
+      for(var k = 0; k < titleToks.length; k++){
+        var tt = titleToks[k];
+        if(rec.hSet[tt]){ sc += 1.2; hits++; }
+        else if(rec.kSet[tt]){ sc += 0.4; }
+      }
+      if(sc > 0) sameScored.push({rec:rec, sc:sc, hits:hits, sameCh:sameCh, cross:false});
+    }
+    sameScored.sort(function(a, b){ return (b.sc - a.sc) || (b.hits - a.hits); });
+    var picked = sameScored.slice(0, 2);
+    // 강한 기술 키워드가 2개 이상 겹치는 타과목 연관 이론 1건까지 함께 추천
+    var bestCross = null;
+    if(snipToks.length >= 2){
+      for(var c = 0; c < allConcepts.length; c++){
+        var cr = allConcepts[c];
+        if(cr.it.subject === r.subject) continue;
+        var csc = 0, chits = 0;
+        for(var j2 = 0; j2 < snipToks.length; j2++){
+          var t2 = snipToks[j2];
+          if(t2.length < 2) continue;
+          if(cr.hSet[t2]){ csc += 3.2; chits++; }
+          else if(cr.kSet[t2]){ csc += 1.0; chits++; }
+        }
+        if(chits >= 2 && csc >= 4.0 && (!bestCross || csc > bestCross.sc)){
+          bestCross = {rec:cr, sc:csc, hits:chits, cross:true};
+        }
+      }
+    }
+    if(bestCross) picked.push(bestCross);
+    else if(sameScored[2]) picked.push(sameScored[2]);
+    var out = picked.map(function(x){
+      var it = x.rec.it;
+      return {
+        label:(x.cross ? '[' + it.subject + ' ' + it.chapterNumber + '장] ' : it.chapterNumber + '장 · ') + it.heading,
+        href:encodeURIComponent(it.subject) + '/' + it.file + '#theory-' + encodeURIComponent(it.secId),
+        cross:x.cross
+      };
+    });
+    relCache[r.key] = out;
+    return out;
+  }
+
+  var ledger = {v:1, items:{}}, rows = [], subjects = Object.keys(SR_INDEX);
+  subjects.forEach(function(subject){
+    SR_INDEX[subject].forEach(function(ch){
+      function add(group, list, prefixOf, tagOf, snipAt){
+        list.forEach(function(it){
+          var key = ch.p + '|' + group + ':' + it[0];
+          rows.push({key:key, group:group, subject:subject, ch:ch, id:it[0], prefix:prefixOf(it), tag:tagOf(it), snip:it[snipAt] || ''});
+        });
+      }
+      add('q', ch.q, function(it){ return it[3] ? 'tq-' : 'q-'; }, function(it){ return it[1]; }, 2);
+      add('b', ch.s, function(){ return 'ps-'; }, function(){ return '교재'; }, 1);
+      add('b', ch.b, function(){ return 'tb-'; }, function(){ return '교재'; }, 1);
+    });
+  });
+
+  // 벼락치기(Cram) 같은 세션 재확인 대기열 · 통과 집합
+  var cramRetry = Object.create(null), cramCleared = Object.create(null), cramSeq = 0;
+
+  var retry = null, saving = false, refreshPending = false, pendingAttempts = [];
+  function notice(text, action){
+    retry = action || null;
+    document.getElementById('srSaveText').textContent = text;
+    document.getElementById('srRetry').hidden = !retry;
+    document.getElementById('srSaveStatus').hidden = !text;
+  }
+  document.getElementById('srRetry').addEventListener('click', function(){ if(retry && !saving) retry(); });
+
+  function refresh(attempt){
+    if(saving){ if(attempt) pendingAttempts.push(attempt); else refreshPending = true; return; }
+    saving = true;
+    var outcome = '';
+    function commit(){
+      var all = readJson(LEDGER_KEY) || {v:1, items:{}};
+      if(all.v !== 1 || !all.items || typeof all.items !== 'object' || Array.isArray(all.items)) throw new Error('장부 판본 확인 필요');
+      var cache = Object.create(null), observed = {}, live = {}, resets = {}, cleared = false, inherited = false;
+      today = SR.dayIndex(new Date());
+      rows.forEach(function(r){
+        var p = r.ch.p, learn = cache[p] || (cache[p] = carryChapterMarks(readJson(p + ':learning:v1') || {}, r.ch.carry));
+        var marks = r.group === 'q' ? learn.probMarks : learn.tbMarks;
+        var k = (r.group === 'q' ? 'q:' : 'tb:') + r.id;
+        var reset = (learn.markReset || {})[k] || 0;
+        if(reset && all.items[r.key] && all.items[r.key].reset !== reset){
+          delete all.items[r.key];
+          cleared = true;
+        }
+        if(reset) resets[r.key] = reset;
+        var m = marks && marks[r.id];
+        if(m !== 'o' && m !== 'tri' && m !== 'x') return;
+        var ts = (learn.markAt || {})[(r.group === 'q' ? 'q:' : 'tb:') + r.id];
+        observed[r.key] = {m:m, at:ts};
+        if(all.items[r.key]) live[r.key] = all.items[r.key];
+        else if(r.ch.carry && r.ch.carry.ids.indexOf(k) >= 0) {
+          var old = all.items[r.ch.carry.source + '|' + r.group + ':' + r.id];
+          if(old && old.at === ts && old.seen === m && (old.reset || 0) === reset) { live[r.key] = Object.assign({}, old); inherited = true; }
+        }
+      });
+      var changed = SR.reconcile(live, observed, today) || cleared || inherited;
+      Object.keys(resets).forEach(function(k){ if(live[k]) live[k].reset = resets[k]; });
+      if(attempt){
+        var current = live[attempt.key];
+        if(!current || JSON.stringify(current) !== attempt.before){
+          // 같은 문항 동시 응답은 첫 일정을 유지하고, 두 번째 시도를 같은 쓰기에 보존한다.
+          if(all.parallelAttempts === undefined) all.parallelAttempts = [];
+          if(!Array.isArray(all.parallelAttempts)) throw new Error('동시 기록 형식 확인 필요');
+          all.parallelAttempts.push({key:attempt.key, m:attempt.mark, at:attempt.at});
+          outcome = '다른 탭에서 같은 문항을 바꿨어요. 먼저 저장된 일정을 유지하고 이번 응답 ' + MARK_TEXT[attempt.mark] + '도 별도로 기록했어요.';
+        } else {
+          SR.applyResult(current, attempt.mark, today);
+          if(prefs.mode === 'cram'){
+            if(attempt.mark === 'x' || attempt.mark === 'tri'){
+              cramRetry[attempt.key] = {m:attempt.mark, seq:++cramSeq};
+              delete cramCleared[attempt.key];
+            } else {
+              delete cramRetry[attempt.key];
+              cramCleared[attempt.key] = true;
+            }
+          }
+        }
+        changed = true;
+      }
+      if(!attempt) ledger = {v:1, items:live};
+      if(changed){
+        Object.keys(live).forEach(function(k){ all.items[k] = live[k]; });
+        localStorage.setItem(LEDGER_KEY, JSON.stringify(all));
+      }
+      ledger = {v:1, items:live};
+    }
+    function finish(error){
+      saving = false;
+      if(error){
+        if(!attempt) render();
+        notice('저장소를 읽거나 쓸 수 없어요. ' + (attempt ? '이번 응답 ' + MARK_TEXT[attempt.mark] + '은 저장되지 않았어요.' : '복습 목록을 확인해 주세요.'), function(){ refresh(attempt); });
+        return;
+      }
+      if(attempt || retry || outcome) notice(outcome);
+      render();
+      if(pendingAttempts.length){ refresh(pendingAttempts.shift()); return; }
+      if(refreshPending){ refreshPending = false; refresh(); }
+    }
+    if(navigator.locks && navigator.locks.request){
+      navigator.locks.request(LEDGER_KEY, commit).then(function(){ finish(); }, finish);
+    } else {
+      try { commit(); } catch(err){ finish(err); return; }
+      finish();
+    }
+  }
+  window.addEventListener('storage', function(e){
+    if(!retry && (e.key === LEDGER_KEY || e.key === null || /:learning:v1$/.test(e.key))) refresh();
+  });
+
+  var picked = '', shown = PAGE;
+  function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined) n.textContent = text; return n; }
+  function href(r){ return encodeURIComponent(r.subject) + '/' + r.ch.f + '#' + r.prefix + encodeURIComponent(r.id); }
+  function chapterLabel(r){ var m = /^ch0*(\d+)\.html$/.exec(r.ch.f); return r.subject + ' · ' + (m ? m[1] : r.ch.f) + '장 ' + r.ch.t; }
+  function pct(v){ return Math.round(v * 100) + '%'; }
+
+  function rowNode(r, e, withButtons, examDay){
+    var isRetry = prefs.mode === 'cram' && !!cramRetry[r.key];
+    var li = el('li', 'sr-row' + (isRetry ? ' is-retry' : ''));
+    li.setAttribute('data-key', r.key);
+    li.appendChild(el('span', 'sr-mark m-' + e.m, MARK_TEXT[e.m]));
+    var main = el('div', 'sr-main');
+    main.appendChild(el('span', 'sr-where', chapterLabel(r)));
+    var a = el('a', 'sr-link', r.snip || r.id); a.href = href(r); main.appendChild(a);
+    var mEl = el('span', 'sr-meta');
+    if(prefs.mode === 'leitner'){
+      var late = today - e.due, meta = [r.tag, '상자 ' + (e.box + 1) + '/' + (SR.LAST_BOX + 1)].filter(Boolean).join(' · ');
+      mEl.appendChild(document.createTextNode(meta + ' · '));
+      if(withButtons) mEl.appendChild(el('span', late > 0 ? 'sr-late' : '', late > 0 ? late + '일 지남' : '오늘'));
+      else mEl.appendChild(document.createTextNode(e.due !== null ? SR.dayLabel(e.due) : '졸업'));
+    } else if(prefs.mode === 'cram'){
+      var fsC = SR.FSRS6.ensure(e, today);
+      var rExam = SR.FSRS6.retentionAt(e, examDay, today);
+      if(isRetry){ mEl.appendChild(el('span', 'sr-badge', '이번 세션 재확인')); mEl.appendChild(document.createTextNode(' ')); }
+      else if(cramCleared[r.key]){ mEl.appendChild(el('span', 'sr-badge', '세션 통과')); mEl.appendChild(document.createTextNode(' ')); }
+      var rSpan = el('span', rExam < 0.80 ? 'sr-late' : '', '시험일 예상 기억 ' + pct(rExam));
+      mEl.appendChild(rSpan);
+      mEl.appendChild(document.createTextNode(' · 안정도 ' + fsC.s.toFixed(1) + '일 · 난이도 ' + fsC.d.toFixed(1) + (r.tag ? ' · ' + r.tag : '')));
+    } else {
+      var fs = SR.FSRS6.ensure(e, today);
+      var rNow = SR.FSRS6.retentionAt(e, today, today);
+      var fLate = today - fs.fdue;
+      var parts = [r.tag, '현재 기억 ' + pct(rNow), '안정도 ' + fs.s.toFixed(1) + '일', '난이도 ' + fs.d.toFixed(1)].filter(Boolean).join(' · ');
+      mEl.appendChild(document.createTextNode(parts + ' · '));
+      if(withButtons) mEl.appendChild(el('span', fLate > 0 ? 'sr-late' : '', fLate > 0 ? fLate + '일 지남' : '오늘'));
+      else mEl.appendChild(document.createTextNode(SR.dayLabel(fs.fdue)));
+    }
+    main.appendChild(mEl);
+
+    if(prefs.showRel){
+      var rels = relatedConceptsFor(r);
+      if(rels.length){
+        var relDiv = el('div', 'sr-rel');
+        relDiv.appendChild(el('span', 'sr-rel-lbl', '연관 개념'));
+        rels.forEach(function(rc){
+          var chip = el('a', 'sr-chip' + (rc.cross ? ' is-cross' : ''), rc.label);
+          chip.href = rc.href;
+          relDiv.appendChild(chip);
+        });
+        main.appendChild(relDiv);
+      }
+    }
+    li.appendChild(main);
+
+    if(withButtons){
+      var box = el('span', 'sr-btns'); box.appendChild(el('span', '', '다시 풀었다'));
+      var btnDefs = (prefs.mode === 'leitner')
+        ? [['o', 'O', '맞음'], ['tri', '△', '찝찝함'], ['x', 'X', '틀림']]
+        : [['easy', 'O+', '쉬움 (FSRS 간격 크게 늘림)'], ['o', 'O', '맞음'], ['tri', '△', '찝찝함'], ['x', 'X', '틀림']];
+      btnDefs.forEach(function(b){
+        var btn = el('button', '', b[1]); btn.type = 'button'; btn.title = b[2]; btn.setAttribute('data-r', b[0]);
+        btn.addEventListener('click', function(){
+          if(retry) return;
+          refresh({key:r.key, mark:b[0], before:JSON.stringify(e), at:Date.now()});
+        });
+        box.appendChild(btn);
+      });
+      li.appendChild(box);
+    }
+    return li;
+  }
+
+  function renderRule(){
+    var rule = document.getElementById('srRule');
+    rule.textContent = '';
+    var title = prefs.mode === 'cram'
+      ? '시험 D-day 벼락치기 규칙'
+      : (prefs.mode === 'leitner' ? '라이트너 복습 간격 규칙' : 'FSRS-6 망각곡선 복습 규칙');
+    rule.appendChild(el('b', '', title));
+    var ul = el('ul');
+    var lines = prefs.mode === 'cram' ? [
+      '기존 복습 예정일을 무시하고, 선택한 시험 당일 예상 기억률 R(D-day) = (1 + F·t/S)^(-w20)이 가장 낮은 문항부터 먼저 꺼냅니다.',
+      '이번 세션에서 X(틀림) 또는 △(찝찝함)를 누른 문항은 O 또는 O+를 맞힐 때까지 상단 재확인 대기열에 유지됩니다.',
+      '같은 날 반복 복습은 FSRS-6 단기 안정도 갱신식(w17~w19)으로 반영되므로, 시험이 끝난 뒤 평시 FSRS-6로 돌아가도 장기 일정이 망가지지 않습니다.'
+    ] : (prefs.mode === 'leitner' ? [
+      '시작: X 는 1일 뒤 · △ 는 3일 뒤 · O 는 14일 뒤',
+      '다시 풀고 O 면 1 · 3 · 7 · 14 · 30일 중 한 칸 더 길게(30일에서 O 면 졸업) · △ 는 3일 · X 는 1일로 되돌림',
+      '기준일은 뷰어에서 채점을 누른 날 · 시각이 없는 옛 채점만 이 쪽이 처음 본 날로 침'
+    ] : [
+      '목표 기억률 90% 기준으로 문항마다 기억 안정도(S, 일)와 난이도(D, 1~10)를 개별 추적합니다.',
+      'X(다시) · △(어려움) · O(보통) · O+(쉬움) 4단계 응답에 따라 다음 복습일이 자동 산출되며, 기존 라이트너 기록은 무손실로 이어받습니다.',
+      '시험 직전에 단기 집중 암기가 필요하면 상단에서 「시험 D-day 벼락치기」로 전환해 시험 당일 망각 위험이 큰 문항부터 훑을 수 있습니다.'
+    ]);
+    lines.forEach(function(t){ ul.appendChild(el('li', '', t)); });
+    rule.appendChild(ul);
+  }
+
+  function render(){
+    var examDay = SR.parseDateStr(prefs.examDate, today + 3);
+    var dDiff = examDay - today;
+    var ddayEl = document.getElementById('srDday');
+    ddayEl.textContent = dDiff > 0 ? ('D-' + dDiff) : (dDiff === 0 ? 'D-DAY' : ('D+' + (-dDiff)));
+    document.getElementById('srCramBar').hidden = prefs.mode !== 'cram';
+    document.querySelectorAll('.sr-mode-btn').forEach(function(btn){
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-mode') === prefs.mode ? 'true' : 'false');
+    });
+
+    var all = [], due = [], later = [], grad = 0, weak = 0;
+    rows.forEach(function(r){
+      var e = ledger.items[r.key]; if(!e) return;
+      if(picked && r.subject !== picked) return;
+      all.push({r:r, e:e});
+      if(e.grad) grad++;
+      if(!e.grad && e.m !== 'o') weak++;
+      if(prefs.mode === 'cram'){
+        if(e.grad && !prefs.includeGrad) return;
+        if(cramCleared[r.key]) later.push({r:r, e:e});
+        else due.push({r:r, e:e});
+      } else if(prefs.mode === 'leitner'){
+        if(e.grad) return;
+        (SR.isDue(e, today) ? due : later).push({r:r, e:e});
+      } else {
+        if(e.grad) return;
+        (SR.FSRS6.isDue(e, today) ? due : later).push({r:r, e:e});
+      }
+    });
+
+    if(prefs.mode === 'cram'){
+      due.sort(SR.FSRS6.byCramUrgency(examDay, today, cramRetry));
+      later.sort(SR.FSRS6.byCramUrgency(examDay, today, null));
+    } else if(prefs.mode === 'leitner'){
+      due.sort(SR.byUrgency);
+      later.sort(function(a, b){ return (a.e.due - b.e.due) || (a.e.box - b.e.box); });
+    } else {
+      due.sort(SR.FSRS6.byUrgency(today));
+      later.sort(function(a, b){
+        var fa = SR.FSRS6.ensure(a.e, today), fb = SR.FSRS6.ensure(b.e, today);
+        return (fa.fdue - fb.fdue) || (fb.d - fa.d);
+      });
+    }
+
+    var stats = document.getElementById('srStats'); stats.textContent = '';
+    var statPairs;
+    if(prefs.mode === 'cram'){
+      var retryN = Object.keys(cramRetry).filter(function(k){ return due.some(function(x){ return x.r.key === k; }); }).length;
+      var riskN = 0, sumR = 0, pool = due.concat(later);
+      pool.forEach(function(x){
+        var rE = SR.FSRS6.retentionAt(x.e, examDay, today);
+        if(rE < 0.80) riskN++;
+        sumR += rE;
+      });
+      var avgR = pool.length ? Math.round((sumR / pool.length) * 100) + '%' : '-';
+      statPairs = [[due.length, '남은 벼락치기'], [retryN, '세션 재확인(X·△)'], [riskN, '시험일 R<80% 위험'], [avgR, '예상 평균 기억률']];
+      document.getElementById('srResetSession').hidden = !(Object.keys(cramRetry).length || Object.keys(cramCleared).length);
+      document.getElementById('srDueTitle').textContent = '시험일 예상 기억률 낮은 순';
+      document.getElementById('srLaterTitle').textContent = '이번 세션 통과';
+      document.getElementById('srLaterSummary').textContent = '통과한 문항 펼치기';
+    } else {
+      statPairs = [[due.length, '오늘 복습'], [later.length, '예정'], [weak, '약점(X · △)'], [grad, '졸업']];
+      document.getElementById('srDueTitle').textContent = prefs.mode === 'leitner' ? '오늘 복습할 것 (라이트너)' : '오늘 복습할 것 (FSRS-6)';
+      document.getElementById('srLaterTitle').textContent = '앞으로 예정';
+      document.getElementById('srLaterSummary').textContent = '날짜순으로 펼치기';
+    }
+    statPairs.forEach(function(s){
+      var li = el('li'); li.appendChild(el('b', '', String(s[0]))); li.appendChild(document.createTextNode(s[1])); stats.appendChild(li);
+    });
+
+    document.getElementById('srDueCount').textContent = '(' + due.length + ')';
+    document.getElementById('srLaterCount').textContent = '(' + later.length + ')';
+    var dueEl = document.getElementById('srDue'); dueEl.textContent = '';
+    due.slice(0, shown).forEach(function(x){ dueEl.appendChild(rowNode(x.r, x.e, true, examDay)); });
+    if(!due.length) dueEl.appendChild(el('li', 'sr-empty', all.length
+      ? (prefs.mode === 'cram' ? '이번 벼락치기 세션의 대상 문항을 모두 통과했습니다.' : '오늘 다시 꺼낼 문항이 없습니다. 시험 직전이라면 「시험 D-day 벼락치기」로 전체 약점을 앞당겨 볼 수 있습니다.')
+      : '아직 자가 채점한 문제가 없습니다 — 문제 카드에서 O · △ · X 를 누르면 여기 모입니다.'));
+    document.getElementById('srMoreBox').hidden = due.length <= shown;
+    var laterEl = document.getElementById('srLater'); laterEl.textContent = '';
+    later.forEach(function(x){ laterEl.appendChild(rowNode(x.r, x.e, prefs.mode === 'cram', examDay)); });
+    renderRule();
+  }
+
+  var sel = document.getElementById('srSubject');
+  function option(value, text){ var o = el('option', '', text); o.value = value; sel.appendChild(o); }
+  option('', '전체 과목');
+  subjects.forEach(function(s){ option(s, s); });
+  sel.addEventListener('change', function(){ picked = sel.value; shown = PAGE; render(); });
+  document.getElementById('srMore').addEventListener('click', function(){ shown += PAGE; render(); });
+
+  document.querySelectorAll('.sr-mode-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      prefs.mode = btn.getAttribute('data-mode');
+      shown = PAGE;
+      savePrefs();
+      render();
+    });
+  });
+  var examInput = document.getElementById('srExamDate');
+  examInput.value = prefs.examDate;
+  examInput.addEventListener('change', function(){
+    if(/^\d{4}-\d{2}-\d{2}$/.test(examInput.value)){
+      prefs.examDate = examInput.value;
+      savePrefs();
+      render();
+    }
+  });
+  var gradChk = document.getElementById('srIncludeGrad');
+  gradChk.checked = prefs.includeGrad;
+  gradChk.addEventListener('change', function(){
+    prefs.includeGrad = gradChk.checked;
+    savePrefs();
+    render();
+  });
+  var relChk = document.getElementById('srShowRel');
+  relChk.checked = prefs.showRel;
+  relChk.addEventListener('change', function(){
+    prefs.showRel = relChk.checked;
+    savePrefs();
+    render();
+  });
+  document.getElementById('srResetSession').addEventListener('click', function(){
+    cramRetry = Object.create(null);
+    cramCleared = Object.create(null);
+    cramSeq = 0;
+    render();
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

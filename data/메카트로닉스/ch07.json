@@ -1,0 +1,1606 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A5-system-response",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 2학기",
+  "subject": "메카트로닉스",
+  "chapterNumber": 7,
+  "chapterTitle": "센서와 액추에이터 (Sensors and Actuators)",
+  "summary": "광학 엔코더 4X 디코딩과 그레이 코드, 스트레인 게이지와 휘트스톤 브리지(온도 보상, 자체 발열, 2축 응력), RTD 및 열전대 냉접점 보상, 2차 지진형 가속도계와 진동계 대역 구분에서 출발해 영구자석 DC 모터, PWM, H-브리지, 감속기어 관성 정합, 스텝 모터와 유압·공압 실린더 사양 설계까지 통합합니다.",
+  "keywords": [
+    "쿼드러처 엔코더",
+    "스트레인 게이지",
+    "게이지율",
+    "휘트스톤 브리지",
+    "온도 보상",
+    "RTD",
+    "열전대",
+    "가속도계",
+    "영구자석 DC 모터",
+    "PWM",
+    "H-브리지",
+    "스텝 모터",
+    "유압 실린더"
+  ],
+  "chapterIntro": {
+    "summary": "7장은 물리량(변위, 변형률, 온도, 가속도)을 전기 신호로 바꾸는 메카트로닉스 센서 원리부터, 제어 신호를 기계적 토크와 추력으로 바꾸는 DC 모터, 스텝 모터, 유압 및 공압 액추에이터의 구동·선정 계산까지 다룹니다.",
+    "question": "미소한 스트레인 게이지 저항 변화를 어떻게 온도 보상 휘트스톤 브리지 전압으로 뽑아내고, 부하를 구동할 DC 모터와 스텝 모터, 유압 실린더 사양을 어떻게 산정하나요?",
+    "prerequisite": "선수과목 [[계측공학@ch06:sec-bridge-circuits|계측공학 6장]]의 브리지 평형 원리와 [[시스템제어@ch02:sec-dc-motor|시스템제어 2장]]의 DC 모터 모델, 그리고 [[메카트로닉스@ch04:sec-second-order-response|메카트로닉스 4장]]의 2차 진동 응답을 전제로 합니다.",
+    "nextLink": "7장까지로 메카트로닉스 폐루프 시스템을 이루는 회로, 반도체 스위치, 동적 응답, Op-Amp 신호처리, 디지털 논리, 센서와 액추에이터 전 과정이 완결됩니다.",
+    "misconception": "쿼터 브리지가 큰 변형률에서도 완전 선형이라 여기거나, 가속도계를 고유진동수 직전까지 쓰고 DC 모터 RPM 단위 전압 상수를 환산 없이 SI 식에 넣기 쉽습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "쿼드러처 엔코더 분해능과 스트레인 게이지 게이지율을 구하고, 쿼터 브리지와 하프 브리지 출력 전압 및 응력-변형률 변환을 계산할 수 있습니다.",
+      "text": "쿼드러처 엔코더 분해능과 스트레인 게이지 게이지율을 구하고, 쿼터 브리지와 하프 브리지 출력 전압 및 응력-변형률 변환을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-position-strain-sensors"
+      ],
+      "relatedFormulas": [
+        "f-mech07-strain-bridge"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "RTD와 열전대의 온도 계측 원리를 이해하고, 2차 지진형 가속도계와 진동계의 동작 주파수 영역 차이를 정량 해석할 수 있습니다.",
+      "text": "RTD와 열전대의 온도 계측 원리를 이해하고, 2차 지진형 가속도계와 진동계의 동작 주파수 영역 차이를 정량 해석할 수 있습니다.",
+      "relatedSections": [
+        "sec-temp-accel-sensors"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "영구자석 DC 모터의 토크-속도 직선 식에서 시동 토크, 무부하 속도, 최대 기계출력을 구하고 PWM, H-브리지 및 기어 정합 동특성을 계산할 수 있습니다.",
+      "text": "영구자석 DC 모터의 토크-속도 직선 식에서 시동 토크, 무부하 속도, 최대 기계출력을 구하고 PWM, H-브리지 및 기어 정합 동특성을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-dc-motor-drive"
+      ],
+      "relatedFormulas": [
+        "f-mech07-dc-motor-power"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "스텝 모터의 풀스텝과 하프스텝 분해능 및 펄스 주파수(pps)와 유압과 공압 실린더의 압력-추력 사양을 설계할 수 있습니다.",
+      "text": "스텝 모터의 풀스텝과 하프스텝 분해능 및 펄스 주파수(pps)와 유압과 공압 실린더의 압력-추력 사양을 설계할 수 있습니다.",
+      "relatedSections": [
+        "sec-stepper-fluid-actuators"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "7장 위치, 변형률, 온도, 진동 센서와 DC, 스텝, 유체 액추에이터 핵심 참조표",
+    "headers": [
+      "장치 영역",
+      "핵심 식과 관계",
+      "운전 조건과 규모",
+      "설계 경계와 주의점"
+    ],
+    "headersPlain": [
+      "장치 영역",
+      "핵심 식과 관계",
+      "운전 조건과 규모",
+      "설계 경계와 주의점"
+    ],
+    "rows": [
+      [
+        "엔코더와 스트레인 브리지",
+        "\\(\\Delta\\theta = \\frac{360^{\\circ}}{4N},\\ \\mathrm{GF}=\\frac{\\Delta R}{R\\varepsilon_a},\\ \\Delta V_{\\mathrm{qtr}}\\approx\\frac{1}{4}V_{\\mathrm{ex}}\\mathrm{GF}\\varepsilon_a\\)",
+        "쿼터 1배, 하프 2배, 풀 4배 감도; 350 Ω이 발열 \\(\\frac{1}{3}\\)",
+        "3선식 + 더미 게이지(\\(R_4\\)) 온도 보상; 대변형은 정확식 적용"
+      ],
+      [
+        "온도 센서와 가속도계",
+        "\\(R(T)=R_0[1+\\alpha(T-T_0)],\\ V(T_m,0)=V_{\\mathrm{meas}}+V(T_{\\mathrm{ref}},0)\\)",
+        "가속도계 \\(r \\le 0.3\\)(\\(\\zeta\\approx 0.707\\)), 진동계 \\(r \\ge 3\\)",
+        "열전대는 CJC 필수, RTD는 3선 또는 4선 결선; 가속도계는 \\(f_n\\)의 30 % 이내"
+      ],
+      [
+        "PM DC 모터와 기어 정합",
+        "\\(T(\\omega)=T_s\\left(1-\\frac{\\omega}{\\omega_{\\max}}\\right),\\ P_{\\max}=\\frac{1}{4}T_s\\omega_{\\max}\\)",
+        "\\(J_{\\mathrm{eq}}=J_r+\\frac{J_L}{N^2},\\ N_{\\mathrm{opt}}=\\sqrt{\\frac{J_L}{J_r}}\\)",
+        "\\(\\mathrm{V/(1000\\ RPM)}\\) 표기는 \\(104.72\\)로 나누어 SI 환산; H-브리지 데드타임으로 관통 단락 차단"
+      ],
+      [
+        "스텝 모터와 유압 실린더",
+        "\\(\\omega_{\\mathrm{rev/s}}=\\frac{f_{\\mathrm{pps}}}{S_{\\mathrm{rev}}},\\ F=pA,\\ v=\\frac{Q}{A}\\)",
+        "풀스텝 1.8°(200), 하프스텝 0.9°(400); 유압 10–35 MPa",
+        "복동 후진은 환형 면적 \\(\\frac{\\pi(D^2-d^2)}{4}\\)로 추력 감소, 속도 증가"
+      ]
+    ],
+    "footnote": "7장 통합 설계 사다리: 1단 물리량 센서 분해능과 보상(엔코더, 브리지, CJC, r≤0.3) → 2단 SI 단위 통일과 부하 동특성 정합(DC 모터, 관성비) → 3단 구동 전력 보호(데드타임, 풀인 램프, 실린더 여유)."
+  },
+  "stageAssets": {
+    "causal-ch07-mecha": {
+      "id": "causal-ch07-mecha",
+      "targetSection": "sec-position-strain-sensors",
+      "driver": "causal-board",
+      "tabLabel": "7장 센서·액추에이터 인과 보드",
+      "title": "변형률, 온도, 진동 센서의 정확도 확보에서 DC, 스텝, 유압 액추에이터 선정까지의 인과 사슬",
+      "states": [
+        {
+          "btn": "1. 위치와 변형률 계측",
+          "chain": "4X 직교 엔코더(방향과 4배 해상도) 및 스트레인 게이지(\\(\\frac{\\Delta R}{R} = \\mathrm{GF}\\,\\varepsilon\\)) → 휘트스톤 브리지 + 3선식 및 더미 게이지 온도 상쇄",
+          "chunks": [
+            "\\Delta V_{\\mathrm{out}} = V_{\\mathrm{ex}}\\frac{\\Delta R_1}{2(2R + \\Delta R_1)} \\approx \\frac{1}{4}V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_a"
+          ],
+          "note": "고저항 350 Ω 풀 브리지는 자체 발열을 줄이고 비선형성과 온도 드리프트를 동시에 상쇄합니다."
+        },
+        {
+          "btn": "2. 온도 보상과 가속도계 대역",
+          "chain": "열전대 제벡 전압 + 냉접점 보상(CJC), 2차 지진형 센서 → \\(r \\le 0.3\\)(가속도계) vs \\(r \\ge 3\\)(진동계) 대역 분리",
+          "chunks": [
+            "X_r = \\frac{r^2 X_{\\mathrm{in}}}{\\sqrt{(1-r^2)^2 + (2\\zeta r)^2}},\\qquad a_{\\mathrm{meas}} = \\omega_n^2 X_r"
+          ],
+          "note": "가속도계를 고유진동수 가까이 쓰면 공진 오차와 위상 왜곡이 폭발하므로 r ≤ 0.3으로 제한합니다."
+        },
+        {
+          "btn": "3. DC 모터와 관성 정합",
+          "chain": "\\(k_e\\) SI 환산(104.72로 나눔) → 선형 토크-속도 직선(\\(P_{\\max} = 0.25 T_s \\omega_{\\max}\\)) → PWM과 H-브리지(데드타임) + 최적 기어비 \\(N_{\\mathrm{opt}}\\)",
+          "chunks": [
+            "J_{\\mathrm{eq}} = J_r + \\frac{J_L}{N^2},\\qquad N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}"
+          ],
+          "note": "최대 출력점(0.5 ω_max) 효율은 50 %이므로 연속 운전은 고속 저토크(0.7–0.85 ω_max) + 감속기어를 씁니다."
+        },
+        {
+          "btn": "4. 스텝 모터와 유압 실린더",
+          "chain": "하프스텝(0.9°) 및 가감속 램프로 탈조 방지 · 복동 유압 실린더 캡 면적(전진) 대 환형 면적(후진) 비대칭 추력, 속도 산정",
+          "chunks": [
+            "F = p A,\\qquad v = \\frac{Q}{A},\\qquad P_{\\mathrm{motor}} = \\frac{p Q}{\\eta_p}"
+          ],
+          "note": "공기는 압축성이 커 위치 강성이 낮지만, 유압유는 비압축성이라 고하중 정밀 유지에 유리합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-position-strain-sensors",
+        "num": "7.1절",
+        "heading": "위치, 속도, 변형률 센서와 휘트스톤 브리지",
+        "topicTag": "광학 엔코더, 4X 쿼드러처, 그레이 코드, 스트레인 게이지, 게이지율, 휘트스톤 브리지, 온도 보상",
+        "defaultAsset": "fig-07-quadrature-counts",
+        "assets": [
+          "fig-07-quadrature-counts",
+          "fig-07-wheatstone-strain",
+          "causal-ch07-mecha"
+        ],
+        "beats": [
+          {
+            "id": "sec-position-strain-sensors-b1",
+            "anchor": "광학 증분 엔코더는 \\(90^{\\circ}\\) 위상차 A, B 채널의 4X 쿼드러처 디코딩으로 슬릿 수 \\(N\\)의 4배 각분해능(\\(\\Delta\\theta = \\frac{360^{\\circ}}{4N}\\))과 회전 방향을 검출하며, 절대 엔코더는 다비트 전환 오독을 막기 위해 그레이 코드를 씁니다.",
+            "prose": "회전 변위와 속도를 디지털로 읽는 대표 센서가 **광학 증분 엔코더(incremental encoder)**입니다. \\(90^{\\circ}\\) 위상차를 둔 두 채널 A, B의 상승·하강 에지를 모두 세는 **4X 쿼드러처 디코딩**으로 디스크 슬릿 수 \\(N\\)의 4배 해상도(\\(\\Delta\\theta = \\frac{360^{\\circ}}{4N}\\))와 회전 방향을 동시에 얻습니다.\n\n| 디코딩 배수 | 카운트 에지 기준 | 1회전당 카운트 수 | 1000선 디스크 각분해능 |\n|---|---|---|---|\n| **1X** | 채널 A 상승 에지만 | \\(N\\) | \\(0.3600^{\\circ}\\) |\n| **2X** | 채널 A 상승 + 하강 에지 | \\(2N\\) | \\(0.1800^{\\circ}\\) |\n| **4X** | 채널 A, B 양쪽 상승 + 하강 | \\(4N\\) | \\(0.0900^{\\circ}\\) |\n\n전원을 껐다 켜도 원점 복귀 없이 각도를 읽는 절대 엔코더는 자연 이진 코드(\\(3(0011) \\to 4(0100)\\) 시 3비트 동시 변화 오독) 대신 매 경계 1비트만 변하는 **그레이 코드** 디스크로 오차를 최대 1 LSB로 제한합니다. 고속 회전 시 출력 주파수는 \\(f_{\\mathrm{enc}} = 4N\\frac{\\mathrm{RPM}}{60}\\)(예: 1000선 4X, 3000 RPM → \\(200\\ \\mathrm{kHz}\\))에 이르므로 MCU 하드웨어 쿼드러처 카운터를 사용하며, 기계식 리미트 스위치 개방 시 플로팅을 막기 위해 풀업 또는 풀다운 저항을 연결합니다.",
+            "stageState": {
+              "assetId": "fig-07-quadrature-counts"
+            }
+          },
+          {
+            "id": "sec-position-strain-sensors-b2",
+            "anchor": "스트레인 게이지는 \\(\\mathrm{GF} = \\frac{\\Delta R}{R\\varepsilon_a}\\) 관계로 저항 변화를 만들고, 휘트스톤 브리지(쿼터 1배, 하프 2배, 풀 4배)와 3선식 및 더미 게이지(\\(R_4\\))로 온도 드리프트를 상쇄합니다.",
+            "prose": "금속 포일 **스트레인 게이지(strain gage)**는 변형률 \\(\\varepsilon_a = \\frac{\\Delta L}{L}\\)에 따른 길이 증가, 단면적 감소(\\(2\\nu\\)), 압저항 효과로 저항이 변하며, 콘스탄탄 포일 기준 **게이지율(gage factor, \\(\\mathrm{GF}\\))**은 약 \\(2.0\\)–\\(2.1\\)입니다.\n\n\\(\\mathrm{GF} = \\frac{\\Delta R}{R\\varepsilon_a} = 1 + 2\\nu + \\frac{\\Delta\\rho}{\\rho\\varepsilon_a}\\)\n\n미소한 저항 변화 \\(\\Delta R_1\\)은 **휘트스톤 브리지**([[계측공학@ch06:sec-bridge-circuits|계측공학 6장]])에서 차동 전압으로 변환되며, 3선식 결선(긴 리드선 온도 저항 \\(\\Delta R_w\\) 상쇄)과 하중 없는 동일 재질 시편의 **더미 게이지(\\(R_4\\))**로 온도 드리프트를 제거합니다.\n\n| 브리지 구성 | 활성 게이지 배치 | 미소 변형률 출력 근사식 | 비선형성 | 온도 보상 |\n|---|---|---|---|---|\n| **쿼터**(\\(\\frac{1}{4}\\)) | \\(R_1 = R+\\Delta R\\) | \\(\\frac{1}{4} V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_a\\) | 있음 | 더미 게이지(\\(R_4\\)) 필요 |\n| **하프**(\\(\\frac{1}{2}\\)) | \\(R_1=+\\Delta R,\\ R_4=-\\Delta R\\) | \\(\\frac{1}{2} V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_a\\) | 상쇄(선형) | 자동 보상 |\n| **풀(Full)** | 인장 2 + 압축 2 대칭 | \\(V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_a\\) | 완전 선형 | 자동 보상 |\n\n\\(\\Delta V_{\\mathrm{out}} \\approx \\frac{V_{\\mathrm{ex}}}{4}\\frac{\\Delta R_1}{R} = \\frac{1}{4} V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_a \\qquad \\left(\\text{정확식:}\\ V_{\\mathrm{ex}}\\frac{\\Delta R_1}{2(2R + \\Delta R_1)}\\right)\\)\n\n브리지 소비전력은 \\(P = \\frac{V_{\\mathrm{ex}}^2}{R}\\)이므로 \\(350\\ \\Omega\\) 게이지가 \\(120\\ \\Omega\\) 대비 자체 발열이 약 \\(\\frac{1}{3}\\)로 줄고(장기 정적 로드셀의 영점 드리프트와 크리프(일정 하중 아래 서서히 변형이 누적되는 현상) 억제), 리드선 둔감화(도선 저항 \\(\\le 0.1\\ \\%\\) 공칭 저항) 여유도 3배 넓어집니다. 압력용기 등 2축 응력 부재에서는 직교 게이지 두 개로 일반화 후크 법칙 \\(\\sigma_x = \\frac{E}{1-\\nu^2}(\\varepsilon_x + \\nu\\varepsilon_y)\\)을 적용합니다.",
+            "stageState": {
+              "assetId": "fig-07-wheatstone-strain"
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch07-s1-bridge-heat",
+          "title": "120 Ω 대 350 Ω 휘트스톤 브리지 자체 발열과 리드선 길이 비교",
+          "given": "여기전압 \\(V_{\\mathrm{ex}} = 10.0\\ \\mathrm{V}\\) 동일 저항 휘트스톤 브리지에서 \\(120\\ \\Omega\\) 게이지와 \\(350\\ \\Omega\\) 게이지의 소비전력과, \\(0.050\\ \\mathrm{\\Omega/m}\\) 리드선 저항을 공칭 저항의 \\(0.1\\ \\%\\) 이하로 유지하는 최대 단선 길이를 비교합니다.",
+          "steps": [
+            {
+              "text": "**1. 브리지 총 소비전력 비교:** 등가 저항 \\(R_{\\mathrm{eq}} = R\\)이므로 \\(P_{120} = \\frac{10.0^2}{120} = 0.833\\ \\mathrm{W}\\) (게이지당 \\(0.208\\ \\mathrm{W}\\)), \\(P_{350} = \\frac{10.0^2}{350} = 0.286\\ \\mathrm{W}\\)",
+              "note": "350 Ω 게이지는 120 Ω 대비 자체 발열이 약 3분의 1 수준으로 줄어 영점 드리프트 억제에 유리합니다."
+            },
+            {
+              "text": "**2. 리드선 둔감화 0.1 % 허용 저항:** \\(120\\ \\Omega\\)은 \\(0.120\\ \\Omega\\), \\(350\\ \\Omega\\)은 \\(0.350\\ \\Omega\\)입니다.",
+              "note": "3선식 결선으로 온도 드리프트는 상쇄해도 도선 저항 자체가 분모에 더해져 감도를 낮춥니다."
+            },
+            {
+              "text": "**3. 허용 단선 길이 산정:** \\(L_{120} = \\frac{0.120}{0.050} = 2.40\\ \\mathrm{m}\\), \\(L_{350} = \\frac{0.350}{0.050} = 7.00\\ \\mathrm{m}\\)",
+              "note": "장거리 산업 배선과 정밀 로드셀에 350 Ω 풀 브리지를 선호하는 핵심 정량 근거입니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-07-wheatstone-strain",
+            "kind": "circuit",
+            "groundClass": "device",
+            "title": "쿼터 브리지(1게이지 활성) 휘트스톤 회로 결선",
+            "svg": "<svg viewBox='0 10 612 330' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='여기 전압 Vex가 상하 레일에 인가되고 좌상단 활성 스트레인 게이지 R1+ΔR과 나머지 세 정밀 저항 R2, R3, R4 사이 중간 마디에서 극성이 명시된 차동 출력 전압 Vout을 측정하는 휘트스톤 브리지 회로'><g data-layer='active-branch'><text x='306' y='28' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>1게이지 활성(쿼터) 휘트스톤 브리지</text><path d='M144.00 62.00 L396.00 62.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='144.00' cy='62.00' r='4.00' fill='#3a4252'/><circle cx='236.00' cy='62.00' r='4.00' fill='#3a4252'/><text class='svg-math' x='132' y='67.0' text-anchor='end' fill='#c62828' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>ex</tspan></text><path d='M144.00 244.00 L396.00 244.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='144.00' cy='244.00' r='4.00' fill='#3a4252'/><circle cx='236.00' cy='244.00' r='4.00' fill='#3a4252'/><text x='132' y='249.0' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0 V</text><rect data-group='body' x='222' y='83' width='28' height='50' rx='4' fill='#fef2f2' fill-opacity='0.55' stroke='#c62828' stroke-width='1.1' stroke-dasharray='3 2'/><path d='M236.00 76.00 L236.00 88.00 L243.00 90.22 L229.00 94.67 L243.00 99.11 L229.00 103.56 L243.00 108.00 L229.00 112.44 L243.00 116.89 L229.00 121.33 L243.00 125.78 L236.00 128.00 L236.00 140.00' fill='none' stroke='#c62828' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/><line x1='214.0' y1='128.0' x2='251.0' y2='91.0' stroke='#c62828' stroke-width='1.8'/><path d='M258.0 84.0 L248.0 88.0 L254.0 94.0 Z' fill='#c62828' stroke='#c62828' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='198' y='105' text-anchor='end' fill='#c62828' font-size='15.06' font-weight='700'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'> + Δ</tspan><tspan font-style='italic'>R</tspan></text><text x='198' y='127' text-anchor='end' fill='#c62828' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>(활성 게이지)</text><path d='M236.00 62.00 L236.00 76.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M236.00 140.00 L236.00 154.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M236.00 167.00 L236.00 179.00 L243.00 181.22 L229.00 185.67 L243.00 190.11 L229.00 194.56 L243.00 199.00 L229.00 203.44 L243.00 207.89 L229.00 212.33 L243.00 216.78 L236.00 219.00 L236.00 231.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='218' y='204' text-anchor='end' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>4</tspan></text><path d='M236.00 154.00 L236.00 167.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M236.00 231.00 L236.00 244.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/></g><g data-layer='ref-out'><path d='M396.00 76.00 L396.00 88.00 L403.00 90.22 L389.00 94.67 L403.00 99.11 L389.00 103.56 L403.00 108.00 L389.00 112.44 L403.00 116.89 L389.00 121.33 L403.00 125.78 L396.00 128.00 L396.00 140.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='414' y='113' text-anchor='start' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>2</tspan></text><path d='M396.00 62.00 L396.00 76.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M396.00 140.00 L396.00 154.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M396.00 167.00 L396.00 179.00 L403.00 181.22 L389.00 185.67 L403.00 190.11 L389.00 194.56 L403.00 199.00 L389.00 203.44 L403.00 207.89 L389.00 212.33 L403.00 216.78 L396.00 219.00 L396.00 231.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='414' y='204' text-anchor='start' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>3</tspan></text><path d='M396.00 154.00 L396.00 167.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M396.00 231.00 L396.00 244.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='236.00' cy='154.00' r='4.00' fill='#3a4252'/><circle cx='396.00' cy='154.00' r='4.00' fill='#3a4252'/><path d='M236.00 154.00 L282.00 154.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M396.00 154.00 L350.00 154.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='282.00' cy='154.00' r='4.00' fill='#3a4252'/><circle cx='350.00' cy='154.00' r='4.00' fill='#3a4252'/><line class='guide' x1='288.00' y1='154.00' x2='344.00' y2='154.00' stroke='#2563eb' stroke-width='1.3' stroke-dasharray='4 3'/><text class='svg-math' x='282' y='138' text-anchor='middle' fill='#2563eb' font-size='15.06' font-weight='700'>−</text><text class='svg-math' x='350' y='138' text-anchor='middle' fill='#2563eb' font-size='15.06' font-weight='700'>+</text><text class='svg-math' x='316' y='178' text-anchor='middle' fill='#2563eb' font-size='15.06' font-weight='700'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>out</tspan></text><rect data-group='body' x='176' y='258' width='260' height='74' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.1'/><text class='svg-math' x='278' y='300' text-anchor='end' fill='#1e293b' font-size='15.06' font-weight='700'>Δ<tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>out</tspan><tspan dy='-2.5'> ≈</tspan></text><text class='svg-math' x='298' y='281' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'>1</text><line x1='288' y1='295' x2='308' y2='295' stroke='#1e293b' stroke-width='1.4'/><text class='svg-math' x='298' y='319' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'>4</text><text class='svg-math' x='338' y='300' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>ex</tspan></text><text class='svg-math' x='384' y='281' text-anchor='middle' fill='#c62828' font-size='15.06' font-weight='700'>Δ<tspan font-style='italic'>R</tspan></text><line x1='369' y1='295' x2='399' y2='295' stroke='#c62828' stroke-width='1.4'/><text class='svg-math' x='384' y='319' text-anchor='middle' fill='#c62828' font-size='15.06' font-weight='700'><tspan font-style='italic'>R</tspan></text></g></svg>",
+            "tabLabel": "쿼터 브리지 휘트스톤 결선"
+          },
+          {
+            "id": "fig-07-quadrature-counts",
+            "kind": "concept",
+            "groundClass": "other",
+            "title": "증분 엔코더 두 채널의 위상과 4체배 계수",
+            "tabLabel": "엔코더 4체배",
+            "svg": "<svg viewBox='0 9 700 308' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='A가 B보다 90도 앞서는 증분 엔코더. 한 주기에 두 채널의 네 에지를 차례로 셉니다.'><g data-layer='encoder-channels'><text x='350' y='29' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>A가 B보다 90° 앞서는 경우</text><text x='48' y='87' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>A</text><text x='48' y='156' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>B</text><line x1='118' y1='177' x2='118' y2='195' stroke='#a9b7c4' stroke-width='1.3' stroke-dasharray='4 4' class='guide'/><line x1='238' y1='177' x2='238' y2='195' stroke='#a9b7c4' stroke-width='1.3' stroke-dasharray='4 4' class='guide'/><line x1='358' y1='177' x2='358' y2='195' stroke='#a9b7c4' stroke-width='1.3' stroke-dasharray='4 4' class='guide'/><line x1='478' y1='177' x2='478' y2='195' stroke='#a9b7c4' stroke-width='1.3' stroke-dasharray='4 4' class='guide'/><path d='M 77 101 H 118 V 59 H 358 V 101 H 598 V 59 H 644' fill='none' stroke='#2c4a66' stroke-width='2.8' stroke-linejoin='round'/><path d='M 77 171 H 238 V 129 H 478 V 171 H 644' fill='none' stroke='#b85f28' stroke-width='2.8' stroke-linejoin='round'/></g><g data-layer='encoder-counts'><text x='49' y='221' text-anchor='middle' font-size='17.22' font-weight='700' fill='#6b6558'>AB</text><circle data-group='body' cx='118' cy='80' r='4.4' fill='#2c4a66'/><text x='178' y='221' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>10</text><text x='178' y='254' text-anchor='middle' font-size='17.22' font-weight='400' fill='#2c4a66'>A 상승</text><circle data-group='body' cx='238' cy='150' r='4.4' fill='#b85f28'/><text x='298' y='221' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>11</text><text x='298' y='254' text-anchor='middle' font-size='17.22' font-weight='400' fill='#b85f28'>B 상승</text><circle data-group='body' cx='358' cy='80' r='4.4' fill='#2c4a66'/><text x='418' y='221' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>01</text><text x='418' y='254' text-anchor='middle' font-size='17.22' font-weight='400' fill='#2c4a66'>A 하강</text><circle data-group='body' cx='478' cy='150' r='4.4' fill='#b85f28'/><text x='538' y='221' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>00</text><text x='538' y='254' text-anchor='middle' font-size='17.22' font-weight='400' fill='#b85f28'>B 하강</text><line x1='39' y1='273' x2='661' y2='273' stroke='#b8c4cd' stroke-width='1.4' stroke-linecap='round'/><text x='350' y='308' text-anchor='middle' font-size='17.22' font-weight='700' fill='#20242b'>4체배 · 1,000선이면 한 바퀴에 4,000카운트, 한 칸은 0.09°입니다.</text></g></svg>",
+            "numericLabels": "intentional"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech07-quarter-linear",
+            "note": "「1게이지 활성 브리지 출력은 저항 변화가 아무리 커져도 항상 비례 직선식 \\(\\Delta V_{\\mathrm{out}} = \\frac{V_{\\mathrm{ex}}}{4}\\frac{\\Delta R_1}{R}\\)과 정확히 일치한다」고 생각하기 쉽습니다. 그렇지 않습니다 — 정확한 전압 분배식은 \\(\\frac{V_{\\mathrm{ex}}\\Delta R_1}{2(2R + \\Delta R_1)}\\)이므로 분모의 \\(\\Delta R_1\\) 항 때문에 변화 폭이 커질수록 실제 출력이 직선식보다 점점 작아지는 오차가 생깁니다. 이렇게 믿기 쉬운 까닭은 미소 변화 근사식만 기억해 조건을 빠뜨리기 때문입니다. 큰 변화 구간이나 정밀 로드셀에서는 정확식을 쓰거나 하프, 풀 구성으로 비선형성을 상쇄합니다.",
+            "belief": "「1게이지 활성 휘트스톤 브리지 출력은 저항 변화 크기에 관계없이 항상 완전 선형이다」",
+            "refute": "분모에 \\(2R + \\Delta R_1\\) 항이 존재해 \\(\\Delta R_1\\)이 커질수록 실제 출력 전압이 직선 근사치보다 낮아집니다.",
+            "why": "\\(\\Delta R_1 \\ll 2R\\) 근사 조건을 생략하고 선형 식을 무조건 적용하기 때문입니다.",
+            "model": "큰 변화가 예상되면 정확한 분압식을 쓰거나 대칭 하프, 풀 브리지 구성을 선택합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch07-s1-01",
+            "title": "4X 엔코더 각분해능과 쿼터 브리지 출력 전압",
+            "prompt": "슬릿 수 \\(N = 500\\)인 2채널 증분 엔코더에 4X 디코딩을 적용했을 때 각분해능 \\(\\Delta\\theta\\) (도)는 얼마이며, 게이지율 \\(\\mathrm{GF} = 2.10\\), 변형률 \\(\\varepsilon = 800\\times 10^{-6}\\)인 쿼터 브리지(\\(V_{\\mathrm{ex}} = 10.00\\ \\mathrm{V}\\))의 출력 전압의 크기는 1차 근사로 얼마인가요?",
+            "answer": "\\(\\Delta\\theta = \\frac{360^{\\circ}}{4\\times 500} = 0.1800^{\\circ}\\), \\(|\\Delta V_{\\mathrm{out}}|\\approx \\frac{1}{4}(10.00)(2.10)(800\\times 10^{-6}) = 4.20\\ \\mathrm{mV}\\)"
+          }
+        ],
+        "firstMove": {
+          "title": "더미 게이지 배치 위치와 쿼터 브리지 비선형 대책 선택",
+          "prompt": "야외 교량의 스트레인 게이지 온도 드리프트를 상쇄하기 위한 더미 게이지 배치 가지와, 대변형 구간에서 쿼터 브리지 비선형 오차를 없애는 대책을 고르시오.",
+          "slot1Label": "① 활성 게이지(\\(R_1\\))의 온도 겉보기 변형률을 상쇄하는 더미 게이지 배치",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "같은 온도의 무하중 게이지를 대각 가지에 배치"
+            },
+            {
+              "id": "b",
+              "label": "같은 온도의 무하중 게이지를 인접 가지에 배치"
+            },
+            {
+              "id": "c",
+              "label": "온도가 일정한 별도 게이지를 인접 가지에 배치"
+            }
+          ],
+          "slot2Label": "② 대변형률 구간에서 쿼터 브리지 비선형 오차를 해결하는 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "여기 전압을 키운 뒤 선형 근사를 유지"
+            },
+            {
+              "id": "y",
+              "label": "실제 저항을 넣은 분압식으로 역산"
+            },
+            {
+              "id": "z",
+              "label": "증폭 이득을 낮추고 영점만 재조정"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "y",
+          "okMsg": "온도에 같은 비율로 반응하는 더미 게이지를 인접 가지에 두면 온도 항이 상쇄됩니다. 쿼터 브리지 출력의 크기는 \\(\\frac{V_{\\mathrm{ex}}|\\Delta R_1|}{2(2R+\\Delta R_1)}\\)입니다. 이 분모 변화까지 반영해야 합니다.",
+          "errMsg": "온도 보상은 인접 가지(R_1과 R_4)가 같은 비율로 변해야 상쇄되며, 대변형은 정확식이나 하프, 풀 브리지로 해결합니다."
+        }
+      },
+      {
+        "id": "sec-temp-accel-sensors",
+        "num": "7.2절",
+        "heading": "온도 센서, 가속도계와 진동 계측",
+        "topicTag": "백금 RTD, 열전대, 냉접점 보상(CJC), 2차 지진형 센서, 가속도계, 진동계, MEMS 정전용량",
+        "defaultAsset": "fig-07-pt100-cjc",
+        "assets": [
+          "fig-07-pt100-cjc",
+          "fig-07-accel-frf",
+          "causal-ch07-mecha"
+        ],
+        "beats": [
+          {
+            "id": "sec-temp-accel-sensors-b1",
+            "anchor": "백금 RTD는 \\(R(T) = R_0[1 + \\alpha(T - T_0)]\\) 선형 저항으로 3선 또는 4선 결선을 쓰며, 열전대는 이종 금속 제벡 전압을 계측하므로 기준 접점 온도를 더하는 냉접점 보상(CJC)이 필수입니다.",
+            "prose": "열 제어에 쓰이는 대표 온도 센서 네 가지는 측정 범위, 직선성, 감도에 따라 선택합니다. 백금 **RTD(Pt100)**는 \\(0\\ ^{\\circ}\\mathrm{C}\\)에서 \\(100\\ \\Omega\\), \\(\\alpha \\approx 0.00385\\ ^{\\circ}\\mathrm{C}^{-1}\\)로 직선성이 우수하며, 원거리 2선 배선의 도선 저항 오차(약 \\(0.385\\ \\Omega/^{\\circ}\\mathrm{C}\\))를 막기 위해 3선식 또는 4선식 켈빈 결선을 씁니다. **열전대(thermocouple)**는 두 금속 접점의 온도 차에 비례한 제벡(Seebeck) 전압을 내므로 기준 접점 온도 \\(T_{\\mathrm{ref}}\\)를 별도 측정해 더하는 **냉접점 보상(CJC)**이 필수입니다.\n\n\\(R(T) = R_0[1 + \\alpha(T - T_0)], \\qquad V(T_m, 0) = V_{\\mathrm{meas}}(T_m, T_{\\mathrm{ref}}) + V(T_{\\mathrm{ref}}, 0)\\)\n\n| 온도 센서 | 동작 원리 | 대표 범위 | 장점과 주의점 |\n|---|---|---|---|\n| **열전대(J, K, T)** | 제벡 효과(전압) | \\(-200\\)–\\(1250\\ ^{\\circ}\\mathrm{C}\\) | 초광범위 및 견고함, **CJC 필수**, 비선형과 \\(\\mu\\mathrm{V/^{\\circ}C}\\) 저감도 |\n| **RTD (Pt100)** | 백금 저항 선형 증가 | \\(-200\\)–\\(650\\ ^{\\circ}\\mathrm{C}\\) | 최고 정밀도와 직선성, 느린 응답과 자체 발열 주의 |\n| **서미스터(NTC)** | 반도체 저항 지수 감소 | \\(-50\\)–\\(150\\ ^{\\circ}\\mathrm{C}\\) | 매우 높은 감도, 강한 비선형(Steinhart-Hart) |\n| **IC 센서(LM35)** | 실리콘 밴드갭 전압 | \\(-55\\)–\\(150\\ ^{\\circ}\\mathrm{C}\\) | \\(10\\ \\mathrm{mV/^{\\circ}C}\\) 선형 출력, 직결 용이 |\n\n중간 금속의 법칙 덕분에 구리 단자대 양쪽 온도가 같으면 열전대 전압은 바뀌지 않으며, J형(약 \\(52\\ \\mu\\mathrm{V/^{\\circ}C}\\))은 중저온, K형(약 \\(41\\ \\mu\\mathrm{V/^{\\circ}C}\\))은 고온 열처리로, T형은 극저온 정밀 실험에 주로 씁니다.",
+            "stageState": {
+              "assetId": "fig-07-pt100-cjc"
+            }
+          },
+          {
+            "id": "sec-temp-accel-sensors-b2",
+            "anchor": "2차 지진형 센서는 주파수 비 \\(r = \\frac{\\omega}{\\omega_n} \\le 0.3\\)에서 가속도계(\\(X_r \\approx \\frac{A_{\\mathrm{in}}}{\\omega_n^2}\\), 최적 \\(\\zeta \\approx 0.707\\))로, \\(r \\ge 3\\)에서 변위를 직접 재는 진동계(\\(X_r \\approx X_{\\mathrm{in}}\\))로 동작합니다.",
+            "prose": "[[ch04:sec-second-order-response|4장]]에서 다룬 질량 \\(m\\), 스프링 \\(k\\), 댐퍼 \\(b\\)를 케이스 안에 담은 **2차 지진형(seismic) 센서**는 케이스 변위 \\(x_{\\mathrm{in}}(t)\\)에 대해 상대 변위 운동방정식 \\(m\\ddot{x}_r + b\\dot{x}_r + k x_r = -m\\ddot{x}_{\\mathrm{in}}\\)을 따릅니다. 정현파 진동 \\(x_{\\mathrm{in}} = X_{\\mathrm{in}}\\sin(\\omega t)\\)의 상대 변위 진폭 \\(X_r\\)과 위상 지연 \\(\\phi_r\\)은 주파수 비 \\(r = \\frac{\\omega}{\\omega_n}\\)에 따라 두 영역으로 갈립니다.\n\n\\(X_r = \\frac{r^2 X_{\\mathrm{in}}}{\\sqrt{(1 - r^2)^2 + (2\\zeta r)^2}} = \\frac{\\omega^2 X_{\\mathrm{in}}}{\\omega_n^2\\sqrt{(1 - r^2)^2 + (2\\zeta r)^2}}, \\qquad \\phi_r = \\mathrm{atan2}(2\\zeta r,\\, 1 - r^2) \\quad (0 < \\phi_r < \\pi)\\)\n\n(위상 지연 \\(\\phi_r\\)은 \\(r < 1\\)인 가속도계 영역에서는 \\(\\tan^{-1}\\!\\left(\\frac{2\\zeta r}{1 - r^2}\\right)\\)와 같지만, \\(r > 1\\)인 진동계 영역에서는 \\(1 - r^2 < 0\\)이므로 단일인수 \\(\\tan^{-1}\\)에 \\(\\pi\\)를 더해 \\(\\tan^{-1}\\!\\left(\\frac{2\\zeta r}{1 - r^2}\\right) + \\pi\\)로 계산해야 \\(r \\to \\infty\\)에서 \\(\\phi_r \\to 180^{\\circ}\\)로 수렴합니다.)\n\n- **가속도계(\\(\\omega \\ll \\omega_n\\), 보통 \\(r \\le 0.3\\)):** 분모가 \\(1\\)에 가까워 \\(X_r \\approx \\frac{A_{\\mathrm{in}}}{\\omega_n^2}\\)로 입력 가속도 진폭에 비례합니다. 높은 \\(\\omega_n\\)과 최적 감쇠비 \\(\\zeta \\approx 0.707\\)이 요구되며, MEMS 정전용량 가속도계는 수 kHz–수십 kHz의 높은 \\(\\omega_n\\)과 직류(\\(0\\ \\mathrm{Hz}\\)) 중력 경사각 계측이 가능합니다.\n- **진동계(\\(\\omega \\gg \\omega_n\\), \\(r \\ge 3\\)):** 분모가 \\(r^2\\)으로 지배되어 \\(X_r \\approx X_{\\mathrm{in}}\\)로 질량이 공간에 정지한 채 변위 진폭을 직접 가리키므로 무거운 질량과 무른 스프링으로 \\(\\omega_n\\)을 낮춥니다.\n- **절대변위 전달률(기초 가진):** 질량의 절대변위 \\(x_{\\mathrm{out}} = x_{\\mathrm{in}} + x_r\\)를 복소 페이저로 합치면 \\(\\frac{\\mathbf{X}_{\\mathrm{out}}}{\\mathbf{X}_{\\mathrm{in}}} = 1 + \\frac{r^2}{(1-r^2)+j2\\zeta r} = \\frac{1+j2\\zeta r}{(1-r^2)+j2\\zeta r}\\)이므로 질량의 절대변위 진폭은 다음과 같습니다.\n\n\\(X_{\\mathrm{out}} = X_{\\mathrm{in}}\\frac{\\sqrt{1 + (2\\zeta r)^2}}{\\sqrt{(1 - r^2)^2 + (2\\zeta r)^2}}\\)",
+            "stageState": {
+              "assetId": "fig-07-accel-frf"
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch07-s2-cjc",
+          "title": "J형 열전대 냉접점 보상(CJC) 온도 환산",
+          "given": "평균 감도가 \\(0.0527\\ \\mathrm{mV/^{\\circ}C}\\)인 J형 열전대의 기준 접점이 실내 \\(25.0\\ ^{\\circ}\\mathrm{C}\\)에 놓여 있을 때 계측 전압이 \\(10.0\\ \\mathrm{mV}\\)로 읽혔습니다. 냉접점 보상을 적용한 실제 측정 온도를 구합니다.",
+          "steps": [
+            {
+              "text": "**1. 기준 접점 보정 전압 산정:** \\(V(25.0, 0) \\approx 0.0527\\ \\mathrm{mV/^{\\circ}C} \\times 25.0\\ ^{\\circ}\\mathrm{C} = 1.32\\ \\mathrm{mV}\\)",
+              "note": "실내 기준 접점과 \\(0\\ ^{\\circ}\\mathrm{C}\\) 빙점 사이의 제벡 전압을 따로 계산합니다."
+            },
+            {
+              "text": "**2. 0 °C 기준 환산 전압 합산:** \\(V(T_m, 0) = 10.0 + 1.32 = 11.32\\ \\mathrm{mV}\\)",
+              "note": "온도가 아니라 전압 단위로 먼저 더한 뒤 표준 열전대 표나 감도로 온도를 환산합니다."
+            },
+            {
+              "text": "**3. 실제 측정 온도 도출:** \\(T_m = \\frac{11.32}{0.0527} \\approx 215\\ ^{\\circ}\\mathrm{C}\\)",
+              "note": "냉접점 보상을 빠뜨리면 실내 온도만큼인 약 \\(25\\ ^{\\circ}\\mathrm{C}\\) 낮게 오독합니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-07-accel-frf",
+            "kind": "plot",
+            "groundClass": "process",
+            "title": "2차 지진형 가속도계 정규화 진폭 응답과 유효 대역",
+            "svg": "<svg viewBox='0 -26 612 350' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='2차 지진형 가속도계는 감쇠비 0.707일 때 가장 평탄한 응답을 보이며 감쇠가 작으면 r=1 부근에서 큰 공진 피크가 생기므로 r 0.3 이하 대역에서 사용해야 한다'><g data-layer='band-axes'><text x='306.0' y='-8.0' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>2차 지진형 가속도계 주파수 응답과 유효 대역</text><rect data-group=\"body\" x='96.0' y='48.0' width='69.6' height='172.0' fill='#dcfce7' opacity='0.55'/><line x1='206.0' y1='100.0' x2='177.0' y2='100.0' stroke='#15803d' stroke-width='1.8'/><path d='M177.0 95.8 L177.0 104.2 L167.0 100.0 Z' fill='#15803d' stroke='#15803d' stroke-width='0.75' stroke-linejoin='round'/><text x='212.0' y='105.0' text-anchor='start' fill='#15803d' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>유효</text><text x='86.0' y='225.0' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0.0</text><line data-group=\"dim\" class='dim' x1='96.0' y1='185.6' x2='560.0' y2='185.6' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round' stroke-dasharray='4 4'/><text x='86.0' y='190.6' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0.5</text><line data-group=\"dim\" class='dim' x1='96.0' y1='151.2' x2='560.0' y2='151.2' stroke='#94a3b8' stroke-width='1.0' stroke-linecap='round' stroke-dasharray='4 4'/><text x='86.0' y='156.2' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1.0</text><line data-group=\"dim\" class='dim' x1='96.0' y1='116.8' x2='376.0' y2='116.8' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round' stroke-dasharray='4 4'/><text x='86.0' y='121.8' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1.5</text><line data-group=\"dim\" class='dim' x1='96.0' y1='82.4' x2='376.0' y2='82.4' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round' stroke-dasharray='4 4'/><text x='86.0' y='87.4' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>2.0</text><line data-group=\"dim\" class='dim' x1='96.0' y1='48.0' x2='376.0' y2='48.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round' stroke-dasharray='4 4'/><text x='86.0' y='53.0' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>2.5</text><text x='96.0' y='241.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0.0</text><line data-group=\"dim\" class='dim' x1='165.6' y1='48.0' x2='165.6' y2='220.0' stroke='#94a3b8' stroke-width='1.0' stroke-linecap='round' stroke-dasharray='4 4'/><text x='165.6' y='241.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0.3</text><text x='212.0' y='241.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0.5</text><line data-group=\"dim\" class='dim' x1='328.0' y1='48.0' x2='328.0' y2='220.0' stroke='#94a3b8' stroke-width='1.0' stroke-linecap='round' stroke-dasharray='4 4'/><text x='328.0' y='241.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1.0</text><text x='444.0' y='241.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1.5</text><text x='560.0' y='241.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>2.0</text><line x1='96.0' y1='48.0' x2='96.0' y2='220.0' stroke='#1e293b' stroke-width='1.5' stroke-linecap='round'/><line x1='96.0' y1='220.0' x2='560.0' y2='220.0' stroke='#1e293b' stroke-width='1.5' stroke-linecap='round'/><text class='svg-math' x='96.0' y='34.0' text-anchor='start' fill='#1e293b' font-size='15.06'>정규화 이득 <tspan font-style='italic'>M</tspan>(<tspan font-style='italic'>r</tspan>)</text><text class='svg-math' x='328.0' y='266.0' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'>주파수 비 <tspan font-style='italic'>r</tspan></text></g><g data-layer='frf-curves'><polyline fill='none' stroke='#c62828' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round' points='96.0,151.2 98.9,151.2 101.8,151.2 104.7,151.1 107.6,151.0 110.5,151.0 113.4,150.9 116.3,150.7 119.2,150.6 122.1,150.4 125.0,150.2 127.9,150.0 130.8,149.8 133.7,149.6 136.6,149.3 139.5,149.0 142.4,148.7 145.3,148.4 148.2,148.0 151.1,147.7 154.0,147.3 156.9,146.8 159.8,146.4 162.7,145.9 165.6,145.4 168.5,144.9 171.4,144.3 174.3,143.7 177.2,143.1 180.1,142.5 183.0,141.8 185.9,141.1 188.8,140.3 191.7,139.5 194.6,138.7 197.5,137.9 200.4,137.0 203.3,136.0 206.2,135.1 209.1,134.0 212.0,133.0 214.9,131.9 217.8,130.7 220.7,129.5 223.6,128.2 226.5,126.9 229.4,125.6 232.3,124.1 235.2,122.7 238.1,121.1 241.0,119.5 243.9,117.9 246.8,116.2 249.7,114.4 252.6,112.6 255.5,110.7 258.4,108.8 261.3,106.8 264.2,104.8 267.1,102.7 270.0,100.6 272.9,98.5 275.8,96.4 278.7,94.2 281.6,92.2 284.5,90.1 287.4,88.1 290.3,86.2 293.2,84.5 296.1,82.8 299.0,81.4 301.9,80.1 304.8,79.2 307.7,78.4 310.6,78.0 313.5,77.9 316.4,78.1 319.3,78.7 322.2,79.6 325.1,80.8 328.0,82.4 330.9,84.3 333.8,86.4 336.7,88.8 339.6,91.4 342.5,94.1 345.4,97.0 348.3,100.1 351.2,103.1 354.1,106.3 357.0,109.4 359.9,112.5 362.8,115.6 365.7,118.7 368.6,121.7 371.5,124.7 374.4,127.5 377.3,130.3 380.2,133.0 383.1,135.6 386.0,138.2 388.9,140.6 391.8,143.0 394.7,145.2 397.6,147.4 400.5,149.5 403.4,151.5 406.3,153.5 409.2,155.3 412.1,157.1 415.0,158.9 417.9,160.5 420.8,162.1 423.7,163.6 426.6,165.1 429.5,166.5 432.4,167.9 435.3,169.2 438.2,170.4 441.1,171.6 444.0,172.8 446.9,173.9 449.8,175.0 452.7,176.1 455.6,177.1 458.5,178.0 461.4,179.0 464.3,179.9 467.2,180.8 470.1,181.6 473.0,182.4 475.9,183.2 478.8,184.0 481.7,184.7 484.6,185.4 487.5,186.1 490.4,186.8 493.3,187.5 496.2,188.1 499.1,188.7 502.0,189.3 504.9,189.9 507.8,190.4 510.7,191.0 513.6,191.5 516.5,192.0 519.4,192.5 522.3,193.0 525.2,193.5 528.1,193.9 531.0,194.4 533.9,194.8 536.8,195.2 539.7,195.6 542.6,196.0 545.5,196.4 548.4,196.8 551.3,197.2 554.2,197.5 557.1,197.9 560.0,198.2'/><polyline fill='none' stroke='#2563eb' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round' points='96.0,151.2 98.9,151.2 101.8,151.2 104.7,151.2 107.6,151.2 110.5,151.2 113.4,151.2 116.3,151.2 119.2,151.2 122.1,151.2 125.0,151.2 127.9,151.2 130.8,151.2 133.7,151.2 136.6,151.2 139.5,151.2 142.4,151.3 145.3,151.3 148.2,151.3 151.1,151.3 154.0,151.3 156.9,151.4 159.8,151.4 162.7,151.4 165.6,151.5 168.5,151.5 171.4,151.6 174.3,151.6 177.2,151.7 180.1,151.8 183.0,151.9 185.9,152.0 188.8,152.1 191.7,152.2 194.6,152.3 197.5,152.4 200.4,152.6 203.3,152.7 206.2,152.9 209.1,153.1 212.0,153.2 214.9,153.5 217.8,153.7 220.7,153.9 223.6,154.1 226.5,154.4 229.4,154.7 232.3,155.0 235.2,155.3 238.1,155.6 241.0,155.9 243.9,156.3 246.8,156.6 249.7,157.0 252.6,157.4 255.5,157.8 258.4,158.2 261.3,158.6 264.2,159.1 267.1,159.6 270.0,160.0 272.9,160.5 275.8,161.0 278.7,161.5 281.6,162.0 284.5,162.6 287.4,163.1 290.3,163.7 293.2,164.2 296.1,164.8 299.0,165.4 301.9,165.9 304.8,166.5 307.7,167.1 310.6,167.7 313.5,168.3 316.4,168.9 319.3,169.5 322.2,170.1 325.1,170.7 328.0,171.3 330.9,172.0 333.8,172.6 336.7,173.2 339.6,173.8 342.5,174.4 345.4,175.0 348.3,175.6 351.2,176.2 354.1,176.8 357.0,177.3 359.9,177.9 362.8,178.5 365.7,179.1 368.6,179.6 371.5,180.2 374.4,180.8 377.3,181.3 380.2,181.8 383.1,182.4 386.0,182.9 388.9,183.4 391.8,183.9 394.7,184.5 397.6,185.0 400.5,185.5 403.4,185.9 406.3,186.4 409.2,186.9 412.1,187.4 415.0,187.8 417.9,188.3 420.8,188.7 423.7,189.2 426.6,189.6 429.5,190.0 432.4,190.4 435.3,190.9 438.2,191.3 441.1,191.7 444.0,192.1 446.9,192.4 449.8,192.8 452.7,193.2 455.6,193.6 458.5,193.9 461.4,194.3 464.3,194.6 467.2,195.0 470.1,195.3 473.0,195.6 475.9,196.0 478.8,196.3 481.7,196.6 484.6,196.9 487.5,197.2 490.4,197.5 493.3,197.8 496.2,198.1 499.1,198.4 502.0,198.6 504.9,198.9 507.8,199.2 510.7,199.4 513.6,199.7 516.5,200.0 519.4,200.2 522.3,200.5 525.2,200.7 528.1,200.9 531.0,201.2 533.9,201.4 536.8,201.6 539.7,201.9 542.6,202.1 545.5,202.3 548.4,202.5 551.3,202.7 554.2,202.9 557.1,203.1 560.0,203.3'/><polyline fill='none' stroke='#b45309' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round' points='96.0,151.2 98.9,151.2 101.8,151.2 104.7,151.3 107.6,151.4 110.5,151.5 113.4,151.6 116.3,151.7 119.2,151.9 122.1,152.1 125.0,152.3 127.9,152.5 130.8,152.7 133.7,153.0 136.6,153.2 139.5,153.5 142.4,153.8 145.3,154.2 148.2,154.5 151.1,154.9 154.0,155.2 156.9,155.6 159.8,156.0 162.7,156.5 165.6,156.9 168.5,157.3 171.4,157.8 174.3,158.2 177.2,158.7 180.1,159.2 183.0,159.7 185.9,160.2 188.8,160.7 191.7,161.2 194.6,161.7 197.5,162.3 200.4,162.8 203.3,163.3 206.2,163.9 209.1,164.4 212.0,165.0 214.9,165.5 217.8,166.1 220.7,166.6 223.6,167.2 226.5,167.7 229.4,168.3 232.3,168.9 235.2,169.4 238.1,170.0 241.0,170.5 243.9,171.1 246.8,171.6 249.7,172.2 252.6,172.7 255.5,173.3 258.4,173.8 261.3,174.4 264.2,174.9 267.1,175.4 270.0,176.0 272.9,176.5 275.8,177.0 278.7,177.5 281.6,178.0 284.5,178.6 287.4,179.1 290.3,179.6 293.2,180.1 296.1,180.5 299.0,181.0 301.9,181.5 304.8,182.0 307.7,182.5 310.6,182.9 313.5,183.4 316.4,183.8 319.3,184.3 322.2,184.7 325.1,185.2 328.0,185.6 330.9,186.0 333.8,186.4 336.7,186.9 339.6,187.3 342.5,187.7 345.4,188.1 348.3,188.5 351.2,188.9 354.1,189.3 357.0,189.6 359.9,190.0 362.8,190.4 365.7,190.7 368.6,191.1 371.5,191.5 374.4,191.8 377.3,192.1 380.2,192.5 383.1,192.8 386.0,193.2 388.9,193.5 391.8,193.8 394.7,194.1 397.6,194.4 400.5,194.7 403.4,195.0 406.3,195.3 409.2,195.6 412.1,195.9 415.0,196.2 417.9,196.5 420.8,196.8 423.7,197.0 426.6,197.3 429.5,197.6 432.4,197.8 435.3,198.1 438.2,198.3 441.1,198.6 444.0,198.8 446.9,199.1 449.8,199.3 452.7,199.5 455.6,199.8 458.5,200.0 461.4,200.2 464.3,200.5 467.2,200.7 470.1,200.9 473.0,201.1 475.9,201.3 478.8,201.5 481.7,201.7 484.6,201.9 487.5,202.1 490.4,202.3 493.3,202.5 496.2,202.7 499.1,202.9 502.0,203.1 504.9,203.2 507.8,203.4 510.7,203.6 513.6,203.8 516.5,203.9 519.4,204.1 522.3,204.3 525.2,204.4 528.1,204.6 531.0,204.8 533.9,204.9 536.8,205.1 539.7,205.2 542.6,205.4 545.5,205.5 548.4,205.7 551.3,205.8 554.2,206.0 557.1,206.1 560.0,206.2'/><rect data-group=\"body\" x='382' y='44' width='176' height='84' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.1' rx='5'/><line x1='392.0' y1='65.0' x2='416.0' y2='65.0' stroke='#c62828' stroke-width='2.4' stroke-linecap='round'/><text class='svg-math' x='424.0' y='70.0' text-anchor='start' fill='#c62828' font-size='15.06'><tspan font-style='italic'>ζ</tspan> = 0.25 (공진)</text><line x1='392.0' y1='88.0' x2='416.0' y2='88.0' stroke='#2563eb' stroke-width='2.4' stroke-linecap='round'/><text class='svg-math' x='424.0' y='93.0' text-anchor='start' fill='#2563eb' font-size='15.06'><tspan font-style='italic'>ζ</tspan> = 0.707 (최적)</text><line x1='392.0' y1='111.0' x2='416.0' y2='111.0' stroke='#b45309' stroke-width='2.4' stroke-linecap='round'/><text class='svg-math' x='424.0' y='116.0' text-anchor='start' fill='#b45309' font-size='15.06'><tspan font-style='italic'>ζ</tspan> = 1.0 (임계감쇠)</text><rect data-group='body' x='164' y='280' width='328' height='38' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.1'/><text class='svg-math' x='328' y='305' text-anchor='middle' fill='#0f172a' font-size='15.06' font-weight='700'><tspan font-style='italic'>M</tspan>(<tspan font-style='italic'>r</tspan>) = [(1 − <tspan font-style='italic'>r</tspan>²)² + (2<tspan font-style='italic'>ζr</tspan>)²]<tspan dy='-5' font-size='85%'>−0.5</tspan></text></g></svg>",
+            "tabLabel": "지진형 가속도계 주파수 응답"
+          },
+          {
+            "id": "fig-07-pt100-cjc",
+            "kind": "concept",
+            "groundClass": "other",
+            "title": "백금 저항 온도계와 열전대의 온도 환산 원리",
+            "tabLabel": "Pt100과 냉접점",
+            "svg": "<svg viewBox='0 8 700 316' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Pt100의 저항 증가와 열전대 측정 전압에 냉접점 보상 전압을 더하는 원리'><g data-layer='pt100'><text x='176' y='30' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>백금 RTD · Pt100</text><text x='176' y='65' text-anchor='middle' font-size='17.22' font-weight='400' fill='#2c4a66'>저항의 선형 근사</text><line x1='58' y1='92' x2='58' y2='237' stroke='#2c4a66' stroke-width='1.7' stroke-linecap='round'/><line x1='58' y1='237' x2='304' y2='237' stroke='#2c4a66' stroke-width='1.7' stroke-linecap='round'/><path d='M 58 209 L 271 115' fill='none' stroke='#2c4a66' stroke-width='2.6' stroke-linejoin='round'/><circle data-group='body' cx='58' cy='209' r='4.4' fill='#2c4a66'/><circle data-group='body' cx='271' cy='115' r='4.4' fill='#2c4a66'/><text x='110' y='139' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>100 Ω</text><text x='250' y='96' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>138.5 Ω</text><text x='58' y='266' text-anchor='middle' font-size='17.22' font-weight='400' fill='#20242b'>0 °C</text><text x='271' y='266' text-anchor='middle' font-size='17.22' font-weight='400' fill='#20242b'>100 °C</text><text x='176' y='309' text-anchor='middle' font-size='17.22' font-weight='700' fill='#2c4a66'>1 °C당 약 0.385 Ω 증가</text></g><line x1='347' y1='13' x2='347' y2='319' stroke='#b8c4cd' stroke-width='1.4' stroke-linecap='round'/><g data-layer='cold-junction'><text x='522' y='30' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>열전대 · 냉접점 보상</text><text x='522' y='65' text-anchor='middle' font-size='17.22' font-weight='400' fill='#b85f28'>기준 접점을 0 °C로 환산</text><rect data-group='body' x='379' y='88' width='284' height='50' rx='8' fill='#f7ece2' stroke='#b85f28' stroke-width='1.7'/><text x='521' y='119' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>측정 전압  (측정점, 기준점)</text><text x='521' y='166' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>+</text><rect data-group='body' x='379' y='181' width='284' height='50' rx='8' fill='#f7ece2' stroke='#b85f28' stroke-width='1.7'/><text x='521' y='212' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>보상 전압  (기준점, 0 °C)</text><text x='521' y='262' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>=</text><text x='521' y='306' text-anchor='middle' font-size='17.22' font-weight='700' fill='#b85f28'>환산 전압  (측정점, 0 °C)</text></g></svg>",
+            "numericLabels": "intentional"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech07-accel-bw",
+            "note": "「어떤 가속도계라도 고유진동수 \\(f_n\\)까지만 측정할 수 있고, \\(f_n\\)의 \\(90\\ \\%\\) 주파수에서도 정확히 가속도를 잰다」고 생각하기 쉽습니다. 그렇지 않습니다 — \\(\\zeta = 0.707\\)을 맞추어도 \\(r > 0.3\\)–\\(0.5\\) 구간부터 분모 \\(\\sqrt{(1-r^2)^2 + (2\\zeta r)^2}\\)가 \\(1\\)에서 벗어나거나 위상 왜곡이 커지며, 특히 압전 가속도계처럼 감쇠가 극히 작은 센서는 \\(f_n\\) 근처에서 수십 배 공진 오차가 폭발합니다. 따라서 측정 대역 상한은 보통 \\(f_n\\)의 \\(20\\)–\\(30\\ \\%\\) 안쪽으로 잡습니다.",
+            "belief": "「가속도계는 고유진동수 f_n 바로 아래 주파수까지 오차 없이 가속도를 측정한다」",
+            "refute": "\\(r = \\frac{f}{f_n}\\)이 커질수록 \\(1 - r^2\\) 항과 공진 피크 때문에 진폭 오차가 급증합니다.",
+            "why": "이상 근사 조건인 \\(\\omega \\ll \\omega_n\\)을 \\(\\omega < \\omega_n\\) 전체로 확대 해석하기 때문입니다.",
+            "model": "가속도계의 유효 대역폭은 공진 주파수보다 훨씬 낮은 \\(r \\le 0.3\\) 영역으로 제한해 선정합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch07-s2-01",
+            "title": "저주파 영역 가속도계 상대 변위에서 가속도 환산",
+            "prompt": "고유진동수 \\(\\omega_n = 1000\\ \\mathrm{rad/s}\\)인 가속도계로 저주파 진동(\\(\\omega \\ll \\omega_n\\))의 상대 변위 진폭 \\(X_r = 2.00\\times 10^{-5}\\ \\mathrm{m}\\)를 읽었을 때 계측된 가속도 진폭은 몇 \\(\\mathrm{m/s^2}\\)인가요?",
+            "answer": "\\(a_{\\mathrm{meas}} = \\omega_n^2 X_r = (1000)^2 (2.00\\times 10^{-5}) = 20.0\\ \\mathrm{m/s^2}\\)"
+          }
+        ],
+        "firstMove": {
+          "title": "지진형 센서의 가속도계 대 진동계 영역 판별",
+          "prompt": "고유진동수 \\(f_n = 2\\ \\mathrm{Hz}\\)인 지진형 센서로 \\(100\\ \\mathrm{Hz}\\) 기계 진동을 잴 때의 동작 모드와, 가속도계의 유효 대역폭 상한 기준을 고르시오.",
+          "slot1Label": "① \\(f_n = 2\\ \\mathrm{Hz}\\) 센서로 \\(100\\ \\mathrm{Hz}\\)(\\(r = 50\\)) 진동 측정 시 동작 모드",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "가속도에 비례하는 저주파 영역"
+            },
+            {
+              "id": "b",
+              "label": "공진 증폭을 이용하는 영역"
+            },
+            {
+              "id": "c",
+              "label": "변위 진폭을 읽는 진동계 영역"
+            }
+          ],
+          "slot2Label": "② 이 절의 근사 기준으로 잡는 지진형 가속도계 측정 대역의 상한",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "약 \\(0.8f_n\\)~\\(1.0f_n\\)"
+            },
+            {
+              "id": "y",
+              "label": "약 \\(3.0f_n\\)~\\(5.0f_n\\)"
+            },
+            {
+              "id": "z",
+              "label": "약 \\(0.2f_n\\)~\\(0.3f_n\\)"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "z",
+          "okMsg": "주파수비 50에서는 상대변위의 진폭이 입력 변위 진폭에 가까워집니다. 가속도에 비례하는 영역은 이와 반대인 저주파 쪽입니다. 실제 상한은 감쇠비와 허용오차에 따라 달라집니다.",
+          "errMsg": "가속도계는 ω << ω_n(r <= 0.3), 진동계는 ω >> ω_n(r >= 3) 영역에서 동작합니다."
+        }
+      },
+      {
+        "id": "sec-dc-motor-drive",
+        "num": "7.3절",
+        "heading": "영구자석 DC 모터 동특성, PWM과 H-브리지",
+        "topicTag": "영구자석 DC 모터, 토크-속도 직선, 최대 기계출력, PWM, H-브리지, 데드타임, 감속기어 관성 정합",
+        "defaultAsset": "fig-07-dc-motor-curve",
+        "assets": [
+          "fig-07-dc-motor-curve",
+          "causal-ch07-mecha"
+        ],
+        "beats": [
+          {
+            "id": "sec-dc-motor-drive-b1",
+            "anchor": "영구자석 DC 모터는 \\(T(\\omega) = T_s\\left(1 - \\frac{\\omega}{\\omega_{\\max}}\\right)\\) 선형 토크-속도 직선과 최대 기계출력 \\(P_{\\max} = \\frac{1}{4}T_s\\omega_{\\max}\\)(효율 50 %)을 따르며, 데이터시트 \\(\\mathrm{V/(1000\\ RPM)}\\)는 반드시 \\(104.72\\)로 나누어 SI로 환산합니다.",
+            "prose": "**영구자석 DC 모터**([[시스템제어@ch02:sec-dc-motor|시스템제어 2장]])는 전기자 전류 토크 \\(T = k_t i\\), 역기전력 \\(V_e = k_e\\omega\\), KVL \\(V_{\\mathrm{in}} = i R + V_e\\)에서 일정 전압 선형 토크-속도 직선 식을 얻습니다. SI 단위(\\(\\mathrm{N\\cdot m/A}\\), \\(\\mathrm{V\\cdot s/rad}\\))에서는 \\(k_t = k_e\\)이지만, 데이터시트에 \\(\\mathrm{V/(1000\\ RPM)}\\)로 표기된 값은 반드시 \\(1000 \\times \\frac{2\\pi}{60} = 104.72\\ \\mathrm{rad/s}\\)로 나누어 환산해야 합니다.\n\n\\(T(\\omega) = T_s\\left(1 - \\frac{\\omega}{\\omega_{\\max}}\\right), \\qquad T_s = \\frac{k_t V_{\\mathrm{in}}}{R}, \\qquad \\omega_{\\max} = \\frac{V_{\\mathrm{in}}}{k_e}, \\qquad P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max}\\)\n\n무손실 마찰 기준 이상 변환 효율은 \\(\\eta = \\frac{\\omega}{\\omega_{\\max}}\\)이므로, 최대 기계출력점(\\(0.5\\,\\omega_{\\max}\\)) 효율은 50 %(절반 \\(i^2 R\\) 열손실)에 머뭅니다. 따라서 연속 운전에서는 고속 저토크 영역(\\(0.7\\)–\\(0.85\\,\\omega_{\\max}\\))에 감속기어를 물려 씁니다.\n\n| 운전점 | 각속도 \\(\\omega\\) | 토크 \\(T\\) | 기계출력 \\(P_m\\) | 이상 효율 \\(\\eta\\) |\n|---|---|---|---|---|\n| 시동(구속) | \\(0\\) | \\(T_s\\) | \\(0\\ \\mathrm{W}\\) | \\(0\\ \\%\\) (전량 발열 주의!) |\n| **최대 출력점** | \\(0.5\\,\\omega_{\\max}\\) | \\(0.5\\,T_s\\) | \\(0.25\\,T_s\\omega_{\\max}\\) | \\(50\\ \\%\\) |\n| 연속 권장점 | \\(0.8\\,\\omega_{\\max}\\) | \\(0.2\\,T_s\\) | \\(0.16\\,T_s\\omega_{\\max}\\) | \\(80\\ \\%\\) |\n| 무부하 | \\(\\omega_{\\max}\\) | \\(0\\) | \\(0\\ \\mathrm{W}\\) | — |",
+            "stageState": {
+              "assetId": "fig-07-dc-motor-curve",
+              "focusLayers": [
+                "motor-axes",
+                "torque-power"
+              ],
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-dc-motor-drive-b2",
+            "anchor": "DC 모터는 가청 대역 위 \\(15\\)–\\(25\\ \\mathrm{kHz}\\) PWM과 데드타임을 둔 H-브리지로 구동하며, 감속비 \\(N:1\\) 기어 연결 시 반사 관성 \\(\\frac{J_L}{N^2}\\)에서 최대 부하 가속도 최적 기어비는 \\(N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}\\)입니다.",
+            "prose": "직렬 가변 저항 대신 MOSFET을 고속 스위칭하는 **PWM**(평균 전압 \\(V_{\\mathrm{avg}} = D V_s\\), 권장 주파수 \\(15\\)–\\(25\\ \\mathrm{kHz}\\))은 ON(\\(V\\approx 0\\)), OFF(\\(i=0\\)) 전환으로 발열 손실을 극소화합니다. 4개 스위치로 구성된 **H-브리지**는 대각선 쌍 교대로 회전 방향을 뒤집으며, 방향 전환 시 같은 수직 다리가 동시 ON되는 관통 단락을 막기 위해 반드시 데드타임(dead time)을 둡니다.\n\n| H-브리지 스위치 상태 (\\(Q_1\\)좌상, \\(Q_2\\)좌하, \\(Q_3\\)우하, \\(Q_4\\)우상) | 모터 단자 상태 | 동작 모드 |\n|---|---|---|\n| \\(Q_1, Q_3\\) ON (\\(Q_2, Q_4\\) OFF) | 좌(+) → 우(−) | 정회전 구동 |\n| \\(Q_4, Q_2\\) ON (\\(Q_1, Q_3\\) OFF) | 우(+) → 좌(−) | 역회전 구동 |\n| \\(Q_2, Q_3\\) ON (또는 \\(Q_1, Q_4\\) ON) | 단자 양단 단락 | 능동 제동(Dynamic Brake) |\n| 모든 스위치 OFF | 단자 개방 | 관성 정지(Coast) |\n| \\(Q_1, Q_2\\) 또는 \\(Q_4, Q_3\\) **동시 ON** | 전원–접지 직결 | **관통 단락(금지 — 파손!)** |\n\n감속비 \\(N:1\\)(\\(\\omega_m = N\\omega_L\\)) 기어 뒤의 부하 관성은 모터 축에 \\(\\frac{J_L}{N^2}\\)로 반사되어 등가 관성 \\(J_{\\mathrm{eq}} = J_r + \\frac{J_L}{N^2}\\)이 됩니다. 부하 가속도 \\(\\alpha_L = \\frac{N T_m}{J_r N^2 + J_L}\\)가 최대가 되는 최적 관성 정합 기어비는 \\(N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}\\)이며, 소형 PM DC 모터는 전기 시정수 \\(\\tau_e = \\frac{L}{R}\\)가 기계 시정수 \\(\\tau_m = \\frac{J_{\\mathrm{eq}} R}{k_t k_e + b_{\\mathrm{eff}} R}\\)보다 훨씬 작아 1차 기계 응답(95 % 정착 \\(\\approx 3\\tau_m\\))으로 예비 설계합니다.",
+            "stageState": {
+              "assetId": "causal-ch07-mecha",
+              "step": 2
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch07-s3-inertia-match",
+          "title": "감속기어 최적 관성 정합 기어비와 등가 관성 산정",
+          "given": "회전자 관성 \\(J_r = 1.00\\times 10^{-4}\\ \\mathrm{kg\\cdot m^2}\\)인 DC 모터로 관성 모멘트 \\(J_L = 0.0100\\ \\mathrm{kg\\cdot m^2}\\)인 원반 부하를 구동할 때, 부하 가속도를 최대화하는 최적 기어비 \\(N_{\\mathrm{opt}}\\)과 모터 축 등가 관성 \\(J_{\\mathrm{eq}}\\)를 구합니다.",
+          "steps": [
+            {
+              "text": "**1. 최적 관성 정합 기어비 계산:** \\(N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}} = \\sqrt{\\frac{0.0100}{1.00\\times 10^{-4}}} = 10.0\\)",
+              "note": "반사 부하 관성 \\(\\frac{J_L}{N^2}\\)이 모터 자체 관성 \\(J_r\\)과 같아질 때 부하 가속도가 최대가 됩니다."
+            },
+            {
+              "text": "**2. 반사 관성과 등가 관성 계산:** \\(\\frac{J_L}{N_{\\mathrm{opt}}^2} = \\frac{0.0100}{100} = 1.00\\times 10^{-4}\\ \\mathrm{kg\\cdot m^2}\\), \\(J_{\\mathrm{eq}} = J_r + J_r = 2.00\\times 10^{-4}\\ \\mathrm{kg\\cdot m^2}\\)",
+              "note": "최적 정합 시 전체 등가 관성은 항상 회전자 관성의 정확히 2배가 됩니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-07-dc-motor-curve",
+            "kind": "plot",
+            "groundClass": "process",
+            "title": "DC 모터 선형 토크-속도 및 기계 출력 특성 곡선",
+            "svg": "<svg viewBox='0 -22 612 313' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='각속도 omega가 0에서 무부하 속도까지 증가함에 따라 좌축 토크는 시동 토크 Ts에서 0으로 직선 감소하고 우축 기계 출력은 0.5 무부하 속도에서 최대값 Pmax에 도달하는 DC 모터 특성 곡선'><g data-layer='motor-axes'><text x='306' y='-4' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>영구자석 DC 모터 토크-속도 및 기계 출력 곡선</text><line data-group='dim' class='dim' x1='264.0' y1='82.0' x2='264.0' y2='200.0' stroke='#94a3b8' stroke-width='1.0' stroke-dasharray='5 4'/><line data-group='dim' class='dim' x1='268.0' y1='78.0' x2='444.0' y2='78.0' stroke='#d97706' stroke-width='1.0' stroke-dasharray='5 4'/><line x1='84.0' y1='51.0' x2='84.0' y2='200.0' stroke='#2563eb' stroke-width='1.5'/><path d='M84.0 42.0 L80.4 51.0 L87.6 51.0 Z' fill='#2563eb' stroke='#2563eb' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='84' y='30' text-anchor='start' fill='#2563eb' font-size='15.06' font-weight='700'>토크 <tspan font-style='italic'>T</tspan> [N·m]</text><text class='svg-math' x='74' y='67' text-anchor='end' fill='#2563eb' font-size='15.06' font-weight='700'><tspan font-style='italic'>T</tspan><tspan dy='2.5' font-size='85%'>s</tspan></text><text x='74' y='205' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><line x1='444.0' y1='51.0' x2='444.0' y2='200.0' stroke='#b45309' stroke-width='1.5'/><path d='M444.0 42.0 L440.4 51.0 L447.6 51.0 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='444' y='30' text-anchor='end' fill='#b45309' font-size='15.06' font-weight='700'>기계출력 <tspan font-style='italic'>P</tspan> [W]</text><line x1='444.0' y1='78.0' x2='450.0' y2='78.0' stroke='#b45309' stroke-width='1.4'/><text class='svg-math' x='458' y='83' text-anchor='start' fill='#b45309' font-size='15.06' font-weight='700'><tspan font-style='italic'>P</tspan><tspan dy='2.5' font-size='85%'>max</tspan></text><text x='458' y='205' text-anchor='start' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><line x1='84.0' y1='200.0' x2='444.0' y2='200.0' stroke='#1e293b' stroke-width='1.5'/><text x='84.0' y='222' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><text class='svg-math' x='264.0' y='222' text-anchor='middle' fill='#475569' font-size='15.06'>0.5 <tspan font-style='italic'>ω</tspan><tspan dy='2.5' font-size='85%'>max</tspan></text><text class='svg-math' x='444.0' y='222' text-anchor='middle' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>ω</tspan><tspan dy='2.5' font-size='85%'>max</tspan></text><text class='svg-math' x='264.0' y='248' text-anchor='middle' fill='#1e293b' font-size='15.06' font-weight='700'>각속도 <tspan font-style='italic'>ω</tspan></text></g><g data-layer='torque-power'><line x1='84.0' y1='62.0' x2='444.0' y2='200.0' stroke='#2563eb' stroke-width='2.4'/><path d='M84.0,200.0 L90.0,192.0 L96.0,184.3 L102.0,176.8 L108.0,169.6 L114.0,162.7 L120.0,156.1 L126.0,149.7 L132.0,143.6 L138.0,137.8 L144.0,132.2 L150.0,126.9 L156.0,121.9 L162.0,117.2 L168.0,112.7 L174.0,108.5 L180.0,104.6 L186.0,100.9 L192.0,97.5 L198.0,94.4 L204.0,91.6 L210.0,89.0 L216.0,86.7 L222.0,84.6 L228.0,82.9 L234.0,81.4 L240.0,80.2 L246.0,79.2 L252.0,78.5 L258.0,78.1 L264.0,78.0 L270.0,78.1 L276.0,78.5 L282.0,79.2 L288.0,80.2 L294.0,81.4 L300.0,82.9 L306.0,84.6 L312.0,86.7 L318.0,89.0 L324.0,91.6 L330.0,94.4 L336.0,97.5 L342.0,100.9 L348.0,104.6 L354.0,108.5 L360.0,112.7 L366.0,117.2 L372.0,121.9 L378.0,126.9 L384.0,132.2 L390.0,137.8 L396.0,143.6 L402.0,149.7 L408.0,156.1 L414.0,162.7 L420.0,169.6 L426.0,176.8 L432.0,184.3 L438.0,192.0 L444.0,200.0' fill='none' stroke='#b45309' stroke-width='2.4'/><circle cx='264.0' cy='78.0' r='4.0' fill='#b45309'/><text class='svg-math' x='264.0' y='60.0' text-anchor='middle' fill='#b45309' font-size='15.06' font-weight='700'><tspan font-style='italic'>P</tspan><tspan dy='2.5' font-size='85%'>max</tspan><tspan dy='-2.5'> = 0.25 </tspan><tspan font-style='italic'>T</tspan><tspan dy='2.5' font-size='85%'>s</tspan><tspan dy='-2.5'> </tspan><tspan font-style='italic'>ω</tspan><tspan dy='2.5' font-size='85%'>max</tspan></text><line x1='116' y1='276' x2='144' y2='276' stroke='#2563eb' stroke-width='2.6'/><text class='svg-math' x='152' y='281' text-anchor='start' fill='#2563eb' font-size='15.06'>토크 <tspan font-style='italic'>T</tspan>(<tspan font-style='italic'>ω</tspan>) (좌축)</text><line x1='322' y1='276' x2='350' y2='276' stroke='#b45309' stroke-width='2.6'/><text class='svg-math' x='358' y='281' text-anchor='start' fill='#b45309' font-size='15.06'>기계출력 <tspan font-style='italic'>P</tspan>(<tspan font-style='italic'>ω</tspan>) (우축)</text></g></svg>",
+            "tabLabel": "DC 모터 토크-속도·출력 곡선"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech07-motor-unit",
+            "note": "「데이터시트에 적힌 전압 상수 \\(k_e\\) [\\(\\mathrm{V/1000\\ RPM}\\)] 숫자를 그대로 SI 토크 상수 \\(k_t\\) [\\(\\mathrm{N\\cdot m/A}\\)]와 같다고 대입하면 된다」고 생각하기 쉽습니다. 그렇지 않습니다 — \\(k_t = k_e\\) 등식은 오직 SI 단위(\\(\\mathrm{N\\cdot m/A}\\)와 \\(\\mathrm{V\\cdot s/rad}\\))일 때만 성립합니다. 이렇게 믿기 쉬운 까닭은 '상수 이름이 같다'고 기억하기 때문입니다. \\(12\\ \\mathrm{V/(1000\\ RPM)}\\)은 반드시 \\(1000 \\times \\frac{2\\pi}{60} = 104.72\\ \\mathrm{rad/s}\\)로 나누어 \\(0.1146\\ \\mathrm{V\\cdot s/rad}\\)로 환산해야 합니다.",
+            "belief": "「\\(\\mathrm{V/(1000\\ RPM)}\\)으로 표기된 \\(k_e\\) 숫자를 그대로 \\(\\mathrm{rad/s}\\) 무부하 속도 식에 넣는다」",
+            "refute": "1000 RPM은 104.72 rad/s이므로 환산 없이 넣으면 무부하 속도가 약 105배 틀립니다.",
+            "why": "분당 회전수 기반 관행 단위와 SI 라디안 단위를 구분하지 않고 식에 대입하기 때문입니다.",
+            "model": "모터 계산 첫 줄에서 \\(k_e\\)(\\(\\mathrm{V\\cdot s/rad}\\))는 표기값(\\(\\mathrm{V/(1000\\ RPM)}\\))을 \\(104.72\\)로 먼저 나누어 변환합니다."
+          },
+          {
+            "id": "pit-mech07-hbridge-shoot",
+            "note": "「H-브리지에서 정회전(\\(Q_1, Q_3\\))을 역회전(\\(Q_4, Q_2\\))으로 바꿀 때 4개 스위치를 같은 순간에 뒤집어도 괜찮다」고 오해하기 쉽습니다. 그렇지 않습니다 — MOSFET이나 BJT의 턴오프 지연 때문에 같은 수직 다리(\\(Q_1, Q_2\\) 또는 \\(Q_4, Q_3\\))가 수 \\(\\mu\\mathrm{s}\\) 동안 동시에 켜져 공급전원 \\(V_s\\)가 접지로 직결되는 관통 단락(shoot-through)이 일어납니다. 이렇게 믿기 쉬운 까닭은 이상적 스위치 전환 시간이 0이라고 보기 때문입니다. 반드시 이전 스위치를 먼저 끄고 짧은 데드타임(dead time)을 둔 뒤 반대 스위치를 켭니다.",
+            "belief": "「H-브리지 상·하단 스위치를 동일 클록 에지에 동시에 반전해도 안전하다」",
+            "refute": "이와 함께 반드시 점검할 점으로, 턴오프 지연 중 전원-접지 직결 단락 전류가 흘러 스위치 소자가 즉시 소손됩니다.",
+            "why": "실제 전력 반도체의 스위칭 지연 시간을 무시하고 이상적 0초 전환을 가정하기 때문입니다.",
+            "model": "H-브리지 제어기에 하드웨어/소프트웨어 데드타임을 넣어 같은 다리의 동시 ON을 원천 차단합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch07-s3-01",
+            "title": "PM DC 모터 최대 기계출력 및 동작 각속도",
+            "prompt": "어떤 PM DC 모터에 \\(V_{\\mathrm{in}} = 12.0\\ \\mathrm{V}\\)를 걸었더니 시동 토크 \\(T_s = 0.600\\ \\mathrm{N\\cdot m}\\), 무부하 속도 \\(\\omega_{\\max} = 400\\ \\mathrm{rad/s}\\)였습니다. 최대 기계 출력 \\(P_{\\max}\\) (W)와 그때의 모터 속도(\\(\\mathrm{rad/s}\\))는 얼마인가요?",
+            "answer": "\\(\\omega = \\frac{400}{2} = 200\\ \\mathrm{rad/s}\\), \\(P_{\\max} = \\frac{1}{4}(0.600)(400) = 60.0\\ \\mathrm{W}\\)"
+          }
+        ],
+        "firstMove": {
+          "title": "DC 모터 상수 SI 환산과 H-브리지 데드타임 근거",
+          "prompt": "데이터시트 \\(k_e = 12\\ \\mathrm{V/(1000\\ RPM)}\\)을 SI 단위로 바꾸는 환산 연산과, H-브리지 방향 전환 시 데드타임이 필수인 이유를 고르시오.",
+          "slot1Label": "① \\(k_e\\) [\\(\\mathrm{V/(1000\\ RPM)}\\)]의 SI 단위(\\(\\mathrm{V\\cdot s/rad}\\)) 변환 연산",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(\\frac{12\\times60}{1000\\times2\\pi}\\)"
+            },
+            {
+              "id": "b",
+              "label": "\\(\\frac{12\\times60}{1000\\times\\pi}\\)"
+            },
+            {
+              "id": "c",
+              "label": "\\(\\frac{12\\times1000}{60\\times2\\pi}\\)"
+            }
+          ],
+          "slot2Label": "② H-브리지 정·역전 전환 시 데드타임(dead time) 삽입 목적",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "모터 전류를 매번 0까지 감쇠시켜 리플 제거"
+            },
+            {
+              "id": "y",
+              "label": "한 다리의 상·하 스위치 동시 도통 방지"
+            },
+            {
+              "id": "z",
+              "label": "양쪽 다리의 대각 스위치 동시 도통 방지"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "104.72 rad/s SI 단위 환산과 H-브리지 관통 단락 차단 데드타임을 정확히 선택했습니다.",
+          "errMsg": "\\(\\mathrm{V/(1000\\ RPM)}\\) 표기는 \\(104.72\\)로 나누어야 \\(\\mathrm{V\\cdot s/rad}\\)가 되며, 같은 수직 다리가 동시에 켜지면 전원-접지 단락이 납니다."
+        }
+      },
+      {
+        "id": "sec-stepper-fluid-actuators",
+        "num": "7.4절",
+        "heading": "스텝 모터, 서보와 유압, 공압 액추에이터",
+        "topicTag": "스텝 모터, 하프스텝, 풀인 및 풀아웃, RC 서보 PWM, 복동 유압 실린더, 공압 실린더, 압축성",
+        "defaultAsset": "fig-07-stepper-sequence",
+        "assets": [
+          "fig-07-stepper-sequence",
+          "fig-07-hydraulic-cylinder",
+          "causal-ch07-mecha"
+        ],
+        "beats": [
+          {
+            "id": "sec-stepper-fluid-actuators-b1",
+            "anchor": "스텝 모터는 엔코더 없이 디지털 펄스로 각도를 제어하며(표준 200 스텝 1.8°, 하프스텝 400 스텝 0.9°), 탈조 방지를 위해 풀인 영역과 가감속 램프를 쓰고 RC 서보는 20 ms 주기 내 1.0–2.0 ms 펄스폭으로 0°–180°를 폐루프 제어합니다.",
+            "prose": "**스텝 모터(stepper motor)**는 5선 또는 6선 유니폴라(단방향 전류, 간편 구동)와 4선 바이폴라(H-브리지 쌍 전류 반전, 고토크)로 나뉩니다. 표준 \\(200\\ \\mathrm{steps/rev}\\)(\\(1.8^{\\circ}\\)) 모터에서 1상과 2상 여자를 번갈아 주는 **하프스텝**은 8상태 시퀀스로 분해능을 2배(\\(0.9^{\\circ},\\ 400\\ \\mathrm{steps/rev}\\))로 높이고, 마이크로스텝은 진동과 공진을 줄입니다.\n\n\\(\\omega_{\\mathrm{rev/s}} = \\frac{f_{\\mathrm{pps}}}{S_{\\mathrm{rev}}}, \\qquad T_{\\mathrm{load}} = N T_{\\mathrm{motor}}, \\qquad \\omega_{\\mathrm{load}} = \\frac{\\omega_{\\mathrm{motor}}}{N}\\)\n\n정지 상태에서 즉시 기동·정지 가능한 **풀인(pull-in)** 영역과 가속 램프 후 유지 가능한 고속 **풀아웃(pull-out)** 영역이 구분되므로, 개루프 탈조(step loss)를 막기 위해 사다리꼴 가감속 프로파일을 씁니다. 한편 **RC 서보 모터**는 \\(50\\ \\mathrm{Hz}\\)(\\(20\\ \\mathrm{ms}\\) 주기) PWM에서 High 펄스폭 \\(1.0\\ \\mathrm{ms} = 0^{\\circ}\\), \\(1.5\\ \\mathrm{ms} = 90^{\\circ}\\), \\(2.0\\ \\mathrm{ms} = 180^{\\circ}\\)를 내부 포텐셔미터 피드백으로 폐루프 유지합니다.",
+            "stageState": {
+              "assetId": "fig-07-stepper-sequence",
+              "focusLayers": [
+                "phase-ab",
+                "phase-ab-bar"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-stepper-fluid-actuators-b2",
+            "anchor": "복동 유압 실린더는 전진 시 캡 면적 \\(A_{\\mathrm{cap}} = \\frac{\\pi D^2}{4}\\)(큰 추력, 느림), 후진 시 환형 면적 \\(A_{\\mathrm{ann}} = \\frac{\\pi(D^2-d^2)}{4}\\)(작은 추력, 빠름)로 비대칭 거동하며, 비압축성 유압유가 공압 대비 훨씬 높은 위치 강성과 효율을 줍니다.",
+            "prose": "큰 추력이 필요한 현장에서는 유체 압력 \\(p\\)와 피스톤 면적 \\(A\\)로 힘을 내는 **유압과 공압 액추에이터**를 씁니다. 복동 실린더는 전진 시 캡 측 원면적 \\(A_{\\mathrm{cap}} = \\frac{\\pi D^2}{4}\\)이, 후진 시 로드 면적을 뺀 환형 면적 \\(A_{\\mathrm{ann}} = \\frac{\\pi(D^2 - d^2)}{4}\\)이 작용해 전진과 후진의 추력 및 속도가 비대칭입니다.\n\n\\(F = p A, \\qquad v = \\frac{Q}{A}, \\qquad P_{\\mathrm{hyd}} = p Q = F v, \\qquad P_{\\mathrm{motor}} = \\frac{p Q}{\\eta_p}\\)\n\n| 액추에이터 비교 | 작동 압력과 유체 | 위치 강성과 정밀도 | 회로 구조와 대표 용도 |\n|---|---|---|---|\n| **유압 실린더** | \\(10\\)–\\(35\\ \\mathrm{MPa}\\) (오일, 비압축) | 매우 높음(유체 잠금) | 폐회로(펌프, 탱크, 리턴), 프레스, 굴삭기, 공작기계 |\n| **공압 실린더** | \\(0.48\\)–\\(1.03\\ \\mathrm{MPa}\\) (공기, 압축) | 낮음(중간 정지 불리) | 개회로(대기 배기, 청결), 픽앤플레이스, 클램프 |\n| **PM DC, 서보** | 전기(PWM, H-브리지) | 엔코더 폐루프 고정밀 | 로봇 관절, CNC 이송, 모바일 구동 |\n| **스텝 모터** | 디지털 펄스 시퀀스 | 개루프 이산 각도 정밀 | 3D 프린터, 인덱스 테이블, 광학 스테이지 |\n\n실린더 선정 시에는 정적 필요 추력에 마찰과 가속 여유(20–50 %)를 곱해 최소 단면적을 정한 뒤, 요구 사이클 시간으로 이동 속도 \\(v\\), 공급 유량 \\(Q = A v\\), 펌프 효율 \\(\\eta_p\\)와 복귀 배관 압력 강하를 함께 점검합니다.",
+            "stageState": {
+              "assetId": "fig-07-hydraulic-cylinder",
+              "focusLayers": [
+                "cylinder-body",
+                "dims-force"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch07-s4-double-acting",
+          "title": "복동 유압 실린더의 전진 대 후진 추력과 속도 비대칭 계산",
+          "given": "내경 \\(D = 50.0\\ \\mathrm{mm}\\), 로드 직경 \\(d = 25.0\\ \\mathrm{mm}\\)인 복동 유압 실린더에 작동 압력 \\(p = 10.0\\ \\mathrm{MPa}\\), 유량 \\(Q = 0.500\\ \\mathrm{L/s}\\)(\\(5.00\\times 10^{-4}\\ \\mathrm{m^3/s}\\))을 공급할 때 전진과 후진의 추력 및 속도를 비교합니다.",
+          "steps": [
+            {
+              "text": "**1. 전진(캡 측 원면적):** \\(A_{\\mathrm{cap}} = \\frac{\\pi(0.0500)^2}{4} = 1.963\\times 10^{-3}\\ \\mathrm{m^2}\\) → \\(F_{\\mathrm{ext}} = 19.63\\ \\mathrm{kN}\\), \\(v_{\\mathrm{ext}} = \\frac{5.00\\times 10^{-4}}{1.963\\times 10^{-3}} = 0.255\\ \\mathrm{m/s}\\)",
+              "note": "캡 측 전체 원면적이 압력을 받아 큰 추력을 냅니다."
+            },
+            {
+              "text": "**2. 후진(환형 면적):** \\(A_{\\mathrm{ann}} = \\frac{\\pi(0.0500^2 - 0.0250^2)}{4} = 1.473\\times 10^{-3}\\ \\mathrm{m^2}\\)(전진의 75 %) → \\(F_{\\mathrm{ret}} = 14.73\\ \\mathrm{kN}\\), \\(v_{\\mathrm{ret}} = 0.340\\ \\mathrm{m/s}\\)",
+              "note": "로드가 차지하는 단면적만큼 유효 면적이 줄어 추력은 75 %로 줄고 속도는 1.33배 빨라집니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-07-stepper-sequence",
+            "kind": "plot",
+            "groundClass": "process",
+            "title": "스텝 모터 4코일 하프스텝(8상태) 여자 시퀀스",
+            "svg": "<svg viewBox='0 -14 612 320' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='4개 코일 A, B, A바, B바가 1상 여자와 2상 여자를 번갈아 수행하는 8상태 하프스텝 시퀀스로 상태당 0.9도씩 회전하는 도식'><g data-layer='phase-ab'><text x='306.0' y='4.0' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>스텝 모터 하프스텝(8상태) 4코일 여자 시퀀스</text><line data-group=\"dim\" class='dim' x1='122.0' y1='54.0' x2='122.0' y2='256.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round'/><line data-group=\"dim\" class='dim' x1='176.0' y1='54.0' x2='176.0' y2='256.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round'/><line data-group=\"dim\" class='dim' x1='230.0' y1='54.0' x2='230.0' y2='256.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round'/><line data-group=\"dim\" class='dim' x1='284.0' y1='54.0' x2='284.0' y2='256.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round'/><line data-group=\"dim\" class='dim' x1='338.0' y1='54.0' x2='338.0' y2='256.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round'/><line data-group=\"dim\" class='dim' x1='392.0' y1='54.0' x2='392.0' y2='256.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round'/><line data-group=\"dim\" class='dim' x1='446.0' y1='54.0' x2='446.0' y2='256.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round'/><line data-group=\"dim\" class='dim' x1='500.0' y1='54.0' x2='500.0' y2='256.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round'/><line data-group=\"dim\" class='dim' x1='554.0' y1='54.0' x2='554.0' y2='256.0' stroke='#e2e8f0' stroke-width='1.0' stroke-linecap='round'/><text x='149.0' y='48.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>S1</text><text x='149.0' y='274.0' text-anchor='middle' fill='#64748b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0.0°</text><text x='203.0' y='48.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>S2</text><text x='203.0' y='274.0' text-anchor='middle' fill='#64748b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0.9°</text><text x='257.0' y='48.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>S3</text><text x='257.0' y='274.0' text-anchor='middle' fill='#64748b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>1.8°</text><text x='311.0' y='48.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>S4</text><text x='311.0' y='274.0' text-anchor='middle' fill='#64748b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>2.7°</text><text x='365.0' y='48.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>S5</text><text x='365.0' y='274.0' text-anchor='middle' fill='#64748b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>3.6°</text><text x='419.0' y='48.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>S6</text><text x='419.0' y='274.0' text-anchor='middle' fill='#64748b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>4.5°</text><text x='473.0' y='48.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>S7</text><text x='473.0' y='274.0' text-anchor='middle' fill='#64748b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>5.4°</text><text x='527.0' y='48.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>S8</text><text x='527.0' y='274.0' text-anchor='middle' fill='#64748b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>6.3°</text><text x='110.0' y='87.0' text-anchor='end' fill='#c62828' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>코일 A (ϕ1)</text><rect data-group=\"body\" x='124.0' y='66.0' width='50.0' height='30.0' fill='#c62828' opacity='0.14'/><rect data-group=\"body\" x='178.0' y='66.0' width='50.0' height='30.0' fill='#c62828' opacity='0.14'/><rect data-group=\"body\" x='502.0' y='66.0' width='50.0' height='30.0' fill='#c62828' opacity='0.14'/><polyline fill='none' stroke='#c62828' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round' points='122.0,66.0 176.0,66.0 176.0,66.0 230.0,66.0 230.0,96.0 284.0,96.0 284.0,96.0 338.0,96.0 338.0,96.0 392.0,96.0 392.0,96.0 446.0,96.0 446.0,96.0 500.0,96.0 500.0,66.0 554.0,66.0'/><text x='110.0' y='137.0' text-anchor='end' fill='#2563eb' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>코일 B (ϕ2)</text><rect data-group=\"body\" x='178.0' y='116.0' width='50.0' height='30.0' fill='#2563eb' opacity='0.14'/><rect data-group=\"body\" x='232.0' y='116.0' width='50.0' height='30.0' fill='#2563eb' opacity='0.14'/><rect data-group=\"body\" x='286.0' y='116.0' width='50.0' height='30.0' fill='#2563eb' opacity='0.14'/><polyline fill='none' stroke='#2563eb' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round' points='122.0,146.0 176.0,146.0 176.0,116.0 230.0,116.0 230.0,116.0 284.0,116.0 284.0,116.0 338.0,116.0 338.0,146.0 392.0,146.0 392.0,146.0 446.0,146.0 446.0,146.0 500.0,146.0 500.0,146.0 554.0,146.0'/></g><g data-layer='phase-ab-bar'><text x='110.0' y='187.0' text-anchor='end' fill='#15803d' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>코일 Ā (ϕ3)</text><rect data-group=\"body\" x='286.0' y='166.0' width='50.0' height='30.0' fill='#15803d' opacity='0.14'/><rect data-group=\"body\" x='340.0' y='166.0' width='50.0' height='30.0' fill='#15803d' opacity='0.14'/><rect data-group=\"body\" x='394.0' y='166.0' width='50.0' height='30.0' fill='#15803d' opacity='0.14'/><polyline fill='none' stroke='#15803d' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round' points='122.0,196.0 176.0,196.0 176.0,196.0 230.0,196.0 230.0,196.0 284.0,196.0 284.0,166.0 338.0,166.0 338.0,166.0 392.0,166.0 392.0,166.0 446.0,166.0 446.0,196.0 500.0,196.0 500.0,196.0 554.0,196.0'/><text x='110.0' y='237.0' text-anchor='end' fill='#b45309' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>코일 B̄ (ϕ4)</text><rect data-group=\"body\" x='394.0' y='216.0' width='50.0' height='30.0' fill='#b45309' opacity='0.14'/><rect data-group=\"body\" x='448.0' y='216.0' width='50.0' height='30.0' fill='#b45309' opacity='0.14'/><rect data-group=\"body\" x='502.0' y='216.0' width='50.0' height='30.0' fill='#b45309' opacity='0.14'/><polyline fill='none' stroke='#b45309' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round' points='122.0,246.0 176.0,246.0 176.0,246.0 230.0,246.0 230.0,246.0 284.0,246.0 284.0,246.0 338.0,246.0 338.0,246.0 392.0,246.0 392.0,216.0 446.0,216.0 446.0,216.0 500.0,216.0 500.0,216.0 554.0,216.0'/><text x='324.0' y='298.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>200스텝 모터 기준: 상태당 0.9° (400스텝/회전)</text></g></svg>",
+            "tabLabel": "스텝 모터 4코일 하프스텝"
+          },
+          {
+            "id": "fig-07-hydraulic-cylinder",
+            "kind": "concept",
+            "groundClass": "device",
+            "title": "복동 유압, 공압 실린더 단면과 추력 및 속도 비대칭",
+            "svg": "<svg viewBox='0 -12 612 272' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='내경 D와 로드 직경 d를 가진 복동 유압 실린더에서 캡 측 면적 A에 압력 p와 유량 Q를 가하면 전진 추력 F=pA와 속도 v=Q/A가 발생하고 후진 시에는 환형 면적 때문에 추력은 작고 속도는 빨라진다'><g data-layer='cylinder-body'><text x='306.0' y='6.0' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>복동 유압, 공압 실린더 단면과 추력 관계</text><rect data-group=\"body\" x='110' y='72' width='290' height='120' fill='#e2e8f0' stroke='#1e293b' stroke-width='2.0'/><rect data-group=\"body\" x='120' y='84' width='270' height='96' fill='#ffffff' stroke='#1e293b' stroke-width='1.4'/><rect data-group=\"body\" x='121' y='85' width='115' height='94' fill='#bfdbfe' opacity='0.75'/><rect data-group=\"body\" x='264' y='85' width='125' height='94' fill='#fef3c7' opacity='0.7'/><rect data-group=\"body\" x='236' y='84' width='28' height='96' fill='#475569' stroke='#1e293b' stroke-width='1.6'/><rect data-group=\"body\" x='264' y='116' width='212' height='32' fill='#94a3b8' stroke='#1e293b' stroke-width='1.6'/><rect data-group=\"body\" x='146' y='180' width='18' height='26' fill='#bfdbfe' stroke='#1e293b' stroke-width='1.4'/><rect data-group=\"body\" x='344' y='180' width='18' height='26' fill='#fef3c7' stroke='#1e293b' stroke-width='1.4'/><line x1='155.0' y1='232.0' x2='155.0' y2='215.0' stroke='#2563eb' stroke-width='1.9'/><path d='M155.0,206.0 L158.8,215.0 L151.2,215.0 Z' fill='#2563eb' stroke='#2563eb' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='155.0' y='252.0' text-anchor='middle' fill='#2563eb' font-size='15.06'>공급 유량 <tspan font-style='italic'>Q</tspan>, 압력 <tspan font-style='italic'>p</tspan></text><line x1='353.0' y1='206.0' x2='353.0' y2='223.0' stroke='#b45309' stroke-width='1.9'/><path d='M353.0,232.0 L349.2,223.0 L356.8,223.0 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='353.0' y='252.0' text-anchor='middle' fill='#b45309' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>복귀 배관</text></g><g data-layer='dims-force'><g data-group=\"dim\" class='dim'><line x1='78.0' y1='84.0' x2='99.4' y2='84.0' stroke='#64748b' stroke-width='1.0' stroke-linecap='round'/><line x1='78.0' y1='180.0' x2='99.4' y2='180.0' stroke='#64748b' stroke-width='1.0' stroke-linecap='round'/><line x1='88.0' y1='93.0' x2='88.0' y2='171.0' stroke='#64748b' stroke-width='1.0'/><path d='M88.0,180.0 L85.3,171.0 L90.7,171.0 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><path d='M88.0,84.0 L90.7,93.0 L85.3,93.0 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='74.0' y='137.0' text-anchor='end' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>D</tspan></text></g><g data-group=\"dim\" class='dim'><line x1='489.0' y1='116.0' x2='514.0' y2='116.0' stroke='#64748b' stroke-width='1.0' stroke-linecap='round'/><line x1='489.0' y1='148.0' x2='514.0' y2='148.0' stroke='#64748b' stroke-width='1.0' stroke-linecap='round'/><line x1='504.0' y1='124.5' x2='504.0' y2='139.5' stroke='#64748b' stroke-width='1.0'/><path d='M504.0,148.0 L501.4,139.5 L506.6,139.5 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><path d='M504.0,116.0 L506.6,124.5 L501.4,124.5 Z' fill='#64748b' stroke='#64748b' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='494.0' y='137.0' text-anchor='end' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>d</tspan></text></g><line x1='482.0' y1='98.0' x2='551.0' y2='98.0' stroke='#c62828' stroke-width='2.2'/><path d='M560.0,98.0 L551.0,101.8 L551.0,94.2 Z' fill='#c62828' stroke='#c62828' stroke-width='0.75' stroke-linejoin='round'/><text x='521.0' y='58.0' text-anchor='middle' fill='#c62828' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>전진 추력</text><text class='svg-math' x='521.0' y='82.0' text-anchor='middle' fill='#c62828' font-size='15.06' font-weight='700'><tspan font-style='italic'>F</tspan> = <tspan font-style='italic'>p A</tspan><tspan dy='2.5' font-size='85%'>cap</tspan></text><text x='178.0' y='122.0' text-anchor='middle' fill='#1e3a8a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>캡 측</text><text x='178.0' y='152.0' text-anchor='middle' class='svg-math' fill='#1e3a8a' font-size='15.06'><tspan font-style='italic'>A</tspan><tspan dy='2.5' font-size='85%'>cap</tspan></text><text x='326.0' y='104.0' text-anchor='middle' fill='#78350f' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06' font-weight='700'>환형 측</text><text x='326.0' y='168.0' text-anchor='middle' class='svg-math' fill='#78350f' font-size='15.06' style='paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round'><tspan font-style='italic'>A</tspan><tspan dy='2.5' font-size='85%'>ann</tspan></text><text x='250.0' y='56.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>피스톤 (전진 추력 > 후진 추력)</text></g></svg>",
+            "tabLabel": "복동 유압·공압 실린더 단면"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch07-s4-01",
+            "title": "단동 유압 실린더 최소 작동 압력 계산",
+            "prompt": "내경 \\(D = 20.0\\ \\mathrm{mm}\\)인 단동 유압 실린더가 \\(6.00\\ \\mathrm{kN}\\)의 추력을 내려면 최소 작동 압력 \\(P\\) (MPa)는 얼마인가요?",
+            "answer": "피스톤 면적 \\(A = \\frac{\\pi (0.0200)^2}{4} = 3.142\\times 10^{-4}\\ \\mathrm{m^2}\\)이므로 \\(P = \\frac{6000}{3.142\\times 10^{-4}} = 19.10\\ \\mathrm{MPa}\\)입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "복동 실린더 후진 비대칭과 유압 대 공압 강성 비교",
+          "prompt": "한쪽에만 로드가 있는 복동 유압 실린더의 두 행정에 각각 같은 압력과 유량을 공급합니다. 배압과 마찰을 무시한 후진 특성 및 공압과의 위치 강성 차이를 고르시오.",
+          "slot1Label": "① 같은 \\(p, Q\\) 조건에서 복동 실린더의 전진 대비 후진 추력과 속도 변화",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "후진 추력 증가, 후진 속도 감소"
+            },
+            {
+              "id": "b",
+              "label": "후진 추력 감소, 후진 속도 증가"
+            },
+            {
+              "id": "c",
+              "label": "후진 추력 감소, 후진 속도 감소"
+            }
+          ],
+          "slot2Label": "② 외력 변동 아래 중간 위치 정밀 유지에 유압 실린더가 공압보다 유리한 이유",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "갇힌 유체가 잘 압축되지 않아 변위가 작음"
+            },
+            {
+              "id": "y",
+              "label": "유압유의 큰 점성이 정지 상태의 복원력을 결정"
+            },
+            {
+              "id": "z",
+              "label": "유압유의 큰 밀도가 정지 상태의 위치 오차를 상쇄"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "x",
+          "okMsg": "환형 면적 감소에 따른 추력 감소·속도 증가와 유압유의 비압축성 위치 강성을 정확히 선택했습니다.",
+          "errMsg": "후진 면적은 로드 단면적만큼 줄어 \\(F=pA\\)는 작아지고 \\(v=\\frac{Q}{A}\\)는 빨라지며, 공기는 압축성 때문에 외력 변화 시 출렁거립니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-mech07-strain-bridge",
+        "sectionRef": "sec-position-strain-sensors",
+        "anchorText": "**4. 자체 발열, 리드선 한계와 2축 응력**",
+        "kind": "derivation",
+        "topic": "휘트스톤 브리지 감도",
+        "name": "쿼터 스트레인 게이지 휘트스톤 브리지 선형 출력식 유도",
+        "latex": "\\Delta V_{\\mathrm{out}} \\approx \\frac{1}{4} V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_a",
+        "appliesTo": "네 저항이 초기 평형을 이룬 쿼터 휘트스톤 브리지에서 미소 변형률에 비례하는 출력 전압을 빠르게 계산할 때 씁니다.",
+        "assumptions": [
+          "무부하 초기 상태에서 네 저항이 \\(R_1 = R_2 = R_3 = R_4 = R\\)로 평형입니다.",
+          "저항 변화 크기가 초기 저항 R보다 훨씬 작은 미소 변형률 영역입니다."
+        ],
+        "variables": {
+          "V_{\\mathrm{ex}}": "브리지 여기 전압",
+          "\\mathrm{GF}": "스트레인 게이지 게이지율",
+          "\\varepsilon_a": "축 방향 기계적 변형률",
+          "\\Delta V_{\\mathrm{out}}": "브리지 차동 출력 전압"
+        },
+        "derivationSteps": [
+          {
+            "text": "저항 \\(R_1\\)이 \\(R + \\Delta R_1\\)로 변하고 나머지 세 저항이 \\(R\\)인 비평형 브리지 정확한 출력식을 씁니다.",
+            "equations": [
+              "\\frac{\\Delta V_{\\mathrm{out}}}{V_{\\mathrm{ex}}} = \\frac{R + \\Delta R_1}{2R + \\Delta R_1} - \\frac{1}{2} = \\frac{\\Delta R_1}{2(2R + \\Delta R_1)}"
+            ]
+          },
+          {
+            "text": "\\(\\Delta R_1 \\ll 2R\\) 근사와 게이지율 정의 \\(\\frac{\\Delta R_1}{R} = \\mathrm{GF}\\,\\varepsilon_a\\)를 대입합니다.",
+            "equations": [
+              "\\Delta V_{\\mathrm{out}} \\approx \\frac{V_{\\mathrm{ex}}}{4}\\frac{\\Delta R_1}{R} = \\frac{1}{4} V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_a"
+            ]
+          }
+        ],
+        "notes": "변형률이 수천 마이크로스트레인 이상으로 커지면 근사 오차가 생기므로 비선형 정확한 식을 씁니다."
+      },
+      {
+        "id": "f-mech07-half-full-bridge",
+        "sectionRef": "sec-position-strain-sensors",
+        "anchorText": "| 브리지 구성 |",
+        "kind": "derivation",
+        "topic": "하프·풀 브리지 감도",
+        "name": "하프 브리지(2게이지) 및 풀 브리지(4게이지) 출력식 유도",
+        "latex": "\\Delta V_{\\mathrm{out,full}} = V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_a",
+        "appliesTo": "인장과 압축이 대칭으로 걸리는 굽힘보나 로드셀에서 비선형성과 온도 오차를 동시에 없애고 감도를 2–4배 높일 때 씁니다.",
+        "assumptions": [
+          "초기 무부하 저항이 네 가지 모두 R로 같고, 대칭 인장(+ΔR)과 압축(−ΔR) 변형률 크기가 동일합니다."
+        ],
+        "variables": {
+          "V_{\\mathrm{ex}}": "브리지 여기 전압",
+          "\\Delta R": "게이지 저항 변화 크기",
+          "\\mathrm{GF}": "게이지율",
+          "\\varepsilon_a": "축 방향 변형률 크기"
+        },
+        "derivationSteps": [
+          {
+            "text": "하프 브리지에서 인접 두 가지가 \\(R_1 = R + \\Delta R,\\ R_4 = R - \\Delta R\\)로 변하면 분모에서 \\(\\Delta R\\)이 정확히 소거됩니다.",
+            "equations": [
+              "\\frac{\\Delta V_{\\mathrm{out,half}}}{V_{\\mathrm{ex}}} = \\frac{R + \\Delta R}{(R + \\Delta R) + (R - \\Delta R)} - \\frac{1}{2} = \\frac{\\Delta R}{2R} = \\frac{1}{2}\\,\\mathrm{GF}\\,\\varepsilon_a"
+            ]
+          },
+          {
+            "text": "풀 브리지에서 오른쪽 두 가지도 대칭(\\(R_2 = R - \\Delta R,\\ R_3 = R + \\Delta R\\))으로 바꾸면 출력이 두 배가 되어 쿼터 브리지의 정확히 4배가 됩니다.",
+            "equations": [
+              "\\frac{\\Delta V_{\\mathrm{out,full}}}{V_{\\mathrm{ex}}} = \\frac{R + \\Delta R}{2R} - \\frac{R - \\Delta R}{2R} = \\frac{\\Delta R}{R} = \\mathrm{GF}\\,\\varepsilon_a"
+            ]
+          }
+        ],
+        "notes": "하프, 풀 브리지의 분모에 \\(\\Delta R\\) 항이 없으므로 쿼터 브리지와 달리 대변형률에서도 이론상 완전 선형입니다."
+      },
+      {
+        "id": "f-mech07-base-transmissibility",
+        "sectionRef": "sec-temp-accel-sensors",
+        "anchorText": "**절대변위 전달률(기초 가진):**",
+        "kind": "derivation",
+        "topic": "기초 가진 절대변위 전달률",
+        "name": "2차 지진형 센서의 기초 가진 절대변위 전달률 유도",
+        "latex": "X_{\\mathrm{out}} = X_{\\mathrm{in}}\\frac{\\sqrt{1 + (2\\zeta r)^2}}{\\sqrt{(1 - r^2)^2 + (2\\zeta r)^2}}",
+        "appliesTo": "케이스 변위 입력에 대해 지진 질량의 공간상 절대변위 진폭(전달률)을 구할 때 씁니다.",
+        "assumptions": [
+          "선형 스프링 k, 점성 댐퍼 b를 갖는 1자유도 2차 지진형 센서이며 정상상태 정현파 기초 가진을 가정합니다."
+        ],
+        "variables": {
+          "X_{\\mathrm{in}}": "케이스(기초) 입력 변위 진폭",
+          "X_r": "질량-케이스 상대변위 진폭",
+          "X_{\\mathrm{out}}": "지진 질량의 절대변위 진폭",
+          "r": "주파수 비 (\\(\\frac{\\omega}{\\omega_n}\\))",
+          "\\zeta": "감쇠비"
+        },
+        "derivationSteps": [
+          {
+            "text": "상대변위 정의 \\(x_r = x_{\\mathrm{out}} - x_{\\mathrm{in}}\\)에서 절대변위 페이저는 입력 페이저와 상대변위 페이저의 합입니다.",
+            "equations": [
+              "\\frac{\\mathbf{X}_r}{\\mathbf{X}_{\\mathrm{in}}} = \\frac{r^2}{(1 - r^2) + j 2\\zeta r}",
+              "\\frac{\\mathbf{X}_{\\mathrm{out}}}{\\mathbf{X}_{\\mathrm{in}}} = 1 + \\frac{\\mathbf{X}_r}{\\mathbf{X}_{\\mathrm{in}}} = \\frac{(1 - r^2) + j 2\\zeta r + r^2}{(1 - r^2) + j 2\\zeta r} = \\frac{1 + j 2\\zeta r}{(1 - r^2) + j 2\\zeta r}"
+            ]
+          },
+          {
+            "text": "분자와 분모의 복소 크기를 취하면 절대변위 전달률 식이 얻어집니다.",
+            "equations": [
+              "X_{\\mathrm{out}} = X_{\\mathrm{in}}\\frac{\\sqrt{1 + (2\\zeta r)^2}}{\\sqrt{(1 - r^2)^2 + (2\\zeta r)^2}}"
+            ]
+          }
+        ],
+        "notes": "모든 감쇠비에서 \\(r = \\sqrt{2}\\)일 때 전달률이 1이며, \\(r > \\sqrt{2}\\)에서 비로소 진동 절연 영역(\\(X_{\\mathrm{out}} < X_{\\mathrm{in}}\\))에 들어갑니다."
+      },
+      {
+        "id": "f-mech07-dc-motor-power",
+        "sectionRef": "sec-dc-motor-drive",
+        "anchorText": "**2. PWM 속도 제어와 H-브리지**",
+        "kind": "derivation",
+        "topic": "DC 모터 최대 출력",
+        "name": "영구자석 DC 모터 선형 토크-속도 및 최대 기계출력 유도",
+        "latex": "P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max}",
+        "appliesTo": "고정 전압이 인가된 영구자석 DC 모터의 시동 토크와 무부하 속도로부터 가용 최대 기계출력을 구할 때 씁니다.",
+        "assumptions": [
+          "전기자 인덕턴스 과도효과가 사라진 정상상태이고 마찰 손실을 무시합니다.",
+          "계자 자속이 영구자석으로 일정해 k_t, k_e가 상수입니다."
+        ],
+        "variables": {
+          "T_s": "시동(구속) 토크",
+          "\\omega_{\\max}": "무부하 각속도",
+          "P_{\\max}": "최대 기계출력"
+        },
+        "derivationSteps": [
+          {
+            "text": "KVL \\(V_{\\mathrm{in}} = i R + k_e \\omega\\)에 전류 \\(i = \\frac{T}{k_t}\\)를 대입해 토크를 속도의 일차함수로 씁니다.",
+            "equations": [
+              "T(\\omega) = \\frac{k_t V_{\\mathrm{in}}}{R}\\left(1 - \\frac{k_e \\omega}{V_{\\mathrm{in}}}\\right) = T_s\\left(1 - \\frac{\\omega}{\\omega_{\\max}}\\right)"
+            ]
+          },
+          {
+            "text": "기계 출력 \\(P(\\omega) = T(\\omega)\\omega\\)를 \\(\\omega\\)로 미분해 극값 조건 \\(\\frac{dP}{d\\omega} = 0\\)을 풉니다.",
+            "equations": [
+              "\\frac{d}{d\\omega}\\left[T_s\\left(\\omega - \\frac{\\omega^2}{\\omega_{\\max}}\\right)\\right] = T_s\\left(1 - \\frac{2\\omega}{\\omega_{\\max}}\\right) = 0 \\to \\omega_{\\mathrm{opt}} = \\frac{\\omega_{\\max}}{2}"
+            ]
+          },
+          {
+            "text": "\\(\\omega_{\\mathrm{opt}} = \\frac{\\omega_{\\max}}{2}\\)를 출력 식에 대입해 최대 출력을 얻습니다.",
+            "equations": [
+              "P_{\\max} = T_s\\left(1 - \\frac{1}{2}\\right)\\frac{\\omega_{\\max}}{2} = \\frac{1}{4} T_s \\omega_{\\max}"
+            ]
+          }
+        ],
+        "notes": "시동 토크와 무부하 속도를 알면 전기자 저항 R이나 k_t를 몰라도 최대 기계출력을 곧바로 구할 수 있습니다."
+      },
+      {
+        "id": "f-mech07-geared-inertia",
+        "sectionRef": "sec-dc-motor-drive",
+        "anchorText": "**3. 감속기어 정합과 반사 관성**",
+        "kind": "derivation",
+        "topic": "감속기어 관성 정합",
+        "name": "감속기어 반사 관성과 최대 부하 가속도 최적 기어비 유도",
+        "latex": [
+          "J_{\\mathrm{eq}} = J_r + \\frac{J_L}{N^2}",
+          "N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}"
+        ],
+        "appliesTo": "관성이 큰 회전 부하를 PM DC 모터와 감속기어로 가장 빠르게 가속시키는 기어비를 선정할 때 씁니다.",
+        "assumptions": [
+          "기어 효율 100 %, 백래시 및 기어 자체 관성 무시를 가정합니다."
+        ],
+        "variables": {
+          "J_r": "모터 회전자 관성 모멘트",
+          "J_L": "부하 관성 모멘트",
+          "N": "감속 기어비 (\\(\\frac{\\omega_m}{\\omega_L}\\))",
+          "J_{\\mathrm{eq}}": "모터 축 기준 등가 관성"
+        },
+        "derivationSteps": [
+          {
+            "text": "운동에너지 보존 \\(\\frac{1}{2} J_{\\mathrm{eq}} \\omega_m^2 = \\frac{1}{2} J_r \\omega_m^2 + \\frac{1}{2} J_L \\omega_L^2\\)에 \\(\\omega_L = \\frac{\\omega_m}{N}\\)을 대입합니다.",
+            "equations": [
+              "J_{\\mathrm{eq}} = J_r + \\frac{J_L}{N^2}"
+            ]
+          },
+          {
+            "text": "모터 토크 \\(T_m\\)으로 얻는 부하 각가속도의 분모를 \\(N\\)으로 미분해 최소점을 구합니다.",
+            "equations": [
+              "\\alpha_L = \\frac{N T_m}{N^2 J_r + J_L}",
+              "\\frac{d}{dN}\\left(N J_r + \\frac{J_L}{N}\\right) = J_r - \\frac{J_L}{N^2} = 0",
+              "N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}"
+            ]
+          }
+        ],
+        "notes": "최적 기어비에서 반사된 부하 관성 \\(\\frac{J_L}{N^2}\\)이 모터 회전자 관성 \\(J_r\\)과 정확히 같아져 등가 관성이 \\(2 J_r\\)이 됩니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch07-p01",
+      "section": "sec-position-strain-sensors",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "4X 쿼드러처 엔코더 분해능과 회전 각도 계산 연습입니다.",
+      "prompt": "슬릿 수 \\(N = 1000\\)인 2채널 증분 엔코더에 4X 쿼드러처 디코딩을 적용할 때 (a) 카운트당 각분해능 \\(\\Delta\\theta\\) (도)와 (b) 카운터가 \\(3600\\) 카운트를 기록했을 때 축의 회전 각도(도)를 구하시오.",
+      "solutionTemplate": "(a) 4X 총 카운트: \\(4N = 4000\\ \\mathrm{counts/rev}\\)\n각분해능: \\(\\Delta\\theta = \\frac{360^{\\circ}}{4000} = ___BLANK_1___^{\\circ}\\)\n(b) 회전 각도: \\(\\theta = 3600 \\times \\Delta\\theta = ___BLANK_2___^{\\circ}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{360}{4000}\\)",
+          "answer": "0.0900",
+          "explanation": "1회전당 4000 카운트이므로 분해능은 \\(0.0900^{\\circ}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(3600 \\times 0.0900\\)",
+          "answer": "324",
+          "explanation": "\\(3600 \\times 0.0900 = 324^{\\circ}\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo1"
+      ]
+    },
+    {
+      "id": "ch07-p02",
+      "section": "sec-temp-accel-sensors",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "Pt100 RTD 온도-저항 선형식 계산 연습입니다.",
+      "prompt": "\\(0.00\\ ^{\\circ}\\mathrm{C}\\) 기준 저항 \\(R_0 = 100.0\\ \\Omega\\), 온도계수 \\(\\alpha = 0.00385\\ ^{\\circ}\\mathrm{C}^{-1}\\)인 Pt100 RTD 센서가 \\(T = 120.0\\ ^{\\circ}\\mathrm{C}\\) 유체에 잠겼을 때 저항값 \\(R\\) (\\(\\Omega\\))을 구하시오.",
+      "solutionTemplate": "선형 관계: \\(R = R_0[1 + \\alpha(T - T_0)] = 100.0[1 + 0.00385(120.0)] = ___BLANK_1___\\ \\Omega\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(100.0 \\times (1 + 0.462)\\)",
+          "answer": "146.2",
+          "explanation": "\\(R = 100.0 \\times 1.462 = 146.2\\ \\Omega\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch07-p03",
+      "section": "sec-dc-motor-drive",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "DC 모터 선형 토크-속도 및 최대 기계출력 계산 연습입니다.",
+      "prompt": "일정 전압이 인가된 PM DC 모터의 시동 토크가 \\(T_s = 0.800\\ \\mathrm{N\\cdot m}\\), 무부하 속도가 \\(\\omega_{\\max} = 300\\ \\mathrm{rad/s}\\)일 때 (a) 각속도 \\(\\omega = 120.0\\ \\mathrm{rad/s}\\)에서의 출력 토크(\\(\\mathrm{N\\cdot m}\\))와 (b) 최대 기계출력 \\(P_{\\max}\\) (W)를 구하시오.",
+      "solutionTemplate": "(a) 선형 토크 식: \\(T(120.0) = 0.800\\left(1 - \\frac{120.0}{300}\\right) = ___BLANK_1___\\ \\mathrm{N\\cdot m}\\)\n(b) 최대 기계출력: \\(P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max} = ___BLANK_2___\\ \\mathrm{W}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(0.800 \\times 0.600\\)",
+          "answer": "0.480",
+          "explanation": "\\(T = 0.800 \\times 0.600 = 0.480\\ \\mathrm{N\\cdot m}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(0.25 \\times 0.800 \\times 300\\)",
+          "answer": "60.0",
+          "explanation": "\\(P_{\\max} = 0.25 \\times 240 = 60.0\\ \\mathrm{W}\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch07-p04",
+      "section": "sec-stepper-fluid-actuators",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "스텝 모터 하프스텝 분해능 및 회전속도 계산 연습입니다.",
+      "prompt": "풀스텝 각도가 \\(1.800^{\\circ}\\)(\\(200\\ \\mathrm{steps/rev}\\))인 스텝 모터를 하프스텝 모드로 설정해 \\(800\\ \\mathrm{pps}\\) 펄스를 인가할 때 (a) 하프스텝 각도(도)와 (b) 모터 회전 속도(RPM)를 구하시오.",
+      "solutionTemplate": "(a) 하프스텝 각도: \\(\\frac{1.800^{\\circ}}{2} = ___BLANK_1___^{\\circ}\\)\n(b) 회전당 스텝 \\(400\\)이므로 분당 회전수: \\(\\mathrm{RPM} = \\frac{800}{400} \\times 60 = ___BLANK_2___\\ \\mathrm{RPM}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{1.800}{2}\\)",
+          "answer": "0.900",
+          "explanation": "하프스텝 모드는 풀스텝 각도를 절반으로 쪼개 \\(0.900^{\\circ}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(2.00\\ \\mathrm{rev/s} \\times 60\\)",
+          "answer": "120.0",
+          "explanation": "초당 2.00회전이므로 \\(120.0\\ \\mathrm{RPM}\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch07-p05",
+      "section": "sec-position-strain-sensors",
+      "ramp": 2,
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "쿼터, 하프, 풀 브리지 감도 비교 및 리드선 둔감화 최대 길이 병목 연습입니다.",
+      "prompt": "\\(V_{\\mathrm{ex}} = 10.0\\ \\mathrm{V},\\ \\mathrm{GF} = 2.05,\\ R = 120.0\\ \\Omega\\) 스트레인 게이지로 변형률 \\(500\\ \\mu\\varepsilon\\)을 잽니다. (a) 쿼터, 하프, 풀 브리지의 출력 전압(mV), (b) 22 AWG 리드선(\\(0.050\\ \\mathrm{\\Omega/m}\\))의 저항을 게이지의 \\(0.1\\ \\%\\) 이하로 제한할 때 허용 단선 길이 \\(L_{\\max}\\) (m)를 구하시오.",
+      "solutionTemplate": "(a) 쿼터: \\(\\Delta V_Q = \\frac{1}{4}(10.0)(2.05)(500\\times 10^{-6}) = ___BLANK_1___\\ \\mathrm{mV}\\)\n하프(2배): \\(\\Delta V_H = ___BLANK_2___\\ \\mathrm{mV}\\), 풀(4배): \\(\\Delta V_F = ___BLANK_3___\\ \\mathrm{mV}\\)\n(b) 허용 도선 저항 \\(0.001 \\times 120.0 = 0.120\\ \\Omega\\) → \\(L_{\\max} = \\frac{0.120}{0.050} = ___BLANK_4___\\ \\mathrm{m}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(0.25 \\times 10.25\\)",
+          "answer": "2.56",
+          "explanation": "쿼터 브리지 근사 출력은 \\(2.562\\ \\mathrm{mV}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(2 \\times 2.5625\\)",
+          "answer": "5.13",
+          "explanation": "하프 브리지는 정확히 2배인 \\(5.125\\ \\mathrm{mV}\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(4 \\times 2.5625\\)",
+          "answer": "10.25",
+          "explanation": "풀 브리지는 정확히 4배인 \\(10.25\\ \\mathrm{mV}\\)입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "\\(\\frac{0.120}{0.050}\\)",
+          "answer": "2.40",
+          "explanation": "리드선 둔감화 문턱까지 단선 최대 \\(2.40\\ \\mathrm{m}\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo1"
+      ]
+    },
+    {
+      "id": "ch07-p06",
+      "section": "sec-dc-motor-drive",
+      "ramp": 2,
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "데이터시트 전압 상수 SI 단위 환산과 감속기어 반사 관성 계산 병목 연습입니다.",
+      "prompt": "PM DC 모터 전압 상수가 \\(k_e = 18.0\\ \\mathrm{V/(1000\\ RPM)}\\), 회전자 관성이 \\(J_r = 2.00\\times 10^{-4}\\ \\mathrm{kg\\cdot m^2}\\)이고 \\(5.00:1\\) 감속기어 뒤에 부하 관성 \\(J_L = 0.0500\\ \\mathrm{kg\\cdot m^2}\\)이 달렸습니다. (a) SI 단위 \\(k_e\\) (\\(\\mathrm{V\\cdot s/rad}\\))와 (b) 모터 축 기준 등가 관성 \\(J_{\\mathrm{eq}}\\) (\\(\\mathrm{kg\\cdot m^2}\\))를 구하시오.",
+      "solutionTemplate": "(a) \\(1000\\ \\mathrm{RPM} = 1000 \\times \\frac{2\\pi}{60} = 104.72\\ \\mathrm{rad/s}\\)\n\\(k_e = \\frac{18.0}{104.72} = ___BLANK_1___\\ \\mathrm{V\\cdot s/rad}\\)\n(b) 반사 부하 관성 \\(\\frac{J_L}{N^2} = \\frac{0.0500}{25.0} = 0.00200\\ \\mathrm{kg\\cdot m^2}\\)\n\\(J_{\\mathrm{eq}} = J_r + \\frac{J_L}{N^2} = ___BLANK_2___\\ \\mathrm{kg\\cdot m^2}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{18.0}{104.72}\\)",
+          "answer": "0.1719",
+          "explanation": "SI 환산 전압 상수(즉 \\(k_t\\))는 \\(0.1719\\ \\mathrm{V\\cdot s/rad}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(0.000200 + 0.00200\\)",
+          "answer": "0.00220",
+          "explanation": "등가 관성은 \\(2.20\\times 10^{-3}\\ \\mathrm{kg\\cdot m^2}\\)입니다."
+        }
+      ],
+      "objectives": [
+        "lo3"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch07-q01",
+      "level": 4,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "일축 인장 강봉에 부착된 스트레인 게이지 저항 변화와 휘트스톤 브리지 출력 계산 문제입니다.",
+      "prompt": "탄성계수 \\(E = 200\\ \\mathrm{GPa}\\), 직경 \\(10.00\\ \\mathrm{mm}\\) 원형 강봉에 축 방향 인장하중 \\(50.0\\ \\mathrm{kN}\\)을 가합니다. 게이지율 \\(\\mathrm{GF} = 2.115\\), 저항 \\(R = 120.0\\ \\Omega\\)인 게이지를 쿼터 휘트스톤 브리지(\\(R_2 = R_3 = R_4 = 120.0\\ \\Omega\\), \\(V_{\\mathrm{ex}} = 10.00\\ \\mathrm{V}\\))에 연결할 때 (a) 축 응력(MPa)과 변형률(\\(\\mu\\varepsilon\\)), (b) 저항 변화 \\(\\Delta R\\) (\\(\\Omega\\)), (c) 정확한 브리지 출력 \\(\\Delta V_{\\mathrm{out}}\\) (mV)을 구하시오.",
+      "answer": "(a) 응력 \\(637\\ \\mathrm{MPa}\\), 변형률 \\(3180\\ \\mu\\varepsilon\\), (b) \\(\\Delta R = 0.808\\ \\Omega\\), (c) \\(\\Delta V_{\\mathrm{out}} = 16.77\\ \\mathrm{mV}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 단면적 \\(A = \\frac{\\pi (0.01000)^2}{4} = 7.854\\times 10^{-5}\\ \\mathrm{m^2}\\)로부터 응력과 후크 법칙 변형률을 구합니다.",
+          "equations": [
+            "\\sigma = \\frac{50.0\\times 10^3}{7.854\\times 10^{-5}} = 637\\ \\mathrm{MPa}, \\qquad \\varepsilon = \\frac{636.6\\times 10^6}{200\\times 10^9} = 3.183\\times 10^{-3} = 3183\\ \\mu\\varepsilon"
+          ]
+        },
+        {
+          "text": "(b) 게이지율 정의로 저항 변화량을 구합니다.",
+          "equations": [
+            "\\Delta R = R\\,\\mathrm{GF}\\,\\varepsilon = 120.0 \\times 2.115 \\times 3.183\\times 10^{-3} = 0.808\\ \\Omega"
+          ]
+        },
+        {
+          "text": "(c) 비선형 오차까지 반영한 정확한 쿼터 브리지 전압 분배식을 씁니다.",
+          "equations": [
+            "\\Delta V_{\\mathrm{out}} = 10.00\\left(\\frac{120.808}{240.808} - 0.5000\\right) = 16.77\\ \\mathrm{mV}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech07-strain-bridge"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-position-strain-sensors",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch07-q02",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "2차 지진형 가속도계의 상대변위 및 계측 가속도 오차 계산 문제입니다.",
+      "prompt": "지진 질량 \\(m = 0.0500\\ \\mathrm{kg}\\), 스프링 \\(k = 5000\\ \\mathrm{N/m}\\), 댐퍼 \\(b = 30.0\\ \\mathrm{N\\cdot s/m}\\)인 가속도계가 \\(x_{\\mathrm{in}}(t) = 5.00\\sin(100.0 t)\\ \\mathrm{mm}\\) 진동체에 붙어 있습니다. (a) 실제 가속도 진폭(\\(\\mathrm{m/s^2}\\)), (b) 질량-케이스 상대변위 진폭 \\(X_r\\) (mm), (c) 가속도계가 지시하는 가속도 \\(\\omega_n^2 X_r\\) (\\(\\mathrm{m/s^2}\\))를 구하시오.",
+      "answer": "(a) 실제 가속도 \\(50.0\\ \\mathrm{m/s^2}\\), (b) \\(X_r = 0.462\\ \\mathrm{mm}\\), (c) 계측 가속도 \\(46.2\\ \\mathrm{m/s^2}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 변위를 두 번 미분하면 실제 가속도 진폭은 \\(\\omega^2 X_{\\mathrm{in}}\\)입니다.",
+          "equations": [
+            "a_{\\mathrm{actual}} = (100.0)^2 (0.00500) = 50.0\\ \\mathrm{m/s^2}"
+          ]
+        },
+        {
+          "text": "(b) 고유진동수 \\(\\omega_n = \\sqrt{\\frac{5000}{0.0500}} = 316.2\\ \\mathrm{rad/s}\\), 감쇠비 \\(\\zeta = \\frac{30.0}{2\\sqrt{250}} = 0.9487\\), 주파수 비 \\(r = \\frac{100.0}{316.23} = 0.3162\\)를 상대변위 진폭 식에 대입합니다.",
+          "equations": [
+            "X_r = \\frac{(0.3162)^2 (5.00\\ \\mathrm{mm})}{\\sqrt{(1 - 0.1000)^2 + (2 \\times 0.9487 \\times 0.3162)^2}} = 0.462\\ \\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "(c) 정적 교정 상수 \\(\\omega_n^2 = 1.000\\times 10^5\\ \\mathrm{s^{-2}}\\)를 곱해 지시 가속도를 구합니다.",
+          "equations": [
+            "a_{\\mathrm{meas}} = \\omega_n^2 X_r = (1.000\\times 10^5)(0.4623\\times 10^{-3}) = 46.2\\ \\mathrm{m/s^2}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-temp-accel-sensors",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch07-q03",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "이축 응력 상태인 얇은 압력용기의 원주·축방향 변형률로부터 내압을 계산하는 문제입니다.",
+      "prompt": "평균 반지름 \\(r = 0.400\\ \\mathrm{m}\\), 두께 \\(t = 0.0100\\ \\mathrm{m}\\)인 얇은 강철 압력용기(\\(E = 207\\ \\mathrm{GPa}\\), \\(\\nu = 0.300\\)) 표면에 직교 스트레인 게이지 두 개를 붙였더니 원주 변형률 \\(\\varepsilon_x = 420\\ \\mu\\varepsilon\\), 축 변형률 \\(\\varepsilon_y = 120.0\\ \\mu\\varepsilon\\)가 나왔습니다. (a) 원주 응력 \\(\\sigma_x\\) (MPa)와 (b) 용기 내압 \\(p\\) (MPa)를 구하시오.",
+      "answer": "(a) \\(\\sigma_x = 103.7\\ \\mathrm{MPa}\\), (b) 내압 \\(p = 2.59\\ \\mathrm{MPa}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 2축 일반화 후크 법칙 \\(\\sigma_x = \\frac{E}{1 - \\nu^2}(\\varepsilon_x + \\nu\\varepsilon_y)\\)에 대입합니다.",
+          "equations": [
+            "\\sigma_x = \\frac{207\\times 10^9}{1 - 0.300^2}(420 + 0.300 \\times 120.0)\\times 10^{-6} = 103.7\\ \\mathrm{MPa}"
+          ]
+        },
+        {
+          "text": "(b) 얇은 벽 실린더 원주 응력 공식 \\(\\sigma_x = \\frac{p r}{t}\\)에서 내압을 풉니다.",
+          "equations": [
+            "p = \\frac{t\\sigma_x}{r} = \\frac{0.0100 \\times 103.7}{0.400} = 2.59\\ \\mathrm{MPa}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-position-strain-sensors",
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch07-q04",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "데이터시트 전기자 저항, 토크상수, 전압상수로 PM DC 모터 성능 곡선을 구하는 문제입니다.",
+      "prompt": "PM DC 모터 사양이 토크 상수 \\(k_t = 0.1600\\ \\mathrm{N\\cdot m/A}\\), 전압 상수 \\(k_e = 16.76\\ \\mathrm{V/(1000\\ RPM)}\\)(SI 환산 시 \\(k_e \\approx k_t\\)), 전기자 저항 \\(R = 2.00\\ \\Omega\\)입니다. 공급전압 \\(V_{\\mathrm{in}} = 24.0\\ \\mathrm{V}\\)를 인가할 때 (a) 무부하 속도(\\(\\mathrm{rad/s}\\) 및 RPM), (b) 시동 전류(A)와 시동 토크(\\(\\mathrm{N\\cdot m}\\)), (c) 최대 기계출력(W)을 구하시오.",
+      "answer": "(a) \\(150.0\\ \\mathrm{rad/s}\\) (\\(1432\\ \\mathrm{RPM}\\)), (b) \\(I_s = 12.00\\ \\mathrm{A}\\), \\(T_s = 1.920\\ \\mathrm{N\\cdot m}\\), (c) \\(P_{\\max} = 72.0\\ \\mathrm{W}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) \\(1000\\ \\mathrm{RPM} = 104.72\\ \\mathrm{rad/s}\\)이므로 \\(k_e = \\frac{16.76}{104.72} = 0.16005\\ \\mathrm{V\\cdot s/rad}\\)(\\(\\ge k_t\\), 에너지 보존 만족)를 써서 무부하 속도를 구합니다.",
+          "equations": [
+            "\\omega_{\\max} = \\frac{24.0}{0.16005} = 150.0\\ \\mathrm{rad/s} = 1432\\ \\mathrm{RPM}"
+          ]
+        },
+        {
+          "text": "(b) 정지 시 역기전력이 0이므로 시동 전류와 시동 토크를 계산합니다.",
+          "equations": [
+            "I_s = \\frac{24.0}{2.00} = 12.00\\ \\mathrm{A}, \\qquad T_s = 0.1600 \\times 12.00 = 1.920\\ \\mathrm{N\\cdot m}"
+          ]
+        },
+        {
+          "text": "(c) 최대 기계출력 공식 \\(P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max}\\)를 적용합니다(\\(k_t = k_e\\) 이상 조건에서 \\(\\frac{V_{\\mathrm{in}}^2}{4R} = 72.0\\ \\mathrm{W}\\)와 일치).",
+          "equations": [
+            "P_{\\max} = 0.25 \\times 1.920 \\times 150.0 = 72.0\\ \\mathrm{W}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech07-dc-motor-power"
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-dc-motor-drive",
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch07-q05",
+      "level": 7,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "컨베이어 드럼과 3:1 감속기를 구동하는 스텝 모터 선정 및 펄스 주파수 계산 문제입니다.",
+      "prompt": "스텝 모터와 \\(3:1\\) 감속기, 직경 \\(D = 10.00\\ \\mathrm{cm}\\) 드럼을 이용해 컨베이어를 선형 분해능 \\(1.000\\ \\mathrm{mm}\\) 이하, 최대 선속도 \\(10.00\\ \\mathrm{cm/s}\\)로 구동하려 합니다. (a) 요구 분해능을 만족하기 위한 스텝 모터 1회전당 최소 스텝 수와 최대 허용 스텝 각(도), (b) 실제 1회전당 \\(200\\)스텝 모터를 하프스텝으로 구동할 때 최대 속도를 내는 펄스 주파수(pps)를 구하시오.",
+      "answer": "(a) 최소 105스텝 (스텝 각 \\(3.44^{\\circ}\\) 이하), (b) \\(382\\ \\mathrm{pps}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 드럼 1회전 이동 거리 \\(\\pi D = 314.2\\ \\mathrm{mm}\\)이므로 드럼축 기준 \\(314.2\\ \\mathrm{steps/rev}\\)가 필요하며, 모터는 드럼보다 \\(3\\)배 빨리 도므로 회전당 최소 스텝 수를 \\(3\\)으로 나눕니다.",
+          "equations": [
+            "S_{\\mathrm{min}} = \\frac{\\pi (100.0)}{3.00 \\times 1.000} = 104.7 \\to 105\\ \\mathrm{steps/rev}, \\qquad \\theta_{\\mathrm{step},\\max} = \\frac{360^{\\circ}}{104.72} = 3.44^{\\circ}"
+          ]
+        },
+        {
+          "text": "(b) \\(200\\)스텝 모터 하프스텝(\\(400\\ \\mathrm{steps/rev}\\))으로 드럼 초당 회전수 \\(\\frac{v}{\\pi D} = 0.3183\\ \\mathrm{rev/s}\\)의 \\(3\\)배를 돌리면 펄스 주파수가 나옵니다.",
+          "equations": [
+            "f_{\\mathrm{pps}} = 3.00 \\times \\frac{10.00}{\\pi (10.00)} \\times 400 = 382\\ \\mathrm{pps}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo4"
+      ],
+      "section": "sec-stepper-fluid-actuators",
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch07-q06",
+      "level": 7,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "감속기어와 점성 부하가 연결된 PM DC 모터의 등가 관성, 시동 가속도, 시정수 해석 문제입니다.",
+      "prompt": "\\(T_s = 1.200\\ \\mathrm{N\\cdot m}\\), \\(\\omega_{\\max} = 400\\ \\mathrm{rad/s}\\), \\(J_r = 1.000\\times 10^{-4}\\ \\mathrm{kg\\cdot m^2}\\) DC 모터가 \\(10.00:1\\) 감속기로 \\(J_L = 0.0400\\ \\mathrm{kg\\cdot m^2}\\), 점성 부하 \\(T_L = 0.200\\omega_L\\)를 끕니다. (a) 모터 축 등가 관성 \\(J_{\\mathrm{eq}}\\) (\\(\\mathrm{kg\\cdot m^2}\\)), (b) 초기 부하 가속도(\\(\\mathrm{rad/s^2}\\)), (c) 정상상태 속도(\\(\\mathrm{rad/s}\\))를 구하시오.",
+      "answer": "(a) \\(J_{\\mathrm{eq}} = 5.00\\times 10^{-4}\\ \\mathrm{kg\\cdot m^2}\\), (b) \\(\\alpha_L(0) = 240\\ \\mathrm{rad/s^2}\\), (c) \\(\\omega_{L,\\mathrm{ss}} = 24.0\\ \\mathrm{rad/s}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 기어비 제곱 반사를 써서 모터 축 기준 등가 관성 모멘트를 구합니다.",
+          "equations": [
+            "J_{\\mathrm{eq}} = J_r + \\frac{J_L}{N^2} = 1.000\\times 10^{-4} + \\frac{0.0400}{100.0} = 5.00\\times 10^{-4}\\ \\mathrm{kg\\cdot m^2}"
+          ]
+        },
+        {
+          "text": "(b) 정지 시(\\((T = T_s, T_L = 0)\\) 모터 가속도를 구한 뒤 감속비 \\(N\\)으로 나누어 부하 가속도를 얻습니다.",
+          "equations": [
+            "\\alpha_m(0) = \\frac{T_s}{J_{\\mathrm{eq}}} = 2400\\ \\mathrm{rad/s^2} \\to \\alpha_L(0) = \\frac{2400}{10.00} = 240\\ \\mathrm{rad/s^2}"
+          ]
+        },
+        {
+          "text": "(c) 정상상태에서는 부하 측 전달 토크 \\(N T_s\\left(1 - \\frac{N\\omega_L}{\\omega_{\\max}}\\right)\\)와 부하 토크 \\(b_L\\omega_L\\)가 평형을 이룹니다.",
+          "equations": [
+            "12.00\\left(1 - \\frac{10.00\\omega_L}{400}\\right) = 0.200\\omega_L \\to 0.500\\omega_L = 12.00 \\to \\omega_{L,\\mathrm{ss}} = 24.0\\ \\mathrm{rad/s}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech07-dc-motor-power"
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-dc-motor-drive",
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch07-q07",
+      "level": 8,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "유압 실린더 구동과 랙-피니언 4X 쿼드러처 엔코더 변위 계측을 결합한 종합 메카트로닉스 문제입니다.",
+      "prompt": "내경 \\(40.0\\ \\mathrm{mm}\\) 유압 실린더에 압력 \\(5.00\\ \\mathrm{MPa}\\), 유량 \\(0.400\\ \\mathrm{L/s}\\)를 공급해 직선 스테이지를 밉니다. 위치는 피치원 원주 \\(100.0\\ \\mathrm{mm}\\) 피니언과 직결된 \\(500\\)선 4X 엔코더로 읽습니다. (a) 추력(kN), (b) 이송 속도(\\(\\mathrm{m/s}\\)), (c) 선형 분해능(mm)과 출력 펄스 주파수(kHz)를 구하시오.",
+      "answer": "(a) 추력 \\(6.28\\ \\mathrm{kN}\\), (b) 속도 \\(0.318\\ \\mathrm{m/s}\\), (c) 분해능 \\(0.0500\\ \\mathrm{mm}\\), 주파수 \\(6.37\\ \\mathrm{kHz}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 실린더 단면적 \\(A = \\frac{\\pi(0.0400)^2}{4} = 1.2566\\times 10^{-3}\\ \\mathrm{m^2}\\)로 추력을 구합니다.",
+          "equations": [
+            "F = P A = (5.00\\times 10^6)(1.2566\\times 10^{-3}) = 6283\\ \\mathrm{N} = 6.28\\ \\mathrm{kN}"
+          ]
+        },
+        {
+          "text": "(b) 체적유량 \\(Q = 4.00\\times 10^{-4}\\ \\mathrm{m^3/s}\\)을 단면적으로 나누어 이송 속도를 구합니다.",
+          "equations": [
+            "v = \\frac{Q}{A} = \\frac{4.00\\times 10^{-4}}{1.2566\\times 10^{-3}} = 0.318\\ \\mathrm{m/s}"
+          ]
+        },
+        {
+          "text": "(c) 피니언 1회전(\\(100.0\\ \\mathrm{mm}\\))당 \\(4\\times 500 = 2000\\) 카운트가 나오므로 선형 분해능과 초당 카운트 주파수를 구합니다.",
+          "equations": [
+            "\\Delta s = \\frac{100.0}{2000} = 0.0500\\ \\mathrm{mm}, \\qquad f_{\\mathrm{enc}} = \\frac{318.3\\ \\mathrm{mm/s}}{0.0500\\ \\mathrm{mm}} = 6.37\\ \\mathrm{kHz}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo1",
+        "lo4"
+      ],
+      "section": "sec-stepper-fluid-actuators",
+      "parTimeSec": 480
+    },
+    {
+      "id": "ch07-q08",
+      "level": 3,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "120 ohm 대 350 ohm 휘트스톤 브리지 자체 발열 전력 및 리드선 허용 길이 비교 문제입니다.",
+      "prompt": "\\(V_{\\mathrm{ex}} = 10.0\\ \\mathrm{V}\\) 동일 저항 휘트스톤 브리지에 (1) \\(120\\ \\Omega\\) 게이지와 (2) \\(350\\ \\Omega\\) 게이지를 각각 씁니다. (a) 각 브리지 전체 소비전력(W)과 전력비(\\(\\frac{P_{120}}{P_{350}}\\)), (b) 22 AWG 리드선(\\(0.050\\ \\mathrm{\\Omega/m}\\)) 둔감화 한계(\\(0.1\\ \\%\\)) 허용 단선 길이(m)를 비교하시오.",
+      "answer": "(a) \\(P_{120} = 0.833\\ \\mathrm{W},\\ P_{350} = 0.286\\ \\mathrm{W}\\) (약 2.92배), (b) \\(L_{120} = 2.40\\ \\mathrm{m},\\ L_{350} = 7.00\\ \\mathrm{m}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 동일 저항 4개 브리지의 등가 저항은 \\(R\\)과 같으므로 소비전력은 \\(\\frac{V_{\\mathrm{ex}}^2}{R}\\)입니다.",
+          "equations": [
+            "P_{120} = \\frac{10.0^2}{120} = 0.833\\ \\mathrm{W}, \\qquad P_{350} = \\frac{10.0^2}{350} = 0.286\\ \\mathrm{W}, \\qquad \\frac{P_{120}}{P_{350}} = 2.92"
+          ]
+        },
+        {
+          "text": "(b) 도선 저항이 게이지 공칭 저항의 \\(0.1\\ \\%\\)에 이르는 길이를 구합니다.",
+          "equations": [
+            "L_{120} = \\frac{0.120}{0.050} = 2.40\\ \\mathrm{m}, \\qquad L_{350} = \\frac{0.350}{0.050} = 7.00\\ \\mathrm{m}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech07-strain-bridge"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-position-strain-sensors",
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch07-q09",
+      "level": 4,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "J형 열전대 선형 감도 근사와 냉접점 보상(CJC) 환산 온도 계산 문제입니다.",
+      "prompt": "J형 열전대의 평균 감도를 \\(S \\approx 0.0527\\ \\mathrm{mV/^{\\circ}C}\\)로 근사합니다. (a) \\(0\\ ^{\\circ}\\mathrm{C}\\) 기준 접점에서 측정 온도가 \\(200\\ ^{\\circ}\\mathrm{C}\\)일 때 예상 출력 전압(mV)을 구하고, (b) 기준 접점이 실내 \\(25.0\\ ^{\\circ}\\mathrm{C}\\)일 때 \\(10.0\\ \\mathrm{mV}\\)가 읽혔다면 냉접점 보상 후 실제 온도(\\(^{\\circ}\\mathrm{C}\\))를 구하시오.",
+      "answer": "(a) \\(10.54\\ \\mathrm{mV}\\), (b) 보상 전압 \\(11.32\\ \\mathrm{mV}\\), 실제 온도 \\(215\\ ^{\\circ}\\mathrm{C}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 기준 접점이 \\(0\\ ^{\\circ}\\mathrm{C}\\)이므로 감도와 온도를 곧바로 곱합니다.",
+          "equations": [
+            "V(200, 0) = 0.0527 \\times 200 = 10.54\\ \\mathrm{mV}"
+          ]
+        },
+        {
+          "text": "(b) 실내 기준점 보정 전압 \\(V(25.0, 0)\\)을 더해 0 °C 기준 등가 전압으로 환산한 뒤 감도로 나눕니다.",
+          "equations": [
+            "V(T_m, 0) = 10.0 + 0.0527(25.0) = 11.32\\ \\mathrm{mV} \\to T_m = \\frac{11.32}{0.0527} = 215\\ ^{\\circ}\\mathrm{C}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-temp-accel-sensors",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch07-q10",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "2차 지진형 변위 센서의 고유진동수, 감쇠비, 상대/절대 변위 진폭 계산 문제입니다.",
+      "prompt": "지진 질량 \\(m = 1.00\\ \\mathrm{kg}\\), 스프링 \\(k = 2.00\\ \\mathrm{N/m}\\), 댐퍼 \\(b = 2.00\\ \\mathrm{N\\cdot s/m}\\)인 2차 지진형 변위 센서(공진 인접 가진 조건)가 \\(x_{\\mathrm{in}}(t) = 10.0\\sin(1.25 t)\\ \\mathrm{mm}\\)로 흔들립니다. (a) 고유진동수 \\(\\omega_n\\) (\\(\\mathrm{rad/s}\\))와 감쇠비 \\(\\zeta\\), (b) 정상상태 상대변위 진폭 \\(X_r\\) (mm)과 질량 절대변위 진폭 \\(X_{\\mathrm{out}}\\) (mm)을 구하시오.",
+      "answer": "(a) \\(\\omega_n = 1.414\\ \\mathrm{rad/s},\\ \\zeta = 0.707\\), (b) \\(X_r = 6.16\\ \\mathrm{mm},\\ X_{\\mathrm{out}} = 12.61\\ \\mathrm{mm}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 2차 계통 파라미터와 주파수 비를 구합니다. \\(r = 0.884 < 3\\)이므로 진동계 유효 대역(\\(r \\ge 3\\))이 아니라 공진 인접 과도 대역입니다.",
+          "equations": [
+            "\\omega_n = \\sqrt{\\frac{2.00}{1.00}} = 1.414\\ \\mathrm{rad/s}, \\qquad \\zeta = \\frac{2.00}{2\\sqrt{2.00}} = 0.707, \\qquad r = \\frac{1.25}{1.414} = 0.884"
+          ]
+        },
+        {
+          "text": "(b) 분모 \\(D = \\sqrt{(1 - r^2)^2 + (2\\zeta r)^2} = 1.269\\)로 상대변위와 7.2절 절대변위 전달률 식에 따른 절대변위 진폭을 구합니다(\\(X_r = 6.16\\ \\mathrm{mm} \\ne 10.0\\ \\mathrm{mm}\\)).",
+          "equations": [
+            "X_r = \\frac{0.884^2(10.0)}{1.269} = 6.16\\ \\mathrm{mm}, \\qquad X_{\\mathrm{out}} = X_{\\mathrm{in}}\\frac{\\sqrt{1 + (2\\zeta r)^2}}{\\sqrt{(1 - r^2)^2 + (2\\zeta r)^2}} = 10.0\\frac{\\sqrt{1 + (2\\times 0.7071\\times 0.8839)^2}}{1.269} = 12.61\\ \\mathrm{mm}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech07-base-transmissibility"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-temp-accel-sensors",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch07-q11",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "복동 유압 실린더의 전진·후진 면적 차이에 따른 추력과 속도 비대칭 계산 문제입니다.",
+      "prompt": "내경 \\(D = 50.0\\ \\mathrm{mm}\\), 로드 직경 \\(d = 25.0\\ \\mathrm{mm}\\)인 복동 유압 실린더에 작동 압력 \\(p = 10.0\\ \\mathrm{MPa}\\), 유량 \\(Q = 0.500\\ \\mathrm{L/s}\\)를 공급합니다. (a) 전진 시 추력(kN)과 속도(\\(\\mathrm{m/s}\\)), (b) 후진 시 환형 면적 기준 추력(kN)과 속도(\\(\\mathrm{m/s}\\))를 구하시오.",
+      "answer": "(a) 전진 \\(19.63\\ \\mathrm{kN},\\ 0.255\\ \\mathrm{m/s}\\), (b) 후진 \\(14.73\\ \\mathrm{kN},\\ 0.340\\ \\mathrm{m/s}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 캡 측 원면적 \\(A_{\\mathrm{cap}} = \\frac{\\pi(0.0500)^2}{4} = 1.9635\\times 10^{-3}\\ \\mathrm{m^2}\\)로 전진 추력과 속도를 계산합니다.",
+          "equations": [
+            "F_{\\mathrm{ext}} = (10.0\\times 10^6)(1.9635\\times 10^{-3}) = 19.63\\ \\mathrm{kN}, \\qquad v_{\\mathrm{ext}} = \\frac{0.500\\times 10^{-3}}{1.9635\\times 10^{-3}} = 0.255\\ \\mathrm{m/s}"
+          ]
+        },
+        {
+          "text": "(b) 로드 측 환형 면적 \\(A_{\\mathrm{ann}} = \\frac{\\pi(0.0500^2 - 0.0250^2)}{4} = 1.4726\\times 10^{-3}\\ \\mathrm{m^2}\\)으로 후진 추력과 속도를 구합니다.",
+          "equations": [
+            "F_{\\mathrm{ret}} = (10.0\\times 10^6)(1.4726\\times 10^{-3}) = 14.73\\ \\mathrm{kN}, \\qquad v_{\\mathrm{ret}} = \\frac{0.500\\times 10^{-3}}{1.4726\\times 10^{-3}} = 0.340\\ \\mathrm{m/s}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo4"
+      ],
+      "section": "sec-stepper-fluid-actuators",
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch07-q12",
+      "level": 8,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "최적 관성 정합 기어비, 시정수 기반 95 % 도달 시간, PWM 듀티비를 결합한 종합 DC 모터 설계 문제입니다.",
+      "prompt": "정격 24.0 V에서 \\(T_s = 1.60\\ \\mathrm{N\\cdot m},\\ \\omega_{\\max} = 320\\ \\mathrm{rad/s},\\ J_r = 1.00\\times 10^{-4}\\ \\mathrm{kg\\cdot m^2}\\)인 PM DC 모터로 \\(J_L = 0.0324\\ \\mathrm{kg\\cdot m^2}\\), 점성 마찰 \\(T_L = 0.500\\,\\omega_L\\) 부하를 끕니다. (a) 부하 가속도 최대 최적 기어비 \\(N_{\\mathrm{opt}}\\)와 초기 부하 가속도(\\(\\mathrm{rad/s^2}\\)), (b) 정상상태 부하 속도(\\(\\mathrm{rad/s}\\))와 95 % 도달 시간(ms), (c) 평균 18.0 V를 내기 위한 PWM 듀티비(%)를 구하시오.",
+      "answer": "(a) \\(N_{\\mathrm{opt}} = 18.00,\\ \\alpha_L(0) = 444\\ \\mathrm{rad/s^2}\\), (b) \\(\\omega_{L,\\mathrm{ss}} = 13.58\\ \\mathrm{rad/s},\\ t_{95} = 91.6\\ \\mathrm{ms}\\), (c) 듀티비 \\(75.0\\ \\%\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 최적 기어비에서 등가 관성이 \\(2 J_r = 2.00\\times 10^{-4}\\ \\mathrm{kg\\cdot m^2}\\)입니다.",
+          "equations": [
+            "N_{\\mathrm{opt}} = \\sqrt{\\frac{0.0324}{1.00\\times 10^{-4}}} = 18.00, \\qquad \\alpha_L(0) = \\frac{1.60}{18.0 \\times 2.00\\times 10^{-4}} = 444\\ \\mathrm{rad/s^2}"
+          ]
+        },
+        {
+          "text": "(b) 모터 축 유효 감쇠 \\(b_{\\mathrm{eff}} = \\frac{T_s}{\\omega_{\\max}} + \\frac{b_L}{N^2} = 0.00500 + 0.001543 = 0.006543\\ \\mathrm{N\\cdot m\\cdot s/rad}\\)로부터 시정수와 정상속도를 계산합니다.",
+          "equations": [
+            "\\tau = \\frac{2.00\\times 10^{-4}}{0.006543} = 30.57\\ \\mathrm{ms} \\to t_{95} = -\\tau\\ln(0.05) \\approx 2.996\\tau = 91.6\\ \\mathrm{ms}",
+            "\\omega_{L,\\mathrm{ss}} = \\frac{T_s}{N_{\\mathrm{opt}} b_{\\mathrm{eff}}} = \\frac{1.60}{18.0 \\times 0.006543} = 13.58\\ \\mathrm{rad/s}"
+          ]
+        },
+        {
+          "text": "(c) 24.0 V 전원에서 평균 18.0 V를 만들기 위한 PWM 듀티비를 구합니다.",
+          "equations": [
+            "D = \\frac{18.0}{24.0} \\times 100 = 75.0\\ %"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech07-dc-motor-power",
+        "f-mech07-geared-inertia"
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-dc-motor-drive",
+      "parTimeSec": 480
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch07-ox-02",
+        "type": "ox",
+        "claim": "1게이지 활성(쿼터) 휘트스톤 브리지 출력은 저항 변화 \\(\\Delta R_1\\)이 아무리 커져도 항상 선형 근사식 \\(\\frac{1}{4}V_{\\mathrm{ex}}\\frac{\\Delta R_1}{R}\\)과 정확히 일치합니다.",
+        "prompt": "1게이지 활성(쿼터) 휘트스톤 브리지 출력은 저항 변화 \\(\\Delta R_1\\)이 아무리 커져도 항상 선형 근사식 \\(\\frac{1}{4}V_{\\mathrm{ex}}\\frac{\\Delta R_1}{R}\\)과 정확히 일치합니다.",
+        "answer": "X",
+        "targetAxis": "쿼터 브리지 정확식과 대변형 비선형 오차",
+        "explanation": "정확식은 \\(V_{\\mathrm{ex}}\\frac{\\Delta R_1}{2(2R+\\Delta R_1)}\\)이므로 분모의 \\(\\Delta R_1\\) 때문에 대변형에서는 실제 출력이 직선 근사보다 낮아집니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "1게이지 쿼터 브리지 공식 \\(\\frac{1}{4} V_{\\mathrm{ex}} \\frac{\\Delta R_1}{R}\\)이 근사식이 아니라 모든 저항 변화량에 적용되는 정확한 식이라고 암기하기 쉽습니다.",
+        "refutation": "쿼터 브리지의 분모에는 비선형 항 \\(2R + \\Delta R_1\\)이 들어가므로, 저항 변화가 커지는 대변형 구간에서는 비선형 오차가 누적되어 직선 근사보다 출력이 작아집니다."
+      },
+      {
+        "id": "ch07-ox-01",
+        "type": "ox",
+        "claim": "하중을 받지 않는 동일 재질 시편에 붙인 더미 게이지를 휘트스톤 브리지에서 활성 게이지 \\(R_1\\)의 인접 가지(\\(R_4\\))에 배치하면 온도 변화에 의한 겉보기 변형률 오차가 상쇄됩니다.",
+        "prompt": "하중을 받지 않는 동일 재질 시편에 붙인 더미 게이지를 휘트스톤 브리지에서 활성 게이지 \\(R_1\\)의 인접 가지(\\(R_4\\))에 배치하면 온도 변화에 의한 겉보기 변형률 오차가 상쇄됩니다.",
+        "answer": "O",
+        "targetAxis": "휘트스톤 브리지 인접 가지 더미 게이지 온도 보상",
+        "explanation": "분압비 \\(\\frac{R_1}{R_1+R_4}\\)에서 두 인접 저항이 온도에 의해 같은 비율로 변하면 온도 항이 약분되어 브리지 평형이 유지됩니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "온도 보상용 더미 게이지는 활성 게이지의 반대편 대각선 가지에 놓아야 브리지 출력의 온도 변화가 상쇄된다고 착각하기 쉽습니다.",
+        "refutation": "브리지 차동 출력은 인접한 두 저항의 차이를 반영하므로, 온도 변화 부호가 같은 더미 게이지를 활성 게이지의 인접 가지에 두어야 공통 변화가 0으로 상쇄됩니다."
+      },
+      {
+        "id": "ch07-ox-03",
+        "type": "ox",
+        "claim": "2차 지진형 센서의 고유진동수가 \\(2\\ \\mathrm{Hz}\\)일 때 \\(100\\ \\mathrm{Hz}\\) 진동을 측정하면 주파수 비 \\(r = 50 \\gg 1\\)이므로 변위 진폭을 직접 재는 진동계(vibrometer)로 동작합니다.",
+        "prompt": "2차 지진형 센서의 고유진동수가 \\(2\\ \\mathrm{Hz}\\)일 때 \\(100\\ \\mathrm{Hz}\\) 진동을 측정하면 주파수 비 \\(r = 50 \\gg 1\\)이므로 변위 진폭을 직접 재는 진동계(vibrometer)로 동작합니다.",
+        "answer": "O",
+        "targetAxis": "지진형 센서의 가속도계(r<<1) 대 진동계(r>>1) 영역 구분",
+        "explanation": "\\(r \\gg 1\\)이면 분모가 \\(r^2\\)으로 지배되어 \\(X_r \\approx X_{\\mathrm{in}}\\)이 되므로 입력 변위 진폭을 직접 계측합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "고유진동수보다 입력 진동수가 훨씬 크면 진동계가 아니라 가속도계로 동작한다고 두 주파수 영역의 역할을 반대로 외우기 쉽습니다.",
+        "refutation": "가속도계는 \\(r \\ll 1\\)의 저주파 대역에서 동작하며, \\(r \\gg 1\\)인 고주파에서는 관성 질량이 정지해 상대 변위가 입력 변위를 그대로 추종하므로 진동계가 됩니다."
+      },
+      {
+        "id": "ch07-ox-04",
+        "type": "ox",
+        "claim": "영구자석 DC 모터 데이터시트에 표기된 전압 상수 \\(k_e\\) [\\(\\mathrm{V/(1000\\ RPM)}\\)] 숫자는 SI 단위에서 \\(k_t = k_e\\)가 성립하므로 별도 환산 없이 \\(\\omega_{\\max} = \\frac{V_{\\mathrm{in}}}{k_e}\\) 식에 그대로 대입합니다.",
+        "prompt": "영구자석 DC 모터 데이터시트에 표기된 전압 상수 \\(k_e\\) [\\(\\mathrm{V/(1000\\ RPM)}\\)] 숫자는 SI 단위에서 \\(k_t = k_e\\)가 성립하므로 별도 환산 없이 \\(\\omega_{\\max} = \\frac{V_{\\mathrm{in}}}{k_e}\\) 식에 그대로 대입합니다.",
+        "answer": "X",
+        "targetAxis": "DC 모터 RPM 기준 전압 상수의 SI 단위 환산",
+        "explanation": "\\(1000\\ \\mathrm{RPM} = 104.72\\ \\mathrm{rad/s}\\)이므로 표기값을 반드시 \\(104.72\\)로 나누어 \\(\\mathrm{V\\cdot s/rad}\\)로 환산해야 합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "영구자석 DC 모터에서 \\(k_t = k_e\\)라는 등식만 기억해 데이터시트의 RPM 기준 전압 상수 숫자를 단위 변환 없이 SI 수식에 넣기 쉽습니다.",
+        "refutation": "토크 상수 \\(k_t\\)와 역기전력 상수 \\(k_e\\)의 수치 일치는 두 상수가 모두 라디안 매 초(\\(\\mathrm{rad/s}\\)) 기준의 일관된 SI 단위를 쓸 때만 성립합니다."
+      },
+      {
+        "id": "ch07-ox-05",
+        "type": "ox",
+        "claim": "같은 압력과 유량을 공급하는 복동 유압 실린더에서 후진 시에는 로드 단면적을 뺀 환형 면적이 작용하므로 전진보다 추력은 작고 이동 속도는 빨라집니다.",
+        "prompt": "같은 압력과 유량을 공급하는 복동 유압 실린더에서 후진 시에는 로드 단면적을 뺀 환형 면적이 작용하므로 전진보다 추력은 작고 이동 속도는 빨라집니다.",
+        "answer": "O",
+        "targetAxis": "복동 실린더 캡 면적 대 환형 면적의 추력과 속도 비대칭",
+        "explanation": "\\(A_{\\mathrm{ann}} < A_{\\mathrm{cap}}\\)이므로 \\(F = pA\\)는 작아지고 \\(v = \\frac{Q}{A}\\)는 반비례해 빨라집니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "복동 실린더는 전진할 때 피스톤 전체 면적을 밀어 유압이 더 유리하므로 전진 속도가 후진 속도보다 더 빠르다고 직관적으로 오해하기 쉽습니다.",
+        "refutation": "동일 유량 \\(Q = A v\\) 조건에서 단면적이 작은 후진 측 환형 면적이 먼저 채워지므로 후진 시 추력은 줄어들지만 이동 속도는 오히려 더 빠릅니다."
+      },
+      {
+        "id": "ch07-ox-06",
+        "type": "ox",
+        "claim": "H-브리지 구동 회로에서 정회전을 역회전으로 바꿀 때 4개 스위치를 같은 클록 에지에 지연 없이 동시에 반전시키면 관통 단락 없이 응답 속도가 가장 빨라집니다.",
+        "prompt": "H-브리지 구동 회로에서 정회전을 역회전으로 바꿀 때 4개 스위치를 같은 클록 에지에 지연 없이 동시에 반전시키면 관통 단락 없이 응답 속도가 가장 빨라집니다.",
+        "answer": "X",
+        "targetAxis": "H-브리지 스위칭 지연과 데드타임 삽입 필수성",
+        "explanation": "실제 스위치의 턴오프 지연 동안 같은 수직 다리의 상·하단 스위치가 동시에 ON되어 전원-접지 직결 관통 단락이 일어나므로 반드시 데드타임을 두어야 합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "디지털 제어 명령을 같은 클록 에지에 동시에 반전시키면 스위치 상태도 물리적으로 지연 없이 곧바로 바뀐다고 이상화하기 쉽습니다.",
+        "refutation": "전력 스위치는 물리적 턴오프 지연 시간이 존재하므로 상단과 하단 스위치가 순간적으로 겹쳐 도통하는 관통 단락을 막기 위해 반드시 데드타임을 삽입해야 합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch07-bogi-01",
+        "type": "bogi",
+        "stem": "메카트로닉스 센서 계측과 액추에이터 구동 설계에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "일정 전압을 인가한 영구자석 DC 모터의 기계 출력은 무부하 속도의 절반(\\(0.5\\,\\omega_{\\max}\\))에서 최댓값 \\(\\frac{1}{4}T_s\\omega_{\\max}\\)에 도달하며, 이때 이상 변환 효율은 \\(50\\ \\%\\)입니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "열전대는 기준 접점이 실내 \\(25\\ ^{\\circ}\\mathrm{C}\\)에 있더라도 측정 전압이 절대 온도에 비례하므로 냉접점 보상(CJC)을 생략해도 측정 오차가 생기지 않습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "감속비 \\(N:1\\) 기어 뒤에 부하 관성 \\(J_L\\)을 연결하면 모터 축에 반사되는 등가 부하 관성은 \\(\\frac{J_L}{N}\\)로 기어비의 1제곱에 반비례해 줄어듭니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "표준 \\(200\\ \\mathrm{steps/rev}\\)(\\(1.8^{\\circ}\\)) 스텝 모터를 1상과 2상 교대 여자 하프스텝 모드로 구동하면 스텝 각이 \\(0.9^{\\circ}\\)(\\(400\\ \\mathrm{steps/rev}\\))로 두 배 세밀해집니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄴ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄴ, ㄹ",
+          "ㄱ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 2,
+        "explanation": "ㄱ은 참입니다: \\(P(\\omega) = T_s\\omega(1 - \\frac{\\omega}{\\omega_{\\max}})\\)의 극댓값은 \\(0.5\\,\\omega_{\\max}\\)에서 \\(\\frac{1}{4}T_s\\omega_{\\max}\\)이며 \\(\\eta = \\frac{\\omega}{\\omega_{\\max}} = 50\\ \\%\\)입니다. ㄴ은 거짓입니다: 0 °C 기준 기전력을 \\(E(T)\\)라 하면 측정값은 \\(E(T_{\\mathrm{hot}})-E(25\\,^{\\circ}\\mathrm{C})\\)입니다. 기준 접점의 기전력을 더해 보상합니다. 감도가 온도에 따라 변하므로 보상 누락이 언제나 25 °C 오차를 뜻하지는 않습니다. ㄷ은 거짓입니다: 반사 부하 관성은 기어비 제곱에 반비례하는 \\(\\frac{J_L}{N^2}\\)입니다. ㄹ은 참입니다: 8상태 하프스텝은 분해능을 2배로 높입니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "열전대의 냉접점이 실내 온도에 있으면 절대 온도 차이만 재어 보상이 불필요하다거나, 반사 부하 관성이 기어비 \\(N\\)에 1제곱으로 반비례한다고 착각하기 쉽습니다.",
+        "refutation": "열전대는 두 접점 간 기전력 차를 출력하므로 기준 접점의 기전력을 더하는 냉접점 보상이 필수이며, 등가 관성은 각속도 비의 제곱에 비례해 \\(\\frac{J_L}{N^2}\\)로 환산됩니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch07-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "공작기계 이송 축과 로드셀 감시 계통을 통합 설계하려 합니다. ① 야외 온도 변화가 큰 하중 감시용 로드셀에 \\(120\\ \\Omega\\) 쿼터 브리지 대신 \\(350\\ \\Omega\\) 풀 브리지(또는 3선식 + 더미 게이지)를 채택하는 이유, ② 고하중 정밀 위치 유지 축에 공압 실린더 대신 유압 실린더를 고르는 물리적 이유, ③ 영구자석 DC 모터 구동 축에서 최대 출력점(\\(0.5\\,\\omega_{\\max}\\)) 연속 운전을 피하고 감속기어(\\(N_{\\mathrm{opt}}\\))와 데드타임 포함 H-브리지 PWM을 조합하는 이유를 각각 서술하시오.",
+        "modelAnswer": "첫째, \\(350\\ \\Omega\\) 풀 브리지는 \\(120\\ \\Omega\\) 대비 소비전력(\\(\\frac{V_{\\mathrm{ex}}^2}{R}\\))이 약 3분의 1로 줄어 자체 발열과 영점 드리프트를 억제하고, 변형률의 크기가 같은 인장과 압축의 대칭 4게이지 배치로 감도를 4배 높이면서 쿼터 브리지의 비선형성과 동일한 온도 변화의 영향을 상쇄합니다. 3선식과 더미 게이지를 쓰는 대안은 리드선 저항의 변화와 온도에 의한 출력을 줄이는 데 목적이 있으며 감도가 네 배가 되는 것은 아닙니다. 둘째, 공압 실린더의 공기는 압축성이 커 외력이 바뀌면 스프링처럼 위치가 출렁거려 중간 정밀 정지가 어렵지만, 유압유는 거의 비압축성이므로 밸브를 닫았을 때 유체 기둥이 단단히 잠겨 높은 위치 강성과 고추력을 유지합니다. 셋째, PM DC 모터의 최대 출력점(\\(0.5\\,\\omega_{\\max}\\))은 효율이 50 %에 불과해 절반이 전기자 열손실로 사라지므로, 연속 운전에서는 고효율 고속 저토크 구간(\\(0.7\\)–\\(0.85\\,\\omega_{\\max}\\))에 감속기어(\\(N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}\\)로 반사 관성 \\(\\frac{J_L}{N^2}\\) 정합)를 물리고, 직렬 저항 대신 PWM으로 구동 전압을 제어합니다. H-브리지의 데드타임은 상하 스위치의 동시 도통을 억제합니다. 스위칭 손실은 남아 있으며 전환 시간과 단위 시간당 전환 횟수에 따라 달라집니다.",
+        "atomicCriteria": [
+          "[1점] 같은 전압에서 350 Ω 게이지 전력은 120 Ω일 때의 약 34 %로 줄어듭니다. 대칭 풀 브리지 선택 시 쿼터 대비 감도 네 배와 온도 보상을, 3선식과 더미 게이지 선택 시 리드선 저항과 온도 영향의 보상을 설명합니다.",
+          "[1점] [유압 대 공압 압축성·강성] 공기의 높은 압축성으로 외력 변동 시 위치 출렁임 → 비압축성 유압유의 유체 잠금으로 고하중·고위치 강성 유지 근거를 대조합니다.",
+          "[1점] [DC 모터 고효율·관성 정합·보호] 최대 출력점(\\(0.5\\,\\omega_{\\max}\\))은 효율 50 %로 열손실이 큼 → 고속 저토크 구간 + 감속기어(\\(\\frac{J_L}{N^2}\\), \\(N_{\\mathrm{opt}}=\\sqrt{\\frac{J_L}{J_r}}\\)) 정합 및 PWM의 구동 제어와 데드타임의 관통 단락 억제를 설명하고, 전환 횟수와 시간에 따라 남는 스위칭 손실을 연결합니다."
+        ],
+        "acceptedEquivalents": [
+          "350 Ω의 추가 이점으로 리드선 둔감화(0.1 % 공칭 저항 기준 허용 단선 길이 약 3배 확대)를 함께 제시한 서술 인정",
+          "유압 실린더의 복동 전진(캡 면적)과 후진(환형 면적) 비대칭 고려 및 펌프 효율 반영을 덧붙인 서술 인정",
+          "PWM 주파수를 15–25 kHz로 선정해 가청 소음과 전류 리플을 억제한다는 보강 서술 인정"
+        ],
+        "negativeConstraints": [
+          "120 Ω 게이지가 350 Ω보다 발열이 더 적다고 반대로 서술하면 1번 항목 0점 처리",
+          "공기가 비압축성이고 유압유가 압축성이라고 물리 성질을 뒤집어 서술하면 2번 항목 0점 처리",
+          "최대 출력점(0.5 ω_max)에서 효율이 100 %로 가장 높다거나 반사 관성이 \\(\\frac{J_L}{N}\\)이라고 서술하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "자체 발열 감소",
+          "풀 브리지 온도 보상",
+          "비압축성 위치 강성",
+          "최대 출력 효율 50 %",
+          "최적 기어비 관성 정합",
+          "데드타임 관통 단락"
+        ],
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

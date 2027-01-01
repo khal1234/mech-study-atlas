@@ -1,0 +1,1685 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 2학기",
+  "subject": "유한요소해석 및 최적설계",
+  "chapterNumber": 4,
+  "chapterTitle": "보 요소 해석 (Beam Element)",
+  "summary": "처짐과 회전각을 절점 자유도로 갖는 2절점 오일러-베르누이 보 요소의 3차 에르미트 형상함수(\\(C^1\\) 연속)와 4×4 강성행렬을 유도합니다. 나아가 고정단, 롤러, 탄성 스프링 지지 보의 직접강성 해석, 분포하중의 일 등가절점하중과 내력 보정(\\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)), 그리고 내부 절점 힌지의 정적 응축 및 변분·갤러킨 유도를 통합합니다.",
+  "keywords": [
+    "보 요소",
+    "에르미트 형상함수",
+    "보 강성행렬",
+    "부호 규약",
+    "일 등가절점하중",
+    "절점 힌지",
+    "정적 응축",
+    "C1 연속성",
+    "굽힘응력",
+    "갤러킨법"
+  ],
+  "chapterIntro": {
+    "summary": "4장에서는 축 방향 인장·압축만 다루던 1차원 봉 요소에서 나아가, 횡방향 처짐 v(x)와 단면 회전각 φ(x)을 함께 전달하며 굽힘 모멘트를 지탱하는 2절점 보(beam) 요소를 다룹니다. 3차 에르미트 형상함수로 4×4 보 강성행렬을 세우고, 분포하중의 일 등가절점하중, 내부 절점 힌지 응축, 최소포텐셜에너지 및 갤러킨 유도를 익힙니다.",
+    "question": "절점마다 수직 처짐과 회전각 2개의 자유도를 갖는 보 요소는 왜 3차 다항식과 C¹ 연속성이 필요하며, 분포하중과 내부 힌지는 어떻게 처리하나요?",
+    "prerequisite": "오일러-베르누이 보의 굽힘응력과 탄성곡선 미분방정식([[고체역학@ch10:sec-flexure-formula|고체역학 10장]], [[응용고체역학@ch13:sec-small-angle|응용고체역학 13장]])을 바탕으로 합니다.",
+    "nextLink": "[[ch05:sec-plane-frame|5장]]에서는 [[ch03:sec-bar-shape|3장]]의 1D 봉 요소 강성과 4장의 보 요소 강성을 한 요소에 합치고 2D 회전 변환을 얹어 평면 프레임(frame)과 격자(grid) 구조물을 해석합니다.",
+    "misconception": "「보 요소의 절점 모멘트 m₁, m₂는 재료역학의 양의 굽힘모멘트 M(0), M(L)과 부호가 같다」고 오해하기 쉽습니다. FEM에서는 양쪽 끝 모두 반시계 방향이 양(+)이므로 왼쪽 끝은 m₁ = −M(0), 오른쪽 전단력은 f₂y = −V(L)로 부호가 반대입니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "3차 에르미트 형상함수 \\(N_1\\sim N_4\\)로부터 4×4 보 요소 강성행렬 \\([k]\\)을 유도하고, 절점 힘·모멘트와 보 이론 전단력·굽힘모멘트 사이의 부호 규약을 변환할 수 있습니다.",
+      "text": "3차 에르미트 형상함수 \\(N_1\\sim N_4\\)로부터 4×4 보 요소 강성행렬 \\([k]\\)을 유도하고, 절점 힘·모멘트와 보 이론 전단력·굽힘모멘트 사이의 부호 규약을 변환할 수 있습니다.",
+      "relatedSections": [
+        "sec-beam-stiffness"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "직접강성법으로 다경간·탄성 스프링 지지 보의 처짐, 회전각, 지점 반력을 풀고 전단력·굽힘모멘트 선도와 최대 굽힘응력을 산정할 수 있습니다.",
+      "text": "직접강성법으로 다경간·탄성 스프링 지지 보의 처짐, 회전각, 지점 반력을 풀고 전단력·굽힘모멘트 선도와 최대 굽힘응력을 산정할 수 있습니다.",
+      "relatedSections": [
+        "sec-beam-dsm"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "일 등가법을 이용해 분포하중과 경간 내 집중하중을 등가절점하중 \\(\\{f_0\\}\\)로 바꾸어 풀고, 보정 절점력 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\) 및 해석해와의 차이를 설명할 수 있습니다.",
+      "text": "일 등가법을 이용해 분포하중과 경간 내 집중하중을 등가절점하중 \\(\\{f_0\\}\\)로 바꾸어 풀고, 보정 절점력 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\) 및 해석해와의 차이를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-beam-dist"
+      ],
+      "relatedFormulas": [
+        "f-04-dist-load"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "내부 절점 힌지(\\(m=0\\))의 정적 응축 강성행렬을 적용하고, 최소포텐셜에너지 원리와 갤러킨 잔차법으로 보 방정식을 유도할 수 있습니다.",
+      "text": "내부 절점 힌지(\\(m=0\\))의 정적 응축 강성행렬을 적용하고, 최소포텐셜에너지 원리와 갤러킨 잔차법으로 보 방정식을 유도할 수 있습니다.",
+      "relatedSections": [
+        "sec-beam-hinge-energy"
+      ],
+      "relatedFormulas": [
+        "f-04-hinge-condense"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "4장 보 요소 강성행렬, 경계조건, 일 등가절점하중 및 힌지 응축 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식 및 정의",
+      "판정 기준 및 속산",
+      "해석 경계 및 주의점"
+    ],
+    "rows": [
+      [
+        "4×4 보 요소 강성",
+        "\\([k] = \\frac{EI}{L^3}\\begin{bmatrix} 12 & 6L & -12 & 6L \\\\ 6L & 4L^2 & -6L & 2L^2 \\\\ -12 & -6L & 12 & -6L \\\\ 6L & 2L^2 & -6L & 4L^2 \\end{bmatrix}\\)",
+        "3차 에르미트(\\(C^1\\) 연속); \\(N_1 + N_3 = 1\\); 세장비 \\(\\frac{L}{h} \\ge 10\\)",
+        "두꺼운 보(\\(\\frac{L}{h} < 5\\))는 전단 변형 포함 티모셴코 보 필요; \\(m_1 = -M(0),\\ f_{2y} = -V(L)\\)"
+      ],
+      [
+        "지점 구속 및 스프링",
+        "고정(\\(v_i=\\phi_i=0\\)), 핀·롤러(\\(v_i=0\\)만 구속), 스프링(\\(K_{v_i,v_i} + k_s\\))",
+        "최대 굽힘응력 \\(\\sigma_{\\max} = \\frac{|M|_{\\max} c}{I}\\)",
+        "중간 롤러에서 \\(\\phi_i=0\\)을 구속하면 인위적 고정단이 되어 모멘트 전달이 왜곡됨"
+      ],
+      [
+        "일 등가절점하중",
+        "\\(\\{f_0\\} = \\int_0^L [N]^T w_y\\,dx\\); 등분포 \\([-\\frac{wL}{2}, -\\frac{wL^2}{12}, -\\frac{wL}{2}, +\\frac{wL^2}{12}]^T\\)",
+        "삼각형(\\(0\\to w_0\\)): \\(-\\frac{3w_0L}{20}, -\\frac{w_0L^2}{30}, -\\frac{7w_0L}{20}, +\\frac{w_0L^2}{20}\\)",
+        "내력 복원 시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\) 차감 필수; 1요소 내부 모멘트는 선형 근사"
+      ],
+      [
+        "내부 절점 힌지 응축",
+        "오른쪽 끝 힌지(\\(m_2=0\\)): \\(\\frac{EI}{L^3}\\begin{bmatrix} 3 & 3L & -3 & 0 \\\\ 3L & 3L^2 & -3L & 0 \\\\ -3 & -3L & 3 & 0 \\\\ 0 & 0 & 0 & 0 \\end{bmatrix}\\)",
+        "회전 강성 \\(4\\frac{EI}{L} \\to 3\\frac{EI}{L}\\)(\\(\\frac{3}{4}\\)배 감소)",
+        "전역 회전 하나를 남기는 조립에서는 한쪽만 응축합니다. 양쪽 응축 시 쓰지 않는 전역 회전도 제외합니다."
+      ]
+    ],
+    "footnote": "4장 보 해석 핵심 검산: 1. 각 열 수직력 합 0 및 모멘트 합 m₁+m₂+f₂y L=0 확인 → 2. 롤러 회전 자유 유지 → 3. 분포하중 내력 복원 시 {f₀} 차감 및 재료역학 부호 변환 확인."
+  },
+  "stageAssets": {
+    "causal-ch04-beam-flow": {
+      "id": "causal-ch04-beam-flow",
+      "targetSection": "sec-beam-stiffness",
+      "driver": "causal-board",
+      "tabLabel": "4장 에르미트 보, 경계와 스프링, 일 등가하중, 힌지 응축 보드",
+      "title": "3차 에르미트 C¹ 보간에서 경계와 스프링 조립, 분포하중 등가 치환, 내부 힌지 응축까지의 전개",
+      "states": [
+        {
+          "btn": "1. 에르미트 C¹과 4×4 강성",
+          "chain": "굽힘 변형에너지가 \\(v''\\)에 의존 → 절점 처짐 \\(v\\)와 회전각 \\(\\phi = v'\\) 동시 연속(\\(C^1\\)) 필수 → 4자유도 3차 에르미트 형상함수 → 4×4 대칭 보 강성행렬 도출",
+          "chunks": [
+            "M(x) = EI\\frac{d^2 v}{dx^2},\\qquad [k] = \\frac{EI}{L^3}\\begin{bmatrix} 12 & 6L & -12 & 6L \\\\ 6L & 4L^2 & -6L & 2L^2 \\\\ -12 & -6L & 12 & -6L \\\\ 6L & 2L^2 & -6L & 4L^2 \\end{bmatrix}"
+          ],
+          "note": "FEM 절점력은 양쪽 모두 위(+y)·반시계(+)가 양이므로 재료역학 부호와 왼쪽 모멘트(\\(m_1 = -M(0)\\)), 오른쪽 전단력(\\(f_{2y} = -V(L)\\))이 반대입니다."
+        },
+        {
+          "btn": "2. 다경간 보와 스프링 지지",
+          "chain": "고정단(\\(v_i=\\phi_i=0\\)) · 핀/롤러(\\(v_i=0\\)만 구속, \\(\\phi_i\\) 자유) · 탄성 지지(\\(K_{v_i,v_i} \\leftarrow K_{v_i,v_i} + k_s\\)) → 축소계 풀이 → 반력 및 최대 굽힘응력 산정",
+          "chunks": [
+            "K_{v_i,v_i}^* = K_{v_i,v_i} + k_s,\\qquad \\sigma_{\\max} = \\frac{|M|_{\\max} c}{I}"
+          ],
+          "note": "중간 롤러에서 회전각 \\(\\phi_i\\)를 0으로 잘못 고정하면 경간 연성이 끊기고 인위적인 반력 모멘트가 생깁니다."
+        },
+        {
+          "btn": "3. 일 등가절점하중과 보정",
+          "chain": "경간 분포하중 \\(w_y(x)\\) → 가상일 등가 \\(\\{f_0\\} = \\int_0^L [N]^T w_y\\,dx\\) → 전역 풀이 \\([K]\\{d\\} = \\{F\\} + \\{F_0\\}\\) → 실제 끝단 내력 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\) 복원",
+          "chunks": [
+            "\\{f_0\\}_{\\mathrm{unif}} = \\begin{bmatrix}-\\frac{wL}{2} & -\\frac{wL^2}{12} & -\\frac{wL}{2} & +\\frac{wL^2}{12}\\end{bmatrix}^T"
+          ],
+          "note": "등분포 하중에서 1요소 절점 변위, 회전각, 반력은 정확하지만, 3차 다항식의 2계 미분은 직선이라 포물선 굽힘모멘트를 잡으려면 중앙 절점을 추가합니다."
+        },
+        {
+          "btn": "4. 내부 힌지 정적 응축",
+          "chain": "내부 힌지(\\(m=0\\), 좌우 회전각 분리) → 한쪽 요소만 4행 소거해 3×3(계수 3) 정적 응축 행렬 적용, 인접 요소는 표준 4×4 유지 → 전역 \\(\\phi_2\\)와 힌지 측 회전각 별도 복원",
+          "chunks": [
+            "[k]_{\\mathrm{right\\ hinge}} = \\frac{EI}{L^3}\\begin{bmatrix} 3 & 3L & -3 & 0 \\\\ 3L & 3L^2 & -3L & 0 \\\\ -3 & -3L & 3 & 0 \\\\ 0 & 0 & 0 & 0 \\end{bmatrix}"
+          ],
+          "note": "양쪽 끝 회전을 모두 응축한 뒤에도 쓰지 않는 전역 회전을 남겨 두면 그 행과 열이 0이 됩니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-beam-stiffness",
+        "num": "4.1절",
+        "heading": "보 요소 강성행렬과 3차 에르미트 형상함수",
+        "topicTag": "오일러-베르누이 보, 3차 에르미트 형상함수, C¹ 연속성, 4×4 보 강성행렬, 티모셴코 보",
+        "defaultAsset": "fig-04-hermite-sign",
+        "assets": [
+          "fig-04-hermite-sign",
+          "fig-04-hermite-shapes",
+          "causal-ch04-beam-flow"
+        ],
+        "beats": [
+          {
+            "id": "sec-beam-stiffness-b1",
+            "anchor": "오일러-베르누이 보의 굽힘 변형에너지는 처짐의 2계 미분(\\(v''\\))에 의존하므로 절점 처짐과 회전각을 동시에 보간하는 3차 에르미트 \\(C^1\\) 형상함수가 필요합니다.",
+            "prose": "오일러-베르누이 보 가정([[응용고체역학@ch13:sec-small-angle|응용고체역학 13장]])에 따르면 변형 후에도 평면 단면이 중립축에 수직으로 유지되며, 횡변위 \\(v(x)\\)와 굽힘모멘트, 전단력, 굽힘응력(\\(\\sigma_x = -\\frac{My}{I}\\), [[고체역학@ch10:sec-flexure-formula|고체역학 10장]])은 다음 관계를 따릅니다.\n\n\\(M(x) = EI\\frac{d^2 v}{dx^2}, \\qquad V(x) = EI\\frac{d^3 v}{dx^3}, \\qquad EI\\frac{d^4 v}{dx^4} = -w(x)\\)\n\n절점마다 처짐 \\(v_i\\)와 회전각 \\(\\phi_i = \\frac{dv}{dx}\\) 2자유도씩 총 4자유도를 맞추려면 최소 3차 다항식 \\(v(x) = a_1 x^3 + a_2 x^2 + a_3 x + a_4\\)이 필요하며, 이를 절점 자유도로 정리한 것이 **3차 에르미트(Hermite) 형상함수**입니다.\n\n\\(N_1 = 1 - 3\\frac{x^2}{L^2} + 2\\frac{x^3}{L^3}, \\quad N_2 = x\\left(1 - \\frac{x}{L}\\right)^2, \\quad N_3 = 3\\frac{x^2}{L^2} - 2\\frac{x^3}{L^3}, \\quad N_4 = \\frac{x^2}{L^2}(x - L)\\)\n\n무차원 좌표 \\(\\xi = \\frac{x}{L}\\)에서 \\(N_1 + N_3 = 1\\)이 항상 성립하고 절점 경계에서 처짐과 기울기가 모두 연속(\\(C^1\\) 연속)입니다. 단, 오일러-베르누이 보는 세장비 \\(\\frac{L}{h} \\ge 10\\)에서 정확하며, 짧은 두꺼운 보(\\(\\frac{L}{h} < 5\\))에서는 전단 보정 계수 \\(\\phi_s = \\frac{12EI}{k_s A G L^2}\\)를 포함하는 티모셴코(Timoshenko) 보 요소를 씁니다.\n\n무차원 좌표 \\(\\xi = \\frac{x}{L}\\)로 나타낸 네 개의 3차 에르미트 형상함수는 양 끝 절점의 처짐과 기울기를 서로 간섭 없이 분리하는 크로네커 델타 성질을 정확히 만족합니다.\n\n- \\(N_1(\\xi) = 1 - 3\\xi^2 + 2\\xi^3\\) (절점 1 처짐 1, 나머지 0)\n- \\(N_2(\\xi) = L(\\xi - 2\\xi^2 + \\xi^3)\\) (절점 1 기울기 1, 나머지 0)\n- \\(N_3(\\xi) = 3\\xi^2 - 2\\xi^3\\) (절점 2 처짐 1, 나머지 0)\n- \\(N_4(\\xi) = L(-\\xi^2 + \\xi^3)\\) (절점 2 기울기 1, 나머지 0)\n\n| 위치 \\(\\xi\\) | \\(N_1\\) | \\(\\frac{N_2}{L}\\) | \\(N_3\\) | \\(\\frac{N_4}{L}\\) | 합 \\(N_1 + N_3\\) |\n|---|---|---|---|---|---|\n| 0.00 | 1.000 | 0.000 | 0.000 | 0.000 | 1.000 |\n| 0.25 | 0.844 | 0.141 | 0.156 | -0.047 | 1.000 |\n| 0.50 | 0.500 | 0.125 | 0.500 | -0.125 | 1.000 |\n| 0.75 | 0.156 | 0.047 | 0.844 | -0.141 | 1.000 |\n| 1.00 | 0.000 | 0.000 | 1.000 | 0.000 | 1.000 |\n\n모든 위치에서 \\(N_1 + N_3 = 1\\)이 성립해 강체 평행이동 조건을 만족하며, 2계 도함수 곡률 \\(\\kappa(x) = v''(x)\\)는 요소 안에서 \\(\\xi\\)에 대해 선형으로 변합니다. 따라서 굽힘모멘트 \\(M(x) = EI v''(x)\\)가 선형이고 전단력 \\(V(x) = EI v'''(x)\\)가 상수인 구간에서는 단 하나의 보 요소만으로 해석해와 정확히 일치합니다.",
+            "stageState": {
+              "assetId": "fig-04-hermite-sign",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "3차 에르미트 C¹ 연속성 요건과 오일러-티모셴코 적용 경계",
+              "chunks": [
+                "\\(v(x) = N_1 v_1 + N_2 \\phi_1 + N_3 v_2 + N_4 \\phi_2, \\qquad N_1(\\xi) + N_3(\\xi) = 1\\)"
+              ],
+              "items": [
+                "C1 연속성 필수 이유: 보의 굽힘 변형에너지 \\(U = \\frac{1}{2}\\int EI(v'')^2\\,dx\\)에 2계 도함수가 들어가므로, 절점에서 처짐 \\(v\\)뿐 아니라 기울기 \\(v'\\)까지 연속이어야 절점에 꺾임(무한 곡률)이 생기지 않습니다.",
+                "오일러-베르누이 적용 경계: 횡전단 변형을 무시하는 오일러-베르누이 보는 세장비 \\(\\frac{L}{h} \\ge 10\\)인 가는 보에서 정확하며, 짧은 두꺼운 보(\\(\\frac{L}{h} < 5\\))에서는 전단 처짐을 놓쳐 처짐을 과소평가합니다.",
+                "티모셴코 보 보정: 짧은 보에서는 전단 보정 계수 \\(\\phi_s = \\frac{12EI}{k_s A G L^2}\\)을 강성행렬 분모 \\((1 + \\phi_s)\\)에 반영해 횡전단 유연도를 포함합니다.",
+                "1요소 엄밀 조건: 경간 내부 분포하중이 없고 절점에만 집중력이나 모멘트가 걸리는 등단면 구간은 실제 처짐이 3차 다항식이므로 보 요소 1개만으로 변위와 모멘트가 모두 엄밀합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-beam-stiffness-b2",
+            "anchor": "4×4 보 요소 강성행렬의 각 열은 단위 처짐·회전 시의 정역학 평형 반력이며, FEM 부호 규약과 재료역학 전단력·모멘트 부호 변환에 주의해야 합니다.",
+            "prose": "3차 에르미트 형상함수로 유도한 4×4 보 요소 강성 방정식은 다음과 같습니다.\n\n\\(\\begin{bmatrix} f_{1y} \\\\ m_1 \\\\ f_{2y} \\\\ m_2 \\end{bmatrix} = \\frac{EI}{L^3}\\begin{bmatrix} 12 & 6L & -12 & 6L \\\\ 6L & 4L^2 & -6L & 2L^2 \\\\ -12 & -6L & 12 & -6L \\\\ 6L & 2L^2 & -6L & 4L^2 \\end{bmatrix}\\begin{bmatrix} v_1 \\\\ \\phi_1 \\\\ v_2 \\\\ \\phi_2 \\end{bmatrix}\\)\n\nFEM에서는 양 끝 모두 위쪽(\\(+y\\))·반시계 모멘트가 양이므로, 재료역학 SFD, BMD로 옮길 때는 \\(V(0) = f_{1y},\\ M(0) = -m_1,\\ V(L) = -f_{2y},\\ M(L) = m_2\\)로 부호를 변환합니다.\n\n보 요소 4×4 강성행렬을 재료역학의 전단력도(SFD) 및 굽힘모멘트도(BMD)와 연결할 때 가장 실수가 잦은 대목이 부호 규약 변환입니다. 유한요소법은 양 끝 절점의 수직력을 모두 위쪽(\\(+y\\)), 절점 모멘트를 모두 반시계 방향으로 통일해 강성행렬의 대칭성과 조립 일관성을 지킵니다. 반면 재료역학 보 이론은 오른쪽 절단면에서 아래쪽 전단력(\\(-y\\))과 반시계 굽힘모멘트(아래 인장)를 양으로 잡으므로, 절점 1 모멘트 \\(M(0) = -m_1\\)과 절점 2 전단력 \\(V(L) = -f_{2y}\\)의 부호가 FEM 절점력과 정반대가 됩니다.",
+            "stageState": {
+              "assetId": "fig-04-hermite-shapes",
+              "dimOthers": false,
+              "step": 0
+            },
+            "rigor": {
+              "title": "FEM 절점력 규약과 재료역학 SFD, BMD 부호 변환 규칙",
+              "chunks": [
+                "\\(V(0) = f_{1y},\\quad M(0) = -m_1,\\quad V(L) = -f_{2y},\\quad M(L) = m_2\\)"
+              ],
+              "items": [
+                "행렬 성분 암기 패턴: 공통 계수 \\(\\frac{EI}{L^3}\\) 밖으로 빼면 병진 대각 항 12, 회전 대각 항 \\(4L^2\\), 비대각 회전 결합 \\(2L^2\\), 처짐-회전 연성 \\(\\pm 6L\\)로 구조가 완전히 대칭입니다.",
+                "단위 차원 검산: \\(k_{11} = \\frac{12EI}{L^3}\\)의 단위는 힘/길이(\\(\\mathrm{N/m}\\)), \\(k_{12} = \\frac{6EI}{L^2}\\)는 힘(\\(\\mathrm{N}\\)), \\(k_{22} = \\frac{4EI}{L}\\)은 모멘트/라디안(\\(\\mathrm{N\\cdot m}\\))으로 각 블록의 물리 차원이 정확히 맞습니다.",
+                "초학자 오해 반박: FEM에서 \\(m_1 > 0\\)이 나왔다고 해서 왼쪽 끝이 정모멘트(아래 인장)라고 읽으면 반대 부호가 되며, \\(M(0) = -m_1\\)이므로 실제로는 부모멘트(위 인장)입니다.",
+                "최대 굽힘응력 산정: SFD와 BMD로 변환한 뒤 경간 내부 극대점까지 확인해 최대 절댓값 \\(|M|_{\\max}\\)을 찾고 \\(\\sigma_{\\max} = \\frac{|M|_{\\max} c}{I}\\)로 강도를 판정합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-beam-stiffness-b3",
+            "anchor": "보 강성행렬의 각 열은 한 자유도에만 단위 변위나 회전을 주고 나머지를 0으로 묶었을 때의 정역학 평형 반력입니다.",
+            "prose": "각 열은 한 자유도만 단위 값(1)으로 움직이고 나머지 셋을 0으로 고정했을 때 필요한 절점 반력·모멘트이며, 모든 열에서 수직력 합 \\(f_{1y} + f_{2y} = 0\\)과 절점 1 기준 모멘트 합 \\(m_1 + m_2 + f_{2y}L = 0\\)이 정확히 성립합니다.\n\n| 단위 변위 상태 | \\(f_{1y}\\) | \\(m_1\\) | \\(f_{2y}\\) | \\(m_2\\) |\n|---|---|---|---|---|\n| \\(v_1 = 1\\) | \\(+\\frac{12EI}{L^3}\\) | \\(+\\frac{6EI}{L^2}\\) | \\(-\\frac{12EI}{L^3}\\) | \\(+\\frac{6EI}{L^2}\\) |\n| \\(\\phi_1 = 1\\) | \\(+\\frac{6EI}{L^2}\\) | \\(+\\frac{4EI}{L}\\) | \\(-\\frac{6EI}{L^2}\\) | \\(+\\frac{2EI}{L}\\) |\n| \\(v_2 = 1\\) | \\(-\\frac{12EI}{L^3}\\) | \\(-\\frac{6EI}{L^2}\\) | \\(+\\frac{12EI}{L^3}\\) | \\(-\\frac{6EI}{L^2}\\) |\n| \\(\\phi_2 = 1\\) | \\(+\\frac{6EI}{L^2}\\) | \\(+\\frac{2EI}{L}\\) | \\(-\\frac{6EI}{L^2}\\) | \\(+\\frac{4EI}{L}\\) |\n\n시험이나 손계산 도중 4×4 보 강성행렬의 특정 성분 부호가 헷갈릴 때는 각 열에 정역학 평형 검산식을 바로 대입하면 5초 만에 오류를 잡을 수 있습니다. 예를 들어 2열(\\(\\phi_1 = 1\\))은 절점 1을 반시계로 단위 회전시키고 나머지를 모두 고정한 상태이므로, 수직력 합 \\(+\\frac{6EI}{L^2} + \\left(-\\frac{6EI}{L^2}\\right) = 0\\)이고 절점 1 기준 모멘트 합 \\(\\frac{4EI}{L} + \\frac{2EI}{L} + \\left(-\\frac{6EI}{L^2}\\right)L = 0\\)이 정확히 0으로 닫힙니다.",
+            "stageState": {
+              "assetId": "causal-ch04-beam-flow",
+              "step": 0
+            },
+            "rigor": {
+              "title": "보 강성행렬 4열 정역학 평형 검산과 강체 회전 영모드",
+              "chunks": [
+                "\\(f_{1y} + f_{2y} = 0, \\qquad m_1 + m_2 + f_{2y}L = 0\\)"
+              ],
+              "items": [
+                "각 열의 물리 의미: \\(v_1 = 1\\) 열은 양 끝이 수평을 유지한 채 왼쪽 끝만 단위 상승한 고정단 보의 반력이고, \\(\\phi_1 = 1\\) 열은 처짐 없이 왼쪽 끝만 단위 회전시킨 고정단 보의 모멘트와 전단력입니다.",
+                "강체 평행이동 검산: \\(\\{d\\} = [1, 0, 1, 0]^T\\)을 곱하면 1열과 3열의 합이 모든 행에서 0이 되어 수직 강체 이동 시 내력이 전혀 생기지 않습니다.",
+                "강체 미소 회전 검산: 왼쪽 절점을 중심으로 단위 각도 회전한 \\(\\{d\\} = [0, 1, L, 1]^T\\)을 곱하면 2열 + \\(L\\times\\)(3열) + 4열이 모든 행에서 0이 되어 강체 회전 시에도 굽힘모멘트가 0임을 확인합니다.",
+                "특이성 구조: 4×4 보 강성행렬은 2개의 강체 모드(수직 이동, 미소 회전)를 가지므로 구속 전 행렬 계수(rank)는 2이며, 최소 2개 자유도를 구속해야 역행렬이 존재합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-hermite-sign",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -7.1 612 270.9' role='img' aria-label='2절점 보 요소의 자유도 배치와 절점 힘·모멘트 및 재료역학 전단력·굽힘모멘트 부호 규약 비교'><text x='306' y='11.9' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>보 요소 절점 자유도와 부호 규약 (절점 규약 vs 보 이론)</text><rect data-group='body' x='12' y='44' width='288' height='180' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='156' y='66' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='700'>FEM 절점 자유도/하중 규약</text><line x1='88' y1='130' x2='224' y2='130' stroke='#3a4252' stroke-width='4.5'/><circle cx='88' cy='130' r='5.5' fill='#1f2933'/><circle cx='224' cy='130' r='5.5' fill='#1f2933'/><line x1='88.00' y1='124.50' x2='88.00' y2='93.50' stroke='#2f6690' stroke-width='1.8' stroke-linecap='butt'/><path d='M88.00 78.00 L94.59 93.50 L81.41 93.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='72' y='96' font-size='15.06' text-anchor='end' fill='#2f6690' font-weight='500'>v<tspan dy='3' font-size='10.5'>1</tspan><tspan dy='-3'>, f</tspan><tspan dy='3' font-size='12.6'>1y</tspan></text><g class='dim'><path d='M66.79 108.79 A30.00 30.00 0 0 0 60.05 140.89' fill='none' stroke='#b5651d' stroke-width='1.40' stroke-linecap='butt'/><path d='M64.83 153.17 L56.73 142.18 L63.36 139.60 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/></g><text x='56' y='172' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='500'>φ<tspan dy='3' font-size='10.5'>1</tspan><tspan dy='-3'>, m</tspan><tspan dy='3' font-size='10.5'>1</tspan></text><line x1='224.00' y1='124.50' x2='224.00' y2='93.50' stroke='#2f6690' stroke-width='1.8' stroke-linecap='butt'/><path d='M224.00 78.00 L230.59 93.50 L217.41 93.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='240' y='96' font-size='15.06' text-anchor='start' fill='#2f6690' font-weight='500'>v<tspan dy='3' font-size='10.5'>2</tspan><tspan dy='-3'>, f</tspan><tspan dy='3' font-size='12.6'>2y</tspan></text><g class='dim'><path d='M245.21 151.21 A30.00 30.00 0 0 0 251.95 119.11' fill='none' stroke='#b5651d' stroke-width='1.40' stroke-linecap='butt'/><path d='M247.17 106.83 L255.27 117.82 L248.64 120.40 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/></g><text x='256' y='172' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='500'>φ<tspan dy='3' font-size='10.5'>2</tspan><tspan dy='-3'>, m</tspan><tspan dy='3' font-size='10.5'>2</tspan></text><text x='156' y='208' font-size='15.06' text-anchor='middle' fill='#1f2933'>위쪽 처짐/힘(+), 반시계 회전/모멘트(+)</text><rect data-group='body' x='314' y='44' width='284' height='180' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='456' y='66' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='700'>보 이론 (V, M) 과의 부호 대응</text><line x1='380' y1='130' x2='532' y2='130' stroke='#3a4252' stroke-width='4.5'/><line x1='380.00' y1='127.75' x2='380.00' y2='93.50' stroke='#2f6690' stroke-width='1.8' stroke-linecap='butt'/><path d='M380.00 78.00 L386.59 93.50 L373.41 93.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='366' y='96' font-size='15.06' text-anchor='end' fill='#2f6690' font-weight='500'>V(0)</text><line x1='532.00' y1='132.25' x2='532.00' y2='162.50' stroke='#2f6690' stroke-width='1.8' stroke-linecap='butt'/><path d='M532.00 178.00 L525.41 162.50 L538.59 162.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='546' y='166' font-size='15.06' text-anchor='start' fill='#2f6690' font-weight='500'>V(L)</text><path d='M358.79 151.21 A30.00 30.00 0 0 1 351.42 120.89' fill='none' stroke='#b5651d' stroke-width='2.00' stroke-linecap='butt'/>\n<path d='M356.12 106.12 L358.80 123.24 L344.03 118.54 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='352' y='170' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='500'>M(0)</text><path d='M553.21 151.21 A30.00 30.00 0 0 0 560.58 120.89' fill='none' stroke='#b5651d' stroke-width='2.00' stroke-linecap='butt'/>\n<path d='M555.88 106.12 L567.97 118.54 L553.20 123.24 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='560' y='98' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='500'>M(L)</text><text x='456' y='208' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='700'>m<tspan dy='3' font-size='10.5'>1</tspan><tspan dy='-3'> = −M(0),  f</tspan><tspan dy='3' font-size='12.6'>2y</tspan><tspan dy='-3'> = −V(L)</tspan></text><text x='306' y='253.8' font-size='15.06' text-anchor='middle' fill='#1f2933'>절점 1 모멘트(m<tspan dy='3' font-size='10.5'>1</tspan><tspan dy='-3'>)와 절점 2 전단력(f</tspan><tspan dy='3' font-size='12.6'>2y</tspan><tspan dy='-3'>)은 보 이론 부호와 반대입니다</tspan></text></svg>",
+            "title": "2절점 보 요소의 자유도와 절점력 및 보 이론 부호 규약",
+            "tabLabel": "보 요소 자유도와 부호 규약"
+          },
+          {
+            "id": "fig-04-hermite-shapes",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -3.9 612 312' role='img' aria-label='보 요소의 3차 에르미트 형상함수 정밀 그래프'><text x='306' y='16' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>3차 에르미트 보 형상함수 곡선</text><text x='150' y='52' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>처짐 형상 (N₁ + N₃ = 1)</text><line x1='52.00' y1='198.00' x2='259.00' y2='198.00' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M270.00 198.00 L259.00 202.60 L259.00 193.40 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='52.00' y1='198.00' x2='52.00' y2='93.00' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M52.00 82.00 L56.60 93.00 L47.40 93.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='278' y='203' font-size='15.1' text-anchor='start' fill='#3a4252' font-weight='700'>ξ</text><line x1='46' y1='106' x2='52' y2='106' stroke='#3a4252' stroke-width='1.4'/><line x1='149' y1='198' x2='149' y2='204' stroke='#3a4252' stroke-width='1.4'/><line x1='246' y1='198' x2='246' y2='204' stroke='#3a4252' stroke-width='1.4'/><text x='36' y='111' font-size='15.1' text-anchor='end' fill='#5a6472' font-weight='400'>1</text><text x='36' y='203' font-size='15.1' text-anchor='end' fill='#5a6472' font-weight='400'>0</text><text x='52' y='224' font-size='15.1' text-anchor='middle' fill='#5a6472' font-weight='400'>0</text><text x='149' y='224' font-size='15.1' text-anchor='middle' fill='#5a6472' font-weight='400'>0.5</text><text x='246' y='224' font-size='15.1' text-anchor='middle' fill='#5a6472' font-weight='400'>1</text><path d='M52.00 106.00 L60.08 106.47 L68.17 107.81 L76.25 109.95 L84.33 112.81 L92.42 116.32 L100.50 120.38 L108.58 124.91 L116.67 129.85 L124.75 135.11 L132.83 140.61 L140.92 146.26 L149.00 152.00 L157.08 157.74 L165.17 163.39 L173.25 168.89 L181.33 174.15 L189.42 179.09 L197.50 183.62 L205.58 187.68 L213.67 191.19 L221.75 194.05 L229.83 196.19 L237.92 197.53 L246.00 198.00' fill='none' stroke='#2f6690' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M52.00 198.00 L60.08 197.53 L68.17 196.19 L76.25 194.05 L84.33 191.19 L92.42 187.68 L100.50 183.62 L108.58 179.09 L116.67 174.15 L124.75 168.89 L132.83 163.39 L140.92 157.74 L149.00 152.00 L157.08 146.26 L165.17 140.61 L173.25 135.11 L181.33 129.85 L189.42 124.91 L197.50 120.38 L205.58 116.32 L213.67 112.81 L221.75 109.95 L229.83 107.81 L237.92 106.47 L246.00 106.00' fill='none' stroke='#b5651d' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/><text x='84' y='160' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>N₁</text><text x='214' y='160' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>N₃</text><line x1='304' y1='42' x2='304' y2='228' stroke='#d5dce4' stroke-width='1.2'/><text x='464' y='52' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>회전각 형상 (끝단 기울기 = 1)</text><line x1='382.00' y1='152.00' x2='577.00' y2='152.00' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M588.00 152.00 L577.00 156.60 L577.00 147.40 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='382.00' y1='206.00' x2='382.00' y2='103.00' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M382.00 92.00 L386.60 103.00 L377.40 103.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='596' y='157' font-size='15.1' text-anchor='start' fill='#3a4252' font-weight='700'>ξ</text><line x1='376' y1='119' x2='382' y2='119' stroke='#3a4252' stroke-width='1.4'/><line x1='376' y1='152' x2='382' y2='152' stroke='#3a4252' stroke-width='1.4'/><line x1='376' y1='185' x2='382' y2='185' stroke='#3a4252' stroke-width='1.4'/><line x1='566' y1='152' x2='566' y2='158' stroke='#3a4252' stroke-width='1.4'/><text x='366' y='124' font-size='15.1' text-anchor='end' fill='#5a6472' font-weight='400'>+0.15</text><text x='366' y='157' font-size='15.1' text-anchor='end' fill='#3a4252' font-weight='400'>0</text><text x='366' y='190' font-size='15.1' text-anchor='end' fill='#5a6472' font-weight='400'>−0.15</text><text x='576' y='178' font-size='15.1' text-anchor='middle' fill='#5a6472' font-weight='400'>1</text><line class='hidden-edge' x1='382' y1='152' x2='408' y2='121' stroke='#2a7f62' stroke-width='1.4' stroke-dasharray='16.8 4.2'/><line class='hidden-edge' x1='566' y1='152' x2='540' y2='183' stroke='#c0392b' stroke-width='1.4' stroke-dasharray='16.8 4.2'/><path d='M382.00 152.00 L389.67 143.58 L397.33 136.59 L405.00 130.95 L412.67 126.54 L420.33 123.27 L428.00 121.06 L435.67 119.81 L443.33 119.41 L451.00 119.77 L458.67 120.81 L466.33 122.42 L474.00 124.50 L481.67 126.97 L489.33 129.72 L497.00 132.66 L504.67 135.70 L512.33 138.74 L520.00 141.69 L527.67 144.44 L535.33 146.91 L543.00 148.99 L550.67 150.60 L558.33 151.63 L566.00 152.00' fill='none' stroke='#2a7f62' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M382.00 152.00 L389.67 152.37 L397.33 153.40 L405.00 155.01 L412.67 157.09 L420.33 159.56 L428.00 162.31 L435.67 165.26 L443.33 168.30 L451.00 171.34 L458.67 174.28 L466.33 177.03 L474.00 179.50 L481.67 181.58 L489.33 183.19 L497.00 184.23 L504.67 184.59 L512.33 184.19 L520.00 182.94 L527.67 180.73 L535.33 177.46 L543.00 173.05 L550.67 167.41 L558.33 160.42 L566.00 152.00' fill='none' stroke='#c0392b' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/><g class='frac'><text x='444' y='80.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>N₂</text><line x1='432.22' y1='86' x2='455.78' y2='86' stroke='#2a7f62' stroke-width='1' stroke-linecap='butt'/><text x='444' y='102.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>L</text></g><text x='461.8' y='92' font-size='15.1' text-anchor='start' fill='#2a7f62' font-weight='400'>(무차원)</text><g class='frac'><text x='464' y='212.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='700'>N₄</text><line x1='452.22' y1='218' x2='475.78' y2='218' stroke='#c0392b' stroke-width='1' stroke-linecap='butt'/><text x='464' y='234.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='700'>L</text></g><text x='481.8' y='224' font-size='15.1' text-anchor='start' fill='#c0392b' font-weight='400'>(무차원)</text><text x='324' y='259' font-size='15.1' text-anchor='end' fill='#3a4252' font-weight='400'>무차원 좌표 ξ =</text><g class='frac'><text x='336' y='248.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>x</text><line x1='328.65' y1='254' x2='343.35' y2='254' stroke='#3a4252' stroke-width='1' stroke-linecap='butt'/><text x='336' y='270.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#3a4252' font-weight='400'>L</text></g><text x='306' y='296' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='400'>절점 변위와 기울기를 보간해 요소 경계에서 C<tspan dy='-4' font-size='12.6'>1</tspan><tspan dy='4'> 연속성을 확보합니다</tspan></text></svg>",
+            "title": "3차 에르미트 보 형상함수 곡선",
+            "tabLabel": "에르미트 N₁~N₄ 곡선"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-sign-convention",
+            "note": "「보 요소의 후처리 절점력 \\(f_{1y}, m_1, f_{2y}, m_2\\)가 곧바로 재료역학 전단력·모멘트 선도의 \\(V, M\\) 부호와 같다」고 착각하기 쉽습니다. 그렇지 않습니다 — FEM 절점 규약은 양 끝 모두 위쪽 힘·반시계 모멘트가 양(+)이므로, 왼쪽 끝 모멘트는 \\(M(0) = -m_1\\), 오른쪽 끝 전단력은 \\(V(L) = -f_{2y}\\)로 부호를 뒤집어야 SFD, BMD가 맞습니다.",
+            "belief": "「강성 방정식에서 구한 \\(m_1\\)과 \\(f_{2y}\\) 값을 그대로 굽힘모멘트 선도와 전단력 선도에 찍으면 된다」",
+            "refute": "재료역학 양(+) 모멘트는 양쪽 끝이 오목하게 굽는 방향이고, 양(+) 전단력은 오른쪽 면에서 아래를 향합니다.",
+            "why": "왼쪽 끝에서 반시계 모멘트 \\(m_1 > 0\\)은 보를 위로 볼록(음의 굽힘)하게 만들므로 \\(M(0) = -m_1\\)이 됩니다.",
+            "model": "SFD, BMD 작도 전 항상 \\(V(0) = f_{1y},\\ M(0) = -m_1,\\ V(L) = -f_{2y},\\ M(L) = m_2\\)로 변환합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-stiff-01",
+            "title": "보 요소에 3차 에르미트 형상함수가 필수인 이유",
+            "prompt": "2절점 오일러–베르누이 보를 적합 변위법으로 풀 때, 양 끝의 처짐과 기울기를 보간하는 최소 차수가 3인 이유는 무엇인가요?",
+            "answer": "부호를 \\(M=EI v''\\)로 잡으면 모멘트는 곡률에 비례하고 단위길이당 굽힘 에너지는 \\(\\frac{1}{2} EI(v'')^2\\)입니다. 적합 요소는 처짐과 기울기가 연속이어야 합니다. 두 끝의 독립 조건 네 개를 맞추려면 계수 네 개를 갖는 3차 에르미트 보간이 최소입니다."
+          },
+          {
+            "id": "wu-ch04-stiff-02",
+            "title": "FEM 절점 모멘트와 재료역학 굽힘모멘트의 부호 관계",
+            "prompt": "보 요소 강성 방정식으로 구한 왼쪽 절점 모멘트 \\(m_1\\)이 양수(반시계)로 나왔을 때, 재료역학 굽힘모멘트 선도(BMD)에서 왼쪽 끝 굽힘모멘트 \\(M(0)\\)는 양수인가요, 음수인가요?",
+            "answer": "음수입니다. 왼쪽 단면에서 반시계 방향 외력 모멘트는 보를 위로 볼록하게 구부리므로 재료역학 부호 규약상 \\(M(0) = -m_1 < 0\\)입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "보 이론 선택 경계와 FEM–재료역학 부호 변환 판별",
+          "prompt": "보 요소 정식화에서 세장비에 따른 이론 선택과 후처리 부호 변환 기준을 고르시오.",
+          "slot1Label": "① 세장비 \\(\\frac{L}{h} < 5\\)인 짧고 두꺼운 보의 처짐을 정확히 예측하기 위한 요소 선택",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "횡전단 변형을 고려하는 티모셴코(Timoshenko) 보 요소를 사용해 전단 처짐 과소평가를 방지"
+            },
+            {
+              "id": "b",
+              "label": "오일러-베르누이 보 요소를 그대로 적용하되 탄성계수 \\(E\\) 또는 단면이차모멘트 \\(I\\)를 임의로 축소해 보정"
+            },
+            {
+              "id": "c",
+              "label": "회전 자유도를 제거한 1차원 봉 요소로 치환해 축 방향 강성 성분만으로 횡처짐을 근사 계산"
+            }
+          ],
+          "slot2Label": "② 보 요소 강성 방정식에서 구한 절점력 {f₁y, m₁, f₂y, m₂}를 재료역학 전단력·모멘트로 바꾸는 올바른 매핑",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "왼쪽 끝은 V(0) = f₁y, M(0) = −m₁이고 오른쪽 끝은 V(L) = −f₂y, M(L) = m₂로 변환"
+            },
+            {
+              "id": "y",
+              "label": "네 성분 모두 부호 변환 없이 V(0) = f₁y, M(0) = m₁, V(L) = f₂y, M(L) = m₂로 사용"
+            },
+            {
+              "id": "z",
+              "label": "네 성분 모두 부호를 일괄 반전해 사용"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "두꺼운 보는 횡전단 변형 비중이 커져 티모셴코 보 이론이 필요하며, FEM 절점력과 재료역학 내력은 왼쪽 모멘트(m₁)와 오른쪽 전단력(f₂y)의 부호가 반대입니다.",
+          "errMsg": "오일러-베르누이 보는 전단 변형을 무시해 두꺼운 보 처짐을 과소평가하며, FEM은 양단 모두 반시계 모멘트·위쪽 힘을 양으로 둡니다."
+        }
+      },
+      {
+        "id": "sec-beam-dsm",
+        "num": "4.2절",
+        "heading": "직접강성법 보 해석과 경계조건·스프링 결합",
+        "topicTag": "다경간 보 조립, 고정단·롤러 경계조건, 탄성 스프링 지지, 부정정보, 최대 굽힘응력",
+        "defaultAsset": "fig-04-beam-dsm",
+        "assets": [
+          "fig-04-beam-dsm",
+          "causal-ch04-beam-flow"
+        ],
+        "beats": [
+          {
+            "id": "sec-beam-dsm-b1",
+            "anchor": "보 조합계의 전역 강성행렬은 절점당 2자유도(\\(v_i, \\phi_i\\))로 \\(2N\\times 2N\\) 조립하며, 고정단은 둘 다 구속하고 핀·롤러는 \\(v_i = 0\\)만 구속하며 탄성 스프링은 수직 대각 항에 \\(k_s\\)를 더합니다.",
+            "prose": "여러 보 요소를 연결할 때는 각 요소의 4×4 강성행렬을 절점 자유도 쌍 \\((v_i, \\phi_i)\\) 자리에 직접 중첩해 \\(2N\\times 2N\\) 전역 행렬을 조립합니다.\n\n- **고정 지점(fixed support):** 처짐과 회전을 모두 막으므로 \\(v_i = 0,\\ \\phi_i = 0\\)을 함께 소거합니다.\n- **핀·롤러 지점(pin/roller support):** 수직 처짐만 막고 회전은 자유로우므로 \\(v_i = 0\\)만 구속하고 \\(\\phi_i\\)는 미지 자유도로 남깁니다.\n- **탄성 스프링 지지:** 절점 \\(i\\) 아래 강성 \\(k_s\\)인 수직 스프링이 붙으면 해당 수직 대각 항에만 \\(K_{v_i, v_i}^* = K_{v_i, v_i} + k_s\\)를 더합니다.\n\n자유 자유도를 푼 뒤 요소별 \\(\\{f\\} = [k]\\{d\\}\\)로 반력과 단면 모멘트를 복원하고 최대 굽힘응력 \\(\\sigma_{\\max} = \\frac{|M|_{\\max} c}{I}\\)을 검토합니다.\n\n보 조합계에서 경계조건을 부여할 때 핀이나 롤러 지점은 수직 처짐 \\(v_i = 0\\)만 구속하고 단면 회전각 \\(\\phi_i\\)는 자유롭게 남겨 두어야 하며, 절점 아래에 탄성 스프링 \\(k_s\\)이 부착되면 해당 수직 변위 자유도 대각 항 \\(K_{v_i, v_i}\\)에 \\(k_s\\)를 그대로 중첩 가산합니다. 전역 자유 자유도 연립방정식을 풀어 \\(\\{d\\}\\)를 완성한 뒤에는 각 요소별 \\(\\{f\\} = [k]\\{d\\}\\)로 지점 반력과 양 끝 모멘트를 복원하고, 전체 수직력 합 \\(\\sum R_y + \\sum F_y = 0\\)과 모멘트 평형 및 최대 굽힘응력 \\(\\sigma_{\\max} = \\frac{|M|_{\\max} c}{I}\\)을 함께 검증합니다.",
+            "stageState": {
+              "assetId": "fig-04-beam-dsm",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "보 전역 조립 규칙과 고정, 핀, 탄성 스프링 경계조건 처리",
+              "chunks": [
+                "\\(K_{v_i, v_i}^* = K_{v_i, v_i} + k_s, \\qquad R_{\\mathrm{spring}} = -k_s v_i\\)"
+              ],
+              "items": [
+                "자유도 번호 매핑: 절점 \\(i\\)의 자유도 인덱스는 \\((2i - 1, 2i)\\)로 규칙적으로 배치되므로, \\(N\\)절점 연속보의 전역 행렬 크기는 언제나 \\(2N \\times 2N\\)입니다.",
+                "초학자 오해 반박: 핀이나 롤러 지점에서 회전각 \\(\\phi_i\\)까지 0으로 잘못 소거하면 핀이 고정단으로 바뀌어 구조물이 실제보다 훨씬 뻣뻣해지고 잘못된 지점 모멘트가 발생합니다.",
+                "탄성 스프링 반력 부호: 보가 아래로 처져 \\(v_i < 0\\)이면 지반 스프링은 위쪽(\\(+y\\))으로 보를 떠받치므로 스프링 반력은 \\(R_{\\mathrm{spr}} = -k_s v_i > 0\\)이며, 이를 포함한 전체 수직 반력 합이 외력과 평형을 이룹니다.",
+                "절점 배치 원칙: 집중하중 작용점, 단면 강성 \\(EI\\) 변화점, 탄성 스프링 부착점, 중간 지점 위치에는 반드시 절점을 두어 각 구간이 균일 등단면 무하중 요소가 되게 분할합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-beam-dsm-b2",
+            "anchor": "집중하중 작용점과 탄성 스프링 부착점에 절점을 두면 일단 고정 타단 핀 부정정보와 스프링 지지 외팔보 모두 2요소·1요소만으로 엄밀해와 정확히 일치합니다.",
+            "prose": "**대표 적용 1 (일단 고정 타단 핀 보):** \\(L = 6.0\\,\\mathrm{m},\\ EI = 12000\\,\\mathrm{kN\\cdot m^2}\\), 절점 1 핀(\\(v_1=0\\)), 절점 3 고정(\\(v_3=\\phi_3=0\\)), 중앙 절점 2에 하향 \\(P = 40.0\\,\\mathrm{kN}\\)을 2균등 요소(\\(L_e = 3.0\\,\\mathrm{m}\\))로 풀면 자유 자유도 \\(\\phi_1, v_2, \\phi_2\\)의 3×3 축소계에서 \\(\\phi_1 = -3.750\\,\\mathrm{mrad},\\ v_2 = -6.563\\,\\mathrm{mm},\\ \\phi_2 = +0.9375\\,\\mathrm{mrad}\\)과 반력 \\(R_{1y} = +12.50\\,\\mathrm{kN},\\ R_{3y} = +27.50\\,\\mathrm{kN},\\ m_3 = -45.00\\,\\mathrm{kN\\cdot m}\\)이 얻어지며 고전 해석해(\\(\\frac{5P}{16},\\ \\frac{11P}{16},\\ \\frac{3PL}{16}\\))와 완벽히 일치합니다.\n\n**대표 적용 2 (자유단 스프링 지지 외팔보):** \\(L = 4.0\\,\\mathrm{m},\\ EI = 10000\\,\\mathrm{kN\\cdot m^2}\\), 자유단 절점 2에 \\(P = 20.0\\,\\mathrm{kN}\\)과 수직 스프링 \\(k_s = 500\\,\\mathrm{kN/m}\\)이 붙으면 대각 항 \\(K_{33}^* = \\frac{12EI}{L^3} + k_s = 1875 + 500 = 2375\\,\\mathrm{kN/m}\\)로 수정되어 \\(v_2 = -20.65\\,\\mathrm{mm},\\ \\phi_2 = -7.742\\,\\mathrm{mrad}\\), 스프링 반력 \\(R_{\\mathrm{spr}} = -k_s v_2 = +10.32\\,\\mathrm{kN}\\), 고정단 \\(R_{1y} = +9.677\\,\\mathrm{kN},\\ m_1 = +38.71\\,\\mathrm{kN\\cdot m}\\)이 산출됩니다.\n\n대표 적용 1(일단 고정 타단 핀 보)에서 2균등 요소(\\(L_e = 3.0\\,\\mathrm{m}\\))로 얻은 반력 \\(R_{1y} = +12.50\\,\\mathrm{kN}\\), \\(R_{3y} = +27.50\\,\\mathrm{kN}\\), 고정단 모멘트 \\(m_3 = -45.00\\,\\mathrm{kN\\cdot m}\\)과 중앙 처짐 \\(v_2 = -6.563\\,\\mathrm{mm}\\)은 고전 구조역학 엄밀해 \\(R_1 = \\frac{5P}{16} = 12.50\\,\\mathrm{kN}\\), \\(R_3 = \\frac{11P}{16} = 27.50\\,\\mathrm{kN}\\), \\(M_3 = \\frac{3PL}{16} = 45.00\\,\\mathrm{kN\\cdot m}\\), \\(v_2 = -\\frac{7PL^3}{768EI} = -6.563\\,\\mathrm{mm}\\)과 소수 끝자리까지 완전히 일치합니다. 대표 적용 2(자유단 스프링 지지 외팔보)에서도 스프링 반력 \\(R_{\\mathrm{spr}} = +10.32\\,\\mathrm{kN}\\)과 고정단 반력 \\(R_{1y} = +9.677\\,\\mathrm{kN}\\)의 합이 \\(+20.00\\,\\mathrm{kN}\\)으로 외력 \\(-20.0\\,\\mathrm{kN}\\)과 정확히 평형을 이루며, 고정단 반력 모멘트 \\(m_1 = +38.71\\,\\mathrm{kN\\cdot m}\\)(반시계 +) 역시 \\((20.0 - 10.32)\\times 4.0 = 38.71\\,\\mathrm{kN\\cdot m}\\)로 정역학 평형과 빈틈없이 맞물립니다.",
+            "stageState": {
+              "assetId": "causal-ch04-beam-flow",
+              "step": 1
+            },
+            "rigor": {
+              "title": "부정정보와 탄성 지지 외팔보의 해석해 대조 및 평형 검산",
+              "chunks": [
+                "\\(R_1 + R_3 = P, \\qquad R_{\\mathrm{spr}} + R_{1y} = P, \\qquad m_1 = (P - R_{\\mathrm{spr}})L\\)"
+              ],
+              "items": [
+                "부정정보 자동 풀이 장점: 고전 힘법(응력법)에서는 잉여 반력을 정해 처짐 적합식을 따로 풀어야 하지만, 직접강성법은 경계조건 소거만으로 1차·고차 부정정보를 동일한 절차로 풀어냅니다.",
+                "스프링 지지의 하중 분담: 자유단 스프링이 없을 때 외팔보 끝단 처짐은 \\(-\\frac{PL^3}{3EI} = -42.67\\,\\mathrm{mm}\\)이지만, \\(k_s = 500\\,\\mathrm{kN/m}\\) 스프링이 하중의 51.6 %(\\(10.32\\,\\mathrm{kN}\\))를 분담해 처짐이 \\(-20.65\\,\\mathrm{mm}\\)로 절반 이하로 줄어듭니다.",
+                "극한 거동 검산: 탄성 스프링 강성 \\(k_s \\to 0\\)이면 순수 외팔보 해로, \\(k_s \\to \\infty\\)이면 자유단이 롤러 지점이 된 일단 고정 타단 핀 보 해로 연속 수렴하는지 확인하면 식의 건전성을 검증할 수 있습니다.",
+                "단위 변환 주의: 처짐을 \\(\\mathrm{mm}\\), 회전각을 \\(\\mathrm{mrad}\\)로 읽을 때 \\(EI\\)를 \\(\\mathrm{kN\\cdot m^2}\\), 길이를 \\(\\mathrm{m}\\), 힘을 \\(\\mathrm{kN}\\)로 통일하면 풀이 결과가 \\(\\mathrm{m}\\)와 \\(\\mathrm{rad}\\)로 나오고 여기에 1000을 곱해 \\(\\mathrm{mm},\\ \\mathrm{mrad}\\)로 환산합니다.",
+                "기호 분리 규약: 지점 반력 모멘트는 소문자 \\(m_1, m_2, m_3\\)(반시계 +)로 표기해 재료역학 굽힘모멘트 \\(M(x)\\)와 혼동되지 않도록 구분합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-beam-dsm",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 612 260' role='img' aria-label='고정단, 롤러 지지, 탄성 스프링 지지 보의 경계조건 비교'><text x='306' y='26' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>보 경계조건과 탄성 스프링 지지 결합</text><line x1='86' y1='64' x2='86' y2='146' stroke='#3a4252' stroke-width='2.5'/><line x1='74' y1='76' x2='86' y2='68' stroke='#5a6472' stroke-width='1.4'/><line x1='74' y1='88' x2='86' y2='80' stroke='#5a6472' stroke-width='1.4'/><line x1='74' y1='100' x2='86' y2='92' stroke='#5a6472' stroke-width='1.4'/><line x1='74' y1='112' x2='86' y2='104' stroke='#5a6472' stroke-width='1.4'/><line x1='74' y1='124' x2='86' y2='116' stroke='#5a6472' stroke-width='1.4'/><line x1='74' y1='136' x2='86' y2='128' stroke='#5a6472' stroke-width='1.4'/><line x1='74' y1='148' x2='86' y2='140' stroke='#5a6472' stroke-width='1.4'/><line x1='86' y1='106' x2='496' y2='106' stroke='#2f6690' stroke-width='5.0'/><circle data-group='body' cx='86' cy='106' r='6' fill='#1f2933'/><circle data-group='body' cx='290' cy='106' r='6' fill='#1f2933'/><circle data-group='body' cx='496' cy='106' r='6' fill='#1f2933'/><text x='104' y='88' font-size='15.1' text-anchor='start' fill='#1f2933' font-weight='700'>절점 1 (고정)</text><text x='290' y='88' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>절점 2 (롤러)</text><text x='474' y='88' font-size='15.1' text-anchor='end' fill='#1f2933' font-weight='700'>절점 3 (스프링)</text><path d='M290 112 L276 132 L304 132 Z' stroke-linejoin='round' fill='#e4e7ec' stroke='#3a4252' stroke-width='1.8'/><circle cx='282' cy='137.5' r='4.5' fill='#ffffff' stroke='#3a4252' stroke-width='1.6'/><circle cx='298' cy='137.5' r='4.5' fill='#ffffff' stroke='#3a4252' stroke-width='1.6'/><line x1='270' y1='143' x2='310' y2='143' stroke='#3a4252' stroke-width='1.8'/><path d='M496 112 L496 120 L488 124 L504 130 L488 136 L504 142 L488 148 L496 152 L496 160' fill='none' stroke='#b5651d' stroke-width='2.0' stroke-linejoin='round'/><line x1='478' y1='160' x2='514' y2='160' stroke='#3a4252' stroke-width='2.0'/><text x='524' y='142' font-size='15.1' text-anchor='start' fill='#b5651d' font-weight='500'>k<tspan dy='3' font-size='12.6'>s</tspan><tspan dy='-3'></tspan></text><line x1='496.00' y1='48.00' x2='496.00' y2='82.00' stroke='#b5651d' stroke-width='2.2' stroke-linecap='butt'/><path d='M496.00 94.00 L490.80 82.00 L501.20 82.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='516' y='72' font-size='15.1' text-anchor='start' fill='#b5651d' font-weight='500'>P</text><rect data-group='body' x='20' y='172' width='572' height='48' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='92' y='202' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='500'>v₁ = φ₁ = 0</text><text x='244' y='202' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>v₂ = 0,  φ₂ 자유</text><text x='460' y='202' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>K*<tspan dy='3' font-size='12.6'>v₃,v₃</tspan><tspan dy='-3'> = K</tspan><tspan dy='3' font-size='12.6'>v₃,v₃</tspan><tspan dy='-3'> + k</tspan><tspan dy='3' font-size='12.6'>s</tspan><tspan dy='-3'></tspan></text><text x='306' y='252' font-size='15.1' text-anchor='middle' fill='#1f2933'>핀, 롤러 지점은 처짐(v=0)만 구속하고 회전각(φ)은 자유도로 남겨 둡니다</text></svg>",
+            "title": "보 경계조건과 탄성 스프링 지지 결합",
+            "tabLabel": "보 경계조건과 탄성 스프링"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-roller-rotation",
+            "note": "「단순 지지(핀·롤러) 지점도 벽처럼 변위가 0이므로 \\(v_i = 0,\\ \\phi_i = 0\\)을 함께 구속한다」고 잘못 입력하기 쉽습니다. 그렇지 않습니다 — 핀·롤러 지점에서는 **처짐 \\(v_i = 0\\)만 구속**해야 하며, 회전각 \\(\\phi_i\\)가 자유롭게 구해져야 그 지점의 합계 반모멘트가 0이 됩니다.",
+            "belief": "「지점 절점에서는 처짐과 회전각을 모두 0으로 두는 것이 안전하다」",
+            "refute": "롤러에서 \\(\\phi_i = 0\\)을 주면 지점이 회전을 막아 외팔보 고정단처럼 변해 버립니다.",
+            "why": "전단 반력만 존재하고 모멘트 반력이 0인 지점의 물리 조건은 처짐 구속 \\(v_i = 0\\)뿐입니다.",
+            "model": "고정단은 \\(v_i = \\phi_i = 0\\), 핀·롤러는 \\(v_i = 0\\)만 구속(대칭면 중앙만 예외로 \\(\\phi = 0\\))합니다."
+          },
+          {
+            "id": "pit-04-slenderness-shear",
+            "note": "「길이에 비해 높이가 큰 깊은 보에도 오일러-베르누이 보 요소를 그대로 쓰면 정확한 처짐이 나온다」고 생각하기 쉽습니다. 오일러 보 공식은 전단 변형을 0으로 두므로 세장비가 작은 깊은 보에서는 실제보다 강성이 높게 계산되어 처짐을 과소평가합니다.",
+            "belief": "「보의 높이 대 길이 비와 관계없이 4×4 보 요소는 항상 정확한 처짐을 준다」",
+            "refute": "깊은 보에서는 전단 변형 에너지 비중이 커져 오일러 보 해가 실제 처짐보다 작게 나옵니다.",
+            "why": "횡방향 전단 변형률 \\(\\gamma_{xy}\\)를 0으로 구속하는 키르히호프/오일러 가정이 깨지기 때문입니다.",
+            "model": "세장비 \\(\\frac{L}{h} \\ge 10\\)을 확인하고, 깊은 보는 팀오셴코 보 또는 2차원 평면응력 요소(6장, 7장)로 모델링합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-dsm-01",
+            "title": "중간 롤러 지점에서 회전각을 구속하면 생기는 물리적 왜곡",
+            "prompt": "다경간 보의 중간 롤러 지점에서 회전각 \\(\\phi_i\\)까지 0으로 잘못 구속하면 실제 구조물과 어떤 물리적 차이가 생기나요?",
+            "answer": "실제 롤러는 좌우 경간 불균형에 따라 자유롭게 회전하지만, \\(\\phi_i = 0\\)을 부여하면 그 지점이 회전 불가능한 고정 벽처럼 바뀌어 인위적 반력 모멘트가 생기고 경간 간 연성이 끊어집니다."
+          },
+          {
+            "id": "wu-ch04-dsm-02",
+            "title": "고정단, 롤러, 탄성 스프링 보의 자유 자유도 개수 세기",
+            "prompt": "3절점 2요소 보에서 절점 1은 고정단, 절점 2는 롤러 지점, 절점 3은 수직 탄성 스프링 위 자유단일 때 전체 6×6 행렬에서 구속 소거할 자유도 수와 축소계 크기는 얼마인가요?",
+            "answer": "절점 1에서 2개(\\(v_1 = \\phi_1 = 0\\)), 절점 2에서 1개(\\(v_2 = 0\\))만 소거하므로 총 3개를 소거하고 3×3 축소계(\\(\\phi_2, v_3, \\phi_3\\))를 풉니다(스프링은 소거가 아니라 대각 항 가산입니다)."
+          }
+        ],
+        "firstMove": {
+          "title": "보 지점별 경계조건 구속과 탄성 스프링 반영 방식 판별",
+          "prompt": "다경간·탄성 지지 보의 직접강성 해석에서 지점 조건 부여와 집중하중 절점 배치 원칙을 고르시오.",
+          "slot1Label": "① 보 끝단 절점 2에 강성 k_s인 수직 탄성 스프링이 지지하고 있을 때 전역 [K] 반영 방법",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "v₂를 소거하지 않고 해당 수직 대각 항 \\(K_{v_2,v_2}\\)에 \\(k_s\\)를 더해 푼 뒤 스프링 반력을 \\(R_{\\mathrm{spr}} = -k_s v_2\\)로 복원"
+            },
+            {
+              "id": "b",
+              "label": "스프링 지점 역시 지지 경계조건이므로 수직 변위 \\(v_2 = 0\\)으로 먼저 소거한 뒤 스프링 강성 \\(k_s\\)를 회전 자유도 대각 항에 더해 푼 다음 지점 모멘트 반력만 별도로 복원"
+            },
+            {
+              "id": "c",
+              "label": "탄성 지지 효과를 반영하기 위해 해당 절점의 수직 처짐 대각 항과 회전각 대각 항 모두에 스프링 강성 \\(k_s\\)를 동시에 가산하고 변위와 회전각을 소거"
+            }
+          ],
+          "slot2Label": "② 경간 내부에 집중하중과 단면 급변(EI → 2EI)이 동시에 존재할 때 최소 요소 분할 전략",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "집중하중 작용점과 단면 강성 경계마다 절점을 배치해 각 요소 내부의 EI가 일정하게 유지되도록 분할"
+            },
+            {
+              "id": "y",
+              "label": "전체 보를 단일 요소로 모델링한 뒤 두 단면 구간의 길이 가중 평균 굽힘강성만 대입해 1회 해석"
+            },
+            {
+              "id": "z",
+              "label": "단면 강성 경계와 집중하중 작용점에는 절점을 두지 않고 양 끝 지점에만 절점을 배치해 단일 보 요소로 해석"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "수직 탄성 스프링은 수직 자유도 대각 항에만 가산하며, 단면 강성 경계와 집중하중점에 절점을 두면 오일러-베르누이 엄밀해와 일치하는 해를 얻습니다.",
+          "errMsg": "탄성 지지점은 처짐이 0이 아니므로 v₂를 자유로 두고 수직 대각 항에만 k_s를 더하며, 단면이 바뀌는 경계에는 반드시 절점을 두어야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch04-cantilever-beam",
+          "title": "자유단 집중하중을 받는 외팔보의 1요소 직접강성 풀이 및 고정단 모멘트 검산",
+          "given": "길이 \\(L = 3.00\\,\\mathrm{m}\\), 굽힘강성 \\(EI = 9000\\,\\mathrm{kN\\cdot m^2}\\)인 외팔보(절점 1 고정 \\(v_1 = \\phi_1 = 0\\))의 자유단 절점 2에 하향 집중하중 \\(P = 18.0\\,\\mathrm{kN}\\)(\\(F_{2y} = -18.0\\,\\mathrm{kN},\\ M_2 = 0\\))이 작용합니다. 1개 보 요소로 \\(v_2, \\phi_2\\)와 고정단 반력 모멘트 \\(m_1\\)을 구합니다.",
+          "objectives": [
+            "lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: \\(v_1 = \\phi_1 = 0\\)을 소거한 2×2 축소 행렬의 수직 대각 항은 \\(k_{33} = \\frac{12EI}{L^3} = \\frac{12(9000)}{3.00^3} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "4000 kN/m",
+              "explain": "나머지 축소 성분은 \\(k_{34} = -\\frac{6EI}{L^2} = -6000\\,\\mathrm{kN}\\), \\(k_{44} = \\frac{4EI}{L} = 12000\\,\\mathrm{kN\\cdot m}\\)입니다."
+            },
+            {
+              "text": "2단계: 축소계 \\(\\begin{bmatrix} 4000 & -6000 \\\\ -6000 & 12000 \\end{bmatrix}\\begin{bmatrix} v_2 \\\\ \\phi_2 \\end{bmatrix} = \\begin{bmatrix} -18.0 \\\\ 0 \\end{bmatrix}\\)을 풀면 자유단 처짐은 \\(v_2 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "-18.0 mm",
+              "explain": "2행에서 \\(\\phi_2 = 0.5 v_2\\)를 1행에 넣으면 \\(1000 v_2 = -18.0 \\Rightarrow v_2 = -0.0180\\,\\mathrm{m} = -18.0\\,\\mathrm{mm}\\)로 엄밀해 \\(-\\frac{PL^3}{3EI}\\)와 일치합니다."
+            },
+            {
+              "text": "3단계: 자유단 회전각은 \\(\\phi_2 = 0.5(-0.0180) =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "-9.00 mrad",
+              "explain": "\\(\\phi_2 = -0.00900\\,\\mathrm{rad} = -9.00\\,\\mathrm{mrad}\\)로 엄밀해 \\(-\\frac{PL^2}{2EI}\\)와 정확히 일치합니다."
+            },
+            {
+              "text": "4단계: 전역 2행 \\(m_1 = -6000 v_2 + 6000 \\phi_2\\)에서 고정단 반력 모멘트는 \\(m_1 =\\) ___BLANK_4___ (반시계)입니다.",
+              "blankId": "B4",
+              "ans": "54.0 kN·m",
+              "explain": "\\(m_1 = -6000(-0.0180) + 6000(-0.00900) = +54.0\\,\\mathrm{kN\\cdot m}\\)으로 정역학 평형 \\(PL = 18.0 \\times 3.00 = 54.0\\,\\mathrm{kN\\cdot m}\\)과 일치합니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-beam-dist",
+        "num": "4.3절",
+        "heading": "분포하중의 일 등가절점하중과 해석해 비교",
+        "topicTag": "일 등가절점하중, 고정단 반력, 삼각형 분포하중, 변단면 부정정보, 1요소 해석해 비교",
+        "defaultAsset": "fig-04-dist-load",
+        "assets": [
+          "fig-04-dist-load",
+          "fig-04-sfd-equiv",
+          "causal-ch04-beam-flow"
+        ],
+        "beats": [
+          {
+            "id": "sec-beam-dist-b1",
+            "anchor": "경간 내 분포하중 \\(w_y(x)\\)는 가상일 등가 \\(\\{f_0\\} = \\int_0^L [N(x)]^T w_y(x)\\,dx\\)로 치환해 풀고, 실제 끝단 내력은 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 복원합니다.",
+            "prose": "경간 내부에 분포하중 \\(w_y(x)\\)가 작용하면 분포하중이 하는 일(\\(\\int_0^L w_y(x) v(x)\\,dx\\))과 절점 하중이 하는 일(\\(\\{d\\}^T\\{f_0\\}\\))이 같아지는 **일 등가절점하중(work-equivalent nodal load)**을 우변에 더해 풉니다.\n\n\\(\\{f_0\\} = \\int_0^L [N(x)]^T w_y(x)\\,dx, \\qquad [K]\\{d\\} = \\{F\\} + \\{F_0\\}, \\qquad \\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)\n\n대표 하중(모두 하향 \\(-y\\) 기준)의 등가절점하중은 고정단 반력과 크기가 같고 부호가 반대입니다.\n\n| 하중 형태 | \\(f_{01y}\\) | \\(m_{01}\\) | \\(f_{02y}\\) | \\(m_{02}\\) |\n|---|---|---|---|---|\n| 전 구간 등분포 \\(w\\) | \\(-\\frac{wL}{2}\\) | \\(-\\frac{wL^2}{12}\\) | \\(-\\frac{wL}{2}\\) | \\(+\\frac{wL^2}{12}\\) |\n| 삼각형 분포 (\\(0 \\to w_0\\)) | \\(-\\frac{3w_0 L}{20}\\) | \\(-\\frac{w_0 L^2}{30}\\) | \\(-\\frac{7w_0 L}{20}\\) | \\(+\\frac{w_0 L^2}{20}\\) |\n| 지간 중앙 집중 하중 \\(P\\) | \\(-\\frac{P}{2}\\) | \\(-\\frac{PL}{8}\\) | \\(-\\frac{P}{2}\\) | \\(+\\frac{PL}{8}\\) |\n| 대칭 이등변 삼각형 \\(w_0\\) | \\(-\\frac{w_0 L}{4}\\) | \\(-\\frac{5w_0 L^2}{96}\\) | \\(-\\frac{w_0 L}{4}\\) | \\(+\\frac{5w_0 L^2}{96}\\) |\n\n일 등가절점하중 기준표를 활용하면 지간 내부에 균일 분포하중, 삼각형 분포하중, 또는 절점 사이 집중하중이 놓여 있을 때도 별도의 내부 절점을 추가하지 않고 요소 수를 줄여 빠르게 손계산할 수 있습니다. 특히 하향(\\(-y\\)) 분포하중의 고정단 모멘트 부호는 왼쪽 절점 1이 시계 방향(\\(-\\)), 오른쪽 절점 2가 반시계 방향(\\(+\\))으로 서로 반대이며, 전역 연립방정식 \\([K]\\{d\\} = \\{F\\} + \\{F_0\\}\\)을 푼 뒤 실제 끝단 내력을 복원할 때는 반드시 등가절점하중을 빼는 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)을 적용해야 합니다.",
+            "stageState": {
+              "assetId": "fig-04-dist-load",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "가상일 등가절점하중의 유도 원리와 고정단 반력 부호 대응",
+              "chunks": [
+                "\\(\\{f_0\\} = \\int_0^L [N(x)]^T w_y(x)\\,dx, \\qquad \\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)"
+              ],
+              "items": [
+                "고정단 반력과의 관계: 요소 양 끝을 완전히 고정(\\(\\{d\\} = \\{0\\}\\))했을 때 실제 끝단 반력 \\(\\{f_{\\mathrm{fixed}}\\} = [k]\\{0\\} - \\{f_0\\} = -\\{f_0\\}\\)이므로, 일 등가절점하중 \\(\\{f_0\\}\\)는 언제나 고정단 반력의 반대 부호입니다.",
+                "하향 등분포 부호 검산: 아래로 누르는 분포하중 \\(w_y = -w\\)가 왼쪽 끝을 시계 방향으로 비틀려 하므로 등가 모멘트는 \\(m_{01} = -\\frac{wL^2}{12} < 0\\), 오른쪽 끝은 반시계 방향이므로 \\(m_{02} = +\\frac{wL^2}{12} > 0\\)입니다.",
+                "초학자 오해 반박: 내력 복원 식에서 \\(-\\{f_0\\}\\)를 빼먹으면 양단 고정 보(\\(\\{d\\} = \\{0\\}\\))의 끝단 반력과 모멘트가 모두 0으로 계산되는 심각한 물리 모순이 발생합니다.",
+                "지간 내부 집중하중: 지간 중앙 집중하중 \\(P\\)를 절점 없이 처리하면 \\(f_{01y} = f_{02y} = -\\frac{P}{2}\\), \\(m_{01} = -\\frac{PL}{8}\\), \\(m_{02} = +\\frac{PL}{8}\\)이 되어 절점 변위와 반력은 엄밀해와 일치합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-beam-dist-b2",
+            "anchor": "등분포 하중의 엄밀 처짐은 4차 다항식이므로 3차 보 요소 1개는 절점값과 반력만 엄밀하고, 경간 내부 포물선 모멘트를 잡으려면 중앙 절점 분할이 필요합니다.",
+            "prose": "등분포 하중을 받는 보를 1개 요소로 풀면 절점 처짐, 회전각, 지점 반력은 해석해와 일치하지만, 3차 다항식의 2계 미분 \\(v''(x)\\)는 직선만 표현할 수 있어 이차 포물선 굽힘모멘트를 따라가지 못하므로 경간 중앙에 절점을 하나 더 두면 급속히 수렴합니다.\n\n균일 분포하중 \\(w\\)가 작용하는 오일러-베르누이 보의 지배방정식 \\(EI v'''' = -w\\)를 네 번 적분하면 엄밀 처짐 곡선은 4차 다항식이지만, 2절점 보 요소의 에르미트 형상함수는 3차 다항식까지밖에 표현하지 못합니다. 이 차수 차이 때문에 1요소 모델에서도 절점 변위, 절점 회전각, 지점 반력은 엄밀해와 정확히 일치하지만, 경간 내부 처짐에서는 \\(x^4\\) 항이 누락되고 내부 굽힘모멘트도 실제 이차 포물선 대신 직선으로 근사되는 오차가 남습니다. 예를 들어 양단 고정 보에서 1요소만 쓰면 중앙 정모멘트 \\(+\\frac{wL^2}{24}\\)를 포착하지 못하지만, 경간 중앙에 절점을 하나만 추가해 2요소로 분할하면 중앙 처짐과 중앙 정모멘트가 정밀해에 급속히 수렴합니다.",
+            "stageState": {
+              "assetId": "fig-04-sfd-equiv",
+              "dimOthers": false,
+              "step": 2
+            },
+            "rigor": {
+              "title": "4차 엄밀 처짐 대 3차 에르미트 근사의 내부 모멘트 오차",
+              "chunks": [
+                "\\(EI\\frac{d^4 v}{dx^4} = -w \\Rightarrow v_{\\mathrm{exact}}(x) \\sim O(x^4),\\quad v_{\\mathrm{FEM}}(x) \\sim O(x^3)\\)"
+              ],
+              "items": [
+                "절점 초수렴과 내부 오차 분리: 균일 단면 보에 일 등가하중을 쓰면 절점 변위와 회전각은 1요소에서도 오차가 0이지만, 요소 내부 \\(0 < x < L\\)에서는 4차 처짐과 2차 모멘트 곡률을 다 담지 못합니다.",
+                "양단 고정 보 검산 사례: 1요소 양단 고정 보는 \\(\\{d\\} = \\{0\\}\\)이므로 양 끝 모멘트 \\(-\\frac{wL^2}{12}\\)은 정확히 복원하지만, 보 내부 \\(M(x) = EI v''(x) = 0\\)이 되어 중앙 정모멘트 \\(+\\frac{wL^2}{24}\\)를 놓칩니다.",
+                "실무 분할 지침: 분포하중이 걸린 경간 내부의 최대 처짐과 정모멘트를 정확히 읽으려면 최소 2~4개 이상의 요소로 분할하거나, 복원된 절점 반력으로부터 자유물체도 정역학 BMD를 그려 확인합니다.",
+                "요소 경계 모멘트 점프: 2요소 이상 분할에서 인접 요소의 공유 절점 모멘트 불연속 폭을 비교하면 보 메쉬의 충분성을 바로 판단할 수 있습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-beam-dist-b3",
+            "anchor": "비대칭 삼각형 분포하중은 무게중심이 치우친 절점에 더 큰 전단력과 고정단 모멘트를 배분합니다.",
+            "prose": "삼각형 분포 \\(w_0 = 12.0\\,\\mathrm{kN/m},\\ L = 4.0\\,\\mathrm{m}\\)에서는 절점 1이 \\(7.20\\,\\mathrm{kN},\\ 6.40\\,\\mathrm{kN\\cdot m}\\), 절점 2가 \\(16.80\\,\\mathrm{kN},\\ 9.60\\,\\mathrm{kN\\cdot m}\\)으로 하중이 큰 절점 2 쪽에 전단력과 모멘트가 더 크게 실립니다. 또한 양 끝 \\(EI\\), 중앙 \\(2EI\\)인 변단면 고정단 보(\\(\\ell = 2.0\\,\\mathrm{m},\\ w = 12.0\\,\\mathrm{kN/m},\\ EI = 9000\\,\\mathrm{kN\\cdot m^2}\\))처럼 강성이 바뀌는 경계마다 절점을 두어 3요소로 분할하면 \\(v_2 = -2.844\\,\\mathrm{mm},\\ \\phi_2 = -1.067\\,\\mathrm{mrad}\\), 고정단 모멘트 \\(m_1 = 32.80\\,\\mathrm{kN\\cdot m}\\)(균일 단면 \\(36.0\\,\\mathrm{kN\\cdot m}\\) 대비 감소)을 정밀하게 얻습니다.\n\n왼쪽 끝이 0이고 오른쪽 끝이 \\(w_0\\)로 선형 증가하는 하향 삼각형 분포하중 \\(w(x) = w_0\\frac{x}{L}\\)의 에르미트 형상함수 적분 공식은 다음과 같습니다.\n\n\\(f_{01y} = -\\frac{3 w_0 L}{20}, \\quad m_{01} = -\\frac{w_0 L^2}{30}, \\quad f_{02y} = -\\frac{7 w_0 L}{20}, \\quad m_{02} = +\\frac{w_0 L^2}{20}\\)\n\n두 수직력 계수의 합 \\(\\frac{3}{20} + \\frac{7}{20} = \\frac{10}{20} = \\frac{1}{2}\\)이 삼각형 넓이 \\(\\frac{1}{2}w_0 L\\)과 정확히 일치하며, 하중 무게중심이 절점 2 쪽으로 치우쳐 있으므로 절점 2의 전단력과 고정단 모멘트가 절점 1보다 큽니다. 또한 양 끝이 \\(EI\\), 중앙 구간이 \\(2EI\\)인 변단면 고정단 보에서는 단면 강성이 바뀌는 경계마다 절점을 두어 3요소로 분할해야 하며, 중앙이 더 단단해 굽힘 저항을 더 많이 분담하므로 고정단 모멘트가 균일 단면(\\(36.0\\,\\mathrm{kN\\cdot m}\\))보다 작은 \\(32.80\\,\\mathrm{kN\\cdot m}\\)으로 재분배됩니다.",
+            "stageState": {
+              "assetId": "causal-ch04-beam-flow",
+              "step": 2
+            },
+            "rigor": {
+              "title": "삼각형 분포하중 배분 검산과 변단면 부정정보 강성 재분배",
+              "chunks": [
+                "\\(\\frac{3}{20} + \\frac{7}{20} = \\frac{1}{2}, \\qquad M_{\\mathrm{fixed}}(\\text{중앙 }2EI) = 32.80 < 36.0\\,\\mathrm{kN\\cdot m}\\)"
+              ],
+              "items": [
+                "삼각형 분포 수직력·모멘트 검산: 총 하중 \\(\\frac{1}{2}w_0 L\\)이 절점 1과 2에 3:7 비율로 나뉘고, 고정단 모멘트는 절점 1이 시계 방향(\\(-\\frac{w_0 L^2}{30}\\)), 절점 2가 반시계 방향(\\(+\\frac{w_0 L^2}{20}\\))으로 2:3 크기 비를 이룹니다.",
+                "부정정보 강성 재분배 원리: 부정정 구조물에서는 강성이 큰 구간이 더 많은 내력을 끌어당기므로, 중앙 구간 강성을 \\(2EI\\)로 키우면 중앙 정모멘트가 늘어나고 양 끝 고정단 부모멘트는 줄어듭니다.",
+                "변단면 절점 배치 철칙: 단면 이차모멘트 \\(I\\)나 탄성계수 \\(E\\)가 급변하는 위치에는 반드시 절점을 놓아야 각 요소 내부의 \\(EI\\) 상수 가정이 깨지지 않습니다.",
+                "역방향 삼각형 대칭 적용: 하중이 절점 1에서 \\(w_0\\), 절점 2에서 0으로 감소할 때는 좌우 대칭으로 절점 1에 \\(-\\frac{7w_0 L}{20}, -\\frac{w_0 L^2}{20}\\), 절점 2에 \\(-\\frac{3w_0 L}{20}, +\\frac{w_0 L^2}{30}\\)을 배분합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-dist-load",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -7.1 612 278' role='img' aria-label='균일 분포하중 w를 일 등가 절점 힘과 모멘트로 치환하는 과정'><text x='306' y='11.9' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>분포하중의 일 등가절점하중 치환 (고정단 반력의 반대 부호)</text><rect data-group='body' x='12' y='42' width='256' height='190' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='140' y='66' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>원래 분포하중 w(x) = −w</text><line x1='50' y1='154' x2='230' y2='154' stroke='#3a4252' stroke-width='4.5'/><circle cx='50' cy='154' r='5' fill='#1f2933'/><circle cx='230' cy='154' r='5' fill='#1f2933'/><line x1='50' y1='104' x2='230' y2='104' stroke='#2f6690' stroke-width='2.0'/><line x1='50.00' y1='104.00' x2='50.00' y2='137.50' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M50.00 148.00 L45.80 137.50 L54.20 137.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='95.00' y1='104.00' x2='95.00' y2='137.50' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M95.00 148.00 L90.80 137.50 L99.20 137.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='140.00' y1='104.00' x2='140.00' y2='137.50' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M140.00 148.00 L135.80 137.50 L144.20 137.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='185.00' y1='104.00' x2='185.00' y2='137.50' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M185.00 148.00 L180.80 137.50 L189.20 137.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='230.00' y1='104.00' x2='230.00' y2='137.50' stroke='#2f6690' stroke-width='1.6' stroke-linecap='butt'/><path d='M230.00 148.00 L225.80 137.50 L234.20 137.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='140' y='88' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>w (하향)</text><text x='140' y='204' font-size='15.1' text-anchor='middle' fill='#1f2933'>길이 L 에 걸쳐 균일 작용</text><line x1='276.00' y1='134.00' x2='313.50' y2='134.00' stroke='#b5651d' stroke-width='2.4' stroke-linecap='butt'/><path d='M326.00 134.00 L313.50 139.40 L313.50 128.60 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><rect data-group='body' x='334' y='42' width='266' height='190' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='467' y='66' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>일 등가절점하중 {f₀}</text><line x1='408' y1='134' x2='528' y2='134' stroke='#3a4252' stroke-width='4.5'/><circle cx='408' cy='134' r='5' fill='#1f2933'/><circle cx='528' cy='134' r='5' fill='#1f2933'/><line x1='408.00' y1='78.00' x2='408.00' y2='113.00' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M408.00 124.00 L403.40 113.00 L412.60 113.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='528.00' y1='78.00' x2='528.00' y2='113.00' stroke='#b5651d' stroke-width='1.8' stroke-linecap='butt'/><path d='M528.00 124.00 L523.40 113.00 L532.60 113.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><g class='frac'><text x='362' y='86.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>wL</text><line x1='350.22' y1='92' x2='373.78' y2='92' stroke='#b5651d' stroke-width='1' stroke-linecap='butt'/><text x='362' y='108.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='400'>2</text></g><g class='frac'><text x='572' y='86.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='500'>wL</text><line x1='560.22' y1='92' x2='583.78' y2='92' stroke='#b5651d' stroke-width='1' stroke-linecap='butt'/><text x='572' y='108.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='400'>2</text></g><path d='M396.00 154.78 A24.00 24.00 0 0 1 386.64 123.05' fill='none' stroke='#2f6690' stroke-width='2.00' stroke-linecap='butt'/>\n<path d='M393.71 109.26 L393.54 126.59 L379.75 119.51 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M540.00 154.78 A24.00 24.00 0 0 0 549.36 123.05' fill='none' stroke='#2f6690' stroke-width='2.00' stroke-linecap='butt'/>\n<path d='M542.29 109.26 L556.25 119.51 L542.46 126.59 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='370' y='164' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>m₀₁</text><text x='566' y='164' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>m₀₂</text><text x='494.5' y='204' font-size='15.1' text-anchor='end' fill='#2f6690' font-weight='500'>m₀₂ = −m₀₁ =</text><g class='frac'><text x='516' y='192.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>wL<tspan dy='-6.04' font-size='83%'>2</tspan></text><line x1='500.55' y1='198' x2='531.45' y2='198' stroke='#2f6690' stroke-width='1' stroke-linecap='butt'/><text x='516' y='214.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='400'>12</text></g><text x='306' y='260' font-size='15.1' text-anchor='middle' fill='#1f2933'>고정단 반력을 뒤집어 {f₀}를 만들어 {F}에 더하고 {f} = [k]{d} − {f₀}로 복원합니다</text></svg>",
+            "title": "분포하중의 일 등가절점하중 치환 (고정단 반력의 반대 부호)",
+            "tabLabel": "분포하중 등가절점하중"
+          },
+          {
+            "id": "fig-04-sfd-equiv",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -10 612 310' role='img' aria-label='등분포 하중 고정단 보의 반력·고정단 모멘트와 굽힘모멘트 선도'><text x='306' y='10' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>등분포 하중 고정단 보의 반력과 모멘트 중첩</text><line x1='110' y1='98' x2='480' y2='98' stroke='#3a4252' stroke-width='4.2'/><line x1='110' y1='66' x2='110' y2='126' stroke='#3a4252' stroke-width='2.6'/><line x1='110' y1='70' x2='100' y2='77' stroke='#5a6472' stroke-width='1.3'/><line x1='110' y1='81' x2='100' y2='88' stroke='#5a6472' stroke-width='1.3'/><line x1='110' y1='92' x2='100' y2='99' stroke='#5a6472' stroke-width='1.3'/><line x1='110' y1='103' x2='100' y2='110' stroke='#5a6472' stroke-width='1.3'/><line x1='110' y1='114' x2='100' y2='121' stroke='#5a6472' stroke-width='1.3'/><line x1='480' y1='66' x2='480' y2='126' stroke='#3a4252' stroke-width='2.6'/><line x1='480' y1='70' x2='490' y2='77' stroke='#5a6472' stroke-width='1.3'/><line x1='480' y1='81' x2='490' y2='88' stroke='#5a6472' stroke-width='1.3'/><line x1='480' y1='92' x2='490' y2='99' stroke='#5a6472' stroke-width='1.3'/><line x1='480' y1='103' x2='490' y2='110' stroke='#5a6472' stroke-width='1.3'/><line x1='480' y1='114' x2='490' y2='121' stroke='#5a6472' stroke-width='1.3'/><line x1='140' y1='62' x2='450' y2='62' stroke='#b5651d' stroke-width='1.8'/><line x1='140.00' y1='62.00' x2='140.00' y2='85.00' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M140.00 94.00 L136.20 85.00 L143.80 85.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='192.00' y1='62.00' x2='192.00' y2='85.00' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M192.00 94.00 L188.20 85.00 L195.80 85.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='244.00' y1='62.00' x2='244.00' y2='85.00' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M244.00 94.00 L240.20 85.00 L247.80 85.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='295.00' y1='62.00' x2='295.00' y2='85.00' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M295.00 94.00 L291.20 85.00 L298.80 85.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='346.00' y1='62.00' x2='346.00' y2='85.00' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M346.00 94.00 L342.20 85.00 L349.80 85.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='398.00' y1='62.00' x2='398.00' y2='85.00' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M398.00 94.00 L394.20 85.00 L401.80 85.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='450.00' y1='62.00' x2='450.00' y2='85.00' stroke='#b5651d' stroke-width='1.5' stroke-linecap='butt'/><path d='M450.00 94.00 L446.20 85.00 L453.80 85.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text x='295' y='46' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>등분포 하중 w (하향)</text><line x1='110.00' y1='156.00' x2='110.00' y2='119.00' stroke='#2f6690' stroke-width='2.0' stroke-linecap='butt'/><path d='M110.00 108.00 L114.60 119.00 L105.40 119.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='480.00' y1='156.00' x2='480.00' y2='119.00' stroke='#2f6690' stroke-width='2.0' stroke-linecap='butt'/><path d='M480.00 108.00 L484.60 119.00 L475.40 119.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><g class='frac'><text x='188' y='130.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>wL</text><line x1='176.22' y1='136' x2='199.78' y2='136' stroke='#2f6690' stroke-width='1' stroke-linecap='butt'/><text x='188' y='152.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='400'>2</text></g><g class='frac'><text x='444' y='130.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>wL</text><line x1='432.22' y1='136' x2='455.78' y2='136' stroke='#2f6690' stroke-width='1' stroke-linecap='butt'/><text x='444' y='152.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='400'>2</text></g><text x='164' y='142' font-size='15.1' text-anchor='end' fill='#2f6690' font-weight='500'>V₁=</text><text x='420' y='142' font-size='15.1' text-anchor='end' fill='#2f6690' font-weight='500'>V₂=</text><path d='M118.45 116.13 A20.00 20.00 0 0 0 127.78 88.85' fill='none' stroke='#2f6690' stroke-width='1.80' stroke-linecap='butt'/>\n<path d='M120.69 75.07 L134.68 85.31 L120.89 92.40 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M471.55 116.13 A20.00 20.00 0 0 1 462.22 88.85' fill='none' stroke='#2f6690' stroke-width='1.80' stroke-linecap='butt'/>\n<path d='M469.31 75.07 L469.11 92.40 L455.32 85.31 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='64' y='102' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>M₁</text><text x='528' y='102' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='500'>M₂</text><line x1='110' y1='214' x2='480' y2='214' stroke='#3a4252' stroke-width='1.5'/><text x='98' y='213' font-size='15.1' text-anchor='end' fill='#3a4252' font-weight='500'>M = 0</text><path d='M110.00 246.00 L125.42 238.33 L140.83 231.33 L156.25 225.00 L171.67 219.33 L187.08 214.33 L202.50 210.00 L217.92 206.33 L233.33 203.33 L248.75 201.00 L264.17 199.33 L279.58 198.33 L295.00 198.00 L310.42 198.33 L325.83 199.33 L341.25 201.00 L356.67 203.33 L372.08 206.33 L387.50 210.00 L402.92 214.33 L418.33 219.33 L433.75 225.00 L449.17 231.33 L464.58 238.33 L480.00 246.00' fill='none' stroke='#2f6690' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/><circle cx='295' cy='198' r='4.2' fill='#2a7f62' stroke='#ffffff' stroke-width='1.0'/><circle cx='110' cy='246' r='4.2' fill='#c0392b' stroke='#ffffff' stroke-width='1.0'/><circle cx='480' cy='246' r='4.2' fill='#c0392b' stroke='#ffffff' stroke-width='1.0'/><text x='282' y='180' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='700'>중앙 정모멘트</text><g class='frac'><text x='376' y='168.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='500'>+wL<tspan dy='-6.04' font-size='83%'>2</tspan></text><line x1='356.13' y1='174' x2='395.87' y2='174' stroke='#2a7f62' stroke-width='1' stroke-linecap='butt'/><text x='376' y='190.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#2a7f62' font-weight='400'>24</text></g><g class='frac'><text x='62' y='238.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='500'>−wL<tspan dy='-6.04' font-size='83%'>2</tspan></text><line x1='42.13' y1='244' x2='81.87' y2='244' stroke='#c0392b' stroke-width='1' stroke-linecap='butt'/><text x='62' y='260.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='400'>12</text></g><g class='frac'><text x='534' y='238.17' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='500'>−wL<tspan dy='-6.04' font-size='83%'>2</tspan></text><line x1='514.13' y1='244' x2='553.87' y2='244' stroke='#c0392b' stroke-width='1' stroke-linecap='butt'/><text x='534' y='260.55' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='400'>12</text></g><text x='295' y='252' font-size='15.1' text-anchor='middle' fill='#c0392b' font-weight='700'>양단 고정단 부모멘트</text><text x='306' y='288' font-size='15.1' text-anchor='middle' fill='#1f2933'>절점 내력 복원 시 고정단 모멘트를 빼야 지간과 지점의 실제 모멘트를 얻습니다</text></svg>",
+            "title": "등분포 하중 고정단 보의 반력과 모멘트 중첩",
+            "tabLabel": "고정단 보 모멘트 중첩"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-subtract-f0",
+            "note": "「분포하중이 실린 보에서도 변위 \\(\\{d\\}\\)를 푼 뒤에는 \\(\\{f\\} = [k]\\{d\\}\\)만 계산하면 고정단 반력이 나온다」고 오해하기 쉽습니다. 그렇지 않습니다 — \\([k]\\{d\\}\\)에는 우변에 넣었던 \\(\\{f_0\\}\\)가 섞여 있으므로, 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)를 계산해야 외팔보·고정단 반력과 평형이 맞습니다.",
+            "belief": "「등가절점하중은 변위를 풀 때 우변에 넣고 나면 끝이며 후처리에서는 쓸 일이 없다」",
+            "refute": "등가하중을 빼지 않으면 분포하중이 작용한 고정단에서 전단 반력과 벽 모멘트가 크게 틀립니다.",
+            "why": "양 끝이 고정된 보(\\(\\{d\\}=\\{0\\}\\))라면 \\([k]\\{d\\}=\\{0\\}\\)이지만 실제 반력은 \\(-\\{f_0\\}\\)로 0이 아니기 때문입니다.",
+            "model": "분포하중·경간 내 집중하중 요소의 절점력 복원은 예외 없이 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)를 씁니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-dist-01",
+            "title": "등분포 1요소 단순지지 보에서 중앙 굽힘모멘트 오차 원인",
+            "prompt": "균일 분포하중이 걸린 양단 단순지지 보를 1개 보 요소로 풀 때, 지점 회전각은 해석해와 같으면서도 \\(EI v''(\\frac{L}{2})\\)가 실제 중앙 모멘트 \\(\\frac{wL^2}{8}\\)를 재현하지 못하는 이유는 무엇인가요?",
+            "answer": "3차 에르미트 형상함수의 이계도함수 \\(v''(x)\\)는 최대 1차 선형 함수만 표현하므로, 이차 포물선 형태의 굽힘모멘트 분포 \\(M(x)\\)의 중앙 꼭짓점을 1요소만으로 표현할 수 없기 때문입니다."
+          },
+          {
+            "id": "wu-ch04-dist-02",
+            "title": "양단 고정 등분포 보에서 변위 0일 때의 반력 복원",
+            "prompt": "양쪽 끝이 완전 고정(\\(\\{d\\} = \\{0\\}\\))된 보에 등분포 하중 \\(w\\)가 작용할 때, 1요소 해석에서 실제 고정단 반력 \\(\\{f\\}\\)가 0이 아니라 고정단 반력으로 나오는 식의 근거는 무엇인가요?",
+            "answer": "후처리 내력 복원 식 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)에서 \\([k]\\{0\\} = \\{0\\}\\)이지만 \\(-\\{f_0\\}\\)가 그대로 남아 고정단 전단력 \\(+\\frac{wL}{2}\\)과 고정단 모멘트 \\(\\pm\\frac{wL^2}{12}\\)가 복원됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "등가절점하중 부호 규칙과 1요소 분포하중 정확도 판별",
+          "prompt": "보 요소 분포하중 처리에서 등가절점하중의 부호 방향과 내력 복원 절차를 고르시오.",
+          "slot1Label": "① 아래 방향(-y) 등분포 하중 w를 치환한 등가절점하중 {f₀}의 양 끝 모멘트 m₀₁, m₀₂ 부호",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "고정단 반력 모멘트와 부호가 반대이므로 왼쪽은 시계(\\(-\\frac{wL^2}{12}\\)), 오른쪽은 반시계(\\(+\\frac{wL^2}{12}\\))"
+            },
+            {
+              "id": "b",
+              "label": "양 끝 고정단 반력 모멘트와 동일한 방향 부호를 그대로 등가절점하중 벡터에 넣어 왼쪽은 \\(+\\frac{wL^2}{12}\\), 오른쪽은 \\(-\\frac{wL^2}{12}\\)로 조립"
+            },
+            {
+              "id": "c",
+              "label": "대칭 하중이 작용하므로 양쪽 절점 등가모멘트 모두 음의 시계 방향인 \\(-\\frac{wL^2}{12}\\)로 동일한 부호를 대입해 조립"
+            }
+          ],
+          "slot2Label": "② 분포하중이 걸린 보 요소에서 변위 {d}를 푼 뒤 실제 끝단 전단력·모멘트를 복원하는 식",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "반드시 일 등가절점하중을 차감한 {f} = [k]{d} − {f₀}으로 계산"
+            },
+            {
+              "id": "y",
+              "label": "우변에 이미 {f₀}를 넣었으므로 {f} = [k]{d}만으로 충분"
+            },
+            {
+              "id": "z",
+              "label": "{f₀}를 한 번 더 더한 {f} = [k]{d} + {f₀}으로 계산"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "등가절점하중은 하중과 같은 방향의 가상일을 주므로 왼쪽 \\(-\\frac{wL^2}{12}\\), 오른쪽 \\(+\\frac{wL^2}{12}\\)이며, 실제 끝단 내력은 {f} = [k]{d} − {f₀}으로 복원합니다.",
+          "errMsg": "고정단 반력 모멘트는 하중에 저항하는 반작용이라 등가하중과 부호가 반대이며, {f₀} 차감을 빠뜨리면 고정단 보에서 반력이 0으로 나오는 모순이 생깁니다."
+        },
+        "workedExample": {
+          "id": "we-ch04-dist-fixed-beam",
+          "title": "양단 고정 등분포 보의 일 등가절점하중 산출 및 고정단 반력 복원",
+          "given": "길이 \\(L = 6.00\\,\\mathrm{m}\\)인 양단 고정 보(\\(v_1 = \\phi_1 = v_2 = \\phi_2 = 0\\))에 아래 방향 균일 분포하중 \\(w = 10.0\\,\\mathrm{kN/m}\\)이 작용합니다. 1개 보 요소의 일 등가절점하중 \\(f_{01y}, m_{01}, m_{02}\\)를 구하고, \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 고정단 반력 모멘트 \\(m_1\\)을 복원합니다.",
+          "objectives": [
+            "lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 양 끝 절점의 등가 수직력은 \\(f_{01y} = f_{02y} = -\\frac{wL}{2} = -\\frac{(10.0)(6.00)}{2} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "-30.0 kN",
+              "explain": "총 하중 \\(60.0\\,\\mathrm{kN}\\)이 양 끝에 절반씩 아래 방향으로 배분됩니다."
+            },
+            {
+              "text": "2단계: 왼쪽 끝 등가 모멘트는 \\(m_{01} = -\\frac{wL^2}{12} = -\\frac{(10.0)(6.00^2)}{12} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "-30.0 kN·m",
+              "explain": "오른쪽 끝 등가 모멘트는 크기가 같고 부호가 반대인 \\(m_{02} = +30.0\\,\\mathrm{kN\\cdot m}\\)입니다."
+            },
+            {
+              "text": "3단계: 양단 고정으로 \\(\\{d\\} = \\{0\\}\\)이므로 복원된 왼쪽 고정단 반력 모멘트는 \\(m_1 = 0 - m_{01} =\\) ___BLANK_3___ (반시계)입니다.",
+              "blankId": "B3",
+              "ans": "+30.0 kN·m",
+              "explain": "\\(\\{f\\} = -\\{f_0\\}\\)에 따라 고정단 반력 수직력은 \\(+30.0\\,\\mathrm{kN}\\), 왼쪽 반력 모멘트는 \\(+30.0\\,\\mathrm{kN\\cdot m}\\)(재료역학 \\(M(0) = -30.0\\,\\mathrm{kN\\cdot m}\\))입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-beam-hinge-energy",
+        "num": "4.4절",
+        "heading": "절점 힌지 응축, 최소포텐셜에너지 및 갤러킨 유도",
+        "topicTag": "내부 절점 힌지, 정적 응축, 한쪽 요소 할당 규칙, 보 변형에너지, 갤러킨 부분적분",
+        "defaultAsset": "fig-04-hinge-condense",
+        "assets": [
+          "fig-04-hinge-condense",
+          "causal-ch04-beam-flow"
+        ],
+        "beats": [
+          {
+            "id": "sec-beam-hinge-energy-b1",
+            "anchor": "내부 힌지 양쪽에서 전달 모멘트는 0입니다. 전역 회전 하나를 남기는 방법에서는 한쪽의 끝 회전만 응축하고 다른 쪽은 표준 행렬을 씁니다.",
+            "prose": "보 내부에 핀 힌지가 있으면 그 절점에서 수직 처짐 \\(v\\)는 연속이지만 좌우 부재의 회전각은 달라지며 전달 굽힘모멘트는 0입니다. 오른쪽 끝(절점 2)에 힌지가 있는 요소는 \\(m_2 = 0\\) 조건으로 4번째 행을 소거(**정적 응축, static condensation**)해 4행·4열이 0인 강성행렬을 얻습니다.\n\n\\([k]_{\\mathrm{right\\ hinge}} = \\frac{EI}{L^3}\\begin{bmatrix} 3 & 3L & -3 & 0 \\\\ 3L & 3L^2 & -3L & 0 \\\\ -3 & -3L & 3 & 0 \\\\ 0 & 0 & 0 & 0 \\end{bmatrix}\\)\n\n오른쪽 끝 모멘트 구속이 풀리면서 왼쪽 끝 회전 강성이 \\(4\\frac{EI}{L} \\to 3\\frac{EI}{L}\\)(\\(\\frac{3}{4}\\)배)로 줄어 처짐각법 결과와 정확히 일치합니다. 적용 철칙은 **힌지에 모이는 두 요소 중 한쪽에만 힌지 응축 행렬을 부여하고 다른 쪽은 표준 4×4 행렬을 유지**하는 것입니다. 전역 해 \\(\\phi_2\\)는 표준 요소 쪽 회전각을 뜻하며, 힌지 요소 쪽 회전각은 응축 전 4번째 방정식으로 별도 복원합니다.\n\n오른쪽 끝(절점 2)이 힌지일 때 4행 식 \\(\\frac{EI}{L^3}(6L v_1 + 2L^2\\phi_1 - 6L v_2 + 4L^2\\phi_2) = 0\\)에서 \\(\\phi_2 = -\\frac{3}{2L}v_1 - \\frac{1}{2}\\phi_1 + \\frac{3}{2L}v_2\\)을 풀어 앞의 세 행에 대입하면 4행과 4열이 0이 되는 정적 응축 행렬이 얻어집니다. 같은 방식으로 왼쪽 끝(절점 1)에 힌지가 있을 때는 \\(m_1 = 0\\) 조건으로 2번째 행을 소거해 2행과 2열이 0이 되는 응축 행렬을 얻으며, 어느 쪽이든 힌지 반대편의 회전 강성이 \\(4\\frac{EI}{L}\\)에서 \\(3\\frac{EI}{L}\\)로 줄어 고전 처짐각법의 \\(\\frac{3}{4}\\) 강도 계수와 완벽히 일치합니다.",
+            "stageState": {
+              "assetId": "fig-04-hinge-condense",
+              "dimOthers": false,
+              "step": 3
+            },
+            "rigor": {
+              "title": "내부 힌지 정적 응축의 한쪽 할당 철칙과 특이행렬 방지",
+              "chunks": [
+                "\\(\\phi_2^{(1)} = -\\frac{3}{2L}v_1 - \\frac{1}{2}\\phi_1 + \\frac{3}{2L}v_2, \\qquad k_{\\mathrm{rot,hinged}} = \\frac{3EI}{L}\\)"
+              ],
+              "items": [
+                "양쪽을 응축한 경우에는 힌지의 처짐만 공유하고 남는 회전 자유도 \\(\\phi_2\\)는 전역 미지수에서 뺍니다. 쓰지 않는 회전을 그대로 두면 0행이 생깁니다.",
+                "전역 회전각의 해석: 요소 1에 오른쪽 힌지 행렬을 주고 요소 2에 표준 4×4 행렬을 유지하면, 솔버가 풀어낸 전역 변수 \\(\\phi_2\\)는 요소 2 쪽 회전각 \\(\\phi_2^{(2)}\\)을 뜻하며 요소 1 쪽 회전각 \\(\\phi_2^{(1)}\\)은 응축 전 4번째 방정식으로 별도 복원합니다.",
+                "처짐각법과 외팔보 검산: 절점 1 고정, 절점 2 힌지 자유단 보의 수직 강성 \\(k_{33} = \\frac{3EI}{L^3}\\)은 자유단 하중 \\(P\\)에 대해 \\(v_2 = -\\frac{PL^3}{3EI}\\)을 주어 외팔보 엄밀 처짐과 정확히 일치합니다.",
+                "힌지 요소의 분포하중 처리: 힌지 응축 요소에 분포하중이 걸릴 때는 응축 전 4행 식 \\(m_2 = m_{02}\\) 조건을 반영해 수정 등가절점하중도 함께 응축해야 합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-beam-hinge-energy-b2",
+            "anchor": "보 변형률 에너지 \\(U = \\frac{1}{2}\\int_0^L EI(v'')^2\\,dx\\) 최소화나 \\(EI v'''' + w = 0\\)의 갤러킨 2회 부분적분 모두 동일한 4×4 강성행렬과 \\(\\{f_0\\}\\)를 낳습니다.",
+            "prose": "곡률 행렬 \\([B] = \\frac{d^2}{dx^2}[N_1,\\ N_2,\\ N_3,\\ N_4]\\)을 정의하면 보 요소의 변형률 에너지는 다음과 같습니다.\n\n\\(U = \\frac{1}{2}\\int_0^L EI\\left(\\frac{d^2 v}{dx^2}\\right)^2 dx = \\frac{1}{2}\\{d\\}^T\\left(\\int_0^L [B]^T EI [B]\\,dx\\right)\\{d\\}\\)\n\n최소포텐셜에너지 원리를 적용하거나 오일러-베르누이 미분방정식 \\(EI v'''' + w = 0\\)에 갤러킨 가중잔차법을 적용해 2회 부분적분하면, 직접평형법과 완전히 동일한 4×4 강성행렬 \\([k]\\)과 일 등가절점하중 \\(\\{f_0\\}\\)가 도출됩니다.\n\n최소포텐셜에너지 정식화에서 곡률-변위 행렬 \\([B(x)] = \\frac{d^2}{dx^2}[N_1, N_2, N_3, N_4]\\)은 \\(x\\)의 1차 선형 함수이므로 \\([B]^T EI [B]\\)의 적분은 2차 다항식 적분으로 정확히 닫혀 4×4 보 강성행렬을 낳습니다. 마찬가지로 4계 지배방정식 \\(EI\\frac{d^4 v}{dx^4} + w(x) = 0\\)에 가중함수 \\(N_i(x)\\)를 곱해 두 번 부분적분하는 갤러킨 약형 역시 경계항에서 자연 경계조건(전단력과 모멘트)이 자동 분리되면서 직접평형법 및 변분법과 완전히 동일한 \\([k]\\)와 \\(\\{f_0\\}\\)에 도달합니다.\n\n**4장 전체 핵심 정리:** 4장에서 확립한 3차 에르미트 \\(C^1\\) 형상함수(\\(N_1 + N_3 = 1\\)), 세장비 \\(\\frac{L}{h} \\ge 10\\) 오일러-베르누이 4×4 강성행렬(열별 수직력 합 0, 모멘트 합 \\(m_1 + m_2 + f_{2y}L = 0\\)), FEM 대 보 이론 부호 변환(\\(M(0) = -m_1,\\ V(L) = -f_{2y}\\)), 일 등가 분포하중 및 내력 복원 차감(\\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)), 자유단 스프링 대각 중첩(\\(K_{vv} + k_s\\))과 내부 힌지 정적 응축(\\(\\frac{3EI}{L}\\))은 다음 5장 평면 프레임과 격자 구조물로 곧바로 결합됩니다.",
+            "stageState": {
+              "assetId": "causal-ch04-beam-flow",
+              "step": 3
+            },
+            "rigor": {
+              "title": "보 변분·갤러킨 약형 유도 일치성과 4장 핵심 검산 4축",
+              "chunks": [
+                "\\([k] = \\int_0^L [B]^T EI [B]\\,dx, \\qquad [B] = \\frac{d^2}{dx^2}[N_1,\\ N_2,\\ N_3,\\ N_4]\\)"
+              ],
+              "items": [
+                "2회 부분적분의 수학적 의미: 4계 미분 \\(v''''\\)에 두 번 부분적분을 적용하면 미분 차수가 시험함수 \\(v''\\)와 가중함수 \\(N_i''\\)에 2계씩 대칭 분배되어 요구 연속성이 \\(C^3\\)에서 \\(C^1\\)로 낮아집니다.",
+                "필수 대 자연 경계조건: 처짐 \\(v\\)와 회전각 \\(\\phi = v'\\)이 필수(기하) 경계조건이고, 부분적분 경계항으로 튀어나오는 전단력 \\(V = EI v'''\\)와 굽힘모멘트 \\(M = EI v''\\)이 자연(힘) 경계조건입니다.",
+                "4장 전체 검산 4축: ① 세장비 \\(\\frac{L}{h} \\ge 10\\)와 \\(C^1\\) 연속성 ② 강성행렬 각 열의 수직력·모멘트 정역학 평형 ③ 분포하중 내력 복원 시 \\(-\\{f_0\\}\\) 차감과 지간 내부 BMD 확인 ④ 힌지 한쪽 할당 및 스프링 대각 중첩입니다.",
+                "5장 연결 고리: 다음 장에서는 3장의 축 강성 \\(\\frac{EA}{L}\\)과 4장의 굽힘 강성 \\(\\frac{EI}{L^3}\\)을 한 6×6 행렬에 결합하고 2차원 좌표변환을 얹어 임의 각도의 평면 프레임과 격자 구조물을 해석합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-04-hinge-condense",
+            "kind": "concept",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 612 280' role='img' aria-label='내부 절점 힌지에서 좌우 회전각 분리와 한쪽 요소에만 힌지 강성행렬을 부여하는 모식도'><text x='306' y='25' font-size='17.0' text-anchor='middle' fill='#1f2933' font-weight='700' data-emph='title'>내부 절점 힌지(m=0)의 정적 응축과 한쪽 요소 할당 규칙</text><line x1='86' y1='64' x2='86' y2='144' stroke='#3a4252' stroke-width='2.6'/><line x1='74' y1='76' x2='86' y2='68' stroke='#5a6472' stroke-width='1.3'/><line x1='74' y1='88' x2='86' y2='80' stroke='#5a6472' stroke-width='1.3'/><line x1='74' y1='100' x2='86' y2='92' stroke='#5a6472' stroke-width='1.3'/><line x1='74' y1='112' x2='86' y2='104' stroke='#5a6472' stroke-width='1.3'/><line x1='74' y1='124' x2='86' y2='116' stroke='#5a6472' stroke-width='1.3'/><line x1='74' y1='136' x2='86' y2='128' stroke='#5a6472' stroke-width='1.3'/><line x1='74' y1='148' x2='86' y2='140' stroke='#5a6472' stroke-width='1.3'/><line x1='526' y1='64' x2='526' y2='144' stroke='#3a4252' stroke-width='2.6'/><line x1='526' y1='68' x2='538' y2='76' stroke='#5a6472' stroke-width='1.3'/><line x1='526' y1='80' x2='538' y2='88' stroke='#5a6472' stroke-width='1.3'/><line x1='526' y1='92' x2='538' y2='100' stroke='#5a6472' stroke-width='1.3'/><line x1='526' y1='104' x2='538' y2='112' stroke='#5a6472' stroke-width='1.3'/><line x1='526' y1='116' x2='538' y2='124' stroke='#5a6472' stroke-width='1.3'/><line x1='526' y1='128' x2='538' y2='136' stroke='#5a6472' stroke-width='1.3'/><line x1='526' y1='140' x2='538' y2='148' stroke='#5a6472' stroke-width='1.3'/><line x1='86' y1='102' x2='300' y2='102' stroke='#2f6690' stroke-width='4.5'/><line x1='312' y1='102' x2='526' y2='102' stroke='#b5651d' stroke-width='4.5'/><path class='hidden-edge' d='M86 102 C164 102 232 120 306 136' fill='none' stroke='#2f6690' stroke-width='1.8' stroke-dasharray='21.6 5.4'/><path class='hidden-edge' d='M306 136 C380 120 448 102 526 102' fill='none' stroke='#b5651d' stroke-width='1.8' stroke-dasharray='21.6 5.4'/><circle cx='306' cy='136' r='4.2' fill='#ffffff' stroke='#1f2933' stroke-width='2.0'/><circle data-group='body' cx='306' cy='102' r='6.5' fill='#ffffff' stroke='#1f2933' stroke-width='2.5'/><text x='194' y='86' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='400'>요소 1 (힌지 응축)</text><text x='418' y='86' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='400'>요소 2 (표준 4×4)</text><text x='306' y='162' font-size='15.1' text-anchor='middle' fill='#1f2933' font-weight='700'>힌지 절점 2: v₂ 공유, 기울기 꺾임 (φ₂⁽¹⁾ ≠ φ₂⁽²⁾)</text><line x1='306.00' y1='46.00' x2='306.00' y2='78.50' stroke='#1f2933' stroke-width='2.0' stroke-linecap='butt'/><path d='M306.00 90.00 L301.20 78.50 L310.80 78.50 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><text x='324' y='72' font-size='15.1' text-anchor='start' fill='#1f2933' font-weight='700'>P</text><rect data-group='body' x='22' y='176' width='274' height='74' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='159' y='204' font-size='15.1' text-anchor='middle' fill='#2f6690' font-weight='700'>요소 1: 힌지 응축 행렬 (계수 3)</text><text x='159' y='230' font-size='15.1' text-anchor='middle' fill='#1f2933'>φ₂⁽¹⁾ 소거 후 별도 복원</text><line x1='306' y1='174' x2='306' y2='252' stroke='#cbd5e1' stroke-width='1.4'/><rect data-group='body' x='316' y='176' width='274' height='74' rx='6' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.5'/><text x='453' y='204' font-size='15.1' text-anchor='middle' fill='#b5651d' font-weight='700'>요소 2: 표준 [k] 유지</text><text x='453' y='230' font-size='15.1' text-anchor='middle' fill='#1f2933'>전역 해 φ₂ 는 요소 2 회전각 대표</text><text x='306' y='276' font-size='15.1' text-anchor='middle' fill='#1f2933'>주의: 양쪽 모두에 힌지를 주면 φ₂ 행과 열이 0이 되어 특이행렬이 됩니다</text></svg>",
+            "title": "내부 절점 힌지(m=0)의 정적 응축과 한쪽 요소 할당 규칙",
+            "tabLabel": "내부 힌지 정적 응축"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-both-hinges",
+            "note": "힌지 양쪽을 모두 응축할 수도 있습니다. 다만 아무 요소에서도 쓰지 않는 회전을 전역 미지수로 남기면 방정식 하나가 비게 됩니다. 어느 자유도를 공유하는지 먼저 정하세요.",
+            "belief": "「물리적으로 양쪽 부재가 힌지로 연결되어 있으니 두 요소 행렬을 다 응축해야 한다」",
+            "refute": "한쪽만 응축하면 이웃 부재의 회전 하나를 전역에서 구합니다. 양쪽을 응축하려면 불필요한 회전 미지수도 제외합니다.",
+            "why": "회전 강성을 제공하는 요소가 없는데도 전역 회전을 유지하면 \\(0\\phi_2=0\\)만 남습니다.",
+            "model": "힌지에서는 처짐만 공유합니다. 양쪽 끝 회전 중 한쪽을 남기거나, 각각 응축한 뒤 모멘트가 0인 식으로 복원합니다."
+          },
+          {
+            "id": "pit-04-internal-moment-skip",
+            "note": "「분포 하중 보의 요소 내력을 구할 때 \\(\\{f\\} = [k]\\{d\\}\\)만 계산하면 끝」이라고 잊기 쉽습니다. 양단 고정 보처럼 \\(\\{d\\} = \\{0\\}\\)이면 \\([k]\\{d\\} = \\{0\\}\\)이 되어 버리므로 반드시 등가절점하중 벡터 \\(\\{f_0\\}\\)를 빼야(\\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)) 실제 고정단 반력과 모멘트가 복원됩니다.",
+            "belief": "「전역 변위만 풀었으면 [k]{d}가 항상 부재 끝의 실제 전단력과 모멘트다」",
+            "refute": "등분포 하중이 양단 고정 보에 걸릴 때 \\([k]\\{d\\}\\)는 0이지만 실제 양단 모멘트는 \\(\\frac{wL^2}{12}\\)입니다.",
+            "why": "고정단에서 억누르고 있던 분포 하중의 등가 반력을 중첩 복원해야 하기 때문입니다.",
+            "model": "분포 하중 요소는 항상 [k]{d}에서 등가절점하중 {f₀}를 차감하고, 지간 내 최대 모멘트는 BMD로 별도 확인합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-hinge-01",
+            "title": "내부 힌지의 회전과 전역 미지수",
+            "prompt": "힌지 양쪽 끝 회전을 모두 응축한 뒤에도 그 절점의 쓰이지 않는 회전 \\(\\phi_2\\)를 전역 미지수에 남기면 어떤 문제가 생기나요?",
+            "answer": "힌지 절점의 회전 자유도 \\(\\phi\\)에 기여하는 모든 요소의 해당 행과 열이 0이 되어 전역 행렬의 한 행·열이 완전히 0으로 비면서 행렬식이 0인 특이행렬이 됩니다."
+          },
+          {
+            "id": "wu-ch04-hinge-02",
+            "title": "한쪽 끝 힌지 응축 시 반대편 회전 강성 감소 비율",
+            "prompt": "보 요소의 오른쪽 끝(절점 2)에 힌지(\\(m_2 = 0\\))를 정적 응축하면 왼쪽 끝(절점 1)의 회전 강성 \\(k_{22}\\)은 표준 보의 \\(\\frac{4EI}{L}\\)에서 얼마로 줄어드나요?",
+            "answer": "\\(\\frac{3EI}{L}\\)으로 표준 보의 \\(\\frac{3}{4}\\)배가 됩니다. 오른쪽 끝이 모멘트를 저항하지 못해 구속 효과가 줄어들기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "내부 힌지 정적 응축 할당과 좌우 회전각 복원 판별",
+          "prompt": "두 보 요소가 만나는 내부 힌지에서 전역 회전 \\(\\phi_2\\) 하나를 요소 2 쪽에 남깁니다. 이에 맞는 조립법과 양측 회전각의 관계를 고르세요.",
+          "slot1Label": "① 절점 2에 내부 힌지가 있는 2요소 보(요소 1: 1–2, 요소 2: 2–3)의 행렬 조립 규칙",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "요소 1에만 오른쪽 끝 힌지 응축 행렬을 적용하고 요소 2는 표준 4×4 강성행렬을 유지"
+            },
+            {
+              "id": "b",
+              "label": "요소 1에는 오른쪽 힌지, 요소 2에는 왼쪽 힌지 응축 행렬을 둘 다 적용"
+            },
+            {
+              "id": "c",
+              "label": "힌지 절점의 수직 처짐 v₂와 회전각 φ₂를 모두 0으로 고정"
+            }
+          ],
+          "slot2Label": "② 위 방식으로 조립해 구한 전역 해 φ₂가 나타내는 물리량과 반대편 회전각 복원 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "전역 φ₂는 표준 요소(요소 2) 측 회전각이며, 응축된 요소 1 측 회전각은 소거 전 4번째 방정식 m₂ = 0에서 별도 복원"
+            },
+            {
+              "id": "y",
+              "label": "전역 절점 2의 회전 자유도 \\(\\phi_2\\)가 두 요소에 공통으로 조립되므로 내부 힌지 양측 단면의 회전각은 동일한 연속 값으로 유지"
+            },
+            {
+              "id": "z",
+              "label": "정적 응축 과정에서 요소 1 측 힌지 회전각은 0으로 소거되었으므로 별도 방정식으로 복원할 필요 없이 결과에서 제외"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "남겨 둔 φ₂는 요소 2의 끝 회전입니다. 요소 1 쪽 회전은 모멘트 0 조건으로 복원합니다. 양쪽을 모두 응축한다면 쓰지 않는 전역 회전도 빼야 합니다.",
+          "errMsg": "절점 2의 전역 회전에 강성을 제공하는 요소가 남는지, 힌지의 양쪽이 처짐과 회전 중 무엇을 공유하는지 확인하세요."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-04-hermite-k",
+        "kind": "derivation",
+        "sectionRef": "sec-beam-stiffness",
+        "topic": "에르미트 보 요소 강성행렬",
+        "name": "3차 에르미트 형상함수와 에너지·평형 관계로부터 4×4 보 강성행렬을 유도한다",
+        "latex": "[k] = \\frac{EI}{L^3}\\begin{bmatrix} 12 & 6L & -12 & 6L \\\\ 6L & 4L^2 & -6L & 2L^2 \\\\ -12 & -6L & 12 & -6L \\\\ 6L & 2L^2 & -6L & 4L^2 \\end{bmatrix}",
+        "appliesTo": "긴 세장비(\\(\\frac{L}{h} \\ge 10\\))를 가지며 균일한 굽힘강성 EI로 횡하중을 지지하는 오일러-베르누이 보 요소에 적용합니다.",
+        "assumptions": [
+          "변형 전 중립축에 수직인 평면 단면은 변형 후에도 평면이며 수직을 유지합니다.",
+          "미소 처짐 기울기와 선형 탄성 재료 거동을 가정하며 횡전단 변형은 무시합니다."
+        ],
+        "variables": {
+          "E": "탄성계수",
+          "I": "단면 이차모멘트",
+          "L": "보 요소 길이",
+          "v_i, \\phi_i": "절점 수직 처짐과 반시계 회전각",
+          "[B]": "곡률-변위 행렬"
+        },
+        "derivationSteps": [
+          {
+            "text": "3차 변위 다항식 \\(v(x) = a_1 x^3 + a_2 x^2 + a_3 x + a_4\\)에 양 끝 처짐과 기울기 4개 경계조건을 대입해 에르미트 형상함수를 얻습니다.",
+            "equations": [
+              "N_1 = 1 - 3\\frac{x^2}{L^2} + 2\\frac{x^3}{L^3}, \\quad N_2 = x\\left(1 - \\frac{x}{L}\\right)^2, \\quad N_3 = 3\\frac{x^2}{L^2} - 2\\frac{x^3}{L^3}, \\quad N_4 = \\frac{x^2}{L^2}(x - L)"
+            ]
+          },
+          {
+            "text": "곡률 행렬 \\([B] = \\frac{d^2}{dx^2}[N]\\)을 구해 굽힘 변형률 에너지 적분 \\(\\int_0^L [B]^T EI [B]\\,dx\\)에 대입합니다.",
+            "equations": [
+              "[B] = \\begin{bmatrix} -\\frac{6}{L^2} + \\frac{12x}{L^3} & -\\frac{4}{L} + \\frac{6x}{L^2} & \\frac{6}{L^2} - \\frac{12x}{L^3} & -\\frac{2}{L} + \\frac{6x}{L^2} \\end{bmatrix}"
+            ]
+          },
+          {
+            "text": "길이 \\(0\\)에서 \\(L\\)까지 각 행렬 성분을 적분하면 4×4 대칭 보 요소 강성행렬 \\([k]\\)을 얻습니다.",
+            "equations": [
+              "[k] = \\int_0^L [B]^T EI [B]\\,dx = \\frac{EI}{L^3}\\begin{bmatrix} 12 & 6L & -12 & 6L \\\\ 6L & 4L^2 & -6L & 2L^2 \\\\ -12 & -6L & 12 & -6L \\\\ 6L & 2L^2 & -6L & 4L^2 \\end{bmatrix}"
+            ]
+          }
+        ],
+        "notes": "절점 평형 검증 시 \\(f_{1y} = V(0),\\ m_1 = -M(0),\\ f_{2y} = -V(L),\\ m_2 = M(L)\\) 대응을 함께 확인합니다."
+      },
+      {
+        "id": "f-04-spring-support-beam",
+        "kind": "derivation",
+        "sectionRef": "sec-beam-dsm",
+        "topic": "탄성 지지 보와 대각 중첩",
+        "name": "자유단 탄성 스프링의 강성을 보 요소 전역 행렬의 병진 대각 항에 직접 중첩한다",
+        "latex": "K_{vv}^* = \\frac{12EI}{L^3} + k_s",
+        "appliesTo": "롤러 대신 수직 스프링 지지가 연결된 보 구조물의 처짐과 반력을 해석할 때 사용합니다.",
+        "assumptions": [
+          "스프링이 보의 횡방향 변위 축을 따라 선형 탄성으로 작용합니다.",
+          "스프링 다른 끝단은 고정 지반에 연결되어 있습니다."
+        ],
+        "variables": {
+          "k_s": "탄성 지지 스프링의 수직 강성",
+          "EI": "보의 휨강성",
+          "K_{vv}^*": "스프링 강성이 반영된 수정 병진 대각 항"
+        },
+        "derivationSteps": [
+          {
+            "text": "총 포텐셜에너지에 스프링 변형에너지 항 \\(\\frac{1}{2} k_s v_2^2\\)을 추가합니다.",
+            "equations": [
+              "\\Pi_p = \\frac{1}{2}\\{d\\}^T[k_{\\mathrm{beam}}]\\{d\\} + \\frac{1}{2} k_s v_2^2 - \\{d\\}^T\\{F\\}"
+            ]
+          },
+          {
+            "text": "수직 변위 자유도 \\(v_2\\)로 편미분하면 해당 행의 대각 항에 \\(k_s\\)가 더해집니다.",
+            "equations": [
+              "K_{vv}^* = K_{vv} + k_s = \\frac{12EI}{L^3} + k_s"
+            ]
+          },
+          {
+            "text": "변위를 푼 뒤 스프링 반력은 Hooke 법칙으로 복원합니다.",
+            "equations": [
+              "R_s = -k_s v_2"
+            ]
+          }
+        ],
+        "notes": "스프링 강성이 무한대로 커지면 \\(v_2\\)가 0으로 수렴해 고정 핀 지지 경계조건과 같아집니다."
+      },
+      {
+        "id": "f-04-dist-load",
+        "kind": "derivation",
+        "sectionRef": "sec-beam-dist",
+        "topic": "일 등가 분포하중과 절점력 복원",
+        "name": "일 등가법으로 분포하중 벡터와 보정 절점력 공식을 유도한다",
+        "latex": "\\{f_0\\} = \\int_0^L [N(x)]^T w_y(x)\\,dx",
+        "appliesTo": "요소 경간 내부에 분포하중 또는 비절점 집중하중이 작용하는 보 요소 해석에 적용합니다.",
+        "assumptions": [
+          "외력이 실제 3차 에르미트 변위장을 따라 한 가상일이 등가 절점하중이 한 일과 같습니다.",
+          "하향 분포하중 w는 y축 양의 방향 기준 w_y = -w 로 부호를 맞춰 넣습니다."
+        ],
+        "variables": {
+          "w_y(x)": "전역 +y 방향 단위 길이당 분포하중",
+          "\\{f_0\\}": "일 등가절점하중 벡터",
+          "\\{f\\}": "요소 양 끝 실제 절점 내력 및 반력"
+        },
+        "derivationSteps": [
+          {
+            "text": "분포하중의 가상일과 등가절점하중의 가상일을 같게 놓아 형상함수 내적 적분을 분리합니다.",
+            "equations": [
+              "W_{\\mathrm{dist}} = \\int_0^L w_y(x) [N]\\{d\\}\\,dx = \\{d\\}^T \\{f_0\\} \\Rightarrow \\{f_0\\} = \\int_0^L [N(x)]^T w_y(x)\\,dx"
+            ]
+          },
+          {
+            "text": "균일 하향 하중 \\(w_y(x) = -w\\)를 \\(N_1\\sim N_4\\)에 각각 곱해 적분하면 고정단 반력의 반대 부호 벡터가 나옵니다.",
+            "equations": [
+              "\\{f_0\\} = -w\\int_0^L \\begin{bmatrix} N_1 \\\\ N_2 \\\\ N_3 \\\\ N_4 \\end{bmatrix}dx = \\begin{bmatrix} -\\frac{wL}{2} \\\\ -\\frac{wL^2}{12} \\\\ -\\frac{wL}{2} \\\\ +\\frac{wL^2}{12} \\end{bmatrix}"
+            ]
+          },
+          {
+            "text": "전역 방정식 \\([K]\\{d\\} = \\{F\\} + \\{F_0\\}\\)을 푼 뒤 각 요소에서 등가하중 기여분 \\(\\{f_0\\}\\)를 빼어 실제 절점력을 복원합니다.",
+            "equations": [
+              "\\{f\\} = [k]\\{d\\} - \\{f_0\\}"
+            ]
+          }
+        ],
+        "notes": "선형 삼각형 하중이나 경간 중앙 집중하중 P도 동일한 형상함수 내적 적분으로 계산합니다."
+      },
+      {
+        "id": "f-04-tri-load",
+        "kind": "derivation",
+        "sectionRef": "sec-beam-dist",
+        "topic": "삼각형 분포 하중 등가절점하중",
+        "name": "선형 증가 분포 하중을 에르미트 형상함수로 적분해 등가 절점 전단과 모멘트를 유도한다",
+        "latex": "f_{01y} = -\\frac{3 w_0 L}{20}",
+        "appliesTo": "수압, 토압, 선형 적설 하중처럼 보를 따라 삼각형으로 변하는 횡하중을 절점력 및 모멘트로 치환할 때 사용합니다.",
+        "assumptions": [
+          "아래쪽 분포 하중 \\(w(x) = w_0 \\frac{x}{L}\\)가 요소 전체에 작용합니다.",
+          "3차 에르미트 보 형상함수로 일 등가 조건을 적용합니다."
+        ],
+        "variables": {
+          "w_0": "절점 2에서의 최대 단위 길이당 분포 하중",
+          "L": "보 요소 길이",
+          "f_{01y}, m_{01}": "절점 1의 등가 수직력과 모멘트"
+        },
+        "derivationSteps": [
+          {
+            "text": "외력 일 등가 정의에 따라 \\(w(x) = -w_0 \\frac{x}{L}\\)에 형상함수 벡터를 곱해 적분합니다.",
+            "equations": [
+              "\\{f_0\\} = \\int_0^L [N(x)]^T \\left(-w_0 \\frac{x}{L}\\right)\\,dx"
+            ]
+          },
+          {
+            "text": "무차원 좌표 \\(\\xi = \\frac{x}{L}\\)로 치환해 \\(N_1\\)과 \\(N_2\\)를 적분하면 절점 1 성분이 나옵니다.",
+            "equations": [
+              "f_{01y} = -w_0 L \\int_0^1 \\xi(1 - 3\\xi^2 + 2\\xi^3)\\,d\\xi = -\\frac{3 w_0 L}{20}"
+            ]
+          },
+          {
+            "text": "같은 방식으로 나머지 세 성분을 적분하면 고정단 반력표(Appendix D)와 부호만 반대인 등가 하중 벡터가 완성됩니다.",
+            "equations": [
+              "m_{01} = -\\frac{w_0 L^2}{30}, \\quad f_{02y} = -\\frac{7 w_0 L}{20}, \\quad m_{02} = \\frac{w_0 L^2}{20}"
+            ]
+          }
+        ],
+        "notes": "두 전단력 합이 삼각형 전체 하중 \\(\\frac{1}{2} w_0 L\\)과 일치하는지로 적분 결과를 즉시 검산합니다."
+      },
+      {
+        "id": "f-04-hinge-condense",
+        "kind": "derivation",
+        "sectionRef": "sec-beam-hinge-energy",
+        "topic": "내부 절점 힌지 정적 응축",
+        "name": "모멘트 0 조건으로부터 내부 힌지 보 요소의 응축 강성행렬을 유도한다",
+        "latex": "[k]_{\\mathrm{right\\ hinge}} = \\frac{EI}{L^3}\\begin{bmatrix} 3 & 3L & -3 & 0 \\\\ 3L & 3L^2 & -3L & 0 \\\\ -3 & -3L & 3 & 0 \\\\ 0 & 0 & 0 & 0 \\end{bmatrix}",
+        "appliesTo": "한쪽 끝(여기서는 오른쪽 절점 2)이 모멘트를 전달하지 않는 내부 핀 힌지로 연결된 보 요소에 적용합니다.",
+        "assumptions": [
+          "힌지 끝단의 절점 모멘트는 항상 0이며 인접 두 요소 중 한쪽에만 적용합니다.",
+          "힌지가 있는 끝단에는 집중 외부 모멘트가 가해지지 않습니다."
+        ],
+        "variables": {
+          "\\phi_2": "응축 소거되는 힌지 끝단 회전각",
+          "[K_{cc}]": "정적 응축 후 유효 강성행렬"
+        },
+        "derivationSteps": [
+          {
+            "text": "오른쪽 끝 모멘트 \\(m_2 = 0\\) 조건이 있는 4번째 행을 분리해 \\(\\phi_2\\)를 앞의 3개 자유도로 표현합니다.",
+            "equations": [
+              "\\frac{EI}{L^3}\\left(6L v_1 + 2L^2\\phi_1 - 6L v_2 + 4L^2\\phi_2\\right) = 0 \\Rightarrow \\phi_2 = -\\frac{3}{2L}v_1 - \\frac{1}{2}\\phi_1 + \\frac{3}{2L}v_2"
+            ]
+          },
+          {
+            "text": "구한 \\(\\phi_2\\)를 앞의 1~3번 행에 대입하거나 슈어 보완 \\([K_{11}] - [K_{12}][K_{22}]^{-1}[K_{21}]\\)을 계산해 응축 강성행렬을 얻습니다.",
+            "equations": [
+              "[k]_{\\mathrm{condensed}} = \\frac{EI}{L^3}\\begin{bmatrix} 3 & 3L & -3 \\\\ 3L & 3L^2 & -3L \\\\ -3 & -3L & 3 \\end{bmatrix}"
+            ]
+          },
+          {
+            "text": "조립 편의상 4번째 행과 열을 0으로 채워 4×4 꼴로 쓰되, 이웃 요소는 표준 \\([k]\\)를 유지합니다.",
+            "equations": [
+              "[k]_{\\mathrm{right\\ hinge}} = \\frac{EI}{L^3}\\begin{bmatrix} 3 & 3L & -3 & 0 \\\\ 3L & 3L^2 & -3L & 0 \\\\ -3 & -3L & 3 & 0 \\\\ 0 & 0 & 0 & 0 \\end{bmatrix}"
+            ]
+          }
+        ],
+        "notes": "왼쪽 끝 힌지일 때는 2번째 행·열을 소거하며 전단 계수 역시 \\(\\frac{3EI}{L^3}\\)이 됩니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch04-p01",
+      "section": "sec-beam-stiffness",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k"
+      ],
+      "noDiagramReason": "본문 `fig-04-hermite-sign`의 3차 에르미트 형상함수 식에 중앙점 좌표를 바로 대입해 처짐을 보간하는 기초 연습입니다.",
+      "prompt": "길이 \\(L = 2.00\\,\\mathrm{m}\\)인 보 요소의 왼쪽 끝이 고정(\\(v_1 = 0,\\ \\phi_1 = 0\\))이고 오른쪽 끝 변위가 \\(v_2 = -4.00\\,\\mathrm{mm},\\ \\phi_2 = -3.00\\times 10^{-3}\\,\\mathrm{rad}\\)입니다. 에르미트 형상함수로 요소 중앙점(\\(x = 1.00\\,\\mathrm{m}\\))의 처짐 \\(v(1.00)\\)을 구하세요.",
+      "solutionTemplate": "\\(x = \\frac{L}{2}\\)에서 \\(N_3 = 3\\left(\\frac{1}{2}\\right)^2 - 2\\left(\\frac{1}{2}\\right)^3 =\\) ___BLANK_1___, \\(N_4 = 2.00\\left(\\frac{1}{2}\\right)^2\\left(-\\frac{1}{2}\\right) =\\) ___BLANK_2___ \\(\\mathrm{m}\\)입니다.\n따라서 \\(v(1.00) = N_3 v_2 + N_4 \\phi_2 =\\) ___BLANK_3___ \\(\\mathrm{mm}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "0.500",
+          "hint": "\\(0.750 - 0.250\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-0.250",
+          "hint": "\\(2.00 \\times 0.250 \\times (-0.500)\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "-1.250",
+          "hint": "\\(0.500(-4.00) + (-0.250)(-3.00)\\) 을 더합니다."
+        }
+      ],
+      "expectedOutput": "에르미트 형상함수를 이용한 보 요소 내부 처짐 보간"
+    },
+    {
+      "id": "ch04-p02",
+      "section": "sec-beam-dsm",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k"
+      ],
+      "noDiagramReason": "표준 1요소 외팔보의 4×4 보 강성행렬에서 자유도 2개만 남겨 계산하는 기초 연습입니다.",
+      "prompt": "절점 1이 고정(\\(v_1 = \\phi_1 = 0\\))된 길이 \\(L = 2.00\\,\\mathrm{m}\\), 굽힘강성 \\(EI = 4.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\)인 외팔보 자유단(절점 2)에 하향 집중하중 \\(P = 24.0\\,\\mathrm{kN}\\)이 작용합니다. 축소 2×2 강성행렬로 \\(v_2\\)와 \\(\\phi_2\\)를 구하세요.",
+      "solutionTemplate": "\\(\\frac{EI}{L^3} = 0.500\\,\\mathrm{MN/m}\\)이므로 자유도 \\((v_2, \\phi_2)\\)의 축소 강성 성분은 \\(k_{33} =\\) ___BLANK_1___ \\(\\mathrm{MN/m}\\), \\(k_{34} =\\) ___BLANK_2___ \\(\\mathrm{MN}\\), \\(k_{44} =\\) ___BLANK_3___ \\(\\mathrm{MN\\cdot m}\\)입니다.\n힘은 \\(\\mathrm{kN}\\), 모멘트는 \\(\\mathrm{kN\\cdot m}\\), 변위는 \\(\\mathrm{mm}\\), 회전각은 \\(\\mathrm{mrad}\\)로 나타낸 수치를 씁니다. 자유단에 외부 모멘트가 없으므로 둘째 행은 \\(-6v_2 + 8\\phi_2 = 0\\)입니다.\n여기서 얻은 \\(\\phi_2 = \\frac{3}{4} v_2\\)를 첫째 행 \\(6v_2 - 6\\phi_2 = -24\\)에 대입하면 \\(v_2 =\\) ___BLANK_4___ \\(\\mathrm{mm}\\)입니다.\n이 변위를 둘째 행에 다시 대입하면 \\(\\phi_2 =\\) ___BLANK_5___ \\(\\mathrm{mrad}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "6.00",
+          "hint": "\\(12 \\times 0.500\\) 을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-6.00",
+          "hint": "\\(-6 L \\times 0.500 = -12 \\times 0.500\\) 입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "8.00",
+          "hint": "\\(4 L^2 \\times 0.500 = 16 \\times 0.500\\) 입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "expected": "-16.00",
+          "hint": "첫째 행에서 \\((6 - 6\\times \\frac{3}{4})v_2 = -24\\)를 풉니다."
+        },
+        {
+          "id": "BLANK_5",
+          "expected": "-12.00",
+          "hint": "둘째 행을 정리한 \\(\\phi_2 = \\frac{6}{8}v_2\\)에 처짐의 수치를 부호까지 넣습니다."
+        }
+      ],
+      "expectedOutput": "외팔보 축소 2×2 보 강성행렬 구성과 자유단 처짐·회전각 계산"
+    },
+    {
+      "id": "ch04-p03",
+      "section": "sec-beam-dist",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-04-dist-load"
+      ],
+      "noDiagramReason": "본문 `fig-04-dist-load`와 동일한 균일 분포하중 일 등가절점하중 공식 대입 연습입니다.",
+      "prompt": "길이 \\(L = 3.00\\,\\mathrm{m}\\)인 보 요소에 전 길이에 걸쳐 아래로 향하는 균일 분포하중 \\(w = 12.00\\,\\mathrm{kN/m}\\)이 작용합니다. 일 등가절점하중 벡터 \\(\\{f_0\\} = [f_{0y1},\\ m_{01},\\ f_{0y2},\\ m_{02}]^T\\)의 성분을 구하세요.",
+      "solutionTemplate": "등가 절점 힘은 \\(f_{0y1} = f_{0y2} = -\\frac{wL}{2} =\\) ___BLANK_1___ \\(\\mathrm{kN}\\)입니다.\n등가 절점 모멘트는 \\(m_{01} = -\\frac{wL^2}{12} =\\) ___BLANK_2___ \\(\\mathrm{kN\\cdot m}\\), \\(m_{02} = +\\frac{wL^2}{12} =\\) ___BLANK_3___ \\(\\mathrm{kN\\cdot m}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "-18.00",
+          "hint": "\\(-\\frac{12.00\\times 3.00}{2}\\) 를 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-9.00",
+          "hint": "\\(-\\frac{12.00\\times 9.00}{12}\\) 를 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "9.00",
+          "hint": "오른쪽 끝 모멘트는 반시계(+) 방향입니다."
+        }
+      ],
+      "expectedOutput": "균일 분포하중의 일 등가 절점 힘과 모멘트 부호 산정"
+    },
+    {
+      "id": "ch04-p04",
+      "section": "sec-beam-hinge-energy",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-04-hinge-condense"
+      ],
+      "noDiagramReason": "본문 `fig-04-hinge-condense`의 오른쪽 끝 힌지 응축 행렬에 수치를 직접 넣는 기초 연습입니다.",
+      "prompt": "절점 1이 고정(\\(v_1 = \\phi_1 = 0\\))되고 오른쪽 끝 절점 2에 내부 힌지가 있는 보 요소(\\(L = 2.00\\,\\mathrm{m},\\ EI = 2.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\))의 힌지 끝단에 하향 집중력 \\(P = 12.00\\,\\mathrm{kN}\\)이 작용합니다. 힌지 응축 강성행렬로 \\(v_2\\)를 구하세요.",
+      "solutionTemplate": "오른쪽 끝 힌지 응축 계수는 \\(k_{33} = \\frac{3EI}{L^3} =\\) ___BLANK_1___ \\(\\mathrm{MN/m}\\)입니다.\n따라서 \\(k_{33} v_2 = -12.00\\,\\mathrm{kN}\\)을 풀면 \\(v_2 =\\) ___BLANK_2___ \\(\\mathrm{mm}\\)입니다.",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "0.750",
+          "hint": "\\(\\frac{3\\times 2.00\\times 10^6}{2.00^3}\\) 을 \\(\\mathrm{MN/m}\\) 단위로 구합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "-16.00",
+          "hint": "\\(\\frac{-12.00\\times 10^3}{0.750\\times 10^6}\\) 을 mm 로 환산합니다."
+        }
+      ],
+      "expectedOutput": "내부 힌지 정적 응축 강성 성분과 끝단 처짐 산정"
+    },
+    {
+      "id": "ch04-p05",
+      "section": "sec-beam-dist",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-04-tri-load"
+      ],
+      "noDiagramReason": "삼각형 분포 하중 등가 절점력 공식 대입 빈칸입니다.",
+      "prompt": "길이 \\(L = 4.0\\,\\mathrm{m}\\)인 보 요소에 왼쪽 0에서 오른쪽 \\(w_0 = 12.0\\,\\mathrm{kN/m}\\)로 선형 증가하는 아래쪽 분포 하중이 작용할 때 등가 절점 전단력 및 모멘트 크기를 채우세요.",
+      "solutionTemplate": "절점 1 전단: \\(V_1 = \\frac{3(12.0)(4.0)}{20} =\\) ___BLANK_1___ \\(\\mathrm{kN}\\), 모멘트 크기: \\(|m_1| = \\frac{12.0(4.0)^2}{30} =\\) ___BLANK_2___ \\(\\mathrm{kN\\cdot m}\\).\n절점 2 전단: \\(V_2 = \\frac{7(12.0)(4.0)}{20} =\\) ___BLANK_3___ \\(\\mathrm{kN}\\), 모멘트 크기: \\(|m_2| = \\frac{12.0(4.0)^2}{20} =\\) ___BLANK_4___ \\(\\mathrm{kN\\cdot m}\\).",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "7.20",
+          "hint": "\\(\\frac{3w_0 L}{20}\\)을 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "6.40",
+          "hint": "\\(\\frac{w_0 L^2}{30}\\)을 계산합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "expected": "16.80",
+          "hint": "\\(\\frac{7w_0 L}{20}\\)을 계산합니다."
+        },
+        {
+          "id": "BLANK_4",
+          "expected": "9.60",
+          "hint": "\\(\\frac{w_0 L^2}{20}\\)을 계산합니다."
+        }
+      ],
+      "explanation": "전단력 합 7.20 + 16.80 = 24.0 kN이 삼각형 전체 하중과 일치하며, 모멘트는 큰 하중 쪽 절점이 더 큽니다.",
+      "expectedOutput": "삼각형 분포하중 보 요소의 등가 절점 전단력 및 모멘트 크기 산정"
+    },
+    {
+      "id": "ch04-p06",
+      "section": "sec-beam-dsm",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-04-spring-support-beam"
+      ],
+      "noDiagramReason": "탄성 지지 외팔보의 대각 항 중첩 빈칸 문제입니다.",
+      "prompt": "\\(EI = 10000\\,\\mathrm{kN\\cdot m^2}\\), \\(L = 4.0\\,\\mathrm{m}\\)인 외팔보 자유단에 수직 스프링 \\(k_s = 500\\,\\mathrm{kN/m}\\)이 연결될 때 수정 병진 대각 항 \\(K_{33}^*\\)를 채우세요.",
+      "solutionTemplate": "보 요소 병진 강성: \\(k_{\\mathrm{beam},33} = \\frac{12 EI}{L^3} = \\frac{12(10000)}{64} =\\) ___BLANK_1___ \\(\\mathrm{kN/m}\\).\n스프링 강성 중첩(\\(F_s = -k_s v_2\\) 반영): \\(K_{33}^* = k_{\\mathrm{beam},33} + k_s =\\) ___BLANK_2___ \\(\\mathrm{kN/m}\\).",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "expected": "1875",
+          "hint": "\\(\\frac{12EI}{L^3}\\)을 \\(\\mathrm{kN/m}\\) 단위로 계산합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "expected": "2375",
+          "hint": "보 병진 강성에 스프링 강성 k_s를 더합니다."
+        }
+      ],
+      "explanation": "탄성 스프링의 복원력 \\(F_s = -k_s v_2\\)를 힘 평형식에 넘기면 별도 요소를 조립하는 대신 자유단 수직 병진 대각 항에 스프링 강성 \\(k_s\\)를 그대로 더해 처리합니다.",
+      "expectedOutput": "탄성 스프링 지지 외팔보의 수정 병진 대각 강성 계산"
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch04-q01",
+      "section": "sec-beam-dist",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k"
+      ],
+      "noDiagramReason": "해석으로 이미 구한 1개 보 요소의 절점 변위 벡터로부터 [k]{d}와 보 이론 부호·굽힘응력을 계산하는 문제입니다.",
+      "prompt": "길이 \\(L = 2.00\\,\\mathrm{m}\\), \\(E = 200.0\\,\\mathrm{GPa}\\), \\(I = 4.00\\times 10^{-6}\\,\\mathrm{m^4}\\), \\(c = 0.0600\\,\\mathrm{m}\\)인 보 요소의 변위가 \\(v_1 = 0,\\ \\phi_1 = -2.00\\,\\mathrm{mrad},\\ v_2 = -2.00\\,\\mathrm{mm},\\ \\phi_2 = -4.00\\,\\mathrm{mrad}\\)입니다. (a) 보 이론 기준 \\(V(0),\\ M(0),\\ M(L)\\)과 (b) 최대 굽힘응력 크기를 구하시오.",
+      "answer": "(a) \\(V(0) = -4.80\\,\\mathrm{kN},\\ M(0) = 4.00\\,\\mathrm{kN\\cdot m},\\ M(L) = -5.60\\,\\mathrm{kN\\cdot m}\\), (b) \\(\\sigma_{\\max} = 84.0\\,\\mathrm{MPa}\\)",
+      "solutionOutline": [
+        "(a) \\(\\frac{EI}{L^3} = \\frac{0.800\\times 10^6}{8.00} = 0.1000\\,\\mathrm{MN/m}\\)이므로 \\([k]\\{d\\}\\)를 계산하면 \\(f_{1y} = -4.80\\,\\mathrm{kN},\\ m_1 = -4.00\\,\\mathrm{kN\\cdot m},\\ f_{2y} = 4.80\\,\\mathrm{kN},\\ m_2 = -5.60\\,\\mathrm{kN\\cdot m}\\)입니다.",
+        "(a) 보 이론 부호 변환을 적용하면 \\(V(0) = f_{1y} = -4.80\\,\\mathrm{kN}\\), \\(M(0) = -m_1 = +4.00\\,\\mathrm{kN\\cdot m}\\), \\(M(L) = m_2 = -5.60\\,\\mathrm{kN\\cdot m}\\)입니다.",
+        "(b) 요소 내부에는 분포하중이 없으므로 선형 변화하는 굽힘모멘트의 최댓값은 절점 2의 \\(|M|_{\\max} = 5.60\\,\\mathrm{kN\\cdot m}\\)이며, 최대 굽힘응력은 \\(\\sigma_{\\max} = \\frac{5.60\\times 10^3 \\times 0.0600}{4.00\\times 10^{-6}} = 84.0\\,\\mathrm{MPa}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch04-q02",
+      "section": "sec-beam-dsm",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k"
+      ],
+      "noDiagramReason": "절점 1–2–3 직선상 연속 보와 내민보(overhang)의 길이·지점 조건이 모두 수치로 명시되었습니다.",
+      "prompt": "균일 굽힘강성 \\(EI = 3.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\)인 보가 절점 1(핀, \\(v_1=0\\))과 절점 2(롤러, \\(v_2=0\\))에 지지되고(\\(L_1 = 3.00\\,\\mathrm{m}\\)), 절점 2에서 오른쪽으로 길이 \\(L_2 = 1.50\\,\\mathrm{m}\\)인 내민보 끝 절점 3에 하향 집중하중 \\(P = 12.00\\,\\mathrm{kN}\\)이 작용합니다. (a) 지점 회전각 \\(\\phi_1, \\phi_2\\)와 자유단 처짐 \\(v_3\\), (b) 지점 반력 \\(R_{1y}, R_{2y}\\)를 구하시오.",
+      "answer": "(a) \\(\\phi_1 = 3.00\\times 10^{-3}\\,\\mathrm{rad},\\ \\phi_2 = -6.00\\times 10^{-3}\\,\\mathrm{rad},\\ v_3 = -13.50\\,\\mathrm{mm}\\), (b) \\(R_{1y} = -6.00\\,\\mathrm{kN},\\ R_{2y} = 18.00\\,\\mathrm{kN}\\)",
+      "solutionOutline": [
+        "(a) \\(v_1 = v_2 = 0\\)을 소거하면 절점 2의 내민보 정적 모멘트 \\(-P L_2 = -18.00\\,\\mathrm{kN\\cdot m}\\)가 요소 1 오른쪽 끝에 걸리므로, 요소 1의 회전 방정식 \\(\\frac{EI}{3.00}\\begin{bmatrix} 4 & 2 \\\\ 2 & 4 \\end{bmatrix}\\begin{bmatrix} \\phi_1 \\\\ \\phi_2 \\end{bmatrix} = \\begin{bmatrix} 0 \\\\ -18.00\\times 10^3 \\end{bmatrix}\\)을 풀면 \\(\\phi_1 = 3.00\\times 10^{-3}\\,\\mathrm{rad},\\ \\phi_2 = -6.00\\times 10^{-3}\\,\\mathrm{rad}\\)입니다.",
+        "(a) 내민보(요소 2)의 외팔보 식을 함께 풀면 \\(v_3 = \\phi_2 L_2 - \\frac{P L_2^3}{3EI} = -9.00 - 4.50 = -13.50\\,\\mathrm{mm}\\)입니다.",
+        "(b) 요소 1, 2의 \\([k]\\{d\\}\\)에서 지점 반력을 모으면 \\(R_{1y} = -6.00\\,\\mathrm{kN}\\) (하향 반력), \\(R_{2y} = +6.00 + 12.00 = +18.00\\,\\mathrm{kN}\\) (상향 반력)으로 수직력 합 \\(-6.00 + 18.00 - 12.00 = 0\\)을 만족합니다."
+      ]
+    },
+    {
+      "id": "ch04-q03",
+      "section": "sec-beam-dsm",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k"
+      ],
+      "noDiagramReason": "본문 `fig-04-beam-dsm` 우측 구간과 같은 고정단–탄성 스프링 지지 외팔보 1요소 문제입니다.",
+      "prompt": "절점 1이 고정(\\(v_1 = \\phi_1 = 0\\))된 길이 \\(L = 3.00\\,\\mathrm{m}\\), \\(EI = 4.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\)인 외팔보의 오른쪽 끝 절점 2가 스프링 상수 \\(k_s = 200\\,\\mathrm{kN/m}\\)인 수직 탄성 스프링으로 지지되어 있습니다. 절점 2에 하향 집중하중 \\(P = 18.00\\,\\mathrm{kN}\\)이 작용할 때 (a) \\(v_2, \\phi_2\\)와 스프링 반력 \\(F_s\\), (b) 벽 반력 \\(R_{1y}, m_1\\)을 구하시오(지점 반력 모멘트 \\(m_i\\)는 반시계 +).",
+      "answer": "(a) \\(v_2 = -27.9\\,\\mathrm{mm},\\ \\phi_2 = -13.97\\times 10^{-3}\\,\\mathrm{rad},\\ F_s = 5.59\\,\\mathrm{kN}\\) (상향), (b) \\(R_{1y} = 12.41\\,\\mathrm{kN},\\ m_1 = 37.2\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 보 요소 강성 \\(\\frac{EI}{L^3} = \\frac{4.00}{27.0}\\,\\mathrm{MN/m}\\)의 자유도 \\((v_2, \\phi_2)\\) 블록 대각 항 \\(k_{33}\\)에 스프링 강성 \\(k_s = 0.200\\,\\mathrm{MN/m}\\)를 더하면 \\(\\begin{bmatrix} 1.778 + 0.200 & -2.67 \\\\ -2.67 & 5.33 \\end{bmatrix}\\begin{bmatrix} v_2 \\\\ \\phi_2 \\end{bmatrix} = \\begin{bmatrix} -0.01800 \\\\ 0 \\end{bmatrix}\\)입니다. 변위는 \\(\\mathrm{m}\\), 회전각은 \\(\\mathrm{rad}\\)이며 첫째 행은 힘(\\(\\mathrm{MN}\\)), 둘째 행은 모멘트(\\(\\mathrm{MN\\cdot m}\\))의 평형입니다.",
+        "(a) 이를 풀면 \\(v_2 = -27.9\\,\\mathrm{mm},\\ \\phi_2 = -13.97\\times 10^{-3}\\,\\mathrm{rad}\\)이며 스프링 상향 지지력은 \\(F_s = -k_s v_2 = 5.59\\,\\mathrm{kN}\\)입니다.",
+        "(b) 보 요소 식의 1, 2행으로 벽 반력을 구하면 \\(R_{1y} = 12.41\\,\\mathrm{kN}\\), \\(m_1 = 37.2\\,\\mathrm{kN\\cdot m}\\)이며 \\(12.41 + 5.59 = 18.00\\,\\mathrm{kN}\\)으로 평형입니다."
+      ]
+    },
+    {
+      "id": "ch04-q04",
+      "section": "sec-beam-dist",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k",
+        "f-04-dist-load"
+      ],
+      "noDiagramReason": "왼쪽 고정·오른쪽 롤러 지지 1요소 보에 균일 분포하중이 실린 고전 부정정 보 문제입니다.",
+      "prompt": "왼쪽 끝 절점 1이 고정(\\(v_1 = \\phi_1 = 0\\))되고 오른쪽 끝 절점 2가 롤러로 지지(\\(v_2 = 0\\))된 길이 \\(L = 3.00\\,\\mathrm{m}\\), \\(EI = 4.50\\times 10^6\\,\\mathrm{N\\cdot m^2}\\)인 보에 하향 균일 분포하중 \\(w = 16.00\\,\\mathrm{kN/m}\\)이 작용합니다. 1개 보 요소로 모델링해 (a) 롤러 회전각 \\(\\phi_2\\)와 (b) 등가하중 차감 보정(\\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\))을 적용한 지점 반력 \\(R_{1y}, m_1, R_{2y}\\)를 구하시오(지점 반력 모멘트 \\(m_i\\)는 반시계 +).",
+      "answer": "(a) \\(\\phi_2 = 2.00\\times 10^{-3}\\,\\mathrm{rad}\\), (b) \\(R_{1y} = 30.0\\,\\mathrm{kN},\\ m_1 = 18.00\\,\\mathrm{kN\\cdot m},\\ R_{2y} = 18.00\\,\\mathrm{kN}\\)",
+      "solutionOutline": [
+        "(a) 일 등가절점하중 \\(\\{f_0\\} = [-24.0,\\ -12.00,\\ -24.0,\\ +12.00]^T\\) (\\(\\mathrm{kN, kN\\cdot m}\\))이고 자유 자유도는 \\(\\phi_2\\) 하나뿐이므로 \\(\\frac{4EI}{L}\\phi_2 = 6.00\\times 10^6 \\phi_2 = 12.00\\times 10^3 \\Rightarrow \\phi_2 = 2.00\\times 10^{-3}\\,\\mathrm{rad}\\)입니다.",
+        "(b) 요소 절점력 복원식 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)를 계산하면 \\([k]\\{d\\} = [6.00,\\ 6.00,\\ -6.00,\\ 12.00]^T\\,\\mathrm{kN, kN\\cdot m}\\)에서 \\(\\{f_0\\}\\)를 빼어 \\(\\{f\\} = [30.0,\\ 18.00,\\ 18.00,\\ 0]^T\\)를 얻습니다.",
+        "(b) 따라서 왼쪽 고정단 반력 \\(R_{1y} = 30.0\\,\\mathrm{kN},\\ m_1 = 18.00\\,\\mathrm{kN\\cdot m}\\), 오른쪽 롤러 반력 \\(R_{2y} = 18.00\\,\\mathrm{kN}\\)으로 전체 하중 \\(48.0\\,\\mathrm{kN}\\)과 평형을 이룹니다."
+      ]
+    },
+    {
+      "id": "ch04-q05",
+      "section": "sec-beam-dist",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-04-dist-load"
+      ],
+      "noDiagramReason": "외팔보에 0에서 피크 w0까지 선형 증가하는 삼각형 횡 분포하중을 일 등가하중으로 적분해 푸는 문제입니다.",
+      "prompt": "절점 1(\\(x=0\\))이 고정된 길이 \\(L = 2.00\\,\\mathrm{m}\\), \\(EI = 2.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\)인 외팔보에 벽면에서 \\(0\\), 자유단 절점 2에서 \\(w_0 = 24.0\\,\\mathrm{kN/m}\\)까지 선형 증가하는 하향 분포하중 \\(w(x) = w_0\\frac{x}{L}\\)이 작용합니다. (a) 형상함수 적분으로 구한 등가절점하중 \\(\\{f_0\\}\\), (b) 자유단 처짐·회전 \\(v_2, \\phi_2\\)와 벽 반력 \\(R_{1y}, m_1\\)을 구하시오(지점 반력 모멘트 \\(m_i\\)는 반시계 +).",
+      "answer": "(a) \\(\\{f_0\\} = [-7.20,\\ -3.20,\\ -16.80,\\ +4.80]^T\\) (\\(\\mathrm{kN,\\ kN\\cdot m}\\)), (b) \\(v_2 = -17.60\\,\\mathrm{mm},\\ \\phi_2 = -12.00\\times 10^{-3}\\,\\mathrm{rad},\\ R_{1y} = 24.0\\,\\mathrm{kN},\\ m_1 = 32.0\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) \\(\\{f_0\\} = \\int_0^L [N]^T (-w_0\\frac{x}{L})\\,dx\\)를 적분하면 \\(f_{0y1} = -\\frac{3}{20}w_0 L = -7.20\\,\\mathrm{kN}\\), \\(m_{01} = -\\frac{1}{30}w_0 L^2 = -3.20\\,\\mathrm{kN\\cdot m}\\), \\(f_{0y2} = -\\frac{7}{20}w_0 L = -16.80\\,\\mathrm{kN}\\), \\(m_{02} = +\\frac{1}{20}w_0 L^2 = +4.80\\,\\mathrm{kN\\cdot m}\\)입니다.",
+        "(b) 2×2 축소 강성 \\(\\begin{bmatrix} 3.00 & -3.00 \\\\ -3.00 & 4.00 \\end{bmatrix}\\begin{bmatrix} v_2 \\\\ \\phi_2 \\end{bmatrix} = \\begin{bmatrix} -0.01680 \\\\ +0.00480 \\end{bmatrix}\\)을 풀면 \\(v_2 = -17.60\\,\\mathrm{mm},\\ \\phi_2 = -12.00\\times 10^{-3}\\,\\mathrm{rad}\\)입니다.",
+        "(b) \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)를 계산하면 벽 반력 \\(R_{1y} = 16.80 - (-7.20) = 24.0\\,\\mathrm{kN}\\), \\(m_1 = 28.8 - (-3.20) = 32.0\\,\\mathrm{kN\\cdot m}\\)으로 합력 및 모멘트 평형이 정확합니다."
+      ]
+    },
+    {
+      "id": "ch04-q06",
+      "section": "sec-beam-dist",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k",
+        "f-04-dist-load"
+      ],
+      "noDiagramReason": "균일 분포하중을 받는 양단 단순지지 보의 1요소 유한요소해와 해석해를 중앙점 처짐·모멘트로 정량 비교하는 문제입니다.",
+      "prompt": "길이 \\(L = 4.00\\,\\mathrm{m}\\), \\(EI = 4.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\)인 양단 단순지지 보(\\(v_1 = v_2 = 0\\))에 전 길이에 걸쳐 하향 균일 분포하중 \\(w = 12.00\\,\\mathrm{kN/m}\\)이 작용합니다. 1개 보 요소로 풀 때 (a) 지점 회전각 \\(\\phi_1\\)과 3차 보간식으로부터 얻는 중앙점 처짐 \\(v_{\\mathrm{FEM}}(2.00)\\) 및 중앙점 모멘트 \\(M_{\\mathrm{FEM}}(2.00)\\), (b) 오일러-베르누이 해석해 \\(v_{\\mathrm{exact}}(2.00),\\ M_{\\mathrm{exact}}(2.00)\\)와의 차이를 구하시오.",
+      "answer": "(a) \\(\\phi_1 = -8.00\\times 10^{-3}\\,\\mathrm{rad},\\ v_{\\mathrm{FEM}}(2.00) = -8.00\\,\\mathrm{mm},\\ M_{\\mathrm{FEM}}(2.00) = 16.00\\,\\mathrm{kN\\cdot m}\\), (b) \\(v_{\\mathrm{exact}}(2.00) = -10.00\\,\\mathrm{mm},\\ M_{\\mathrm{exact}}(2.00) = 24.0\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) \\(v_1 = v_2 = 0\\)을 소거하면 대칭 \\(\\phi_2 = -\\phi_1\\)이므로 \\(\\frac{EI}{L}(4\\phi_1 + 2\\phi_2) = \\frac{2EI}{L}\\phi_1 = m_{01} = -\\frac{wL^2}{12} = -16.00\\,\\mathrm{kN\\cdot m}\\)에서 \\(\\phi_1 = -8.00\\times 10^{-3}\\,\\mathrm{rad},\\ \\phi_2 = +8.00\\times 10^{-3}\\,\\mathrm{rad}\\)로 절점 기울기는 해석해와 같습니다.",
+        "(a) 중앙점(\\(x=2.00\\,\\mathrm{m}\\))에서 에르미트 형상함수 \\(N_2(2.00) = \\frac{L}{8} = 0.500\\,\\mathrm{m},\\ N_4(2.00) = -\\frac{L}{8} = -0.500\\,\\mathrm{m}\\)이므로 \\(v_{\\mathrm{FEM}}(2.00) = 0.500\\phi_1 + (-0.500)\\phi_2 = 0.500(-8.00) + (-0.500)(+8.00) = -8.00\\,\\mathrm{mm}\\)이고, 이계도함수에서 \\(M_{\\mathrm{FEM}}(2.00) = EI v''(2.00) = 16.00\\,\\mathrm{kN\\cdot m}\\)입니다.",
+        "(b) 해석해는 4차 처짐 곡선 \\(v_{\\mathrm{exact}}\\left(\\frac{L}{2}\\right) = -\\frac{5wL^4}{384EI} = -10.00\\,\\mathrm{mm}\\)과 포물선 모멘트 \\(M_{\\mathrm{exact}}\\left(\\frac{L}{2}\\right) = \\frac{wL^2}{8} = 24.0\\,\\mathrm{kN\\cdot m}\\)을 주므로, 1요소는 처짐 20 %·모멘트 33 % 과소평가하며 중앙 절점 추가로 해소됩니다."
+      ]
+    },
+    {
+      "id": "ch04-q07",
+      "section": "sec-beam-hinge-energy",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k",
+        "f-04-hinge-condense"
+      ],
+      "noDiagramReason": "본문 `fig-04-hinge-condense`와 동일한 양단 고정·중앙 내부 힌지 2요소 보의 대칭 수치 문제입니다.",
+      "prompt": "왼쪽 끝 절점 1과 오른쪽 끝 절점 3이 모두 고정(\\(v_1 = \\phi_1 = v_3 = \\phi_3 = 0\\))된 보(공통 \\(EI = 3.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\))의 중앙 절점 2(\\(a = 2.00\\,\\mathrm{m},\\ b = 2.00\\,\\mathrm{m}\\))에 내부 힌지가 있고 힌지점에 하향 집중하중 \\(P = 24.0\\,\\mathrm{kN}\\)이 작용합니다. 요소 1의 오른쪽 끝에만 힌지 응축을 적용해 (a) 힌지 처짐 \\(v_2\\)와 좌·우 회전각 \\(\\phi_2^{(1)}, \\phi_2^{(2)}\\), (b) 양쪽 고정단 반력 \\(R_{1y}, m_1, R_{3y}, m_3\\)를 구하시오(지점 반력 모멘트 \\(m_i\\)는 반시계 +).",
+      "answer": "(a) \\(v_2 = -10.67\\,\\mathrm{mm},\\ \\phi_2^{(1)} = -8.00\\times 10^{-3}\\,\\mathrm{rad},\\ \\phi_2^{(2)} = +8.00\\times 10^{-3}\\,\\mathrm{rad}\\), (b) \\(R_{1y} = R_{3y} = 12.00\\,\\mathrm{kN},\\ m_1 = 24.0\\,\\mathrm{kN\\cdot m},\\ m_3 = -24.0\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 요소 1(오른쪽 힌지 응축) \\(k_{33}^{(1)} = \\frac{3EI}{a^3} = 1.125\\,\\mathrm{MN/m}\\)와 요소 2(표준) \\(k_{11}^{(2)} = \\frac{12EI}{b^3} = 4.50\\,\\mathrm{MN/m},\\ k_{12}^{(2)} = \\frac{6EI}{b^2} = 4.50\\,\\mathrm{MN},\\ k_{22}^{(2)} = \\frac{4EI}{b} = 6.00\\,\\mathrm{MN\\cdot m}\\)를 조립하면 \\(\\begin{bmatrix} 5.625 & 4.50 \\\\ 4.50 & 6.00 \\end{bmatrix}\\begin{bmatrix} v_2 \\\\ \\phi_2^{(2)} \\end{bmatrix} = \\begin{bmatrix} -0.0240 \\\\ 0 \\end{bmatrix}\\)입니다.",
+        "(a) 이를 풀면 \\(v_2 = -10.67\\,\\mathrm{mm},\\ \\phi_2^{(2)} = +8.00\\times 10^{-3}\\,\\mathrm{rad}\\)이고, 요소 1의 \\(m_2 = 0\\) 식으로부터 왼쪽 회전각 \\(\\phi_2^{(1)} = \\frac{3 v_2}{2 a} = -8.00\\times 10^{-3}\\,\\mathrm{rad}\\)이 복원됩니다.",
+        "(b) 각 요소 절점력을 구하면 \\(R_{1y} = R_{3y} = 12.00\\,\\mathrm{kN}\\), \\(m_1 = +24.0\\,\\mathrm{kN\\cdot m}\\), \\(m_3 = -24.0\\,\\mathrm{kN\\cdot m}\\)로 각 경간 외팔보 반력과 일치합니다."
+      ]
+    },
+    {
+      "id": "ch04-q08",
+      "section": "sec-beam-hinge-energy",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2",
+        "lo3",
+        "lo4"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k",
+        "f-04-dist-load"
+      ],
+      "noDiagramReason": "양단 고정 단차 보(요소 1: 2EI, 요소 2: EI)에 분포하중과 중앙 집중하중이 동시 작용하는 종합 문제입니다.",
+      "prompt": "양 끝(절점 1, 3)이 고정된 2요소 보(\\(L_1 = L_2 = 2.00\\,\\mathrm{m}\\))에서 요소 1은 \\(2EI = 4.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\), 요소 2는 \\(EI = 2.00\\times 10^6\\,\\mathrm{N\\cdot m^2}\\)입니다. 요소 1에만 하향 균일하중 \\(w = 15.00\\,\\mathrm{kN/m}\\), 절점 2에 하향력 \\(P = 20.0\\,\\mathrm{kN}\\)이 작용할 때 (a) \\(v_2, \\phi_2\\), (b) 벽 반력과 두 요소의 3차 변위 보간으로 구한 유한요소 변형률 에너지 \\(U\\)를 구하시오(지점 반력 모멘트 \\(m_i\\)는 반시계 +).",
+      "answer": "(a) \\(v_2 = -4.09\\,\\mathrm{mm},\\ \\phi_2 = -0.606\\times 10^{-3}\\,\\mathrm{rad}\\), (b) \\(R_{1y} = 35.9\\,\\mathrm{kN},\\ m_1 = 27.1\\,\\mathrm{kN\\cdot m},\\ R_{3y} = 14.09\\,\\mathrm{kN},\\ m_3 = -13.48\\,\\mathrm{kN\\cdot m},\\ U_{\\mathrm{FE}} = 70.1\\,\\mathrm{J}\\)",
+      "solutionOutline": [
+        "(a) 자유 자유도 \\((v_2, \\phi_2)\\)의 2×2 강성행렬을 조립하면 요소 1(\\(2EI\\))과 요소 2(\\(EI\\))의 합으로 \\(\\begin{bmatrix} 9.00 & -3.00 \\\\ -3.00 & 12.00 \\end{bmatrix}\\begin{bmatrix} v_2 \\\\ \\phi_2 \\end{bmatrix} = \\begin{bmatrix} -0.01500 - 0.0200 \\\\ +0.00500 \\end{bmatrix}\\) (길이는 m, 힘은 MN, 모멘트는 MN·m)이므로 \\(v_2 = -4.09\\,\\mathrm{mm},\\ \\phi_2 = -0.606\\times 10^{-3}\\,\\mathrm{rad}\\)입니다.",
+        "(b) 요소 1은 등가하중 \\(\\{f_0\\} = [-15.00,\\ -5.00,\\ -15.00,\\ 5.00]^T\\)를 뺀 \\([k^{(1)}]\\{d^{(1)}\\} - \\{f_0\\}\\)에서 \\(R_{1y} = 35.9\\,\\mathrm{kN},\\ m_1 = 27.1\\,\\mathrm{kN\\cdot m}\\), 요소 2는 \\([k^{(2)}]\\{d^{(2)}\\}\\)에서 \\(R_{3y} = 14.09\\,\\mathrm{kN},\\ m_3 = -13.48\\,\\mathrm{kN\\cdot m}\\)이 되며 합력 \\(35.9 + 14.09 \\approx 50.0\\,\\mathrm{kN}\\)으로 평형입니다.",
+        "(b) 3차 보간장의 변형률 에너지 \\(U_{\\mathrm{FE}} = \\frac{1}{2}(9.00 v_2^2 - 6.00 v_2\\phi_2 + 12.00\\phi_2^2)\\times 10^6 = 70.1\\,\\mathrm{J}\\)을 얻습니다.",
+        "균일하중을 받는 첫 요소의 국부 처짐은 양 끝의 변위와 기울기가 모두 0인 4차식입니다. 이 성분까지 포함하면 \\(U_{\\mathrm{local}}=\\frac{w^2L_1^5}{1440(2EI)}=1.25\\) J가 더해져 연속 보의 에너지는 약 71.33 J입니다."
+      ]
+    },
+    {
+      "id": "ch04-q09",
+      "section": "sec-beam-dist",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-04-tri-load"
+      ],
+      "noDiagramReason": "삼각형 분포 하중 고정단 보의 등가 절점력 및 반력 평형 검증 문제입니다.",
+      "prompt": "\\(L = 4.0\\,\\mathrm{m}\\) 양단 고정 보에 왼쪽 0에서 오른쪽 \\(w_0 = 12.0\\,\\mathrm{kN/m}\\)로 선형 증가하는 아래쪽 분포 하중이 작용할 때 (a) 양단 반력 \\(R_{1y}, R_{2y}\\)와 (b) 고정단 모멘트 \\(m_1, m_2\\)를 구하시오(지점 반력 모멘트 \\(m_i\\)는 반시계 +).",
+      "answer": "(a) \\(R_{1y} = 7.20\\,\\mathrm{kN}\\), \\(R_{2y} = 16.80\\,\\mathrm{kN}\\), (b) \\(m_1 = 6.40\\,\\mathrm{kN\\cdot m}\\), \\(m_2 = -9.60\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 양단 변위가 모두 0이므로 반력은 등가절점하중의 반대 부호입니다: \\(R_{1y} = \\frac{3 w_0 L}{20} = 7.20\\,\\mathrm{kN}\\), \\(R_{2y} = \\frac{7 w_0 L}{20} = 16.80\\,\\mathrm{kN}\\)입니다.",
+        "(b) 고정단 모멘트는 \\(m_1 = +\\frac{w_0 L^2}{30} = +6.40\\,\\mathrm{kN\\cdot m}\\), \\(m_2 = -\\frac{w_0 L^2}{20} = -9.60\\,\\mathrm{kN\\cdot m}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch04-q10",
+      "section": "sec-beam-dsm",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-04-hermite-k"
+      ],
+      "noDiagramReason": "2요소 일단 고정 타단 핀 보의 중앙 처짐과 반력 계산 문제입니다.",
+      "prompt": "\\(L = 6.0\\,\\mathrm{m}\\), \\(EI = 12000\\,\\mathrm{kN\\cdot m^2}\\)인 보의 왼쪽(절점 1)이 핀, 오른쪽(절점 3)이 고정이며 중앙(절점 2)에 \\(P = 40.0\\,\\mathrm{kN}\\)이 아래로 작용합니다. (a) 중앙 처짐 \\(v_2\\)와 핀 회전각 \\(\\phi_1\\), (b) 지점 반력 \\(R_{1y}, R_{3y}\\)와 고정단 모멘트 \\(m_3\\)를 구하시오(지점 반력 모멘트 \\(m_i\\)는 반시계 +).",
+      "answer": "(a) \\(v_2 = -6.56\\,\\mathrm{mm}\\), \\(\\phi_1 = -3.75\\,\\mathrm{mrad}\\), (b) \\(R_{1y} = 12.50\\,\\mathrm{kN}\\), \\(R_{3y} = 27.5\\,\\mathrm{kN}\\), \\(m_3 = -45.0\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 2요소(\\(L_e = 3.0\\,\\mathrm{m}\\)) 축소 방정식(\\(\\phi_1, v_2, \\phi_2\\))을 풀면 \\(v_2 = -6.563\\,\\mathrm{mm}\\), \\(\\phi_1 = -3.750\\,\\mathrm{mrad}\\), \\(\\phi_2 = +0.9375\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 반력은 \\(R_{1y} = \\frac{5P}{16} = 12.50\\,\\mathrm{kN}\\), \\(R_{3y} = \\frac{11P}{16} = 27.50\\,\\mathrm{kN}\\), 고정단 모멘트는 \\(m_3 = -\\frac{3PL}{16} = -45.00\\,\\mathrm{kN\\cdot m}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch04-q11",
+      "section": "sec-beam-dsm",
+      "difficulty": "advanced",
+      "level": 6,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "relatedFormulas": [
+        "f-04-spring-support-beam"
+      ],
+      "noDiagramReason": "탄성 스프링 지지가 결합된 외팔보의 연립 변위 및 반력 분배 문제입니다.",
+      "prompt": "\\(L = 4.0\\,\\mathrm{m}\\), \\(EI = 10000\\,\\mathrm{kN\\cdot m^2}\\) 왼쪽 고정 외팔보의 오른쪽 자유단에 아래로 작용하는 하중 \\(P = 20.0\\,\\mathrm{kN}\\)과 수직 스프링 \\(k_s = 500\\,\\mathrm{kN/m}\\)이 연결됩니다. (a) 자유단 처짐 \\(v_2\\)와 회전각 \\(\\phi_2\\), (b) 스프링 반력 \\(R_s\\)와 고정단 반력 \\(R_{1y}, m_1\\)을 구하시오(지점 반력 모멘트 \\(m_i\\)는 반시계 +).",
+      "answer": "(a) \\(v_2 = -20.6\\,\\mathrm{mm}\\), \\(\\phi_2 = -7.74\\,\\mathrm{mrad}\\), (b) \\(R_s = 10.32\\,\\mathrm{kN}\\), \\(R_{1y} = 9.68\\,\\mathrm{kN}\\), \\(m_1 = 38.7\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 수정 강성행렬 \\(\\begin{bmatrix} 2375 & -3750 \\\\ -3750 & 10000 \\end{bmatrix}\\begin{bmatrix} v_2 \\\\ \\phi_2 \\end{bmatrix} = \\begin{bmatrix} -20.0 \\\\ 0 \\end{bmatrix}\\)을 풀면 \\(v_2 = -20.65\\,\\mathrm{mm}\\), \\(\\phi_2 = -7.742\\,\\mathrm{mrad}\\)입니다.",
+        "(b) 스프링 반력 \\(R_s = -k_s v_2 = 10.32\\,\\mathrm{kN}\\), 고정단 수직 반력 \\(R_{1y} = 20.0 - 10.32 = 9.677\\,\\mathrm{kN}\\), 모멘트 \\(m_1 = 9.677(4.0) = 38.71\\,\\mathrm{kN\\cdot m}\\)입니다."
+      ]
+    },
+    {
+      "id": "ch04-q12",
+      "section": "sec-beam-dist",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "relatedFormulas": [
+        "f-04-dist-load"
+      ],
+      "noDiagramReason": "변단면 3구간 고정단 보의 대칭 조립과 등분포 하중 복원 문제입니다.",
+      "prompt": "각 구간 길이 \\(\\ell = 2.0\\,\\mathrm{m}\\)인 3구간 양단 고정 보의 휨강성이 \\(EI, 2EI, EI\\) (\\(EI = 9000\\,\\mathrm{kN\\cdot m^2}\\))이고 전 구간에 \\(w = 12.0\\,\\mathrm{kN/m}\\)가 아래로 작용합니다. 3개 보 요소로 모델링하여 (a) 내부 절점 변위 \\(v_2, \\phi_2\\), 중앙 요소의 에르미트 보간 처짐 \\(v_{\\mathrm{FEM}}(3.0)\\), 그리고 국부 고정단 처짐(\\(\\!-\\frac{w\\ell^4}{384(2EI)}\\))을 중첩한 엄밀 중앙 처짐 \\(v_{\\mathrm{exact}}(3.0)\\)을 각각 구하고, (b) 왼쪽 고정단 반력 \\(R_{1y}, m_1\\)을 구하시오(지점 반력 모멘트 \\(m_i\\)는 반시계 +).",
+      "answer": "(a) \\(v_2 = -2.84\\,\\mathrm{mm}\\), \\(\\phi_2 = -1.067\\,\\mathrm{mrad}\\), \\(v_{\\mathrm{FEM}}(3.0) = -3.38\\,\\mathrm{mm}\\), \\(v_{\\mathrm{exact}}(3.0) = -3.41\\,\\mathrm{mm}\\), (b) \\(R_{1y} = 36.0\\,\\mathrm{kN}\\), \\(m_1 = 32.8\\,\\mathrm{kN\\cdot m}\\)",
+      "solutionOutline": [
+        "(a) 3요소 조립 및 등분포 하중 등가 벡터 적용 후 자유도(\\(v_2, \\phi_2, v_3, \\phi_3\\))를 풀면 대칭성으로 \\(v_2 = v_3 = -2.844\\,\\mathrm{mm}\\), \\(\\phi_2 = -\\phi_3 = -1.067\\,\\mathrm{mrad}\\)입니다.",
+        "중앙 요소의 보간값은 \\(\\frac{v_2+v_3}{2}+\\frac{\\ell}{8}(\\phi_2-\\phi_3)\\approx-3.37778\\) mm입니다. 이 요소의 휨강성은 \\(2EI\\)이므로 국부 고정단 해의 중앙값 \\(-\\frac{w\\ell^4}{384(2EI)}\\approx-0.02778\\) mm를 더합니다. 중앙 처짐은 약 −3.406 mm입니다.",
+        "(b) 수직 반력은 전체 하중의 절반인 \\(R_{1y} = 36.00\\,\\mathrm{kN}\\), 고정단 모멘트는 \\(\\{f_0\\}\\) 차감 복원으로 \\(m_1 = 32.80\\,\\mathrm{kN\\cdot m}\\)입니다."
+      ],
+      "exactAnswerValues": [
+        {
+          "value": "3.0",
+          "reason": "지문에서 지정한 중앙 평가 위치 x = 3.0 m 표기 (계산 결과 아님)"
+        }
+      ]
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch04-ox-01",
+        "type": "ox",
+        "claim": "2절점 오일러-베르누이 보 요소의 3차 에르미트 형상함수는 절점 경계에서 처짐 \\(v\\)와 기울기 \\(\\phi = \\frac{dv}{dx}\\)가 모두 연속(\\(C^1\\) 연속)이 되도록 설계되었습니다.",
+        "prompt": "2절점 오일러-베르누이 보 요소의 3차 에르미트 형상함수는 절점 경계에서 처짐 \\(v\\)와 기울기 \\(\\phi = \\frac{dv}{dx}\\)가 모두 연속(\\(C^1\\) 연속)이 되도록 설계되었습니다.",
+        "answer": "O",
+        "targetAxis": "3차 에르미트 형상함수의 C¹ 연속성",
+        "explanation": "보 변형에너지가 이계도함수 \\(v''\\)에 의존하므로 절점 경계에서 처짐과 1계 도함수(회전각)가 모두 연속인 \\(C^1\\) 보간이 필요합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "보 요소도 봉 요소처럼 절점에서의 변위 연속(\\(C^0\\))만 맞추면 충분해 1차 선형 형상함수를 쓸 수 있다고 오해하기 쉽습니다.",
+        "refutation": "오일러-베르누이 보의 변형에너지는 처짐의 이계도함수 \\(v''\\)을 포함하므로 절점 경계에서 처짐과 기울기가 모두 연속인 \\(C^1\\) 에르미트 보간이 필요합니다."
+      },
+      {
+        "id": "ch04-ox-03",
+        "type": "ox",
+        "claim": "다경간 보의 중간 롤러 지점에서는 수직 처짐 \\(v_i = 0\\)만 구속하고 회전각 \\(\\phi_i\\)는 자유롭게 남겨 두어야 좌우 경간 사이의 굽힘모멘트 연속 전달이 올바르게 표현됩니다.",
+        "prompt": "다경간 보의 중간 롤러 지점에서는 수직 처짐 \\(v_i = 0\\)만 구속하고 회전각 \\(\\phi_i\\)는 자유롭게 남겨 두어야 좌우 경간 사이의 굽힘모멘트 연속 전달이 올바르게 표현됩니다.",
+        "answer": "O",
+        "targetAxis": "중간 롤러 지점의 회전 자유도 유지",
+        "explanation": "중간 롤러는 수직 이동만 막고 회전을 허용하므로 \\(\\phi_i\\)를 자유 자유도로 두어야 하며, \\(\\phi_i = 0\\)으로 고정하면 인위적 고정단이 됩니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "다경간 보의 중간 롤러 지점에서도 처짐과 함께 회전각까지 0으로 고정해야 지점 조건이 완결된다고 착각하기 쉽습니다.",
+        "refutation": "롤러 지점은 수직 처짐 \\(v_i=0\\)만 구속하고 회전각 \\(\\phi_i\\)는 자유로 두어야 인접 경간 사이로 굽힘모멘트가 연속 전달됩니다."
+      },
+      {
+        "id": "ch04-ox-02",
+        "type": "ox",
+        "claim": "보 요소 강성 방정식에서 구한 왼쪽 끝 절점 모멘트 \\(m_1\\)과 오른쪽 끝 수직 절점력 \\(f_{2y}\\)는 부호 변환 없이 재료역학 굽힘모멘트 \\(M(0)\\)과 전단력 \\(V(L)\\)과 항상 같은 부호를 갖습니다.",
+        "prompt": "보 요소 강성 방정식에서 구한 왼쪽 끝 절점 모멘트 \\(m_1\\)과 오른쪽 끝 수직 절점력 \\(f_{2y}\\)는 부호 변환 없이 재료역학 굽힘모멘트 \\(M(0)\\)과 전단력 \\(V(L)\\)과 항상 같은 부호를 갖습니다.",
+        "answer": "X",
+        "targetAxis": "FEM 절점력 대 재료역학 SFD, BMD 부호 변환",
+        "explanation": "FEM은 양 끝 모두 위쪽(\\(+y\\))·반시계 모멘트가 양이므로 재료역학 부호로 옮길 때 \\(M(0) = -m_1\\), \\(V(L) = -f_{2y}\\)로 부호가 반대입니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "보 요소 강성 식에서 나온 절점력 \\(f_{2y}\\)와 절점 모멘트 \\(m_1\\)을 부호 변환 없이 그대로 전단력도·굽힘모멘트도에 기입하기 쉽습니다.",
+        "refutation": "FEM은 양 끝에서 위쪽과 반시계를 양으로 두므로 재료역학 부호 규약과 맞추려면 \\(M(0)=-m_1\\), \\(V(L)=-f_{2y}\\)로 부호를 뒤집어야 합니다."
+      },
+      {
+        "id": "ch04-ox-04",
+        "type": "ox",
+        "claim": "균일 분포하중을 받는 굽힘강성이 일정한 양단 단순지지 보를 1개 3차 보 요소로 해석하면 절점 회전각뿐 아니라 변위 보간의 곡률에서 구한 경간 중앙의 굽힘모멘트까지 해석해와 정확히 일치합니다.",
+        "prompt": "균일 분포하중을 받는 굽힘강성이 일정한 양단 단순지지 보를 1개 3차 보 요소로 해석하면 절점 회전각뿐 아니라 변위 보간의 곡률에서 구한 경간 중앙의 굽힘모멘트까지 해석해와 정확히 일치합니다.",
+        "answer": "X",
+        "targetAxis": "1요소 3차 보의 선형 곡률과 포물선 모멘트 근사 한계",
+        "explanation": "3차 보간 변위를 두 번 미분한 곡률은 최대 1차입니다. 단순지지 보의 균일 분포하중에서는 대칭 때문에 이 곡률로 구한 모멘트가 일정합니다. 반면 반력과 분포하중을 이용해 구간별 평형을 풀면 포물선 모멘트와 중앙 최댓값 \\(\\frac{wL^2}{8}\\)을 복원할 수 있습니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "3차 에르미트 보 요소가 균일 분포하중 보의 절점 처짐과 회전각을 정확히 맞추므로 내부 모멘트 분포까지 2차 포물선으로 맞춘다고 오해하기 쉽습니다.",
+        "refutation": "3차 변위 다항식을 두 번 미분한 곡률 \\(v''\\)은 최대 1차 함수이므로 균일 하중 아래 실제 2차 포물선 모멘트를 보간 곡률만으로는 재현하지 못합니다."
+      },
+      {
+        "id": "ch04-ox-05",
+        "type": "ox",
+        "claim": "내부 힌지에 두 보 요소만 모이고 공유 회전 자유도를 전체 강성행렬에 남겨 둡니다. 이때 두 요소 모두에서 해당 끝의 회전을 응축하면 그 자유도에 대응하는 행과 열이 0이 되어 행렬이 특이해집니다.",
+        "prompt": "내부 힌지에 두 보 요소만 모이고 공유 회전 자유도를 전체 강성행렬에 남겨 둡니다. 이때 두 요소 모두에서 해당 끝의 회전을 응축하면 그 자유도에 대응하는 행과 열이 0이 되어 행렬이 특이해집니다.",
+        "answer": "O",
+        "targetAxis": "내부 힌지 응축 후 미사용 회전 자유도와 특이행렬",
+        "explanation": "두 요소가 모두 회전 강성을 제공하지 않으면 남겨 둔 회전 자유도에 빈 방정식이 생깁니다. 한쪽 요소만 응축하거나 양쪽을 응축하고 사용하지 않는 회전 자유도를 제거할 수 있습니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "내부 힌지 양측 요소의 모멘트를 모두 0으로 만들려면 두 보 요소 모두에 힌지 정적 응축 행렬을 적용해야 한다고 오판하기 쉽습니다.",
+        "refutation": "공유 회전 자유도를 남긴 채 양쪽 요소에서 모두 회전을 응축하면 해당 행과 열이 전부 0이 되어 전역 강성행렬이 특이해집니다."
+      },
+      {
+        "id": "ch04-ox-06",
+        "type": "ox",
+        "claim": "세장비 \\(\\frac{L}{h} < 5\\)인 짧고 두꺼운 보에서도 오일러-베르누이 4×4 보 요소는 횡전단 변형을 자동으로 포함하므로 티모셴코 보 요소와 동일한 처짐을 예측합니다.",
+        "prompt": "세장비 \\(\\frac{L}{h} < 5\\)인 짧고 두꺼운 보에서도 오일러-베르누이 4×4 보 요소는 횡전단 변형을 자동으로 포함하므로 티모셴코 보 요소와 동일한 처짐을 예측합니다.",
+        "answer": "X",
+        "targetAxis": "오일러-베르누이 보의 세장비 한계와 횡전단 변형 누락",
+        "explanation": "오일러-베르누이 보 이론은 횡전단 변형을 무시하므로 두꺼운 보(\\(\\frac{L}{h} < 5\\))에서는 실제보다 과도하게 단단해져 처짐을 과소평가합니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "보 요소라면 세장비와 무관하게 횡전단 변형 효과가 강성행렬에 이미 포함되어 있다고 잘못 생각하기 쉽습니다.",
+        "refutation": "오일러-베르누이 보 이론은 평면 단면이 변형 후에도 중립축에 수직이라고 가정해 전단 변형을 무시하므로 두꺼운 보에서는 티모셴코 요소가 필요합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch04-bogi-01",
+        "type": "bogi",
+        "stem": "오일러-베르누이 보 요소의 강성행렬, 일 등가절점하중, 내부 절점 힌지 정적 응축에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "보 요소 4×4 강성행렬의 모든 열에서는 수직력 합 \\(f_{1y} + f_{2y} = 0\\)과 절점 1 기준 모멘트 합 \\(m_1 + m_2 + f_{2y}L = 0\\)의 정역학 평형이 성립합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "분포하중을 일 등가절점하중 \\(\\{f_0\\}\\)로 치환해 변위 \\(\\{d\\}\\)를 구한 뒤에는 요소 양 끝의 실제 절점 내력을 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 복원해야 합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "보 요소의 오른쪽 끝에 힌지(\\(m_2 = 0\\))를 정적 응축하면 왼쪽 끝 회전 강성 항 \\(k_{22}\\)는 표준 보의 \\(\\frac{4EI}{L}\\)에서 \\(\\frac{2EI}{L}\\)로 절반 감소합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "자유단 절점에 수직 탄성 스프링 \\(k_s\\)가 지지된 외팔보를 해석할 때는 해당 절점의 수직 처짐 자유도를 0으로 소거한 뒤 회전 대각 항에 \\(k_s\\)를 더합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ",
+          "ㄱ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄷ, ㄹ",
+          "ㄴ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄱ은 참입니다: 각 열은 단위 변위 상태의 평형 반력이므로 수직력·모멘트 합이 0입니다. ㄴ은 참입니다: 등가하중 차감 없이는 양단 고정 보 반력이 0으로 나오는 오류가 생깁니다. ㄷ은 거짓입니다: \\(\\frac{4EI}{L}\\)에서 \\(\\frac{3EI}{L}\\)(\\(\\frac{3}{4}\\)배)로 줄어듭니다. ㄹ은 거짓입니다: 스프링 지점은 자유도를 소거하지 않고 수직 대각 항 \\(K_{v,v}\\)에 \\(k_s\\)를 더합니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "한쪽 끝이 힌지인 보의 반대쪽 회전 강성이 절반인 \\(\\frac{2EI}{L}\\)로 줄거나 스프링 지점 처짐을 0으로 소거한다고 오해하기 쉽습니다.",
+        "refutation": "정적 응축 시 회전 강성은 \\(\\frac{4EI}{L}\\)에서 \\(\\frac{3EI}{L}\\)로 감소하며, 탄성 스프링 지점은 처짐 자유도를 소거하지 않고 대각 항에 \\(k_s\\)를 더합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch04-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "중간 절점 2에 내부 핀 힌지가 있고 경간에 균일 하향 분포하중 \\(w\\)가 작용하는 2요소 보를 해석하는 과정에서, 한 학생이 ① 힌지 절점 2에 연결된 요소 1과 요소 2 모두에 힌지 응축 강성행렬을 적용한 뒤 강성이 없는 공통 회전 자유도를 전역 미지수로 남겨 솔버에서 특이행렬 오류를 만났고, ② 이를 고쳐 변위 \\(\\{d\\}\\)를 구한 뒤에는 분포하중이 걸린 요소의 실제 끝단 모멘트를 \\(\\{f\\} = [k]\\{d\\}\\)로만 계산했으며, ③ 왼쪽 끝 절점 모멘트 \\(m_1 > 0\\)을 그대로 양의 굽힘모멘트 \\(M(0) > 0\\)으로 BMD에 그렸습니다. ① 이 구현에서 특이행렬이 나는 원인과 올바른 할당·회전각 복원 규칙, ② 분포하중 요소 내력 복원의 올바른 보정식과 누락 시 모순 사례, ③ FEM 절점력 \\(m_1, f_{2y}\\)의 재료역학 SFD, BMD 부호 변환 규칙을 각각 서술하시오.",
+        "modelAnswer": "첫째, 양쪽 끝단 회전을 모두 응축한 뒤에도 공통 회전 자유도를 미지수로 남기면 그 행과 열에 강성이 없어 특이행렬이 됩니다. 한쪽만 응축하면 남은 회전은 다른 쪽의 회전이고, 소거한 회전은 해당 끝단의 모멘트가 0이라는 조건에서 부재하중까지 반영해 복원합니다. 양쪽을 모두 응축하고 빈 자유도를 제거한 뒤 두 회전을 따로 복원하거나, 처음부터 두 회전 자유도를 독립적으로 둘 수도 있습니다. 두 요소는 힌지 처짐을 공유하지만 회전이 같을 필요는 없습니다. 둘째, 경간 내 분포하중을 일 등가절점하중 \\(\\{f_0\\}\\)로 치환해 푼 요소의 실제 끝단 내력은 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 복원해야 합니다. \\(-\\{f_0\\}\\)를 빼지 않으면 양단 고정 보(\\(\\{d\\}=\\{0\\}\\))에서 고정단 반력과 모멘트가 모두 0으로 계산되는 명백한 모순이 발생합니다. 셋째, FEM 보 요소는 양 끝 모두 위쪽(\\(+y\\)) 힘과 반시계 모멘트를 양으로 통일하므로 재료역학 SFD, BMD로 옮길 때는 왼쪽 모멘트와 오른쪽 전단력의 부호를 반전해 \\(V(0) = f_{1y},\\ M(0) = -m_1,\\ V(L) = -f_{2y},\\ M(L) = m_2\\)로 변환해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [내부 힌지 회전 처리] 강성 없는 공통 회전을 남긴 것이 원인입니다. 한쪽만 응축하여 소거한 끝의 회전을 복원하거나, 두 끝의 회전을 각각 처리하는 올바른 방법을 설명합니다.",
+          "[1점] [분포하중 내력 보정식 교정] \\([k]\\{d\\}\\)만 쓰면 양단 고정 보에서 반력이 0이 되는 모순 발생 → 반드시 등가절점하중을 차감한 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 복원해야 함을 제시합니다.",
+          "[1점] [FEM–재료역학 부호 변환 교정] FEM은 양단 모두 \\(+y\\)·반시계 모멘트 양 규약임 → 왼쪽 모멘트 \\(M(0) = -m_1\\) 및 오른쪽 전단력 \\(V(L) = -f_{2y}\\)의 부호 반전 변환을 명시합니다."
+        ],
+        "acceptedEquivalents": [
+          "빈 자유도를 없애고 양쪽 회전을 각각 복원하거나 독립 회전 자유도를 두고 처짐을 공유하는 방법도 인정합니다.",
+          "부호 변환 근거로 '왼쪽 단면 반시계 외력 모멘트는 상부 인장(음의 굽힘, 위로 볼록)을 유발' 설명 인정",
+          "분포하중 보정 사례로 '등분포 고정단 반력 \\(+\\frac{wL}{2}, \\pm\\frac{wL^2}{12}\\) 복원' 제시 인정"
+        ],
+        "negativeConstraints": [
+          "강성 없는 행과 열을 미지수로 유지해도 된다거나 내부 힌지 양쪽 회전을 반드시 같게 둔다고 쓰면 1번 항목 0점 처리",
+          "우변에 이미 {f₀}를 넣었으므로 [k]{d}만으로 실제 내력을 얻는다고 쓰면 2번 항목 0점 처리",
+          "m₁과 M(0), f₂y와 V(L)의 부호가 같다고 서술하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "정적 응축",
+          "빈 회전 자유도 제거",
+          "특이행렬",
+          "등가절점하중 차감",
+          "부호 변환",
+          "M(0)=-m_1"
+        ],
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

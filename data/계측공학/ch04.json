@@ -1,0 +1,1316 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A4-signal-measurement",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "subject": "계측공학",
+  "chapterNumber": 4,
+  "chapterTitle": "확률과 통계 (Probability and Statistics)",
+  "summary": "모집단과 표본의 추론통계 구조를 세우고, 확률밀도함수와 정규분포의 68-95-99.7 규칙 및 z 표준화를 정리합니다. 이어서 편차 합 0 제약에서 비롯된 자유도 \\(N - 1\\)의 표본표준편차, 평균의 표준편차 \\(s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}\\), 스튜던트 t 참평균 신뢰구간, 그리고 모평균 구간 대 개별 산포 구분 및 표본 수 제곱비 역설계를 통합합니다.",
+  "keywords": [
+    "모집단과 표본",
+    "확률밀도함수",
+    "정규분포",
+    "표본평균과 표본표준편차",
+    "자유도",
+    "신뢰구간"
+  ],
+  "chapterIntro": {
+    "summary": "반복 측정의 흩어짐을 확률밀도함수와 정규분포로 모형화하고, 유한 표본에서 모집단의 평균과 산포를 추정하는 표본표준편차, 평균의 표준편차, 스튜던트 t 신뢰구간과 표본 수 역설계를 다룹니다.",
+    "question": "같은 것을 여러 번 재서 얻은 흩어진 값들로부터, 그 뒤에 있는 모집단의 진짜 평균과 변동을 어떻게 추정하고 신뢰 범위를 정하나요?",
+    "prerequisite": "[[ch01:sec-error-types|1장]]에서 다룬 무작위오차와 계통오차 구분을 전제합니다. 그 외에는 기초적인 합과 평균 계산이면 충분합니다.",
+    "nextLink": "이 장에서 다룬 표본표준편차와 신뢰구간 개념은 [[ch05:sec-error-sources|5장]] 불확도 해석에서 여러 오차 요인을 하나의 불확도 예산으로 합성하는 데 그대로 이어집니다.",
+    "misconception": "「표본평균은 모집단 평균과 같은 확정값이고, 모평균 신뢰구간 안에 다음 측정값 95 %가 들어온다」고 오해하기 쉽습니다. 표본평균은 재표집마다 달라지는 추정값이며, 모평균 신뢰구간은 개별 1회 산포보다 \\(\\sqrt{N}\\)배 좁은 평균의 추정 범위입니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "모집단과 표본을 구분하고, 유한한 표본으로 모집단의 특성을 추정해야 하는 이유를 설명할 수 있습니다.",
+      "text": "모집단과 표본을 구분하고, 유한한 표본으로 모집단의 특성을 추정해야 하는 이유를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-population-sample"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "정규분포와 z값을 이용해 측정값이 특정 범위 안에 들 확률을 계산할 수 있습니다.",
+      "text": "정규분포와 z값을 이용해 측정값이 특정 범위 안에 들 확률을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-normal-distribution"
+      ],
+      "relatedFormulas": [
+        "z-score"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "표본평균과 표본표준편차를 계산하고, 자유도의 의미를 설명할 수 있습니다.",
+      "text": "표본평균과 표본표준편차를 계산하고, 자유도의 의미를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-sample-mean-stddev"
+      ],
+      "relatedFormulas": [
+        "sample-mean-stddev"
+      ]
+    },
+    {
+      "id": "lo4",
+      "statement": "평균의 표준편차와 신뢰구간의 개념을 설명하고, 표본 개수가 늘어날 때 신뢰구간이 어떻게 달라지는지 말할 수 있습니다.",
+      "text": "평균의 표준편차와 신뢰구간의 개념을 설명하고, 표본 개수가 늘어날 때 신뢰구간이 어떻게 달라지는지 말할 수 있습니다.",
+      "relatedSections": [
+        "sec-confidence-interval"
+      ],
+      "relatedFormulas": [
+        "confidence-interval"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "4장 확률과 통계 핵심 참조표 및 비교 지도",
+    "headers": [
+      "구분 영역",
+      "중심과 퍼짐 식",
+      "사용 분포 및 자유도",
+      "표본 수 N 증가 시 변화 및 적용 질문"
+    ],
+    "headersPlain": [
+      "구분 영역",
+      "중심과 퍼짐 식",
+      "사용 분포 및 자유도",
+      "표본 수 N 증가 시 변화 및 적용 질문"
+    ],
+    "rows": [
+      [
+        "모집단 (참값)",
+        "\\(x'\\), \\(\\sigma\\), \\(z = \\frac{x - x'}{\\sigma}\\)",
+        "표준정규분포 \\(z\\) (\\(\\pm 1\\sigma\\) 68.26 %, \\(\\pm 2\\sigma\\) 95.45 %, \\(\\pm 3\\sigma\\) 99.73 %)",
+        "모집단 고유 상수로 불변; 모집단 비율 및 구간 확률 산출"
+      ],
+      [
+        "유한 표본 (개별 산포)",
+        "\\(x_{\\mathrm{avg}} = \\frac{1}{N}\\sum x_i\\), \\(s_x = \\sqrt{\\frac{1}{N-1}\\sum (x_i - x_{\\mathrm{avg}})^2}\\)",
+        "자유도 \\(\\nu = N - 1\\), 스튜던트 \\(t_{\\nu, P}\\)",
+        "\\(N\\)이 커져도 \\(s_x \\to \\sigma\\)로 수렴할 뿐 0으로 줄지 않음; 다음 단일 측정값 범위 판정"
+      ],
+      [
+        "표본평균의 분포 (신뢰구간)",
+        "\\(s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}\\), \\(x' = x_{\\mathrm{avg}} \\pm t_{\\nu, P}\\,s_{x\\mathrm{avg}}\\)",
+        "자유도 \\(\\nu = N - 1\\), 스튜던트 \\(t_{\\nu, P}\\) (대표본에서 \\(z\\) 수렴)",
+        "\\(\\frac{1}{\\sqrt{N}}\\)에 비례해 폭 축소; 참평균 \\(x'\\)의 신뢰구간 산출"
+      ],
+      [
+        "표본 수 제곱비 역설계",
+        "\\(N_{\\mathrm{new}} \\approx k^2 N_{\\mathrm{old}}\\) (반폭 \\(\\frac{1}{k}\\)배 목표)",
+        "중·대표본(\\(N_{\\mathrm{old}} \\ge 15\\)) 보수적 상한 오차 8 % 미만",
+        "반폭 절반 → 표본 4배, 3분의 1 → 9배; 소표본은 \\(z_P\\) 초깃값 후 \\(t_{N-1,P}\\) 1회 보정"
+      ]
+    ],
+    "footnote": "4장 3단 사다리: 1단 σ 기지 정규분포 z 구간 확률 조회 → 2단 유한 표본 x_avg, s_x, s_xavg 계산 및 t 신뢰구간 산출 → 3단 목표 반폭 충족 최소 표본 수 N 역산."
+  },
+  "stageAssets": {
+    "causal-ch04-concepts": {
+      "id": "causal-ch04-concepts",
+      "targetSection": "sec-population-sample",
+      "driver": "causal-board",
+      "tabLabel": "4장 확률분포, 표본통계, 신뢰구간 인과 보드",
+      "title": "모집단에서 유한 표본 추출, 정규분포 z 표준화, 자유도 N-1 추정, 스튜던트 t 신뢰구간과 표본 수 역설계로 이어지는 흐름",
+      "states": [
+        {
+          "btn": "1. 모집단과 표본 추론",
+          "chain": "모집단 전체 실측 불가 → 무작위 유한 표본 추출 → 표본 통계량으로 모집단 참값 추론 (재표집마다 달라지는 변동이 무작위오차)",
+          "chunks": [
+            "\\text{모집단 }(x', \\sigma) \\xrightarrow{\\text{무작위 추출 } N} \\text{표본 }(x_{\\mathrm{avg}}, s_x)"
+          ],
+          "note": "표본을 새로 뽑으면 표본평균도 달라지므로, 표본평균은 참평균 자체가 아니라 확률적 추정값입니다."
+        },
+        {
+          "btn": "2. 정규분포와 z 표준화",
+          "chain": "히스토그램 구간 축소 및 표본 무한 증가 → 확률밀도함수 p(x) 수렴 → 무작위오차만 존재 시 정규분포 형성 → z 표준화로 임의 구간 확률 계산",
+          "chunks": [
+            "z = \\frac{x - x'}{\\sigma}, \\qquad P(a \\le x \\le b) = \\int_a^b p(x)\\,dx"
+          ],
+          "note": "참평균 중심 ±1σ, ±2σ, ±3σ 구간은 각각 약 68.26 %, 95.45 %, 99.73 %의 면적을 차지합니다."
+        },
+        {
+          "btn": "3. 자유도 N-1과 표본표준편차",
+          "chain": "모집단 참평균 미지 → 표본평균 선계산 → 편차 총합 0 제약 발생 → 독립 변동 개수 자유도 ν = N-1로 나누어 표본표준편차 산출",
+          "chunks": [
+            "\\sum_{i=1}^{N}(x_i - x_{\\mathrm{avg}}) = 0 \\implies s_x = \\sqrt{\\frac{1}{N-1}\\sum_{i=1}^{N}(x_i - x_{\\mathrm{avg}})^2}"
+          ],
+          "note": "분모에 N을 넣으면 표본평균이 자료 쪽으로 끌린 효과 때문에 흩어짐이 체계적으로 작게 추정됩니다."
+        },
+        {
+          "btn": "4. 평균의 표준편차와 t 신뢰구간",
+          "chain": "표본 수 \\(N\\) 증가 → 개별 산포 \\(s_x\\)는 유지되나 평균 산포 \\(s_{\\bar{x}}\\) 축소 → \\(\\sigma\\) 미지 보정을 위해 스튜던트 \\(t\\) 분포로 참평균 신뢰구간 산출",
+          "chunks": [
+            "s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}, \\qquad x' = x_{\\mathrm{avg}} \\pm t_{\\nu, P}\\,s_{x\\mathrm{avg}}"
+          ],
+          "note": "신뢰구간 반폭을 절반으로 줄이려면 표본 수를 4배로 늘려야 하며, 모평균 신뢰구간과 개별 1회 예측구간을 구분해야 합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-population-sample",
+        "num": "4.1절",
+        "heading": "모집단과 표본",
+        "topicTag": "모집단, 표본, 추론통계학, 표본 변동성",
+        "defaultAsset": "fig-ch04-pop-sample",
+        "assets": [
+          "fig-ch04-pop-sample",
+          "causal-ch04-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-ps-b1",
+            "anchor": "관심 대상 전체인 모집단을 모두 잴 수 없으므로 무작위로 뽑은 일부 표본의 통계량으로 모집단의 참값을 추정하는 것이 추론통계학입니다.",
+            "prose": "나사못 수천 개가 담긴 상자 전체의 평균 지름과 변동을 알고 싶더라도 수천 개를 전부 재는 것은 현실적이지 않습니다. 대신 상자에서 스무 개를 무작위로 뽑아 재고, 그 결과로부터 전체 특성을 추론합니다.\n\n이때 조사 대상 전체를 **모집단(population)**, 실제로 뽑아 측정한 부분집합을 **표본(sample)**이라 부릅니다. 모집단의 참평균이나 참분산은 모집단 전체를 재야 정확히 알 수 있지만, 표본 통계량만으로 참값을 합리적으로 추정하는 방법이 **추론통계학(inferential statistics)**입니다.\n\n예를 들어 베어링 볼 \\(5000\\)개가 든 로트에서 \\(40\\)개를 무작위로 뽑아 지름을 쟀다면 모집단 크기는 \\(5000\\)개, 표본 크기는 \\(40\\)개입니다. 공장에서 생산된 볼트의 강도 시험처럼 파괴 검사나 전수 검사가 불가능한 상황에서는 반드시 불량품만 골라내는 편향 추출을 피하고 무작위 표본을 추출해야 모집단 특성을 왜곡 없이 추정할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-ch04-pop-sample",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "모집단과 표본의 구분 및 무작위 추출 전제",
+              "items": [
+                "모집단(population): 평균과 산포를 알고자 하는 전체 대상 집합이며, 그 참평균 \\(x'\\)과 참분산 \\(\\sigma^2\\)은 보통 직접 알 수 없습니다.",
+                "표본(sample): 모집단에서 무작위로 추출해 실제 측정을 수행한 유한 부분집합으로, 표본 통계량을 통해 모집단 참값을 추정합니다.",
+                "추출 편향 경계: 특정 위치나 불량품만 골라 뽑은 표본은 모집단을 대표하지 못하므로 추론통계학 공식이 전제하는 무작위성을 깨뜨립니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-ps-b2",
+            "anchor": "표본을 새로 뽑을 때마다 평균이 달라질 수 있습니다. 정규모집단에서 독립적으로 뽑은 표본으로 모평균을 추정할 때 모표준편차를 모르면 스튜던트 t 분포를 씁니다.",
+            "prose": "같은 상자에서 다른 스무 개를 다시 뽑아 평균을 구하면 앞선 표본평균과 조금 다른 값이 나옵니다. 이처럼 표본 구성에 따라 추정값이 흔들리는 현상 자체가 [[ch01:sec-error-types|1장]]에서 다룬 무작위오차의 한 모습입니다.\n\n표본 개수 \\(N\\)이 커질수록 표본 추정값은 대체로 모집단 참값에 더 가까워집니다. 정규모집단에서 독립적으로 뽑은 10~15개 표본으로 모평균의 양측 95 % 신뢰구간을 구한다고 합시다. 모표준편차 \\(\\sigma\\)를 몰라 표본표준편차를 쓸 때 정규분포 임계값(\\(z = 1.96\\))을 그대로 쓰면 구간이 과도하게 좁아지므로, 이어지는 절에서 자유도 \\(\\nu = N - 1\\)을 반영한 스튜던트 t 분포를 도입합니다.\n\n표본을 더 많이 뽑을수록 표본평균의 흔들림은 점차 줄어들지만, 실제 실험에서는 비용과 시간 제약 때문에 유한한 개수만 측정하게 됩니다. 따라서 모집단 참값에 대한 추정이 얼마나 믿을 만한지를 정량적으로 밝히려면 표본 크기에 따른 불확실성을 수식으로 다뤄야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch04-concepts",
+              "step": 0
+            },
+            "rigor": {
+              "title": "표본 변동성과 유한 표본 분포 전환",
+              "items": [
+                "표본 변동성: 표본을 새로 뽑을 때마다 표본평균이 달라지는 현상은 무작위오차의 한 형태입니다.",
+                "표본 크기 효과: 독립 표본 수 \\(N\\)이 늘어날수록 표본평균은 모집단 참평균에 더 가깝게 모이는 경향이 강해집니다.",
+                "분포 선택 조건: 정규모집단의 독립표본에서 \\(\\sigma\\)를 모르면 모평균의 양측 신뢰구간에 자유도 \\(N-1\\)인 \\(t\\) 분포를 씁니다. 표본 수가 적다는 것만으로 이 구간의 신뢰수준이 보장되지는 않습니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch04-pop-sample",
+            "title": "표본에서 모집단으로 거슬러 올라간다",
+            "anchorText": "- 모집단(population):",
+            "groundClass": "other",
+            "rationale": "옛 판정은 「큰 원 안 작은 원」 포함 그림이 방향을 가린다는 것이었다. 포함 관계 대신 방향을 그림의 본체로 삼았다 — 모집단에서 20 개를 「뽑는」 파랑 화살표와 그 표본 값으로 모집단을 「추론하는」 주황 화살표를 반대로 두고, 모르는 쪽(회색)과 재는 쪽(파랑)을 색으로 가른다. mx(5000 개 중 40 개)와 겹치지 않게 본문 나사 예를 썼다.",
+            "svg": "<svg data-gen='계측공학/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 45.5 640 278.0' role='img' aria-label='왼쪽 큰 상자는 나사 수천 개의 모집단으로 참평균과 표준편차를 모른다. 그 안에서 무작위로 고른 20 개(파랑 점)를 오른쪽 상자로 뽑아 표본평균과 표본표준편차를 계산하고, 주황 화살표로 그 값에서 모집단의 참값을 거슬러 추론한다. 다시 뽑으면 표본평균도 조금 달라진다'><rect data-group=\"body\" x='40.0' y='50.0' width='240.0' height='268.0' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='1.6'/><circle cx='121.9' cy='124.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='192.6' cy='112.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='167.8' cy='156.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='64.5' cy='178.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='60.1' cy='167.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='67.1' cy='115.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='143.7' cy='226.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='78.7' cy='135.5' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='187.5' cy='244.2' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='176.7' cy='161.5' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='262.9' cy='109.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='237.4' cy='145.4' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='83.2' cy='119.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='118.6' cy='224.4' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='91.0' cy='189.2' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='190.0' cy='157.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='170.3' cy='111.4' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='64.9' cy='132.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='199.0' cy='166.1' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='119.9' cy='189.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='149.9' cy='147.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='223.6' cy='206.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='104.7' cy='188.2' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='165.4' cy='233.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='209.6' cy='145.2' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='263.7' cy='119.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='142.3' cy='215.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='84.8' cy='175.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='60.5' cy='202.2' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='217.1' cy='188.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='241.1' cy='149.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='202.2' cy='191.2' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='177.3' cy='170.4' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='233.4' cy='243.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='154.4' cy='201.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='65.1' cy='207.2' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='191.8' cy='251.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='229.5' cy='144.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='135.3' cy='202.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='56.9' cy='171.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='88.3' cy='119.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='64.7' cy='217.2' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='79.9' cy='139.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='136.4' cy='232.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='69.4' cy='169.4' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='170.7' cy='234.5' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='229.0' cy='231.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='112.1' cy='164.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='129.5' cy='234.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='258.9' cy='124.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='90.1' cy='136.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='102.4' cy='174.7' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='179.3' cy='141.4' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='52.9' cy='164.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='131.8' cy='187.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='257.9' cy='205.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='163.3' cy='194.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='198.1' cy='110.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='246.3' cy='219.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='240.9' cy='221.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='136.8' cy='161.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='74.4' cy='197.1' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='65.4' cy='112.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='97.1' cy='126.3' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='125.5' cy='109.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='52.1' cy='124.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='73.9' cy='156.5' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='57.5' cy='233.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='184.6' cy='124.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='106.5' cy='154.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='130.7' cy='120.4' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='235.4' cy='251.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='152.7' cy='174.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='70.6' cy='117.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='126.0' cy='141.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='231.0' cy='126.2' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='57.0' cy='244.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='166.1' cy='124.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='169.3' cy='106.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='166.1' cy='248.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='238.5' cy='206.4' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='108.4' cy='157.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='88.1' cy='217.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='167.0' cy='218.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='123.2' cy='135.5' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='227.3' cy='249.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='236.2' cy='222.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='228.8' cy='213.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='101.0' cy='179.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='128.8' cy='106.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='58.0' cy='143.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='108.0' cy='205.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='258.6' cy='169.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='254.4' cy='250.2' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='258.3' cy='156.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='99.6' cy='136.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='94.5' cy='132.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='186.8' cy='237.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='233.5' cy='173.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='193.0' cy='221.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='70.3' cy='201.1' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='248.5' cy='219.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='214.0' cy='173.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='90.6' cy='220.4' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='123.8' cy='222.1' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='261.9' cy='161.4' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='138.7' cy='244.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='208.6' cy='127.5' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='79.4' cy='124.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='247.4' cy='223.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='83.6' cy='226.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='263.7' cy='200.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='127.7' cy='184.3' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='80.3' cy='104.1' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='261.7' cy='199.5' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='165.7' cy='242.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='145.7' cy='232.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='230.4' cy='133.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='106.4' cy='145.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='104.0' cy='190.0' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='108.0' cy='164.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='80.3' cy='238.5' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='128.4' cy='170.7' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='178.0' cy='237.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='142.9' cy='239.7' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='160.4' cy='181.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='165.1' cy='104.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='147.1' cy='129.5' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='52.8' cy='221.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='89.2' cy='173.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='208.6' cy='185.5' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='122.4' cy='179.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='172.0' cy='219.6' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='74.9' cy='186.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='105.7' cy='143.5' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='218.8' cy='178.2' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='173.3' cy='216.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='249.1' cy='168.5' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='184.3' cy='177.8' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><circle cx='162.6' cy='205.9' r='3' fill='#cfd4da' stroke='#cfd4da' stroke-width='1.8'/><text x='160.0' y='80.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>모집단 — 나사 수천 개</text><text x='160.0' y='282.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#334155' text-anchor='middle'>모집단 참평균과</text><text x='160.0' y='304.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#334155' text-anchor='middle'>참표준편차 <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>σ</tspan>는 모름</text><rect data-group=\"body\" x='400.0' y='96.0' width='200.0' height='148.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><circle cx='418.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='436.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='454.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='472.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='490.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='508.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='526.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='544.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='562.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='580.0' cy='150.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='418.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='436.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='454.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='472.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='490.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='508.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='526.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='544.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='562.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='580.0' cy='172.0' r='3.6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='500.0' y='126.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>표본 <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>N</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'> = 20</tspan> — 측정</text><text x='500.0' y='224.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>평균과 표준편차 계산</text><line x1='290.0' y1='140.0' x2='380.0' y2='140.0' stroke='#0072B2' stroke-width='2.0'/><path d='M390.00 140.00 L380.00 145.00 L380.00 135.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='340.0' y='126.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>뽑기</text><line x1='390.0' y1='210.0' x2='300.0' y2='210.0' stroke='#D55E00' stroke-width='2.0'/><path d='M290.00 210.00 L300.00 205.00 L300.00 215.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='340.0' y='236.0' font-size='15.8' fill='#D55E00' text-anchor='middle'>추론</text></svg>",
+            "afterParagraph": 3,
+            "tabLabel": "모집단 표본 추출과 추론"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-finite-sample-z-value",
+            "note": "「표본이 10~15개여도 95 % 신뢰구간 계수는 언제나 1.96이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 정규모집단에서 독립적으로 뽑은 표본으로 모평균의 양측 95 % 신뢰구간을 구해 봅시다. 모표준편차를 몰라 표본표준편차 \\(s_x\\)를 쓰면 정규 \\(z = 1.96\\) 대신 자유도 \\(\\nu = N-1\\)인 t-분포 임계값을 써야 합니다. \\(N=10\\)이면 2.262로 15 % 이상 넓습니다. 이렇게 믿기 쉬운 까닭은 정규분포 95 % 규칙(\\(\\pm 2\\sigma\\))이 가장 먼저 익숙해지기 때문입니다. 바르게 보면 정규모집단의 독립표본인지 먼저 확인하고, 모평균을 추정할 때 \\(\\sigma\\)를 알면 \\(z\\), \\(s_x\\)로 대신하면 \\(t_{N-1, P}\\)를 찾습니다.",
+            "belief": "「표본이 10~15개여도 95 % 신뢰구간 계수는 언제나 1.96이다」",
+            "refute": "정규모집단에서 독립적으로 뽑은 표본으로 모평균의 양측 95 % 신뢰구간을 구해 봅시다. 모표준편차를 몰라 표본표준편차 \\(s_x\\)를 쓰면 정규 \\(z = 1.96\\) 대신 자유도 \\(\\nu = N-1\\)인 t-분포 임계값을 써야 합니다. \\(N=10\\)이면 2.262로 15 % 이상 넓습니다.",
+            "why": "정규분포 95 % 규칙(\\(\\pm 2\\sigma\\))이 가장 먼저 익숙해지기 때문입니다.",
+            "model": "정규모집단의 독립표본인지 먼저 확인하고, 모평균을 추정할 때 \\(\\sigma\\)를 알면 \\(z\\), \\(s_x\\)로 대신하면 \\(t_{N-1, P}\\)를 찾습니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-ps-01",
+            "title": "로트 전수 대 추출 검사의 모집단과 표본 구분",
+            "prompt": "공장에서 생산한 베어링 볼 5000개 로트에서 40개를 무작위로 뽑아 지름을 쟀습니다. 여기서 모집단과 표본은 각각 무엇이며, 왜 표본평균을 모집단 참평균과 완전히 같다고 단정할 수 없나요?",
+            "answer": "모집단은 로트 전체 5000개, 표본은 실제로 잰 40개입니다. 다른 40개를 새로 뽑으면 표본평균이 조금 달라지는 표본 변동성(무작위오차)이 존재하므로 표본평균은 참평균의 추정값일 뿐입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "유한 표본 추정과 분포 선택 판단",
+          "prompt": "치수가 정규분포를 따르는 공정에서 부품 10개를 독립적으로 뽑아 표본평균과 표본표준편차 \\(s_x\\)를 구했습니다. 모표준편차 \\(\\sigma\\)를 모를 때 모평균의 양측 95 % 신뢰구간을 구하는 방법을 고르시오.",
+          "slot1Label": "1. 표본평균의 성격 판별",
+          "slot1": [
+            "모집단 참평균과 동일한 확정값",
+            "재표집마다 달라지는 확률적 추정값",
+            "계통오차만 반영된 기준값"
+          ],
+          "slot2Label": "2. 적용할 분포 임계값 선택",
+          "slot2": [
+            "모집단 분포와 무관하게 표준정규 z = 1.96 그대로 적용",
+            "자유도 9인 스튜던트 t 분포 임계값 사용",
+            "분포 임계값을 곱하지 않고 표본표준편차 s_x만 그대로 사용"
+          ],
+          "ans1": "재표집마다 달라지는 확률적 추정값",
+          "ans2": "자유도 9인 스튜던트 t 분포 임계값 사용",
+          "okMsg": "표본을 다시 뽑으면 표본평균은 달라질 수 있습니다. 정규모집단에서 독립적으로 뽑은 10개로 모표준편차까지 추정했으므로, 모평균의 양측 95 % 신뢰구간에는 자유도 9인 t 임계값 2.262를 씁니다.",
+          "errMsg": "정규모집단의 독립표본이라도 모표준편차를 표본표준편차로 대신하면 불확실성이 늘어납니다. 이때 1.96을 그대로 쓰면 구간이 너무 좁아집니다. 자유도 \\(N-1\\)인 t 분포를 확인하세요."
+        }
+      },
+      {
+        "id": "sec-normal-distribution",
+        "num": "4.2절",
+        "heading": "확률밀도함수와 정규분포",
+        "topicTag": "확률밀도함수(PDF), 정규분포, 68-95-99.7 규칙, z값 표준화",
+        "defaultAsset": "fig-ch04-hist-pdf",
+        "assets": [
+          "fig-ch04-hist-pdf",
+          "fig-normal-distribution-rule",
+          "causal-ch04-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-nd-b1",
+            "anchor": "확률밀도함수 \\(p(x)\\)는 표본을 무한히 늘려 매끄럽게 만든 히스토그램이며, 구간 확률은 곡선 아래 넓이 \\(P(a \\le x \\le b) = \\int_a^b p(x)\\,dx\\)로 계산합니다.",
+            "prose": "측정값이 어느 구간에 얼마나 자주 나타나는지를 연속 함수로 표현한 것이 **확률밀도함수(probability density function, PDF)** \\(p(x)\\)입니다. 히스토그램의 막대 폭을 좁히면서 표본 수를 무한히 늘려 극한을 취한 곡선이라 이해하면 됩니다.\n\n확률밀도함수 아래 전체 넓이는 항상 \\(\\int_{-\\infty}^{\\infty} p(x)\\,dx = 1\\)이며, 측정값이 구간 \\([a, b]\\) 안에 떨어질 확률은 그 구간의 정적분 넓이 \\(P(a \\le x \\le b) = \\int_a^b p(x)\\,dx\\)로 주어집니다.\n\n연속 확률변수에서는 정확히 한 점 \\(x = a\\)에 떨어질 확률은 \\(0\\)이며, 반드시 유한한 구간 \\([a, b]\\) 위의 적분 넓이로만 확률이 정의됩니다. 이 넓이의 합이 전체 구간에서 \\(1\\)(\\(100\\,\\%\\))로 고정된다는 성질이 분포 모양 변화를 이해하는 핵심 제약이 됩니다.",
+            "stageState": {
+              "assetId": "fig-ch04-hist-pdf",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "확률밀도함수(PDF)의 적분 성질과 정규화 조건",
+              "chunks": [
+                "P(a \\le x \\le b) = \\int_a^b p(x)\\,dx, \\qquad \\int_{-\\infty}^{\\infty} p(x)\\,dx = 1"
+              ],
+              "items": [
+                "히스토그램 연결: 표본 수를 무한히 늘리고 계급 폭을 \\(0\\)으로 줄일 때 상대도수 히스토그램의 외곽선이 수렴하는 함수가 확률밀도함수 \\(p(x)\\)입니다.",
+                "전체 면적 보존: 곡선 아래 총넓이가 항상 \\(1\\)로 고정되므로, 산포가 작아져 폭이 좁아지면 중심 봉우리는 반드시 더 높아집니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-nd-b2",
+            "anchor": "계통오차 없이 무작위오차만 있는 측정값은 참평균 \\(x'\\)과 참분산 \\(\\sigma^2\\)으로 결정되는 좌우 대칭 정규분포를 따르며 \\(\\pm 1\\sigma, \\pm 2\\sigma, \\pm 3\\sigma\\) 구간 비율이 고정됩니다.",
+            "prose": "공학 측정에서 무작위오차만 작용하고 계통오차가 없을 때, 측정값은 참평균(모평균) \\(x'\\)을 중심으로 좌우 대칭인 종 모양의 **정규분포(normal distribution, 가우스분포)**를 따르는 경향이 강합니다. 정규분포의 밀도함수는 \\(x'\\)과 참분산 \\(\\sigma^2\\) 두 매개변수로 완전히 결정됩니다.\n\n\\(p(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\exp\\left[-\\frac{(x - x')^2}{2\\sigma^2}\\right]\\)\n\n참평균 \\(x'\\)을 중심으로 표준편차 배수만큼 떨어진 구간 안의 확률은 다음과 같은 대표 규칙을 따릅니다.\n\n- \\(x' \\pm \\sigma\\): 전체의 약 \\(68.26\\,\\%\\)\n- \\(x' \\pm 2\\sigma\\): 전체의 약 \\(95.45\\,\\%\\)\n- \\(x' \\pm 3\\sigma\\): 전체의 약 \\(99.73\\,\\%\\)\n\n예를 들어 평균 \\(80\\), 표준편차 \\(2\\)인 정규분포에서 \\(74\\)부터 \\(86\\) 사이는 \\(80 \\pm 3(2)\\), 즉 \\(\\pm 3\\sigma\\) 구간이므로 전체의 약 \\(99.73\\,\\%\\)가 들어옵니다. 또한 계측 정밀도가 좋아져 산포(\\(\\sigma\\))가 작아지면 전체 확률 면적 \\(1\\)을 유지하기 위해 종 모양 곡선의 폭은 좁아지고 중심 봉우리는 더 뾰족하게 높아집니다.",
+            "stageState": {
+              "assetId": "fig-normal-distribution-rule",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "정규분포의 매개변수와 68-95-99.7 경험 법칙",
+              "chunks": [
+                "p(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\exp\\left[-\\frac{(x - x')^2}{2\\sigma^2}\\right]"
+              ],
+              "items": [
+                "성립 전제: 계통오차가 제거되고 다수의 독립 무작위오차 요인만 작용할 때 측정값은 참평균 \\(x'\\) 중심의 좌우 대칭 정규분포에 가깝게 분포합니다.",
+                "표준편차 구간 비율: \\(\\pm 1\\sigma\\)에 \\(68.26\\,\\%\\), \\(\\pm 2\\sigma\\)에 \\(95.45\\,\\%\\), \\(\\pm 3\\sigma\\)에 \\(99.73\\,\\%\\)가 포함됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-nd-b3",
+            "anchor": "임의 정규분포의 구간 확률은 표준화 변수 \\(z = \\frac{x - x'}{\\sigma}\\)로 변환한 뒤 단일 표준정규분포표에서 넓이를 읽어 구합니다.",
+            "prose": "정수 배수가 아닌 임의의 구간 확률을 구할 때는 각 측정값 \\(x\\)가 평균에서 표준편차의 몇 배만큼 떨어져 있는지를 나타내는 **z값(z-score)**으로 표준화합니다.\n\n\\(z = \\frac{x - x'}{\\sigma}\\)\n\n예를 들어 컨베이어 위 부품 무게가 평균 \\(500\\,\\mathrm{g}\\), 표준편차 \\(4\\,\\mathrm{g}\\)인 정규분포를 따를 때, \\(504\\,\\mathrm{g}\\) 이하일 확률은 \\(z = \\frac{504 - 500}{4} = +1\\)로 바꾼 뒤 표준정규분포표에서 \\(z = 1\\) 누적 확률 약 \\(0.8413\\)(\\(84.13\\,\\%\\))을 읽어 즉시 구합니다. 반대로 \\(496\\,\\mathrm{g}\\)은 \\(z = -1\\)로 평균보다 표준편차 1개만큼 왼쪽에 놓인 값임을 뜻합니다.\n\n반대로 \\(x' = 80\\), \\(\\sigma = 2\\)인 정규분포에서 \\(z = 2.5\\)에 놓이는 측정값은 \\(x = x' + z\\sigma = 80 + (2.5)(2) = 85\\)로 역산할 수 있습니다. 이처럼 표준화를 거치면 평균과 단위가 전혀 다른 어떤 정규분포 문제라도 단 하나의 표준정규분포표만으로 구간 확률과 백분위 경계를 통일해 계산할 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch04-concepts",
+              "step": 1
+            },
+            "rigor": {
+              "title": "z값 표준화와 표준정규분포표 활용",
+              "chunks": [
+                "z = \\frac{x - x'}{\\sigma}, \\qquad x = x' + z\\sigma"
+              ],
+              "items": [
+                "무차원 해석: \\(z\\)값은 측정값 \\(x\\)가 평균 \\(x'\\)에서 표준편차 \\(\\sigma\\)의 몇 배만큼 떨어져 있는지를 부호와 함께 나타냅니다.",
+                "적용 경계: 표준정규분포표는 모집단의 참표준편차 \\(\\sigma\\)를 이미 알고 있거나 표본이 매우 클 때 사용합니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-normal-distribution-rule",
+            "kind": "illustrative",
+            "title": "정규분포 68, 95, 99.7 규칙",
+            "svg": "<svg viewBox='0 45.5 520 235.5' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='정규분포 종 모양 곡선 아래 평균 중심 1시그마 68.3%, 2시그마 95.5%, 3시그마 99.7% 면적 비교'><rect x='0' y='45.5' width='520' height='235.5' fill='#f2f5ee' rx='10'/><g data-layer='band-3s'><path d='M74.0,150.0 L74.0,148.9 L78.1,148.6 L82.3,148.4 L86.4,148.0 L90.5,147.6 L94.7,147.1 L98.8,146.6 L102.9,146.0 L107.1,145.2 L111.2,144.4 L115.3,143.4 L119.5,142.3 L123.6,141.1 L127.7,139.7 L131.9,138.2 L136.0,136.5 L140.1,134.6 L144.3,132.5 L148.4,130.2 L152.5,127.7 L156.7,125.1 L160.8,122.2 L164.9,119.1 L169.1,115.9 L173.2,112.5 L177.3,108.9 L181.5,105.2 L185.6,101.3 L189.7,97.4 L193.9,93.4 L198.0,89.3 L202.1,85.3 L206.3,81.3 L210.4,77.4 L214.5,73.6 L218.7,69.9 L222.8,66.5 L226.9,63.3 L231.1,60.3 L235.2,57.7 L239.3,55.4 L243.5,53.5 L247.6,52.0 L251.7,50.9 L255.9,50.2 L260.0,50.0 L264.1,50.2 L268.3,50.9 L272.4,52.0 L276.5,53.5 L280.7,55.4 L284.8,57.7 L288.9,60.3 L293.1,63.3 L297.2,66.5 L301.3,69.9 L305.5,73.6 L309.6,77.4 L313.7,81.3 L317.9,85.3 L322.0,89.3 L326.1,93.4 L330.3,97.4 L334.4,101.3 L338.5,105.2 L342.7,108.9 L346.8,112.5 L350.9,115.9 L355.1,119.1 L359.2,122.2 L363.3,125.1 L367.5,127.7 L371.6,130.2 L375.7,132.5 L379.9,134.6 L384.0,136.5 L388.1,138.2 L392.3,139.7 L396.4,141.1 L400.5,142.3 L404.7,143.4 L408.8,144.4 L412.9,145.2 L417.1,146.0 L421.2,146.6 L425.3,147.1 L429.5,147.6 L433.6,148.0 L437.7,148.4 L441.9,148.6 L446.0,148.9 L446.0,150.0 Z' fill='#dce7ef'/></g><g data-layer='band-2s'><path d='M136.0,150.0 L136.0,136.5 L139.4,134.9 L142.9,133.2 L146.3,131.4 L149.8,129.4 L153.2,127.3 L156.7,125.1 L160.1,122.7 L163.6,120.2 L167.0,117.5 L170.4,114.8 L173.9,111.9 L177.3,108.9 L180.8,105.8 L184.2,102.6 L187.7,99.4 L191.1,96.1 L194.6,92.7 L198.0,89.3 L201.4,86.0 L204.9,82.6 L208.3,79.3 L211.8,76.1 L215.2,73.0 L218.7,69.9 L222.1,67.0 L225.6,64.3 L229.0,61.8 L232.4,59.4 L235.9,57.3 L239.3,55.4 L242.8,53.8 L246.2,52.4 L249.7,51.4 L253.1,50.6 L256.6,50.2 L260.0,50.0 L263.4,50.2 L266.9,50.6 L270.3,51.4 L273.8,52.4 L277.2,53.8 L280.7,55.4 L284.1,57.3 L287.6,59.4 L291.0,61.8 L294.4,64.3 L297.9,67.0 L301.3,69.9 L304.8,73.0 L308.2,76.1 L311.7,79.3 L315.1,82.6 L318.6,86.0 L322.0,89.3 L325.4,92.7 L328.9,96.1 L332.3,99.4 L335.8,102.6 L339.2,105.8 L342.7,108.9 L346.1,111.9 L349.6,114.8 L353.0,117.5 L356.4,120.2 L359.9,122.7 L363.3,125.1 L366.8,127.3 L370.2,129.4 L373.7,131.4 L377.1,133.2 L380.6,134.9 L384.0,136.5 L384.0,150.0 Z' fill='#b9d0e0'/></g><g data-layer='band-1s'><path d='M198.0,150.0 L198.0,89.3 L200.2,87.2 L202.4,85.0 L204.6,82.9 L206.9,80.7 L209.1,78.6 L211.3,76.6 L213.5,74.5 L215.7,72.5 L217.9,70.6 L220.1,68.7 L222.4,66.8 L224.6,65.1 L226.8,63.4 L229.0,61.8 L231.2,60.2 L233.4,58.8 L235.6,57.4 L237.9,56.2 L240.1,55.0 L242.3,54.0 L244.5,53.1 L246.7,52.3 L248.9,51.6 L251.1,51.0 L253.4,50.6 L255.6,50.3 L257.8,50.1 L260.0,50.0 L262.2,50.1 L264.4,50.3 L266.6,50.6 L268.9,51.0 L271.1,51.6 L273.3,52.3 L275.5,53.1 L277.7,54.0 L279.9,55.0 L282.1,56.2 L284.4,57.4 L286.6,58.8 L288.8,60.2 L291.0,61.8 L293.2,63.4 L295.4,65.1 L297.6,66.8 L299.9,68.7 L302.1,70.6 L304.3,72.5 L306.5,74.5 L308.7,76.6 L310.9,78.6 L313.1,80.7 L315.4,82.9 L317.6,85.0 L319.8,87.2 L322.0,89.3 L322.0,150.0 Z' fill='#8fb3cc'/></g><path d='M49.2,149.7 L52.7,149.6 L56.2,149.5 L59.7,149.5 L63.3,149.3 L66.8,149.2 L70.3,149.1 L73.8,148.9 L77.3,148.7 L80.8,148.5 L84.3,148.2 L87.8,147.9 L91.4,147.5 L94.9,147.1 L98.4,146.7 L101.9,146.1 L105.4,145.5 L108.9,144.9 L112.4,144.1 L116.0,143.3 L119.5,142.3 L123.0,141.3 L126.5,140.2 L130.0,138.9 L133.5,137.5 L137.0,136.0 L140.5,134.4 L144.1,132.6 L147.6,130.7 L151.1,128.6 L154.6,126.4 L158.1,124.1 L161.6,121.6 L165.1,119.0 L168.7,116.2 L172.2,113.3 L175.7,110.3 L179.2,107.2 L182.7,104.0 L186.2,100.7 L189.7,97.4 L193.2,94.0 L196.8,90.6 L200.3,87.1 L203.8,83.7 L207.3,80.3 L210.8,77.0 L214.3,73.8 L217.8,70.6 L221.4,67.7 L224.9,64.8 L228.4,62.2 L231.9,59.8 L235.4,57.6 L238.9,55.6 L242.4,53.9 L245.9,52.5 L249.5,51.4 L253.0,50.6 L256.5,50.2 L260.0,50.0 L263.5,50.2 L267.0,50.6 L270.5,51.4 L274.1,52.5 L277.6,53.9 L281.1,55.6 L284.6,57.6 L288.1,59.8 L291.6,62.2 L295.1,64.8 L298.6,67.7 L302.2,70.6 L305.7,73.8 L309.2,77.0 L312.7,80.3 L316.2,83.7 L319.7,87.1 L323.2,90.6 L326.8,94.0 L330.3,97.4 L333.8,100.7 L337.3,104.0 L340.8,107.2 L344.3,110.3 L347.8,113.3 L351.3,116.2 L354.9,119.0 L358.4,121.6 L361.9,124.1 L365.4,126.4 L368.9,128.6 L372.4,130.7 L375.9,132.6 L379.5,134.4 L383.0,136.0 L386.5,137.5 L390.0,138.9 L393.5,140.2 L397.0,141.3 L400.5,142.3 L404.0,143.3 L407.6,144.1 L411.1,144.9 L414.6,145.5 L418.1,146.1 L421.6,146.7 L425.1,147.1 L428.6,147.5 L432.2,147.9 L435.7,148.2 L439.2,148.5 L442.7,148.7 L446.2,148.9 L449.7,149.1 L453.2,149.2 L456.7,149.3 L460.3,149.5 L463.8,149.5 L467.3,149.6 L470.8,149.7' fill='none' stroke='#2c3a44' stroke-width='2' stroke-linejoin='round'/><line x1='36.8' y1='150' x2='483.2' y2='150' stroke='#3a4252' stroke-width='1.6'/><line x1='74' y1='150' x2='74' y2='155' stroke='#3a4252' stroke-width='1.4'/><line x1='136' y1='150' x2='136' y2='155' stroke='#3a4252' stroke-width='1.4'/><line x1='198' y1='150' x2='198' y2='155' stroke='#3a4252' stroke-width='1.4'/><line x1='260' y1='150' x2='260' y2='155' stroke='#3a4252' stroke-width='1.4'/><line x1='322' y1='150' x2='322' y2='155' stroke='#3a4252' stroke-width='1.4'/><line x1='384' y1='150' x2='384' y2='155' stroke='#3a4252' stroke-width='1.4'/><line x1='446' y1='150' x2='446' y2='155' stroke='#3a4252' stroke-width='1.4'/><text x='74' y='170' font-size='12.79' text-anchor='middle' fill='#2c3a44'>−3σ</text><text x='136' y='170' font-size='12.79' text-anchor='middle' fill='#2c3a44'>−2σ</text><text x='198' y='170' font-size='12.79' text-anchor='middle' fill='#2c3a44'>−1σ</text><text x='260' y='170' font-size='12.79' text-anchor='middle' fill='#2c3a44'>평균</text><text x='322' y='170' font-size='12.79' text-anchor='middle' fill='#2c3a44'>+1σ</text><text x='384' y='170' font-size='12.79' text-anchor='middle' fill='#2c3a44'>+2σ</text><text x='446' y='170' font-size='12.79' text-anchor='middle' fill='#2c3a44'>+3σ</text><path d='M198 179 L198 184 L322 184 L322 179' fill='none' stroke='#1f5f86' stroke-width='1.6'/><text x='260' y='203' font-size='12.79' font-weight='700' text-anchor='middle' fill='#1f5f86'>±1σ  약 68.3 %</text><path d='M136 214 L136 219 L384 219 L384 214' fill='none' stroke='#2c5a78' stroke-width='1.6'/><text x='260' y='238' font-size='12.79' font-weight='700' text-anchor='middle' fill='#2c5a78'>±2σ  약 95.5 %</text><path d='M74 249 L74 254 L446 254 L446 249' fill='none' stroke='#2c3a44' stroke-width='1.6'/><text x='260' y='273' font-size='12.79' font-weight='700' text-anchor='middle' fill='#2c3a44'>±3σ  약 99.7 %</text></svg>",
+            "rationale": "표준편차 배수(±1σ, ±2σ, ±3σ)마다 포함되는 비율을 같은 형식의 세 상자로 나란히 보여준다.",
+            "afterParagraph": 5,
+            "anchorText": "\\(p(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\exp\\left[-\\frac{(x - x')^2}{2\\sigma^2}\\right]\\)",
+            "groundClass": "other",
+            "tabLabel": "정규분포 68, 95, 99.7 규칙"
+          },
+          {
+            "id": "fig-ch04-hist-pdf",
+            "title": "히스토그램을 늘리고 좁히면 확률밀도 p(x)",
+            "anchorText": "**1. 확률밀도함수(PDF)**",
+            "groundClass": "other",
+            "rationale": "교재 그림 4.1(밀도의 개념) · 4.2(히스토그램과 빈도분포, PDF 138 · 140쪽)가 없었다. 본문 첫 단락의 「히스토그램을 표본 수를 무한히 늘리며 매끄럽게 다듬은 것」을 측정값 20 개 · 2000 개(고정 씨앗으로 만든 정규 표본)의 두 판으로 보였다. 막대 높이를 넓이 = 비율이 되게 맞춰 두 판의 넓이 합이 같은지 다시 계산했다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 20 640 318' role='img' aria-label='같은 측정 과정에서 얻은 값을 칸에 세어 막대 넓이가 그 칸에 든 비율이 되게 쌓았다. 왼쪽은 측정값 20개를 동일 폭의 칸 6개로 나눠 참평균 x′ 좌우에 3칸씩 배치했고, 오른쪽은 2000개를 동일 폭의 칸 24개로 나눠 x′ 좌우 12칸씩 배치하며 막대 윗변이 주황 곡선 p(x)를 따라간다'><line x1='58.0' y1='220.0' x2='299.0' y2='220.0' stroke='#3a4252' stroke-width='1.6'/><path d='M310.00 220.00 L299.00 225.50 L299.00 214.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='64.0' y1='226.0' x2='64.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M64.00 28.00 L69.50 39.00 L58.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='177.0' y1='220.0' x2='177.0' y2='226.0' stroke='#3a4252' stroke-width='1.4'/><line class='guide' x1='177.0' y1='64.0' x2='177.0' y2='87.2' stroke='#64748b' stroke-width='1.3' stroke-dasharray='4 3'/><text x='177.0' y='250.0' font-size='15.8' font-weight='700' fill='#1f2933' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>x</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>′</tspan></text><text x='318.0' y='225.0' font-size='15.8' font-weight='700' fill='#1f2933' text-anchor='start'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>x</tspan></text><text x='80.0' y='44.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#1f2933' text-anchor='start'>확률밀도 <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>p</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>(</tspan><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>x</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>)</tspan></text><path d='M72.0 220.0 L72.0 197.9 L107.0 197.9 L107.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.3'/><path d='M107.0 220.0 L107.0 153.6 L142.0 153.6 L142.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.3'/><path d='M142.0 220.0 L142.0 87.2 L177.0 87.2 L177.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.3'/><path d='M177.0 220.0 L177.0 109.3 L212.0 109.3 L212.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.3'/><path d='M212.0 220.0 L212.0 131.5 L247.0 131.5 L247.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.3'/><path d='M247.0 220.0 L247.0 197.9 L282.0 197.9 L282.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.3'/><text x='177.0' y='290.0' font-size='15.8' fill='#1f2933' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>N</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'> = 20</tspan><tspan font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-style='normal'>, 칸 6개</tspan></text><line x1='354.0' y1='220.0' x2='595.0' y2='220.0' stroke='#3a4252' stroke-width='1.6'/><path d='M606.00 220.00 L595.00 225.50 L595.00 214.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='360.0' y1='226.0' x2='360.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M360.00 28.00 L365.50 39.00 L354.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='476.0' y1='220.0' x2='476.0' y2='226.0' stroke='#3a4252' stroke-width='1.4'/><line class='guide' x1='476.0' y1='56.0' x2='476.0' y2='70.4' stroke='#64748b' stroke-width='1.3' stroke-dasharray='4 3'/><text x='476.0' y='250.0' font-size='15.8' font-weight='700' fill='#1f2933' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>x</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>′</tspan></text><text x='614.0' y='225.0' font-size='15.8' font-weight='700' fill='#1f2933' text-anchor='start'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>x</tspan></text><text x='376.0' y='44.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#1f2933' text-anchor='start'>확률밀도 <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>p</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>(</tspan><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>x</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>)</tspan></text><path d='M368.0 220.0 L368.0 211.1 L377.0 211.1 L377.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M377.0 220.0 L377.0 199.6 L386.0 199.6 L386.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M386.0 220.0 L386.0 192.6 L395.0 192.6 L395.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M395.0 220.0 L395.0 187.2 L404.0 187.2 L404.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M404.0 220.0 L404.0 187.2 L413.0 187.2 L413.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M413.0 220.0 L413.0 158.9 L422.0 158.9 L422.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M422.0 220.0 L422.0 140.3 L431.0 140.3 L431.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M431.0 220.0 L431.0 122.6 L440.0 122.6 L440.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M440.0 220.0 L440.0 103.1 L449.0 103.1 L449.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M449.0 220.0 L449.0 101.4 L458.0 101.4 L458.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M458.0 220.0 L458.0 78.3 L467.0 78.3 L467.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M467.0 220.0 L467.0 77.4 L476.0 77.4 L476.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M476.0 220.0 L476.0 70.4 L485.0 70.4 L485.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M485.0 220.0 L485.0 92.5 L494.0 92.5 L494.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M494.0 220.0 L494.0 103.1 L503.0 103.1 L503.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M503.0 220.0 L503.0 109.3 L512.0 109.3 L512.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M512.0 220.0 L512.0 128.8 L521.0 128.8 L521.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M521.0 220.0 L521.0 143.0 L530.0 143.0 L530.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M530.0 220.0 L530.0 150.9 L539.0 150.9 L539.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M539.0 220.0 L539.0 177.5 L548.0 177.5 L548.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M548.0 220.0 L548.0 189.9 L557.0 189.9 L557.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M557.0 220.0 L557.0 197.9 L566.0 197.9 L566.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M566.0 220.0 L566.0 204.1 L575.0 204.1 L575.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M575.0 220.0 L575.0 212.9 L584.0 212.9 L584.0 220.0' fill='#dcebf6' stroke='#0072B2' stroke-width='1.1'/><path d='M368.0 212.1 L369.3 211.5 L370.7 210.9 L372.1 210.2 L373.4 209.5 L374.8 208.8 L376.1 208.0 L377.4 207.2 L378.8 206.3 L380.1 205.4 L381.5 204.4 L382.9 203.4 L384.2 202.4 L385.6 201.3 L386.9 200.1 L388.2 198.9 L389.6 197.6 L390.9 196.3 L392.3 194.9 L393.6 193.5 L395.0 192.0 L396.4 190.5 L397.7 188.9 L399.1 187.3 L400.4 185.5 L401.8 183.8 L403.1 182.0 L404.4 180.1 L405.8 178.2 L407.1 176.2 L408.5 174.1 L409.9 172.0 L411.2 169.9 L412.6 167.7 L413.9 165.5 L415.2 163.2 L416.6 160.9 L417.9 158.5 L419.3 156.1 L420.6 153.7 L422.0 151.2 L423.4 148.7 L424.7 146.2 L426.1 143.7 L427.4 141.1 L428.8 138.6 L430.1 136.0 L431.4 133.4 L432.8 130.9 L434.1 128.3 L435.5 125.8 L436.9 123.2 L438.2 120.7 L439.6 118.2 L440.9 115.8 L442.2 113.3 L443.6 111.0 L444.9 108.6 L446.3 106.4 L447.6 104.1 L449.0 102.0 L450.4 99.9 L451.7 97.9 L453.1 95.9 L454.4 94.1 L455.8 92.3 L457.1 90.6 L458.4 89.1 L459.8 87.6 L461.1 86.2 L462.5 84.9 L463.9 83.8 L465.2 82.7 L466.6 81.8 L467.9 81.0 L469.2 80.3 L470.6 79.7 L471.9 79.3 L473.3 79.0 L474.6 78.8 L476.0 78.7 L477.4 78.8 L478.7 79.0 L480.0 79.3 L481.4 79.7 L482.8 80.3 L484.1 81.0 L485.4 81.8 L486.8 82.7 L488.1 83.8 L489.5 84.9 L490.9 86.2 L492.2 87.6 L493.6 89.1 L494.9 90.6 L496.2 92.3 L497.6 94.1 L498.9 95.9 L500.3 97.9 L501.6 99.9 L503.0 102.0 L504.4 104.1 L505.7 106.4 L507.1 108.6 L508.4 111.0 L509.8 113.3 L511.1 115.8 L512.5 118.2 L513.8 120.7 L515.1 123.2 L516.5 125.8 L517.9 128.3 L519.2 130.9 L520.5 133.4 L521.9 136.0 L523.2 138.6 L524.6 141.1 L526.0 143.7 L527.3 146.2 L528.6 148.7 L530.0 151.2 L531.4 153.7 L532.7 156.1 L534.0 158.5 L535.4 160.9 L536.8 163.2 L538.1 165.5 L539.5 167.7 L540.8 169.9 L542.1 172.0 L543.5 174.1 L544.9 176.2 L546.2 178.2 L547.5 180.1 L548.9 182.0 L550.2 183.8 L551.6 185.5 L553.0 187.3 L554.3 188.9 L555.6 190.5 L557.0 192.0 L558.4 193.5 L559.7 194.9 L561.0 196.3 L562.4 197.6 L563.8 198.9 L565.1 200.1 L566.5 201.3 L567.8 202.4 L569.1 203.4 L570.5 204.4 L571.8 205.4 L573.2 206.3 L574.5 207.2 L575.9 208.0 L577.2 208.8 L578.6 209.5 L580.0 210.2 L581.3 210.9 L582.6 211.5 L584.0 212.1' fill='none' stroke='#D55E00' stroke-width='2.4'/><text x='538.0' y='128.0' font-size='15.8' fill='#D55E00' text-anchor='start'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>p</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>(</tspan><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>x</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'>)</tspan></text><text x='476.0' y='290.0' font-size='15.8' fill='#1f2933' text-anchor='middle'><tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>N</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'> = 2000</tspan><tspan font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-style='normal'>, 칸 24개</tspan></text><line x1='304.0' y1='140.0' x2='332.0' y2='140.0' stroke='#8b929c' stroke-width='1.8'/><path d='M342.00 140.00 L332.00 145.00 L332.00 135.00 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='327.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#334155' text-anchor='middle'>막대 넓이 = 그 칸에 든 측정값의 비율</text></svg>",
+            "afterParagraph": 1,
+            "tabLabel": "히스토그램과 확률밀도 p(x)"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch04-nd-01",
+            "title": "음수 z값의 물리적 위치 해석",
+            "prompt": "부품 무게 정규분포에서 어떤 부품의 표준화 값이 음수(\\(z < 0\\))로 나왔습니다. 이 부호는 평균과 비교해 어떤 위치에 있음을 뜻하며, 표준편차 \\(\\sigma\\)가 두 배로 큰 공정이라면 같은 물리적 편차 \\(x - x'\\)의 \\(|z|\\) 크기는 어떻게 달라지나요?",
+            "answer": "음수 \\(z\\)는 해당 측정값이 참평균 \\(x'\\)보다 작아 분포의 왼쪽에 놓였음을 뜻합니다. 또한 \\(z = \\frac{x - x'}{\\sigma}\\)에서 \\(\\sigma\\)가 두 배 커지면 같은 물리적 편차라도 표준편차 단위 거리인 \\(|z|\\)는 절반으로 줄어듭니다."
+          }
+        ],
+        "firstMove": {
+          "title": "정규분포 구간 확률 접근 경로 선택",
+          "prompt": "평균 \\(x'\\)과 모표준편차 \\(\\sigma\\)가 알려진 정규분포 공정에서 부품 치수가 상한 \\(x_u\\)를 초과할 불량률을 구하려 합니다. 첫 번째 변환과 확률 계산 방향을 고르시오.",
+          "slot1Label": "1. 첫 번째 표준화 변환",
+          "slot1": [
+            "\\(z = \\frac{x_u - x'}{\\sigma}\\)로 표준화",
+            "표본 수 \\(N\\)으로 나누어 \\(t\\)값 계산",
+            "\\(x_u\\)를 \\(x'\\)로 나눈 비율 계산"
+          ],
+          "slot2Label": "2. 상한 초과 확률 산출 방식",
+          "slot2": [
+            "표준정규분포 표에서 읽은 누적확률 \\(P(Z \\le z)\\) 값을 그대로 사용",
+            "전체 넓이 1에서 누적확률 \\(P(Z \\le z)\\)를 차감",
+            "단측 누적확률에 2를 곱해 양측 꼬리 초과 면적을 산출"
+          ],
+          "ans1": "\\(z = \\frac{x_u - x'}{\\sigma}\\)로 표준화",
+          "ans2": "전체 넓이 1에서 누적확률 \\(P(Z \\le z)\\)를 차감",
+          "okMsg": "정확합니다. 먼저 \\(z = \\frac{x_u - x'}{\\sigma}\\)로 표준화한 뒤, 상한 초과는 오른쪽 꼬리 면적이므로 전체 넓이 1에서 왼쪽 누적확률 \\(P(Z \\le z)\\)를 빼서 구합니다.",
+          "errMsg": "모표준편차 \\(\\sigma\\)가 알려진 정규분포의 개별 불량률은 \\(z\\) 표준화로 변환하며, 상한 초과 확률은 오른쪽 꼬리 면적 \\(1 - P(Z \\le z)\\)입니다."
+        }
+      },
+      {
+        "id": "sec-sample-mean-stddev",
+        "num": "4.3절",
+        "heading": "표본평균과 표본표준편차",
+        "topicTag": "표본평균, 표본분산, 표본표준편차, 자유도 N-1",
+        "defaultAsset": "fig-ch04-deviations",
+        "assets": [
+          "fig-ch04-deviations",
+          "causal-ch04-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-sms-b1",
+            "anchor": "유한 표본 \\(N\\)개로부터 모집단 참평균과 참표준편차를 추정하는 통계량이 표본평균 \\(x_{\\mathrm{avg}}\\)와 표본표준편차 \\(s_x\\)입니다.",
+            "prose": "실제 공학 실험에서는 모집단 참평균 \\(x'\\)과 참분산 \\(\\sigma^2\\)을 모르므로, 유한한 \\(N\\)개 측정값으로부터 그 추정값을 계산합니다.\n\n**표본평균(sample mean)**은 \\(N\\)개 값의 산술평균입니다.\n\n\\(x_{\\mathrm{avg}} = \\frac{1}{N}\\sum_{i=1}^{N} x_i\\)\n\n**표본분산(sample variance)** \\(s_x^2\\)은 각 측정값이 표본평균에서 떨어진 편차의 제곱을 평균 낸 값이며, 그 제곱근이 **표본표준편차(sample standard deviation)** \\(s_x\\)입니다.\n\n\\(s_x^2 = \\frac{1}{N-1}\\sum_{i=1}^{N}(x_i - x_{\\mathrm{avg}})^2, \\qquad s_x = \\sqrt{s_x^2}\\)\n\n예를 들어 네 측정값 \\(4.1, 4.3, 4.2, 4.6\\)의 표본평균은 \\(x_{\\mathrm{avg}} = \\frac{4.1 + 4.3 + 4.2 + 4.6}{4} = 4.3\\)이고, 자유도 \\(\\nu = 4 - 1 = 3\\)으로 나눈 표본표준편차는 \\(s_x = \\sqrt{\\frac{0.2^2 + 0^2 + 0.1^2 + 0.3^2}{3}} \\approx 0.216\\)입니다.",
+            "stageState": {
+              "assetId": "fig-ch04-deviations",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "유한 표본평균과 표본표준편차 추정식",
+              "chunks": [
+                "x_{\\mathrm{avg}} = \\frac{1}{N}\\sum_{i=1}^{N} x_i, \\qquad s_x = \\sqrt{\\frac{1}{N-1}\\sum_{i=1}^{N}(x_i - x_{\\mathrm{avg}})^2}"
+              ],
+              "items": [
+                "추정량 성격: \\(x_{\\mathrm{avg}}\\)와 \\(s_x\\)는 모집단 참평균 \\(x'\\)과 참표준편차 \\(\\sigma\\)에 대한 확률적 추정값이므로 표본을 다시 뽑으면 매번 조금씩 변합니다.",
+                "단위 일치: 표본분산 \\(s_x^2\\)은 측정량 단위의 제곱을 가지지만, 제곱근을 취한 표본표준편차 \\(s_x\\)는 원래 측정값과 같은 단위를 갖습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-sms-b2",
+            "anchor": "표본평균을 같은 자료에서 먼저 계산해 쓰면 편차의 합이 항상 \\(0\\)으로 묶여 독립 변동 개수가 \\(N - 1\\)개뿐이므로 분모에 자유도 \\(\\nu = N - 1\\)을 씁니다.",
+            "prose": "표본분산 식에서 \\(N\\)이 아니라 \\(N - 1\\)로 나누는 이유를 정확히 이해해야 합니다. 이 \\(N - 1\\)을 **자유도(degrees of freedom)** \\(\\nu\\)라 부릅니다.\n\n편차를 잴 기준인 \\(x_{\\mathrm{avg}}\\)를 이미 같은 표본에서 뽑아 썼기 때문에, 모든 편차의 합은 언제나 \\(\\sum_{i=1}^{N}(x_i - x_{\\mathrm{avg}}) = 0\\)을 만족합니다. 따라서 \\(N - 1\\)개의 편차가 정해지면 마지막 1개는 자동으로 고정되어 독립적으로 자유롭게 움직일 수 있는 개수가 \\(N - 1\\)개뿐입니다. 만약 분모에 \\(N\\)을 넣으면 표본평균이 자료 쪽으로 끌린 효과 때문에 분산이 실제 모집단 분산보다 체계적으로 작게 추정됩니다.\n\n즉 모분산을 편향 없이 추정(불편 추정)하려면 표본평균 계산에 소모된 제약 1개를 뺀 자유도 \\(\\nu = N - 1\\)로 편차 제곱합을 나누어야 합니다. 이렇게 얻은 표본평균과 표본표준편차가 모집단 참값에 얼마나 근접해 있는지는 다음 절의 신뢰구간으로 정량화합니다.",
+            "stageState": {
+              "assetId": "causal-ch04-concepts",
+              "step": 2
+            },
+            "rigor": {
+              "title": "자유도 N - 1의 대수적 제약과 불편 추정 근거",
+              "chunks": [
+                "\\nu = N - 1, \\qquad \\sum_{i=1}^{N}(x_i - x_{\\mathrm{avg}}) = 0"
+              ],
+              "items": [
+                "제약 발생 원인: 모집단 참평균 \\(x'\\) 대신 같은 표본에서 구한 \\(x_{\\mathrm{avg}}\\)를 기준점으로 쓰면 모든 편차의 합이 항상 \\(0\\)으로 묶입니다.",
+                "독립 정보 개수: \\(N - 1\\)개의 편차가 정해지면 마지막 1개는 자동으로 결정되므로 독립적으로 자유롭게 변하는 정보 수는 \\(N - 1\\)개뿐입니다.",
+                "편향 경고: 유한 표본에서 \\(N\\)으로 나누면 표본분산이 실제 모분산 \\(\\sigma^2\\)보다 체계적으로 작게 추정됩니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch04-deviations",
+            "title": "편차의 합은 0 — 그래서 N − 1",
+            "anchorText": "- N 대신 \\(N-1\\)로 나눗셈:",
+            "groundClass": "other",
+            "rationale": "옛 판정은 「정의식과 자유도가 본체라 식이 더 정확하다」였다. 자유도 N − 1 은 식으로는 외우기 쉬운 규칙에 그치고, 편차 화살표의 합이 0 이라 마지막 하나가 저절로 정해진다는 것을 보아야 뜻이 선다. mx 의 4.1 · 4.3 · 4.2 · 4.6 과 다른 값(나사 지름 다섯)을 골랐고 평균 6.00 · s = 0.038 mm 를 다시 계산했다.",
+            "svg": "<svg data-gen='계측공학/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -1 640 343.5' role='img' aria-label='나사 지름 다섯 값 6.02, 5.98, 6.05, 6.00, 5.95 mm 를 줄마다 찍고 점 옆에 값과 편차를 적었다. 표본평균 6.00 의 세로선에서 각 값까지 편차 화살표를 그었다. 양의 편차는 파랑, 음의 편차는 주황이고 합은 0 이라 마지막 값의 편차(빈 점)는 앞 넷으로 정해진다. 그래서 자유도는 N − 1 = 4, 표본표준편차는 0.038 mm'><line x1='320.0' y1='70.0' x2='358.3' y2='70.0' stroke='#0072B2' stroke-width='2.0'/><path d='M367.29 70.00 L358.29 74.50 L358.29 65.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><circle cx='374.3' cy='70.0' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='388.3' y='76.0' font-size='15.8' fill='#0072B2' text-anchor='start'>6.02 (+0.02)</text><line x1='320.0' y1='110.0' x2='281.7' y2='110.0' stroke='#D55E00' stroke-width='2.0'/><path d='M272.71 110.00 L281.71 105.50 L281.71 114.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><circle cx='265.7' cy='110.0' r='5' fill='#D55E00' stroke='#D55E00' stroke-width='1.8'/><text x='251.7' y='116.0' font-size='15.8' fill='#D55E00' text-anchor='end'>5.98 (−0.02)</text><line x1='320.0' y1='150.0' x2='439.7' y2='150.0' stroke='#0072B2' stroke-width='2.0'/><path d='M448.71 150.00 L439.71 154.50 L439.71 145.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><circle cx='455.7' cy='150.0' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='469.7' y='156.0' font-size='15.8' fill='#0072B2' text-anchor='start'>6.05 (+0.05)</text><circle cx='320.0' cy='190.0' r='5' fill='#8b929c' stroke='#8b929c' stroke-width='1.8'/><text x='334.0' y='196.0' font-size='15.8' fill='#475569' text-anchor='start'>6.00 (0)</text><line x1='320.0' y1='230.0' x2='200.3' y2='230.0' stroke='#D55E00' stroke-width='1.6'/><path d='M191.29 230.00 L200.29 225.50 L200.29 234.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><circle cx='184.3' cy='230.0' r='5' fill='#ffffff' stroke='#D55E00' stroke-width='1.8'/><text x='171.0' y='236.0' font-size='15.8' fill='#D55E00' text-anchor='end'>5.95 (−0.05)</text><line x1='320.0' y1='50.0' x2='320.0' y2='260.0' stroke='#3a4252' stroke-width='1.6'/><circle cx='320.0' cy='50.0' r='3.5' fill='#3a4252'/><text x='320.0' y='36.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>표본평균 6.00</text><text x='130.0' y='300.0' font-size='15.8' fill='#334155' text-anchor='start'>편차의 합은 늘 0 — 앞 넷이 정해지면 마지막(빈 점)은 저절로 정해짐</text><text x='130.0' y='334.0' font-family='Pretendard, \"Noto Sans KR\", sans-serif' font-size='15.8' fill='#0072B2' text-anchor='start'>자유롭게 흩어지는 값 <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>N</tspan><tspan font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'> − 1 = 4</tspan> 개, <tspan font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>s</tspan><tspan dy='3.0' font-size='13.2' font-family='KaTeX_Math, Georgia, \"Times New Roman\", serif' font-style='italic'>x</tspan><tspan dy='-3.0' font-family='KaTeX_Main, Georgia, \"Times New Roman\", serif' font-style='normal'> = 0.038 mm</tspan></text><text x='632.0' y='15.8' font-size='15.8' fill='#475569' text-anchor='end'>단위: mm</text></svg>",
+            "afterParagraph": 7,
+            "tabLabel": "편차 합 0과 자유도 N−1",
+            "numericLabels": "intentional"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-n-vs-n-minus-1",
+            "note": "「표본표준편차도 평균처럼 개수 N 으로 나누면 된다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 분모는 자유도 N-1 입니다. 이렇게 믿기 쉬운 까닭은 평균을 낼 때 늘 N 으로 나누어 왔기 때문입니다. 바르게 보면 편차를 잴 기준인 표본평균이 같은 자료에서 나와 자료 쪽으로 끌려 있으므로, N 으로 나누면 흩어짐이 **늘 조금 작게** 나옵니다 — 하나를 덜어 낸 N-1 이 그 끌림을 메웁니다.",
+            "belief": "「표본표준편차도 평균처럼 개수 N 으로 나누면 된다」",
+            "refute": "분모는 자유도 N-1 입니다.",
+            "why": "평균을 낼 때 늘 N 으로 나누어 왔기 때문입니다.",
+            "model": "편차를 잴 기준인 표본평균이 같은 자료에서 나와 자료 쪽으로 끌려 있으므로, N 으로 나누면 흩어짐이 **늘 조금 작게** 나옵니다 — 하나를 덜어 낸 N-1 이 그 끌림을 메웁니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-sms-01",
+            "title": "분모에 N을 넣을 때 생기는 과소추정 방향",
+            "prompt": "같은 표본 \\(N>1\\)개로 표준편차를 계산합니다. 편차 제곱합을 \\(N-1\\) 대신 \\(N\\)으로 나누고 제곱근을 취하면 값이 어떻게 바뀌나요? 두 값이 같을 때도 있나요?",
+            "answer": "같은 제곱합을 더 큰 수로 나누므로 기존 표준편차의 \\(\\sqrt{\\frac{N-1}{N}}\\)배가 됩니다. 값이 모두 같으면 둘 다 0이고 그 외에는 작아집니다. 두 계산값의 비교만으로 특정 표본의 표준편차가 모집단 표준편차보다 작은지는 알 수 없습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "표본표준편차 분모 선택과 제곱근 단계 점검",
+          "prompt": "유한 표본 5개 측정값으로 모집단의 산포를 추정하려 합니다. 편차 제곱합을 구한 뒤 표본표준편차 \\(s_x\\)에 도달하기 위한 올바른 연산 순서를 고르시오.",
+          "slot1Label": "1. 편차 제곱합을 나눌 분모 선택",
+          "slot1": [
+            "표본 개수 N = 5",
+            "자유도 ν = N - 1 = 4",
+            "표본 개수의 제곱근 \\(\\sqrt{5}\\)"
+          ],
+          "slot2Label": "2. 분산에서 표준편차로 가는 마무리",
+          "slot2": [
+            "나눈 값을 그대로 표본표준편차로 보고",
+            "나눈 값(표본분산)의 양의 제곱근을 취함",
+            "나눈 값에 2를 곱해 95 % 폭으로 보고"
+          ],
+          "ans1": "자유도 ν = N - 1 = 4",
+          "ans2": "나눈 값(표본분산)의 양의 제곱근을 취함",
+          "okMsg": "정확합니다. 편차 합 0 제약으로 자유도가 ν = N - 1 = 4가 되며, 제곱합을 4로 나눈 표본분산의 제곱근을 취해야 원래 측정 단위를 갖는 표본표준편차 s_x를 얻습니다.",
+          "errMsg": "유한 표본의 표본분산 분모는 N - 1이고, 표본표준편차는 분산에 제곱근을 취한 값입니다."
+        }
+      },
+      {
+        "id": "sec-confidence-interval",
+        "num": "4.4절",
+        "heading": "평균의 표준편차와 신뢰구간",
+        "topicTag": "평균의 표준편차, 스튜던트 t분포, 참평균 신뢰구간, 표본 수 제곱비 법칙",
+        "defaultAsset": "fig-ch04-mean-spread",
+        "assets": [
+          "fig-ch04-mean-spread",
+          "fig-ch04-t-dist",
+          "causal-ch04-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-ci-b1",
+            "anchor": "표본평균 자체의 흩어짐은 평균의 표준편차 \\(s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}\\)으로 줄어들지만, 개별 1회 측정의 고유 산포 \\(s_x\\)는 표본을 늘려도 줄지 않습니다.",
+            "prose": "표본평균 \\(x_{\\mathrm{avg}}\\)도 표본을 다시 뽑으면 달라지는 확률변수입니다. 이 표본평균이 모집단 참평균 주위에 얼마나 흩어지는지를 나타내는 지표가 **평균의 표준편차(standard deviation of the mean, 표준오차)** \\(s_{x\\mathrm{avg}}\\)입니다.\n\n\\(s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}\\)\n\n독립 관측 횟수 \\(N\\)을 늘리면 \\(s_{x\\mathrm{avg}}\\)가 \\(\\frac{1}{\\sqrt{N}}\\)로 줄어 참평균 추정이 정밀해집니다. 그러나 기존 기록을 복사해 행 수만 늘린 자료는 독립 정보가 아니므로 정밀도가 전혀 좋아지지 않으며, 독립 측정을 늘려도 개별 1회 측정값의 고유 산포(\\(\\sigma \\approx s_x\\)) 자체가 줄어드는 것은 아닙니다.\n\n예를 들어 표본 \\(9\\)개의 표본표준편차가 \\(s_x = 0.6\\)이라면 평균의 표준편차는 \\(s_{x\\mathrm{avg}} = \\frac{0.6}{\\sqrt{9}} = 0.2\\)로 개별 산포의 3분의 1로 줄어듭니다. 이 식은 반복 측정을 늘릴수록 표본평균이 모집단 참평균 주위에 더 조밀하게 몰린다는 통계적 근거를 명확히 보여 줍니다.",
+            "stageState": {
+              "assetId": "fig-ch04-mean-spread",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "평균의 표준편차(표준오차)와 표본 수 효과",
+              "chunks": [
+                "s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}"
+              ],
+              "items": [
+                "정밀도 향상 법칙: 독립 표본 수 \\(N\\)이 커질수록 표본평균의 산포는 \\(\\frac{1}{\\sqrt{N}}\\)에 비례해 줄어듭니다.",
+                "개별 산포 불변: 표본 수를 늘려도 개별 1회 측정값의 고유 산포 \\(s_x\\)는 모집단 \\(\\sigma\\)로 수렴할 뿐 \\(0\\)으로 줄어들지 않습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-ci-b2",
+            "anchor": "정규모집단의 독립표본에서 모표준편차 \\(\\sigma\\)를 \\(s_x\\)로 대신하면 꼬리가 두꺼운 스튜던트 t 분포를 써서 참평균 신뢰구간 \\(x' = x_{\\mathrm{avg}} \\pm t_{\\nu, P}\\,s_{x\\mathrm{avg}}\\)을 구합니다.",
+            "prose": "정규모집단에서 독립적으로 뽑은 표본을 생각해 봅시다. 참표준편차 \\(\\sigma\\) 대신 표본 추정값 \\(s_x\\)를 쓰면서 추가 불확실성이 생깁니다. 이를 보정하기 위해 표준정규분포보다 양쪽 꼬리가 두꺼운 **스튜던트 t 분포(Student's t-distribution)**를 적용해 참평균의 **신뢰구간(confidence interval)**을 표현합니다.\n\n\\(x' = x_{\\mathrm{avg}} \\pm t_{\\nu, P}\\,s_{x\\mathrm{avg}}\\)\n\n정규성이 성립하지 않으면 이 구간은 일반적으로 근사입니다. 치우침이 심한 소표본이거나 측정값 사이에 의존성이 있으면 그대로 적용하기 어렵습니다.\n\n양측 구간의 계수 \\(t_{\\nu, P}\\)는 자유도 \\(\\nu = N - 1\\)과 신뢰수준 \\(P\\)(예: 95 %)에 따라 표에서 읽습니다. 표본이 적을수록 \\(t_{\\nu, P}\\)가 커져 구간이 넓어지고, 표본이 매우 많아지면 표준정규분포의 \\(z\\)값에 수렴합니다. 또한 같은 표본에서 신뢰수준만 낮춰 구간을 좁혀도 측정 자체의 정밀도(\\(s_{x\\mathrm{avg}}\\))가 높아진 것은 아닙니다.\n\n예를 들어 표본 \\(9\\)개에서 \\(x_{\\mathrm{avg}} = 12.0\\), \\(s_{x\\mathrm{avg}} = 0.2\\)를 얻었고 자유도 \\(\\nu = 8\\), 신뢰수준 \\(95\\,\\%\\)에서 \\(t_{8, 95} = 2.306\\)을 읽었다면 참평균의 \\(95\\,\\%\\) 신뢰구간은 \\(x' = 12.0 \\pm (2.306)(0.2) = 12.0 \\pm 0.46\\)입니다. 표본 크기를 고정하고 신뢰수준을 올리면 더 높은 확신을 확보하기 위해 신뢰구간 폭이 넓어지고, 신뢰수준을 고정하고 표본 크기를 늘리면 추정이 정밀해져 구간 폭이 좁아집니다.",
+            "stageState": {
+              "assetId": "fig-ch04-t-dist",
+              "dimOthers": false
+            },
+            "rigor": {
+              "title": "스튜던트 t 분포 기반 참평균 신뢰구간",
+              "chunks": [
+                "x' = x_{\\mathrm{avg}} \\pm t_{\\nu, P}\\,s_{x\\mathrm{avg}} \\quad (\\nu = N - 1)"
+              ],
+              "items": [
+                "정규모집단의 독립표본에서는 모표준편차 \\(\\sigma\\)를 \\(s_x\\)로 추정할 때 생기는 불확실성을 반영해 표준정규분포보다 꼬리가 두꺼운 \\(t\\) 분포를 씁니다.",
+                "자유도 수렴: 소표본일수록 \\(t_{\\nu, P}\\)가 커져 보수적으로 넓은 구간을 주고, 표본 수가 매우 커지면 표준정규 \\(z_P\\) 값으로 수렴합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-ci-b3",
+            "anchor": "모평균 신뢰구간과 개별 단일 측정값의 산포 대역을 구분해야 하며, 신뢰구간 반폭을 \\(\\frac{1}{k}\\)배로 줄이려면 표본 수 제곱비 법칙에 따라 약 \\(k^2\\)배의 표본이 필요합니다.",
+            "prose": "실무 보고서에서 가장 흔한 혼동은 모평균 신뢰구간(\\(\\pm t_{\\nu, P}\\frac{s_x}{\\sqrt{N}}\\)) 밖에 다음 단일 측정값 1개가 떨어졌다고 계산 오류로 오해하는 일입니다. 아래 표처럼 모평균 위치 추정과 개별 측정값 1개의 산포·예측 범위를 첫 줄에서 갈라야 합니다.\n\n| 구분 | 모집단 (참값) | 유한 표본 (개별 1회 산포·예측) | 표본평균 분포 (신뢰구간) |\n| :--- | :--- | :--- | :--- |\n| 중심과 퍼짐 기호 | \\(x'\\), \\(\\sigma\\) | \\(x_{\\mathrm{avg}}\\), \\(s_x\\) (\\(\\nu = N - 1\\)) | \\(x_{\\mathrm{avg}}\\), \\(s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}\\) |\n| 사용 분포 표 | 표준정규 \\(z\\) | 스튜던트 \\(t_{\\nu, P}\\) | 스튜던트 \\(t_{\\nu, P}\\) |\n| \\(N\\) 증가 시 폭 변화 | 고정 불변 | \\(s_x \\to \\sigma\\)로 수렴 (줄지 않음) | \\(\\frac{1}{\\sqrt{N}}\\)에 비례해 축소 |\n| 적용 질문 | 모집단 비율, 확률 | 개별 1회 정밀구간 \\(\\pm t_{\\nu,P} s_x\\) (엄밀 예측구간 \\(\\pm t_{\\nu,P} s_x\\sqrt{1+\\frac{1}{N}}\\)) | 참평균 \\(x'\\)의 신뢰구간 |\n\n**단일 산포 관례와 엄밀 예측구간 구분:** 계측공학 실무에서는 유한 표본의 개별 1회 정밀구간을 \\(\\pm t_{\\nu, P} s_x\\)로 적는 관례가 널리 쓰이지만, 미래의 새로운 단일 관측치 1개에 대한 엄밀 통계 예측구간은 표본평균 추정 불확도까지 합쳐 \\(\\pm t_{\\nu, P} s_x \\sqrt{1 + \\frac{1}{N}}\\)입니다(소표본에서는 \\(\\sqrt{1 + \\frac{1}{N}}\\) 인자를 생략하면 폭이 과소추정됩니다).\n\n**표본 수 제곱비 법칙:** 신뢰구간 반폭 \\(u_{\\bar{x}} = t_{\\nu, P}\\frac{s_x}{\\sqrt{N}}\\)을 \\(\\frac{1}{k}\\)배로 줄이려면 같은 공정 산포 \\(s_x\\)에서 필요 표본 수는 \\(N_{\\mathrm{new}} \\approx k^2 N_{\\mathrm{old}}\\)입니다. 반폭을 절반으로 줄이면 4배, 3분의 1로 줄이면 9배의 표본이 필요하며, 중대 표본(\\(N_{\\mathrm{old}} \\ge 15\\))에서는 \\(t\\)값 감소 덕분에 보수적 상한 오차가 \\(8\\,\\%\\) 미만이고 소표본은 \\(z_P\\)로 초깃값을 잡은 뒤 \\(t_{N-1, P}\\)로 1회 보정해 확정합니다.",
+            "stageState": {
+              "assetId": "causal-ch04-concepts",
+              "step": 3
+            },
+            "rigor": {
+              "title": "신뢰구간 대 예측구간 구분 및 4장 3단 사다리",
+              "chunks": [
+                "N_{\\mathrm{new}} \\approx k^2 N_{\\mathrm{old}}"
+              ],
+              "items": [
+                "오해 반박: 여러 번 잰 압력으로 모평균 신뢰구간을 구한 뒤 다음 1회 측정값이 그 구간 밖에 나오더라도 계산 오류가 아닙니다. 모평균 위치 추정(신뢰구간)과 단일 측정값 1개 범위(예측구간)는 질문 자체가 다릅니다.",
+                "3단 사다리: 1단(\\(\\sigma\\) 기지 정규분포 \\(z\\) 구간 확률 조회) → 2단(유한 표본 \\(x_{\\mathrm{avg}}, s_x, s_{x\\mathrm{avg}}\\)와 \\(t_{\\nu, P}\\)로 참평균 신뢰구간 산출) → 3단(목표 반폭 \\(\\pm\\Delta_{\\max}\\) 충족 최소 표본 수 \\(N\\) 역설계) 순으로 익힙니다."
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch04-mean-spread",
+            "title": "N 이 늘면 표본평균의 퍼짐이 좁아진다",
+            "anchorText": "시사점: 표본 수 N 증가",
+            "groundClass": "other",
+            "rationale": "조사 vr_followup2 3번(CLT → 표본평균 분포가 n 과 함께 좁아짐 한 장)을 이 절의 평균의 표준편차 식에 붙였다. N = 1, 4, 16 의 폭 1, 절반, 4분의 1 을 다시 계산했다. 옛 판정(정규분포 삽화로 되짚기 충분)은 「가로축을 평균의 표준편차로 바꿔 읽는」 걸음을 독자에게 맡겨 두었는데, 이 그림이 그 걸음을 대신한다.",
+            "svg": "<svg data-gen='계측공학/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 17 640 282.5' role='img' aria-label='같은 참평균을 중심으로 세 종 모양 곡선이 겹쳐 있다. 회색 N = 1 은 측정값 하나의 퍼짐, 파랑 N = 4 는 표본평균의 퍼짐으로 폭이 절반, 주황 N = 16 은 폭이 4분의 1 로 좁고 높다'><line x1='84.0' y1='270.0' x2='521.0' y2='270.0' stroke='#3a4252' stroke-width='1.6'/><path d='M532.00 270.00 L521.00 275.50 L521.00 264.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='90.0' y1='276.0' x2='90.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M90.00 28.00 L95.50 39.00 L84.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='183.3' y1='270.0' x2='183.3' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='183.3' y='291.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>−2σ</text><line x1='300.0' y1='270.0' x2='300.0' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='300.0' y='291.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>참평균</text><line x1='416.7' y1='270.0' x2='416.7' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='416.7' y='291.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>+2σ</text><text x='542.0' y='276.0' font-size='15.8' fill='#1f2933' text-anchor='start'>값</text><text x='104.0' y='34.0' font-size='15.8' fill='#1f2933' text-anchor='start'></text><path d='M95.8 269.9 L97.5 269.9 L99.2 269.9 L100.9 269.9 L102.6 269.8 L104.3 269.8 L106.0 269.8 L107.7 269.8 L109.4 269.8 L111.1 269.7 L112.8 269.7 L114.5 269.7 L116.3 269.6 L118.0 269.6 L119.7 269.6 L121.4 269.5 L123.1 269.5 L124.8 269.4 L126.5 269.4 L128.2 269.3 L129.9 269.3 L131.6 269.2 L133.3 269.2 L135.0 269.1 L136.7 269.0 L138.4 268.9 L140.1 268.8 L141.8 268.7 L143.5 268.6 L145.2 268.5 L146.9 268.4 L148.6 268.3 L150.3 268.1 L152.0 268.0 L153.7 267.8 L155.4 267.7 L157.1 267.5 L158.8 267.3 L160.5 267.1 L162.2 266.9 L163.9 266.7 L165.6 266.5 L167.3 266.2 L169.0 266.0 L170.7 265.7 L172.4 265.4 L174.1 265.1 L175.8 264.8 L177.5 264.5 L179.2 264.1 L180.9 263.8 L182.6 263.4 L184.3 263.0 L186.0 262.6 L187.7 262.1 L189.4 261.7 L191.1 261.2 L192.8 260.7 L194.5 260.2 L196.2 259.7 L197.9 259.2 L199.6 258.6 L201.3 258.0 L203.0 257.4 L204.7 256.8 L206.4 256.1 L208.1 255.5 L209.8 254.8 L211.5 254.1 L213.2 253.4 L214.9 252.7 L216.6 251.9 L218.3 251.2 L220.0 250.4 L221.7 249.6 L223.4 248.8 L225.1 248.0 L226.8 247.2 L228.5 246.3 L230.2 245.5 L231.9 244.6 L233.6 243.7 L235.3 242.9 L237.0 242.0 L238.8 241.1 L240.5 240.2 L242.2 239.3 L243.9 238.4 L245.6 237.6 L247.3 236.7 L249.0 235.8 L250.7 234.9 L252.4 234.1 L254.1 233.2 L255.8 232.4 L257.5 231.6 L259.2 230.7 L260.9 230.0 L262.6 229.2 L264.3 228.4 L266.0 227.7 L267.7 227.0 L269.4 226.3 L271.1 225.6 L272.8 225.0 L274.5 224.4 L276.2 223.9 L277.9 223.3 L279.6 222.8 L281.3 222.4 L283.0 221.9 L284.7 221.5 L286.4 221.2 L288.1 220.9 L289.8 220.6 L291.5 220.4 L293.2 220.2 L294.9 220.0 L296.6 219.9 L298.3 219.9 L300.0 219.8 L301.7 219.9 L303.4 219.9 L305.1 220.0 L306.8 220.2 L308.5 220.4 L310.2 220.6 L311.9 220.9 L313.6 221.2 L315.3 221.5 L317.0 221.9 L318.7 222.4 L320.4 222.8 L322.1 223.3 L323.8 223.9 L325.5 224.4 L327.2 225.0 L328.9 225.6 L330.6 226.3 L332.3 227.0 L334.0 227.7 L335.7 228.4 L337.4 229.2 L339.1 230.0 L340.8 230.7 L342.5 231.6 L344.2 232.4 L345.9 233.2 L347.6 234.1 L349.3 234.9 L351.0 235.8 L352.7 236.7 L354.4 237.6 L356.1 238.4 L357.8 239.3 L359.5 240.2 L361.2 241.1 L363.0 242.0 L364.7 242.9 L366.4 243.7 L368.1 244.6 L369.8 245.5 L371.5 246.3 L373.2 247.2 L374.9 248.0 L376.6 248.8 L378.3 249.6 L380.0 250.4 L381.7 251.2 L383.4 251.9 L385.1 252.7 L386.8 253.4 L388.5 254.1 L390.2 254.8 L391.9 255.5 L393.6 256.1 L395.3 256.8 L397.0 257.4 L398.7 258.0 L400.4 258.6 L402.1 259.2 L403.8 259.7 L405.5 260.2 L407.2 260.7 L408.9 261.2 L410.6 261.7 L412.3 262.1 L414.0 262.6 L415.7 263.0 L417.4 263.4 L419.1 263.8 L420.8 264.1 L422.5 264.5 L424.2 264.8 L425.9 265.1 L427.6 265.4 L429.3 265.7 L431.0 266.0 L432.7 266.2 L434.4 266.5 L436.1 266.7 L437.8 266.9 L439.5 267.1 L441.2 267.3 L442.9 267.5 L444.6 267.7 L446.3 267.8 L448.0 268.0 L449.7 268.1 L451.4 268.3 L453.1 268.4 L454.8 268.5 L456.5 268.6 L458.2 268.7 L459.9 268.8 L461.6 268.9 L463.3 269.0 L465.0 269.1 L466.7 269.2 L468.4 269.2 L470.1 269.3 L471.8 269.3 L473.5 269.4 L475.2 269.4 L476.9 269.5 L478.6 269.5 L480.3 269.6 L482.0 269.6 L483.8 269.6 L485.5 269.7 L487.2 269.7 L488.9 269.7 L490.6 269.8 L492.3 269.8 L494.0 269.8 L495.7 269.8 L497.4 269.8 L499.1 269.9 L500.8 269.9 L502.5 269.9 L504.2 269.9' fill='none' stroke='#8b929c' stroke-width='1.8'/><path d='M95.8 270.0 L97.5 270.0 L99.2 270.0 L100.9 270.0 L102.6 270.0 L104.3 270.0 L106.0 270.0 L107.7 270.0 L109.4 270.0 L111.1 270.0 L112.8 270.0 L114.5 270.0 L116.3 270.0 L118.0 270.0 L119.7 270.0 L121.4 270.0 L123.1 270.0 L124.8 270.0 L126.5 270.0 L128.2 270.0 L129.9 270.0 L131.6 270.0 L133.3 270.0 L135.0 270.0 L136.7 270.0 L138.4 270.0 L140.1 270.0 L141.8 270.0 L143.5 270.0 L145.2 270.0 L146.9 270.0 L148.6 270.0 L150.3 270.0 L152.0 270.0 L153.7 270.0 L155.4 270.0 L157.1 270.0 L158.8 270.0 L160.5 270.0 L162.2 270.0 L163.9 270.0 L165.6 270.0 L167.3 270.0 L169.0 270.0 L170.7 270.0 L172.4 270.0 L174.1 270.0 L175.8 270.0 L177.5 270.0 L179.2 270.0 L180.9 270.0 L182.6 270.0 L184.3 270.0 L186.0 270.0 L187.7 269.9 L189.4 269.9 L191.1 269.9 L192.8 269.9 L194.5 269.9 L196.2 269.8 L197.9 269.8 L199.6 269.7 L201.3 269.7 L203.0 269.6 L204.7 269.5 L206.4 269.4 L208.1 269.3 L209.8 269.2 L211.5 269.0 L213.2 268.8 L214.9 268.6 L216.6 268.3 L218.3 268.0 L220.0 267.7 L221.7 267.3 L223.4 266.8 L225.1 266.3 L226.8 265.7 L228.5 265.0 L230.2 264.3 L231.9 263.4 L233.6 262.5 L235.3 261.4 L237.0 260.2 L238.8 258.9 L240.5 257.5 L242.2 256.0 L243.9 254.3 L245.6 252.4 L247.3 250.4 L249.0 248.3 L250.7 246.0 L252.4 243.6 L254.1 241.0 L255.8 238.2 L257.5 235.4 L259.2 232.4 L260.9 229.2 L262.6 226.0 L264.3 222.6 L266.0 219.2 L267.7 215.7 L269.4 212.2 L271.1 208.7 L272.8 205.1 L274.5 201.6 L276.2 198.1 L277.9 194.8 L279.6 191.5 L281.3 188.4 L283.0 185.4 L284.7 182.6 L286.4 180.0 L288.1 177.7 L289.8 175.7 L291.5 173.9 L293.2 172.4 L294.9 171.2 L296.6 170.4 L298.3 169.9 L300.0 169.7 L301.7 169.9 L303.4 170.4 L305.1 171.2 L306.8 172.4 L308.5 173.9 L310.2 175.7 L311.9 177.7 L313.6 180.0 L315.3 182.6 L317.0 185.4 L318.7 188.4 L320.4 191.5 L322.1 194.8 L323.8 198.1 L325.5 201.6 L327.2 205.1 L328.9 208.7 L330.6 212.2 L332.3 215.7 L334.0 219.2 L335.7 222.6 L337.4 226.0 L339.1 229.2 L340.8 232.4 L342.5 235.4 L344.2 238.2 L345.9 241.0 L347.6 243.6 L349.3 246.0 L351.0 248.3 L352.7 250.4 L354.4 252.4 L356.1 254.3 L357.8 256.0 L359.5 257.5 L361.2 258.9 L363.0 260.2 L364.7 261.4 L366.4 262.5 L368.1 263.4 L369.8 264.3 L371.5 265.0 L373.2 265.7 L374.9 266.3 L376.6 266.8 L378.3 267.3 L380.0 267.7 L381.7 268.0 L383.4 268.3 L385.1 268.6 L386.8 268.8 L388.5 269.0 L390.2 269.2 L391.9 269.3 L393.6 269.4 L395.3 269.5 L397.0 269.6 L398.7 269.7 L400.4 269.7 L402.1 269.8 L403.8 269.8 L405.5 269.9 L407.2 269.9 L408.9 269.9 L410.6 269.9 L412.3 269.9 L414.0 270.0 L415.7 270.0 L417.4 270.0 L419.1 270.0 L420.8 270.0 L422.5 270.0 L424.2 270.0 L425.9 270.0 L427.6 270.0 L429.3 270.0 L431.0 270.0 L432.7 270.0 L434.4 270.0 L436.1 270.0 L437.8 270.0 L439.5 270.0 L441.2 270.0 L442.9 270.0 L444.6 270.0 L446.3 270.0 L448.0 270.0 L449.7 270.0 L451.4 270.0 L453.1 270.0 L454.8 270.0 L456.5 270.0 L458.2 270.0 L459.9 270.0 L461.6 270.0 L463.3 270.0 L465.0 270.0 L466.7 270.0 L468.4 270.0 L470.1 270.0 L471.8 270.0 L473.5 270.0 L475.2 270.0 L476.9 270.0 L478.6 270.0 L480.3 270.0 L482.0 270.0 L483.8 270.0 L485.5 270.0 L487.2 270.0 L488.9 270.0 L490.6 270.0 L492.3 270.0 L494.0 270.0 L495.7 270.0 L497.4 270.0 L499.1 270.0 L500.8 270.0 L502.5 270.0 L504.2 270.0' fill='none' stroke='#0072B2' stroke-width='2.2'/><path d='M95.8 270.0 L97.5 270.0 L99.2 270.0 L100.9 270.0 L102.6 270.0 L104.3 270.0 L106.0 270.0 L107.7 270.0 L109.4 270.0 L111.1 270.0 L112.8 270.0 L114.5 270.0 L116.3 270.0 L118.0 270.0 L119.7 270.0 L121.4 270.0 L123.1 270.0 L124.8 270.0 L126.5 270.0 L128.2 270.0 L129.9 270.0 L131.6 270.0 L133.3 270.0 L135.0 270.0 L136.7 270.0 L138.4 270.0 L140.1 270.0 L141.8 270.0 L143.5 270.0 L145.2 270.0 L146.9 270.0 L148.6 270.0 L150.3 270.0 L152.0 270.0 L153.7 270.0 L155.4 270.0 L157.1 270.0 L158.8 270.0 L160.5 270.0 L162.2 270.0 L163.9 270.0 L165.6 270.0 L167.3 270.0 L169.0 270.0 L170.7 270.0 L172.4 270.0 L174.1 270.0 L175.8 270.0 L177.5 270.0 L179.2 270.0 L180.9 270.0 L182.6 270.0 L184.3 270.0 L186.0 270.0 L187.7 270.0 L189.4 270.0 L191.1 270.0 L192.8 270.0 L194.5 270.0 L196.2 270.0 L197.9 270.0 L199.6 270.0 L201.3 270.0 L203.0 270.0 L204.7 270.0 L206.4 270.0 L208.1 270.0 L209.8 270.0 L211.5 270.0 L213.2 270.0 L214.9 270.0 L216.6 270.0 L218.3 270.0 L220.0 270.0 L221.7 270.0 L223.4 270.0 L225.1 270.0 L226.8 270.0 L228.5 270.0 L230.2 270.0 L231.9 270.0 L233.6 270.0 L235.3 270.0 L237.0 270.0 L238.8 270.0 L240.5 270.0 L242.2 269.9 L243.9 269.9 L245.6 269.8 L247.3 269.7 L249.0 269.6 L250.7 269.3 L252.4 269.0 L254.1 268.6 L255.8 268.0 L257.5 267.1 L259.2 266.0 L260.9 264.5 L262.6 262.6 L264.3 260.0 L266.0 256.8 L267.7 252.8 L269.4 247.9 L271.1 241.9 L272.8 234.9 L274.5 226.6 L276.2 217.1 L277.9 206.5 L279.6 194.7 L281.3 182.0 L283.0 168.4 L284.7 154.4 L286.4 140.2 L288.1 126.3 L289.8 113.0 L291.5 100.8 L293.2 90.1 L294.9 81.3 L296.6 74.8 L298.3 70.7 L300.0 69.4 L301.7 70.7 L303.4 74.8 L305.1 81.3 L306.8 90.1 L308.5 100.8 L310.2 113.0 L311.9 126.3 L313.6 140.2 L315.3 154.4 L317.0 168.4 L318.7 182.0 L320.4 194.7 L322.1 206.5 L323.8 217.1 L325.5 226.6 L327.2 234.9 L328.9 241.9 L330.6 247.9 L332.3 252.8 L334.0 256.8 L335.7 260.0 L337.4 262.6 L339.1 264.5 L340.8 266.0 L342.5 267.1 L344.2 268.0 L345.9 268.6 L347.6 269.0 L349.3 269.3 L351.0 269.6 L352.7 269.7 L354.4 269.8 L356.1 269.9 L357.8 269.9 L359.5 270.0 L361.2 270.0 L363.0 270.0 L364.7 270.0 L366.4 270.0 L368.1 270.0 L369.8 270.0 L371.5 270.0 L373.2 270.0 L374.9 270.0 L376.6 270.0 L378.3 270.0 L380.0 270.0 L381.7 270.0 L383.4 270.0 L385.1 270.0 L386.8 270.0 L388.5 270.0 L390.2 270.0 L391.9 270.0 L393.6 270.0 L395.3 270.0 L397.0 270.0 L398.7 270.0 L400.4 270.0 L402.1 270.0 L403.8 270.0 L405.5 270.0 L407.2 270.0 L408.9 270.0 L410.6 270.0 L412.3 270.0 L414.0 270.0 L415.7 270.0 L417.4 270.0 L419.1 270.0 L420.8 270.0 L422.5 270.0 L424.2 270.0 L425.9 270.0 L427.6 270.0 L429.3 270.0 L431.0 270.0 L432.7 270.0 L434.4 270.0 L436.1 270.0 L437.8 270.0 L439.5 270.0 L441.2 270.0 L442.9 270.0 L444.6 270.0 L446.3 270.0 L448.0 270.0 L449.7 270.0 L451.4 270.0 L453.1 270.0 L454.8 270.0 L456.5 270.0 L458.2 270.0 L459.9 270.0 L461.6 270.0 L463.3 270.0 L465.0 270.0 L466.7 270.0 L468.4 270.0 L470.1 270.0 L471.8 270.0 L473.5 270.0 L475.2 270.0 L476.9 270.0 L478.6 270.0 L480.3 270.0 L482.0 270.0 L483.8 270.0 L485.5 270.0 L487.2 270.0 L488.9 270.0 L490.6 270.0 L492.3 270.0 L494.0 270.0 L495.7 270.0 L497.4 270.0 L499.1 270.0 L500.8 270.0 L502.5 270.0 L504.2 270.0' fill='none' stroke='#D55E00' stroke-width='2.6'/><text x='390.6' y='234.5' font-size='15.8' fill='#8b929c' text-anchor='start'>N = 1 — 측정값 하나</text><text x='348.8' y='214.4' font-size='15.8' fill='#0072B2' text-anchor='start'>N = 4 — 폭 절반</text><text x='331.0' y='184.9' font-size='15.8' fill='#D55E00' text-anchor='start'>N = 16 — 폭 4분의 1</text></svg>",
+            "afterParagraph": 7
+          },
+          {
+            "id": "fig-ch04-t-dist",
+            "title": "자유도가 작을수록 t 분포의 꼬리가 두껍다",
+            "anchorText": "**2. 신뢰구간과 스튜던트 t분포**",
+            "groundClass": "other",
+            "rationale": "교재 그림 4.5(자유도에 따른 t 분포, PDF 149쪽)가 없었다. 본문의 「자유도가 작을수록 t 값이 커져 신뢰구간이 넓어지고, 아주 많아지면 z 에 가까워진다」를 곡선 셋과 95 % 경계 세로선으로 보였다. 경계값 4.30 · 2.57 · 1.96 은 scipy 로 다시 계산했고, mx 의 t₈,₉₅ = 2.306 과 겹치지 않게 자유도 2 · 5 를 골랐다.",
+            "svg": "<svg data-gen='계측공학/figapply3-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 7 640 359.5' role='img' aria-label='가로축 t 위의 종 모양 곡선 셋. 검은 실선은 정규분포(자유도 무한대), 파랑 실선은 자유도 5, 주황 파선은 자유도 2 의 t 분포로, 자유도가 작을수록 가운데가 낮고 꼬리가 두껍다. 가운데 95 % 를 가르는 경계가 정규 1.96, 자유도 5 에서 2.57, 자유도 2 에서 4.30 으로 바깥에 선다'><line x1='84.0' y1='240.0' x2='561.0' y2='240.0' stroke='#3a4252' stroke-width='1.6'/><path d='M572.00 240.00 L561.00 245.50 L561.00 234.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='90.0' y1='246.0' x2='90.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M90.00 18.00 L95.50 29.00 L84.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.0' y1='240.0' x2='320.0' y2='246.0' stroke='#3a4252' stroke-width='1.4'/><text x='320.0' y='270.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>0</text><text x='582.0' y='246.0' font-size='15.8' fill='#1f2933' text-anchor='start'>t</text><text x='104.0' y='24.0' font-size='15.8' fill='#1f2933' text-anchor='start'></text><path d='M90.0 236.8 L91.9 236.7 L93.8 236.6 L95.8 236.5 L97.7 236.4 L99.6 236.4 L101.5 236.3 L103.4 236.2 L105.3 236.1 L107.2 236.0 L109.2 235.9 L111.1 235.8 L113.0 235.7 L114.9 235.6 L116.8 235.4 L118.8 235.3 L120.7 235.2 L122.6 235.1 L124.5 234.9 L126.4 234.8 L128.3 234.7 L130.2 234.5 L132.2 234.4 L134.1 234.2 L136.0 234.0 L137.9 233.9 L139.8 233.7 L141.8 233.5 L143.7 233.3 L145.6 233.1 L147.5 232.9 L149.4 232.7 L151.3 232.5 L153.2 232.3 L155.2 232.0 L157.1 231.8 L159.0 231.6 L160.9 231.3 L162.8 231.0 L164.8 230.7 L166.7 230.4 L168.6 230.1 L170.5 229.8 L172.4 229.5 L174.3 229.1 L176.2 228.7 L178.2 228.4 L180.1 228.0 L182.0 227.5 L183.9 227.1 L185.8 226.7 L187.8 226.2 L189.7 225.7 L191.6 225.2 L193.5 224.6 L195.4 224.1 L197.3 223.5 L199.2 222.9 L201.2 222.2 L203.1 221.5 L205.0 220.8 L206.9 220.1 L208.8 219.3 L210.8 218.5 L212.7 217.6 L214.6 216.7 L216.5 215.8 L218.4 214.8 L220.3 213.8 L222.2 212.7 L224.2 211.5 L226.1 210.3 L228.0 209.1 L229.9 207.8 L231.8 206.4 L233.8 204.9 L235.7 203.4 L237.6 201.8 L239.5 200.1 L241.4 198.3 L243.3 196.5 L245.2 194.5 L247.2 192.5 L249.1 190.4 L251.0 188.1 L252.9 185.8 L254.8 183.3 L256.8 180.8 L258.7 178.1 L260.6 175.3 L262.5 172.4 L264.4 169.4 L266.3 166.2 L268.2 163.0 L270.2 159.6 L272.1 156.1 L274.0 152.5 L275.9 148.8 L277.8 145.0 L279.8 141.2 L281.7 137.2 L283.6 133.2 L285.5 129.2 L287.4 125.1 L289.3 121.1 L291.2 117.0 L293.2 113.0 L295.1 109.1 L297.0 105.3 L298.9 101.7 L300.8 98.2 L302.8 94.9 L304.7 91.8 L306.6 89.0 L308.5 86.5 L310.4 84.4 L312.3 82.6 L314.2 81.2 L316.2 80.1 L318.1 79.5 L320.0 79.3 L321.9 79.5 L323.8 80.1 L325.8 81.2 L327.7 82.6 L329.6 84.4 L331.5 86.5 L333.4 89.0 L335.3 91.8 L337.2 94.9 L339.2 98.2 L341.1 101.7 L343.0 105.3 L344.9 109.1 L346.8 113.0 L348.8 117.0 L350.7 121.1 L352.6 125.1 L354.5 129.2 L356.4 133.2 L358.3 137.2 L360.2 141.2 L362.2 145.0 L364.1 148.8 L366.0 152.5 L367.9 156.1 L369.8 159.6 L371.8 163.0 L373.7 166.2 L375.6 169.4 L377.5 172.4 L379.4 175.3 L381.3 178.1 L383.2 180.8 L385.2 183.3 L387.1 185.8 L389.0 188.1 L390.9 190.4 L392.8 192.5 L394.8 194.5 L396.7 196.5 L398.6 198.3 L400.5 200.1 L402.4 201.8 L404.3 203.4 L406.2 204.9 L408.2 206.4 L410.1 207.8 L412.0 209.1 L413.9 210.3 L415.8 211.5 L417.8 212.7 L419.7 213.8 L421.6 214.8 L423.5 215.8 L425.4 216.7 L427.3 217.6 L429.2 218.5 L431.2 219.3 L433.1 220.1 L435.0 220.8 L436.9 221.5 L438.8 222.2 L440.8 222.9 L442.7 223.5 L444.6 224.1 L446.5 224.6 L448.4 225.2 L450.3 225.7 L452.2 226.2 L454.2 226.7 L456.1 227.1 L458.0 227.5 L459.9 228.0 L461.8 228.4 L463.8 228.7 L465.7 229.1 L467.6 229.5 L469.5 229.8 L471.4 230.1 L473.3 230.4 L475.2 230.7 L477.2 231.0 L479.1 231.3 L481.0 231.6 L482.9 231.8 L484.8 232.0 L486.8 232.3 L488.7 232.5 L490.6 232.7 L492.5 232.9 L494.4 233.1 L496.3 233.3 L498.2 233.5 L500.2 233.7 L502.1 233.9 L504.0 234.0 L505.9 234.2 L507.8 234.4 L509.8 234.5 L511.7 234.7 L513.6 234.8 L515.5 234.9 L517.4 235.1 L519.3 235.2 L521.2 235.3 L523.2 235.4 L525.1 235.6 L527.0 235.7 L528.9 235.8 L530.8 235.9 L532.8 236.0 L534.7 236.1 L536.6 236.2 L538.5 236.3 L540.4 236.4 L542.3 236.4 L544.2 236.5 L546.2 236.6 L548.1 236.7 L550.0 236.8' fill='none' stroke='#D55E00' stroke-width='2.2' stroke-dasharray='7 4' class='guide'/><line x1='517.9' y1='246.0' x2='517.9' y2='235.1' stroke='#D55E00' stroke-width='1.4'/><text x='525.9' y='266.0' font-size='15.8' fill='#D55E00' text-anchor='start'>ν = 2 — 4.30</text><path d='M90.0 239.2 L91.9 239.2 L93.8 239.1 L95.8 239.1 L97.7 239.1 L99.6 239.0 L101.5 239.0 L103.4 238.9 L105.3 238.9 L107.2 238.8 L109.2 238.8 L111.1 238.7 L113.0 238.7 L114.9 238.6 L116.8 238.5 L118.8 238.5 L120.7 238.4 L122.6 238.3 L124.5 238.2 L126.4 238.2 L128.3 238.1 L130.2 238.0 L132.2 237.9 L134.1 237.8 L136.0 237.7 L137.9 237.6 L139.8 237.4 L141.8 237.3 L143.7 237.2 L145.6 237.0 L147.5 236.9 L149.4 236.7 L151.3 236.6 L153.2 236.4 L155.2 236.2 L157.1 236.0 L159.0 235.8 L160.9 235.6 L162.8 235.3 L164.8 235.1 L166.7 234.8 L168.6 234.6 L170.5 234.3 L172.4 234.0 L174.3 233.6 L176.2 233.3 L178.2 232.9 L180.1 232.5 L182.0 232.1 L183.9 231.7 L185.8 231.2 L187.8 230.8 L189.7 230.2 L191.6 229.7 L193.5 229.1 L195.4 228.5 L197.3 227.9 L199.2 227.2 L201.2 226.4 L203.1 225.7 L205.0 224.9 L206.9 224.0 L208.8 223.1 L210.8 222.1 L212.7 221.1 L214.6 220.0 L216.5 218.8 L218.4 217.6 L220.3 216.3 L222.2 215.0 L224.2 213.5 L226.1 212.0 L228.0 210.4 L229.9 208.7 L231.8 206.9 L233.8 205.1 L235.7 203.1 L237.6 201.0 L239.5 198.8 L241.4 196.6 L243.3 194.2 L245.2 191.6 L247.2 189.0 L249.1 186.3 L251.0 183.4 L252.9 180.4 L254.8 177.3 L256.8 174.1 L258.7 170.7 L260.6 167.3 L262.5 163.7 L264.4 160.0 L266.3 156.2 L268.2 152.3 L270.2 148.3 L272.1 144.3 L274.0 140.1 L275.9 136.0 L277.8 131.7 L279.8 127.5 L281.7 123.2 L283.6 118.9 L285.5 114.7 L287.4 110.5 L289.3 106.4 L291.2 102.3 L293.2 98.4 L295.1 94.6 L297.0 90.9 L298.9 87.5 L300.8 84.2 L302.8 81.2 L304.7 78.5 L306.6 76.0 L308.5 73.8 L310.4 71.9 L312.3 70.3 L314.2 69.1 L316.2 68.2 L318.1 67.6 L320.0 67.5 L321.9 67.6 L323.8 68.2 L325.8 69.1 L327.7 70.3 L329.6 71.9 L331.5 73.8 L333.4 76.0 L335.3 78.5 L337.2 81.2 L339.2 84.2 L341.1 87.5 L343.0 90.9 L344.9 94.6 L346.8 98.4 L348.8 102.3 L350.7 106.4 L352.6 110.5 L354.5 114.7 L356.4 118.9 L358.3 123.2 L360.2 127.5 L362.2 131.7 L364.1 136.0 L366.0 140.1 L367.9 144.3 L369.8 148.3 L371.8 152.3 L373.7 156.2 L375.6 160.0 L377.5 163.7 L379.4 167.3 L381.3 170.7 L383.2 174.1 L385.2 177.3 L387.1 180.4 L389.0 183.4 L390.9 186.3 L392.8 189.0 L394.8 191.6 L396.7 194.2 L398.6 196.6 L400.5 198.8 L402.4 201.0 L404.3 203.1 L406.2 205.1 L408.2 206.9 L410.1 208.7 L412.0 210.4 L413.9 212.0 L415.8 213.5 L417.8 215.0 L419.7 216.3 L421.6 217.6 L423.5 218.8 L425.4 220.0 L427.3 221.1 L429.2 222.1 L431.2 223.1 L433.1 224.0 L435.0 224.9 L436.9 225.7 L438.8 226.4 L440.8 227.2 L442.7 227.9 L444.6 228.5 L446.5 229.1 L448.4 229.7 L450.3 230.2 L452.2 230.8 L454.2 231.2 L456.1 231.7 L458.0 232.1 L459.9 232.5 L461.8 232.9 L463.8 233.3 L465.7 233.6 L467.6 234.0 L469.5 234.3 L471.4 234.6 L473.3 234.8 L475.2 235.1 L477.2 235.3 L479.1 235.6 L481.0 235.8 L482.9 236.0 L484.8 236.2 L486.8 236.4 L488.7 236.6 L490.6 236.7 L492.5 236.9 L494.4 237.0 L496.3 237.2 L498.2 237.3 L500.2 237.4 L502.1 237.6 L504.0 237.7 L505.9 237.8 L507.8 237.9 L509.8 238.0 L511.7 238.1 L513.6 238.2 L515.5 238.2 L517.4 238.3 L519.3 238.4 L521.2 238.5 L523.2 238.5 L525.1 238.6 L527.0 238.7 L528.9 238.7 L530.8 238.8 L532.8 238.8 L534.7 238.9 L536.6 238.9 L538.5 239.0 L540.4 239.0 L542.3 239.1 L544.2 239.1 L546.2 239.1 L548.1 239.2 L550.0 239.2' fill='none' stroke='#0072B2' stroke-width='2.2'/><line x1='438.2' y1='272.0' x2='438.2' y2='226.2' stroke='#0072B2' stroke-width='1.4'/><text x='446.2' y='292.0' font-size='15.8' fill='#0072B2' text-anchor='start'>ν = 5 — 2.57</text><path d='M90.0 240.0 L91.9 240.0 L93.8 240.0 L95.8 240.0 L97.7 240.0 L99.6 240.0 L101.5 240.0 L103.4 240.0 L105.3 240.0 L107.2 240.0 L109.2 240.0 L111.1 240.0 L113.0 240.0 L114.9 240.0 L116.8 240.0 L118.8 240.0 L120.7 240.0 L122.6 240.0 L124.5 240.0 L126.4 240.0 L128.3 240.0 L130.2 240.0 L132.2 240.0 L134.1 239.9 L136.0 239.9 L137.9 239.9 L139.8 239.9 L141.8 239.9 L143.7 239.9 L145.6 239.9 L147.5 239.8 L149.4 239.8 L151.3 239.8 L153.2 239.7 L155.2 239.7 L157.1 239.7 L159.0 239.6 L160.9 239.5 L162.8 239.5 L164.8 239.4 L166.7 239.3 L168.6 239.2 L170.5 239.1 L172.4 238.9 L174.3 238.8 L176.2 238.6 L178.2 238.4 L180.1 238.2 L182.0 238.0 L183.9 237.7 L185.8 237.4 L187.8 237.1 L189.7 236.7 L191.6 236.3 L193.5 235.9 L195.4 235.4 L197.3 234.8 L199.2 234.2 L201.2 233.6 L203.1 232.8 L205.0 232.0 L206.9 231.2 L208.8 230.2 L210.8 229.2 L212.7 228.1 L214.6 226.9 L216.5 225.6 L218.4 224.2 L220.3 222.7 L222.2 221.0 L224.2 219.3 L226.1 217.4 L228.0 215.5 L229.9 213.3 L231.8 211.1 L233.8 208.7 L235.7 206.2 L237.6 203.6 L239.5 200.8 L241.4 197.9 L243.3 194.8 L245.2 191.6 L247.2 188.2 L249.1 184.7 L251.0 181.1 L252.9 177.4 L254.8 173.5 L256.8 169.5 L258.7 165.4 L260.6 161.3 L262.5 157.0 L264.4 152.6 L266.3 148.2 L268.2 143.7 L270.2 139.2 L272.1 134.6 L274.0 130.0 L275.9 125.4 L277.8 120.9 L279.8 116.3 L281.7 111.9 L283.6 107.4 L285.5 103.1 L287.4 98.9 L289.3 94.8 L291.2 90.8 L293.2 87.0 L295.1 83.4 L297.0 80.0 L298.9 76.7 L300.8 73.7 L302.8 71.0 L304.7 68.5 L306.6 66.2 L308.5 64.2 L310.4 62.6 L312.3 61.2 L314.2 60.1 L316.2 59.3 L318.1 58.8 L320.0 58.7 L321.9 58.8 L323.8 59.3 L325.8 60.1 L327.7 61.2 L329.6 62.6 L331.5 64.2 L333.4 66.2 L335.3 68.5 L337.2 71.0 L339.2 73.7 L341.1 76.7 L343.0 80.0 L344.9 83.4 L346.8 87.0 L348.8 90.8 L350.7 94.8 L352.6 98.9 L354.5 103.1 L356.4 107.4 L358.3 111.9 L360.2 116.3 L362.2 120.9 L364.1 125.4 L366.0 130.0 L367.9 134.6 L369.8 139.2 L371.8 143.7 L373.7 148.2 L375.6 152.6 L377.5 157.0 L379.4 161.3 L381.3 165.4 L383.2 169.5 L385.2 173.5 L387.1 177.4 L389.0 181.1 L390.9 184.7 L392.8 188.2 L394.8 191.6 L396.7 194.8 L398.6 197.9 L400.5 200.8 L402.4 203.6 L404.3 206.2 L406.2 208.7 L408.2 211.1 L410.1 213.3 L412.0 215.5 L413.9 217.4 L415.8 219.3 L417.8 221.0 L419.7 222.7 L421.6 224.2 L423.5 225.6 L425.4 226.9 L427.3 228.1 L429.2 229.2 L431.2 230.2 L433.1 231.2 L435.0 232.0 L436.9 232.8 L438.8 233.6 L440.8 234.2 L442.7 234.8 L444.6 235.4 L446.5 235.9 L448.4 236.3 L450.3 236.7 L452.2 237.1 L454.2 237.4 L456.1 237.7 L458.0 238.0 L459.9 238.2 L461.8 238.4 L463.8 238.6 L465.7 238.8 L467.6 238.9 L469.5 239.1 L471.4 239.2 L473.3 239.3 L475.2 239.4 L477.2 239.5 L479.1 239.5 L481.0 239.6 L482.9 239.7 L484.8 239.7 L486.8 239.7 L488.7 239.8 L490.6 239.8 L492.5 239.8 L494.4 239.9 L496.3 239.9 L498.2 239.9 L500.2 239.9 L502.1 239.9 L504.0 239.9 L505.9 239.9 L507.8 240.0 L509.8 240.0 L511.7 240.0 L513.6 240.0 L515.5 240.0 L517.4 240.0 L519.3 240.0 L521.2 240.0 L523.2 240.0 L525.1 240.0 L527.0 240.0 L528.9 240.0 L530.8 240.0 L532.8 240.0 L534.7 240.0 L536.6 240.0 L538.5 240.0 L540.4 240.0 L542.3 240.0 L544.2 240.0 L546.2 240.0 L548.1 240.0 L550.0 240.0' fill='none' stroke='#3a4252' stroke-width='2.2'/><line x1='410.2' y1='298.0' x2='410.2' y2='213.4' stroke='#3a4252' stroke-width='1.4'/><text x='418.2' y='318.0' font-size='15.8' fill='#3a4252' text-anchor='start'>정규 — 1.96</text><text x='320.0' y='358.0' font-size='15.8' fill='#8b929c' text-anchor='middle'>세로선은 가운데 95 % 를 가르는 경계 — 자유도가 작을수록 바깥</text></svg>",
+            "afterParagraph": 8
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-04-ci-mean-vs-single-prediction",
+            "belief": "표본 25개에서 95 % 모평균 신뢰구간 12.0 ± 0.46을 얻으면, 다음에 새로 재는 단일 측정값 1개도 95 % 확률로 12.0 ± 0.46 안에 찍힐 것이라 기대합니다.",
+            "refute": "\\(\\pm t_{\\nu,95}\\frac{s_x}{\\sqrt{N}}\\)은 고정된 참평균 \\(x'\\)이 놓일 구간일 뿐이며, 개별 측정값 1개가 떨어지는 95 % 산포 범위는 \\(\\sqrt{N}\\)으로 나누지 않은 \\(\\pm t_{\\nu,95} s_x\\)(이 예에서 5배 넓은 \\(\\pm 2.30\\) 수준)입니다.",
+            "why": "측정 횟수 \\(N\\)을 늘리면 평균의 추정 불확도는 \\(\\frac{1}{\\sqrt{N}}\\)로 줄어들지만, 센서와 공정 자체가 가진 1회 측정의 고유 무작위 산포(\\(\\sigma \\approx s_x\\))는 \\(N\\)을 아무리 늘려도 줄어들지 않기 때문입니다.",
+            "model": "문제가 참평균 \\(x'\\)의 구간을 묻는지(\\(s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}\\) 사용) 개별 측정값 1개의 범위를 묻는지(\\(s_x\\) 사용) 첫 줄에서 구분합니다.",
+            "note": "표본 수 N을 키워 좁아지는 것은 모평균의 신뢰구간이지 다음 단일 측정값 1개가 찍히는 산포 폭이 아닙니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch04-ci-01",
+            "title": "기존 데이터 복사와 독립 반복 측정의 차이",
+            "prompt": "10회 측정한 압력 기록을 그대로 복사해 40행으로 붙여 넣으면 공식상 \\(\\sqrt{N}\\)이 2배 커지는데, 실제로 평균의 정밀도가 2배 좋아졌다고 볼 수 있나요?",
+            "answer": "볼 수 없습니다. 복사한 행은 원래 측정값과 함께 움직이는 종속 자료라 새로운 독립 정보가 늘지 않으므로, 실제 자유도와 평균의 표준오차는 10회 기준 그대로입니다."
+          },
+          {
+            "id": "wu-ch04-ci-02",
+            "title": "신뢰수준 하향 조정과 측정 정밀도의 구별",
+            "prompt": "같은 표본 자료에서 95 % 대신 90 % 신뢰구간을 계산해 구간 폭을 좁혔습니다. 이 결과를 보고 '측정 정밀도가 향상되었다'고 보고해도 될까요?",
+            "answer": "안 됩니다. 표본평균과 평균의 표준편차 \\(s_{x\\mathrm{avg}}\\)는 그대로이며, 신뢰수준(확률 기준)을 낮춰 구간을 좁게 잡았을 뿐 측정 자체의 정밀도는 변하지 않았습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "모평균 신뢰구간 대 단일 측정값 산포 대역 구분",
+          "prompt": "25회 측정으로 95 % 모평균 신뢰구간 \\(50.0 \\pm 0.80\\,\\mathrm{kPa}\\)을 얻었습니다. 직후 새로 잰 단일 측정값 1개가 \\(51.5\\,\\mathrm{kPa}\\)로 나왔을 때의 해석과 반폭을 절반으로 줄이는 표본 전략을 고르시오.",
+          "slot1Label": "1. 51.5 kPa 단일 측정값의 정상 여부 판정",
+          "slot1": [
+            "모평균 신뢰구간을 벗어났으므로 즉시 계산 오류나 센서 고장으로 판정",
+            "개별 1회 산포 대역(약 ±4.0 kPa) 안이므로 정상적 무작위 산포 가능",
+            "표본 수를 25개에서 2배로 늘리면 개별 측정값의 산포 대역도 절반으로 축소"
+          ],
+          "slot2Label": "2. 모평균 신뢰구간 반폭을 절반(±0.40 kPa)으로 줄이는 방법",
+          "slot2": [
+            "표본 수를 약 2배(50개)로 증대",
+            "표본 수를 약 4배(100개)로 증대",
+            "기존 25개 자료를 4번 복사해 100개로 집계"
+          ],
+          "ans1": "개별 1회 산포 대역(약 ±4.0 kPa) 안이므로 정상적 무작위 산포 가능",
+          "ans2": "표본 수를 약 4배(100개)로 증대",
+          "okMsg": "정확합니다. 개별 1회 산포는 \\(\\sqrt{N}\\)으로 나누지 않은 \\(\\pm t s_x\\)로 5배 넓으며, 모평균 반폭은 \\(\\frac{1}{\\sqrt{N}}\\)에 비례하므로 절반으로 줄이려면 표본 수를 4배(100개)로 늘려야 합니다.",
+          "errMsg": "모평균 신뢰구간과 개별 1회 산포 대역은 \\(\\sqrt{N}\\)배 차이 나며, 반폭을 \\(\\frac{1}{k}\\)배 줄이려면 표본이 \\(k^2\\)배 필요합니다."
+        },
+        "workedExample": {
+          "id": "we-ch04-ci-sample-size",
+          "title": "유량 반복 측정의 95 % 참평균 신뢰구간 산출과 반폭 절반 역설계",
+          "given": "측정값이 정규분포를 따르는 배관 유량을 독립적으로 \\(N = 25\\)회 반복 측정해 표본평균 \\(x_{\\mathrm{avg}} = 40.0\\,\\mathrm{L/min}\\), 표본표준편차 \\(s_x = 1.50\\,\\mathrm{L/min}\\)을 얻었습니다. 자유도 \\(\\nu = 24\\), 신뢰수준 95 %의 스튜던트 t 임계값은 \\(t_{24,95} = 2.064\\)입니다.",
+          "objectives": [
+            "lo3",
+            "lo4"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 평균의 표준편차 \\(s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}\\)을 구하면 ___BLANK_1___ 입니다.",
+              "ans": "\\(0.300\\,\\mathrm{L/min}\\)",
+              "explain": "\\(s_{x\\mathrm{avg}} = \\frac{1.50}{\\sqrt{25}} = \\frac{1.50}{5} = 0.300\\,\\mathrm{L/min}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 참평균 95 % 신뢰구간의 반폭 \\(t_{24,95}\\,s_{x\\mathrm{avg}}\\)은(유효숫자 3자리) ___BLANK_2___ 입니다.",
+              "ans": "\\(0.619\\,\\mathrm{L/min}\\)",
+              "explain": "\\(t_{24,95}\\,s_{x\\mathrm{avg}} = 2.064 \\times 0.300 = 0.6192 \\approx 0.619\\,\\mathrm{L/min}\\)이므로 참평균 신뢰구간은 \\(40.0 \\pm 0.619\\,\\mathrm{L/min}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 같은 공정 산포(\\(s_x = 1.50\\,\\mathrm{L/min}\\))에서 참평균 신뢰구간 반폭을 절반으로 줄이기 위해 표본 수 제곱비 법칙으로 추정한 필요 표본 수는 ___BLANK_3___ 개입니다.",
+              "ans": "\\(100\\)",
+              "explain": "반폭을 \\(\\frac{1}{2}\\)배(\\(k = 2\\))로 줄이려면 \\(N_{\\mathrm{new}} \\approx k^2 N_{\\mathrm{old}} = 2^2 \\times 25 = 100\\)개가 필요합니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "z-score",
+        "kind": "summary",
+        "topic": "확률분포",
+        "name": "정규분포의 z값",
+        "latex": "z = \\frac{x-x'}{\\sigma}",
+        "variables": {
+          "z": "표준화된 값(z값)",
+          "x": "관심 있는 값",
+          "x'": "참평균",
+          "\\sigma": "참표준편차"
+        },
+        "derivationSteps": [
+          "측정값 x가 참평균 \\(x'\\)로부터 얼마나(표준편차 몇 개만큼) 떨어져 있는지로 표준화하면 \\(z = \\frac{x-x'}{\\sigma}\\)를 얻습니다.",
+          "z값을 표준정규분포표에서 찾으면, 그 값까지의 누적확률을 알 수 있습니다."
+        ],
+        "assumptions": [
+          "변수 x가 정규분포를 따른다고 전제"
+        ],
+        "notes": "두 값 사이의 확률은 각 값의 z값에 대응하는 누적확률의 차이로 구합니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-z-r1",
+            "stage": "recall",
+            "prompt": "평균이 50, 표준편차가 5인 정규분포에서 값 60의 z값은 ___입니다.",
+            "answer": "2",
+            "explanation": "\\(z = \\frac{60-50}{5} = 2\\)입니다."
+          }
+        ]
+      },
+      {
+        "id": "sample-mean-stddev",
+        "kind": "summary",
+        "topic": "표본 통계",
+        "name": "표본평균과 표본표준편차",
+        "latex": [
+          "x_{avg} = \\frac{1}{N}\\sum_{i=1}^{N} x_i",
+          "s_x = \\sqrt{\\frac{1}{N-1}\\sum_{i=1}^{N}(x_i-x_{avg})^2}"
+        ],
+        "variables": {
+          "x_{avg}": "표본평균",
+          "s_x": "표본표준편차",
+          "N": "표본 개수",
+          "x_i": "개별 측정값"
+        },
+        "derivationSteps": [
+          "표본평균은 N개 측정값의 산술평균으로 정의합니다: \\(x_{avg} = \\frac{1}{N}\\sum_{i=1}^{N} x_i\\)",
+          "표본분산은 각 값이 표본평균으로부터 벗어난 정도를 제곱해 평균 내되, 자유도 \\(N-1\\)로 나눕니다. 표본표준편차는 그 제곱근입니다: \\(s_x = \\sqrt{\\frac{1}{N-1}\\sum_{i=1}^{N}(x_i-x_{avg})^2}\\)"
+        ],
+        "assumptions": [
+          "N개의 측정값이 같은 모집단에서 독립적으로 뽑혔다고 전제"
+        ],
+        "notes": "자유도 \\(\\nu = N-1\\)입니다 — 표본평균을 먼저 계산해 쓰기 때문에 하나가 줄어듭니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-sms-r1",
+            "stage": "recall",
+            "prompt": "측정값이 5개(N=5)일 때, 표본표준편차 계산의 자유도는 ___입니다.",
+            "answer": "4",
+            "explanation": "자유도 ν = N-1 = 5-1 = 4입니다."
+          }
+        ]
+      },
+      {
+        "id": "confidence-interval",
+        "kind": "summary",
+        "topic": "표본 통계",
+        "name": "평균의 표준편차와 신뢰구간",
+        "latex": [
+          "s_{xavg} = \\frac{s_x}{\\sqrt{N}}",
+          "x' = x_{avg} \\pm t_{\\nu,P}\\,s_{xavg}"
+        ],
+        "variables": {
+          "s_{xavg}": "평균의 표준편차",
+          "s_x": "표본표준편차",
+          "N": "표본 개수",
+          "t_{\\nu,P}": "자유도 ν, 신뢰수준 P에서의 t계수",
+          "x'": "참평균(추정 범위)"
+        },
+        "derivationSteps": [
+          "표본평균 자체의 흩어짐 정도는 표본표준편차를 표본 개수의 제곱근으로 나눈 값으로 나타냅니다: \\(s_{xavg} = \\frac{s_x}{\\sqrt{N}}\\)",
+          "표본 개수가 유한할 때는 t계수를 곱한 범위로 참평균의 신뢰구간을 나타냅니다: \\(x' = x_{avg} \\pm t_{\\nu,P}\\,s_{xavg}\\)"
+        ],
+        "assumptions": [
+          "측정값이 정규분포를 따르는 모집단에서 뽑혔다고 전제"
+        ],
+        "notes": "표본 개수 N이 커질수록 \\(s_{xavg}\\)가 작아지고, \\(t_{\\nu,P}\\)도 표준정규분포의 z값에 가까워져 신뢰구간이 좁아집니다.",
+        "comprehensionChecks": [
+          {
+            "id": "cc-f-ci-r1",
+            "stage": "recall",
+            "prompt": "표본표준편차가 8이고 표본 개수가 4개일 때, 평균의 표준편차는 ___입니다.",
+            "answer": "4",
+            "explanation": "\\(s_{xavg} = \\frac{8}{\\sqrt{4}} = \\frac{8}{2} = 4\\)입니다."
+          }
+        ]
+      },
+      {
+        "id": "t-confidence-interval",
+        "sectionRef": "sec-confidence-interval",
+        "kind": "derivation",
+        "topic": "표본 통계",
+        "name": "모평균의 유한 표본 t-신뢰구간 유도",
+        "latex": "\\bar{x} - t_{\\nu, P}\\frac{s_x}{\\sqrt{N}} \\le \\mu \\le \\bar{x} + t_{\\nu, P}\\frac{s_x}{\\sqrt{N}}",
+        "appliesTo": "정규모집단의 독립표본에서 모표준편차 \\(\\sigma\\)를 몰라 \\(s_x\\)로 대신해 모평균의 양측 신뢰구간을 구하는 경우",
+        "variables": {
+          "\\bar{x}": "표본평균",
+          "s_x": "표본표준편차",
+          "N": "표본 개수",
+          "\\nu": "자유도 (\\(N-1\\))",
+          "t_{\\nu, P}": "양측 신뢰수준 P의 t-임계값"
+        },
+        "assumptions": [
+          "표본은 정규분포를 따르는 모집단에서 독립 추출되었습니다"
+        ],
+        "derivationSteps": [
+          {
+            "text": "같은 모집단에서 독립적으로 뽑은 관측값들의 분산을 더한 뒤 표본 수의 제곱으로 나누고 제곱근을 취합니다.",
+            "equations": [
+              "\\sigma_{\\bar{x}} = \\frac{\\sigma}{\\sqrt{N}}"
+            ]
+          },
+          {
+            "text": "정규모집단에서 뽑은 독립표본이라면 모표준편차 대신 표본표준편차를 넣은 통계량이 자유도 \\(\\nu = N-1\\)인 t 분포를 따릅니다.",
+            "equations": [
+              "t = \\frac{\\sqrt{N}(\\bar{x} - \\mu)}{s_x}"
+            ]
+          },
+          {
+            "text": "양측 신뢰수준 P의 범위를 모평균에 대해 정리해 신뢰구간을 얻습니다.",
+            "equations": [
+              "-t_{\\nu,P} \\le \\frac{\\sqrt{N}(\\bar{x}-\\mu)}{s_x} \\le t_{\\nu,P}",
+              "\\bar{x} - t_{\\nu,P}\\frac{s_x}{\\sqrt{N}} \\le \\mu \\le \\bar{x} + t_{\\nu,P}\\frac{s_x}{\\sqrt{N}}"
+            ]
+          }
+        ],
+        "notes": "\\(N \\ge 30\\)이면 t-임계값이 정규분포 \\(z\\)값에 가까워지지만, \\(N\\)이 작을수록 꼬리가 두꺼운 t-분포를 써야 구간이 과소 추정되지 않습니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch04-pr01",
+      "section": "sec-sample-mean-stddev",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 영문 문항이다 — 다섯 값의 합 50.5 를 5 로 나누는 손셈이고, 10.1 은 측정값 자릿수를 그대로 따른 것이다"
+      },
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "부품 길이 [mm]를 다섯 번 잰 값이 10.1, 10.3, 9.9, 10.2, 10입니다. 표본 평균 [mm]을 구하시오.",
+      "solutionTemplate": "구할 것: x_{\\mathrm{avg}}\\ [\\mathrm{mm}] · 조건: N = 5,\\ x = \\{10.1,\\,10.3,\\,9.9,\\,10.2,\\,10.0\\}\\ \\mathrm{mm}\nx_{avg} = \\frac{50.5}{5} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "표본평균은 모든 값을 더해 N으로 나눔",
+          "answer": "10.1 mm",
+          "explanation": "\\(\\frac{50.5}{5} = 10.1\\) mm 입니다"
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "sample-mean-stddev"
+      ],
+      "ramp": 1,
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch04-pr02",
+      "section": "sec-normal-distribution",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "어떤 변수가 평균 50, 표준편차 5인 정규분포를 따릅니다. 값 42.5의 z 점수를 구하시오.",
+      "solutionTemplate": "구할 것: z · 조건: x = 42.5,\\ x' = 50,\\ \\sigma = 5\n기호: \\(z\\): 표준 정규 변수 · \\(x'\\): 모평균\nz = \\frac{x-x'}{\\sigma} = \\frac{42.5-50}{5} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "z값 정의식에 값을 대입",
+          "answer": "-1.50",
+          "explanation": "\\(\\frac{42.5-50}{5} = -1.50\\)입니다",
+          "figureSlot": "fig-04-pr02-slot"
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "z-score"
+      ],
+      "diagrams": [
+        {
+          "id": "fig-04-pr02",
+          "revealMode": "values",
+          "kind": "illustrative",
+          "title": "평균 50, 표준편차 5인 정규분포에서 값 42.5",
+          "rationale": "z값 계산에 필요한 세 값을 직접 제시한다.",
+          "svg": "<svg viewBox='0 45.5 480 157' xmlns='http://www.w3.org/2000/svg'><rect y='45.5' width='480' height='157' fill='#f2f5ee' rx='10'/><polyline points='121.0,119.8 125.2,119.8 129.5,119.6 133.8,119.5 138.0,119.2 142.2,118.9 146.5,118.4 150.8,117.8 155.0,116.9 159.2,115.8 163.5,114.4 167.8,112.7 172.0,110.5 176.2,107.9 180.5,104.9 184.8,101.3 189.0,97.3 193.2,92.8 197.5,88.0 201.8,82.8 206.0,77.5 210.2,72.3 214.5,67.2 218.8,62.4 223.0,58.2 227.2,54.8 231.5,52.2 235.8,50.5 240.0,50.0 244.2,50.5 248.5,52.2 252.8,54.8 257.0,58.2 261.2,62.4 265.5,67.2 269.8,72.3 274.0,77.5 278.2,82.8 282.5,88.0 286.8,92.8 291.0,97.3 295.2,101.3 299.5,104.9 303.8,107.9 308.0,110.5 312.2,112.7 316.5,114.4 320.8,115.8 325.0,116.9 329.2,117.8 333.5,118.4 337.8,118.9 342.0,119.2 346.2,119.5 350.5,119.6 354.8,119.8 359.0,119.8' fill='none' stroke='#2c3a44' stroke-width='2' stroke-linejoin='round'/><line x1='114.2' y1='120' x2='365.8' y2='120' stroke='#3a4252' stroke-width='1.6'/><line x1='240' y1='120' x2='240' y2='50.0' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='5 4' class='datum'/><line x1='240' y1='120' x2='240' y2='125' stroke='#3a4252' stroke-width='1.4'/><text data-reveal='1' x='240' y='140' font-size='11.81' text-anchor='middle' fill='#2c3a44'>평균 50</text><line x1='189.0' y1='120' x2='189.0' y2='97.3' stroke='#a04432' stroke-width='2'/><circle cx='189.0' cy='97.3' r='4' fill='#a04432'/><text data-reveal='1' x='178' y='88' font-size='11.81' text-anchor='end' fill='#a04432'>x = 42.5</text><text data-reveal='1' x='240' y='162' font-size='11.81' text-anchor='middle' fill='#2c3a44'>σ = 5</text><text x='240' y='195' text-anchor='middle' font-size='11.81' font-weight='700' fill='#2c3a44'>z = <tspan id='fig-04-pr02-slot'>?</tspan></text></svg>",
+          "numericLabels": "intentional",
+          "groundClass": "other"
+        }
+      ],
+      "ramp": 1,
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch04-pr04",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "section": "sec-confidence-interval",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "전압 측정값이 정규분포를 따른다고 보고 독립적으로 여섯 번 재서 표본평균 4.2 V, 표본표준편차 0.15 V 를 얻었습니다. t 계수는 표에서 자유도 5, 신뢰수준 95 % 로 2.571 을 읽었습니다. 참평균의 신뢰구간을 구하고, 표본 수를 늘리면 구간이 어떻게 달라지는지 판단하시오.",
+      "diagrams": [],
+      "noDiagramReason": "불필요(기준 ⑷) — 평균의 표준편차에서 구간 반폭을 거쳐 양끝을 내는 계산이라 그릴 형상이 없다.",
+      "solutionTemplate": "구할 것: x'\\ [\\mathrm{V}],\\ N\\ \\text{증가 시 신뢰구간 변화 판정} · 조건: N = 6,\\ x_{\\mathrm{avg}} = 4.2\\ \\mathrm{V},\\ s_x = 0.15\\ \\mathrm{V},\\ t_{5,95} = 2.571\n기호: \\(t_{\\nu,95}\\): 신뢰수준 95 % 스튜던트 \\(t\\) 계수\n➜ 자유도는 표본 수에서 하나를 뺀 값입니다\n \\(\\nu=N-1=6-1\\) = ___BLANK_1___\n➜ 평균의 표준편차는 표본표준편차를 표본 수의 제곱근으로 나눕니다\n \\(s_{xavg}=\\frac{s_x}{\\sqrt{N}}=\\frac{0.15}{\\sqrt{6}}\\) = ___BLANK_2___\n➜ 구간의 반폭은 t 계수에 평균의 표준편차를 곱한 값입니다\n \\(t_{\\nu,P}\\,s_{xavg}=2.571\\times___@BLANK_2___\\) = ___BLANK_3___\n➜ 표본평균에서 반폭만큼 양쪽으로 벌립니다\n \\(x'=x_{avg}\\pm t_{\\nu,P}\\,s_{xavg}=4.2\\pm___@BLANK_3___\\) = ___BLANK_4___\n➜ 표본 수를 늘리면 \\(s_{xavg}\\) 와 t 계수가 어떻게 바뀌는지 따져 봅니다\n 표본 수를 늘리면 구간은 ___BLANK_5___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "6 에서 1 을 뺍니다",
+          "answer": "5",
+          "explanation": "자유도 5 로 t 표의 행을 정했습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "0.15 를 6 의 제곱근으로 나눕니다",
+          "answer": "0.0612 V",
+          "explanation": "표본평균 하나가 흩어지는 정도입니다. 개별 측정값의 흩어짐 0.15 V 보다 작습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "2.571 에 0.0612 를 곱합니다",
+          "answer": "0.1574 V",
+          "explanation": "t 계수가 2.571 로 z 의 1.96 보다 큰 것은 표본이 적어서입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "4.2 에서 0.1574 를 빼고 더합니다",
+          "answer": "4.04 V ~ 4.36 V",
+          "explanation": "참평균이 이 구간 안에 있다고 95 % 신뢰로 말할 수 있습니다."
+        },
+        {
+          "id": "BLANK_5",
+          "hint": "N 이 커지면 \\(s_{xavg}\\) 는 작아지고 t 계수는 z 쪽으로 줄어듭니다",
+          "answer": "좁아집니다",
+          "explanation": "두 인자가 같은 방향으로 움직여 구간이 좁아집니다. 측정을 더 할수록 참평균의 위치를 더 좁게 말할 수 있습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "confidence-interval"
+      ],
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch04-pr03",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "section": "sec-sample-mean-stddev",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "관 벽 두께를 다섯 번 재서 2.52, 2.48, 2.55, 2.5, 2.45 mm 를 얻었습니다. 표본표준편차를 구하고, 편차 제곱의 합을 나눌 분모를 어떻게 잡아야 하는지도 판단하시오.",
+      "diagrams": [],
+      "noDiagramReason": "불필요(기준 ⑷) — 평균, 편차 제곱의 합, 분모 선택으로 이어지는 계산이라 그릴 형상이 없다.",
+      "solutionTemplate": "구할 것: x_{\\mathrm{avg}}\\ [\\mathrm{mm}],\\ \\nu,\\ s_x\\ [\\mathrm{mm}] · 조건: x = \\{2.52,\\,2.48,\\,2.55,\\,2.5,\\,2.45\\}\\ \\mathrm{mm},\\ N = 5\n기호: \\(s_x\\): 표본표준편차 · \\(\\nu = N - 1\\): 자유도\n➜ 표본평균은 값을 더해 개수로 나눕니다\n \\(x_{avg}=\\frac{2.52+2.48+2.55+2.5+2.45}{5}\\) = ___BLANK_1___\n➜ 각 값이 평균에서 벗어난 정도를 제곱해 더합니다\n \\(\\sum(x_i-x_{avg})^2=0.02^2+(-0.02)^2+0.05^2+0^2+(-0.05)^2\\) = ___BLANK_2___\n➜ 평균을 먼저 계산해 썼으므로 자유로운 값이 하나 줄어듭니다. 제곱의 합을 나눌 분모는 ___BLANK_3___\n➜ 고른 분모로 나눈 뒤 제곱근을 취합니다\n \\(s_x=\\sqrt{\\frac{___@BLANK_2___}{5-1}}\\) = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "합 12.50 을 5 로 나눕니다",
+          "answer": "2.50 mm",
+          "explanation": "다섯 값의 중심이 2.50 mm 입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "0.0004, 0.0004, 0.0025, 0, 0.0025 를 더합니다",
+          "answer": "0.00580\\ \\mathrm{mm^2}",
+          "explanation": "편차를 제곱하면 부호가 사라져 흩어진 정도만 남습니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "자유도 \\(\\nu\\) 를 떠올립니다",
+          "answer": "N−1 로 나눕니다",
+          "explanation": "표본평균이 자료에서 이미 정해져 자유도가 \\(\\nu=N-1=4\\) 입니다. N 으로 나누면 흩어진 정도를 작게 잡습니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "0.00580 을 4 로 나눈 값의 제곱근입니다",
+          "answer": "0.0381 mm",
+          "explanation": "N 으로 나눴다면 0.0341 mm 로 더 작게 나왔을 값입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "sample-mean-stddev"
+      ],
+      "objectives": [
+        "lo3"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch04-q01",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 네 측정값의 평균을 내고 편차를 제곱해 더하는 계산이라 그릴 형상이 없습니다. 표본표준편차가 무엇을 재는 값인지는 이 장의 공식 카드가 정본입니다.",
+      "relatedFormulas": [
+        "sample-mean-stddev"
+      ],
+      "difficulty": "basic",
+      "prompt": "저항기의 저항값 [Ω]을 네 번 측정한 값이 100.2, 99.8, 100.5, 99.5입니다. 표본평균과 표본표준편차를 구하시오.",
+      "answer": "x_avg = 100.0 Ω; s_x ≈ 0.440 Ω",
+      "solutionOutline": [
+        "\\(x_{avg} = \\frac{100.2+99.8+100.5+99.5}{4} = \\frac{400.0}{4} = 100.0\\) Ω",
+        "편차 제곱합은 \\(0.04+0.04+0.25+0.25 = 0.58\\)이고, 자유도 N-1=3이므로 \\(s_x = \\sqrt{\\frac{0.58}{3}} \\approx 0.440\\) Ω"
+      ],
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "hint",
+      "ramp": 4,
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-sample-mean-stddev",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch04-q02",
+      "noDiagramReason": "안 그립니다(기준 ⑵) — 평균에서 표준편차 몇 배까지가 전체의 몇 할인지는 이 장 이론 절의 정규분포 삽화가 이미 보여 줍니다. 이 문항은 주어진 두 경계가 그 삽화의 어느 구간인지 알아보는 자리입니다.",
+      "relatedFormulas": [
+        "z-score"
+      ],
+      "difficulty": "intermediate",
+      "prompt": "한 묶음의 스프링 상수가 평균 \\(200\\,\\mathrm{N/m}\\), 표준편차 \\(8\\,\\mathrm{N/m}\\)인 정규분포를 따릅니다. 정규분포에서 \\(\\pm 1\\sigma\\)가 약 68.3 %, \\(\\pm 2\\sigma\\)가 약 95.5 %를 덮는 규칙을 써서, 무작위로 고른 스프링의 상수가 \\(184\\)에서 \\(216\\,\\mathrm{N/m}\\) 사이에 들 확률을 구하시오.",
+      "answer": "약 95.5 %",
+      "solutionOutline": [
+        "184와 216은 각각 평균 200에서 −16, +16만큼 떨어져 있고, \\(\\frac{16}{8}=2\\)이므로 이 구간은 정확히 \\(\\pm2\\sigma\\) 구간입니다",
+        "정규분포에서 \\(\\pm2\\sigma\\) 구간은 전체의 약 95.5 %를 포함하므로, 확률은 약 95.5 %입니다"
+      ],
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "hint",
+      "ramp": 4,
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-normal-distribution",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch04-q03",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 표본표준편차를 표본 수의 제곱근으로 나누고 표본 수를 네 배로 늘려 다시 나누는 계산입니다. 표본이 늘수록 평균의 흩어짐이 줄어든다는 것은 그 식 자체가 말해 줍니다.",
+      "relatedFormulas": [
+        "confidence-interval"
+      ],
+      "difficulty": "intermediate",
+      "prompt": "전압 신호를 16회 측정한 표본의 표본표준편차가 \\(s_x = 0.4\\,\\mathrm{V}\\)입니다. (a) 평균의 표준편차를 구하시오. (b) \\(s_x\\)가 같을 때 측정 횟수를 64회로 늘리면 새로운 평균의 표준편차는 얼마이며 (a)와 어떻게 비교되는지 답하시오.",
+      "answer": "(a) 0.1000 V; (b) 0.0500 V — (a)의 절반",
+      "solutionOutline": [
+        "(a) \\(s_{xavg} = \\frac{s_x}{\\sqrt{N}} = \\frac{0.40}{\\sqrt{16}} = \\frac{0.40}{4} = 0.100\\) V",
+        "(b) \\(s_{xavg} = \\frac{0.40}{\\sqrt{64}} = \\frac{0.40}{8} = 0.0500\\) V. 표본 개수가 4배(16→64)로 늘었는데 표본 개수의 제곱근(\\(\\sqrt{N}\\)) 관계 때문에 \\(s_{xavg}\\)는 절반(2배 감소)이 됩니다"
+      ],
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "hint",
+      "ramp": 4,
+      "objectives": [
+        "lo4"
+      ],
+      "section": "sec-confidence-interval",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch04-q04",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 평균, 표준편차, 평균의 표준편차, 구간 반폭으로 이어지는 계산이라 그릴 형상이 없습니다. 구간이 무엇을 뜻하는지는 이 장의 공식 카드가 정본입니다.",
+      "relatedFormulas": [
+        "sample-mean-stddev",
+        "confidence-interval"
+      ],
+      "difficulty": "advanced",
+      "prompt": "공진 주파수 측정값이 정규분포를 따른다고 가정합니다. 독립적으로 다섯 번 측정한 주파수 [Hz]는 120.4, 119.6, 120.9, 119.8, 120.3입니다. 자유도 \\(\\nu = 4\\), 95 % 신뢰수준에서 \\(t = 2.776\\)을 써서 참평균의 95 % 신뢰구간을 구하고, 공칭값 120 Hz가 이 자료와 양립하는지 판정하시오.",
+      "answer": "신뢰구간은 \\(120.2 \\pm 0.639\\) Hz(약 119.6 ~ 120.8 Hz)입니다. 공칭값 120 Hz와 모순되지 않습니다.",
+      "solutionOutline": [
+        "구할 것: 참평균의 95 % 신뢰구간과 공칭값 120 Hz 와의 일치 판정 · 조건: \\(N=5\\), \\(t_{4,95}=2.776\\)",
+        "표본평균을 구합니다: \\(x_{avg}=\\frac{120.4+119.6+120.9+119.8+120.3}{5}=120.2\\) Hz",
+        "표본표준편차를 구합니다: \\(s_x=\\sqrt{\\frac{0.2^2+0.6^2+0.7^2+0.4^2+0.1^2}{4}}=\\sqrt{\\frac{1.06}{4}}=0.515\\) Hz",
+        "평균의 표준편차를 구합니다: \\(s_{xavg}=\\frac{s_x}{\\sqrt{N}}=\\frac{0.515}{\\sqrt{5}}=0.230\\) Hz",
+        "구간을 세웁니다: \\(x'=x_{avg}\\pm t_{\\nu,P}\\,s_{xavg}=120.2\\pm2.776\\times0.230=120.2\\pm0.639\\) Hz",
+        "공칭값과 표본평균의 거리 \\(|120-120.2|=0.2\\) Hz가 반폭 0.639 Hz보다 작습니다. 이것만으로 참평균이 정확히 120 Hz라고 입증한 것은 아닙니다."
+      ],
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "hint",
+      "ramp": 4,
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "section": "sec-confidence-interval",
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch04-cp01",
+      "section": "sec-sample-mean-stddev",
+      "checkpoint": {
+        "range": "1~3절",
+        "minutes": 8,
+        "sections": [
+          "sec-population-sample",
+          "sec-normal-distribution",
+          "sec-sample-mean-stddev"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "relatedFormulas": [
+        "sample-mean-stddev",
+        "z-score"
+      ],
+      "prompt": "축 지름을 네 번 반복 측정한 값이 10.1, 9.9, 10.0, 10.4 mm입니다. (a) 표본평균 \\(x_{\\mathrm{avg}}\\), 자유도 \\(\\nu\\), 표본표준편차 \\(s_x\\) [mm]를 구하시오. (b) \\(\\sum (x_i - x_{\\mathrm{avg}}) = 0\\)을 확인해 분모에 \\(N - 1\\)을 쓰는 이유를 설명하고, 평균 10.0 mm, 표준편차 0.2 mm인 정규 모집단에서 9.6~10.4 mm 구간 비율을 답하시오.",
+      "answer": "(a) 표본평균 \\(x_{\\mathrm{avg}} = 10.10\\,\\mathrm{mm}\\), 자유도 \\(\\nu = 3\\), 표본표준편차 \\(s_x = 0.216\\,\\mathrm{mm}\\)입니다. (b) 네 편차의 합이 0으로 제약되어 독립 편차가 \\(N - 1 = 3\\)개뿐이므로 분모에 \\(N - 1\\)을 쓰며, 주어진 구간은 \\(x' \\pm 2\\sigma\\)에 해당하므로 정규분포 비율은 약 \\(95.5\\,\\%\\)입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 표본평균과 자유도를 계산합니다.",
+          "equations": [
+            "x_{\\mathrm{avg}} = \\frac{10.1 + 9.9 + 10.0 + 10.4}{4} = 10.10\\,\\mathrm{mm}",
+            "\\nu = 4 - 1 = 3"
+          ]
+        },
+        {
+          "text": "(a) 네 편차의 제곱합을 자유도 3으로 나누어 표본표준편차를 구합니다.",
+          "equations": [
+            "s_x = \\sqrt{\\frac{0^2 + (-0.2)^2 + (-0.1)^2 + 0.3^2}{3}} = \\sqrt{\\frac{0.14}{3}} \\approx 0.216\\,\\mathrm{mm}"
+          ]
+        },
+        "(b) 네 편차 \\(0.0, -0.2, -0.1, +0.3\\,\\mathrm{mm}\\)의 합이 정확히 0이므로 3개가 정해지면 마지막 1개는 자동 고정됩니다.",
+        "(b) \\(9.6\\)에서 \\(10.4\\,\\mathrm{mm}\\)는 \\(10.0 \\pm 2(0.2) = x' \\pm 2\\sigma\\) 구간이므로 포함 비율은 약 \\(95.5\\,\\%\\)입니다.",
+        "(종합) 네 측정값의 전체 폭이 \\(0.5\\,\\mathrm{mm}\\)이고 표본표준편차 \\(0.216\\,\\mathrm{mm}\\)는 폭의 절반 이하라 수치 크기가 타당합니다."
+      ],
+      "noDiagramReason": "소표본 4개의 통계량 산출과 정규 구간 비율 판정 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "objectives": [
+        "lo1",
+        "lo2",
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch04-cp02",
+      "section": "sec-confidence-interval",
+      "checkpoint": {
+        "range": "3~4절",
+        "minutes": 8,
+        "sections": [
+          "sec-sample-mean-stddev",
+          "sec-confidence-interval"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "relatedFormulas": [
+        "confidence-interval",
+        "sample-mean-stddev"
+      ],
+      "prompt": "정규분포를 따르는 압력 측정값을 독립적으로 \\(N = 16\\)개 얻었습니다. 이 자료에서 \\(x_{\\mathrm{avg}} = 50.0\\,\\mathrm{kPa}\\), \\(s_x = 2.0\\,\\mathrm{kPa}\\), \\(t_{15,95} = 2.131\\)이 주어졌습니다. (a) 평균의 표준편차 \\(s_{x\\mathrm{avg}}\\)와 참평균 \\(x'\\)의 95 % 신뢰구간 [kPa]을 구하시오. (b) 단일 측정값의 95 %가 이 구간 안에 들어오는지 판정하고, 표본표준편차와 \\(t\\) 임계값을 고정한 근사에서 구간 폭을 절반으로 줄이는 데 필요한 표본 수를 추정하시오.",
+      "answer": "(a) 평균의 표준편차는 \\(s_{x\\mathrm{avg}} = 0.500\\,\\mathrm{kPa}\\)이고, 참평균 신뢰구간은 \\(50.0 \\pm 1.066\\,\\mathrm{kPa}\\)입니다. (b) 개별 1회 측정값의 산포 반폭은 \\(\\pm 4.26\\,\\mathrm{kPa}\\)로 4배 넓습니다. 평균의 신뢰구간을 개별 측정값의 구간으로 해석할 수 없습니다. 신뢰구간 반폭을 절반으로 줄이려면 표본이 약 64개 필요합니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 표본표준편차를 \\(\\sqrt{N}\\)으로 나누어 평균의 표준편차와 신뢰구간 반폭을 구합니다.",
+          "equations": [
+            "s_{x\\mathrm{avg}} = \\frac{2.0}{\\sqrt{16}} = 0.500\\,\\mathrm{kPa}",
+            "t_{15,95} s_{x\\mathrm{avg}} = (2.131)(0.500) = 1.066\\,\\mathrm{kPa}"
+          ]
+        },
+        {
+          "text": "(b) 계측공학 표본 정밀구간 관례에 따른 개별 단일 측정값의 산포 반폭은 \\(\\sqrt{N}\\)으로 나누지 않은 값입니다(미래 단일 관측치의 엄밀 통계 예측구간은 \\(t_{15,95} s_x\\sqrt{1+\\frac{1}{16}} \\approx 4.39\\,\\mathrm{kPa}\\)로 소폭 더 넓습니다).",
+          "equations": [
+            "t_{15,95} s_x = (2.131)(2.0) \\approx 4.26\\,\\mathrm{kPa}"
+          ]
+        },
+        "(b) 모평균 신뢰구간보다 개별 1회 산포가 4배 넓으므로 단일 측정값의 95 %가 \\(\\pm 1.066\\,\\mathrm{kPa}\\) 안에 든다고 해석할 수 없습니다.",
+        "(b) \\(s_x\\)와 \\(t\\) 임계값을 고정하면 반폭은 \\(\\sqrt{N}\\)에 반비례합니다. 반폭을 절반으로 줄이려면 \\(2^2 \\times 16 = 64\\)개의 표본이 필요합니다.",
+        "(종합) \\(N = 16\\)에서 \\(\\sqrt{N} = 4\\)이고 \\(N = 64\\)에서 \\(\\sqrt{N} = 8\\)이므로 이 근사에서는 반폭이 절반입니다. 실제로 자유도에 맞춰 \\(t\\) 임계값을 다시 구하면 반폭 비율도 바뀝니다."
+      ],
+      "noDiagramReason": "통계 요약값으로부터 신뢰구간과 필요 표본 수를 산출하는 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "objectives": [
+        "lo1",
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch04-ox-01",
+        "type": "ox",
+        "claim": "표준편차를 모르는 정규모집단에서 독립적으로 뽑은 10개 관측값으로 표본표준편차 \\(s_x\\)를 구했을 때도, 모평균의 양측 95 % 신뢰구간 계수는 정규분포 기준값 1.96을 그대로 적용할 수 있습니다.",
+        "prompt": "표준편차를 모르는 정규모집단에서 독립적으로 뽑은 10개 관측값으로 표본표준편차 \\(s_x\\)를 구했을 때도, 모평균의 양측 95 % 신뢰구간 계수는 정규분포 기준값 1.96을 그대로 적용할 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "유한 표본 스튜던트 t 분포 대 정규 z 구분",
+        "explanation": "모표준편차 \\(\\sigma\\)를 모르고 유한 표본 \\(s_x\\)를 쓰면 자유도 \\(\\nu = 9\\)인 스튜던트 t 임계값(2.262)을 써야 하며, 같은 표준오차에 1.96을 쓰면 올바른 폭보다 \\(\\frac{2.262-1.96}{2.262}\\times100\\approx13.35\\,\\%\\)만큼 좁아집니다.",
+        "objectives": [
+          "lo1",
+          "lo4"
+        ],
+        "misconception": "모집단이 정규분포를 따르기만 하면 표본 수가 작고 모표준편차를 모르더라도 95 % 신뢰구간 계수로 \\(z = 1.96\\)을 써도 된다고 오해하기 쉽습니다.",
+        "refutation": "모표준편차 대신 표본표준편차 \\(s_x\\)를 대입하면 추정 오차로 꼬리가 두꺼워지므로 유한 자유도 \\(\\nu = N - 1\\)에 맞는 스튜던트 \\(t\\) 임계값을 적용해야 합니다."
+      },
+      {
+        "id": "ch04-ox-02",
+        "type": "ox",
+        "claim": "표본 25개에서 구한 95 % 모평균 신뢰구간 밖에 다음 단일 측정값 1개가 찍히더라도, 같은 t 계수를 쓴 개별 산포 대역은 모평균 신뢰구간보다 5배 넓으므로 계산 오류가 아닐 수 있습니다.",
+        "prompt": "표본 25개에서 구한 95 % 모평균 신뢰구간 밖에 다음 단일 측정값 1개가 찍히더라도, 같은 t 계수를 쓴 개별 산포 대역은 모평균 신뢰구간보다 5배 넓으므로 계산 오류가 아닐 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "모평균 신뢰구간과 개별 1회 산포 대역의 구별",
+        "explanation": "모평균 신뢰구간은 \\(\\pm t\\frac{s_x}{\\sqrt{25}}\\)이고 이 장에서 비교하는 개별 산포 대역은 \\(\\pm t s_x\\)이므로 5배 차이 나며, 개별 관측값이 모평균 구간 밖에 떨어지는 일은 자연스럽습니다. 정규모집단에서 독립적으로 얻는 다음 측정값의 양측 95 % 예측구간은 평균 추정의 불확실성까지 포함해 반폭이 \\(t s_x\\sqrt{1+\\frac{1}{25}}\\)입니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "단일 측정값이 모평균의 95 % 신뢰구간 밖에 떨어지면 측정 장비에 이상이 있거나 계산이 틀렸다고 오해하기 쉽습니다.",
+        "refutation": "모평균 신뢰구간 폭은 개별 관측값 산포 대역보다 \\(\\sqrt{N}\\)배 좁으므로, 개별 측정값이 모평균 신뢰구간 바깥에 놓이는 것은 정상적인 무작위 산포 현상입니다."
+      },
+      {
+        "id": "ch04-ox-03",
+        "type": "ox",
+        "claim": "표본분산 계산에서 분모에 표본 개수 \\(N\\) 대신 자유도 \\(N - 1\\)을 넣는 까닭은, 표본평균을 같은 자료에서 먼저 구해 편차의 합이 0으로 제약되므로 독립 편차가 \\(N - 1\\)개뿐이기 때문입니다.",
+        "prompt": "표본분산 계산에서 분모에 표본 개수 \\(N\\) 대신 자유도 \\(N - 1\\)을 넣는 까닭은, 표본평균을 같은 자료에서 먼저 구해 편차의 합이 0으로 제약되므로 독립 편차가 \\(N - 1\\)개뿐이기 때문입니다.",
+        "answer": "O",
+        "targetAxis": "자유도 N-1의 대수적 제약 기원",
+        "explanation": "\\(\\sum (x_i - x_{\\mathrm{avg}}) = 0\\) 제약 때문에 \\(N - 1\\)개 편차가 정해지면 마지막 1개가 자동 결정되며, \\(N\\)으로 나누면 흩어짐이 체계적으로 작게 추정됩니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "표본분산 분모에 \\(N\\) 대신 \\(N - 1\\)을 넣는 것이 단순히 관측치를 보수적으로 부풀리기 위한 경험적 보정이라고 오해하기 쉽습니다.",
+        "refutation": "표본평균을 먼저 계산해 쓰면 편차들의 총합이 0이라는 선형 구속 조건이 걸려 독립적으로 변할 수 있는 정보의 수(자유도)가 \\(N - 1\\)개로 줄어듭니다."
+      },
+      {
+        "id": "ch04-ox-04",
+        "type": "ox",
+        "claim": "같은 공정에서 독립 측정 횟수를 16회에서 32회로 두 배 늘리면, 평균의 표준편차 \\(s_{x\\mathrm{avg}}\\)와 개별 측정값의 모표준편차 \\(\\sigma\\)가 함께 절반으로 줄어듭니다.",
+        "prompt": "같은 공정에서 독립 측정 횟수를 16회에서 32회로 두 배 늘리면, 평균의 표준편차 \\(s_{x\\mathrm{avg}}\\)와 개별 측정값의 모표준편차 \\(\\sigma\\)가 함께 절반으로 줄어듭니다.",
+        "answer": "X",
+        "targetAxis": "표본 수 증가에 따른 제곱근 반비례 축소와 모표준편차 불변성",
+        "explanation": "모표준편차 \\(\\sigma\\)는 공정 고유 산포라 줄지 않으며, \\(s_{x\\mathrm{avg}} = \\frac{s_x}{\\sqrt{N}}\\)도 표본이 2배 되면 절반이 아니라 \\(\\frac{1}{\\sqrt{2}}\\)배로만 줄어듭니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "표본 개수 \\(N\\)을 두 배로 늘리면 표본평균의 오차와 개별 데이터의 산포가 모두 정비례해 절반으로 줄어든다고 생각하기 쉽습니다.",
+        "refutation": "공정의 고유 표준편차 \\(\\sigma\\)는 표본 크기와 무관하게 일정하며, 평균의 표준편차 역시 표본 수의 제곱근에 반비례하므로 \\(N\\)이 2배 되면 \\(\\frac{1}{\\sqrt{2}}\\)배로만 감소합니다."
+      },
+      {
+        "id": "ch04-ox-05",
+        "type": "ox",
+        "claim": "정규분포를 따르는 공정에서 평균보다 표준편차 2배 작은 값과 2배 큰 값 사이에 들어올 확률은 평균 값이나 표준편차의 단위가 바뀌어도 약 95.45 %로 동일합니다.",
+        "prompt": "정규분포를 따르는 공정에서 평균보다 표준편차 2배 작은 값과 2배 큰 값 사이에 들어올 확률은 평균 값이나 표준편차의 단위가 바뀌어도 약 95.45 %로 동일합니다.",
+        "answer": "O",
+        "targetAxis": "z 표준화 불변성과 95.45 % 규칙",
+        "explanation": "\\(z = \\frac{x - x'}{\\sigma}\\) 변환을 거치면 모든 정규분포가 동일한 표준정규분포로 매핑되므로 \\(-2 \\le z \\le +2\\) 면적은 항상 약 95.45 %입니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "측정 대상의 평균이나 단위가 달라지면 \\(\\pm 2\\sigma\\) 구간에 들어갈 확률도 변할 것이라고 막연히 생각하기 쉽습니다.",
+        "refutation": "모든 정규분포는 선형 표준화 \\(z = \\frac{x - x'}{\\sigma}\\)를 통해 평균 0, 표준편차 1인 단일 표준정규분포로 환원되므로 \\(|z| \\le 2\\) 면적 비율은 약 95.45 %로 불변입니다."
+      },
+      {
+        "id": "ch04-ox-06",
+        "type": "ox",
+        "claim": "동일 표본 자료에서 95 % 신뢰구간 대신 90 % 신뢰구간을 계산해 구간 폭이 좁아졌다면, 그 측정의 평균 표준오차 \\(s_{x\\mathrm{avg}}\\)가 작아져 측정 자체가 더 정밀해졌다고 볼 수 있습니다.",
+        "prompt": "동일 표본 자료에서 95 % 신뢰구간 대신 90 % 신뢰구간을 계산해 구간 폭이 좁아졌다면, 그 측정의 평균 표준오차 \\(s_{x\\mathrm{avg}}\\)가 작아져 측정 자체가 더 정밀해졌다고 볼 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "신뢰수준 변경과 표준오차 불변의 구별",
+        "explanation": "신뢰수준을 낮추면 계수 \\(t_{\\nu, P}\\)만 작아질 뿐 표본평균과 평균의 표준편차 \\(s_{x\\mathrm{avg}}\\)는 전혀 변하지 않으므로 측정 정밀도가 높아진 것이 아닙니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "신뢰구간 폭이 좁게 계산될수록 실험 데이터의 정밀도 자체가 높아진 것이라고 신뢰수준과 측정 정밀도를 혼동하기 쉽습니다.",
+        "refutation": "신뢰수준을 낮추면 임계값 \\(t\\)만 줄어들어 구간 폭이 좁아 보일 뿐이며, 표본 표준오차 \\(s_{x\\mathrm{avg}}\\)와 실제 측정 정밀도는 전혀 개선되지 않습니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch04-bogi-01",
+        "type": "bogi",
+        "stem": "압력 측정값이 정규분포를 따르는 공정에서 독립적으로 \\(N = 16\\)회 측정해 \\(x_{\\mathrm{avg}} = 100.0\\,\\mathrm{kPa}\\), \\(s_x = 4.0\\,\\mathrm{kPa}\\), \\(t_{15,95} = 2.131\\)을 얻었습니다. 이 통계 해석으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "기존 16개 측정 행을 복사해 64행으로 집계하면 표본 수가 4배가 되므로 평균의 표준편차가 \\(0.50\\,\\mathrm{kPa}\\)로 절반이 됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "이 표본의 평균 표준편차는 \\(s_{x\\mathrm{avg}} = 1.00\\,\\mathrm{kPa}\\)이며, 참평균 95 % 신뢰구간은 \\(100.0 \\pm 2.131\\,\\mathrm{kPa}\\)입니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "모집단의 참표준편차를 알지 못하더라도 \\(N = 16\\)이면 표본이 충분하므로 \\(t_{15,95}\\) 대신 정규분포 \\(z = 1.96\\)을 써도 오차가 없습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "같은 공정에서 참평균 신뢰구간 반폭을 약 절반(\\(\\pm 1.0\\,\\mathrm{kPa}\\) 수준)으로 줄이려면 표본 수 제곱비 법칙상 독립 표본이 약 64개 필요합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄴ",
+          "ㄹ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 2,
+        "explanation": "ㄱ은 거짓입니다: 자료 복사는 독립 정보를 늘리지 못하므로 실제 평균의 표준편차는 줄어들지 않습니다. ㄴ은 참입니다: \\(s_{x\\mathrm{avg}} = \\frac{4.0}{\\sqrt{16}} = 1.00\\,\\mathrm{kPa}\\)이고 \\(100.0 \\pm 2.131(1.00)\\)입니다. ㄷ은 거짓입니다: \\(N = 16\\)에서 \\(t_{15,95} = 2.131\\)은 1.96보다 약 8.7 % 크므로 유한 표본에서는 t 임계값을 써야 합니다. ㄹ은 참입니다: 반폭을 절반(\\(k = 2\\))으로 줄이려면 \\(k^2 \\times 16 = 64\\)개의 독립 표본이 필요합니다.",
+        "objectives": [
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "동일 데이터를 복제해 \\(N\\)만 키우면 평균의 표준오차가 줄거나, \\(N = 16\\) 정도면 \\(z = 1.96\\)으로 충분하고 반폭을 반으로 줄이려면 표본을 2배만 늘리면 된다고 착각하기 쉽습니다.",
+        "refutation": "표본 복사로는 독립 정보가 늘지 않으며, \\(N = 16\\)에서는 \\(t_{15,95}\\) 계수가 필요하고, 신뢰구간 반폭을 절반으로 줄이려면 제곱 법칙에 의해 독립 표본을 4배(64개)로 늘려야 합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch04-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "정규모집단에서 독립적으로 뽑은 부품 10개의 질량을 측정했습니다. 검산자가 기록한 표본평균과 보정 표본표준편차는 \\(x_{\\mathrm{avg}} = 250.0\\,\\mathrm{g}\\), \\(s_x = 2.0\\,\\mathrm{g}\\)입니다. 실험자가 세 가지 판단을 보고서에 적었습니다: ① 자신은 편차제곱합을 \\(N = 10\\)으로 나누었고 \\(z = 1.96\\)을 곱해 95 % 신뢰구간을 구했다는 판단, ② 직후 새로 잰 부품 1개가 252.5 g으로 신뢰구간 밖에 떨어졌으므로 저울이 고장 났다는 판단, ③ 신뢰구간 반폭을 절반으로 줄이기 위해 표본을 20회로 두 배 늘리거나 90 % 신뢰수준으로 바꾸면 정밀도가 두 배 높아진다는 판단입니다. ① 자유도 \\(N - 1\\)과 스튜던트 t 분포 근거에 따른 판단 ①의 오류 교정, ② 모평균 신뢰구간과 개별 1회 산포 대역 차이에 따른 판단 ②의 교정, ③ 표본 수 제곱비 법칙과 신뢰수준 하향의 한계에 따른 판단 ③의 교정을 각각 서술하시오.",
+        "modelAnswer": "첫째, 유한 표본 10개에서는 표본평균을 같은 자료에서 먼저 계산해 편차의 합이 0으로 묶이므로 불편 표본분산을 얻으려면 편차제곱합을 자유도 \\(\\nu = N - 1 = 9\\)로 나누어야 하며, 모표준편차 \\(\\sigma\\)를 모르므로 정규 \\(z = 1.96\\) 대신 자유도 9의 스튜던트 t 임계값(\\(t_{9,95} = 2.262\\))을 써야 합니다. 둘째, \\(\\pm t_{\\nu, 95}\\frac{s_x}{\\sqrt{10}}\\)은 고정된 모평균 \\(x'\\)의 위치 구간일 뿐이며, 검산한 표본표준편차를 쓰면 이 장의 개별 산포 대역 반폭은 관례상 \\(\\pm t_{9,95} s_x\\)(약 \\(\\pm 4.52\\,\\mathrm{g}\\)), 미래 단일 관측치의 엄밀 통계 예측구간으로는 \\(\\pm t_{9,95} s_x\\sqrt{1+\\frac{1}{10}}\\)(약 \\(\\pm 4.74\\,\\mathrm{g}\\))로 훨씬 넓으므로 252.5 g은 정상 산포 범위 안입니다. 셋째, 평균의 표준편차는 \\(\\frac{1}{\\sqrt{N}}\\)에 비례하므로 임계값이 같다고 근사하면 반폭을 절반으로 줄이려면 표본을 2배(20회)가 아니라 4배(약 40회)로 늘려야 하며, 신뢰수준을 90 %로 낮추면 구간만 좁아질 뿐 표준오차 \\(s_{x\\mathrm{avg}}\\)는 그대로여서 측정 정밀도가 높아지지 않습니다.",
+        "atomicCriteria": [
+          "[1점] [자유도 및 스튜던트 t 분포 교정] 편차 합 0 제약 때문에 분모에 \\(N - 1 = 9\\)를 써야 함 → \\(\\sigma\\) 미지 유한 표본에서는 \\(z = 1.96\\) 대신 자유도 9인 스튜던트 t 임계값을 적용해야 함을 밝힙니다.",
+          "[1점] [모평균 신뢰구간 대 개별 산포 대역 교정] 모평균 신뢰구간(\\(\\pm t\\frac{s_x}{\\sqrt{N}}\\))은 평균 위치 추정임 → 개별 측정값 1개의 범위는 \\(\\sqrt{N}\\)으로 나누지 않은 표본 정밀구간 \\(\\pm t s_x\\)(엄밀 예측구간 \\(\\pm t s_x\\sqrt{1+\\frac{1}{N}}\\))로 훨씬 넓으므로 252.5 g을 고장으로 단정할 수 없음을 밝힙니다.",
+          "[1점] [표본 수 제곱비 법칙 및 신뢰수준 한계 교정] 반폭이 \\(\\frac{1}{\\sqrt{N}}\\)에 비례하므로 절반 축소에는 표본 4배(약 40회)가 필요함 → 신뢰수준을 90 %로 낮추는 것은 표준오차를 줄이지 못해 정밀도 향상이 아님을 밝힙니다."
+        ],
+        "acceptedEquivalents": [
+          "\\(N\\)으로 나누면 흩어짐이 체계적으로 작게 추정되는 편향(과소추정) 언급 인정",
+          "252.5 g이 표본평균에서 \\(+2.5\\,\\mathrm{g}\\)(\\(1.25 s_x\\)) 떨어져 개별 산포 내부임을 수치로 제시한 설명 인정",
+          "소표본에서는 \\(N\\)이 늘면 \\(t_{\\nu, 95}\\)도 조금 줄어들어 40회보다 약간 적을 수 있다는 보정 언급 인정"
+        ],
+        "negativeConstraints": [
+          "\\(N = 10\\)으로 나누거나 정규 \\(z = 1.96\\)을 쓰는 것이 맞다고 쓰면 1번 항목 0점 처리",
+          "다음 단일 측정값의 95 %가 모평균 신뢰구간 안에 들어야 정상이라고 쓰면 2번 항목 0점 처리",
+          "표본을 2배 늘리면 반폭이 절반이 된다거나 신뢰수준을 낮추면 측정 정밀도가 좋아진다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "자유도",
+          "스튜던트 t",
+          "개별 산포",
+          "표본 수 제곱비",
+          "신뢰수준"
+        ],
+        "objectives": [
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

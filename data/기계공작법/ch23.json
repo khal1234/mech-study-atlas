@@ -1,0 +1,2691 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A6-causal-microstructure",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "2학년 2학기",
+  "subject": "기계공작법",
+  "chapterNumber": 23,
+  "chapterTitle": "선삭과 구멍가공 (Machining Processes: Turning and Hole Making)",
+  "summary": "공작물 회전 기반 선삭(turning)의 단인공구 기하, 재료제거율(\\(\\mathrm{MRR} = \\pi D_{\\mathrm{avg}} d f N = d f \\mathcal{V}\\)), 절삭시간(\\(t = \\frac{\\ell}{fN}\\)), 비에너지 주분력(\\(F_c = u d f\\))과 선반 고정·나사 절삭을 정립합니다. 이어 외팔보 보링바 강성(\\(\\frac{L}{D}\\)), 드릴링 재료제거율(\\(\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN\\))과 회전수 무관 토크(\\(T = \\frac{u D^2 f}{8}\\)), 그리고 센터링→드릴링→보링→리밍 4단계 정밀 구멍 마무리와 태핑 칩 배출 원리를 다룹니다.",
+  "keywords": [
+    "재료제거율",
+    "절삭시간",
+    "선삭력",
+    "비에너지",
+    "선반",
+    "나사산 절삭",
+    "보링",
+    "트위스트 드릴",
+    "건드릴링",
+    "드릴링 토크",
+    "리밍",
+    "태핑"
+  ],
+  "chapterIntro": {
+    "summary": "21장과 22장에서 절삭 역학과 공구 재료를 정립했다면, 이 장부터는 그 원리를 회전 대칭 부품과 정밀 구멍 가공 공정에 적용합니다. **선삭**(turning)은 공작물을 회전시키고 단인공구를 이송해 외원통, 단면, 홈, 나사를 깎는 가장 기본적인 절삭 공정이며, 구멍 가공은 **보링, 드릴링, 리밍, 태핑**으로 이어집니다. 이 장은 선삭 공구각과 재료제거율, 절삭시간, 3분력, 선반 구조, 고정, 나사 절삭, 보링바 강성, 드릴링 토크와 설계, 정밀 구멍 4단계 마무리와 태핑 칩 배출을 인과 사슬로 정립합니다.",
+    "question": "선반은 공작물을 돌리고 드릴링은 공구를 돌리는데, 왜 공차 ±0.025 mm의 정밀 구멍은 드릴링 한 번으로 끝내지 못하고 센터링 → 드릴링 → 보링 → 리밍의 네 단계를 거쳐야 할까요?",
+    "prerequisite": "[[ch21:sec-cutting-forces|21장]]의 절삭 역학·비에너지와 [[ch22:sec-tool-material-requirements|22장]]의 공구 재료 인성·내마멸성 기준이 전제입니다.",
+    "nextLink": "[[ch24:sec-milling-overview|24장]]은 공구가 회전하거나 직선 왕복·일회 통과하며 평면, 홈, 기어 치형을 깎는 밀링, 평삭·형삭, 브로칭, 톱·줄작업, 기어절삭가공으로 이어집니다.",
+    "misconception": "「선반에서도 드릴이나 밀링처럼 공구가 돌고 공작물이 고정되어 있다」고 착각하기 쉽습니다. 선삭은 **공작물이 회전하고 단인공구가 이송**하며, 이 운동 구조 차이 때문에 척, 콜릿, 맨드럴 고정과 원심력 보상이 핵심이 됩니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "선삭의 정의와 선반에서 하는 여덟 가지 작업(선삭, 단면절삭, 총형공구 절삭, 보링, 드릴링, 절단, 나사절삭, 널링)을 구분할 수 있습니다.",
+      "relatedSections": [
+        "sec-turning-time-forces"
+      ],
+      "text": "선삭의 정의와 선반에서 하는 여덟 가지 작업(선삭, 단면절삭, 총형공구 절삭, 보링, 드릴링, 절단, 나사절삭, 널링)을 구분할 수 있습니다."
+    },
+    {
+      "id": "lo2",
+      "statement": "오른쪽 절삭공구의 각이 하는 일과 경사각의 맞바꿈을 설명하고, 재료제거율 · 절삭시간과 비에너지로 구하는 주분력 · 스핀들 토크를 계산하며, 선삭의 세 힘과 황삭 · 정삭을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-turning-time-forces"
+      ],
+      "text": "오른쪽 절삭공구의 각이 하는 일과 경사각의 맞바꿈을 설명하고, 재료제거율 · 절삭시간과 비에너지로 구하는 주분력 · 스핀들 토크를 계산하며, 선삭의 세 힘과 황삭 · 정삭을 설명할 수 있습니다.",
+      "relatedFormulas": [
+        "f-23-turning-cutting-time"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "선반의 구성요소와 고정 장치(척, 콜릿, 면판, 맨드럴)를 상황에 맞게 고르고, 선반의 종류, 선삭의 능력, 설계 지침, 칩 수집, 나사의 종류와 리드 · 이송 방식을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-lathe-components"
+      ],
+      "text": "선반의 구성요소와 고정 장치(척, 콜릿, 면판, 맨드럴)를 상황에 맞게 고르고, 선반의 종류, 선삭의 능력, 설계 지침, 칩 수집, 나사의 종류와 리드 · 이송 방식을 설명할 수 있습니다."
+    },
+    {
+      "id": "lo4",
+      "statement": "보링과 보링바의 강성, 수직 보링밀의 쓰임과, 길이와 직경의 비가 클 때 정밀도를 유지하기 어려운 까닭을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-boring"
+      ],
+      "text": "보링과 보링바의 강성, 수직 보링밀의 쓰임과, 길이와 직경의 비가 클 때 정밀도를 유지하기 어려운 까닭을 설명할 수 있습니다."
+    },
+    {
+      "id": "lo5",
+      "statement": "드릴의 한계와 종류, 트위스트 드릴의 네 각, 건드릴링과 트레패닝을 설명하고, 드릴링 재료제거율과 비에너지로 구하는 토크를 계산하며, 드릴링 실무와 머신, 설계 지침을 적용할 수 있습니다.",
+      "relatedSections": [
+        "sec-drilling-mrr-torque"
+      ],
+      "text": "드릴의 한계와 종류, 트위스트 드릴의 네 각, 건드릴링과 트레패닝을 설명하고, 드릴링 재료제거율과 비에너지로 구하는 토크를 계산하며, 드릴링 실무와 머신, 설계 지침을 적용할 수 있습니다.",
+      "relatedFormulas": [
+        "f-23-drilling-torque"
+      ]
+    },
+    {
+      "id": "lo6",
+      "statement": "리밍과 태핑의 목적, 정밀한 구멍이 센터링, 드릴링, 보링, 리밍으로 이어지는 순서와 리머의 절삭량, 탭의 칩 배출을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-reaming-tapping"
+      ],
+      "text": "리밍과 태핑의 목적, 정밀한 구멍이 센터링, 드릴링, 보링, 리밍으로 이어지는 순서와 리머의 절삭량, 탭의 칩 배출을 설명할 수 있습니다."
+    }
+  ],
+  "referenceVault": {
+    "title": "23장 선삭, 선반 작업, 보링, 드릴링, 리밍, 태핑 핵심 참조표",
+    "headers": [
+      "공정·요소",
+      "지배 기하·관계식",
+      "표준 공차·경계 조건",
+      "핵심 불량 기제·현장 대책"
+    ],
+    "headersPlain": [
+      "공정·요소",
+      "지배 기하·관계식",
+      "표준 공차·경계 조건",
+      "핵심 불량 기제·현장 대책"
+    ],
+    "rows": [
+      [
+        "선삭 (Turning)",
+        "\\(\\mathrm{MRR} = \\pi D_{\\mathrm{avg}} d f N = d f \\mathcal{V}\\), \\(t = \\frac{\\ell}{fN}\\), \\(F_c = u d f\\)",
+        "황삭 \\(\\pm 0.13\\,\\mathrm{mm}\\), 정삭 \\(\\pm 0.025\\sim 0.13\\,\\mathrm{mm}\\)",
+        "공구 돌출 최소화, 고강성 체결, 노즈 반경·여유각 균형으로 채터·마멸 억제"
+      ],
+      [
+        "선반 고정·나사 절삭",
+        "분당 공구 이송 = 나사 리드 \\(\\times\\) 회전수 \\(N\\)",
+        "원형(척), 소경 봉재(콜릿), 불규칙(면판), 기천공 동심(맨드럴)",
+        "고속 동력척의 회전수별 유효 파지력 확인과 허용 한계, 다회 패스"
+      ],
+      [
+        "보링 (Boring)",
+        "기존 구멍 확장·내부 홈; 외팔보 휨 강성 \\(E I\\) 지배",
+        "보링 공차 \\(\\pm 0.025\\,\\mathrm{mm}\\); 대형 중량물은 수직 보링밀(\\(\\le 2.5\\,\\mathrm{m}\\))",
+        "높은 \\(\\frac{L}{D}\\)에서 처짐·채터 급증 → 초경·감쇠 보링바, 관통 구멍 설계"
+      ],
+      [
+        "드릴링 (Drilling)",
+        "\\(\\mathrm{MRR} = \\frac{\\pi D^2}{4} f N\\), \\(T = \\frac{u D^2 f}{8}\\)",
+        "드릴 공차 \\(\\pm 0.075\\,\\mathrm{mm}\\); 권장 \\(\\frac{L}{D} \\le 3\\)(최대 8:1), 건드릴링 \\(> 300:1\\)",
+        "치즐 에지가 추력 약 50 % 차지; 센터링, 부싱, 페킹(칩 털기)·막힌 구멍 \\(+\\frac{D}{4}\\) 여유"
+      ],
+      [
+        "리밍·태핑",
+        "정밀 구멍 4단계: 센터링 → 드릴링 → 보링 → 리밍",
+        "리머 절삭량 연질 \\(\\ge 0.2\\,\\mathrm{mm}\\), 경질 \\(\\approx 0.13\\,\\mathrm{mm}\\); \\(N_{\\mathrm{ream}}\\approx\\frac{1}{2}N_{\\mathrm{drill}}\\), \\(f_{\\mathrm{ream}}\\approx 3f_{\\mathrm{drill}}\\)",
+        "좁은 플루트 칩 막힘 시 탭 토크 급증·파손 → 절삭유 + 주기적 역회전 배출"
+      ]
+    ],
+    "footnote": "드릴 구멍 벽면의 원주 방향 가공 자국은 펀칭의 축 방향 자국보다 피로 수명에 유리하며, 막힌 구멍 내부 나사 끝단 가공에는 바닥 탭(bottoming tap)을 사용합니다."
+  },
+  "stageAssets": {
+    "causal-ch23-turning-hole": {
+      "id": "causal-ch23-turning-hole",
+      "targetSection": "sec-turning-time-forces",
+      "driver": "causal-board",
+      "tabLabel": "① 선삭, 보링, 드릴링 역학 인과 보드",
+      "title": "공구각 · 이송 \\(f\\) · 비에너지 \\(u\\) · 돌출비 \\(\\frac{L}{D}\\)가 재료제거율, 절삭력, 채터, 구멍 정밀도를 지배하는 메커니즘",
+      "states": [
+        {
+          "btn": "1. 선삭 MRR, 시간, 주분력",
+          "chain": "평균 지름 \\(D_{\\mathrm{avg}}\\)에서 절삭깊이 \\(d\\)와 이송 \\(f\\)가 고리 단면을 형성 → \\(\\mathrm{MRR} = \\pi D_{\\mathrm{avg}} d f N = d f \\mathcal{V}\\) → 동력 등치 \\(u\\,\\mathrm{MRR} = F_c\\mathcal{V}\\)에서 절삭속도 소거 → \\(F_c = u d f\\)",
+          "chunks": [
+            "\\mathrm{MRR} = \\pi D_{\\mathrm{avg}}\\,d\\,f\\,N = d\\,f\\,\\mathcal{V},\\quad t = \\frac{\\ell}{fN},\\quad F_c = u\\,d\\,f"
+          ],
+          "note": "황삭은 큰 d와 f로 MRR을 극대화하고, 정삭은 작은 d와 f로 표면정도를 확보합니다. 토크는 \\(T = F_c\\frac{D_{\\mathrm{avg}}}{2}\\)로 산정합니다."
+        },
+        {
+          "btn": "2. 공구각, 여유각, 노즈 반경",
+          "chain": "양(+)의 경사각 증가 → 절삭력·구성인선 감소 대신 날끝 쐐기각 축소로 파손 위험 증가 · 여유각 과소 시 플랭크 마멸 급증 · 노즈 반경 과대 시 채터 유발",
+          "chunks": [
+            "\\alpha\\;(\\text{경사각}): -5^{\\circ}\\sim 5^{\\circ},\\quad \\text{여유각} \\approx 5^{\\circ}"
+          ],
+          "note": "측면 경사각이 절삭 성능을 지배하고 상면 경사각은 칩 흐름 방향을 정합니다."
+        },
+        {
+          "btn": "3. 보링바 돌출비(\\(\\frac{L}{D}\\))와 채터",
+          "chain": "보링은 기존 구멍 내부로 외팔보 보링바를 진입 → 길이 대 직경 비 \\(\\frac{L}{D}\\) 증가 → 굽힘 처짐과 자려진동(채터) 급증 → 고탄성계수 초경·감쇠 보링바 및 관통 구멍 설계 필수",
+          "chunks": [
+            "\\text{보링 공차} \\pm 0.025\\,\\mathrm{mm},\\quad \\delta \\propto \\frac{F L^3}{E I}"
+          ],
+          "note": "내부 스플라인이나 방사형 관통 구멍은 단속 절삭 충격을 유발하므로 보링 구멍 경로에서 피해야 합니다."
+        },
+        {
+          "btn": "4. 드릴링 토크와 4단계 정밀 구멍",
+          "chain": "드릴 원형 단면 파고듦 → \\(\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN\\) → 동력 등치에서 회전수 \\(N\\) 소거 → \\(T = \\frac{u D^2 f}{8}\\) · 정밀 구멍은 센터링 → 드릴링 → 보링 → 리밍 순으로 공차 수렴",
+          "chunks": [
+            "\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN,\\quad T = \\frac{u D^2 f}{8}"
+          ],
+          "note": "드릴링(±0.075 mm) 뒤 보링(±0.025 mm)으로 축 직진도를 잡고, 리머로 연질 0.2 mm·경질 0.13 mm만 다듬어 최종 정밀도를 완성합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-turning-time-forces",
+        "num": "23.1절",
+        "heading": "선삭 작업 분류, 단인공구 형상, 재료제거율과 절삭력",
+        "topicTag": "선삭 작업 분류, 공구각, 재료제거율, 절삭시간, 3분력과 토크",
+        "defaultAsset": "fig-23-mrr-ring-unrolled",
+        "assets": [
+          "fig-23-mrr-ring-unrolled",
+          "fig-23-tool-angles",
+          "fig-23-turning-forces-two-view",
+          "causal-ch23-turning-hole"
+        ],
+        "legacyAnchors": [
+          "sec-turning-overview",
+          "sec-turning-tool",
+          "f-23-turning-cutting-time"
+        ],
+        "beats": [
+          {
+            "id": "sec-turning-time-forces-b1",
+            "anchor": "선삭은 회전하는 공작물에 단인공구를 이송해 축대칭 형상을 다듬는 공정이며 선반에서 여덟 가지 기본 작업이 수행됩니다.",
+            "prose": "**선삭**(turning)은 주조나 단조 같은 1차 가공을 마친 소재를 회전시키며 절삭공구로 바깥 원통면을 깎아 다듬는 가장 기본적인 기계가공 공정입니다. 공구가 회전하는 드릴링이나 밀링과 달리 선반(lathe)에서는 **공작물이 회전하고 공구가 이송**하며, 하나의 기계 위에서 여덟 가지 축대칭 작업을 연속으로 수행할 수 있습니다.\n\n- **선삭**(turning): 직선 선삭, 테이퍼 선삭, 윤곽 선삭(profiling), 외부 홈 가공으로 샤프트, 스핀들, 핀 같은 외원통면을 만듭니다.\n- **단면절삭**(facing): 축에 직각으로 공구를 넣어 부품 끝단의 평면이나 단면 홈(face grooving)을 가공합니다.\n- **총형공구 절삭**(form tools): 공구 날의 윤곽 모양을 그대로 옮겨 축대칭 형상을 한 번에 깎습니다.\n- **보링**(boring)과 **드릴링**(drilling): 드릴링은 구멍을 새로 뚫고, 보링은 이미 만들어진 구멍을 넓히거나 원형 내부 홈을 냅니다.\n- **절단**(cutting off): 축에 직각으로 끝까지 진입해 부품 끝단 일부를 본체에서 분리합니다.\n- **나사절삭**(threading)과 **널링**(knurling): 바깥·안쪽 나사산을 깎거나 손잡이 표면에 미끄럼 방지 무늬를 새깁니다.\n\n| 공정 | 대표 치수 공차 (\\(\\pm\\mathrm{mm}\\)) | 비고 |\n|---|---|---|\n| 선삭 | 정삭 \\(0.025\\sim 0.13\\), 황삭 \\(0.13\\) | 황삭(고속 대량 제거) → 정삭(표면정도 개선) |\n| 보링 | \\(0.025\\) | 기존 구멍의 진원도·직진도 교정 |\n| 드릴링 | \\(0.075\\) | 정밀 구멍은 후속 보링·리밍 필요 |",
+            "stageState": {
+              "assetId": "fig-23-mrr-ring-unrolled"
+            }
+          },
+          {
+            "id": "sec-turning-time-forces-b2",
+            "anchor": "오른쪽 선삭공구의 경사각, 절삭날각, 여유각, 노즈 반경은 절삭력 저감과 공구 강도·채터 억제 사이의 상충 관계를 결정합니다.",
+            "prose": "대부분의 선삭에는 공작물 오른쪽에서 왼쪽으로 이송하며 깎는 단인 **오른쪽 절삭공구**(right-hand cutting tool)를 쓰며, 공구 각도는 끝면, 옆면, 윗면 투영 단면에서 나누어 읽습니다.\n\n**경사각**(rake angle)은 칩 흐름 방향과 공구 끝단 강도를 조절하며, 절삭 성능에 더 크게 작용하는 **측면 경사각**과 주로 칩 배출 방향을 정하는 **상면 경사각**으로 구분합니다. 경사각이 양(\\( + \\))인 **양의 경사각**(positive rake angle)은 날끝을 날카롭게 만들어 절삭력과 에너지 소모를 줄이고 구성인선(built-up edge)을 억제하지만, 날끝 쐐기각이 작아져 공구 재료 인성이 부족하면 날이 조기에 파손될 수 있습니다.\n\n| 공구 기하 요소 | 주된 영향 | 한계 및 상충 거동 | 일반 범위 |\n|---|---|---|---|\n| 경사각(측면·상면) | 칩 흐름 방향, 절삭력, 끝단 강도 | 양각 과대 시 날끝 약화·치핑 위험 | \\(-5^{\\circ}\\sim 5^{\\circ}\\) |\n| 절삭날각(cutting-edge angle) | 칩 형성, 공구 강도, 절삭력 분배 | 측면·끝 절삭날각 조합으로 칩 두께 조절 | 약 \\(15^{\\circ}\\) |\n| 여유각(relief angle) | 공구 플랭크면과 공작물의 간섭·마찰 | 과대 시 날 파손, 과소 시 플랭크 마멸 급증 | 약 \\(5^{\\circ}\\) |\n| 노즈 반경(nose radius) | 가공 표면정도와 공구 끝단 강도 | 과소 시 표면 거침·강도 저하, 과대 시 채터 유발 | 공정별 선정 |",
+            "stageState": {
+              "assetId": "fig-23-tool-angles"
+            }
+          },
+          {
+            "id": "sec-turning-time-forces-b3",
+            "anchor": "선삭의 재료제거율은 평균 지름 둘레를 따라 한 바퀴에 깎이는 고리 단면적의 부피 유량 \\(\\mathrm{MRR} = \\pi D_{\\mathrm{avg}} d f N = d f \\mathcal{V}\\)로 주어집니다.",
+            "prose": "**재료제거율**(material-removal rate, \\(\\mathrm{MRR}\\), \\(\\mathrm{mm^3/min}\\))은 단위 시간당 깎아 내는 재료의 부피입니다. 가공 전 지름 \\(D_o\\)에서 가공 후 지름 \\(D_f\\)로 한 번 선삭할 때 반경 방향 **절삭깊이**는 \\(d = \\frac{D_o - D_f}{2}\\)이고, 공작물 한 바퀴당 공구의 축 방향 이동 거리가 **이송** \\(f\\)(\\(\\mathrm{mm/rev}\\))입니다.\n\n한 회전 동안 깎여 나가는 고리 단면적 \\(d f\\)를 평균 지름 \\(D_{\\mathrm{avg}}\\)의 원주 길이 \\(\\pi D_{\\mathrm{avg}}\\)로 펴고 분당 회전수 \\(N\\)(\\(\\mathrm{rpm}\\))을 곱하면 재료제거율이 얻어지며, 절삭속도 \\(\\mathcal{V} = \\pi D_{\\mathrm{avg}} N\\)을 대입하면 지름과 회전수가 묶입니다.\n\n\\(D_{\\mathrm{avg}} = \\frac{D_o + D_f}{2}, \\qquad \\mathrm{MRR} = \\pi D_{\\mathrm{avg}}\\,d\\,f\\,N = d\\,f\\,\\mathcal{V}\\)\n\n실제 계산에서 \\(\\mathcal{V}\\)가 \\(\\mathrm{m/min}\\)으로 주어지면 \\(\\mathrm{mm/min}\\)으로 환산(\\(\\times 1000\\))해야 \\(d, f\\)[\\(\\mathrm{mm}\\)]와 단위가 일치합니다.",
+            "stageState": {
+              "assetId": "causal-ch23-turning-hole",
+              "step": 0
+            },
+            "rigor": {
+              "title": "선삭 재료제거율과 단위 정합 조건",
+              "chunks": [
+                "D_{\\mathrm{avg}} = \\frac{D_o + D_f}{2},\\quad \\mathrm{MRR} = \\pi D_{\\mathrm{avg}}\\,d\\,f\\,N = d\\,f\\,\\mathcal{V}"
+              ],
+              "items": [
+                "반경 방향 절삭깊이 \\(d = \\frac{D_o - D_f}{2}\\)를 지름 차 \\(D_o - D_f\\)와 혼동하면 재료제거율이 두 배로 과대 계산됩니다",
+                "\\(\\mathcal{V}\\)가 \\(\\mathrm{m/min}\\)일 때 \\(d, f\\)가 \\(\\mathrm{mm}\\)이면 \\(\\mathrm{MRR} = 1000\\,d\\,f\\,\\mathcal{V}\\,[\\mathrm{mm^3/min}]\\)로 단위를 맞춥니다"
+              ]
+            }
+          },
+          {
+            "id": "sec-turning-time-forces-b4",
+            "anchor": "축 방향 길이 \\(\\ell\\)을 한 패스로 깎는 순수 절삭시간은 분당 축 이송 속도 \\(fN\\)으로 나눈 \\(t = \\frac{\\ell}{fN} = \\frac{\\pi D_{\\mathrm{avg}}\\ell}{f\\mathcal{V}}\\)입니다.",
+            "prose": "공구가 한 회전마다 축 방향으로 \\(f\\)만큼 전진하고 공작물이 분당 \\(N\\)회전하므로, 분당 축 방향 이송 속도는 \\(fN\\)(\\(\\mathrm{mm/min}\\))입니다. 따라서 길이 \\(\\ell\\)을 한 번 통과해 깎는 **절삭시간** \\(t\\)(\\(\\mathrm{min}\\))은 다음과 같습니다.\n\n\\(t = \\frac{\\ell}{fN}\\)\n\n카탈로그나 공정표가 회전수 \\(N\\) 대신 권장 절삭속도 \\(\\mathcal{V}\\)를 제시하면 \\(N = \\frac{\\mathcal{V}}{\\pi D_{\\mathrm{avg}}}\\)을 대입해 회전수를 거치지 않고 곧바로 절삭시간을 구할 수 있습니다.\n\n\\(t = \\frac{\\pi D_{\\mathrm{avg}}\\ell}{f\\mathcal{V}}\\)\n\n이 식은 공구가 실제 재료에 닿아 깎는 순수 가공 시간만 세며, 접근, 후퇴, 공구 교환 같은 비절삭 시간은 포함하지 않습니다.",
+            "stageState": {
+              "assetId": "fig-23-mrr-ring-unrolled",
+              "focusLayers": [
+                "cross-section"
+              ],
+              "dimOthers": false,
+              "focusNote": "반경 절삭깊이 d와 회전당 축 이송 f가 놓이는 왼쪽 축 단면을 강조합니다."
+            }
+          },
+          {
+            "id": "sec-turning-time-forces-b5",
+            "anchor": "3차원 선삭에서 공구에 걸리는 절삭력은 주분력 \\(F_c\\), 이송 방향 배분력 \\(F_t\\), 반지름 방향 횡분력 \\(F_r\\)의 세 직교 성분으로 분해됩니다.",
+            "prose": "[[ch21:sec-orthogonal-cutting|21장]]의 2차원 직교절삭에서는 절삭력과 그에 수직한 힘 둘만 다루었으나, 실제 3차원 선삭에서는 수직 성분이 축 방향과 반지름 방향으로 갈려 세 힘이 동시에 작용합니다.\n\n- **주분력**(\\(F_c\\), cutting force): 공작물 원주 접선(절삭 속도) 방향으로 작용하며 주축 토크와 절삭 동력을 직접 결정합니다.\n- **배분력**(\\(F_t\\), feed force): 공구의 축 방향 이송에 맞서 작용하므로 이송력이라고도 부릅니다.\n- **횡분력**(\\(F_r\\), radial force): 공작물 중심에서 반지름 바깥쪽으로 공구를 밀어내며 가늘고 긴 축의 휨과 치수 오차를 키웁니다.\n\n스핀들에 걸리는 **토크**는 주분력에 평균 반지름을 곱한 \\(T = F_c\\frac{D_{\\mathrm{avg}}}{2}\\)이고, **절삭동력**은 토크와 각속도의 곱 \\(P = T\\omega = F_c\\mathcal{V}\\)입니다. 자료에 따라 반지름 방향 힘을 배분력이라 부르기도 하므로 명칭보다 **힘의 작용 방향**으로 구분해야 합니다.",
+            "stageState": {
+              "assetId": "fig-23-turning-forces-two-view",
+              "focusLayers": [
+                "top-view"
+              ],
+              "dimOthers": false,
+              "focusNote": "이송 방향 배분력 Ft와 반지름 방향 횡분력 Fr이 공구에 걸리는 오른쪽 평면도를 강조합니다."
+            }
+          },
+          {
+            "id": "sec-turning-time-forces-b6",
+            "anchor": "동력 등치 \\(P = u\\,\\mathrm{MRR} = F_c\\mathcal{V}\\)에서 절삭속도가 소거되므로 주분력은 비에너지와 절삭 단면적의 곱 \\(F_c = u d f\\)로 근사됩니다.",
+            "prose": "배분력 \\(F_t\\)와 횡분력 \\(F_r\\)은 공구각, 마찰, 재료 거동이 복잡하게 얽혀 주로 실험으로 측정하지만, 주분력 \\(F_c\\)는 [[ch21:sec-cutting-forces|21장]]의 **비에너지** \\(u\\)(\\(\\mathrm{W\\cdot s/mm^3}\\))와 재료제거율로부터 바로 근사할 수 있습니다.\n\n절삭동력은 비에너지와 재료제거율의 곱이면서 동시에 주분력과 절삭속도의 곱이므로 \\(P = u\\,\\mathrm{MRR} = F_c\\mathcal{V}\\)가 성립합니다. 여기에 \\(\\mathrm{MRR} = d\\,f\\,\\mathcal{V}\\)를 대입하면 절삭속도 \\(\\mathcal{V}\\)가 약분되어 주분력은 절삭 단면적과 비에너지의 곱으로 정리됩니다.\n\n\\(F_c = \\frac{u\\,\\mathrm{MRR}}{\\mathcal{V}} = \\frac{u\\,d\\,f\\,\\mathcal{V}}{\\mathcal{V}} = u\\,d\\,f\\)\n\n단위 환산에서 \\(1\\,\\mathrm{W\\cdot s/mm^3} = 1000\\,\\mathrm{N/mm^2}\\)이므로 \\(u\\)[\\(\\mathrm{W\\cdot s/mm^3}\\)]와 \\(d, f\\)[\\(\\mathrm{mm}\\)]를 곱하면 곧바로 \\(\\mathrm{kN}\\) 단위의 주분력이 얻어집니다. 또한 절삭력이 공작물과 공구대를 변형시키므로 정밀가공에서는 **처짐, 진동, 채터**를 최소화하는 기계 강성 설계가 필수입니다.",
+            "stageState": {
+              "assetId": "fig-23-turning-forces-two-view",
+              "focusLayers": [
+                "end-view"
+              ],
+              "dimOthers": false,
+              "focusNote": "주축 토크와 절삭동력을 지배하는 주분력 Fc의 작용 방향을 보여주는 왼쪽 끝면도를 강조합니다."
+            },
+            "rigor": {
+              "title": "비에너지 기반 주분력·토크 검산과 황삭·정삭 구분",
+              "chunks": [
+                "F_c = u\\,d\\,f,\\quad T = F_c\\frac{D_{\\mathrm{avg}}}{2}"
+              ],
+              "items": [
+                "\\(u\\,[\\mathrm{W\\cdot s/mm^3}] \\times d\\,[\\mathrm{mm}] \\times f\\,[\\mathrm{mm/rev}]\\)의 수치 결과는 \\(\\mathrm{kN}\\) 단위이며, 토크 \\(T\\,[\\mathrm{N\\cdot m}]\\) 계산 시 \\(F_c\\)는 \\(\\mathrm{N}\\), 반지름은 \\(\\mathrm{m}\\)로 맞춥니다",
+                "황삭(roughing cut)은 큰 \\(d\\)와 \\(f\\)로 \\(\\mathrm{MRR}\\)을 극대화하고, 정삭(finishing cut)은 작은 \\(d\\)와 \\(f\\)로 우수한 표면정도를 얻습니다"
+              ]
+            }
+          },
+          {
+            "id": "sec-turning-time-forces-b7",
+            "anchor": "황삭은 높은 이송과 큰 절삭깊이로 재료제거율을 극대화하고 정삭은 낮은 이송과 작은 절삭깊이로 표면정도를 개선합니다.",
+            "prose": "실제 선삭 공정은 한 패스로 끝내지 않고 역할이 다른 두 단계로 나누어 운전합니다.\n\n- **황삭**(roughing cut): 높은 이송량 \\(f\\)과 큰 절삭깊이 \\(d\\)를 주어 단위 시간당 재료제거율 \\(\\mathrm{MRR} = d f \\mathcal{V}\\)을 최대로 끌어올립니다.\n- **정삭**(finishing cut): 낮은 이송량과 작은 절삭깊이로 절삭력과 횡분력에 의한 처짐을 줄여 목표 치수 공차(\\(\\pm 0.025\\sim 0.13\\,\\mathrm{mm}\\))와 매끄러운 표면정도를 확보합니다.\n\n절삭속도 \\(\\mathcal{V}\\)가 같다면 황삭과 정삭의 재료제거율 비는 절삭 단면적 비 \\(\\frac{d_r f_r}{d_f f_f}\\)만으로 즉시 비교할 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch23-turning-hole"
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-23-mrr-ring-unrolled",
+            "groundClass": "other",
+            "title": "한 바퀴분 띠를 펴면",
+            "anchorText": "**재료제거율 — 한 바퀴에 깎는 띠가 쓸고 간 부피**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 123 640 325.5' role='img' aria-label='두 칸. 왼쪽은 선삭 중인 공작물을 축을 지나게 자른 단면으로, 왼쪽 굵은 부분이 바깥 지름 D o, 오른쪽 가는 부분이 깎은 뒤 지름 D f 이다. 아래쪽에서 바이트가 단차 면에 깊이 d 만큼 닿아 왼쪽으로 이송하고, 날 바로 왼쪽 위아래에 폭 f, 두께 d 인 주황 사각형이 다음 한 바퀴에 깎일 띠의 단면이다. 화살표가 오른쪽을 가리키고, 오른쪽 칸에는 그 띠를 펴 놓은 주황 직육면체가 길이 파이 D avg, 두께 d, 깊이 f 로 표시돼 있다'><line x1='376' y1='214' x2='376' y2='424' stroke='#e2e8f0' stroke-width='1.5'/><g data-layer='cross-section'><path d='M80.00 206.00 L230.00 206.00 L230.00 254.00 L320.00 254.00 L320.00 326.00 L230.00 326.00 L230.00 374.00 L80.00 374.00 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><rect data-group=\"body\" x='200.00' y='206.00' width='30.00' height='48.00' fill='#e8a86a' stroke='#b0652a' stroke-width='2.0'/><rect data-group=\"body\" x='200.00' y='326.00' width='30.00' height='48.00' fill='#e8a86a' stroke='#b0652a' stroke-width='2.0'/></g><path d='M66.00 290.00 L324.00 290.00' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><g data-layer='cross-section'><path d='M230.00 326.00 L248.00 331.00 L286.00 444.00 L230.00 444.00 Z' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><g><path d='M222.00 418.00 L179.00 418.00' fill='none' stroke='#2f6690' stroke-width='2.4' stroke-linecap='butt'/><path d='M168.00 418.00 L179.00 413.05 L179.00 422.95 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/></g><text x='195.00' y='398.00' font-size='15.75' fill='#2f6690' text-anchor='middle'>이송</text><g data-group=\"dim\" class='dim'>\n  <line x1='66.81' y1='206' x2='37.84' y2='206' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='66.81' y1='374' x2='37.84' y2='374' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='48.00' y1='222.21' x2='48.00' y2='357.79' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M48.00 206.00 L52.38 222.21 L43.62 222.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M48.00 374.00 L43.62 357.79 L52.38 357.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='42.56' y='295.95' font-size='15.75' fill='#1f2933' text-anchor='end'>D<tspan dy='4' font-size='13.12'>o</tspan></text>\n</g><g data-group=\"dim\" class='dim'>\n  <line x1='333.19' y1='254' x2='366.16' y2='254' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='333.19' y1='326' x2='366.16' y2='326' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='356.00' y1='270.21' x2='356.00' y2='309.79' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M356.00 254.00 L360.38 270.21 L351.62 270.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M356.00 326.00 L351.62 309.79 L360.38 309.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='350.56' y='295.95' font-size='15.75' fill='#1f2933' text-anchor='end'>D<tspan dy='4' font-size='13.12'>f</tspan></text>\n</g><g data-group=\"dim\" class='dim'>\n  <line x1='243.19' y1='206' x2='280.16' y2='206' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='243.19' y1='254' x2='280.16' y2='254' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='270.00' y1='189.79' x2='270.00' y2='270.21' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='270.00' y1='189.79' x2='270.00' y2='173.58' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='270.00' y1='270.21' x2='270.00' y2='286.42' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M270.00 206.00 L265.62 189.79 L274.38 189.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M270.00 254.00 L274.38 270.21 L265.62 270.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='264.56' y='235.95' font-size='15.75' fill='#1f2933' text-anchor='end'>d</text>\n</g><g data-group=\"dim\" class='dim'>\n  <line x1='200' y1='192.81' x2='200' y2='169.84' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='230' y1='192.81' x2='230' y2='169.84' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='183.79' y1='180.00' x2='246.21' y2='180.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='183.79' y1='180.00' x2='167.58' y2='180.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='246.21' y1='180.00' x2='262.42' y2='180.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M200.00 180.00 L183.79 184.38 L183.79 175.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M230.00 180.00 L246.21 175.62 L246.21 184.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='215.00' y='173.88' font-size='15.75' fill='#1f2933' text-anchor='middle'>f</text>\n</g></g><g><path d='M290.00 180.00 L399.00 180.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><path d='M410.00 180.00 L399.00 184.95 L399.00 175.05 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='350.00' y='202.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>펴면</text><g data-layer='unrolled-ribbon'><path d='M420.00 250.00 L590.00 250.00 L616.00 235.00 L446.00 235.00 Z' fill='#f3c79b' stroke='#b0652a' stroke-width='2.0' stroke-linejoin='round'/><path d='M590.00 250.00 L616.00 235.00 L616.00 283.00 L590.00 298.00 Z' fill='#d58f4e' stroke='#b0652a' stroke-width='2.0' stroke-linejoin='round'/><rect data-group=\"body\" x='420.00' y='250.00' width='170.00' height='48.00' fill='#e8a86a' stroke='#b0652a' stroke-width='2.0'/><g data-group=\"dim\" class='dim'>\n  <line x1='408.19' y1='250' x2='385.84' y2='250' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='408.19' y1='298' x2='385.84' y2='298' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='396.00' y1='233.79' x2='396.00' y2='314.21' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='396.00' y1='233.79' x2='396.00' y2='217.58' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='396.00' y1='314.21' x2='396.00' y2='330.42' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M396.00 250.00 L391.62 233.79 L400.38 233.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M396.00 298.00 L400.38 314.21 L391.62 314.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='390.56' y='279.95' font-size='15.75' fill='#1f2933' text-anchor='end'>d</text>\n</g><g data-group=\"dim\" class='dim'>\n  <line x1='420' y1='310.19' x2='420' y2='350.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='590' y1='310.19' x2='590' y2='350.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='436.21' y1='340.00' x2='573.79' y2='340.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M420.00 340.00 L436.21 335.62 L436.21 344.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M590.00 340.00 L573.79 344.38 L573.79 335.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='505.00' y='333.88' font-size='15.75' fill='#1f2933' text-anchor='middle'>πD<tspan dy='4' font-size='13.12'>avg</tspan></text>\n</g><text x='620.00' y='221.00' font-size='15.75' fill='#1f2933' text-anchor='start'>f</text></g><g data-layer='cross-section'><text x='200.00' y='140.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>① 축을 지나는 단면</text></g><g data-layer='unrolled-ribbon'><text x='518.00' y='140.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>② 한 바퀴분 띠</text></g></svg>",
+            "afterParagraph": 9
+          },
+          {
+            "id": "fig-23-tool-angles",
+            "groundClass": "process",
+            "title": "백 경사각(후방 경사각)과 측면 경사각은 단면을 따로 봐야 읽힙니다",
+            "anchorText": "**경사각과 양의 경사각**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 17.21 640 379.06' role='img' aria-label='단인 선삭 공구의 3면 투영도. 상단 3D 블록은 윗면이 경사면인 수평 자루 공구를 보여 주며, 하단 왼쪽 옆면 단면과 오른쪽 정면 단면 모두 동일한 좌표계를 유지해 수평 기준면에서 상면(백)·측면(사이드) 경사각을, 수직 기준면에서 여유각을 잰다'><path d='M186 78 L376 78 L420 48 L230 48 Z' fill='#c3d1e2' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round'/><path d='M376 78 L420 48 L420 92 L376 122 Z' fill='#8aa3c2' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round'/><path d='M186 78 L376 78 L376 122 L186 122 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round'/><line x1='376' y1='78' x2='420' y2='48' stroke='#a4502a' stroke-width='3.6'/><text x='281' y='106' font-size='15.75' fill='#1f2933' text-anchor='middle'>옆에서 본 면</text><text x='304' y='34' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>윗면 = 경사면 (수평 기준)</text><text x='436' y='96' font-size='15.75' fill='#1f2933' text-anchor='start'>앞에서 본 면</text><g class='leader'><path d='M494.00 34.00 L434.00 34.00 L402.00 60.00' fill='none' stroke='#a4502a' stroke-width='1.15'/><circle cx='402.00' cy='60.00' r='2.3' fill='#a4502a'/></g><text x='504' y='40' font-size='15.75' fill='#a4502a' text-anchor='start' font-weight='700'>절삭날</text><line x1='16' y1='144' x2='624' y2='144' stroke='#e2e8f0' stroke-width='1.3'/><line x1='316' y1='154' x2='316' y2='366' stroke='#e2e8f0' stroke-width='1.3'/><text x='158' y='172' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>① 옆에서 본 단면 (백 경사각)</text><rect data-group='body' x='224' y='198' width='64' height='124' fill='#cbd5e1' stroke='#3a4252' stroke-width='1.6'/><text x='256' y='266' font-size='15.75' fill='#1f2933' text-anchor='middle'>공작물</text><path d='M56.0 277.88 L216.0 232.0 L196.87 322.0 L56.0 322.0 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round'/><line x1='46.0' y1='232.0' x2='216.0' y2='232.0' stroke='#64748b' stroke-width='1.3' stroke-dasharray='7 5' class='guide'/><line x1='216.0' y1='232.0' x2='216.0' y2='334.0' stroke='#64748b' stroke-width='1.3' stroke-dasharray='7 5' class='guide'/><path d='M148.00 232.00 A68 68 0 0 0 150.63 250.74' fill='none' stroke='#b23a3a' stroke-width='1.6'/><path d='M216.00 294.00 A62 62 0 0 1 203.11 292.65' fill='none' stroke='#2f6690' stroke-width='1.6'/><g><line x1='194.00' y1='214.00' x2='144.50' y2='214.00' stroke='#a4502a' stroke-width='2.2' stroke-linecap='butt'/><path d='M134.00 214.00 L144.50 209.60 L144.50 218.40 Z' fill='#a4502a' stroke='#a4502a' stroke-width='0.75' stroke-linejoin='round'/></g><text x='164' y='196' font-size='15.75' fill='#a4502a' text-anchor='middle' font-weight='700'>칩 흐름</text><text x='116' y='216' font-size='15.75' fill='#b23a3a' text-anchor='end' font-weight='700'>백 경사각</text><text x='214' y='354' font-size='15.75' fill='#2f6690' text-anchor='middle' font-weight='700'>끝 여유각</text><text x='478' y='172' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>② 앞에서 본 단면 (사이드 경사각)</text><rect data-group='body' x='334' y='198' width='62' height='124' fill='#cbd5e1' stroke='#3a4252' stroke-width='1.6'/><text x='365' y='266' font-size='15.75' fill='#1f2933' text-anchor='middle'>공작물</text><path d='M404.0 232.0 L546.0 278.14 L546.0 322.0 L423.13 322.0 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round'/><line x1='404.0' y1='232.0' x2='562.0' y2='232.0' stroke='#64748b' stroke-width='1.3' stroke-dasharray='7 5' class='guide'/><line x1='404.0' y1='232.0' x2='404.0' y2='334.0' stroke='#64748b' stroke-width='1.3' stroke-dasharray='7 5' class='guide'/><path d='M472.00 232.00 A68 68 0 0 1 468.67 253.01' fill='none' stroke='#b23a3a' stroke-width='1.6'/><path d='M404.00 294.00 A62 62 0 0 0 416.89 292.65' fill='none' stroke='#2f6690' stroke-width='1.6'/><text x='496' y='216' font-size='15.75' fill='#b23a3a' text-anchor='start' font-weight='700'>사이드 경사각</text><text x='408' y='354' font-size='15.75' fill='#2f6690' text-anchor='middle' font-weight='700'>측면 여유각</text><text x='320' y='388' font-size='15.75' fill='#6b7280' text-anchor='middle'>경사각은 수평 기준면에서, 여유각은 수직 기준면에서 잽니다</text></svg>",
+            "afterParagraph": 3
+          },
+          {
+            "id": "fig-23-turning-forces-two-view",
+            "groundClass": "other",
+            "title": "세 힘의 방향과 토크의 팔",
+            "anchorText": "**선삭에 작용하는 세 힘**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 159 640 249.5' role='img' aria-label='두 투상. 왼쪽은 공작물 끝면의 원으로, 원의 오른쪽 끝에 공구 끝이 닿아 있고 그 점에서 접선 방향 아래로 절삭력 F c 화살표가 내려간다. 중심에서 공구 끝까지 청색 반지름 화살표가 있고, 중심 둘레에 토크를 뜻하는 굽은 화살표가 있다. 오른쪽은 위에서 본 공작물로 왼쪽 끝을 척이 물고, 아래쪽 가장자리에 공구 끝이 닿아 있다. 공구 끝에서 오른쪽, 곧 척에서 멀어지는 쪽으로 추력 F t, 아래쪽, 곧 공작물에서 공구를 밀어내는 쪽으로 반경력 F r 이 나가고, 공구 왼쪽에 척을 향하는 이송 f 화살표가 있다'><g data-layer='end-view'><path d='M86.00 262.00 A64.00 64.00 0 1 0 214.00 262.00 A64.00 64.00 0 1 0 86.00 262.00 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0'/><path d='M214.00 262.00 L228.00 250.00 L292.00 250.00 L292.00 274.00 L228.00 274.00 Z' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><g><path d='M214.00 270.00 L214.00 319.00' fill='none' stroke='#1f2933' stroke-width='2.4' stroke-linecap='butt'/><path d='M214.00 330.00 L209.05 319.00 L218.95 319.00 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/></g><text x='228.00' y='318.00' font-size='15.75' fill='#1f2933' text-anchor='start'>F<tspan dy='4' font-size='13.12'>c</tspan></text><g><path d='M150.00 262.00 L198.00 262.00' fill='none' stroke='#2f6690' stroke-width='1.8' stroke-linecap='butt'/><path d='M208.00 262.00 L198.00 266.50 L198.00 257.50 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/></g><text x='162.00' y='248.00' font-size='15.75' fill='#2f6690' text-anchor='middle'>반지름</text><path d='M175.98 277.00 A30.00 30.00 0 0 1 132.88 286.63' fill='none' stroke='#1f2933' stroke-width='2.00' stroke-linecap='butt'/>\n<path d='M121.29 278.58 L136.91 280.84 L128.85 292.43 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><text x='150.00' y='312.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>토크</text></g><g data-layer='top-view'><rect data-group=\"body\" x='360.00' y='180.00' width='32.00' height='164.00' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0'/><rect data-group=\"body\" x='392.00' y='198.00' width='208.00' height='128.00' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0'/><text x='376.00' y='368.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>척</text><path d='M520.00 326.00 L520.00 392.00 L492.00 392.00 L492.00 346.00 L506.00 332.00 Z' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><g><path d='M528.00 336.00 L579.00 336.00' fill='none' stroke='#1f2933' stroke-width='2.4' stroke-linecap='butt'/><path d='M590.00 336.00 L579.00 340.95 L579.00 331.05 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/></g><text x='601.00' y='348.00' font-size='15.75' fill='#1f2933' text-anchor='start'>F<tspan dy='4' font-size='13.12'>t</tspan></text><g><path d='M534.00 346.00 L534.00 393.00' fill='none' stroke='#1f2933' stroke-width='2.4' stroke-linecap='butt'/><path d='M534.00 404.00 L529.05 393.00 L538.95 393.00 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/></g><text x='548.00' y='382.00' font-size='15.75' fill='#1f2933' text-anchor='start'>F<tspan dy='4' font-size='13.12'>r</tspan></text><g><path d='M484.00 372.00 L437.00 372.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><path d='M426.00 372.00 L437.00 367.05 L437.00 376.95 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='455.00' y='351.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>이송 f</text></g><g data-layer='end-view'><text x='150.00' y='176.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>① 끝면에서 본 것</text></g><g data-layer='top-view'><text x='496.00' y='176.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>② 위에서 본 것</text></g></svg>",
+            "afterParagraph": 22
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-23-Davg-vs-Do",
+            "note": "「제거량은 늘 \\(D_o\\)로 어림해도 된다」라고 생각하기 쉽습니다. 그렇지 않습니다 — \\(D_o\\)로 어림해도 되는 것은 가벼운 절삭일 때뿐입니다. 이렇게 믿기 쉬운 까닭은 처음 지름이 도면에 적혀 있어 가장 먼저 눈에 띄기 때문입니다. 바르게 보면 어림하기 전에 깊이 \\(d\\)가 지름에 비해 충분히 작은지 보고, 크면 **\\(D_{avg}\\)로 다시 계산**해야 실제 제거량에 가까워집니다.",
+            "belief": "「제거량은 늘 \\(D_o\\)로 어림해도 된다」",
+            "refute": "\\(D_o\\)로 어림해도 되는 것은 가벼운 절삭일 때뿐입니다.",
+            "why": "처음 지름이 도면에 적혀 있어 가장 먼저 눈에 띄기 때문입니다.",
+            "model": "어림하기 전에 깊이 \\(d\\)가 지름에 비해 충분히 작은지 보고, 크면 **\\(D_{avg}\\)로 다시 계산**해야 실제 제거량에 가까워집니다."
+          }
+        ],
+        "firstMove": {
+          "title": "선삭 깊이와 주분력·토크",
+          "prompt": "바깥지름 \\(D_o\\)인 봉을 \\(D_f\\)로 선삭할 때 절삭속도 \\(\\mathcal{V}\\)와 이송 \\(f\\), 비에너지 \\(u\\)가 주어졌습니다. 절삭깊이, 재료제거율, 주분력을 구하는 올바른 첫 수 조합을 고르시오.",
+          "slot1Label": "① 반경 방향 절삭깊이 \\(d\\)와 평균 지름 \\(D_{\\mathrm{avg}}\\) 설정",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(d=\\frac{D_o-D_f}{2}\\), \\(D_{\\mathrm{avg}}=\\frac{D_o+D_f}{2}\\)"
+            },
+            {
+              "id": "b",
+              "label": "\\(d=D_o-D_f\\), \\(D_{\\mathrm{avg}}=\\frac{D_o+D_f}{2}\\)"
+            },
+            {
+              "id": "c",
+              "label": "\\(d=\\frac{D_o-D_f}{2}\\), \\(D_{\\mathrm{avg}}=D_f\\)"
+            }
+          ],
+          "slot2Label": "② 비에너지 \\(u\\)로부터 주분력 \\(F_c\\)와 스핀들 토크 \\(T\\) 산정",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(F_c=2udf\\), \\(T=\\frac{F_cD_{\\mathrm{avg}}}{2}\\)"
+            },
+            {
+              "id": "y",
+              "label": "\\(F_c=udf\\), \\(T=\\frac{F_cD_{\\mathrm{avg}}}{2}\\)"
+            },
+            {
+              "id": "z",
+              "label": "\\(F_c=udf\\), \\(T=F_cD_{\\mathrm{avg}}\\)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "평균 지름에서의 절삭속도를 쓰면 재료제거율은 \\(df\\mathcal{V}\\)입니다. \\(P=u\\,\\mathrm{MRR}=F_c\\mathcal{V}\\)에서 속도가 약분되므로 \\(F_c=udf\\)입니다.",
+          "errMsg": "지름 감소량은 반경 방향 절삭깊이의 두 배입니다. 토크의 지레팔도 평균 지름이 아닌 평균 반지름입니다."
+        },
+        "warmups": [
+          {
+            "id": "wu-ch23-s1-01",
+            "title": "기초 워밍업 확인",
+            "prompt": "단면절삭과 절단은 둘 다 공구가 축에 직각 방향으로 들어가는 작업입니다. 결과는 어떻게 다른가요?",
+            "answer": "단면절삭은 부품의 끝면을 평평하게 깎습니다. 절단은 공구를 중심 쪽으로 깊이 이송해 소재에서 부품을 분리합니다."
+          },
+          {
+            "id": "wu-ch23-s1-02",
+            "title": "기초 워밍업 확인",
+            "prompt": "보링과 드릴링은 둘 다 구멍을 다루는 작업입니다. 출발점은 어떻게 다르고, 더 정밀한 쪽은 어느 쪽인가요?",
+            "answer": "드릴링은 구멍을 새로 뚫고, 보링은 이미 있는 구멍을 넓히거나 내부 홈을 냅니다. 치수 공차가 ±0.025 mm 인 보링이 ±0.075 mm 인 드릴링보다 정밀합니다"
+          },
+          {
+            "id": "wu-ch23-s1-03",
+            "title": "기초 워밍업 확인",
+            "prompt": "공구 날이 부러지는 경우와 플랭크 마멸이 빨리 느는 경우, 여유각은 각각 어느 쪽으로 고쳐야 하나요?",
+            "answer": "날이 부러지면 여유각이 너무 큰 것이므로 줄이고, 플랭크 마멸이 늘면 너무 작은 것이므로 키웁니다"
+          },
+          {
+            "id": "wu-ch23-s1-04",
+            "title": "기초 워밍업 확인",
+            "prompt": "이송과 절삭깊이를 그대로 두고 회전수를 두 배로 올리면 재료제거율은 어떻게 되나요?",
+            "answer": "\\(\\mathrm{MRR} = \\pi D_{avg}\\,d\\,f\\,N\\) 에서 MRR 은 \\(N\\) 에 비례하므로 두 배가 됩니다"
+          },
+          {
+            "id": "wu-ch23-s1-05",
+            "title": "기초 워밍업 확인",
+            "prompt": "이송을 절반으로 줄이면 같은 길이를 깎는 절삭시간은 어떻게 되나요?",
+            "answer": "\\(t = \\frac{\\ell}{fN}\\) 에서 \\(t\\) 는 \\(f\\) 에 반비례하므로 두 배로 길어집니다"
+          },
+          {
+            "id": "wu-ch23-s1-06",
+            "title": "기초 워밍업 확인",
+            "prompt": "\\(d = 2\\,\\mathrm{mm}\\), \\(f = 0.25\\,\\mathrm{mm/rev}\\), \\(D_{avg} = 48\\,\\mathrm{mm}\\) 로 깎는 강의 비에너지가 \\(3\\,\\mathrm{W \\cdot s/mm^3}\\) 이면 \\(F_c\\) 와 스핀들 토크는?",
+            "answer": "\\(F_c = u\\,d\\,f = (3)(2)(0.25) = 1.5\\,\\mathrm{kN}\\), \\(T = F_c\\frac{D_{avg}}{2} = (1500)(0.024) = 36\\,\\mathrm{N\\,m}\\)"
+          },
+          {
+            "id": "wu-ch23-s1-07",
+            "title": "기초 워밍업 확인",
+            "prompt": "황삭은 이송량이 높고 절삭깊이가 큽니다. 절삭속도가 같다면 황삭과 정삭 가운데 재료제거율이 큰 쪽은 어느 쪽이고, 왜 그런가요?",
+            "answer": "황삭입니다. \\(\\mathrm{MRR} = d\\,f\\,\\mathcal{V}\\) 에서 이송 \\(f\\) 와 절삭깊이 \\(d\\) 가 모두 큰 쪽이 단위 시간에 더 많이 깎기 때문입니다"
+          },
+          {
+            "id": "wu-ch23-s1-08",
+            "title": "기초 워밍업 확인",
+            "prompt": "절삭속도가 같을 때 황삭(절삭깊이 3 mm, 이송 0.4 mm/rev)과 정삭(절삭깊이 0.5 mm, 이송 0.1 mm/rev)의 재료제거율은 몇 배 차이가 나나요?",
+            "answer": "\\(\\frac{\\mathrm{MRR}_{r}}{\\mathrm{MRR}_{f}} = \\frac{d_{r} f_{r} \\mathcal{V}}{d_{f} f_{f} \\mathcal{V}} = \\frac{3 \\times 0.4}{0.5 \\times 0.1} = 24\\)\n\\(\\mathcal{V}\\) 가 같아 \\(d f\\) 의 비만 남으므로 황삭이 24배입니다"
+          }
+        ]
+      },
+      {
+        "id": "sec-lathe-components",
+        "num": "23.2절",
+        "heading": "선반 구조, 공작물 고정 장치, 선반 종류와 나사산 절삭",
+        "topicTag": "선반 5대 구성요소, 척, 콜릿, 면판, 맨드럴, CNC 선반, 진단표, 칩 수집, 나사산 절삭",
+        "defaultAsset": "fig-23-lathe-layout",
+        "assets": [
+          "fig-23-lathe-layout",
+          "fig-23-thread-infeed",
+          "causal-ch23-turning-hole"
+        ],
+        "legacyAnchors": [
+          "sec-lathe-parts",
+          "sec-lathe-types"
+        ],
+        "beats": [
+          {
+            "id": "sec-lathe-components-b1",
+            "anchor": "선반은 베드, 주축대, 왕복대, 심압대, 이송봉과 리드스크루의 다섯 구성요소로 회전수 \\(N\\)과 이송 \\(f\\)을 독립 전달합니다.",
+            "prose": "범용 선반은 강성 지지와 운동 전달을 맡는 다섯 묶음의 핵심 요소로 구성됩니다.\n\n- **베드**(bed): 선반의 모든 구성요소를 지지하는 뼈대로, 진동 감쇠와 강성을 확보하려고 대질량의 회주철이나 구상흑연주철로 제작합니다.\n- **주축대**(headstock): 모터, 풀리, V벨트로 스핀들에 동력을 전달하고 회전 속도를 제어하며, 척이나 콜릿을 장착할 수 있는 중공 스핀들을 갖춥니다.\n- **왕복대**(carriage): 베드를 따라 축 방향으로 움직이며, 반경 방향 절삭깊이를 주는 **가로이송대**, 공구를 고정하는 **공구대**, 왕복대와 가로이송대를 구동하는 기계 장치인 **에이프런**으로 이루어집니다.\n- **심압대**(tailstock): 주축대 반대쪽에서 긴 공작물의 끝을 센터로 받치거나 드릴·리머를 장착합니다.\n- **이송봉과 리드스크루**: 주축대 기어열로 구동되어 기어·마찰 클러치·키 홈을 거쳐 왕복대와 가로이송대에 이송을 전달하며, 정밀 나사 절삭에는 리드스크루가 쓰입니다.\n\n요약하면 회전수 \\(N\\)은 **주축대 스핀들 → 고정 장치 → 공작물** 경로로, 이송 \\(f\\)는 **이송봉·리드스크루 → 왕복대 → 공구대** 경로로 전달됩니다.",
+            "stageState": {
+              "assetId": "fig-23-lathe-layout",
+              "focusLayers": [
+                "bed-head-tail",
+                "carriage-feed"
+              ],
+              "dimOthers": false,
+              "focusNote": "베드 위에서 주축대, 심압대와 왕복대가 회전 N과 이송 f를 독립 전달하는 선반의 기본 구성을 강조합니다."
+            }
+          },
+          {
+            "id": "sec-lathe-components-b2",
+            "anchor": "공작물 형상과 동심 요구에 따라 척, 동력척, 콜릿, 면판, 맨드럴과 방진구를 구분해 체결해야 처짐과 이탈을 막습니다.",
+            "prose": "선반에서는 회전하는 공작물이 절삭력과 원심력을 견디며 중심이 흔들리지 않도록 형상에 맞는 고정 장치를 골라야 합니다.\n\n- **척**(chuck): 3~4개의 조(jaw)가 자동으로 중심을 맞춰 봉, 파이프, 튜브 같은 원형 공작물의 외경을 잡으며, 중공 부품은 조를 반대로 벌려 내경에서 파지할 수 있습니다.\n- **동력척**(power chuck): 공압이나 유압으로 고정력을 조절하며, 외경 파지 시 원심력은 조를 바깥쪽으로 밀어 유효 파지력을 줄일 수 있습니다. 조 구성과 원심력 보상 여부에 맞는 제조사 파지력 곡선을 확인하고 허용 회전수와 작동력, 공작물 허용 하중을 모두 지켜야 합니다.\n- **콜릿**(collet): 테이퍼진 표면이 오므라들며 소구경 봉재를 정밀하게 고정하며, 드로우인(draw-in)형과 푸시아웃(push-out)형으로 나뉩니다.\n- **면판**(face plate): 척으로 잡기 어려운 불규칙 형상의 주물이나 브래킷을 볼트와 클램프로 직접 고정합니다.\n- **맨드럴**(mandrel): 이미 구멍이 뚫린 중공 공작물의 내경을 받쳐 두 센터 사이에 물림으로써 바깥지름을 구멍과 동심으로 선삭합니다.\n\n길고 가느다란 축은 처짐을 막으려고 고정 방진구(steady rest)나 이동 방진구(follow rest)로 중간을 받치며, **총형공구**(form tools)는 넓은 접촉 폭 때문에 진동과 채터에 취약하므로 총형 길이, 절삭속도, 절삭유를 보수적으로 선정합니다.",
+            "stageState": {
+              "assetId": "fig-23-lathe-layout",
+              "focusLayers": [
+                "workholding-options"
+              ],
+              "dimOthers": false,
+              "focusNote": "공작물 형상과 동심 요구에 맞춰 선택하는 아래쪽 척, 콜릿, 맨드럴 체결 방식을 강조합니다."
+            }
+          },
+          {
+            "id": "sec-lathe-components-b3",
+            "anchor": "생산량과 형상 복잡도에 따라 벤치, 특수, 자동 선반에서 다공구 터릿 선반과 컴퓨터 제어 CNC 선반으로 발전합니다.",
+            "prose": "선반은 가공 대상 크기와 자동화 수준에 따라 여섯 계통으로 분화됩니다.\n\n- **벤치 선반**(bench lathe): 작업대 위에 올려놓는 소형 간이 선반으로 모형이나 정밀 소부품 가공에 씁니다.\n- **특수 선반**(special-purpose lathe): 기차 바퀴, 포신, 압연기 롤처럼 규격이 큰 전용 부품을 가공합니다.\n- **트레이서 선반**(tracer lathe): 형판을 따라 윤곽을 선삭하던 기계로, 현대에는 수치제어 선반과 선삭 센터가 대체했습니다.\n- **자동 선반**(automatic lathe)과 **자동 바 머신**(automatic bar machine): 부품 공급·제거까지 완전 자동화하거나, 자동 스크류 머신처럼 나사류 봉재 부품을 고속 연속 생산합니다.\n- **터릿 선반**(turret lathe): 사각·육각 터릿에 통상 6개까지의 공구를 미리 달아 두고 회전 인덱싱만으로 공구 교체 없이 보링, 드릴링, 나사절삭, 단면절삭을 연속 수행합니다.\n- **CNC 선반**: 하나 이상의 터릿(일부 동력 구동 공구 포함)을 컴퓨터 수치 프로그램으로 자동 제어해 다품종 반복 정밀도와 생산성을 동시에 확보합니다.",
+            "stageState": {
+              "assetId": "fig-23-lathe-layout",
+              "focusLayers": [
+                "spindle-chuck-work",
+                "carriage-feed"
+              ],
+              "dimOthers": false,
+              "focusNote": "스핀들 회전과 다공구 왕복대 이송이 자동 선반과 CNC 선반으로 확장되는 핵심 구동부를 강조합니다."
+            }
+          },
+          {
+            "id": "sec-lathe-components-b4",
+            "anchor": "선삭의 생산율과 정밀도는 기계 강성·공구 돌출·부품 설계에 좌우되므로 가공 용이성 설계 지침과 강성 체결 원칙을 함께 지켜야 합니다.",
+            "prose": "선삭의 생산율은 일반 범용 선반에서 다축 자동 선반까지 폭이 넓으며, 열처리 압연 롤을 서멧 공구로 분당 \\(6000\\,\\mathrm{cm^3}\\)까지 깎는 고제거율 선삭은 채터와 파손을 막기 위해 극도로 높은 기계 강성과 최대 \\(450\\,\\mathrm{kW}\\)급 동력을 요구합니다. 표면정도와 치수정밀도는 기계 강성, 진동과 채터, 절삭 조건, 공구 형상과 마멸, 절삭유, 피삭재 가공성, 작업자 숙련이 함께 결정합니다.\n\n**선반 작업의 설계 지침**에 따르면 부품은 고정 장치에 쉽게 파지되고 절삭공구 동선을 침범하지 않도록 설계해야 하며, 치수와 표면정도 공차는 기능에 지장이 없는 범위에서 넓게 잡고 날카로운 모서리나 급격한 단차 변화를 피합니다. 또한 가공 시간을 줄이려 최종 치수에 가까운 1차 소재(near-net shape)와 표준 공구, 가공성이 좋은 재료를 선정합니다. 현장에서는 공구 돌출 길이를 최소화하고 공작물을 단단히 고정하며, 강성과 감쇠 용량이 큰 기계를 쓰되 채터가 생기면 공구 형상과 속도, 이송, 깊이, 절삭유를 조정합니다.",
+            "stageState": {
+              "assetId": "fig-23-lathe-layout",
+              "focusLayers": [
+                "carriage-feed",
+                "workholding-options"
+              ],
+              "dimOthers": false,
+              "focusNote": "처짐과 채터를 줄이기 위해 공작물 체결 강성과 공구대 돌출 관리를 함께 지키는 부위를 강조합니다."
+            }
+          },
+          {
+            "id": "sec-lathe-components-b5",
+            "anchor": "선반 작업의 다섯 가지 대표 결함은 공구 인성, 각도, 마멸, 기계 강성·돌출 길이, 과도한 절삭 변수 가운데 지배 원인으로 진단됩니다.",
+            "prose": "현장에서 선삭 품질이 무너지면 증상과 원인을 아래 진단표로 대응해 공정 변수를 수정합니다.\n\n| 결함 현상 | 주요 예상 원인 |\n|---|---|\n| 공구 파손 | 공구 재료의 인성 부족, 부적절한 공구각, 공작기계 강성 부족, 베어링·기계 부품 마모, 너무 높은 가공 변수 |\n| 과도한 공구 마멸 | 너무 높은 가공 변수, 부적절한 공구 재료, 효과 없는 절삭유, 부적절한 공구각 |\n| 거친 표면 | 공구의 구성인선(빌트업 엣지), 너무 큰 이송, 너무 날카롭거나 깨지거나 마멸된 공구, 진동과 채터 |\n| 치수 변동 | 공작기계와 고정 장치의 강성 부족, 과도한 온도 상승(열팽창), 공구 마멸 |\n| 공구 채터 | 공작기계와 고정 장치의 강성 부족, 과도한 공구 돌출, 부적절한 가공 변수 |",
+            "stageState": {
+              "assetId": "causal-ch23-turning-hole",
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-lathe-components-b6",
+            "anchor": "절삭 칩은 원소재 부피의 수십~수백 배로 팽창하므로 칩브레이커 분절과 컨베이어, 원심분리, 브리켓 압축을 공정 계획에 넣어야 합니다.",
+            "prose": "강에 겨우 \\(15\\,\\mathrm{cm^3}\\) 부피의 구멍을 가공해도 흩어진 칩의 겉보기 부피는 칩 형상에 따라 \\(600\\sim 12{,}000\\,\\mathrm{cm^3}\\)까지 크게 불어납니다. 길고 엉킨 연속 칩은 칩브레이커로 짧게 끊은 칩보다 수거가 어렵고 공작물 표면을 긁을 위험도 큽니다.\n\n- **수집·이송**: 중력 컨베이어 낙하, 침전조 인출, 스크루 오거 이송, 철계 칩 전용 자석 컨베이어, 진공 흡입을 활용합니다.\n- **절삭유 분리·재활용**: 원심분리기로 칩에 묻은 절삭유를 걷어 낸 뒤, 압축해 **브리켓**(briquette)으로 만들거나 잘게 파쇄해 산개 부피를 약 \\(\\frac{1}{5}\\)로 줄입니다. 절삭유가 제거된 마른 칩일수록 재활용 가치가 높습니다.",
+            "stageState": {
+              "assetId": "fig-23-lathe-layout",
+              "focusLayers": [
+                "carriage-feed"
+              ],
+              "dimOthers": false,
+              "focusNote": "왕복대 공구 날끝에서 연속 칩이 생성되어 칩브레이커 분절과 수거가 필요한 절삭 지점을 강조합니다."
+            }
+          },
+          {
+            "id": "sec-lathe-components-b7",
+            "anchor": "선반 나사 절삭은 리드스크루가 공작물 1회전당 나사 리드만큼 공구를 이송하며 반경 직입, 플랭크, 증분 이송의 다회 패스로 완성합니다.",
+            "prose": "나사는 원통 바깥이나 안쪽에 가공하며 볼트, 너트, 리드스크루용 **곧은 나사**와 배관 밀봉용 **테이퍼 나사**로 나뉩니다. 대량 체결용 외경 나사는 주로 전조 성형으로 만들고, 절삭 외경 나사는 선반, 다이스, 밀링으로, 내경 나사는 주로 탭으로, 정밀 동력 전달 나사는 절삭 후 연삭으로 마무리합니다.\n\n선반에서 나사를 깎을 때는 나사산 단면 모양의 공구(또는 피복 초경 외·내경 나사 인서트)를 장착하고 **리드스크루**로 공구를 축 방향 이송합니다. 공작물이 1회전할 때 공구가 축 방향으로 이동한 거리가 **리드**(lead)이므로 분당 공구 이송은 다음과 같습니다.\n\n\\(\\text{분당 공구 이송} = \\text{리드} \\times N\\)\n\n같은 회전수에서 공구 이송이 느릴수록 나사산이 촘촘해지며, 양호한 표면정도를 얻으려고 여러 번 패스합니다. 공구를 절입하는 방식은 세 가지입니다.\n\n- **반경 방향 직입**: 공구를 수직으로 곧장 넣어 나사산 양쪽 면을 동시에 깎습니다.\n- **플랭크 이송**: 나사산 한쪽 경사면을 따라 비스듬히 절입해 절삭 부하와 칩 엉킴을 줄입니다.\n- **증분 이송**: 중앙으로 진입한 뒤 양옆을 번갈아 깎고 마지막에 골 바닥을 마무리합니다.",
+            "stageState": {
+              "assetId": "fig-23-thread-infeed"
+            },
+            "rigor": {
+              "title": "나사 리드 동기 이송과 절입 방식 선택",
+              "chunks": [
+                "\\mathcal{V}_f = \\text{리드} \\times N"
+              ],
+              "items": [
+                "선반 나사 절삭은 일반 이송봉이 아니라 주축 회전과 기구학적으로 동기화된 리드스크루를 물려 정확한 피치·리드를 유지합니다",
+                "한 번에 전 깊이를 깎지 않고 다회 패스(반경 직입, 플랭크, 증분 이송)로 절삭력과 표면 거칠기를 제어합니다"
+              ]
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-23-lathe-layout",
+            "title": "N 과 f 는 어디서 오나",
+            "anchorText": "**회전수와 이송은 어디서 오나**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 159 640 339' role='img' aria-label='선반 정면 입면. 긴 베드 위 왼쪽에 주축대, 오른쪽에 심압대가 있고, 주축대의 스핀들 끝 척이 공작물의 한쪽을, 심압대 센터가 다른 쪽을 받친다. 척 둘레에 청색 회전 화살표 N, 베드 위 왕복대와 공구대가 공작물 아래에 공구를 대고 있고 왕복대 오른쪽에 주축대 쪽을 향한 청색 이송 화살표 f 가 있다. 아래 줄에는 조 셋이 바깥에서 무는 척, 봉재를 감싸 오므라드는 콜릿, 관 안을 받치는 맨드럴 아이콘이 있다'><g data-layer='bed-head-tail'><rect data-group=\"body\" x='60.00' y='300.00' width='520.00' height='40.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><path d='M60.00 170.00 L150.00 170.00 L170.00 190.00 L170.00 300.00 L60.00 300.00 Z' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><rect data-group=\"body\" x='470.00' y='200.00' width='90.00' height='100.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/></g><g data-layer='spindle-chuck-work'><rect data-group=\"body\" x='170.00' y='225.00' width='20.00' height='20.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.6'/><rect data-group=\"body\" x='190.00' y='205.00' width='25.00' height='60.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.6'/><rect data-group=\"body\" x='215.00' y='222.00' width='215.00' height='26.00' fill='#aab4c0' stroke='#3a4252' stroke-width='1.6'/><rect data-group=\"body\" x='215.00' y='211.00' width='15.00' height='11.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.4'/><rect data-group=\"body\" x='215.00' y='248.00' width='15.00' height='11.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.4'/></g><g data-layer='bed-head-tail'><rect data-group=\"body\" x='452.00' y='224.00' width='18.00' height='22.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='1.4'/><path d='M452.00 226.00 L452.00 244.00 L430.00 236.00 L430.00 234.00 Z' fill='#e4e7ec' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/></g><g data-layer='carriage-feed'><rect data-group=\"body\" x='280.00' y='262.00' width='100.00' height='38.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0'/><rect x='316.00' y='254.00' width='28.00' height='8.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.4'/><path d='M320.00 254.00 L344.00 254.00 L344.00 250.00 L331.00 248.00 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='1.2' stroke-linejoin='round'/></g><g data-layer='bed-head-tail'><text x='115.00' y='241.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>주축대</text><text x='515.00' y='256.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>심압대</text></g><g data-layer='carriage-feed'><text x='330.00' y='287.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>왕복대</text></g><g data-layer='bed-head-tail'><text x='320.00' y='326.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>베드</text></g><g data-layer='spindle-chuck-work'><path d='M179.50 195.16 A46.00 46.00 0 0 1 227.51 196.39' fill='none' stroke='#2f6690' stroke-width='2.00' stroke-linecap='butt'/>\n<path d='M239.36 204.07 L223.67 202.32 L231.35 190.47 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='202.50' y='176.00' font-size='15.75' fill='#2f6690' text-anchor='middle' font-weight='700'>N</text></g><g data-layer='carriage-feed'><g><path d='M440.00 281.00 L401.00 281.00' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M390.00 281.00 L401.00 276.05 L401.00 285.95 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/></g><text x='448.00' y='287.00' font-size='15.75' fill='#2f6690' text-anchor='start' font-weight='700'>f</text></g><g data-layer='workholding-options'><path d='M140.00 410.00 A20.00 20.00 0 1 0 180.00 410.00 A20.00 20.00 0 1 0 140.00 410.00 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='1.6'/><rect data-group=\"body\" x='154.00' y='374.00' width='12.00' height='12.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.4'/><rect data-group=\"body\" x='128.02' y='419.00' width='12.00' height='12.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.4'/><rect data-group=\"body\" x='179.98' y='419.00' width='12.00' height='12.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.4'/><rect data-group=\"body\" x='276.00' y='404.00' width='88.00' height='12.00' fill='#aab4c0' stroke='#3a4252' stroke-width='1.4'/><path d='M290.00 390.00 L332.00 397.00 L332.00 423.00 L290.00 430.00 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.4' stroke-linejoin='round'/><path d='M294.00 400.00 L328.00 402.00' fill='none' stroke='#2f6690' stroke-width='1.2' stroke-linecap='butt'/><path d='M294.00 420.00 L328.00 418.00' fill='none' stroke='#2f6690' stroke-width='1.2' stroke-linecap='butt'/><rect data-group=\"body\" x='440.00' y='392.00' width='80.00' height='36.00' fill='#aab4c0' stroke='#3a4252' stroke-width='1.4'/><rect data-group=\"body\" x='426.00' y='403.00' width='108.00' height='14.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.4'/><text x='160.00' y='456.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>척</text><text x='320.00' y='456.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>콜릿</text><text x='480.00' y='456.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>맨드럴</text></g><text x='320.00' y='370.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>공작물을 스핀들에 무는 방법</text><text x='320.00' y='490.00' font-size='13.89' fill='#6b7280' text-anchor='middle'>회전 N 은 주축대의 스핀들에서, 이송 f 는 베드를 따라 움직이는 왕복대에서 옵니다</text></svg>",
+            "groundClass": "other",
+            "afterParagraph": 6
+          },
+          {
+            "id": "fig-23-thread-infeed",
+            "title": "나사 깎기의 세 이송 방식",
+            "anchorText": "**나사 깎기 — 공구를 넣는 방식**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 21.5 640 314.5' role='img' aria-label='나사산 골의 단면 세 장. 반경 방향 직진 이송은 바이트가 곧장 내려가며 양쪽 날이 동시에 깎고, 플랭크 이송은 바이트가 한쪽 나사산 면을 따라 비스듬히 들어가 한쪽 날만 깎고, 증분 이송은 가운데로 먼저 넣고 양옆으로 옮겨 깎은 뒤 골로 들어간다. 점선은 완성할 골의 윤곽이다'><path d='M14 140 L87.94 140 L110 178 L132.06 140 L206 140 L206 222 L14 222 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M74 140 L110 202' fill='none' stroke='#6b7280' stroke-width='1.4' stroke-dasharray='16.8 4.2' class='hidden-edge'/><path d='M110 202 L146 140' fill='none' stroke='#6b7280' stroke-width='1.4' stroke-dasharray='16.8 4.2' class='hidden-edge'/><path d='M110 178 L56.58 86 L163.42 86 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='2' stroke-linejoin='round'/><path d='M110 178 L86.77 138' fill='none' stroke='#a4502a' stroke-width='3.6'/><path d='M110 178 L133.23 138' fill='none' stroke='#a4502a' stroke-width='3.6'/><path d='M110 26 L110 66' fill='none' stroke='#2f6690' stroke-width='2.4'/><path d='M110 80 L104 66 L116 66 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='110' y='259' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>반경 방향 직진 이송</text><text x='110' y='290' font-size='15.75' fill='#1f2933' text-anchor='middle'>양 날이 동시에 깎음</text><path d='M224 140 L284 140 L305.6 177.2 L327.2 140 L416 140 L416 222 L224 222 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M284 140 L320 202' fill='none' stroke='#6b7280' stroke-width='1.4' stroke-dasharray='16.8 4.2' class='hidden-edge'/><path d='M320 202 L356 140' fill='none' stroke='#6b7280' stroke-width='1.4' stroke-dasharray='16.8 4.2' class='hidden-edge'/><path d='M305.6 177.2 L252.18 85.2 L359.02 85.2 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='2' stroke-linejoin='round'/><path d='M305.6 177.2 L328.83 137.2' fill='none' stroke='#a4502a' stroke-width='3.6'/><path d='M227.1 47.15 L241.16 71.36' fill='none' stroke='#2f6690' stroke-width='2.4'/><path d='M248.19 83.47 L235.97 74.38 L246.35 68.35 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='320' y='259' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>플랭크 이송</text><text x='320' y='290' font-size='15.75' fill='#1f2933' text-anchor='middle'>한쪽 면을 따라 넣음</text><path d='M434 140 L513.74 140 L530 168 L546.26 140 L626 140 L626 222 L434 222 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M494 140 L530 202' fill='none' stroke='#6b7280' stroke-width='1.4' stroke-dasharray='16.8 4.2' class='hidden-edge'/><path d='M530 202 L566 140' fill='none' stroke='#6b7280' stroke-width='1.4' stroke-dasharray='16.8 4.2' class='hidden-edge'/><path d='M530 168 L476.58 76 L583.42 76 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='2' stroke-linejoin='round'/><path d='M530 26 L530 56' fill='none' stroke='#2f6690' stroke-width='2.4'/><path d='M530 70 L524 56 L536 56 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='546' y='44' font-size='15.75' fill='#2f6690' text-anchor='start' font-weight='700'>1</text><path d='M486 106 L460 106' fill='none' stroke='#2f6690' stroke-width='2.4'/><path d='M446 106 L460 100 L460 112 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M574 106 L600 106' fill='none' stroke='#2f6690' stroke-width='2.4'/><path d='M614 106 L600 112 L600 100 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='456' y='74' font-size='15.75' fill='#2f6690' text-anchor='middle' font-weight='700'>2a</text><text x='604' y='74' font-size='15.75' fill='#2f6690' text-anchor='middle' font-weight='700'>2b</text><path d='M530 171 L530 189' fill='none' stroke='#2f6690' stroke-width='2.4'/><path d='M530 201 L525 189 L535 189 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='560' y='192' font-size='15.75' fill='#2f6690' text-anchor='start' font-weight='700'>3</text><text x='530' y='259' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>증분 이송</text><text x='530' y='290' font-size='15.75' fill='#1f2933' text-anchor='middle'>가운데 → 양옆 → 골</text><text x='320' y='328' font-size='13.89' fill='#6b7280' text-anchor='middle'>최종 나사산 골 윤곽(점선) 대비 절삭 진입 경로 비교</text></svg>",
+            "groundClass": "other",
+            "afterParagraph": 37
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-23-collet-vs-chuck",
+            "note": "「콜릿과 척은 둘 다 공작물을 고정하는 장치니 아무거나 써도 된다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 용도가 다릅니다. 이렇게 믿기 쉬운 까닭은 하는 일이 같아 보이기 때문입니다. 바르게 보면 콜릿은 **비교적 작고 정밀한 지름의 봉재**에 적합하고, 척은 **더 넓은 범위의 지름과 형상**을 다룰 수 있습니다.",
+            "belief": "「콜릿과 척은 둘 다 공작물을 고정하는 장치니 아무거나 써도 된다」",
+            "refute": "용도가 다릅니다.",
+            "why": "하는 일이 같아 보이기 때문입니다.",
+            "model": "콜릿은 **비교적 작고 정밀한 지름의 봉재**에 적합하고, 척은 **더 넓은 범위의 지름과 형상**을 다룰 수 있습니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch23-s2-01",
+            "title": "기초 워밍업 확인",
+            "prompt": "심압대와 방진구는 둘 다 공작물을 받치는 장치입니다. 각각 무엇을 지지하나요?",
+            "answer": "심압대는 공작물의 다른 쪽 끝을, 방진구(고정 · 이동)는 길고 가느다란 공작물을 지지합니다"
+          },
+          {
+            "id": "wu-ch23-s2-02",
+            "title": "기초 워밍업 확인",
+            "prompt": "터릿 선반과 CNC 선반은 모두 터릿을 갖춥니다. CNC 선반이 더하는 것은 무엇인가요?",
+            "answer": "컴퓨터로 공작기계와 부속품을 제어합니다. 터릿은 한 개 이상 장착합니다"
+          },
+          {
+            "id": "wu-ch23-s2-03",
+            "title": "기초 워밍업 확인",
+            "prompt": "선삭한 표면이 거칠게 나왔고 원인이 채터였습니다. 선반 작업 결함 진단에서 채터의 원인 둘과, 선삭 작업 지침에서 채터를 줄이는 방법 둘을 쓰세요.",
+            "answer": "원인은 공작기계와 고정 장치의 강성 부족, 과도한 공구 돌출입니다. 줄이는 방법은 공구 돌출을 최소화하고 공작물을 단단하게 고정하는 것입니다"
+          },
+          {
+            "id": "wu-ch23-s2-04",
+            "title": "기초 워밍업 확인",
+            "prompt": "주축 100 rpm 에서 리드 2 mm 나사를 깎으려면 공구를 분당 얼마로 보내나요?",
+            "answer": "\\(\\text{공구 이송} = \\text{리드} \\times \\text{회전수} = (2)(100) = 200\\,\\mathrm{mm/min}\\)"
+          },
+          {
+            "id": "wu-ch23-s2-05",
+            "title": "기초 워밍업 확인",
+            "prompt": "다품종 부품을 사람 손 조작 없이 일정한 정밀도로 반복 가공하려 합니다. 수동 터릿 선반보다 CNC 선반을 고르는 결정적 차이는 무엇인가요?",
+            "answer": "수치 프로그램으로 공작기계와 부속품 전체를 자동 제어하며, 터릿을 하나 이상 달아 여러 공구를 연속 자동 교환할 수 있습니다"
+          }
+        ]
+      },
+      {
+        "id": "sec-boring",
+        "num": "23.3절",
+        "heading": "보링, 수직 보링밀과 보링바 돌출 강성 설계",
+        "topicTag": "보링, 보링바, 수직 보링밀, \\(\\frac{L}{D}\\) 돌출비, 초경·감쇠 보링바, 보링 설계 지침",
+        "defaultAsset": "fig-23-boring-overhang",
+        "assets": [
+          "fig-23-boring-overhang",
+          "causal-ch23-turning-hole"
+        ],
+        "legacyAnchors": [],
+        "beats": [
+          {
+            "id": "sec-boring-b1",
+            "anchor": "보링은 이미 뚫려 있거나 주조된 기존 구멍의 내경을 확장하고 진원도·직진도를 교정하는 내면 단인 절삭 공정입니다.",
+            "prose": "**보링**(boring)은 구멍이 없는 소재에 새로 구멍을 뚫는 공정이 아니라, 드릴링이나 주조 등으로 **이미 만들어진 구멍을 넓히거나 중공 공작물 내부에 원형 홈·단차를 가공**하는 작업입니다. 선삭과 유사한 단인 절삭공구를 길쭉한 **보링바**(boring bar) 끝에 장착해 구멍 안쪽으로 진입시키며, 치수 공차는 보통 \\(\\pm 0.025\\,\\mathrm{mm}\\)로 드릴링(\\(\\pm 0.075\\,\\mathrm{mm}\\))보다 훨씬 정밀합니다.",
+            "stageState": {
+              "assetId": "fig-23-boring-overhang",
+              "focusLayers": [
+                "short-rigid"
+              ],
+              "dimOthers": false,
+              "focusNote": "기존 구멍 내부로 보링바를 진입시켜 내경을 확장하고 진원도를 교정하는 위쪽 기본 절삭을 강조합니다."
+            }
+          },
+          {
+            "id": "sec-boring-b2",
+            "anchor": "중소형 부품은 선반이나 수평 보링기에서 가공하고, 지름 2.5 m급 대형 중량 공작물은 수직 보링밀의 수평 회전 테이블에 눕혀 가공합니다.",
+            "prose": "공작물의 크기와 무게에 따라 보링 장비가 갈립니다. 일반 축류나 중소형 하우징은 선반의 왕복대에 보링바를 달거나 전용 보링 머신에서 가공합니다. 반면 지름이 최대 \\(2.5\\,\\mathrm{m}\\)에 이르는 대형 터빈 케이싱이나 중량 링처럼 수평 척에 물리면 자중으로 처지고 고정 자체가 위험한 부품은 회전축이 수직으로 선 **수직 보링밀**(vertical boring mill)의 수평 테이블에 안정적으로 눕혀 회전시키며 보링, 선삭, 단면절삭을 수행합니다.",
+            "stageState": {
+              "assetId": "fig-23-boring-overhang",
+              "focusLayers": [
+                "long-bar"
+              ],
+              "dimOthers": false,
+              "focusNote": "수평 지지에서 절삭력 Fc와 자중이 긴 보링바 끝에 집중되는 아래쪽 돌출 배치를 강조합니다."
+            }
+          },
+          {
+            "id": "sec-boring-b3",
+            "anchor": "보링바는 구멍 내부로 뻗는 외팔보이므로 깊이 대 직경 비 \\(\\frac{L}{D}\\)가 커질수록 휨과 채터가 급격히 증가해 고탄성계수·감쇠 보링바가 필수입니다.",
+            "prose": "선삭 공구와 달리 보링바는 좁은 구멍 안으로 길게 돌출되는 외팔보(cantilever) 구조여서 절삭력(특히 반경 방향 횡분력)을 받으면 쉽게 휘고 자려진동인 채터를 일으킵니다. 보링 길이 대 구멍 직경 비(\\(\\frac{L}{D}\\))가 커질수록 보링바 지름은 구멍 안에 들어가야 하므로 키우기 어렵고 돌출 길이 \\(L\\)은 길어져 굽힘 강성이 급격히 떨어집니다.\n\n이를 억제하기 위해 보링바 몸체에는 강보다 탄성계수 \\(E\\)가 훨씬 큰 **텅스텐카바이드**(초경합금) 재료를 쓰거나, 내부에 질량·점탄성(끈적한 유동성과 탄성 복원이 함께 나타나는 거동) 감쇠 기구를 내장한 **진동 감쇠 보링바**를 사용해 치수 정밀도와 표면 품위를 지킵니다. (이 비례식은 균일 원형 단면 \\(I = \\frac{\\pi D^4}{64}\\), 선형 탄성 재료의 일정한 탄성계수 \\(E\\), 미소 처짐 보 이론 및 동일 절삭 하중 \\(F\\) 조건에서 성립합니다.)",
+            "stageState": {
+              "assetId": "causal-ch23-turning-hole",
+              "step": 2
+            },
+            "rigor": {
+              "title": "보링바 외팔보 강성 한계와 설계 방어선",
+              "chunks": [
+                "\\delta \\propto \\frac{F L^3}{E I},\\quad I = \\frac{\\pi d_{\\text{bar}}^4}{64}"
+              ],
+              "items": [
+                "돌출 길이 \\(L\\)이 2배가 되면 처짐은 8배로 커지므로 공구 돌출을 최소화하고 구멍이 허용하는 가장 굵은 보링바를 씁니다",
+                "강철 보링바로 채터가 잡히지 않는 큰 \\(\\frac{L}{D}\\) 구간에서는 고탄성계수 텅스텐카바이드 또는 진동 감쇠 보링바로 교체합니다"
+              ]
+            }
+          },
+          {
+            "id": "sec-boring-b4",
+            "anchor": "보링 부품은 칩 배출과 공구 도피가 유리한 관통 구멍으로 설계하고 내부 스플라인이나 방사형 구멍 같은 단속면 간섭을 피해야 합니다.",
+            "prose": "보링 정밀도와 공구 수명을 확보하려면 도면 설계 단계에서 세 가지 원칙을 지켜야 합니다.\n\n1. **막힌 구멍보다 관통 구멍 우선**: 공구가 끝까지 빠져나갈 수 있고 칩과 절삭유 배출이 원활해 바닥부 간섭과 칩 끼임을 줄입니다.\n2. **\\(\\frac{L}{D}\\) 비 최소화**: 길이 대 보링 직경 비가 지나치게 크면 공차 유지와 채터 억제가 급격히 어려워집니다.\n3. **내부 단속 형상 회피**: 보링 경로 도중에 부품 두께를 가로지르는 방사형 관통 구멍이나 내부 스플라인처럼 절삭을 끊는 방해 표면이 있으면 단속 충격으로 공구 치핑과 진원도 불량이 생기므로 피해야 합니다.",
+            "stageState": {
+              "assetId": "fig-23-boring-overhang",
+              "focusLayers": [
+                "short-rigid",
+                "deflection-chatter"
+              ],
+              "dimOthers": false,
+              "focusNote": "짧은 돌출 강성(위)을 확보해 휨과 채터 결함(아래)을 막는 보링 설계 기준을 대비해 보여 줍니다."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-23-boring-overhang",
+            "groundClass": "device",
+            "title": "보링바 돌출 길이와 휨",
+            "anchorText": "**보링 설계 시 고려사항 — 길이와 직경의 비**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 145.5 640 305' role='img' aria-label='위아래 두 칸의 종단면. 공작물 구멍의 위 벽과 아래 벽 사이로 왼쪽 홀더에서 보링바가 들어가고 바 끝 위에 인서트가 있으며, 끝에서 아래로 반경 방향 횡분력 Fr 화살표가 있다. 위 칸은 돌출 길이가 짧아 바가 곧다. 아래 칸은 돌출 길이가 길어 바가 끝으로 갈수록 아래로 휘어 원래 축 점선에서 벗어나고, 위 벽 안쪽 면에 주황 물결 모양의 떨림 자국이 있다'><g data-layer='short-rigid'><rect data-group=\"body\" x='300.00' y='150.00' width='240.00' height='18.00' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0'/><rect data-group=\"body\" x='300.00' y='258.00' width='240.00' height='18.00' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0'/><rect data-group=\"body\" x='200.00' y='170.00' width='90.00' height='32.00' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0'/><path d='M290.00 178.00 L293.50 178.00 L297.00 178.00 L300.50 178.00 L304.00 178.00 L307.50 178.00 L311.00 178.00 L314.50 178.00 L318.00 178.00 L321.50 178.00 L325.00 178.00 L328.50 178.00 L332.00 178.00 L335.50 178.00 L339.00 178.00 L342.50 178.00 L346.00 178.00 L349.50 178.00 L353.00 178.00 L356.50 178.00 L360.00 178.00 L360.00 194.00 L356.50 194.00 L353.00 194.00 L349.50 194.00 L346.00 194.00 L342.50 194.00 L339.00 194.00 L335.50 194.00 L332.00 194.00 L328.50 194.00 L325.00 194.00 L321.50 194.00 L318.00 194.00 L314.50 194.00 L311.00 194.00 L307.50 194.00 L304.00 194.00 L300.50 194.00 L297.00 194.00 L293.50 194.00 L290.00 194.00 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.6' stroke-linejoin='round'/><path d='M352.00 166.00 L358.00 172.00 L352.00 178.00 L346.00 172.00 Z' fill='#e4e7ec' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/><g><path d='M352.00 198.00 L352.00 215.00' fill='none' stroke='#1f2933' stroke-width='2.4' stroke-linecap='butt'/><path d='M352.00 226.00 L347.05 215.00 L356.95 215.00 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/></g><text x='365.00' y='220.00' font-size='15.75' fill='#1f2933' text-anchor='start'>F<tspan dy='4' font-size='13.12'>r</tspan></text><text x='40.00' y='192.00' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>돌출 길이 짧음</text></g><g data-layer='long-bar'><rect data-group=\"body\" x='300.00' y='320.00' width='240.00' height='18.00' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0'/><rect data-group=\"body\" x='300.00' y='428.00' width='240.00' height='18.00' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0'/><rect data-group=\"body\" x='200.00' y='340.00' width='90.00' height='32.00' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0'/><path d='M290.00 348.00 L301.50 348.05 L313.00 348.20 L324.50 348.45 L336.00 348.80 L347.50 349.25 L359.00 349.80 L370.50 350.45 L382.00 351.20 L393.50 352.05 L405.00 353.00 L416.50 354.05 L428.00 355.20 L439.50 356.45 L451.00 357.80 L462.50 359.25 L474.00 360.80 L485.50 362.45 L497.00 364.20 L508.50 366.05 L520.00 368.00 L520.00 384.00 L508.50 382.05 L497.00 380.20 L485.50 378.45 L474.00 376.80 L462.50 375.25 L451.00 373.80 L439.50 372.45 L428.00 371.20 L416.50 370.05 L405.00 369.00 L393.50 368.05 L382.00 367.20 L370.50 366.45 L359.00 365.80 L347.50 365.25 L336.00 364.80 L324.50 364.45 L313.00 364.20 L301.50 364.05 L290.00 364.00 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='1.6' stroke-linejoin='round'/><path d='M512.00 354.63 L518.00 360.63 L512.00 366.63 L506.00 360.63 Z' fill='#e4e7ec' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/><path d='M290.00 356.00 L530.00 356.00' fill='none' stroke='#8b929c' stroke-width='1.2' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><g><path d='M512.00 386.63 L512.00 403.63' fill='none' stroke='#1f2933' stroke-width='2.4' stroke-linecap='butt'/><path d='M512.00 414.63 L507.05 403.63 L516.95 403.63 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/></g><text x='525.00' y='408.63' font-size='15.75' fill='#1f2933' text-anchor='start'>F<tspan dy='4' font-size='13.12'>r</tspan></text><text x='40.00' y='362.00' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>돌출 길이 김</text></g><g data-layer='deflection-chatter'><text x='430.00' y='404.00' font-size='15.75' fill='#c8691c' text-anchor='middle'>휨</text><path d='M420.00 341.00 L425.00 344.00 L430.00 341.00 L435.00 344.00 L440.00 341.00 L445.00 344.00 L450.00 341.00 L455.00 344.00 L460.00 341.00 L465.00 344.00 L470.00 341.00 L475.00 344.00 L480.00 341.00 L485.00 344.00 L490.00 341.00 L495.00 344.00 L500.00 341.00 L505.00 344.00 L510.00 341.00' fill='none' stroke='#c8691c' stroke-width='1.8'/><text x='465.00' y='306.00' font-size='15.75' fill='#c8691c' text-anchor='middle'>떨림 자국</text></g></svg>",
+            "afterParagraph": 6
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-23-boring-bar-stiffness",
+            "note": "「보링은 선삭과 같은 원리니 공구만 있으면 된다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 보링바가 구멍 안으로 길게 뻗어야 합니다. 이렇게 믿기 쉬운 까닭은 회전하는 공작물을 공구가 깎는 원리가 선삭과 같기 때문입니다. 바르게 보면 **강성 부족으로 인한 휨과 채터**가 실제로는 가장 큰 제약입니다.",
+            "belief": "「보링은 선삭과 같은 원리니 공구만 있으면 된다」",
+            "refute": "보링바가 구멍 안으로 길게 뻗어야 합니다.",
+            "why": "회전하는 공작물을 공구가 깎는 원리가 선삭과 같기 때문입니다.",
+            "model": "**강성 부족으로 인한 휨과 채터**가 실제로는 가장 큰 제약입니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch23-s3-01",
+            "title": "기초 워밍업 확인",
+            "prompt": "구멍이 없는 소재에 정밀한 구멍을 만들 때, 보링 앞에 어떤 작업이 먼저 와야 하고 왜 그런가요?",
+            "answer": "구멍을 먼저 뚫는 드릴링이 와야 합니다. 보링은 이미 만들어진 구멍을 넓히거나 다듬는 작업이기 때문입니다"
+          }
+        ]
+      },
+      {
+        "id": "sec-drilling-mrr-torque",
+        "num": "23.4절",
+        "heading": "드릴링, 드릴 형상, 재료제거율·토크와 설계 지침",
+        "topicTag": "트위스트 드릴, 건드릴링, 트레패닝, 드릴 MRR, 추력, 토크, 페킹, 드릴링 머신, 설계 지침",
+        "defaultAsset": "fig-23-drill-mrr-thrust-torque",
+        "assets": [
+          "fig-23-drill-mrr-thrust-torque",
+          "causal-ch23-turning-hole"
+        ],
+        "legacyAnchors": [
+          "sec-drilling-operation",
+          "sec-drilling-machines",
+          "f-23-drilling-torque"
+        ],
+        "beats": [
+          {
+            "id": "sec-drilling-mrr-torque-b1",
+            "anchor": "드릴링은 좁은 구멍 내부의 칩 배출 한계와 열변형 때문에 구멍 치수가 드릴 지름과 어긋나기 쉬우며 벽면의 원주 방향 자국은 피로에 유리합니다.",
+            "prose": "**드릴**(drill)은 지름에 비해 길이가 길어 비교적 깊은 구멍을 뚫을 수 있지만, 지나치게 길면 휨·파손과 구멍 위치 편차가 커지고 좁은 홈(flute)을 통해 칩을 빼내기 어렵습니다.\n\n- **바닥 버와 벽면 자국**: 관통 출구 바닥면에는 **버**(burr)가 남아 디버링이 필요합니다. 드릴 구멍 벽면에는 **원주 방향** 자국이 남고 펀칭 구멍에는 **종방향**(축 방향) 자국이 남는데, 원주 방향 자국은 응력 집중 방향 차이로 인해 피로 특성에서 유리합니다.\n- **구멍 치수 편차**: 드릴 구멍은 대개 드릴 지름보다 약간 크게 뚫리지만, 절삭열로 팽창했던 소재가 냉각되며 수축해 드릴보다 작아지기도 합니다. 따라서 \\(\\pm 0.075\\,\\mathrm{mm}\\)보다 좁은 공차와 매끄러운 표면이 필요하면 후속 리밍이나 호닝을 붙입니다.",
+            "stageState": {
+              "assetId": "fig-23-drill-mrr-thrust-torque",
+              "focusLayers": [
+                "drill-side"
+              ],
+              "dimOthers": false,
+              "focusNote": "좁은 구멍 내부에서 드릴 선단과 구멍 벽면이 맞닿아 칩 배출이 제한되는 왼쪽 단면을 강조합니다."
+            }
+          },
+          {
+            "id": "sec-drilling-mrr-torque-b2",
+            "anchor": "트위스트 드릴은 두 나선 홈으로 칩 배출과 절삭유 공급을 맡으며 치즐 에지 부근이 전체 축 방향 추력의 약 50 %를 차지합니다.",
+            "prose": "가장 널리 쓰이는 **트위스트 드릴**(twist drill)은 두 줄의 나선 홈(flute)으로 칩을 위로 끌어올리고 절삭유를 날끝까지 보내며, 한 쌍의 마진(margin)이 구멍 벽에서 드릴을 안내합니다. 특히 선단 중앙의 **치즐 에지**(chisel edge) 부근은 절삭속도가 0에 가까워 재료를 압출하듯 밀어내므로 **전체 추력의 약 50 %**를 차지하며, 이 부위의 작은 형상 변화가 드릴 성능을 크게 좌우합니다.\n\n| 트위스트 드릴 주요 각도 | 표준 범위 | 기능 |\n|---|---|---|\n| 날끝각(point angle) | \\(118^{\\circ}\\sim 135^{\\circ}\\) | 소재 경도에 따른 선단 절입·중심 잡기 |\n| 날 여유각(lip-relief angle) | \\(7^{\\circ}\\sim 15^{\\circ}\\) | 여유면 마찰 방지와 날 강도 균형 |\n| 치즐 에지각(chisel-edge angle) | \\(125^{\\circ}\\sim 135^{\\circ}\\) | 선단 중앙부 추력과 센터링 거동 |\n| 나선각(helix angle) | \\(15^{\\circ}\\sim 30^{\\circ}\\) | 경사각 형성과 칩 상향 배출 효율 |\n\n표준 치즐각 드릴 외에 **크랭크축 드릴**(crankshaft-point drill)은 선단 형상을 개량해 중심 잡기가 뛰어나고 칩이 짧게 끊어져 깊은 구멍 가공에 알맞습니다.",
+            "stageState": {
+              "assetId": "fig-23-drill-mrr-thrust-torque",
+              "focusLayers": [
+                "drill-side",
+                "feed-thrust"
+              ],
+              "dimOthers": false,
+              "focusNote": "선단 치즐 에지에 전체의 약 절반이 집중되는 축 방향 추력과 이송 진입을 왼쪽 단면에서 강조합니다."
+            }
+          },
+          {
+            "id": "sec-drilling-mrr-torque-b3",
+            "anchor": "구멍 형상, 깊이, 재료에 따라 스텝, 코어, 카운터보어, 초경 드릴과 깊이비 300:1 이상의 건드릴링, 원판을 도려내는 트레패닝을 구분해 씁니다.",
+            "prose": "가공할 구멍의 단면과 깊이 조건에 맞춰 특수 드릴과 심공 공정을 선정합니다.\n\n- **다단, 확장, 자리파기 드릴**: **스텝 드릴**(지름이 둘 이상인 단차 구멍 동시 가공), **코어 드릴**(주조 등으로 이미 있는 구멍 확장), **카운터보링 드릴**(원통형 볼트 머리 자리), **카운터싱킹 드릴**(원뿔형 접시머리 자리), **센터 드릴**(짧고 강성이 높아 선반 양센터 구멍 및 드릴 시작점 가공).\n- **대경·고경도 드릴**: 날끝을 교체해 대경 심공을 뚫는 **스페이드 드릴**, **직선 홈 드릴**, 그리고 주철, 고온합금, 콘크리트, 유리, 흑연섬유 복합재에 쓰는 **초경합금 인서트·납땜 팁 드릴**.\n- **건드릴링**(gun drilling): 드릴 내부 통로로 고압 절삭유를 보내 냉각·윤활과 동시에 칩을 강제 배출하며, 구멍 벽을 지지하는 받침 패드로 스스로 중심을 잡아 깊이 대 지름 비 **\\(300:1\\) 이상**, 공차 약 **\\(0.025\\,\\mathrm{mm}\\)**의 깊은 구멍을 고속·저이송으로 뚫습니다.\n- **트레패닝**(trepanning): 구멍 전체를 칩으로 깎지 않고 원판 모양 코어를 도려내 지름 최대 \\(250\\,\\mathrm{mm}\\) 구멍이나 O링 원형 홈을 경제적으로 가공합니다.",
+            "stageState": {
+              "assetId": "fig-23-drill-mrr-thrust-torque",
+              "focusLayers": [
+                "drill-side",
+                "hole-area"
+              ],
+              "dimOthers": false,
+              "focusNote": "구멍의 단면 형상과 깊이 조건에 맞춰 특수 드릴과 심공 공정을 선정하는 두 단면을 함께 강조합니다."
+            }
+          },
+          {
+            "id": "sec-drilling-mrr-torque-b4",
+            "anchor": "드릴링의 재료제거율은 원형 단면적과 분당 진입 속도의 곱 \\(\\mathrm{MRR} = \\frac{\\pi D^2}{4} f N\\)으로 지름 제곱에 비례합니다.",
+            "prose": "지름 \\(D\\)인 드릴이 1회전당 \\(f\\)(\\(\\mathrm{mm/rev}\\))만큼 파고들며 분당 \\(N\\)(\\(\\mathrm{rpm}\\))으로 회전하면, 분당 진입 속도는 \\(fN\\)이고 깎여 나가는 원기둥의 부피 유량인 **재료제거율**은 다음과 같습니다.\n\n\\(\\mathrm{MRR} = \\frac{\\pi D^2}{4} f N\\)\n\n선삭 재료제거율이 지름 1제곱에 비례하는 것과 달리, 드릴링은 원형 단면적 전체를 파고들므로 이송과 회전수가 같을 때 드릴 지름 \\(D\\)가 두 배가 되면 재료제거율은 **네 배**로 커집니다.",
+            "stageState": {
+              "assetId": "fig-23-drill-mrr-thrust-torque",
+              "focusLayers": [
+                "hole-area",
+                "feed-thrust"
+              ],
+              "dimOthers": false,
+              "focusNote": "원형 구멍 단면적과 회전당 이송 f가 곱해져 재료제거율을 결정하는 기하 요소를 강조합니다."
+            }
+          },
+          {
+            "id": "sec-drilling-mrr-torque-b5",
+            "anchor": "비에너지와 재료제거율의 동력 등치에서 주축 회전수 \\(N\\)이 소거되므로 드릴링 토크는 \\(T = \\frac{u D^2 f}{8}\\)로 근사됩니다.",
+            "prose": "드릴링에는 축 방향으로 작용하는 **추력**(thrust force)과 회전 저항인 **토크**(torque, 대형 드릴에서 최대 \\(4\\,\\mathrm{kN\\cdot m}\\) 수준)가 함께 걸립니다. 추력이 과도하면 드릴이 휘거나 부러지고 공작물이 변형됩니다.\n\n추력과 토크는 재료 강도, 이송, 속도, 지름, 형상, 절삭유가 얽혀 정밀 해석이 어렵지만, 토크는 절삭동력 등치 \\(P = T\\omega = u\\,\\mathrm{MRR}\\)로부터 실용적으로 근사할 수 있습니다. 각속도 \\(\\omega = 2\\pi N\\)과 \\(\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN\\)을 같다고 두면 양변의 \\(\\pi\\)와 회전수 \\(N\\)이 동시에 소거됩니다.\n\n\\(T = \\frac{u\\,\\mathrm{MRR}}{2\\pi N} = \\frac{u\\,\\pi D^2fN}{8\\pi N} = \\frac{u D^2 f}{8}\\)\n\n단위 정합에 주의해야 합니다: \\(u\\)가 \\(\\mathrm{W\\cdot s/mm^3}\\)(\\( = 1\\,\\mathrm{J/mm^3}\\))이고 \\(D, f\\)가 \\(\\mathrm{mm}\\)이면 \\(\\frac{u D^2 f}{8}\\)은 \\(\\mathrm{N\\cdot mm}\\)가 아니라 \\(1\\,\\mathrm{W\\cdot s/mm^3}\\times\\mathrm{mm^3} = 1\\,\\mathrm{J} = 1\\,\\mathrm{N\\cdot m}\\)이므로 **환산 계수 없이 곧바로 \\(\\mathrm{N\\cdot m}\\)**가 얻어집니다.",
+            "stageState": {
+              "assetId": "causal-ch23-turning-hole",
+              "step": 3
+            },
+            "rigor": {
+              "title": "드릴링 토크 무환산 공식과 회전수 소거 법칙",
+              "chunks": [
+                "\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN,\\quad T = \\frac{u D^2 f}{8}\\;[\\mathrm{N\\cdot m}]"
+              ],
+              "items": [
+                "\\(u\\,[\\mathrm{W\\cdot s/mm^3}]\\)와 \\(D, f\\,[\\mathrm{mm}]\\)를 대입하면 \\(1\\,\\mathrm{W\\cdot s/mm^3}\\times\\mathrm{mm^3} = 1\\,\\mathrm{N\\cdot m}\\)이므로 별도 1000 환산 없이 곧바로 \\(\\mathrm{N\\cdot m}\\)가 나옵니다",
+                "토크 식에 회전수 \\(N\\)이 없으므로 이송 \\(f\\)가 일정하면 회전수를 올려도 토크는 일정하고 동력만 회전수에 비례해 증가합니다"
+              ]
+            }
+          },
+          {
+            "id": "sec-drilling-mrr-torque-b6",
+            "anchor": "드릴링 실무에서는 센터·스폿 드릴링과 부싱 안내로 미끄럼을 막고 깊은 구멍의 페킹과 대칭 재연삭으로 결함을 예방합니다.",
+            "prose": "드릴링 시작 시 센터링 없이 바로 진입하면 드릴이 표면에서 미끄러져 위치가 어긋납니다. 자동화 CNC 가공에서는 주로 **스폿 드릴**(spot drill)이나 **센터 드릴**로 중심을 먼저 잡고, 필요 시 드릴 부싱으로 편향을 막습니다.\n\n- **이송과 고속 회전**: 예를 들어 \\(1.5\\,\\mathrm{mm}\\) 드릴을 \\(0.025\\,\\mathrm{mm/rev}\\), \\(2000\\,\\mathrm{rpm}\\)으로 돌리면 진입 속도는 \\(50\\,\\mathrm{mm/min}\\)이며, \\(1\\,\\mathrm{mm}\\) 미만 극소 구멍은 \\(30{,}000\\,\\mathrm{rpm}\\)까지 회전시킵니다.\n- **페킹**(pecking): 연성 재료의 깊은 구멍에서 칩이 홈을 막아 토크가 치솟는 것을 막으려고 드릴을 주기적으로 빼내 칩을 털어 냅니다.\n- **재연삭과 수명**: 좌우 날 대칭을 유지하려면 컴퓨터 제어 연삭기로 재연삭(피복 드릴은 재피복)하며, 드릴 수명은 동력계 토크·추력 상승이나 진동·음향방출로 판정해 무뎌지기까지 뚫은 구멍 수로 잽니다.\n\n| 드릴링 결함 | 주요 예상 원인 |\n|---|---|\n| 드릴 파손 | 무딘 드릴, 홈 칩 막힘으로 끼임, 과도한 이송, 너무 작은 날 여유각 |\n| 과도한 드릴 마멸 | 너무 높은 절삭속도, 효과 없는 절삭유, 너무 큰 경사각, 재연삭 시 열화(탐) |\n| 테이퍼진 구멍 | 드릴 정렬 불량 또는 휨, 좌우 두 날 비대칭, 웹 중심 이탈 |\n| 치수가 큰 구멍 | 테이퍼진 구멍 원인과 동일, 스핀들 헐거움, 치즐 에지 편심, 공작물 옆힘 |\n| 거친 구멍 표면 | 무딘 드릴, 효과 없는 절삭유, 마진부 재료 용착, 잘못된 연삭, 정렬 불량 |",
+            "stageState": {
+              "assetId": "fig-23-drill-mrr-thrust-torque",
+              "focusLayers": [
+                "drill-side",
+                "torque-rot"
+              ],
+              "dimOthers": false,
+              "focusNote": "센터 드릴링으로 진입 미끄럼을 막고 날 대칭을 유지해 회전 절삭 안정성을 높이는 요소를 강조합니다."
+            }
+          },
+          {
+            "id": "sec-drilling-mrr-torque-b7",
+            "anchor": "공작물 크기와 각도에 맞춰 드릴 프레스, 레이디얼, 갱, CNC 드릴을 고르며 구멍 설계 시 진입면 직각, \\(\\frac{L}{D} \\le 3\\), 막힌 구멍 여유(+\\(\\frac{D}{4}\\))를 지킵니다.",
+            "prose": "드릴링 머신은 가공물 크기와 생산 방식에 따라 나뉩니다. 가장 일반적인 범용 장비인 **수직 드릴 프레스**는 최대 가공 지름 \\(150\\sim 1250\\,\\mathrm{mm}\\) 규격을 다루며, 긴 암이 선회하는 **레이디얼 드릴**은 기둥과 주축 중심 간격 최대 \\(3\\,\\mathrm{m}\\)급 대형 중량 공작물을 수용합니다. 주축대가 기울어 경사 각도 구멍을 뚫는 유니버설 드릴링 머신, 다수 주축을 병렬 배치한 갱 드릴, 터릿으로 자동 공구교환을 수행하는 3축 CNC 터릿 드릴도 널리 쓰입니다.\n\n**드릴링 설계 고려사항**으로는 드릴 진입면을 평평하고 축과 수직으로 두고, 구멍 바닥을 평평한 특수 형상 대신 표준 드릴 선단각에 맞추는 것이 기본입니다. 공구 교환과 재고정을 줄이려 구멍 지름을 통일하고, 깊이 대 지름 비는 \\(\\frac{L}{D} \\le 3\\)이 바람직하며(최대 약 \\(8:1\\)), 막힌 구멍보다 관통 구멍이 유리하고 대구경 구멍은 주조나 성형 단계에서 미리 만들어 둡니다. 또한 드릴 미끄럼을 줄이려 작은 딤플을 두고, 후속 리밍이나 태핑이 들어갈 막힌 구멍은 작업 깊이보다 보통 지름의 \\(\\frac{1}{4}\\) 이상 더 깊게 뚫어 칩과 공구 끝단 여유를 확보합니다.",
+            "stageState": {
+              "assetId": "fig-23-drill-mrr-thrust-torque",
+              "focusLayers": [
+                "hole-area"
+              ],
+              "dimOthers": false,
+              "focusNote": "구멍 지름 D와 깊이 비 설계 기준을 가늠하는 오른쪽 구멍 끝면도를 강조합니다."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-23-drill-mrr-thrust-torque",
+            "groundClass": "device",
+            "title": "드릴링의 재료제거율, 추력, 토크",
+            "anchorText": "**드릴링의 재료제거율**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 79 640 285.5' role='img' aria-label='두 투상. 왼쪽은 공작물에 파고든 드릴을 옆에서 자른 단면으로, 드릴 끝의 지금 자리와 한 바퀴 전 자리가 점선으로 겹쳐 그 차이가 f 로 치수 매겨져 있고, 드릴 위에서 축을 따라 곧게 내려가는 추력 화살표가 있다. 오른쪽은 구멍을 끝에서 본 지름 D 의 원으로, 안이 주황으로 채워져 파이 D 제곱 나누기 4 라고 적혀 있고, 원 위쪽 둘레를 따라 굽은 토크 화살표가 있다'><g data-layer='drill-side'><path d='M60.00 230.00 L140.00 230.00 L140.00 300.00 L180.00 322.00 L220.00 300.00 L220.00 230.00 L300.00 230.00 L300.00 360.00 L60.00 360.00 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><path d='M140.00 160.00 L220.00 160.00 L220.00 300.00 L180.00 322.00 L140.00 300.00 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><path d='M140.00 270.00 L180.00 292.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><path d='M180.00 292.00 L220.00 270.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/></g><g data-layer='feed-thrust'><g data-group=\"dim\" class='dim'>\n  <line x1='233.19' y1='270' x2='260.16' y2='270' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='233.19' y1='300' x2='260.16' y2='300' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='250.00' y1='255.88' x2='250.00' y2='314.12' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='250.00' y1='255.88' x2='250.00' y2='241.76' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='250.00' y1='314.12' x2='250.00' y2='328.24' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M250.00 270.00 L245.76 255.88 L254.24 255.88 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M250.00 300.00 L254.24 314.12 L245.76 314.12 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='244.56' y='290.95' font-size='15.75' fill='#1f2933' text-anchor='end'>f</text>\n</g><g><path d='M180.00 110.00 L180.00 148.00' fill='none' stroke='#1f2933' stroke-width='2.4' stroke-linecap='butt'/><path d='M180.00 159.00 L175.05 148.00 L184.95 148.00 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/></g><text x='195.00' y='138.00' font-size='15.75' fill='#1f2933' text-anchor='start'>추력</text></g><g data-layer='hole-area'><path d='M430.00 262.00 A40.00 40.00 0 1 0 510.00 262.00 A40.00 40.00 0 1 0 430.00 262.00 Z' fill='#e8a86a' stroke='#b0652a' stroke-width='2.0'/><g class='frac'><g class='frac'><text x='470' y='257.8' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933'>πD<tspan dy='-6.8' font-size='83.3%'>2</tspan></text><line x1='453.87' y1='263.89' x2='486.13' y2='263.89' stroke='#1f2933' stroke-width='1.02' stroke-linecap='butt'/><text x='470' y='281.15' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933'>4</text></g></g></g><g data-layer='torque-rot'><path d='M419.77 233.00 A58.00 58.00 0 0 1 511.95 221.94' fill='none' stroke='#1f2933' stroke-width='2.00' stroke-linecap='butt'/>\n<path d='M521.70 232.15 L506.84 226.82 L517.05 217.07 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><text x='470.00' y='190.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>토크</text></g><g data-layer='hole-area'><g data-group=\"dim\" class='dim'>\n  <line x1='430' y1='285.98' x2='430' y2='346.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='510' y1='284.54' x2='510' y2='346.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='444.12' y1='336.00' x2='495.88' y2='336.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M430.00 336.00 L444.12 331.76 L444.12 340.24 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M510.00 336.00 L495.88 340.24 L495.88 331.76 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='470.00' y='329.88' font-size='15.75' fill='#1f2933' text-anchor='middle'>D</text>\n</g></g><g data-layer='drill-side'><text x='180.00' y='96.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>① 옆에서 자른 단면</text></g><g data-layer='hole-area'><text x='470.00' y='96.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>② 구멍 끝에서 본 면</text></g></svg>",
+            "afterParagraph": 26
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-23-thrust-vs-torque",
+            "note": "「드릴링의 추력과 토크는 같은 것이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 추력은 드릴을 휘게 하거나 부러뜨릴 수 있는 힘입니다. 이렇게 믿기 쉬운 까닭은 둘 다 드릴이 받는 「힘」이라 한 덩어리로 보이기 때문입니다. 바르게 보면 **토크**는 회전을 방해하는 저항으로 동력 소요와 직결되어, 방향과 역할이 다릅니다.",
+            "belief": "「드릴링의 추력과 토크는 같은 것이다」",
+            "refute": "추력은 드릴을 휘게 하거나 부러뜨릴 수 있는 힘입니다.",
+            "why": "둘 다 드릴이 받는 「힘」이라 한 덩어리로 보이기 때문입니다.",
+            "model": "**토크**는 회전을 방해하는 저항으로 동력 소요와 직결되어, 방향과 역할이 다릅니다."
+          }
+        ],
+        "firstMove": {
+          "title": "드릴링 재료제거율, 토크, 막힌 구멍 설계 여유 판정",
+          "prompt": "지름 \\(D\\)인 트위스트 드릴로 비에너지 \\(u\\)인 강판에 이송 \\(f\\), 회전수 \\(N\\)으로 막힌 구멍을 뚫어 후속 태핑까지 진행하려 합니다. 토크 계산과 깊이 설계의 첫 수를 고르시오.",
+          "slot1Label": "① \\(u\\)는 \\(\\mathrm{J/mm^3}\\), \\(D\\)는 mm, \\(f\\)는 회전당 mm일 때 토크 \\(\\mathrm{N\\cdot m}\\)",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(T=\\frac{uD^2f}{4}\\)"
+            },
+            {
+              "id": "b",
+              "label": "\\(T=\\frac{uD^2f}{8}\\)"
+            },
+            {
+              "id": "c",
+              "label": "\\(T=\\frac{uD^2f}{16}\\)"
+            }
+          ],
+          "slot2Label": "② 후속 태핑·리밍을 위한 막힌 구멍 드릴 깊이 설정",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "유효 나사 깊이에 맞춰 원통부 끝까지만 천공"
+            },
+            {
+              "id": "y",
+              "label": "유효 나사 깊이에 드릴 원추 선단 높이만 합산"
+            },
+            {
+              "id": "z",
+              "label": "선단 높이와 탭 불완전부·칩 여유를 추가"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "한 회전의 일은 \\(2\\pi T=u(\\frac{\\pi D^2}{4})f\\)입니다. 드릴의 전체 깊이에는 선단 원뿔 외에도 탭의 불완전 나사부와 칩을 위한 여유를 더합니다.",
+          "errMsg": "회전당 제거 부피를 에너지로 바꾼 뒤 회전각 \\(2\\pi\\)로 나눕니다. 선단각 118°의 원뿔 높이만도 \\(\\frac{D}{2\\tan59^\\circ}\\)이므로 지름의 4분의 1만 더하면 부족합니다."
+        },
+        "warmups": [
+          {
+            "id": "wu-ch23-s4-01",
+            "title": "기초 워밍업 확인",
+            "prompt": "깊은 구멍에서는 구멍 안 칩 제거가 어렵습니다. 크랭크축 드릴과 건 드릴은 각각 깊은 구멍에 맞도록 무엇을 갖췄나요?",
+            "answer": "크랭크축 드릴은 중심을 잡기 좋고 칩이 쉽게 끊어집니다. 건 드릴은 드릴 안으로 고압의 절삭유를 공급합니다"
+          },
+          {
+            "id": "wu-ch23-s4-02",
+            "title": "기초 워밍업 확인",
+            "prompt": "이송과 회전수가 같을 때 드릴 지름을 두 배로 하면 재료제거율은 어떻게 되나요?",
+            "answer": "\\(\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN\\) 에서 MRR 은 \\(D^2\\) 에 비례하므로 네 배가 됩니다"
+          }
+        ]
+      },
+      {
+        "id": "sec-reaming-tapping",
+        "num": "23.5절",
+        "heading": "정밀 구멍 마무리: 리밍과 내부 나사 태핑",
+        "topicTag": "정밀 구멍 4단계 순서, 리머 절삭량·종류, 태핑, 탭 종류, 칩 배출",
+        "defaultAsset": "fig-23-hole-sequence",
+        "assets": [
+          "fig-23-hole-sequence",
+          "causal-ch23-turning-hole"
+        ],
+        "legacyAnchors": [
+          "sec-tapping",
+          "sec-summary",
+          "f-23-summary"
+        ],
+        "beats": [
+          {
+            "id": "sec-reaming-tapping-b1",
+            "anchor": "정밀 구멍은 위치 결정의 센터링, 천공의 드릴링, 직진도 교정의 보링, 최종 치수·표면 다듬질의 리밍 네 단계를 순서대로 거쳐 완성합니다.",
+            "prose": "**리밍**(reaming)은 이미 뚫린 구멍에서 아주 적은 양의 재료만 다듬어 드릴링보다 훨씬 높은 치수 정밀도와 매끄러운 표면정도를 얻는 마무리 공정입니다. 공차 \\(\\pm 0.025\\,\\mathrm{mm}\\) 수준의 정밀 구멍은 역할이 다른 네 공정을 순서대로 이어야 합니다.\n\n1. **센터링**(centering): 드릴이 표면에서 미끄러지지 않도록 구멍 중심 위치를 정확히 잡습니다.\n2. **드릴링**(drilling): 구멍의 기본 부피를 빠르게 뚫어 냅니다(공차 약 \\(\\pm 0.075\\,\\mathrm{mm}\\)).\n3. **보링**(boring): 드릴의 휘어짐으로 틀어진 구멍 축의 직진도와 진원도를 교정합니다(공차 약 \\(\\pm 0.025\\,\\mathrm{mm}\\)).\n4. **리밍**(reaming): 다중 절삭날을 가진 리머로 미량의 살을 균일하게 다듬어 최종 치수와 표면 품위를 완성합니다.\n\n리밍보다 더 극한의 정밀도와 경면 표면정도가 필요하면 리밍 뒤에 버니싱, 내면 연삭, 또는 호닝을 추가로 수행합니다.",
+            "stageState": {
+              "assetId": "fig-23-hole-sequence",
+              "focusLayers": [
+                "centering",
+                "drilling",
+                "boring"
+              ],
+              "dimOthers": false,
+              "focusNote": "리밍 전 위치 결정과 천공, 직진도 교정을 순서대로 수행하는 앞선 세 단계를 강조합니다."
+            }
+          },
+          {
+            "id": "sec-reaming-tapping-b2",
+            "anchor": "리머는 연한 금속에서 지름 기준 최소 0.2 mm, 단단한 금속에서 약 0.13 mm만 제거하며 드릴의 절반 회전수와 세 배 이송으로 운전합니다.",
+            "prose": "**리머**(reamer)는 여러 절삭날이 원주에 배치된 다인공구로, 소량의 재료만 정밀하게 깎아 내도록 설계되어 있습니다. 선행 구멍을 너무 작게 남기면 리머 날에 과부하가 걸려 채터나 파손이 나고, 반대로 너무 크게 뚫어 여유가 부족하면 날이 깎지 못하고 문지르며 마멸합니다.\n\n- **적정 리밍 여유(지름 기준)**: 연한 금속은 최소 **\\(0.2\\,\\mathrm{mm}\\)**, 단단한 금속은 약 **\\(0.13\\,\\mathrm{mm}\\)**를 남겨 둡니다.\n- **절삭 조건 기준**: 같은 지름 드릴에 비해 회전수는 **절반(\\(\\frac{1}{2}\\))**, 이송은 **세 배(\\(3\\times\\))** 수준으로 설정합니다.",
+            "stageState": {
+              "assetId": "fig-23-hole-sequence",
+              "focusLayers": [
+                "reaming"
+              ],
+              "dimOthers": false,
+              "focusNote": "선행 보링 벽에서 얇은 여유량만 다듬어 최종 치수와 표면정도를 완성하는 4단계 리밍을 강조합니다."
+            },
+            "rigor": {
+              "title": "리밍 여유량과 운전 조건 기준",
+              "chunks": [
+                "\\Delta D_{\\mathrm{soft}} \\ge 0.2\\,\\mathrm{mm},\\quad \\Delta D_{\\mathrm{hard}} \\approx 0.13\\,\\mathrm{mm}"
+              ],
+              "items": [
+                "리밍은 기존 구멍 축을 따라가므로 직진도 오차를 바로잡지 못하며, 위치·직진도 교정은 반드시 앞선 보링에서 끝내야 합니다",
+                "리머 운전 조건은 동일 지름 드릴 대비 회전수 약 \\(\\frac{1}{2}\\), 이송 약 3배가 표준 기준입니다"
+              ]
+            }
+          },
+          {
+            "id": "sec-reaming-tapping-b3",
+            "anchor": "구멍 크기와 치수 보정 필요성에 따라 로즈, 플루트, 셸, 팽창, 조절 가능 리머의 다섯 종류를 구분해 선정합니다.",
+            "prose": "리머는 절삭날 형상과 지름 조절 구조에 따라 다섯 가지로 나눕니다.\n\n| 리머 종류 | 구조적 특징과 주된 용도 |\n|---|---|\n| 로즈 리머(rose reamer) | 마진이 넓고 여유(relief)가 없는 절삭날로 황삭·안내 겸용 리밍에 사용 |\n| 플루트 리머(fluted reamer) | 마진과 여유가 작고 약 \\(5^{\\circ}\\) 경사각을 가져 직경 \\(0.1\\,\\mathrm{mm}\\) 수준의 경절삭 정밀 마무리 |\n| 셸 리머(shell reamer) | 가운데가 비어 아버에 끼워 쓰며 직경 \\(20\\,\\mathrm{mm}\\) 이상의 대구경 구멍에 경제적 |\n| 팽창 리머(expansion reamer) | 구멍 크기 미세 편차와 날 마멸을 보상하도록 지름을 미세 확장 조절 |\n| 조절 가능 리머(adjustable reamer) | 인서트 블레이드 위치를 조정해 특정 목표 구멍 직경에 정밀 설정 |",
+            "stageState": {
+              "assetId": "fig-23-hole-sequence",
+              "focusLayers": [
+                "boring",
+                "reaming"
+              ],
+              "dimOthers": false,
+              "focusNote": "보링으로 다듬은 구멍을 리머 종류에 맞춰 마무리하는 3단계와 4단계의 연계를 강조합니다."
+            }
+          },
+          {
+            "id": "sec-reaming-tapping-b4",
+            "anchor": "태핑은 2~4개 플루트를 가진 탭으로 내부 나사산을 깎으며 관통 구멍에는 테이퍼 탭, 막힌 구멍 바닥까지는 바닥 탭, 대구경에는 접는 탭을 씁니다.",
+            "prose": "**태핑**(tapping)은 선행 드릴 구멍 내부에 **탭**(tap)을 회전 진입시켜 암나사산을 가공하는 공정입니다. 탭은 보통 **2~4개의 플루트**를 갖추며, 절삭 시 칩을 구멍 안으로 밀고 들어가기 때문에 작업이 끝날 무렵 역회전해 빼내야 합니다.\n\n- **테이퍼 탭**(taper tap): 앞쪽 날이 길게 경사져 절삭 부하를 여러 날에 분산하므로 관통 구멍 태핑 시 토크를 크게 줄입니다.\n- **바닥 탭**(bottoming tap): 선단 테이퍼가 아주 짧아 막힌 구멍의 바닥 끝 깊이까지 완전한 나사산을 깎습니다.\n- **접는 탭**(collapsible tap): 큰 지름의 내부 나사에 쓰며, 가공이 끝나면 날을 기계적으로 안쪽으로 접어 역회전 없이 곧장 빼낼 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-23-hole-sequence",
+              "focusLayers": [
+                "drilling"
+              ],
+              "dimOthers": false,
+              "focusNote": "탭으로 암나사산을 깎기 전에 선행 구멍을 뚫는 2단계 드릴링 기반 형상을 강조합니다."
+            }
+          },
+          {
+            "id": "sec-reaming-tapping-b5",
+            "anchor": "드릴링과 태핑은 좁은 구멍 안의 칩 막힘이 토크 급증과 공구 파손으로 직결되므로 절삭유와 주기적 역회전 칩 배출 및 준정형 소재 설계가 핵심입니다.",
+            "prose": "탭은 구멍 벽과 몸체 사이의 플루트 틈이 좁아 칩 배출이 매우 까다롭습니다. 칩이 홈에 끼여 빠져나가지 못하면 회전 토크가 급격히 치솟아 탭이 구멍 안에서 부러지므로, 윤활·냉각용 **절삭유**를 충분히 공급하고 탭을 **주기적으로 반대로 돌려(역회전) 칩을 끊어 배출**해야 합니다.\n\n이 장 전체를 꿰뚫는 공정 설계 원칙은 세 가지입니다.\n\n1. 외부·내부 원형 형상 공정(선삭, 보링, 드릴링, 태핑)은 모두 3차원 절삭이며, 특히 밀폐 공간인 드릴링과 태핑에서는 **칩 제어와 배출**이 공구 파손 여부를 가릅니다.\n2. 공정 최적화는 부품 형상, 공차, 표면정도(설계 변수)와 속도, 이송, 깊이, 공구 형상, 절삭유, 작업 순서(공정 변수)의 연동을 함께 맞추는 일입니다.\n3. 주조, 단조, 압출, 분말야금 같은 1차 가공 소재가 최종 형상(near-net shape)에 가까울수록 후속 절삭 공정 수와 제거량이 크게 줄어듭니다.",
+            "stageState": {
+              "assetId": "causal-ch23-turning-hole"
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-23-hole-sequence",
+            "groundClass": "process",
+            "title": "정밀한 구멍의 네 단계",
+            "anchorText": "**리밍의 작업 순서**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 153 640 233' role='img' aria-label='나란한 네 칸의 공작물 종단면. 첫 칸 센터링은 윗면에 얕은 원뿔 자리만 있다. 둘째 칸 드릴링은 벽이 톱니처럼 거친 구멍이 뚫렸고 앞 단계의 원뿔 자리가 점선으로 남아 있다. 셋째 칸 보링은 벽이 곧게 넓어졌고 깎인 층이 벽 안쪽에 주황으로 겹쳐 있다. 넷째 칸 리밍은 조금 더 넓어졌고 아주 얇은 주황 층이 겹쳐 있다. 칸 아래에 각각 시작 자리, 거친 구멍, 곧은 벽, 치수와 표면이라고 적혀 있다'><g data-layer='centering'><path d='M24.00 190.00 L64.00 190.00 L80.00 204.00 L96.00 190.00 L136.00 190.00 L136.00 310.00 L24.00 310.00 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/></g><g data-layer='drilling'><path d='M184.00 190.00 L224.00 190.00 L221.00 200.00 L224.00 210.00 L221.00 220.00 L224.00 230.00 L221.00 240.00 L224.00 250.00 L221.00 260.00 L224.00 270.00 L221.00 280.00 L240.00 296.00 L259.00 280.00 L256.00 270.00 L259.00 260.00 L256.00 250.00 L259.00 240.00 L256.00 230.00 L259.00 220.00 L256.00 210.00 L259.00 200.00 L256.00 190.00 L296.00 190.00 L296.00 310.00 L184.00 310.00 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><path d='M224.00 190.00 L240.00 204.00' fill='none' stroke='#3a4252' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><path d='M240.00 204.00 L256.00 190.00' fill='none' stroke='#3a4252' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/></g><g data-layer='boring'><path d='M344.00 190.00 L375.00 190.00 L375.00 280.00 L384.00 280.00 L400.00 296.00 L416.00 280.00 L425.00 280.00 L425.00 190.00 L456.00 190.00 L456.00 310.00 L344.00 310.00 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><path d='M375.00 190.00 L384.00 190.00 L381.00 200.00 L384.00 210.00 L381.00 220.00 L384.00 230.00 L381.00 240.00 L384.00 250.00 L381.00 260.00 L384.00 270.00 L381.00 280.00 L375.00 280.00 Z' fill='#e8a86a' stroke='#b0652a' stroke-width='1.0' stroke-linejoin='round' opacity='0.60'/><path d='M425.00 190.00 L416.00 190.00 L419.00 200.00 L416.00 210.00 L419.00 220.00 L416.00 230.00 L419.00 240.00 L416.00 250.00 L419.00 260.00 L416.00 270.00 L419.00 280.00 L425.00 280.00 Z' fill='#e8a86a' stroke='#b0652a' stroke-width='1.0' stroke-linejoin='round' opacity='0.60'/></g><g data-layer='reaming'><path d='M504.00 190.00 L532.00 190.00 L532.00 280.00 L544.00 280.00 L560.00 296.00 L576.00 280.00 L588.00 280.00 L588.00 190.00 L616.00 190.00 L616.00 310.00 L504.00 310.00 Z' fill='#aab4c0' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><path d='M532.00 190.00 L535.00 190.00 L535.00 280.00 L532.00 280.00 Z' fill='#e8a86a' stroke='#b0652a' stroke-width='1.0' stroke-linejoin='round' opacity='0.85'/><path d='M588.00 190.00 L585.00 190.00 L585.00 280.00 L588.00 280.00 Z' fill='#e8a86a' stroke='#b0652a' stroke-width='1.0' stroke-linejoin='round' opacity='0.85'/></g><g data-layer='centering'><text x='80.00' y='170.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>① 센터링</text><text x='80.00' y='338.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>시작 자리</text></g><g data-layer='drilling'><text x='240.00' y='170.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>② 드릴링</text><text x='240.00' y='338.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>거친 구멍</text></g><g data-layer='boring'><text x='400.00' y='170.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>③ 보링</text><text x='400.00' y='338.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>곧은 벽</text></g><g data-layer='reaming'><text x='560.00' y='170.00' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>④ 리밍</text><text x='560.00' y='338.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>치수와 표면</text></g><g class='leader' fill='none' stroke='#b0652a' stroke-width='1.1'><path d='M508.00 184.00 L452.00 184.00 L421.00 208.00'/><circle cx='421.00' cy='208.00' r='2.2' fill='#b0652a'/><text x='480.00' y='171.00' font-size='15.75' fill='#b0652a' text-anchor='middle'>깎인 층</text></g><text x='320.00' y='378.00' font-size='13.89' fill='#6b7280' text-anchor='middle'>앞 단계가 남긴 벽을 다음 단계가 걷어 내며, 리밍은 아주 얇은 층만 다듬습니다</text></svg>",
+            "afterParagraph": 3
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-23-reaming-remove-too-little",
+            "note": "「리밍에서 적게 깎을수록 더 정밀해진다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 권장량보다 너무 적게 제거하면 리머가 손상되거나 구멍 표면이 광택만 나는(버니싱) 상태가 될 수 있습니다. 이렇게 믿기 쉬운 까닭은 마무리 작업에서는 적게 깎을수록 정밀하다는 직관이 있기 때문입니다. 바르게 보면 **권장량을 지켜야** 하고, 너무 적으면 오히려 별도의 호닝이 필요해집니다.",
+            "belief": "「리밍에서 적게 깎을수록 더 정밀해진다」",
+            "refute": "권장량보다 너무 적게 제거하면 리머가 손상되거나 구멍 표면이 광택만 나는(버니싱) 상태가 될 수 있습니다.",
+            "why": "마무리 작업에서는 적게 깎을수록 정밀하다는 직관이 있기 때문입니다.",
+            "model": "**권장량을 지켜야** 하고, 너무 적으면 오히려 별도의 호닝이 필요해집니다."
+          }
+        ],
+        "comparisonMatrix": {
+          "title": "구멍 가공 4대 공정(드릴링, 보링, 리밍, 태핑)의 역할, 공차, 핵심 제약 비교",
+          "headers": [
+            "공정",
+            "출발 조건과 주된 역할",
+            "대표 치수 공차·제거량",
+            "지배 결함과 필수 대책"
+          ],
+          "rows": [
+            [
+              "드릴링",
+              "무구멍 소재에 원형 구멍 최초 천공",
+              "\\(\\pm 0.075\\,\\mathrm{mm}\\); 권장 \\(\\frac{L}{D} \\le 3\\)",
+              "선단 미끄럼·칩 막힘 파손 → 센터링, 부싱, 페킹"
+            ],
+            [
+              "보링",
+              "기존 구멍 내경 확장, 축 직진도·진원도 교정",
+              "\\(\\pm 0.025\\,\\mathrm{mm}\\); 내경 단차·홈 가능",
+              "큰 \\(\\frac{L}{D}\\)에서 보링바 처짐·채터 → 초경·감쇠 보링바"
+            ],
+            [
+              "리밍",
+              "보링·드릴 구멍의 최종 치수·표면 다듬질",
+              "연질 \\(\\ge 0.2\\,\\mathrm{mm}\\), 경질 \\(\\approx 0.13\\,\\mathrm{mm}\\) 미량 제거",
+              "여유 과대/과소 시 채터·문질림 → 드릴 대비 \\(\\frac{1}{2}\\) 회전수·\\(3\\)배 이송"
+            ],
+            [
+              "태핑",
+              "선행 구멍 내벽에 암나사산 절삭",
+              "2~4 플루트 탭; 막힌 구멍은 \\(+\\frac{D}{4}\\) 선행 깊이 여유",
+              "좁은 홈 칩 막힘 → 토크 급증 파손 → 절삭유·주기적 역회전·바닥 탭"
+            ]
+          ]
+        },
+        "warmups": [
+          {
+            "id": "wu-ch23-s5-01",
+            "title": "기초 워밍업 확인",
+            "prompt": "정밀한 구멍의 네 작업에서 리밍이 맨 마지막에 오는 까닭은 무엇인가요?",
+            "answer": "리머는 매우 적은 양의 재료만 제거해 구멍의 치수 정밀도와 표면정도를 높이는 공구이기 때문입니다"
+          },
+          {
+            "id": "wu-ch23-s5-02",
+            "title": "기초 워밍업 확인",
+            "prompt": "드릴링과 태핑은 구멍 안 칩 때문에 특히 까다롭습니다. 두 공정에서 칩이 제대로 빠지지 않으면 공통으로 생길 수 있는 일은 무엇인가요?",
+            "answer": "공구가 파손될 수 있습니다"
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-23-turning-cutting-time",
+        "figure": {
+          "id": "fig-f-23-turning-cutting-time",
+          "groundClass": "other",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 29 640 236' role='img' aria-label='척에 물린 원통형 공작물을 옆에서 본 그림이다. 공작물 오른쪽 끝에는 회전 방향 화살표와 회전수가 있고, 위쪽의 공구는 이송 화살표 방향으로 축을 따라 움직인다. 공작물 아래에는 가공 길이가, 왼쪽에는 평균 지름이 치수선으로 표시되어 있다'><g id='g-body'><rect data-group=\"body\" x='130' y='110' width='50' height='120' fill='#e4e7ec' stroke='#8b929c' stroke-width='2'/><path d='M180 120 L356 120 L360 128 L480 128 L480 212 L360 212 L356 220 L180 220 Z' fill='#cfd6df' stroke='#8b929c' stroke-width='2' stroke-linejoin='round'/><path d='M360 128 L350 108 L350 80 L400 80 L400 112 Z' fill='#e4e7ec' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/></g><g id='g-ell'><g data-group=\"dim\" class='dim'><line x1='250' y1='233.19' x2='250' y2='260.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><line x1='450.00' y1='224.18' x2='450.00' y2='260.46' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><line x1='264.12' y1='250.00' x2='435.88' y2='250.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><path d='M250.00 250.00 L264.12 245.76 L264.12 254.24 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M450.00 250.00 L435.88 254.24 L435.88 245.76 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='350.00' y='243.88' font-size='15.75' fill='#2c3a44' text-anchor='middle'><tspan font-family='Times New Roman, serif' font-style='italic'>l</tspan></text></g></g><g id='g-f'><path d='M390 64 L333 64' fill='none' stroke='#a4562a' stroke-width='1.8' stroke-linecap='butt'/><path d='M333 59.5 L333 68.5 L322 64 Z' fill='#a4562a' stroke='#a4562a' stroke-width='0.75' stroke-linejoin='round'/><text x='356' y='46' font-size='15.75' fill='#1f2933' text-anchor='middle'>f</text></g><g id='g-N'><path d='M515.90 136.52 A34.00 34.00 0 0 1 528.29 198.66' fill='none' stroke='#3a4252' stroke-width='2.00' stroke-linecap='butt'/><path d='M516.39 206.26 L524.50 192.71 L532.09 204.61 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='558' y='176' font-size='15.75' fill='#1f2933'>N</text></g><g id='g-D'><g data-group=\"dim\" class='dim'><line x1='117.81' y1='120' x2='89.84' y2='120' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><line x1='117.81' y1='220' x2='89.84' y2='220' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><line x1='100.00' y1='134.12' x2='100.00' y2='205.88' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/><path d='M100.00 120.00 L104.24 134.12 L95.76 134.12 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M100.00 220.00 L95.76 205.88 L104.24 205.88 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='94.56' y='175.95' font-size='15.75' fill='#2c3a44' text-anchor='end'>D<tspan dy='2.5' font-size='83.3%'>avg</tspan></text></g></g></svg>"
+        },
+        "kind": "derivation",
+        "sectionRef": "sec-turning-time-forces",
+        "topic": "선삭 절삭시간",
+        "name": "이송속도로 절삭시간을 세운다",
+        "latex": "t = \\frac{\\pi D_{avg} \\ell}{f\\mathcal{V}}",
+        "appliesTo": "일정한 이송, 속도로 길이 \\(\\ell\\)을 선삭할 때 걸리는 절삭시간.",
+        "assumptions": [
+          "공구는 일정한 이송 f와 회전속도 N으로 움직입니다",
+          "절삭속도 \\(\\mathcal{V}\\)는 평균 지름 \\(D_{avg}\\)에서 정의합니다(\\(\\mathcal{V}=\\pi D_{avg}N\\))"
+        ],
+        "variables": {
+          "t": "절삭시간",
+          "\\ell": "가공할 길이",
+          "f": "이송",
+          "N": "회전속도",
+          "D_{avg}": "평균 지름",
+          "\\mathcal{V}": "절삭속도"
+        },
+        "derivationSteps": [
+          {
+            "show": [
+              "g-body",
+              "g-ell",
+              "g-f",
+              "g-N"
+            ],
+            "text": "공구는 분당 fN만큼 축 방향으로 이동하므로, 길이 \\(\\ell\\)을 가공하는 시간은 거리를 속도로 나눈 것입니다.",
+            "equations": [
+              "t = \\frac{\\ell}{fN}"
+            ]
+          },
+          {
+            "show": [
+              "g-body",
+              "g-ell",
+              "g-f",
+              "g-N",
+              "g-D"
+            ],
+            "text": "절삭속도 정의 \\(\\mathcal{V}=\\pi D_{avg}N\\)에서 N을 구합니다.",
+            "equations": [
+              "N = \\frac{\\mathcal{V}}{\\pi D_{avg}}"
+            ]
+          },
+          {
+            "show": [
+              "g-body",
+              "g-ell",
+              "g-f",
+              "g-N",
+              "g-D"
+            ],
+            "text": "스텝 1의 시간 식을 다시 적고, 그 N 자리에 위 값을 대입해 N을 지웁니다.",
+            "equations": [
+              "t = \\frac{\\ell}{fN}",
+              "t = \\frac{\\ell}{f}\\frac{\\pi D_{avg}}{\\mathcal{V}} = \\frac{\\pi D_{avg} \\ell}{f\\mathcal{V}}"
+            ]
+          },
+          {
+            "show": [
+              "g-body",
+              "g-ell",
+              "g-f",
+              "g-N",
+              "g-D"
+            ],
+            "text": "확인 — 지름이 클수록(같은 절삭속도를 유지하려면 회전속도가 낮아지므로) 절삭시간이 길어진다는 것과 일치합니다."
+          }
+        ],
+        "notes": "N 을 모를 때 카탈로그의 절삭속도로 절삭시간을 바로 구합니다."
+      },
+      {
+        "id": "f-23-drilling-torque",
+        "kind": "derivation",
+        "sectionRef": "sec-drilling-mrr-torque",
+        "topic": "드릴링 토크",
+        "name": "비에너지로 드릴링 토크를 세운다",
+        "latex": "T = \\frac{u D^2 f}{8}",
+        "appliesTo": "일정한 지름·이송으로 드릴링할 때, 21장의 비에너지 값으로부터 토크를 구하는 경우.",
+        "assumptions": [
+          "동력은 토크와 각속도의 곱입니다(\\(\\mathrm{Power}=T\\omega\\), \\(\\omega=2\\pi N\\))",
+          "동력은 또한 비에너지와 재료제거율의 곱입니다(\\(\\mathrm{Power}=u\\,\\mathrm{MRR}\\), 21장)",
+          "재료제거율은 \\(\\mathrm{MRR}=\\frac{\\pi D^2}{4}fN\\)입니다"
+        ],
+        "variables": {
+          "T": "드릴링 토크",
+          "u": "비에너지(21장, 재료마다 다른 표 값)",
+          "D": "드릴 지름",
+          "f": "이송",
+          "N": "회전속도",
+          "\\omega": "각속도"
+        },
+        "derivationSteps": [
+          {
+            "text": "두 동력 표현을 같다고 둡니다.",
+            "equations": [
+              "T\\omega = u\\,\\mathrm{MRR}"
+            ]
+          },
+          {
+            "text": "\\(\\omega=2\\pi N\\)과 MRR 식을 대입합니다.",
+            "equations": [
+              "T(2\\pi N) = u\\left(\\frac{\\pi D^2}{4}fN\\right)"
+            ]
+          },
+          {
+            "text": "양변의 \\(N\\) 이 지워지고 \\(2\\pi\\) 로 나눠 정리합니다.",
+            "equations": [
+              "T = \\frac{u D^2 f}{8}"
+            ]
+          },
+          {
+            "text": "마그네슘합금(u=0.5 W-s/mm³), D = 10 mm, f = 0.2 mm/rev 를 넣어 봅니다.",
+            "equations": [
+              "T = \\frac{u D^2 f}{8}",
+              "T = \\frac{(0.5)(100)(0.2)}{8} = 1.25\\,\\mathrm{N\\cdot m}"
+            ]
+          }
+        ],
+        "notes": "토크는 지름, 이송, 비에너지로 정해지고 회전속도는 동력에만 들어갑니다."
+      },
+      {
+        "id": "f-23-summary",
+        "kind": "summary",
+        "topic": "선삭과 구멍가공 정리",
+        "name": "평균 지름, 재료제거율, 절삭시간, 주분력과 토크, 드릴링 재료제거율과 토크",
+        "appliesTo": "선반에서 깎는 부피와 시간을 어림하고, 드릴 지름을 바꿨을 때 재료제거율이 어떻게 변하는지 볼 때",
+        "latex": [
+          "D_{avg} = \\frac{D_o + D_f}{2}",
+          "\\mathrm{MRR} = \\pi D_{avg}\\,d\\,f\\,N",
+          "\\mathrm{MRR} = d\\,f\\,\\mathcal{V}",
+          "t = \\frac{\\ell}{fN}",
+          "t = \\frac{\\pi D_{avg} \\ell}{f\\mathcal{V}}",
+          "F_c = u\\,d\\,f, \\quad T = F_c\\frac{D_{avg}}{2}",
+          "",
+          "\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN",
+          "T = \\frac{u D^2 f}{8}"
+        ],
+        "variables": {
+          "D_o, D_f, D_{avg}": "가공 전 지름, 가공 후 지름, 평균 지름",
+          "d, f, N": "절삭깊이, 한 바퀴당 이송, 분당 회전수",
+          "\\mathcal{V}": "절삭속도(\\(\\mathcal{V} = \\pi D_{avg}N\\))",
+          "\\ell, t": "가공할 길이, 절삭시간",
+          "D": "드릴 지름",
+          "u, F_c, T": "비에너지(21장 표 21.2), 주분력, 토크"
+        },
+        "derivationSteps": [
+          "선삭의 재료제거율은 평균 지름 둘레에 절삭깊이와 이송을 곱하고 회전수를 곱한 값이고, 절삭속도로 쓰면 d f V 가 됩니다.",
+          "절삭시간은 가공 길이를 분당 이송 거리 fN 으로 나눈 값이며, 카탈로그가 절삭속도를 주면 N 대신 속도를 넣습니다.",
+          "드릴링은 지름 D 인 원형 단면에 fN 을 곱한 값이라 재료제거율이 지름의 제곱에 비례합니다.",
+          "주분력은 동력 \\(u\\,\\mathrm{MRR} = F_c\\mathcal{V}\\) 에서 \\(F_c = u\\,d\\,f\\) 로 나오고, 스핀들 토크는 주분력에 평균 반지름을 곱한 값입니다.",
+          "드릴링 토크는 동력 \\(T\\omega = u\\,\\mathrm{MRR}\\) 에서 회전수가 지워져 지름의 제곱과 이송에 비례합니다."
+        ],
+        "assumptions": [
+          "절삭시간에는 공구가 다가가고 물러나는 시간이 들어 있지 않습니다",
+          "이송과 회전수, 절삭깊이가 가공 중 일정합니다"
+        ],
+        "notes": "절삭시간 식의 유도는 유도 카드가 맡습니다. 이 카드는 문항에서 **회전수로 줄지, 절삭속도로 줄지 고르는 자리**입니다.",
+        "sectionRef": "sec-reaming-tapping"
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch23-p01",
+      "section": "sec-turning-time-forces",
+      "stage": "process_fill",
+      "topic": "선삭 재료제거율",
+      "difficulty": "basic",
+      "level": 2,
+      "prompt": "공작물을 D_o = 50 mm 에서 D_f = 44 mm 로 이송 f = 0.2 mm/rev, 회전수 N = 450 rpm 으로 선삭할 때 절삭 깊이와 재료제거율을 구하세요.",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "solutionTemplate": "d = \\frac{50-44}{2} = ___BLANK_1___\\,\\mathrm{mm}\nD_{avg} = \\frac{50+44}{2} = 47\\,\\mathrm{mm}\n\\mathrm{MRR} = \\pi (47)(3)(0.2)(450) = ___BLANK_2___\\,\\mathrm{mm^3/min}",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{50-44}{2}\\)를 계산해 보십시오",
+          "answer": "3",
+          "explanation": "\\(\\frac{50-44}{2}=3\\)mm입니다.",
+          "figureSlot": "fig-23-p01-slot-depth",
+          "figureAnswer": "3 mm"
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\pi \\times 47 \\times 3 \\times 0.2 \\times 450\\)을 계산해 보십시오",
+          "answer": "\\approx 39900",
+          "explanation": "\\(47\\times3\\times0.2\\times450=12690\\), \\(\\pi\\times12690\\approx39900\\)mm³/min입니다.",
+          "figureSlot": "fig-23-p01-slot-mrr",
+          "figureAnswer": "39900 mm³/min"
+        }
+      ],
+      "expectedOutput": "",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-23-p01-step",
+          "title": "지름을 줄이는 선삭",
+          "numericLabels": "intentional",
+          "anchorText": "depth of cut",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 28.5 640 256.1' role='img' aria-label='오른쪽 굵은 부분에서 왼쪽 가는 부분으로 지름이 줄어든 봉을 공구가 깎는 측면도. 처음 지름 50 mm, 최종 지름 44 mm, 이송 0.2 mm/rev, 450 rpm 을 쓰고 절삭 깊이와 재료제거율은 물음표로 남겼다'><path d='M100 72.5 L300 72.5 L303.75 65 L480 65 L480 215 L303.75 215 L300 207.5 L100 207.5 Z' fill='#d9dee5' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M300 72.5 L310 52.5 L310 28 L274 28 L274 62.5 Z' fill='#cfd6de' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M328 50 L372 50' stroke='#3a4252' stroke-width='2' stroke-linecap='butt'/><path d='M372 43 L372 57 L384 50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='1' stroke-linejoin='round'/><text x='90' y='58' font-size='15.75' fill='#253e52' data-reveal='1'>N = 450 rpm</text><text x='394' y='50' font-size='15.75' fill='#253e52' data-reveal='1'>이송 0.2 mm/rev</text><text x='200' y='232' font-size='15.75' text-anchor='middle' fill='#253e52' data-reveal='1'>최종 지름 44 mm</text><text x='390' y='238' font-size='15.75' text-anchor='middle' fill='#253e52' data-reveal='1'>처음 지름 50 mm</text><text x='90' y='276' font-size='15.75' text-anchor='start' fill='#253e52'>절삭 깊이 <tspan id='fig-23-p01-slot-depth'>?</tspan>, 재료제거율 <tspan id='fig-23-p01-slot-mrr'>?</tspan></text></svg>",
+          "groundClass": "other"
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch23-p04",
+      "lintWaivers": {
+        "calculator-free-first-rung": "2.5×36×0.1÷8 이 9÷8 로 펜 경로가 있고, 1.125 는 그 정확한 몫이다"
+      },
+      "section": "sec-drilling-mrr-torque",
+      "relatedFormulas": [
+        "f-23-drilling-torque"
+      ],
+      "stage": "process_fill",
+      "topic": "드릴링 토크",
+      "difficulty": "basic",
+      "level": 1,
+      "prompt": "강(평균 비에너지 u = 2.5 W-s/mm³)에 지름 6 mm 드릴로 이송 f = 0.1 mm/rev 로 구멍을 뚫을 때 토크를 구하세요.",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "solutionTemplate": "T = \\frac{(2.5)(6)^2(0.1)}{8} = ___BLANK_1___\\,\\mathrm{N\\cdot m}",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{(2.5)(36)(0.1)}{8}\\)을 계산해 보십시오",
+          "answer": "1.125",
+          "explanation": "\\(2.5\\times36\\times0.1=9\\), \\(\\frac{9}{8}=1.125\\)N·m입니다.",
+          "figureSlot": "fig-23-p04-slot-torque",
+          "figureAnswer": "1.125 N·m"
+        }
+      ],
+      "expectedOutput": "",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-23-p04-drill-torque",
+          "title": "강 블록의 드릴링 토크",
+          "numericLabels": "intentional",
+          "anchorText": "torque",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 35.5 640 255' role='img' aria-label='강 블록에 드릴이 아래로 이송하며 구멍을 뚫는 단면. 드릴 지름 6 mm, 이송 0.1 mm/rev, 비에너지 2.5 W-s/mm³ 를 쓰고 토크는 물음표로 남겼다'><rect data-group=\"body\" x='220' y='140' width='200' height='80' fill='#d9dee5' stroke='#3a4252' stroke-width='2'/><rect data-group=\"body\" x='312' y='140' width='16' height='34' fill='#ffffff' stroke='#3a4252' stroke-width='1.5'/><rect data-group=\"body\" x='312' y='40' width='16' height='120' fill='#9aa5b3' stroke='#3a4252' stroke-width='2'/><path d='M312 160 L328 160 L324 172 L316 172 Z' fill='#9aa5b3' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M270 60 L270 100' stroke='#3a4252' stroke-width='2' stroke-linecap='butt'/><path d='M263 100 L277 100 L270 112 Z' fill='#3a4252' stroke='#3a4252' stroke-width='1' stroke-linejoin='round'/><text x='256' y='86' font-size='15.75' text-anchor='end' fill='#253e52' data-reveal='1'>이송 0.1 mm/rev</text><text x='342' y='60' font-size='15.75' fill='#253e52' data-reveal='1'>지름 6 mm</text><text x='320' y='244' font-size='15.75' text-anchor='middle' fill='#253e52' data-reveal='1'>강 블록, u = 2.5 W-s/mm³</text><text x='320' y='282' font-size='15.75' text-anchor='middle' fill='#253e52'>토크 = <tspan id='fig-23-p04-slot-torque'>?</tspan></text></svg>",
+          "groundClass": "other"
+        }
+      ],
+      "objectives": [
+        "lo5"
+      ]
+    },
+    {
+      "id": "ch23-p07",
+      "section": "sec-turning-time-forces",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "바깥지름 50 mm 인 봉을 절삭속도 100 m/min, 이송 0.25 mm/rev 로 한 번 깎아 지름 46 mm 로 만들 때 절삭깊이와 재료제거율을 구하세요.",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 값을 넣는 문항이라 새로 그릴 형상이 없습니다. 깎여 나가는 고리 띠와 그 두께 · 폭 · 평균 둘레는 이 절 본문 그림이 이미 보여 줍니다.",
+      "diagrams": [],
+      "solutionTemplate": "조건: \\(D_{o} = 50\\,\\mathrm{mm}\\), \\(D_{f} = 46\\,\\mathrm{mm}\\), \\(\\mathcal{V} = 100\\,\\mathrm{m/min}\\), \\(f = 0.25\\,\\mathrm{mm/rev}\\)\n구할 것: \\(d\\;[\\mathrm{mm}]\\), \\(\\mathrm{MRR}\\;[\\mathrm{mm}^3/\\mathrm{min}]\\)\n기호: \\(d\\): 절삭깊이 · \\(\\mathcal{V}\\): 절삭속도 · \\(\\mathrm{MRR}\\): 재료제거율\n절삭깊이는 지름 차의 절반입니다\n d = \\frac{D_o - D_f}{2} = \\frac{50 - 46}{2} = ___BLANK_1___\n절삭속도가 주어졌으니 MRR = d f V 꼴로 넣습니다(100 m/min = 100 × 10³ mm/min)\n \\mathrm{MRR} = d\\,f\\,\\mathcal{V} = ___@BLANK_1___ \\times 0.25 \\times 100 \\times 10^{3} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "지름이 아니라 반지름 쪽으로 들어간 깊이(mm)",
+          "answer": "2 mm",
+          "explanation": "지름은 4 mm 줄지만 공구는 반지름 쪽으로 2 mm 만 들어갑니다. 지름 차를 그대로 d 로 쓰면 MRR 이 두 배로 나옵니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "mm³/min",
+          "answer": "5 \\times 10^{4}\\,\\mathrm{mm^3/min}",
+          "explanation": "1 분에 50 cm³ 를 깎아 냅니다. 회전수를 몰라도 절삭속도만 있으면 평균 지름 없이 바로 나옵니다."
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch23-p09",
+      "section": "sec-drilling-mrr-torque",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "지름 10 mm 드릴을 이송 0.2 mm/rev, 회전수 500 rpm 으로 돌려 구멍을 뚫을 때 재료제거율을 구하세요.",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 값을 넣는 문항이라 그릴 형상이 없습니다. 드릴이 파고드는 원형 단면은 이 절 본문 식이 말합니다.",
+      "diagrams": [],
+      "solutionTemplate": "조건: \\(D = 10\\,\\mathrm{mm}\\), \\(f = 0.2\\,\\mathrm{mm/rev}\\), \\(N = 500\\,\\mathrm{rpm}\\)\n구할 것: \\(\\mathrm{MRR}\\;[\\mathrm{mm}^3/\\mathrm{min}]\\)\n기호: \\(D\\): 드릴 지름 · \\(f\\): 이송 · \\(\\mathrm{MRR}\\): 재료제거율\n드릴은 지름 D 인 꽉 찬 원을 한 바퀴에 f 씩, 1 분에 N 바퀴 파고듭니다\n \\mathrm{MRR} = \\frac{\\pi D^2}{4}fN = \\frac{\\pi \\times 10^2}{4} \\times 0.2 \\times 500 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "mm³/min — π 는 남겨 둡니다",
+          "answer": "2500\\pi\\,\\mathrm{mm^3/min}",
+          "explanation": "π 를 곱하면 약 7900 mm³/min 입니다. 선삭과 달리 고리가 아니라 꽉 찬 원을 파 냅니다. 지름을 두 배로 하면 단면적이 네 배라 MRR 도 네 배가 됩니다."
+        }
+      ],
+      "objectives": [
+        "lo5"
+      ]
+    },
+    {
+      "id": "ch23-p08",
+      "section": "sec-turning-time-forces",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "지름 60 mm 인 봉을 지름 56 mm 로 길이 200 mm 만큼 한 번에 깎습니다; 카탈로그 절삭속도는 120 m/min, 이송은 0.25 mm/rev 입니다.\n(a) 회전수를 구하세요 (계산에 쓸 지름의 종류도 함께 적으세요);\n(b) 절삭시간을 구하세요.",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 값을 넣는 문항이라 새로 그릴 형상이 없습니다. 공구가 길이 방향으로 나아가는 모습은 이 절 본문 그림 23.3 이 보여 줍니다.",
+      "diagrams": [],
+      "solutionTemplate": "조건: \\(D_{o} = 60\\,\\mathrm{mm}\\), \\(D_{f} = 56\\,\\mathrm{mm}\\), \\(\\ell = 200\\,\\mathrm{mm}\\), \\(\\mathcal{V} = 120\\,\\mathrm{m/min}\\), \\(f = 0.25\\,\\mathrm{mm/rev}\\)\n구할 것: \\(N\\;[\\mathrm{rpm}]\\), \\(t\\;[\\mathrm{min}]\\)\n기호: \\(D_{\\mathrm{avg}}\\): 평균 지름 · \\(N\\): 회전수 · \\(t\\): 절삭시간\n(a) 절삭속도를 mm/min 으로 바꿔 둘레로 나눌 때 쓰는 지름은 ___BLANK_1___ 입니다\n N = \\frac{\\mathcal{V}}{\\pi D_{\\mathrm{avg}}} = \\frac{2 \\times 120 \\times 10^{3}}{\\pi \\times (60 + 56)} = ___BLANK_2___\n(b) 공구는 1 분에 fN 만큼 길이 방향으로 나아갑니다\n t = \\frac{\\ell}{fN} = \\frac{200}{0.25 \\times ___@BLANK_2___} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "가공 전 지름 · 가공 후 지름 · 평균 지름 중 하나",
+          "answer": "평균 지름",
+          "explanation": "강의 식은 절삭속도를 깎이는 고리의 평균 지름 둘레로 잽니다. 가공 전 지름 60 mm 를 쓰면 637 rpm 으로 조금 작게 나옵니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "rpm — 120 m/min 은 120 × 10³ mm/min",
+          "answer": "659 rpm",
+          "explanation": "658.6 rpm 입니다. 단위를 m 그대로 넣으면 0.66 rpm 처럼 터무니없이 작은 값이 나옵니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "min",
+          "answer": "1.215 min",
+          "explanation": "약 73 초입니다. 공구가 다가가고 물러나는 시간은 들어 있지 않습니다."
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch23-q13",
+      "section": "sec-turning-time-forces",
+      "topic": "만들 부품에 맞는 선반 작업",
+      "difficulty": "basic",
+      "level": 3,
+      "prompt": "다음 부품을 선반에서 만들 때 쓰는 작업 이름을 쓰세요.\n(a) 드라이버 손잡이 겉면의 미끄럼 방지 무늬\n(b) 볼트 축의 바깥 나사\n(c) 긴 봉재 끝에서 완성된 핀 하나를 떼어 냄\n(d) 주조로 생긴 구멍을 넓히고 안쪽에 홈을 냄",
+      "answer": "(a) 널링\n\n(b) 나사절삭\n\n(c) 절단\n\n(d) 보링",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "부품 넷"
+        },
+        {
+          "stage": "governing",
+          "text": "23.1 선반 작업 여덟 가지(그림 23.1)"
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 손잡이의 미끄럼 방지 무늬는 그림 23.1 마지막 칸의 널링"
+        },
+        {
+          "stage": "analysis",
+          "text": "(b) 바깥 나사는 (k) 나사절삭"
+        },
+        {
+          "stage": "analysis",
+          "text": "(c) 끝단 일부를 떼어 내는 것은 (j) 절단"
+        },
+        {
+          "stage": "analysis",
+          "text": "(d) 이미 있는 구멍을 넓히고 내부 홈을 내는 것은 (h) 보링"
+        }
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "promptLanguage": "ko",
+      "diagrams": [
+        {
+          "id": "fig-23-q13-lathe-operations",
+          "groundClass": "process",
+          "title": "선반에서 하는 네 가지 작업 장면",
+          "numericLabels": "none",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 53 640 161.5' role='img' aria-label='칸 넷이다. (a) 한쪽을 고정한 원기둥의 가운데 겉면에 격자 무늬가 있고 작은 바퀴가 위에서 닿아 있다. (b) 원기둥 오른쪽 겉면이 톱니 모양이고 뾰족한 공구가 위에서 닿아 있다. (c) 긴 막대의 끝 가까이에 좁은 홈이 파였고 얇은 날이 그 홈에 들어가 있다. (d) 속이 빈 원통의 단면에서 가는 막대가 오른쪽에서 들어와 안쪽 벽에 홈을 파고 있다'><text x='85.00' y='70.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>(a)</text><rect data-group=\"body\" x='10.00' y='130.00' width='16.00' height='80.00' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0'/><text x='245.00' y='70.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>(b)</text><rect data-group=\"body\" x='170.00' y='130.00' width='16.00' height='80.00' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0'/><text x='405.00' y='70.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>(c)</text><rect data-group=\"body\" x='330.00' y='130.00' width='16.00' height='80.00' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0'/><text x='565.00' y='70.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>(d)</text><rect data-group=\"body\" x='490.00' y='130.00' width='16.00' height='80.00' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0'/><rect data-group=\"body\" x='26.00' y='150.00' width='118.00' height='40.00' fill='#f2e4d3' stroke='#b08050' stroke-width='2.0'/><path d='M66.00 180.00 L76.00 190.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M66.00 170.00 L86.00 190.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M66.00 160.00 L96.00 190.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M66.00 150.00 L106.00 190.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M76.00 150.00 L116.00 190.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M86.00 150.00 L120.00 184.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M96.00 150.00 L120.00 174.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M106.00 150.00 L120.00 164.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M116.00 150.00 L120.00 154.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M76.00 150.00 L66.00 160.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M86.00 150.00 L66.00 170.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M96.00 150.00 L66.00 180.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M106.00 150.00 L66.00 190.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><path d='M116.00 150.00 L76.00 190.00' fill='none' stroke='#b08050' stroke-width='1.2' stroke-linecap='butt'/><circle data-group=\"body\" cx='93.00' cy='138.00' r='12.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0'/><circle cx='93.00' cy='138.00' r='3.00' fill='#2f6690' stroke='#2f6690' stroke-width='1.0'/><path d='M186.00 150.00 L226.00 150.00 L231.00 145.00 L236.00 150.00 L241.00 145.00 L246.00 150.00 L251.00 145.00 L256.00 150.00 L261.00 145.00 L266.00 150.00 L271.00 145.00 L276.00 150.00 L281.00 145.00 L286.00 150.00 L291.00 145.00 L296.00 150.00 L304.00 150.00 L304.00 190.00 L186.00 190.00 Z' fill='#f2e4d3' stroke='#b08050' stroke-width='2.0' stroke-linejoin='round'/><path d='M266.00 150.00 L254.00 120.00 L278.00 120.00 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><path d='M346.00 150.00 L438.00 150.00 L438.00 178.00 L448.00 178.00 L448.00 150.00 L464.00 150.00 L464.00 190.00 L346.00 190.00 Z' fill='#f2e4d3' stroke='#b08050' stroke-width='2.0' stroke-linejoin='round'/><rect x='439.00' y='118.00' width='8.00' height='58.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0'/><path d='M506.00 136.00 L624.00 136.00 L624.00 156.00 L590.00 156.00 L590.00 148.00 L572.00 148.00 L572.00 156.00 L506.00 156.00 Z' fill='#f2e4d3' stroke='#b08050' stroke-width='2.0' stroke-linejoin='round'/><rect data-group=\"body\" x='506.00' y='184.00' width='118.00' height='20.00' fill='#f2e4d3' stroke='#b08050' stroke-width='2.0'/><rect data-group=\"body\" x='564.00' y='170.00' width='76.00' height='10.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0'/><path d='M564.00 170.00 L564.00 158.00 L574.00 158.00 L578.00 170.00 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/></svg>"
+        }
+      ],
+      "figureMode": "given",
+      "ramp": 1,
+      "parTimeSec": 120
+    },
+    {
+      "id": "ch23-q15",
+      "section": "sec-drilling-mrr-torque",
+      "topic": "만들 구멍에 맞는 드릴",
+      "difficulty": "basic",
+      "level": 3,
+      "prompt": "다음 구멍에 쓰는 드릴의 이름을 쓰세요.\n(a) 지름이 두 단으로 다른 구멍을 한 번에 냅니다;\n(b) 주조로 생긴 구멍을 넓힙니다;\n(c) 육각 구멍 볼트의 머리가 표면 아래로 묻힐 자리를 만듭니다;\n(d) 선반에서 공작물 끝에 짧은 중심 구멍을 냅니다.",
+      "answer": "(a) 스텝 드릴\n\n(b) 코어 드릴\n\n(c) 카운터보링 드릴\n\n(d) 센터 드릴",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "구멍 넷"
+        },
+        {
+          "stage": "governing",
+          "text": "23.5 드릴의 종류(그림 23.21)"
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 지름이 둘 이상인 구멍은 스텝 드릴"
+        },
+        {
+          "stage": "analysis",
+          "text": "(b) 기존 구멍을 넓히는 것은 코어 드릴"
+        },
+        {
+          "stage": "analysis",
+          "text": "(c) 볼트 머리를 받을 공간은 카운터보링 드릴"
+        },
+        {
+          "stage": "analysis",
+          "text": "(d) 짧고 한쪽 끝단의 구멍은 센터 드릴"
+        }
+      ],
+      "objectives": [
+        "lo5"
+      ],
+      "promptLanguage": "ko",
+      "diagrams": [
+        {
+          "id": "fig-23-q15-drill-holes",
+          "groundClass": "process",
+          "title": "구멍과 드릴 네 장면",
+          "numericLabels": "none",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 53 640 175.5' role='img' aria-label='칸 넷이다. (a) 두 단으로 지름이 다른 막대 공구가 같은 모양의 두 단 구멍 위에 있다. (b) 거칠게 들쭉날쭉한 구멍에 홈이 파인 굵은 막대가 들어간다. (c) 좁은 구멍 위에 평평한 바닥의 넓은 자리가 파여 있고 가운데 가는 돌기가 달린 넓은 공구가 위에 있다. (d) 가로로 고정한 막대 끝에 아주 짧은 구멍이 있고 가는 공구가 오른쪽에서 닿는다'><text x='85.00' y='70.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>(a)</text><text x='245.00' y='70.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>(b)</text><text x='405.00' y='70.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>(c)</text><text x='565.00' y='70.00' font-size='15.75' fill='#1f2933' text-anchor='middle'>(d)</text><rect data-group=\"body\" x='20.00' y='170.00' width='130.00' height='50.00' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0'/><path d='M72.00 170.00 L98.00 170.00 L98.00 188.00 L90.00 188.00 L90.00 220.00 L80.00 220.00 L80.00 188.00 L72.00 188.00 Z' fill='#ffffff' stroke='#8b929c' stroke-width='1.6' stroke-linejoin='round'/><path d='M72.00 100.00 L98.00 100.00 L98.00 150.00 L90.00 150.00 L90.00 166.00 L85.00 174.00 L80.00 166.00 L80.00 150.00 L72.00 150.00 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><path d='M180.00 170.00 L180.00 170.00 L228.00 170.00 L233.00 180.00 L229.00 190.00 L234.00 200.00 L230.00 210.00 L234.00 220.00 L180.00 220.00 Z' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0' stroke-linejoin='round'/><path d='M310.00 170.00 L262.00 170.00 L257.00 180.00 L261.00 190.00 L256.00 200.00 L260.00 210.00 L256.00 220.00 L310.00 220.00 Z' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0' stroke-linejoin='round'/><rect data-group=\"body\" x='230.00' y='106.00' width='30.00' height='62.00' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0'/><path d='M236.00 110.00 L236.00 160.00' fill='none' stroke='#2f6690' stroke-width='1.2' stroke-linecap='butt'/><path d='M245.00 110.00 L245.00 160.00' fill='none' stroke='#2f6690' stroke-width='1.2' stroke-linecap='butt'/><path d='M254.00 110.00 L254.00 160.00' fill='none' stroke='#2f6690' stroke-width='1.2' stroke-linecap='butt'/><path d='M340.00 170.00 L380.00 170.00 L380.00 190.00 L400.00 190.00 L400.00 224.00 L410.00 224.00 L410.00 190.00 L430.00 190.00 L430.00 170.00 L470.00 170.00 L470.00 224.00 L340.00 224.00 Z' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0' stroke-linejoin='round'/><path d='M380.00 96.00 L430.00 96.00 L430.00 164.00 L410.00 164.00 L410.00 184.00 L400.00 184.00 L400.00 164.00 L380.00 164.00 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/><rect data-group=\"body\" x='490.00' y='130.00' width='16.00' height='80.00' fill='#e4e7ec' stroke='#8b929c' stroke-width='2.0'/><path d='M506.00 150.00 L586.00 150.00 L586.00 166.00 L578.00 170.00 L578.00 170.00 L586.00 174.00 L586.00 190.00 L506.00 190.00 Z' fill='#f2e4d3' stroke='#b08050' stroke-width='2.0' stroke-linejoin='round'/><path d='M640.00 166.00 L602.00 166.00 L594.00 163.00 L586.00 168.00 L578.00 170.00 L586.00 172.00 L594.00 177.00 L602.00 174.00 L640.00 174.00 Z' fill='#9fb4cd' stroke='#2f6690' stroke-width='2.0' stroke-linejoin='round'/></svg>",
+          "curveWaiver": "드릴링 직후 거친 구멍 벽면의 의도된 톱니 단면(보링 전 표면 거칠기 표현)"
+        }
+      ],
+      "figureMode": "given",
+      "ramp": 1,
+      "parTimeSec": 120
+    },
+    {
+      "id": "ch23-q05",
+      "section": "sec-drilling-mrr-torque",
+      "relatedFormulas": [
+        "f-23-drilling-torque"
+      ],
+      "topic": "드릴링 재료제거율과 토크",
+      "difficulty": "intermediate",
+      "level": 5,
+      "prompt": "강 블록(평균 비에너지 \\(u\\) = 2.5 W-s/mm³)에 지름 8 mm 드릴로 이송 0.15 mm/rev, 회전수 900 rpm 으로 구멍을 뚫습니다. 재료제거율과 드릴에 걸리는 토크를 구하세요.",
+      "answer": "재료제거율은 약 \\(6790\\,\\mathrm{mm^3/min}\\)이고, 토크는 \\(3.00\\,\\mathrm{N\\cdot m}\\)입니다.",
+      "solutionOutline": [
+        {
+          "text": "재료제거율 식에 대입합니다.",
+          "equations": [
+            "\\mathrm{MRR} = \\frac{\\pi(8)^2}{4}(0.15)(900) \\approx 6790\\,\\mathrm{mm^3/min}"
+          ]
+        },
+        {
+          "text": "토크 식(f-23-drilling-torque)에 대입합니다.",
+          "equations": [
+            "T = \\frac{(2.5)(8)^2(0.15)}{8} = \\frac{24}{8} = 3.00\\,\\mathrm{N\\cdot m}"
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-23-q05-drilling",
+          "title": "강 블록의 드릴링",
+          "kind": "illustrative",
+          "numericLabels": "intentional",
+          "rationale": "드릴 지름, 이송, 회전수, 비에너지가 드릴링 단면의 어디에 걸리는지 보여 준다",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 35.5 640 255' role='img' aria-label='강 블록에 드릴이 아래로 이송하며 구멍을 뚫는 단면. 드릴 지름 8 mm, 이송 0.15 mm/rev, 900 rpm, 비에너지 2.5 W-s/mm³ 를 쓰고 재료제거율과 토크는 물음표로 남겼다'><rect data-group=\"body\" x='220' y='140' width='200' height='80' fill='#d9dee5' stroke='#3a4252' stroke-width='2'/><rect data-group=\"body\" x='312' y='140' width='16' height='34' fill='#ffffff' stroke='#3a4252' stroke-width='1.5'/><rect data-group=\"body\" x='312' y='40' width='16' height='120' fill='#9aa5b3' stroke='#3a4252' stroke-width='2'/><path d='M312 160 L328 160 L324 172 L316 172 Z' fill='#9aa5b3' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M270 60 L270 100' stroke='#3a4252' stroke-width='2' stroke-linecap='butt'/><path d='M263 100 L277 100 L270 112 Z' fill='#3a4252' stroke='#3a4252' stroke-width='1' stroke-linejoin='round'/><text x='256' y='86' font-size='15.75' text-anchor='end' fill='#253e52' data-reveal='1'>이송 0.15 mm/rev</text><text x='342' y='60' font-size='15.75' fill='#253e52' data-reveal='1'>N = 900 rpm</text><text x='342' y='84' font-size='15.75' fill='#253e52' data-reveal='1'>지름 8 mm</text><text x='320' y='244' font-size='15.75' text-anchor='middle' fill='#253e52' data-reveal='1'>강 블록, u = 2.5 W-s/mm³</text><text x='320' y='282' font-size='15.75' text-anchor='middle' fill='#253e52'>제거율과 토크</text></svg>",
+          "groundClass": "other"
+        }
+      ],
+      "figureMode": "given",
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo5"
+      ],
+      "ramp": 1,
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch23-q09-r",
+      "section": "sec-boring",
+      "topic": "보링할 구멍의 설계 검토",
+      "difficulty": "intermediate",
+      "level": 5,
+      "prompt": "같은 부품에 두 가지 구멍 설계가 나왔습니다; 설계 A 는 지름 40.0 mm, 깊이 100 mm 인 관통 구멍이고, 설계 B 는 지름 20.0 mm, 깊이 150 mm 인 막힌 구멍이며 구멍 중간에 부품 두께를 통과하는 방사형 구멍이 지나갑니다; 둘 다 보링으로 다듬습니다.\n(a) 두 설계의 길이 대 직경 비를 구하세요;\n(b) 보링 설계 고려사항에 비추어 어느 쪽이 알맞은지 쓰고, B 에서 고칠 점 셋을 쓰세요;\n(c) 설계 A 의 구멍에 ±0.050 mm 공차가 요구됩니다; 드릴링만으로 맞출 수 있나요 — 드릴링과 보링이 보통 내는 치수 공차 수치(±mm)를 들어 답하세요.",
+      "answer": "(a) 설계 A: \\(\\frac{100}{40.0} = 2.50\\), 설계 B: \\(\\frac{150}{20.0} = 7.50\\) 으로 B 가 3.00 배입니다\n\n(b) 설계 A 가 알맞습니다. B 는 ① 막힌 구멍 대신 관통 구멍으로 하고 ② 길이 대 직경 비를 줄이고 ③ 보링에 방해가 되는 방사형 구멍을 피합니다\n\n(c) 맞출 수 없습니다 — 드릴링의 보통 치수 공차(±0.0750 mm)는 요구 공차보다 넓고, 보링의 보통 치수 공차(±0.0250 mm)는 요구를 만족합니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "A: 지름 40.0 mm · 깊이 100 mm · 관통 · B: 지름 20.0 mm · 깊이 150 mm · 막힌 구멍 · 방사형 구멍"
+        },
+        {
+          "stage": "governing",
+          "text": "23.4 보링 설계 고려사항 — 관통 구멍 · 길이 대 직경 비는 작게 · 방해하는 내부 표면 피하기"
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 비는 깊이를 지름으로 나눈 값입니다"
+        },
+        {
+          "text": "(b) 관통 구멍에 비가 작은 A 가 알맞고, B 는 세 규칙을 모두 어깁니다"
+        },
+        {
+          "text": "(c) 드릴링 공차(±0.0750 mm)는 요구보다 넓고 보링 공차(±0.0250 mm)는 요구 안이라 보링이 필요합니다"
+        }
+      ],
+      "relatedFormulas": [],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 상황을 주고 공정 · 재료를 고르는 말 판정이라 그림이 답을 미리 보인다.",
+      "diagrams": [],
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko",
+      "ramp": 1,
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch23-q15-r",
+      "section": "sec-drilling-mrr-torque",
+      "topic": "구멍에 맞는 드릴과 방법 고르기",
+      "difficulty": "intermediate",
+      "level": 5,
+      "prompt": "강 블록에 드릴로 구멍을 뚫는 작업에서 세 가지를 확인합니다.\n(a) 지름 6.00 mm 드릴을 이송 0.250 mm/rev, 800 rpm 으로 돌립니다; 드릴이 파고드는 속도와, 깊이 50.0 mm 구멍을 뚫는 시간은 얼마인가요;\n(b) 구멍이 드릴보다 크고 입구에서 출구로 가며 가늘어졌습니다; 의심할 원인을 둘 쓰세요;\n(c) 지름 10.0 mm, 깊이 20.0 mm 의 막힌 구멍에 이어 태핑을 합니다; 드릴 구멍은 최소 얼마 깊이로 뚫어야 하고, 깊이 대 지름 비는 설계 권장 안인가요?",
+      "answer": "(a) 파고드는 속도 \\(fN = (0.250)(800) = 200\\,\\mathrm{mm/min}\\), 시간은 \\(\\frac{50.0}{200} = 0.250\\,\\mathrm{min}\\) 입니다\n\n(b) 드릴의 정렬 불량이나 휨, 두 날이 같지 않음, 웹이 중심에 있지 않음, 기계 스핀들이 헐거움 가운데 둘입니다\n\n(c) 막힌 구멍은 다음 작업 깊이보다 보통 지름의 4분의 1 이상 더 깊게 뚫으므로 \\(20.0 + \\frac{10.00}{4} = 22.5\\,\\mathrm{mm}\\) 이상입니다. 깊이 대 지름 비는 \\(\\frac{22.5}{10.00} = 2.25\\) 로 권장 3 이하입니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "D = 6.00 mm · f = 0.250 mm/rev · N = 800 rpm · 깊이 50.0 mm · 막힌 M10 구멍 20.0 mm"
+        },
+        {
+          "stage": "governing",
+          "text": "이송 속도는 \\(fN\\), 시간은 깊이를 속도로 나눈 값이고, 드릴링 문제 표 23.13 과 설계 고려사항(막힌 구멍은 지름의 4분의 1 이상 더 깊게, 깊이 대 지름 3 이하 권장)을 씁니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 속도 \\(fN\\) 으로 깊이를 나눕니다"
+        },
+        {
+          "text": "(b) 테이퍼진 큰 구멍은 정렬 불량 · 휨 · 두 날의 불균형 · 헐거운 스핀들이 원인입니다"
+        },
+        {
+          "text": "(c) 작업 깊이에 지름의 4분의 1 을 더하고 깊이 대 지름 비를 견줍니다"
+        }
+      ],
+      "objectives": [
+        "lo5"
+      ],
+      "promptLanguage": "ko",
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 이송과 깊이를 계산하고 원인을 말로 고르는 문항이라 그림이 답을 정하지 않는다.",
+      "ramp": 1,
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch23-cp01a",
+      "section": "sec-turning-time-forces",
+      "topic": "23.1절 선반 작업명 식별과 공구각·힘 단답",
+      "checkpoint": {
+        "range": "23.1절",
+        "minutes": 5,
+        "sections": [
+          "sec-turning-time-forces"
+        ]
+      },
+      "difficulty": "intermediate",
+      "level": 6,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "diagrams": [],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 1~3절 핵심 개념과 공정 식별, 단답, 비교를 점검하는 무계산기 복습 체크포인트로 그림이 답을 미리 노출하지 않아야 한다.",
+      "prompt": "23.1절(선반 작업 종류, 선삭 공구각, 절삭시간·세 힘)의 작업 이름과 단답을 쓰세요.\n(a) 회전하는 원통 공작물의 바깥 면을 굴려 미끄럼 방지용 마름모꼴·일직선 무늬를 눌러 내는 선반 작업은;\n(b) 봉재 가공을 끝낸 뒤 날카롭고 좁은 공구를 반경 방향으로 안쪽 중심까지 밀어 넣어 완성된 핀 하나를 막대 끝에서 잘라 떼어 내는 작업은;\n(c) 선반 위에서 회전하는 원통 봉 끝 평면을 매끈하게 깎는 작업과, 이미 뚫려 있는 구멍의 내경을 깎아 넓히는 작업을 각각 쓰세요;\n(d) 선삭 공구에 걸리는 세 힘(주분력, 배분력[이송분력], 횡분력[반경방향 분력]) 가운데 주축 동력과 토크를 주로 정하는 힘과, 가느다란 공작물을 바깥으로 밀어 휘게 만들어 치수 정밀도를 해치는 힘을 각각 쓰세요.",
+      "answer": "(a) **널링**(knurling)\n\n(b) **절단**(parting / cut-off)\n\n(c) 끝면 평면 깎기는 **단면절삭**(facing), 기존 구멍 내경 넓히기는 **보링**(boring)입니다\n\n(d) 동력·토크를 주로 정하는 힘은 접선 방향 **주분력**(\\(F_c\\)), 가느다란 공작물을 밀어 휘게 하는 반경 방향 힘은 **횡분력**(\\(F_r\\), 반경방향 분력 — 일부 문헌의 배분력)입니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "선반 8가지 작업 중 4종 식별, 선삭 3분력(주분력 F_c, 배분력[이송분력] F_t, 횡분력[반경방향 분력] F_r) 역할"
+        },
+        {
+          "stage": "governing",
+          "text": "공구가 닿는 위치와 운동(끝면, 바깥, 안쪽, 절단, 전조)이 선반 작업을 가르고, 세 힘의 방향이 동력과 처짐을 나눕니다."
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 손잡이 미끄럼 방지 무늬 소성 압인 작업은 널링입니다.\n\n(b) 봉에서 부품을 잘라 떼면 절단(parting)입니다.\n\n(c) 단면절삭(facing)과 보링(내경 가공)을 구분합니다.\n\n(d) 접선 주분력 F_c(동력) 대 반경 횡분력 F_r(공작물 처짐·치수 오차) 역할을 짚습니다."
+        }
+      ],
+      "ramp": 2,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-cp02a",
+      "section": "sec-lathe-components",
+      "topic": "23.2절 선반 구성요소·고정장치 이름과 단답",
+      "checkpoint": {
+        "range": "23.2절",
+        "minutes": 5,
+        "sections": [
+          "sec-lathe-components"
+        ]
+      },
+      "difficulty": "intermediate",
+      "level": 6,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "diagrams": [],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 4~6절 핵심 개념과 공정 식별, 단답, 비교를 점검하는 무계산기 복습 체크포인트로 그림이 답을 미리 노출하지 않아야 한다.",
+      "prompt": "23.2절(선반 구조, 고정, 종류) 단답을 쓰세요: (a) 주축대 반대쪽 끝에서 긴 공작물을 센터로 받치거나 드릴·리머를 물리는 선반 요소; (b) **불규칙 주물·대형 공작물**을 볼트·클램프로 면판에 잡는 장치와 소형 원통 봉을 빠르게 동심 고정하는 슬리브형 장치; (c) 중공 파이프 구멍에 끼워 바깥 전체를 동심 선삭하는 막대와, 6각·4각 회전 공구대에 여러 공구를 달아 쓰는 선반; (d) 선반 **베드**를 강 대신 회주철·구상흑연주철로 만드는 까닭 2가지.",
+      "answer": "(a) **심압대**(tailstock)\n\n(b) 불규칙 형상 볼트 고정 장치는 **면판**(face plate), 정밀 소형 원통 동심 고정 슬리브는 **콜릿**(collet)입니다\n\n(c) 중공 내경 지지 막대는 **맨드렐**(mandrel), 다공구 회전 공구대 선반은 **터릿 선반**(turret lathe)입니다\n\n(d) 큰 **질량과 강성**으로 절삭 하중·치수를 견디고, 주철 내부 흑연 조직의 뛰어난 **감쇠능**(진동·채터 흡수) 때문입니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "심압대, 면판·콜릿, 맨드렐·터릿선반, 주철 베드의 질량·감쇠능"
+        },
+        {
+          "stage": "governing",
+          "text": "공작물 형상(원통, 소형, 중공, 불규칙)이 척, 콜릿, 맨드렐, 면판 선택을 정하고, 주철 베드가 진동을 억제합니다."
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 오른쪽 끝 센터 지지/드릴 장착부는 심압대입니다.\n\n(b) 볼트·T슬롯 면판 대 테이퍼 슬리브 콜릿을 가릅니다.\n\n(c) 중공 파이프 내경 지지 = 맨드렐, 회전 다공구대 = 터릿 선반입니다.\n\n(d) 회주철의 강성과 진동 감쇠능(damping capacity)을 짚습니다."
+        }
+      ],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-cp03a",
+      "section": "sec-reaming-tapping",
+      "topic": "23.3~23.5절 보링, 드릴, 리밍, 태핑 공구 식별과 단답",
+      "checkpoint": {
+        "range": "23.3~23.5절",
+        "minutes": 5,
+        "sections": [
+          "sec-boring",
+          "sec-drilling-mrr-torque",
+          "sec-reaming-tapping"
+        ]
+      },
+      "difficulty": "intermediate",
+      "level": 6,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4",
+        "lo5",
+        "lo6"
+      ],
+      "diagrams": [],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 7~12절 핵심 개념과 공정 식별, 단답, 비교를 점검하는 무계산기 복습 체크포인트로 그림이 답을 미리 노출하지 않아야 한다.",
+      "prompt": "23.3~23.5절(보링, 드릴링, 리밍, 태핑)의 드릴·공구 이름과 단답을 쓰세요.\n(a) 몸체 내부의 속 빈 통로로 고압 절삭유를 날 끝까지 직접 보내 칩을 씻어 내면서 매우 깊은 구멍을 뚫는 드릴은;\n(b) 볼트 머리가 가공품 표면 아래로 쏙 묻히도록 기존 구멍 입구 부분을 원통형 계단 단차로 넓히는 작업(드릴)과, 접시머리 나사용으로 원뿔 경사 자리를 파는 작업을 각각 쓰세요;\n(c) 지름이 서로 다른 두 단의 구멍을 한 번의 이송으로 뚫는 드릴과, 드릴링 시작 전 구멍 중심이 밀리지 않게 얕고 튼튼한 안내 구멍을 내는 짧은 드릴을 각각 쓰세요;\n(d) 구멍 안쪽에 나사산을 깎는 **태핑**에서 칩 제거가 드릴링보다 훨씬 까다롭고 공구가 부러지기 쉬운 구조적 까닭을 쓰세요.",
+      "answer": "(a) **건드릴**(gun drill)\n\n(b) 원통형 머리 자리는 **카운터보링**(counterboring), 접시머리 원뿔 자리는 **카운터싱킹**(countersinking)입니다\n\n(c) 두 단 동시 구멍은 **스텝드릴**(step drill), 시작 중심 잡기 드릴은 **센터드릴**(center drill)입니다\n\n(d) 탭이 회전하며 깎은 칩이 **구멍 안쪽(아래쪽) 플루트에 밀려 갇히기 쉬워**, 막힌 구멍 등에서는 칩이 뭉치면 토크가 급증해 가느다란 탭이 **파손**되기 때문입니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "건드릴, 카운터보링/싱킹, 스텝·센터드릴, 태핑 칩 배출 난점"
+        },
+        {
+          "stage": "governing",
+          "text": "구멍 깊이·머리 자리·동축 단계·내부 나사 조건이 드릴 종류와 칩 배출 방식을 결정합니다."
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 내부 절삭유 통로 + 깊은 구멍이면 건드릴입니다.\n\n(b) 원통 계단 = 카운터보링, 원뿔 테이퍼 = 카운터싱킹입니다.\n\n(c) 두 지름 = 스텝드릴, 시작 안내 = 센터드릴입니다.\n\n(d) 탭은 칩이 구멍 안으로 쌓이므로 역회전 칩 배출과 칩 공간 확보가 핵심입니다."
+        }
+      ],
+      "ramp": 2,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q03",
+      "section": "sec-turning-time-forces",
+      "topic": "선삭 이송 역산",
+      "difficulty": "intermediate",
+      "level": 6,
+      "prompt": "회전수 350 rpm에서 공구가 축 방향으로 175 mm/min으로 나아가며 지름 \\(D_o = 40\\,\\mathrm{mm}\\)인 공작물을 지름 \\(D_f = 36\\,\\mathrm{mm}\\)로 선삭합니다.\n(a) 이송 \\(f\\)와 재료제거율을 구하시오.\n(b) 축 방향 속도를 175 mm/min 그대로 두고 회전수를 700 rpm으로 올리면 이송과 재료제거율은 어떻게 바뀌는지 구하시오.",
+      "answer": "(a) 이송: \\(0.500\\,\\mathrm{mm/rev}\\), 재료제거율: \\(41800\\,\\mathrm{mm^3/min}\\)\n\n(b) 이송: \\(0.250\\,\\mathrm{mm/rev}\\)(절반), 재료제거율: \\(41800\\,\\mathrm{mm^3/min}\\) 그대로(MRR 에는 \\(fN\\), 곧 축방향 속도로만 들어감)",
+      "solutionOutline": [
+        {
+          "text": "(a) 축방향 속도(fN)로부터 이송을 역산합니다.",
+          "equations": [
+            "f = \\frac{fN}{N} = \\frac{175}{350} = 0.5\\,\\mathrm{mm/rev}"
+          ]
+        },
+        {
+          "text": "(a) 이어서 깊이와 평균 지름을 구하고, 재료제거율 식에 대입합니다.",
+          "equations": [
+            "d = \\frac{D_o - D_f}{2} = 2\\,\\mathrm{mm}, \\quad D_{avg} = 38\\,\\mathrm{mm}",
+            "\\mathrm{MRR} = \\pi D_{avg}\\,d\\,f\\,N = \\pi(38)(2)(0.5)(350) \\approx 41800\\,\\mathrm{mm^3/min}"
+          ]
+        },
+        {
+          "text": "(b) 축방향 속도가 그대로이니 회전수를 두 배로 올리면 이송은 절반이 됩니다.",
+          "equations": [
+            "f = \\frac{fN}{N} = \\frac{175}{700} = 0.25\\,\\mathrm{mm/rev}"
+          ]
+        },
+        {
+          "text": "(b) 이어서 재료제거율 식을 보면 \\(f\\) 와 \\(N\\) 이 곱 \\(fN\\) 으로만 들어 있어, 그 곱(축방향 속도)이 그대로면 값도 그대로입니다. 회전수를 올려도 공구가 같은 속도로 나아가면 깎는 양은 늘지 않습니다.",
+          "equations": [
+            "\\mathrm{MRR} = \\pi D_{avg}\\,d\\,(fN) = \\pi(38)(2)(175) \\approx 41800\\,\\mathrm{mm^3/min}"
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-23-q03-axial-speed",
+          "title": "축방향 이송 속도와 지름 변화",
+          "kind": "illustrative",
+          "numericLabels": "intentional",
+          "rationale": "회전수와 공구의 축방향 이동 속도, 처음과 최종 지름이 어디에 걸리는지 보여 준다",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 28.5 640 256.1' role='img' aria-label='오른쪽 굵은 부분에서 왼쪽 가는 부분으로 지름이 줄어든 봉을 공구가 깎는 측면도. 처음 지름 40 mm, 최종 지름 36 mm, 공구 이동 175 mm/min, 350 rpm 을 쓰고 이송과 재료제거율은 물음표로 남겼다'><path d='M100 72.5 L300 72.5 L303.75 65 L480 65 L480 215 L303.75 215 L300 207.5 L100 207.5 Z' fill='#d9dee5' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M300 72.5 L310 52.5 L310 28 L274 28 L274 62.5 Z' fill='#cfd6de' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M328 50 L372 50' stroke='#3a4252' stroke-width='2' stroke-linecap='butt'/><path d='M372 43 L372 57 L384 50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='1' stroke-linejoin='round'/><text x='90' y='58' font-size='15.75' fill='#253e52' data-reveal='1'>N = 350 rpm</text><text x='394' y='50' font-size='15.75' fill='#253e52' data-reveal='1'>이동 175 mm/min</text><text x='200' y='232' font-size='15.75' text-anchor='middle' fill='#253e52' data-reveal='1'>최종 지름 36 mm</text><text x='390' y='238' font-size='15.75' text-anchor='middle' fill='#253e52' data-reveal='1'>처음 지름 40 mm</text><text x='290' y='276' font-size='15.75' text-anchor='middle' fill='#253e52'>이송과 제거율</text></svg>",
+          "groundClass": "other"
+        }
+      ],
+      "figureMode": "given",
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q04",
+      "section": "sec-lathe-components",
+      "topic": "선반 워크홀딩 선택",
+      "difficulty": "intermediate",
+      "level": 6,
+      "prompt": "길고 가는 알루미늄 봉(지름 12 mm) 여러 개의 바깥 면을 전 길이에 걸쳐 선삭해야 합니다. 척과 콜릿 가운데 어느 쪽이 더 알맞은지 판단하고, 이 경우 맨드럴이 알맞지 않은 까닭을 설명하세요.",
+      "answer": "선택: **콜릿** — 작고 정밀한 지름의 봉재 고정용이고 이 봉재가 그 범위입니다\n\n맨드럴이 안 되는 까닭: 구멍 뚫린 공작물을 안쪽에서 지지하는 장치인데 이 봉재는 처음부터 구멍이 없습니다",
+      "solutionOutline": [
+        {
+          "text": "봉재의 지름과 형태를 고려해 적합한 워크홀딩 방식을 판단합니다.",
+          "equations": []
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-23-q04-slender-rod",
+          "title": "가늘고 긴 봉의 고정",
+          "kind": "illustrative",
+          "numericLabels": "intentional",
+          "rationale": "한쪽 끝이 고정부에 물린 가늘고 긴 알루미늄 봉을 바깥면 전체 길이로 깎는 상황을 보여 준다",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 54 640 180' role='img' aria-label='왼쪽 척에 한쪽 끝이 물린 가늘고 긴 알루미늄 봉과 그 가운데를 깎는 공구, 반경 방향 힘과 처짐 곡선을 나타낸다.'><rect data-group='body' x='38' y='98' width='42' height='84' fill='#9aa5b3' stroke='#3a4252' stroke-width='2'/><rect x='66' y='108' width='14' height='18' fill='#cbd5e1' stroke='#3a4252' stroke-width='1.4'/><rect x='66' y='154' width='14' height='18' fill='#cbd5e1' stroke='#3a4252' stroke-width='1.4'/><path d='M80 132 L318.5 132 L320 135 L540 135 L540 145 L320 145 L318.5 148 L80 148 Z' fill='#d6e9f5' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><line x1='30' y1='140' x2='556' y2='140' class='axis' stroke='#64748b' stroke-width='1.1' stroke-dasharray='26.4 3.3 1.1 3.3'/><path d='M80 140 Q320 156 540 140' fill='none' class='hidden-edge' stroke='#b23a3a' stroke-width='1.5' stroke-dasharray='18 4.5'/><path d='M320 135 L310 115 L310 92 L346 92 L346 125 Z' fill='#cfd6de' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><line x1='328' y1='60' x2='328' y2='82' stroke='#b23a3a' stroke-width='2.0'/><path d='M328 92 L323.5 82 L332.5 82 Z' fill='#b23a3a' stroke='#b23a3a' stroke-width='0.75' stroke-linejoin='round'/><text x='352' y='78' font-size='15.75' fill='#b23a3a'>반경력 (처짐 유발)</text><text x='60' y='86' font-size='15.75' text-anchor='middle' fill='#253e52'>척(고정부)</text><text x='310' y='176' font-size='15.75' text-anchor='middle' fill='#253e52' data-reveal='1'>알루미늄 봉 지름 12 mm (세장비 큼)</text><text x='310' y='222' font-size='15.75' text-anchor='middle' fill='#253e52'>고정 방식 선정</text></svg>",
+          "groundClass": "other"
+        }
+      ],
+      "figureMode": "given",
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q09",
+      "section": "sec-reaming-tapping",
+      "topic": "보링할 구멍의 설계 검토",
+      "difficulty": "intermediate",
+      "level": 6,
+      "prompt": "(a) 지름 20 mm, 깊이 150 mm 인 막힌 구멍을 보링으로 다듬도록 설계했고, 구멍 중간에는 부품 두께를 관통하는 방사형 구멍이 지나갑니다. 보링 설계 고려사항에 비추어 고칠 점 셋을 쓰세요.\n(b) 고친 구멍에 ±0.025 mm 공차를 요구하면 보링 뒤에 어떤 작업을 더 하고, 그 작업은 무엇을 하나요?",
+      "answer": "① 막힌 구멍 대신 관통 구멍으로 합니다\n\n② 길이와 직경의 비를 줄입니다\n\n③ 보링에 방해가 되는 방사형 구멍을 피합니다\n\n(b) 리밍 — 아주 조금만 깎아 치수 정밀도와 표면정도를 높입니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "막힌 구멍 · 길이 대 직경 7.5 · 방사형 구멍"
+        },
+        {
+          "stage": "governing",
+          "text": "23.4 보링 설계 시 고려사항 세 줄"
+        },
+        {
+          "stage": "analysis",
+          "text": "① 막힌 구멍보다 관통 구멍이 되도록 설계합니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "② 길이와 직경의 비 \\(\\frac{150}{20} = 7.5\\)가 클수록 치수 정밀도를 지키기 어렵습니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "③ 부품 두께를 통과하는 방사형 구멍 같은 방해 내부 표면은 피합니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(b) 정밀한 구멍은 보링 뒤 리밍으로 마무리합니다"
+        }
+      ],
+      "relatedFormulas": [],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 상황을 주고 공정 · 재료를 고르는 말 판정이라 그림이 답을 미리 보인다.",
+      "diagrams": [],
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko",
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q16",
+      "section": "sec-lathe-components",
+      "topic": "선반 구성요소 · 고정 장치 고르기",
+      "difficulty": "intermediate",
+      "level": 6,
+      "prompt": "선반에서 다음 일을 맡는 구성요소나 고정 장치를 쓰세요.\n(a) 공구를 반경 방향으로 넣어 절삭깊이를 줍니다;\n(b) 나사를 깎을 때 공구를 길이 방향으로 보내 리드를 정합니다;\n(c) 스핀들에 동력을 주고 속도를 바꿉니다;\n(d) 모양이 불규칙한 주물을 볼트로 고정합니다;\n(e) 중공 파이프를 안쪽에서 붙잡습니다;\n(f) (e) 의 파이프가 아주 길고 가늘 때 가운데를 더 받치는 장치 둘은 무엇인가요?",
+      "answer": "(a) 가로이송대(왕복대)\n\n(b) 리드스크루\n\n(c) 주축대\n\n(d) 면판\n\n(e) 척 — 조를 거꾸로 벌려 안쪽에서 잡습니다\n\n(f) 고정 방진구, 이동 방진구",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "선반에서 하는 일 다섯"
+        },
+        {
+          "stage": "governing",
+          "text": "23.3 선반의 구성요소 · 공작물 고정 장치 · 나사산 절삭"
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 단서는 「반경 방향」 — 왕복대는 공구대 · 가로이송대 · 에이프런 묶음인데, 공구대는 공구를 물기만 하고 축에 직각으로 움직이는 것은 가로이송대입니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(b) 단서는 「리드」 — 길이 방향으로 보내는 것은 이송봉도 하지만, 나사는 주축 한 바퀴에 공구가 리드만큼 정확히 가야 하므로 리드스크루가 맡습니다. 공구의 축 이동이 리드를 결정합니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(c) 단서는 「스핀들 · 속도」 — 양 끝에 놓인 두 덩어리 중 심압대는 공작물 반대쪽 끝을 받치기만 하고, 스핀들과 속도 제어 장치는 주축대 쪽에 있습니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(d) 단서는 「불규칙 · 볼트」 — 척은 조가 저절로 중심에 모여 둥근 공작물만 맞으므로, 중심이 정해지지 않는 주물은 면판에 볼트로 붙입니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(e) 단서는 「안쪽에서」 — 콜릿은 봉 바깥을 조이기만 하고 면판은 볼트라, 조를 바깥으로 벌릴 수 있는 척이 답입니다 · (f) 길고 가늘면 절삭력에 휘고 떨리므로 가운데를 받칩니다 — 베드에 고정해 두는 고정 방진구, 왕복대와 함께 따라가는 이동 방진구"
+        }
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 상황을 주고 공정 · 재료를 고르는 말 판정이라 그림이 답을 미리 보인다.",
+      "promptLanguage": "ko",
+      "diagrams": [],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q17",
+      "section": "sec-turning-time-forces",
+      "topic": "증상에서 고칠 공구각 찾기",
+      "difficulty": "intermediate",
+      "level": 6,
+      "prompt": "선삭 공구에서 무엇을 어느 쪽으로 바꾸나요?\n(a) 가공면이 거칠고 공구 끝 강도도 모자랍니다(노즈 반경);\n(b) 가공면은 매끈한데 채터가 생깁니다(노즈 반경);\n(c) 절삭력이 크고 빌트업 엣지가 생깁니다(경사각);\n(d) 공구 날이 자꾸 부러집니다(여유각);\n(e) 공구 날이 부러지지는 않는데 플랭크 마멸이 빨리 늡니다(여유각).",
+      "answer": "(a) 노즈 반경을 키웁니다\n\n(b) 노즈 반경을 줄입니다\n\n(c) 양(+)의 경사각으로 바꿉니다\n\n(d) 여유각을 줄입니다\n\n(e) 여유각을 키웁니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "증상 셋"
+        },
+        {
+          "stage": "governing",
+          "text": "23.2 경사각 · 노즈 반경의 영향과 한계"
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 노즈 반경이 작으면 면이 거칠고 끝단 강도가 떨어집니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(b) 면이 매끈하다는 건 노즈 반경이 이미 크다는 쪽이고, 노즈 반경이 너무 크면 채터가 생기므로 줄입니다 — (a) 와 같은 양을 반대로 움직이는 한계"
+        },
+        {
+          "stage": "analysis",
+          "text": "(c) 양의 경사각은 공구 끝을 날카롭게 해 절삭력을 줄이고 빌트업 엣지를 억제합니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(d) 여유각이 너무 크면 날이 부러지므로 줄입니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(e) 여유각이 너무 작으면 플랭크 마멸이 늘므로 키웁니다"
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 상황을 주고 공정 · 재료를 고르는 말 판정이라 그림이 답을 미리 보인다.",
+      "promptLanguage": "ko",
+      "diagrams": [],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q17-r",
+      "section": "sec-turning-time-forces",
+      "topic": "증상에서 고칠 공구각 찾기",
+      "difficulty": "intermediate",
+      "level": 6,
+      "prompt": "선삭에서 세 가지 조정을 검토합니다.\n(a) 가공면이 거칠어 이송을 0.300 mm/rev 에서 0.150 mm/rev 로 줄이려 합니다; 길이 240 mm 를 400 rpm 으로 깎을 때 절삭시간은 각각 얼마이고 몇 배가 되나요;\n(b) 공구 날이 자꾸 부러지는데 플랭크 마멸은 거의 없습니다; 여유각을 어느 쪽으로 고치나요 — 반대로 플랭크 마멸이 빨리 늘면 어느 쪽인가요;\n(c) 인성이 낮은 세라믹 인서트에 경사각을 양(+)으로 크게 주자는 제안이 있습니다; 어떤 이득과 어떤 위험이 있나요?",
+      "answer": "(a) \\(t = \\frac{\\ell}{fN}\\) 에서 \\(f = 0.300\\): \\(\\frac{240}{(0.300)(400)} = 2.00\\,\\mathrm{min}\\), \\(f = 0.1500\\): \\(\\frac{240}{(0.1500)(400)} = 4.00\\,\\mathrm{min}\\) 으로 2.00 배가 됩니다\n\n(b) 날이 부러지면 여유각이 너무 큰 것이므로 줄입니다. 플랭크 마멸이 빨리 늘면 너무 작은 것이므로 키웁니다\n\n(c) 양의 경사각은 공구 끝을 날카롭게 해 절삭력과 에너지를 줄이고 빌트업 엣지를 억제하는 이득이 있습니다. 대신 공구 끝의 각이 작아져 인성이 낮은 세라믹 인서트는 날이 일찍 깨질 위험이 있습니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "길이 240 mm · 400 rpm · 이송 0.300 과 0.150 mm/rev · 증상 둘 · 세라믹 인서트"
+        },
+        {
+          "stage": "governing",
+          "text": "절삭시간 \\(t = \\frac{\\ell}{fN}\\) 은 이송에 반비례하고, 여유각은 너무 크면 날이 부러지고 너무 작으면 플랭크 마멸이 늘며, 양의 경사각은 끝 각을 작게 합니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 이송이 절반이면 시간이 두 배입니다"
+        },
+        {
+          "text": "(b) 날 파손은 여유각 과대, 플랭크 마멸은 과소입니다"
+        },
+        {
+          "text": "(c) 절삭력 감소의 이득과 끝 각이 작아 일찍 깨지는 맞바꿈입니다"
+        }
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 상황을 주고 공정 · 재료를 고르는 말 판정이라 그림이 답을 미리 보인다.",
+      "promptLanguage": "ko",
+      "diagrams": [],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q18",
+      "section": "sec-reaming-tapping",
+      "topic": "정밀한 구멍의 작업 순서와 공차",
+      "difficulty": "intermediate",
+      "level": 6,
+      "prompt": "주물에 공차 ±0.025 mm 의 구멍을 냅니다.\n(a) 보링, 리밍, 센터링, 드릴링을 작업 순서대로 다시 놓으세요;\n(b) 드릴링에서 멈추면 이 공차를 맞출 수 있나요 — 드릴링과 보링이 보통 내는 치수 공차 수치(±mm)를 들어 답하세요;\n(c) 이 구멍이 길이가 지름의 몇 배나 되는 깊은 구멍이면 네 작업 가운데 어디에서 정밀도가 위태로워지나요 — 왜 그런가요?",
+      "answer": "(a) 센터링 → 드릴링 → 보링 → 리밍\n\n(b) 맞출 수 없습니다(보링 단계에서 요구 공차 충족)\n\n(c) 보링 — 보링바가 절삭력에 휘고 진동과 채터가 생기기 쉽습니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "섞어 놓은 작업 넷과 요구 공차 ±0.025 mm"
+        },
+        {
+          "stage": "governing",
+          "text": "23.6 리밍의 작업 순서(빨간 상자 강조) · 23.1 선삭, 보링, 드릴링의 보통 치수 공차"
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 정밀한 구멍은 센터링, 드릴링, 보링, 리밍 순서입니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(b) 드릴링은 ±0.075 mm, 보링은 ±0.025 mm 이므로 드릴링에서 멈추면 요구 공차를 못 맞추고 보링 이후 단계가 있어야 합니다"
+        },
+        {
+          "stage": "analysis",
+          "text": "(c) 길이 대 직경 비가 크면 보링 단계에서 보링바의 휨과 진동이 커져 치수 정밀도를 지키기 어렵습니다"
+        }
+      ],
+      "objectives": [
+        "lo6",
+        "lo1"
+      ],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 상황을 주고 공정 · 재료를 고르는 말 판정이라 그림이 답을 미리 보인다.",
+      "promptLanguage": "ko",
+      "diagrams": [],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q18-r",
+      "section": "sec-reaming-tapping",
+      "topic": "정밀한 구멍의 작업 순서와 공차",
+      "difficulty": "intermediate",
+      "level": 6,
+      "prompt": "단단한 강판에 지름 12.00 mm, 공차 ±0.025 mm 의 구멍을 냅니다.\n(a) 마지막 리밍 전 구멍 지름은 얼마 이하로 남겨 두어야 하나요;\n(b) 같은 지름 드릴이 600 rpm, 이송 0.200 mm/rev 였다면 리머의 회전수와 이송은 얼마로 잡나요;\n(c) 정밀한 구멍을 만드는 네 작업의 순서를 쓰고, 리밍이 맨 마지막인 까닭을 쓰세요;\n(d) 같은 강판에 막힌 구멍을 태핑하다 탭이 부러졌습니다; 어떤 문제가 의심되고 어떻게 막나요?",
+      "answer": "(a) 단단한 금속에서 리머가 깎는 양은 약 0.1300 mm 이므로 \\(12.00 - 0.1300 = 11.87\\,\\mathrm{mm}\\) 이하로 남깁니다\n\n(b) 회전수는 드릴의 절반인 \\(300\\,\\mathrm{rpm}\\), 이송은 세 배인 \\(0.600\\,\\mathrm{mm/rev}\\) 정도입니다\n\n(c) 센터링, 드릴링, 보링, 리밍 순서입니다. 리머는 매우 적은 양의 재료만 제거해 치수 정밀도와 표면정도를 높이는 공구이기 때문입니다\n\n(d) 칩이 탭 홈에서 빠지지 못해 토크가 크게 늘어 부러진 것입니다. 절삭유를 쓰고 탭을 주기적으로 반대로 돌려 빼내 칩을 털어 냅니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "강판 · 지름 12.00 mm · ±0.025 mm · 드릴 600 rpm 과 0.200 mm/rev · 탭 파손"
+        },
+        {
+          "stage": "governing",
+          "text": "23.6 리머의 절삭량(단단한 금속 약 0.13 mm) · 리머 회전수는 드릴의 절반, 이송은 세 배 · 정밀 구멍 네 작업 · 태핑의 칩 배출"
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 리머 지름에서 절삭량을 뺀 값이 상한입니다"
+        },
+        {
+          "text": "(b) 회전수는 \\(\\frac{600}{2} = 300\\)이고 이송은 \\(3 \\times 0.200 = 0.600\\) 입니다"
+        },
+        {
+          "text": "(c) 적게 깎는 리머는 맨 마지막 다듬질입니다"
+        },
+        {
+          "text": "(d) 칩 배출이 막히면 토크가 늘어 탭이 부러집니다"
+        }
+      ],
+      "objectives": [
+        "lo6",
+        "lo4"
+      ],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 상황을 주고 공정 · 재료를 고르는 말 판정이라 그림이 답을 미리 보인다.",
+      "promptLanguage": "ko",
+      "diagrams": [],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-cp01b",
+      "section": "sec-turning-time-forces",
+      "topic": "23.1절 선삭 공구각 빈칸, 재료제거/시간, 황삭 대 정삭",
+      "checkpoint": {
+        "range": "23.1절",
+        "minutes": 6,
+        "sections": [
+          "sec-turning-time-forces"
+        ]
+      },
+      "difficulty": "advanced",
+      "level": 6,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "diagrams": [],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 1~3절 핵심 개념과 공정 식별, 단답, 비교를 점검하는 무계산기 복습 체크포인트로 그림이 답을 미리 노출하지 않아야 한다.",
+      "prompt": "23.1절 선삭 공구 형상과 절삭 조건 효과를 빈칸, 순서, 증상 대책으로 답하세요.\n(a) 선삭 공구에서 ① 이(가) 커지면 칩이 잘 흐르고 절삭력과 동력이 줄어듭니다; ② 은(는) 공구 옆면이 새로 깎인 가공면에 문질러지지 않게 하며, ③ 은(는) 표면거칠기와 날 끝 강도를 좌우하지만 너무 키우면 채터를 일으킵니다;\n(b) 한 지름의 공작물을 **황삭 → 정삭** 두 패스로 깎을 때 각 패스에서 절삭깊이, 이송, 절삭속도와 노즈반경 쪽을 어떻게 다르게 두고 왜 그런지 순서대로 쓰세요;\n(c) 선삭 중 공구 **날 끝이 자꾸 부러져 나가거나**, 거꾸로 부러지지는 않지만 **플랭크 마멸이 너무 빨리 진행**되었습니다; 각각 어느 공구 각이 어떻게 잘못된 것인지 원인을 가르고 수정 방향을 쓰세요.",
+      "answer": "(a) ① **양의 경사각**(rake angle) · ② **여유각**(relief angle) · ③ **노즈반경**(nose radius)\n\n(b) ① **황삭**: 큰 절삭깊이와 높은 이송으로 남은 살을 빠르게 쳐 내어 시간 단축 → ② **정삭**: 작은 절삭깊이와 낮은 이송, 높은 절삭속도(및 알맞은 노즈반경)로 치수 공차와 매끈한 표면을 마무리\n\n(c) 날 끝이 부러지는 쪽은 **여유각이 너무 크거나(또는 경사각이 지나치게 커서) 날 밑 받침이 약해진 탓**이므로 여유각을 줄여 날을 두껍게 합니다. 반대로 플랭크 마멸이 빠른 쪽은 **여유각이 너무 작아** 공구 옆면이 가공면을 문지르기 때문이므로 여유각을 조금 키워 문지름을 없앱니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "선삭 공구 3각(경사각, 여유각, 노즈반경), 황삭→정삭 전략, 날 부러짐 대 플랭크 급마멸 증상"
+        },
+        {
+          "stage": "governing",
+          "text": "여유각은 너무 작으면 옆면 마찰·급마멸을, 너무 크면 날 지지 부족·파손을 부르는 양날의 각입니다."
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 경사각(절삭력·칩 흐름), 여유각(옆면 간섭 방지), 노즈반경(표면조도·채터) 역할을 맞춥니다.\n\n(b) 황삭(제거율 중심) → 정삭(표면·공차 중심) 조건 전환을 설명합니다.\n\n(c) 날 부러짐(여유각 과대)과 급격한 플랭크 마멸(여유각 과소)을 증상으로 구별합니다."
+        }
+      ],
+      "ramp": 2,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-cp02b",
+      "section": "sec-lathe-components",
+      "topic": "23.2절 선반 이송·고정 빈칸, 나사절삭, 채터/테이퍼 대책",
+      "checkpoint": {
+        "range": "23.2절",
+        "minutes": 6,
+        "sections": [
+          "sec-lathe-components"
+        ]
+      },
+      "difficulty": "advanced",
+      "level": 6,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo3"
+      ],
+      "diagrams": [],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 4~6절 핵심 개념과 공정 식별, 단답, 비교를 점검하는 무계산기 복습 체크포인트로 그림이 답을 미리 노출하지 않아야 한다.",
+      "prompt": "23.2절 선반 이송과 나사 가공·고장 진단을 빈칸, 순서, 증상 대책으로 답하세요.\n(a) 왕복대는 베드를 따라 움직이며 앞치마 모양의 ① , 반경 방향 절삭깊이를 주는 ② , 공구 고정용 공구대로 이루어집니다; 나사를 깎을 때는 일반 이송봉 대신 ③ 을(를) 물려 공작물 회전당 정확한 리드를 맞춰 이송합니다;\n(b) 단인공구로 선반에서 외경 **나사산**을 깎는 절삭 순서와, 한 번에 깊이 깎지 않고 여러 번 패스로 나누는 까닭을 쓰세요;\n(c) 선반에서 길고 가느다란 축을 깎았더니 중앙부가 크게 흔들리며 가공면에 물결무늬가 남고 직경도 끝쪽과 달라지는 테이퍼 오차가 생겼습니다; 흔들림(채터)과 치수 변동을 막기 위한 공작물 받침 장치 둘과 공구·절삭 조건 처방 둘을 쓰세요.",
+      "answer": "(a) ① **에이프런**(apron) · ② **가로이송대**(cross slide) · ③ **리드스크루**(lead screw)\n\n(b) ① 나사산 모양에 맞는 공구 장착 및 **리드스크루 치합**(스핀들과 리드 피치 동기화) → ② 얕은 절삭깊이로 한 패스 가공 후 공구 후퇴·출발점 복귀 → ③ 매 패스 조금씩 더 깊게 진입하는 **다중 패스 반복**으로 나사산 표면거칠기와 날 손상 방지\n\n(c) 가느다란 축 중앙부가 처지는 것을 막으려면 베드 고정 **고정 방진구**(steady rest)나 왕복대를 따라 움직이는 **이동 방진구**(follow rest) 및 심압대 센터를 씁니다. 공구·조건 측에서는 **공구 돌출(오버행) 최소화·강성 확보**, **노즈반경과 절삭깊이·이송 줄이기**(또는 예리한 공구)로 반경 배분력을 낮춥니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "왕복대 구성·리드스크루, 나사절삭 다중 패스 순서, 가느다란 축 떨림·테이퍼 오차 증상"
+        },
+        {
+          "stage": "governing",
+          "text": "나사는 리드스크루 동기와 다중 패스가 정밀도를 지키고, 세장비 큰 축은 방진구 지지와 배분력 저감으로 처짐·채터를 막습니다."
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 에이프런, 가로이송대, 리드스크루 이름을 정확히 씁니다.\n\n(b) 리드스크루 동기화 → 반복 얕은 패스 → 매끈한 나사산 형성 순서를 적습니다.\n\n(c) 떨림·테이퍼 증상에 고정/이동 방진구와 돌출 축소·배분력 저감을 대책으로 댑니다."
+        }
+      ],
+      "ramp": 2,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-cp03b",
+      "section": "sec-reaming-tapping",
+      "topic": "23.3~23.5절 정밀 구멍 빈칸·4단계 순서·깊은 구멍 설계 대책",
+      "checkpoint": {
+        "range": "23.3~23.5절",
+        "minutes": 6,
+        "sections": [
+          "sec-boring",
+          "sec-drilling-mrr-torque",
+          "sec-reaming-tapping"
+        ]
+      },
+      "difficulty": "advanced",
+      "level": 6,
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo4",
+        "lo5",
+        "lo6"
+      ],
+      "diagrams": [],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 7~12절 핵심 개념과 공정 식별, 단답, 비교를 점검하는 무계산기 복습 체크포인트로 그림이 답을 미리 노출하지 않아야 한다.",
+      "prompt": "23.3~23.5절 구멍 가공 순서와 보링·드릴 설계 원리를 답하세요: (a) 펀칭과 달리 벽면 자국이 **원주 방향**이어서 피로수명에 유리한 ①, 드릴 미끄럼 방지 선행 작업 ②, 추력·굽힘 모멘트 저감용 크랭크축 드릴 변형 ③ 각(점); (b) 소재에 **높은 위치 정확도·치수 공차(예: ±0.025 mm)** 구멍을 내는 4단계 순서와 각 중간 단계를 건너뛸 수 없는 이유; (c) \\(\\frac{L}{D}\\)가 큰 막힌 구멍과 중간 방사형 교차 구멍에서 떨림·파손이 생길 때 설계 지침상 고칠 점 3가지.",
+      "answer": "(a) ① **드릴링**(drilling) · ② **센터링**(centering) · ③ **치즐**(chisel)\n\n(b) ① **센터링**(드릴 시작 시 날이 빗나가 구멍 위치·직진도가 어긋나는 것 방지) → ② **드릴링**(밑구멍 뚫기; 긴 드릴의 흔들림으로 위치·진원 오차 잔존) → ③ **보링**(기존 구멍의 편심·휘어짐을 바로잡고 직경을 맞춤) → ④ **리밍**(다중 날로 아주 적은 살만 정밀하게 깎아 최종 치수·표면 마무리)\n\n(c) ① 막힌 구멍은 칩 배출과 리밍·보링 여유가 불리하므로 **관통 구멍**(불가피하면 충분한 여유 깊이)으로 고치고, ② 중간 교차 구멍은 **단속 절삭 충격과 채터**를 부르므로 보링 후 교차 구멍을 뚫거나 설계를 변경하며, ③ 길이 대 직경비를 줄이고 **공구 돌출 최소화(고강성 보링바)** 로 처짐·채터를 막습니다",
+      "solutionOutline": [
+        {
+          "stage": "given",
+          "text": "원주 자국 피로 유리성, 센터링, 치즐날, 정밀 구멍 4단계, 막힌/교차/깊은 구멍 떨림·파손 증상"
+        },
+        {
+          "stage": "governing",
+          "text": "구멍의 위치, 직진성, 정밀 치수는 센터링→드릴링→보링→리밍 분업으로 완성하며, 막힌, 교차, 긴 돌출 구조를 피합니다."
+        },
+        {
+          "stage": "analysis",
+          "text": "(a) 드릴 벽의 원주 방향 흔적(펀칭은 축 방향이라 인장 균열에 취약), 센터링, 치즐엣지 추력 감소를 적습니다.\n\n(b) 네 단계 각각의 필수 기능(위치→뚫기→직진교정→다듬질)을 빠뜨리지 않고 잇습니다.\n\n(c) 막힌 구멍·교차 구멍(단속 충격)·과대 돌출(\\(\\frac{L}{D}\\)) 셋을 개선 처방으로 답합니다."
+        }
+      ],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q11",
+      "section": "sec-turning-time-forces",
+      "topic": "선삭 시간 · 동력 · 힘 · 토크 종합",
+      "difficulty": "advanced",
+      "level": 6,
+      "prompt": "강 축을 길이 300 mm에 걸쳐 지름 80 mm에서 76 mm로 이송 0.25 mm/rev, 회전수 400 rpm으로 선삭합니다. 이 강의 비에너지는 3 W·s/mm³입니다.\n(a) 절삭시간과 재료제거율을 구하시오.\n(b) 절삭동력을 구하고, 절삭부에 2.2 kW를 내는 스핀들로 감당할 수 있는지 판단하시오. 감당하지 못하면 허용되는 최대 이송을 구하시오.\n(c) 처음에 제시한 이송을 그대로 쓸 때 요구되는 절삭력과 스핀들 토크를 구하시오.",
+      "answer": "(a) 절삭시간: \\(t = 3.00\\,\\mathrm{min}\\), 재료제거율: \\(4.90\\times10^{4}\\,\\mathrm{mm^3/min}\\)\n\n(b) 절삭 동력: \\(2.45\\times10^{3}\\,\\mathrm{W}\\), 판단: 2.20 kW 를 넘어 못 댐, 허용 최대 이송: \\(0.224\\,\\mathrm{mm/rev}\\)\n\n(c) 처음 이송에서 필요한 절삭력: \\(1.500\\times10^{3}\\,\\mathrm{N}\\), 스핀들 토크: \\(58.5\\,\\mathrm{N\\cdot m}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 절삭시간 식과 재료제거율 식에 평균 지름과 깊이를 넣습니다.",
+          "equations": [
+            "t = \\frac{\\ell}{fN} = \\frac{300}{0.25\\times400} = 3.00\\,\\mathrm{min}",
+            "\\mathrm{MRR} = \\pi D_{avg}\\,d\\,f\\,N = \\pi\\times78\\times2\\times0.25\\times400 = 4.90\\times10^{4}\\,\\mathrm{mm^3/min}"
+          ]
+        },
+        {
+          "text": "(b) 비에너지에 재료제거율을 곱합니다(분을 초로 바꿔 씁니다).",
+          "equations": [
+            "P = u\\,\\mathrm{MRR} = 3\\times\\frac{4.90\\times10^{4}}{60} = 2.45\\times10^{3}\\,\\mathrm{W}"
+          ]
+        },
+        {
+          "text": "(b) 이어서 2.2 kW 와 견주면 필요한 동력 2.45 kW 가 더 커서 이 조건으로는 깎을 수 없습니다. 동력 \\(P = u\\,\\pi D_{avg}\\,d\\,f\\,N\\) 은 이송에 정비례하므로, 다른 조건을 두고 이송만 줄여 2.2 kW 에 맞춥니다.",
+          "equations": [
+            "f_{max} = f\\,\\frac{P_{max}}{P} = 0.25\\times\\frac{2200}{2450} = 0.224\\,\\mathrm{mm/rev}"
+          ]
+        },
+        {
+          "text": "(c) 원래 이송에서 필요한 값을 구합니다. 이 값은 주어진 스핀들이 낼 수 있는 범위를 넘습니다.",
+          "equations": [
+            "F_c=\\frac{P}{\\mathcal{V}}=3\\times 2\\times 0.25\\times10^3=1500\\ \\mathrm{N}",
+            "T = F_c\\,\\frac{D_{avg}}{2} = 1.500\\times10^{3}\\times0.039 = 58.5\\,\\mathrm{N\\cdot m}"
+          ]
+        },
+        {
+          "text": "비교를 위해 동력을 2.2 kW로 제한하면 400 rpm에서 가용 토크는 약 52.52 N·m입니다. 평균 반지름 39 mm에서 이에 대응하는 절삭력은 약 1347 N입니다.",
+          "equations": [
+            "T_{\\max}=\\frac{2200\\times60}{2\\pi\\times400}\\approx52.52\\ \\mathrm{N\\cdot m}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 앞 문항들이 연 관계식을 한 장면에서 잇는 계산이라 새로 그릴 형상이 답에 들어오지 않는다.",
+      "diagrams": [],
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo2"
+      ],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q12",
+      "section": "sec-drilling-mrr-torque",
+      "topic": "드릴링 시간 · 재료제거율 · 토크 · 동력 종합",
+      "difficulty": "advanced",
+      "level": 6,
+      "prompt": "지름 16 mm 드릴을 표면속도 40 m/min, 이송 0.2 mm/rev로 돌려 강판에 깊이 48 mm 구멍을 뚫습니다. 비에너지는 2.2 W·s/mm³입니다.\n(a) 회전수와 가공 시간을 구하시오.\n(b) 재료제거율과 토크를 구하고, 같은 이송에서 회전수를 두 배로 하면 토크가 어떻게 되는지 설명하시오.\n(c) 드릴링 동력을 구하시오.",
+      "answer": "(a) 회전수: \\(N = 796\\,\\mathrm{rpm}\\), 가공 시간: \\(t = 0.302\\,\\mathrm{min}\\)\n\n(b) 재료제거율: \\(3.20\\times10^{4}\\,\\mathrm{mm^3/min}\\), 토크: \\(14.08\\,\\mathrm{N\\cdot m}\\), 회전수를 두 배로 해도 토크는 \\(14.08\\,\\mathrm{N\\cdot m}\\) 그대로(재료제거율과 동력만 두 배)\n\n(c) 드릴링 동력: \\(1.173\\times10^{3}\\,\\mathrm{W}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 표면속도에서 회전수를 구하고, 깊이를 이송 속도로 나눕니다.",
+          "equations": [
+            "N = \\frac{\\mathcal{V}}{\\pi D} = \\frac{40\\times10^{3}}{\\pi\\times16} = 796\\,\\mathrm{rpm}",
+            "t = \\frac{48}{fN} = \\frac{48}{0.2\\times796} = 0.302\\,\\mathrm{min}"
+          ]
+        },
+        {
+          "text": "(b) 드릴링 재료제거율 식과 토크 식에 넣습니다.",
+          "equations": [
+            "\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN = \\frac{\\pi\\times16^2}{4}\\times0.2\\times796 = 3.20\\times10^{4}\\,\\mathrm{mm^3/min}",
+            "T = \\frac{u D^2 f}{8} = \\frac{2.2\\times16^2\\times0.2}{8} = 14.08\\,\\mathrm{N\\cdot m}"
+          ]
+        },
+        {
+          "text": "(b) 이어서 회전수를 두 배로 하면 재료제거율은 \\(N\\) 에 비례해 두 배가 되지만, 토크 식 \\(T = \\frac{uD^2f}{8}\\) 에는 \\(N\\) 이 없어 토크는 그대로입니다. 동력 \\(T\\omega\\) 만 두 배가 됩니다.",
+          "equations": [
+            "T = \\frac{u D^2 f}{8} = \\frac{2.2\\times16^2\\times0.2}{8} = 14.08\\,\\mathrm{N\\cdot m}"
+          ]
+        },
+        {
+          "text": "(c) 비에너지에 재료제거율을 곱합니다(분을 초로 바꿔 씁니다).",
+          "equations": [
+            "P = u\\,\\mathrm{MRR} = 2.2\\times\\frac{3.20\\times10^{4}}{60} = 1.173\\times10^{3}\\,\\mathrm{W}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-23-drilling-torque"
+      ],
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 앞 문항들이 연 관계식을 한 장면에서 잇는 계산이라 새로 그릴 형상이 답에 들어오지 않는다.",
+      "diagrams": [],
+      "promptLanguage": "ko",
+      "objectives": [
+        "lo5"
+      ],
+      "ramp": 1,
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch23-q24",
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 심화 눈금은 고리 단면을 도는 선삭과 원형 단면을 파고드는 드릴링을 같은 동력 관계로 견주는 것이 묻는 능력이라 그림을 주지 않는다. 배치는 한 축의 바깥지름 선삭과 축 끝 구멍 하나뿐이라 한 가지로만 읽힌다.",
+      "difficulty": "advanced",
+      "level": 9,
+      "prompt": "강(비에너지 3 W-s/mm³) 축 외경 \\(60\\to 55\\,\\mathrm{mm}\\), 길이 \\(150\\,\\mathrm{mm}\\) 선삭(\\(120\\,\\mathrm{m/min}\\), \\(0.25\\,\\mathrm{mm/rev}\\)) 후 지름 \\(25\\,\\mathrm{mm}\\) 드릴 깊이 \\(50\\,\\mathrm{mm}\\)(\\(25\\,\\mathrm{m/min}\\), \\(0.25\\,\\mathrm{mm/rev}\\)): (a) 선삭 회전수, 시간, 동력, 토크, (b) 드릴링 회전수, 시간, 동력, 토크, (c) 총 시간과 더 큰 동력·토크 요구 작업.",
+      "answer": "(a) \\(664\\,\\mathrm{rpm}\\), \\(0.903\\,\\mathrm{min}\\), \\(3.75\\,\\mathrm{kW}\\), \\(53.9\\,\\mathrm{N\\cdot m}\\) (b) \\(318\\,\\mathrm{rpm}\\), \\(0.628\\,\\mathrm{min}\\), \\(1.953\\,\\mathrm{kW}\\), \\(58.6\\,\\mathrm{N\\cdot m}\\) (c) \\(1.532\\,\\mathrm{min}\\) 이고, 동력은 선삭이, 토크는 드릴링이 더 큽니다",
+      "solutionOutline": [
+        "착안: 선삭은 고리 단면을 평균 지름으로 도는 식(2절), 드릴링은 원형 단면을 파고드는 식(5절)이고, 두 작업 모두 동력 = 비에너지 × 재료제거율 = 토크 × 각속도 를 거쳐 토크를 얻습니다",
+        {
+          "text": "(a) 평균 지름에서 회전수를, 회전수에서 절삭시간을 구합니다",
+          "equations": [
+            "D_{avg} = \\frac{D_o + D_f}{2} = \\frac{60 + 55}{2} = 57.5\\,\\mathrm{mm},\\quad N = \\frac{\\mathcal{V}}{\\pi D_{avg}} = \\frac{120000}{\\pi(57.5)} = 664\\,\\mathrm{rpm}",
+            "t = \\frac{\\ell}{fN} = \\frac{150}{0.25(664.3)} = 0.903\\,\\mathrm{min}"
+          ]
+        },
+        {
+          "text": "(a) 재료제거율에서 동력을, 주분력에서 토크를 구합니다",
+          "equations": [
+            "\\mathrm{MRR} = d\\,f\\,\\mathcal{V} = 2.5(0.25)(120000) = 75000\\,\\mathrm{mm^3/min},\\quad P = u\\,\\mathrm{MRR} = 3\\left(\\frac{75000}{60}\\right) = 3750\\,\\mathrm{W}",
+            "F_c = u\\,d\\,f = 3(2.5)(0.25) = 1.875\\,\\mathrm{kN},\\quad T = F_c\\frac{D_{avg}}{2} = 1875(0.02875) = 53.9\\,\\mathrm{N\\,m}"
+          ]
+        },
+        {
+          "text": "(b) 드릴 바깥 둘레 속도에서 회전수를 구하고, 원형 단면의 재료제거율로 동력을 구합니다",
+          "equations": [
+            "N = \\frac{25000}{\\pi(25)} = 318\\,\\mathrm{rpm},\\quad t = \\frac{50}{0.25(318.3)} = 0.628\\,\\mathrm{min}",
+            "\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN = \\frac{\\pi(25^{2})}{4}(0.25)(318.3) = 39060\\,\\mathrm{mm^3/min},\\quad P = 3\\left(\\frac{39060}{60}\\right) = 1953\\,\\mathrm{W}"
+          ]
+        },
+        {
+          "text": "(b) 드릴링 토크는 비에너지 식으로 바로 나오고, (c) 시간은 둘을 더합니다",
+          "equations": [
+            "T = \\frac{u D^2 f}{8} = \\frac{3(25^{2})(0.25)}{8} = 58.6\\,\\mathrm{N\\,m}",
+            "t_{tot} = 0.903 + 0.628 = 1.532\\,\\mathrm{min}"
+          ]
+        },
+        "함정 — 드릴링은 동력이 선삭의 절반쯤인데 토크는 더 큽니다. 회전수가 절반 아래(318 대 664 rpm)라 같은 동력도 큰 토크로 나오기 때문이니, 동력만 보고 스핀들을 판정하면 안 됩니다 — 확인: \\(\\frac{P}{2\\pi N} = \\frac{1953}{2\\pi(5.305)} = 58.6\\,\\mathrm{N\\,m}\\)"
+      ],
+      "relatedFormulas": [
+        "f-23-summary",
+        "f-23-drilling-torque"
+      ],
+      "promptLanguage": "ko",
+      "ramp": 1,
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-drilling-mrr-torque",
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch23-q25",
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 심화 눈금은 보링을 안쪽 선삭으로 읽고 안팎 두 고리의 평균 지름을 가르는 것이 묻는 능력이라 그림을 주지 않는다. 배치는 관 하나의 바깥 선삭과 안쪽 보링이 같은 회전에서 함께 도는 것뿐이라 한 가지로만 읽힌다.",
+      "difficulty": "advanced",
+      "level": 9,
+      "prompt": "관의 바깥면은 선삭으로 지름 \\(100\\,\\mathrm{mm}\\) 에서 \\(96\\,\\mathrm{mm}\\) 로, 안쪽은 보링으로 지름 \\(60\\,\\mathrm{mm}\\) 에서 \\(64\\,\\mathrm{mm}\\) 로 같은 회전에서 동시에 깎습니다; 회전수 \\(400\\,\\mathrm{rpm}\\), 두 공구의 이송 모두 \\(0.2\\,\\mathrm{mm/rev}\\), 깎는 길이 \\(120\\,\\mathrm{mm}\\), 비에너지 2.5 W-s/mm³ 입니다; (a) 바깥과 안쪽 공구의 절삭속도와 재료제거율을 구하세요; (b) 두 공구의 주분력과 스핀들 토크를 구하세요; (c) 스핀들이 내야 할 총 동력과 가공시간을 구하세요.",
+      "answer": "(a) 바깥 \\(123.2\\,\\mathrm{m/min}\\), \\(4.93\\times10^{4}\\,\\mathrm{mm^3/min}\\), 안쪽 \\(77.9\\,\\mathrm{m/min}\\), \\(3.12\\times10^{4}\\,\\mathrm{mm^3/min}\\) (b) 주분력은 둘 다 \\(1.000\\,\\mathrm{kN}\\), 토크는 바깥 \\(49.0\\,\\mathrm{N\\cdot m}\\), 안쪽 \\(31.0\\,\\mathrm{N\\cdot m}\\) (c) \\(3.35\\,\\mathrm{kW}\\), \\(1.500\\,\\mathrm{min}\\)",
+      "solutionOutline": [
+        "착안: 보링은 안쪽을 깎는 선삭이라 2절의 평균 지름 · 재료제거율 · 주분력 식을 그대로 쓰되(4절), 평균 지름은 안쪽 고리의 것입니다. 같은 스핀들이라 두 토크와 두 동력을 더합니다",
+        {
+          "text": "(a) 두 고리의 평균 지름과 절삭속도를 구합니다",
+          "equations": [
+            "D_{avg} = \\frac{100 + 96}{2} = 98\\,\\mathrm{mm},\\quad D_{avg} = \\frac{60 + 64}{2} = 62\\,\\mathrm{mm}",
+            "\\mathcal{V} = \\pi D_{avg}N = \\pi(0.098)(400) = 123.2\\,\\mathrm{m/min},\\quad \\pi(0.062)(400) = 77.9\\,\\mathrm{m/min}"
+          ]
+        },
+        {
+          "text": "(a) 두 고리의 재료제거율을 구합니다(깊이는 둘 다 2 mm)",
+          "equations": [
+            "\\mathrm{MRR} = \\pi D_{avg}\\,d\\,f\\,N",
+            "\\pi(98)(2)(0.2)(400) = 4.93\\times10^{4}\\,\\mathrm{mm^3/min},\\quad \\pi(62)(2)(0.2)(400) = 3.12\\times10^{4}\\,\\mathrm{mm^3/min}"
+          ]
+        },
+        {
+          "text": "(b) 주분력은 깊이와 이송만으로 정해지고, 토크는 각자의 평균 반지름을 곱합니다",
+          "equations": [
+            "F_c = u\\,d\\,f = 2.5(2)(0.2) = 1.000\\,\\mathrm{kN}",
+            "T = F_c\\frac{D_{avg}}{2} = 1000(0.049) = 49.0\\,\\mathrm{N\\,m},\\quad 1000(0.031) = 31.0\\,\\mathrm{N\\,m}"
+          ]
+        },
+        {
+          "text": "(c) 동력은 두 재료제거율의 합에 비에너지를 곱하고, 시간은 같은 이송 · 회전수라 하나입니다",
+          "equations": [
+            "P = u\\,\\mathrm{MRR} = 2.5\\left(\\frac{49260 + 31160}{60}\\right) = 3.35\\times10^{3}\\,\\mathrm{W}",
+            "t = \\frac{\\ell}{fN} = \\frac{120}{0.2(400)} = 1.500\\,\\mathrm{min}"
+          ]
+        },
+        "함정 — 깊이와 이송이 같아 주분력은 똑같이 1.000 kN 이지만, 안쪽은 반지름이 작아 토크 · 절삭속도 · 재료제거율이 모두 작습니다. 바깥지름으로 안쪽을 셈하면 안쪽 토크를 과대평가합니다 — 확인: \\((49.0 + 31.0)(2\\pi)(6.667) = 3.35\\times10^{3}\\,\\mathrm{W}\\)"
+      ],
+      "relatedFormulas": [
+        "f-23-summary"
+      ],
+      "promptLanguage": "ko",
+      "ramp": 1,
+      "objectives": [
+        "lo1",
+        "lo2",
+        "lo4"
+      ],
+      "section": "sec-boring",
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch23-q26",
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 심화 ⓑ 는 부품 하나의 시간(23장)과 날 하나의 시간(22장)을 스스로 맞대는 것이 묻는 능력이라 그림을 주지 않는다. 배치는 같은 축을 여러 개 선삭하는 것뿐이라 한 가지로만 읽힌다.",
+      "difficulty": "advanced",
+      "level": 9,
+      "prompt": "강 축 500개를 각각 길이 \\(300\\,\\mathrm{mm}\\) 에 걸쳐 지름 \\(50\\,\\mathrm{mm}\\) 에서 \\(46\\,\\mathrm{mm}\\) 로 이송 \\(0.3\\,\\mathrm{mm/rev}\\) 로 한 번에 선삭합니다; 공구는 \\(n = 0.25\\), \\(C = 350\\,\\mathrm{m/min}\\) 이고, 날은 부품 사이에서만 바꿉니다; (a) 절삭속도 \\(150\\,\\mathrm{m/min}\\) 에서 부품 하나의 절삭시간과 공구수명을 구하세요; (b) 날 하나로 깎는 부품 수와 500개에 필요한 날 수를 구하세요; (c) 속도를 \\(120\\,\\mathrm{m/min}\\) 으로 낮추면 수명은 몇 배가 되고, 날 수와 총 절삭시간은 어떻게 바뀌나요?",
+      "answer": "(a) \\(1.005\\,\\mathrm{min}\\), \\(29.6\\,\\mathrm{min}\\) (b) 날당 29개, 날 18개 (c) 수명 \\(2.44\\) 배(\\(72.4\\,\\mathrm{min}\\))이고 날당 57개라 날 9개로 줄지만, 총 절삭시간은 \\(503\\,\\mathrm{min}\\) 에서 \\(628\\,\\mathrm{min}\\) 으로 늘어납니다",
+      "solutionOutline": [
+        "착안: 부품 하나의 시간은 이 장 절삭시간 식, 날 하나의 시간은 22장 테일러 식([[ch22:sec-tool-material-requirements|22장 1절]])이 주고, 날당 부품 수는 그 둘의 비를 끝수 버림으로 셉니다",
+        {
+          "text": "(a) 평균 지름으로 절삭시간을, 테일러 식으로 수명을 구합니다",
+          "equations": [
+            "t = \\frac{\\pi D_{avg}\\ell}{f\\mathcal{V}} = \\frac{\\pi(48)(300)}{0.3(150000)} = 1.005\\,\\mathrm{min}",
+            "T = \\left(\\frac{C}{\\mathcal{V}}\\right)^{\\frac{1}{n}} = \\left(\\frac{350}{150}\\right)^{4} = 29.6\\,\\mathrm{min}"
+          ]
+        },
+        {
+          "text": "(b) 날당 부품 수는 버리고, 필요한 날 수는 올립니다",
+          "equations": [
+            "\\frac{29.64}{1.005} = 29.5 \\;\\Rightarrow\\; 29,\\quad \\frac{500}{29} = 17.2 \\;\\Rightarrow\\; 18"
+          ]
+        },
+        {
+          "text": "(c) 수명비 식으로 수명을, 같은 셈으로 날 수를 다시 구합니다",
+          "equations": [
+            "\\frac{T_2}{T_1} = \\left(\\frac{\\mathcal{V}_1}{\\mathcal{V}_2}\\right)^{\\frac{1}{n}} = \\left(\\frac{150}{120}\\right)^{4} = 2.44,\\quad T_2 = 72.4\\,\\mathrm{min}",
+            "t_2 = \\frac{\\pi(48)(300)}{0.3(120000)} = 1.257\\,\\mathrm{min},\\quad \\frac{72.37}{1.257} = 57.6 \\;\\Rightarrow\\; 57,\\quad \\frac{500}{57} = 8.8 \\;\\Rightarrow\\; 9"
+          ]
+        },
+        {
+          "text": "(c) 총 절삭시간은 부품 수에 부품당 시간을 곱합니다",
+          "equations": [
+            "500(1.005) = 503\\,\\mathrm{min},\\quad 500(1.257) = 628\\,\\mathrm{min}"
+          ]
+        },
+        "함정 — 날당 부품 수는 버리고(29.5 → 29) 날 수는 올립니다(17.2 → 18). 반올림하면 날 하나가 30번째 부품 도중에 수명이 다합니다. 속도를 20 % 낮추면 날은 절반으로 줄지만 총 절삭시간이 125 min 늘어납니다 — 22장 1절의 수명과 가공량 사이 맞바꿈 그대로입니다"
+      ],
+      "relatedFormulas": [
+        "f-23-turning-cutting-time"
+      ],
+      "promptLanguage": "ko",
+      "ramp": 2,
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-turning-time-forces",
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch23-q27",
+      "noDiagramReason": "⑴ 안 그리기로 판정했다. 심화 ⓑ 는 시험 절삭 · 공구수명 · 선삭 세 구간에서 원리를 갈아 끼우고, 동력이 속도를 다시 묶는 자리를 찾는 것이 묻는 능력이라 그림을 주지 않는다. 배치는 시험 절삭 하나와 축 선삭 하나뿐이라 한 가지로만 읽힌다.",
+      "difficulty": "advanced",
+      "level": 10,
+      "prompt": "강 직교시험(폭 \\(2.5\\,\\mathrm{mm}\\), 깊이 \\(0.2\\,\\mathrm{mm}\\), \\(2\\,\\mathrm{m/s}\\), \\(1500\\,\\mathrm{N}\\)) 후 축 선삭(\\(80\\to 75\\,\\mathrm{mm}\\), 길이 \\(250\\,\\mathrm{mm}\\), \\(0.25\\,\\mathrm{mm/rev}\\), \\(n = 0.25\\), \\(C = 380\\,\\mathrm{m/min}\\), 주축 \\(5\\,\\mathrm{kW}\\), 비에너지 일정): (a) 비에너지, (b) 수명 20 min 속도 및 사용 가능 판정·선정 속도, (c) 선정 속도에서 수명, 절삭시간, 날당 부품 수·스핀들 토크.",
+      "answer": "(a) \\(3.00\\,\\mathrm{W\\cdot s/mm^3}\\) (b) \\(179.7\\,\\mathrm{m/min}\\) 은 동력이 \\(5.62\\,\\mathrm{kW}\\) 라 한도를 넘어, \\(160.0\\,\\mathrm{m/min}\\) 으로 정합니다 (c) 수명 \\(31.8\\,\\mathrm{min}\\), 절삭시간 \\(1.522\\,\\mathrm{min}\\), 날당 20개, 토크 \\(72.7\\,\\mathrm{N\\cdot m}\\)",
+      "solutionOutline": [
+        "착안: 구간마다 원리가 바뀝니다 — 시험 절삭력에서 비에너지([[ch21:sec-cutting-forces|21장 5절]]), 수명에서 속도(22장 테일러 식, [[ch22:sec-tool-material-requirements|22장 1절]]), 그 속도의 주분력 · 동력 · 시간 · 토크는 이 장 선삭 식입니다. 동력이 속도를 다시 묶으면 수명을 거꾸로 구합니다",
+        {
+          "text": "(a) 시험의 총 동력을 부피제거율로 나누면 절삭력 하나로 비에너지가 나옵니다. \\(1\\,\\mathrm{W\\cdot s/mm^3} = 1000\\,\\mathrm{N/mm^2}\\) 입니다",
+          "equations": [
+            "u = \\frac{F_c\\mathcal{V}}{w\\,t_o\\,\\mathcal{V}} = \\frac{F_c}{w\\,t_o} = \\frac{1500}{2.5(0.2)} = 3000\\,\\mathrm{N/mm^2} = 3.00\\,\\mathrm{W\\cdot s/mm^3}"
+          ]
+        },
+        {
+          "text": "(b) 수명 20 min 을 테일러 식에 넣습니다",
+          "equations": [
+            "\\mathcal{V} = \\frac{C}{T^{n}} = \\frac{380}{20^{0.25}} = 179.7\\,\\mathrm{m/min}"
+          ]
+        },
+        {
+          "text": "(b) 이 장 식으로 주분력과 그 속도의 동력을 구해 한도와 견줍니다",
+          "equations": [
+            "d = \\frac{80 - 75}{2} = 2.5\\,\\mathrm{mm},\\quad F_c = u\\,d\\,f = 3(2.5)(0.25) = 1.875\\,\\mathrm{kN}",
+            "P = F_c\\mathcal{V} = 1875\\left(\\frac{179.7}{60}\\right) = 5.62\\times10^{3}\\,\\mathrm{W} > 5\\,\\mathrm{kW}"
+          ]
+        },
+        {
+          "text": "(b) 한도 동력에서 속도를 거꾸로 정합니다",
+          "equations": [
+            "\\mathcal{V}_{max} = \\frac{P}{F_c} = \\frac{5000}{1875} = 2.667\\,\\mathrm{m/s} = 160.0\\,\\mathrm{m/min}"
+          ]
+        },
+        {
+          "text": "(c) 정한 속도의 수명과 부품 하나의 절삭시간을 구합니다",
+          "equations": [
+            "T = \\left(\\frac{380}{160}\\right)^{4} = 31.8\\,\\mathrm{min}",
+            "D_{avg} = 77.5\\,\\mathrm{mm},\\quad t = \\frac{\\pi D_{avg}\\ell}{f\\mathcal{V}} = \\frac{\\pi(77.5)(250)}{0.25(160000)} = 1.522\\,\\mathrm{min}"
+          ]
+        },
+        {
+          "text": "(c) 날당 부품 수는 끝수를 버리고, 토크는 주분력에 평균 반지름을 곱합니다",
+          "equations": [
+            "\\frac{31.82}{1.522} = 20.9 \\;\\Rightarrow\\; 20",
+            "F_c\\frac{D_{avg}}{2} = 1875(0.03875) = 72.7\\,\\mathrm{N\\,m}"
+          ]
+        },
+        "함정 둘 — ⑴ 수명 20 min 으로 고른 속도가 동력 한도를 넘어, 속도를 동력으로 다시 정하면 수명은 요구보다 긴 31.8 min 이 됩니다(수명비 \\(20\\left(\\frac{179.7}{160}\\right)^{4} = 31.8\\) 로 확인). ⑵ 시험의 \\(\\frac{F_c}{w\\,t_o}\\) 는 \\(\\mathrm{N/mm^2}\\) 로 나와 1000 으로 나눠야 \\(\\mathrm{W\\cdot s/mm^3}\\) 이고, 날당 부품 수 20.9 는 버려 20개입니다 — 올리면 21번째 부품 도중에 날이 다합니다"
+      ],
+      "relatedFormulas": [
+        "f-23-turning-cutting-time",
+        "f-23-summary"
+      ],
+      "promptLanguage": "ko",
+      "ramp": 1,
+      "objectives": [
+        "lo2",
+        "lo5"
+      ],
+      "section": "sec-drilling-mrr-torque",
+      "parTimeSec": 360
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch23-ox-01",
+        "type": "ox",
+        "claim": "선삭에서 비에너지와 절삭깊이 및 이송량이 일정하게 유지될 때 동력 등치 관계로부터 산정하는 주분력은 절삭속도 변화와 무관하게 결정됩니다.",
+        "prompt": "선삭에서 비에너지와 절삭깊이 및 이송량이 일정하게 유지될 때 동력 등치 관계로부터 산정하는 주분력은 절삭속도 변화와 무관하게 결정됩니다.",
+        "answer": "O",
+        "oxCorrect": true,
+        "targetAxis": "선삭 동력 등치(\\(P = u\\,\\mathrm{MRR} = F_c\\mathcal{V}\\))에서 절삭속도 소거 및 주분력 \\(F_c = u d f\\) 원리",
+        "explanation": "\\(P = u\\,\\mathrm{MRR} = F_c\\mathcal{V}\\)에 \\(\\mathrm{MRR} = d f \\mathcal{V}\\)를 대입하면 양변의 절삭속도 \\(\\mathcal{V}\\)가 소거되어 \\(F_c = u d f\\)가 되므로 주분력은 비에너지와 절삭 단면적의 곱으로 근사됩니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "절삭속도를 두 배로 높이면 동력이 두 배로 증가하므로 절삭날에 걸리는 주분력 역시 속도에 비례해 두 배 커진다고 동력과 힘을 혼동하기 쉽습니다.",
+        "refutation": "동력은 주분력과 절삭속도의 곱이고 재료제거율 역시 속도에 비례하므로 동력 등치식에서 속도가 약분되어 주분력은 비에너지와 절삭 단면적에만 의존합니다."
+      },
+      {
+        "id": "ch23-ox-02",
+        "type": "ox",
+        "claim": "선삭 공구의 양의 경사각을 키우면 절삭력과 구성인선 발생이 줄어들 뿐만 아니라 날 끝단의 쐐기 각도도 커져 날끝 파손 저항이 함께 높아집니다.",
+        "prompt": "선삭 공구의 양의 경사각을 키우면 절삭력과 구성인선 발생이 줄어들 뿐만 아니라 날 끝단의 쐐기 각도도 커져 날끝 파손 저항이 함께 높아집니다.",
+        "answer": "X",
+        "oxCorrect": false,
+        "targetAxis": "양의 경사각 증가에 따른 절삭력 감소와 날끝 쐐기각 축소(강도 저하) 트레이드오프",
+        "explanation": "양의 경사각을 키우면 절삭력과 구성인선은 줄어들지만 공구 끝의 쐐기 각도가 작아져 날이 얇아지므로, 공구 재료 인성이 부족하면 오히려 조기 파손 위험이 커집니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "경사각이 커지면 칩이 매끄럽게 미끄러져 절삭력이 줄어드므로 공구 날끝 파손 저항까지 함께 좋아진다고 한쪽 장점만 보기 쉽습니다.",
+        "refutation": "양의 경사각을 키우면 전단과 절삭력은 줄지만 날끝을 이루는 쐐기 각도가 좁아져 굽힘 강성과 열용량이 떨어지므로 충격에 의한 날끝 치핑 위험이 커집니다."
+      },
+      {
+        "id": "ch23-ox-03",
+        "type": "ox",
+        "claim": "고속 회전 선반의 원심력 보상이 없는 동력척으로 공작물 외경을 고정할 때 스핀들 회전수가 높아지면 원심력이 조를 중심 방향으로 눌러 주므로 더 낮은 고정력으로 운전할 수 있습니다.",
+        "prompt": "고속 회전 선반의 원심력 보상이 없는 동력척으로 공작물 외경을 고정할 때 스핀들 회전수가 높아지면 원심력이 조를 중심 방향으로 눌러 주므로 더 낮은 고정력으로 운전할 수 있습니다.",
+        "answer": "X",
+        "oxCorrect": false,
+        "targetAxis": "외경 파지에서 원심력의 방향과 동력척의 허용 한계",
+        "explanation": "외경을 잡을 때 조의 원심력은 바깥쪽으로 작용해 유효 파지력을 줄입니다. 원심력 보상 장치에 따라 감소량은 달라집니다. 척과 조 구성에 맞는 제조사 회전수별 파지력 곡선에서 필요한 힘을 확보하는지 확인하고 허용 작동력과 회전수, 공작물의 허용 한계를 지켜야 합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "스핀들이 고속으로 회전하면 척 조가 공작물을 더 강하게 감싸 쥐는 방향으로 힘이 걸려 고정력이 커진다고 원심력 방향을 반대로 생각하기 쉽습니다.",
+        "refutation": "외경을 잡는 척 조가 고속 회전하면 조 질량에 작용하는 원심력이 반경 바깥쪽으로 당겨 유효 파지력을 떨어뜨리므로 보상 척이나 속도별 파지력 곡선 확인이 필요합니다."
+      },
+      {
+        "id": "ch23-ox-04",
+        "type": "ox",
+        "claim": "동일한 비에너지의 강재에 정해진 지름의 드릴과 일정한 회전당 이송량으로 구멍을 뚫을 때 근사 드릴링 토크는 주축 회전수를 두 배로 올려도 변하지 않습니다.",
+        "prompt": "동일한 비에너지의 강재에 정해진 지름의 드릴과 일정한 회전당 이송량으로 구멍을 뚫을 때 근사 드릴링 토크는 주축 회전수를 두 배로 올려도 변하지 않습니다.",
+        "answer": "O",
+        "oxCorrect": true,
+        "targetAxis": "드릴링 토크 식 \\(T = \\frac{u D^2 f}{8}\\)에서의 주축 회전수 N 소거 원리",
+        "explanation": "\\(T\\omega = u\\,\\mathrm{MRR}\\)에 \\(\\omega = 2\\pi N\\)과 \\(\\mathrm{MRR} = \\frac{\\pi D^2}{4}fN\\)을 대입하면 회전수 \\(N\\)이 약분되어 \\(T = \\frac{u D^2 f}{8}\\)가 되므로, 이송 \\(f\\)가 같으면 토크는 회전수와 무관하고 동력만 두 배가 됩니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "드릴 회전수를 두 배로 높이면 단위 시간당 깎는 양이 두 배가 되므로 드릴 축에 걸리는 비틀림 토크도 두 배로 늘어난다고 오산하기 쉽습니다.",
+        "refutation": "회전당 이송량이 고정된 상태에서 주축 회전수를 올리면 소요 동력은 비례해 커지지만 각속도 역시 같은 비율로 커져 약분되므로 드릴링 토크는 변하지 않습니다."
+      },
+      {
+        "id": "ch23-ox-05",
+        "type": "ox",
+        "claim": "금속 판재에 구멍을 낼 때 드릴링은 구멍 벽면에 원주 방향 가공 자국을 남기고 펀칭은 축 방향 자국을 남기므로 피로 수명 측면에서는 드릴링이 유리합니다.",
+        "prompt": "금속 판재에 구멍을 낼 때 드릴링은 구멍 벽면에 원주 방향 가공 자국을 남기고 펀칭은 축 방향 자국을 남기므로 피로 수명 측면에서는 드릴링이 유리합니다.",
+        "answer": "O",
+        "oxCorrect": true,
+        "targetAxis": "드릴링 구멍 벽면 원주 방향 자국과 펀칭 종방향 자국의 피로 수명 영향",
+        "explanation": "드릴링은 회전 절삭으로 구멍 내벽에 원주 방향 자국을 형성하는 반면 펀칭은 전단 진입 방향으로 종방향 자국을 남겨 균열 개시에 취약하므로, 피로 특성에서는 드릴링이 유리합니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "펀칭은 프레스로 단숨에 구멍을 따내므로 회전 마찰 자국이 남는 드릴링보다 구멍 벽면의 피로 수명이 더 우수할 것이라고 추정하기 쉽습니다.",
+        "refutation": "펀칭은 판재 두께 방향으로 거친 전단 자국과 균열이 남아 인장 하중에서 균열 개시가 쉬운 반면, 드릴링은 원주 방향 가공 자국을 남겨 피로 수명이 더 길게 유지됩니다."
+      },
+      {
+        "id": "ch23-ox-06",
+        "type": "ox",
+        "claim": "보링은 드릴링이나 주조로 이미 뚫려 있는 구멍의 내경을 넓히면서 구멍 축의 직진도를 교정할 수 있지만, 구멍이 전혀 없는 원소재를 처음부터 뚫는 데는 쓸 수 없습니다.",
+        "prompt": "보링은 드릴링이나 주조로 이미 뚫려 있는 구멍의 내경을 넓히면서 구멍 축의 직진도를 교정할 수 있지만, 구멍이 전혀 없는 원소재를 처음부터 뚫는 데는 쓸 수 없습니다.",
+        "answer": "O",
+        "oxCorrect": true,
+        "targetAxis": "보링의 전제 조건(기존 구멍 확장·교정)과 드릴링(최초 천공)의 역할 경계",
+        "explanation": "보링은 회전하는 보링바나 공작물 속에서 단인공구가 기존 구멍 내벽을 깎아 동심도와 직진도를 바로잡는 공정이어서, 선행 천공(드릴링, 펀칭, 주조 코어 등)이 반드시 먼저 있어야 합니다.",
+        "objectives": [
+          "lo1",
+          "lo4"
+        ],
+        "misconception": "보링 공구가 단일점 절삭날로 구멍을 정밀하게 깎아 내므로 선행 구멍이 없는 원소재에서도 드릴 없이 단독으로 구멍을 뚫을 수 있다고 착각하기 쉽습니다.",
+        "refutation": "보링바는 기존 구멍 내부로 진입해 내벽을 절삭하며 축의 직진도와 동심도를 교정하는 공구이므로 드릴링이나 주조 등으로 먼저 뚫린 구멍이 반드시 선행되어야 합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch23-bogi-01",
+        "stem": "선삭 공구각, 보링 강성 설계, 드릴링 추력, 정밀 구멍 가공 및 태핑 실무에 관한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "선삭 공구에서 여유각이 지나치게 크면 절삭날 끝이 약해져 파손 위험이 커지고, 반대로 지나치게 작으면 공구와 공작물의 간섭·마찰이 커져 플랭크 마멸이 빨라집니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "보링에서 구멍 길이 대 직경 비가 커지면 외팔보 보링바의 휨과 채터가 급격히 커지므로, 고탄성계수 텅스텐카바이드 보링바나 진동 감쇠 보링바를 쓰고 막힌 구멍보다 관통 구멍으로 설계합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "공차 ±0.025 mm 수준의 정밀 구멍은 센터링 → 드릴링 → 보링 → 리밍 순서로 가공하며, 리머는 연한 금속에서 지름 기준 최소 0.2 mm, 단단한 금속에서 약 0.13 mm만 제거하고 드릴 대비 약 절반 회전수와 세 배 이송으로 운전합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "트위스트 드릴로 구멍을 뚫을 때 축 방향 추력의 대부분은 마진과 구멍 벽 사이의 마찰에서 생기므로, 선단 중앙 치즐 에지의 형상은 추력 크기에서 부차적인 비중을 차지합니다."
+          },
+          {
+            "k": "ㅁ",
+            "t": "막힌 구멍의 바닥 끝 깊이까지 암나사산을 가공할 때는 앞쪽 경사가 긴 테이퍼 탭을 단독으로 쓰고, 칩 배출 저항이 커질수록 절삭 연속성을 유지하려 역회전 없이 한 번에 끝까지 진입시킵니다."
+          }
+        ],
+        "choices": [
+          "ㄱ, ㄴ, ㄷ",
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ",
+          "ㄱ, ㄴ, ㄹ",
+          "ㄷ, ㅁ"
+        ],
+        "answerIndex": 0,
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄷ"
+        ],
+        "hardBogi": [
+          "ㄴ",
+          "ㄷ"
+        ],
+        "explanation": "ㄱ, ㄴ, ㄷ이 옳습니다. ㄹ에서 트위스트 드릴의 치즐 에지 부근이 전체 추력의 약 50 %를 차지하므로 작은 형상 변화에도 성능이 크게 바뀝니다. ㅁ에서 막힌 구멍 바닥 끝까지는 바닥 탭(bottoming tap)을 써야 하며, 좁은 플루트 내 칩 막힘에 따른 탭 파손을 막으려면 절삭유 공급과 주기적 역회전 배출이 필수입니다.",
+        "objectives": [
+          "lo2",
+          "lo4",
+          "lo5",
+          "lo6"
+        ],
+        "misconception": "드릴링 축 방향 추력이 주로 외경 마진 마찰에서 나온다고 보거나 막힌 구멍 바닥 끝까지 태핑할 때 테이퍼 탭을 역회전 없이 한 번에 끝까지 밀어 넣는다고 실무 절차를 오해하기 쉽습니다.",
+        "refutation": "트위스트 드릴 추력의 약 50 %는 선단 중앙 치즐 에지 압입에서 발생하며, 막힌 구멍 바닥까지는 바닥 탭을 쓰고 주기적 역회전으로 칩을 끊어 배출해야 탭 파손을 막습니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch23-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "강 합금 블록에 직경 \\(12\\,\\mathrm{mm}\\), 깊이 \\(60\\,\\mathrm{mm}\\)(\\(\\frac{L}{D} = 5\\))인 공차 \\(\\pm 0.025\\,\\mathrm{mm}\\) 정밀 관통 구멍과 별도의 막힌 암나사 구멍을 가공하는 공정 계획을 수립하려 합니다. ① 정밀 구멍 완성을 위한 4단계 가공 순서(센터링, 드릴링, 보링, 리밍)와 드릴링만으로 목표 공차를 확보할 수 없는 물리적 이유, ② 보링 단계에서 구멍 깊이 대 직경 비(\\(\\frac{L}{D}\\)) 증가가 정밀도를 떨어뜨리는 역학적 기제 및 보링바·도면 설계 대책 두 가지, ③ 막힌 구멍 태핑에서 바닥 탭 선정과 선행 드릴 깊이 여유(선단각 118도 가정) 및 주기적 역회전이 필요한 이유를 각각 설명하시오.",
+        "modelAnswer": "정밀 구멍은 센터링 → 드릴링 → 보링 → 리밍 순서로 가공해야 합니다. 드릴링은 구멍을 새로 뚫지만 공차가 약 ±0.075 mm 수준이고, 드릴 휨과 절삭열에 따른 팽창·수축 편차 및 칩 배출 제약으로 구멍이 드릴 지름보다 크거나 작게 변해 목표 공차 ±0.025 mm를 단독으로 맞출 수 없으므로, 보링으로 축 직진도를 바로잡고 리밍으로 미량(경질 강 약 0.13 mm)을 다듬어야 합니다. 보링 단계에서는 보링바가 외팔보로 돌출되어 \\(\\frac{L}{D}\\)가 클수록 횡분력에 의한 굽힘 처짐과 채터가 급격히 커지므로, 텅스텐카바이드 같은 고탄성계수·진동 감쇠 보링바를 사용하고 막힌 구멍 대신 관통 구멍 및 내부 단속 형상(방사형 구멍 등) 회피 설계를 적용해야 합니다. 막힌 구멍 태핑에서는 선단 테이퍼가 짧은 바닥 탭을 써야 바닥 끝까지 완전한 나사산을 낼 수 있고, 완전 나사 깊이에 탭 선단 길이와 칩 여유를 더해 원통부 깊이를 정합니다. 여기에 드릴 선단 원뿔의 길이 \\(\\frac{D}{2\\tan 59^\\circ}\\approx 0.3004D\\)를 더해야 하므로 지름의 4분의 1만 더해서는 부족합니다. 또한 좁은 탭 플루트에 칩이 쌓여 토크 급증으로 탭이 부러지는 것을 막기 위해 절삭유 공급과 주기적 역회전으로 칩을 털어 내야 합니다.",
+        "atomicCriteria": [
+          "[1점] 정밀 구멍 4단계 순서와 드릴링 단독 한계 → 센터링→드릴링→보링→리밍 순서를 정확히 제시하고, 드릴링(±0.075 mm)의 휨·열팽창/수축 치수 편차 때문에 보링 직진도 교정과 리밍 미량 마무리가 필요함을 설명함",
+          "[1점] 보링 \\(\\frac{L}{D}\\) 처짐 기제와 공구·설계 대책 → 외팔보 보링바의 돌출비 증가가 굽힘 처짐과 채터를 키운다는 기제를 밝히고, 고탄성계수(초경)·진동 감쇠 보링바 채택 및 관통 구멍·내부 단속 형상 회피 대책 두 가지를 제시함",
+          "[1점] 막힌 구멍 태핑 3대 조건 → 끝 깊이 나사산 형성을 위한 바닥 탭 선정, 완전 나사 깊이에 탭 선단, 칩 여유, 드릴 선단 원뿔 길이를 따로 더하는 근거, 플루트 칩 막힘에 따른 토크 급증·파손 방지를 위한 주기적 역회전(및 절삭유) 근거를 연결함"
+        ],
+        "acceptedEquivalents": [
+          "고탄성계수 초경 보링바 대신 '강보다 탄성계수 E가 큰 텅스텐카바이드 몸체로 굽힘 강성을 높이고 내부 감쇠 기구로 진동을 흡수함'으로 서술해도 동일하게 인정함",
+          "드릴링 단독 한계에서 '드릴 구멍 치수 편차와 축 편향을 보링에서 교정하고 다중 날 리머로 0.13~0.2 mm만 균일 절삭해 표면정도를 확보함'으로 서술해도 인정함"
+        ],
+        "negativeConstraints": [
+          "4단계 순서를 리밍→보링으로 뒤바꾸거나 드릴링 직후 보링 없이 리밍만으로 구멍 축 직진도를 교정할 수 있다고 서술하면 첫째 항목 0점 처리함",
+          "막힌 구멍 바닥까지 테이퍼 탭 단독으로 역회전 없이 연속 가공해야 한다고 서술하면 셋째 항목 0점 처리함"
+        ],
+        "gradingKeywords": [
+          "센터링 드릴링 보링 리밍 순서와 공차 한계",
+          "보링바 돌출비 처짐 채터와 고탄성 감쇠 대책",
+          "바닥 탭 선행 깊이 여유와 역회전 칩 배출"
+        ],
+        "objectives": [
+          "lo4",
+          "lo5",
+          "lo6"
+        ]
+      }
+    ]
+  }
+}

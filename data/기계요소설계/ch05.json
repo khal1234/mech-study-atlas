@@ -1,0 +1,1969 @@
+{
+  "subject": "기계요소설계",
+  "noTheoryDiagramReason": "2026-12-03 덧붙임 — 공개판에도 우리 SVG 를 둔다: `sec-fasteners-and-stiffness`(고체 계열 조사 · 그림 보강). 아래의 「공개판에서는 그림 없이 나간다」 는 교재 덧그림만 두고 한 말이다. 2026-11-20 판정 — **교재 그림으로 그린 절(비공개판 덧그림, 레시피 `ch05.lecture-figures.recipe.json`):** `sec-thread-standards`(그림 5-1 나사 용어, 5-2 M 나사산 형상), `sec-power-screws`(그림 5-4 스크루 잭, 5-5와 5-6 펼친 나선의 자유물체도, 5-7 나사각과 칼라), `sec-fasteners-and-stiffness`(그림 5-9 6각머리볼트, 5-13과 5-14 이음 단면, 5-15 원추대 모델, 5-18과 5-19 스프링 모델과 하중-변위 선도), `sec-gasket-fatigue-shear`(그림 5-22 초기하중이 있는 Goodman 선도, 5-25 전단 이음 파손형태). 공개판은 교재 그림을 싣지 않아 이 넷이 공개판에서는 그림 없이 나간다. **안 그려도 되는 절:** `sec-bolt-strength`(등급별 강도는 표입니다), `sec-torque-preload`(토크와 초기장력의 관계는 계수가 든 식입니다), `sec-static-safety-factors`(안전율 정의는 식입니다). **다시 판정(2026-12-03 교재 그림 결손표):** `sec-power-screws`(사각 · 애크미 산 모양)와 `sec-bolt-strength`(보증 · 항복 · 인장강도의 서열 곡선)에도 우리 SVG 를 둔다 — 「등급별 강도는 표」는 값의 몫이고, 세 강도가 곡선 위 어디인지는 표로 안 보인다.",
+  "chapterNumber": 5,
+  "chapterTitle": "나사, 결합요소, 비영구적 이음에 대한 설계 (Screws, Fasteners, and the Design of Nonpermanent Joints)",
+  "keywords": [
+    "나사산 표준",
+    "피치",
+    "리드",
+    "운동용 나사",
+    "볼트",
+    "이음 강성",
+    "강성상수",
+    "초기하중",
+    "볼트토크",
+    "안전계수",
+    "개스킷",
+    "볼트 피로",
+    "전단이음"
+  ],
+  "chapterIntro": {
+    "summary": "이 장은 Part 3의 첫 장이자, 1~4장에서 세운 응력, 파손, 피로 판정 도구를 처음으로 실제 부품에 적용하는 장입니다. 볼트 이음은 겉보기에는 단순하지만, 초기하중(preload)이라는 개념 하나가 그 뒤의 모든 계산을 지배합니다 — 볼트를 미리 당겨 놓으면, 나중에 걸리는 외력의 대부분을 실제로는 볼트가 아니라 부재가 떠안게 됩니다.",
+    "question": "볼트를 미리 세게 조여 놓는 것이 왜 오히려 볼트를 더 안전하게 만드나요? 그리고 나사산이 안 보이는 구멍 속에 있는데, 조립할 때 정확한 초기하중을 어떻게 만들어 내나요?",
+    "prerequisite": "[[ch01:sec-uncertainty-safety-factor|1장]]의 안전계수 개념, [[ch02:sec-uniform-bending-stress|2장]]의 축하중·전단응력, [[ch04:sec-fatigue-criteria|4장]]의 변동응력 수정 Goodman 판정을 볼트 체결 이음에 적용합니다.",
+    "nextLink": "체결 요소와 비영구 이음을 마쳤다면, [[ch07:sec-shaft-intro-material|7장]]에서는 회전 동력을 전달하는 축과 키·끼워맞춤 설계로 넘어갑니다.",
+    "misconception": "「볼트는 세게 조일수록 이음이 안전하다」고 생각하기 쉽습니다. 조임이 지나치면 볼트가 항복하거나 나사산이 상하므로, 증명 강도의 일정 비율로 예압을 정하고 그에 맞는 토크를 줍니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "ch05-lo1",
+      "statement": "나사산의 기본 용어(피치, 바깥지름, 골지름, 피치지름, 리드)를 말하고 다줄나사에서 리드와 피치의 관계를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-thread-standards"
+      ],
+      "text": "나사산의 기본 용어(피치, 바깥지름, 골지름, 피치지름, 리드)를 말하고 다줄나사에서 리드와 피치의 관계를 계산할 수 있습니다."
+    },
+    {
+      "id": "ch05-lo2",
+      "statement": "볼트 이음을 병렬 스프링(볼트와 부재)으로 모델링하고, 강성상수 C로 외력이 볼트와 부재에 어떻게 분배되는지 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-fasteners-and-stiffness"
+      ],
+      "relatedFormulas": [
+        "df-joint-stiffness"
+      ],
+      "text": "볼트 이음을 병렬 스프링(볼트와 부재)으로 모델링하고, 강성상수 C로 외력이 볼트와 부재에 어떻게 분배되는지 구할 수 있습니다."
+    },
+    {
+      "id": "ch05-lo3",
+      "statement": "볼트 토크와 초기인장력의 관계식을 쓰고, 왜 근사식(T=\\(KF_i d\\))을 실무에서 쓰는지 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-torque-preload"
+      ],
+      "relatedFormulas": [],
+      "text": "볼트 토크와 초기인장력의 관계식을 쓰고, 왜 근사식(T=\\(KF_i d\\))을 실무에서 쓰는지 설명할 수 있습니다."
+    },
+    {
+      "id": "ch05-lo4",
+      "statement": "초기하중이 있는 볼트 이음에 정적 인장하중이 가해질 때, 항복 안전계수, 하중계수, 이음분리 안전계수를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-static-safety-factors"
+      ],
+      "relatedFormulas": [
+        "df-bolt-safety-factors"
+      ],
+      "text": "초기하중이 있는 볼트 이음에 정적 인장하중이 가해질 때, 항복 안전계수, 하중계수, 이음분리 안전계수를 계산할 수 있습니다."
+    }
+  ],
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-thread-standards",
+        "num": "5.1절",
+        "heading": "나사산의 표준과 정의",
+        "topicTag": "피치, 바깥지름, 골지름, 피치지름, 리드, 가는나사, 보통나사",
+        "defaultAsset": "fig-05-thread-geom",
+        "assets": [
+          "fig-05-thread-geom",
+          "causal-ch05-fasteners"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-thread-geom",
+            "kind": "illustrative",
+            "title": "미터 나사산 60° 단면 — 피치, 바깥지름, 피치지름, 골지름, 리드",
+            "caption": "ISO 표준 평탄 마루와 상하 반피치 어긋남이 반영된 60도 단면에서 피치, 바깥지름, 피치지름, 골지름, 리드를 구분합니다.",
+            "groundClass": "other",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 4 640 326' role='img' aria-label='ISO 60도 미터 한줄나사 축 단면도. 상단과 하단 나사산이 반피치만큼 어긋나며, 평탄 마루와 60도 치면 각도, 피치 p(한줄나사 리드 ℓ=p), 바깥지름 d, 피치지름 d_p, 골지름 d_r을 표시했다.'><g data-layer='main'><text data-emph='title' x='320' y='22' font-size='16.4' fill='#1f2933' text-anchor='middle' font-weight='700'>미터 나사산 60° 단면 — 피치, 바깥지름, 피치지름, 골지름, 리드</text><path data-group='body' d='M70 162 L88 162 L118 112 L130 112 L160 162 L184 162 L214 112 L226 112 L256 162 L280 162 L310 112 L322 112 L352 162 L370 162 L370 292 L358 292 L328 242 L304 242 L274 292 L262 292 L232 242 L208 242 L178 292 L166 292 L136 242 L112 242 L82 292 L70 292 Z' fill='#e8eef5' stroke='#3a4252' stroke-width='2.1' stroke-linejoin='round'/><line class='datum' x1='46' y1='202' x2='396' y2='202' stroke='#5c6670' stroke-width='1.4' stroke-dasharray='10 4 2 4'/><text x='160' y='188' font-size='15.8' fill='#334150' text-anchor='middle' font-weight='600'>나사 중심선</text><line class='datum' x1='66' y1='137' x2='524' y2='137' stroke='#0072B2' stroke-width='1.4' stroke-dasharray='5 4'/><line class='datum' x1='66' y1='267' x2='524' y2='267' stroke='#0072B2' stroke-width='1.4' stroke-dasharray='5 4'/><line class='datum' x1='370' y1='162' x2='464' y2='162' stroke='#0f766e' stroke-width='1.3' stroke-dasharray='4 3'/><line class='datum' x1='328' y1='242' x2='464' y2='242' stroke='#0f766e' stroke-width='1.3' stroke-dasharray='4 3'/><line class='datum' x1='322' y1='112' x2='586' y2='112' stroke='#D55E00' stroke-width='1.3' stroke-dasharray='4 3'/><line class='datum' x1='370' y1='292' x2='586' y2='292' stroke='#D55E00' stroke-width='1.3' stroke-dasharray='4 3'/><g class='dim'><line x1='124' y1='100' x2='124' y2='68' stroke='#3a4252' stroke-width='1.0'/><line x1='220' y1='100' x2='220' y2='68' stroke='#3a4252' stroke-width='1.0'/><line x1='134' y1='78' x2='210' y2='78' stroke='#3a4252' stroke-width='1.1'/><path d='M124 78 L134 81.1 L134 74.9 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M220 78 L210 81.1 L210 74.9 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='172' y='62' font-size='15.8' fill='#1f2933' text-anchor='middle' font-weight='600'>피치 <tspan font-style='italic'>p</tspan> (<tspan font-style='italic'>ℓ</tspan>=<tspan font-style='italic'>p</tspan>)</text></g><g class='dim'><line x1='256' y1='162' x2='268' y2='182' stroke='#D55E00' stroke-width='1.0'/><line x1='280' y1='162' x2='268' y2='182' stroke='#D55E00' stroke-width='1.0'/><path d='M252.64 136.52 A48.00 48.00 0 0 1 283.36 136.52' fill='none' stroke='#D55E00' stroke-width='1.2'/><path d='M243.64 139.56 L251.75 133.87 L253.54 139.18 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><path d='M292.36 139.56 L282.46 139.18 L284.25 133.87 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='268' y='100' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='600'>60°</text></g><g class='dim'><line x1='454' y1='172' x2='454' y2='232' stroke='#0f766e' stroke-width='1.3'/><path d='M454 162 L450.9 172 L457.1 172 Z' fill='#0f766e' stroke='#0f766e' stroke-width='0.75' stroke-linejoin='round'/><path d='M454 242 L450.9 232 L457.1 232 Z' fill='#0f766e' stroke='#0f766e' stroke-width='0.75' stroke-linejoin='round'/><text x='442' y='207' font-size='15.8' fill='#0f766e' text-anchor='end' font-style='italic'>d<tspan dy='2.5' font-size='13.2' font-style='italic'>r</tspan></text></g><g class='dim'><line x1='514' y1='147' x2='514' y2='257' stroke='#0072B2' stroke-width='1.3'/><path d='M514 137 L510.9 147 L517.1 147 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><path d='M514 267 L510.9 257 L517.1 257 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='502' y='207' font-size='15.8' fill='#0072B2' text-anchor='end' font-style='italic'>d<tspan dy='2.5' font-size='13.2' font-style='italic'>p</tspan></text></g><g class='dim'><line x1='576' y1='122' x2='576' y2='282' stroke='#D55E00' stroke-width='1.3'/><path d='M576 112 L572.9 122 L579.1 122 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><path d='M576 292 L572.9 282 L579.1 282 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='564' y='207' font-size='15.8' fill='#D55E00' text-anchor='end' font-style='italic'>d</text></g><text x='320' y='320' font-size='15.8' fill='#334150' text-anchor='middle'>ISO 평탄 마루, 상하 반피치 어긋남, <tspan font-style='italic'>n</tspan>줄나사 리드 <tspan font-style='italic'>ℓ</tspan> = <tspan font-style='italic'>np</tspan></text></g></svg>",
+            "tabLabel": "ISO 60° 단면"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-thread-standards-b1",
+            "anchor": "나사산 기하는 피치 \\(p\\), 바깥지름 \\(d\\), 골지름 \\(d_r\\), 피치지름 \\(d_p\\)와 1회전 전진 거리인 리드 \\(\\ell = n p\\) 다섯 치수로 규정됩니다.",
+            "prose": "볼트와 너트의 강도와 체결 운동을 계산하려면 먼저 나사산 형상을 규정하는 다섯 가지 기하 치수가 서로 어떻게 맞물리는지 이해해야 합니다. 축방향으로 인접한 두 나사산 사이의 간격이 **피치 \\(p\\)**이며, 너트가 한 바퀴 회전할 때 축방향으로 전진하는 거리를 **리드 \\(\\ell\\)**라 합니다. 일반 체결용 한줄나사는 한 회전에 한 피치씩 나아가 \\(\\ell = p\\)이지만, 나선 줄이 \\(n\\)개 병렬로 감긴 \\(n\\)줄나사는 한 회전에 \\(n\\)칸씩 전진하므로 \\(\\ell = n p\\)가 됩니다.\n\n반지름 방향 치수는 강도와 규격 호칭을 나누어 담당합니다. 수나사 산마루에서 잰 최대지름인 **바깥지름 \\(d\\)**는 M12, M16처럼 볼트의 표준 호칭지름으로 쓰이고, 나사골 바닥에서 잰 최소지름인 **골지름 \\(d_r\\)**은 축 단면이 가장 얇아지는 하한 기준이 됩니다. 두 지름의 중간(산술평균에 가까운 위치)에 놓인 **피치지름 \\(d_p\\)**은 나사산 폭과 골 폭이 같아지는 이론적 유효 지름으로서, 실제 볼트 인장응력 면적과 나사 맞물림 토크 계산의 핵심 기준으로 작동합니다.",
+            "rigor": {
+              "title": "다줄나사의 리드 관계와 이송 속도·힘 트레이드오프",
+              "chunks": [
+                "\\ell = n p"
+              ],
+              "items": [
+                "단위 확인: 미터 나사는 피치 \\(p\\)를 \\(\\mathrm{mm}\\)로 직접 표기하지만(예: M12×1.75), 유니파이 나사는 인치당 나사산 수 \\(N\\)으로 표기하므로 \\(p = 1/N\\)으로 환산합니다.",
+                "다줄나사 성격: 줄 수 \\(n\\)이 늘면 같은 회전수로 \\(n\\)배 빠르게 전진하지만 리드각이 커져 축방향 체결력은 줄고 풀리기 쉬워지므로 주로 고속 이송이나 병뚜껑에 씁니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-thread-geom",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-thread-standards-b2",
+            "anchor": "미터계와 유니파이계는 모두 \\(60^{\\circ}\\) 나사산각을 쓰며, 볼트 인장응력은 골지름과 피치지름 평균으로 만든 인장응력면적 \\(A_t\\)로 계산합니다.",
+            "prose": "산업 현장에서 널리 쓰는 결합용 나사산 표준은 크게 **미터계(M형, 피로 강도를 높인 둥근 나사골 MJ형)**와 **유니파이계(UN형, 둥근 골 UNR형)** 두 체계로 나뉘며, 두 체계 모두 나사산각은 \\(60^{\\circ}\\)로 동일합니다.\n\n나사부가 축방향 인장을 받을 때 실제 파단 강도는 골지름 \\(d_r\\)만으로 구한 단면적보다 약간 크고 피치지름 \\(d_p\\) 단면적보다는 작습니다. 나사산이 나선형으로 감겨 있어 단면이 단순 원형 홈보다 보강되기 때문입니다. 그래서 볼트 인장응력 계산에는 골지름과 피치지름의 산술평균 지름으로 정의한 **인장응력면적(tensile-stress area) \\(A_t\\)**을 표준 규격표에서 읽어 적용합니다.",
+            "rigor": {
+              "title": "인장응력면적 정의와 규격 기호 해석",
+              "chunks": [
+                "A_t = \\frac{\\pi}{4}\\left(\\frac{d_p + d_r}{2}\\right)^{2}"
+              ],
+              "items": [
+                "MJ, UNR 형상의 의미: 나사골 바닥을 날카롭게 깎지 않고 둥근 반경(root radius)을 두어 피로 응력집중을 줄인 항공·고피로 전용 규격입니다.",
+                "단면 계산 규약: 볼트 응력을 계산할 때 바깥지름 \\(d\\)의 공칭 단면적 \\(A_d = \\frac{\\pi}{4}d^{2}\\)을 잘못 쓰면 응력을 과소평가하므로, 나사부 응력은 반드시 \\(A_t\\)로 나눕니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-thread-geom",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-thread-standards-b3",
+            "anchor": "같은 바깥지름에서 가는나사는 인장응력면적이 커 고강도와 진동 풀림 억제에 유리하고, 보통나사는 빠른 조립과 재조립에 적합합니다.",
+            "prose": "같은 바깥지름 \\(d\\)이라도 피치 크기에 따라 **보통나사(coarse thread)**와 **가는나사(fine thread)**로 등급이 갈립니다. 가는나사는 나사산이 얕고 촘촘하므로 같은 바깥지름에서 골지름 \\(d_r\\)과 인장응력면적 \\(A_t\\)가 더 큽니다. 그 덕분에 같은 재료라도 더 큰 인장 하중을 견딜 수 있고, 리드각이 작아 진동이 심한 자동차나 항공기 체결부에서 풀림 저항이 우수합니다.\n\n반면 그 대가로 조립·분해 속도가 느리고, 나사산이 작아 이물질이나 비스듬한 체결에 손상되기 쉽습니다. 따라서 일반 기계 구조물이나 점검을 위해 자주 풀었다 조이는 체결부, 또는 알루미늄·주철처럼 모재 강도가 낮은 암나사에는 나사산이 튼튼하고 조립성이 좋은 **보통나사**가 유리합니다.",
+            "rigor": {
+              "title": "가는나사 대 보통나사 선정 기준",
+              "chunks": [],
+              "items": [
+                "가는나사 선택 자리: 진동 환경, 고강도 경량 체결, 정밀 미세 조정이 필요한 축 너트와 엔진 부품에 우선 선정합니다.",
+                "보통나사 선택 자리: 빠른 생산 조립, 잦은 분해 정비, 연질 모재 탭 구멍의 나사산 전단 파손 방지가 필요한 일반 체결부에 선정합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 0,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-01",
+            "title": "가는나사와 보통나사의 설계 트레이드오프",
+            "prompt": "같은 바깥지름에서 가는나사가 보통나사보다 더 큰 인장 하중을 견디는 까닭과, 그 대가로 포기하는 보통나사의 장점은 무엇인가요?",
+            "answer": "피치가 작아 골지름과 인장응력면적 \\(A_t\\)가 더 크기 때문에 강도가 높고, 그 대신 보통나사가 가진 빠른 조립과 잦은 재조립 편의성을 포기합니다.",
+            "objectives": [
+              "ch05-lo1"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "다줄나사 리드 계산과 가는나사 대 보통나사 선택",
+          "prompt": "피치가 2 mm인 3줄나사를 한 바퀴 돌립니다. 축방향 이송량과 같은 호칭지름의 한 줄 체결용 나사에서 가는나사의 특성을 각각 고르세요.",
+          "slot1Label": "① 3줄나사를 한 바퀴 돌릴 때의 축방향 이송량",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "2 mm"
+            },
+            {
+              "id": "b",
+              "label": "6 mm"
+            },
+            {
+              "id": "c",
+              "label": "\\(\\frac{2}{3}\\,\\mathrm{mm}\\)"
+            }
+          ],
+          "slot2Label": "② 한 줄 가는나사를 한 줄 보통나사와 비교한 결과",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "리드가 커져 한 바퀴에 더 많이 전진합니다."
+            },
+            {
+              "id": "y",
+              "label": "산이 깊어져 골지름이 작아집니다."
+            },
+            {
+              "id": "z",
+              "label": "골지름이 커져 인장 유효단면적이 늘어납니다."
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "첫 나사는 한 바퀴에 세 피치를 전진하므로 \\(\\ell=np=6\\,\\mathrm{mm}\\)입니다. 한 줄 가는나사는 피치가 작고 골지름이 커서 같은 호칭지름의 보통나사보다 인장 유효단면적이 큽니다.",
+          "errMsg": "이웃한 산의 간격과 한 나선이 한 바퀴 만에 나아가는 거리를 구분하세요. 같은 호칭지름에서는 나사산의 깊이도 비교하세요.",
+          "objectives": [
+            "ch05-lo1"
+          ]
+        }
+      },
+      {
+        "id": "sec-power-screws",
+        "num": "5.2절",
+        "heading": "운동용 나사의 역학",
+        "topicTag": "운동용 나사, 사각나사, 애크미나사, 자립 조건",
+        "defaultAsset": "fig-05-thread-profiles",
+        "assets": [
+          "fig-05-thread-profiles",
+          "fig-05-screw-wedge",
+          "causal-ch05-fasteners"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-thread-profiles",
+            "title": "사각나사와 애크미나사 — 옆면이 서 있나, 29° 로 기울었나",
+            "anchorText": "**1. 운동용 나사(power screw)**",
+            "groundClass": "other",
+            "rationale": "교재 그림 5-3(사각나사 · 애크미나사 산 모양) 자리. 본문이 두 형상을 이름으로만 말해서, 옆면이 축에 수직인 산과 29° 사다리꼴 산을 같은 피치로 위아래에 맞대었다. 애크미의 깊이 0.5p 와 29° 는 생성기 checks 가 대조한다. 산 개수와 배치는 우리 것이다.",
+            "svg": "<svg data-gen='기계요소설계/figapply-1203d-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 27.5 640 271' role='img' aria-label='운동용 나사의 산 모양 둘을 옆에서 본 윤곽. 위: 사각나사 — 산의 옆면이 축에 수직이라 하중이 옆면에 곧바로 실린다. 아래: 애크미나사 — 옆면이 기울어 두 옆면 사이 각이 29° 인 사다리꼴 산이라 깎기 쉽고 마모를 너트로 메울 수 있다. 두 나사 모두 한 피치 p 안에 산 하나와 골 하나가 있다'><g data-layer='main'><path d='M110.0 110.0 L110.0 80.0 L140.0 80.0 L140.0 110.0 L170.0 110.0 L170.0 80.0 L200.0 80.0 L200.0 110.0 L230.0 110.0 L230.0 80.0 L260.0 80.0 L260.0 110.0 L290.0 110.0 L290.0 80.0 L320.0 80.0 L320.0 110.0 L350.0 110.0 L350.0 80.0 L380.0 80.0 L380.0 110.0 L410.0 110.0 L410.0 80.0 L440.0 80.0 L440.0 110.0 L470.0 110.0 L470.0 80.0 L500.0 80.0 L500.0 110.0 L530.0 110.0 L530.0 144.0 L110.0 144.0 Z' fill='#eef1f5' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><path d='M110.0 260.0 L117.8 230.0 L140.0 230.0 L147.8 260.0 L170.0 260.0 L177.8 230.0 L200.0 230.0 L207.8 260.0 L230.0 260.0 L237.8 230.0 L260.0 230.0 L267.8 260.0 L290.0 260.0 L297.8 230.0 L320.0 230.0 L327.8 260.0 L350.0 260.0 L357.8 230.0 L380.0 230.0 L387.8 260.0 L410.0 260.0 L417.8 230.0 L440.0 230.0 L447.8 260.0 L470.0 260.0 L477.8 230.0 L500.0 230.0 L507.8 260.0 L530.0 260.0 L530.0 294.0 L110.0 294.0 Z' fill='#eef1f5' stroke='#3a4252' stroke-width='1.8' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'>\n  <line x1='170' y1='67.81' x2='170' y2='39.84' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='230' y1='67.81' x2='230' y2='39.84' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='153.79' y1='50.00' x2='246.21' y2='50.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='153.79' y1='50.00' x2='137.58' y2='50.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='246.21' y1='50.00' x2='262.42' y2='50.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M170.00 50.00 L153.79 54.38 L153.79 45.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M230.00 50.00 L246.21 45.62 L246.21 54.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='200.00' y='44.33' font-size='15.8' fill='#2c3a44' text-anchor='middle'>p</text>\n</g><g data-group='dim' class='dim'><line x1='260.0' y1='230.0' x2='252.2' y2='200.0' stroke='#D55E00' stroke-width='1.0'/><line x1='297.8' y1='230.0' x2='305.6' y2='200.0' stroke='#D55E00' stroke-width='1.0'/><path d='M264.30 208.82 A95.00 95.00 0 0 1 293.50 208.82' fill='none' stroke='#D55E00' stroke-width='1.2'/><path d='M254.91 210.28 L263.86 206.05 L264.73 211.59 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><path d='M302.89 210.28 L293.07 211.59 L293.94 206.05 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='278.9' y='192.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='600'>29°</text></g><text x='72.0' y='84.3' font-size='15.8' fill='#8b929c' text-anchor='middle'>사각나사</text><text x='65.0' y='234.3' font-size='15.8' fill='#8b929c' text-anchor='middle'>애크미나사</text></g></svg>"
+          },
+          {
+            "id": "fig-05-screw-wedge",
+            "title": "동력나사 펼침 빗면의 힘 평형 자유물체도",
+            "groundClass": "other",
+            "rationale": "리드각, 축방향 하중, 마찰력이 토크 식으로 연결되는 빗면 평형을 보입니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 55 640 251.5' role='img' aria-label='동력나사 한 바퀴를 펼친 경사면(밑변 π d_m, 높이 리드 ℓ, 리드각 λ 호) 위 블록에 작용하는 축하중 F, 수평 구동력 P_R, 수직항력 N, 마찰력 fN의 자유물체도'><g data-layer='main'><path d='M92.0 272.0 L464.0 272.0 L464.0 116.0 Z' fill='#f3f4f6' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><path d='M158.40 244.16 L159.00 245.63 L159.56 247.11 L160.09 248.61 L160.59 250.12 L161.06 251.63 L161.49 253.16 L161.89 254.70 L162.26 256.25 L162.59 257.80 L162.88 259.36 L163.14 260.93 L163.37 262.50 L163.56 264.07 L163.72 265.65 L163.84 267.24 L163.93 268.82 L163.98 270.41 L164.00 272.00' fill='none' stroke='#3a4252' stroke-width='1.8'/><text x='196.0' y='260.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='500'>λ</text><path data-group='body' d='M297.7 185.7 L347.5 164.8 L332.8 129.8 L283.0 150.7 Z' fill='#dcebf6' stroke='#0072B2' stroke-width='2.2' stroke-linejoin='round'/><line x1='307.9' y1='70.2' x2='307.9' y2='119.7' stroke='#D55E00' stroke-width='2.5'/><path d='M307.94 130.24 L303.14 119.74 L312.74 119.74 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='323.9' y='100.2' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>F (축하중)</text><line x1='208.4' y1='168.2' x2='269.9' y2='168.2' stroke='#0072B2' stroke-width='2.5'/><path d='M280.39 168.20 L269.89 173.00 L269.89 163.40 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='196.4' y='173.2' font-size='15.75' fill='#0072B2' text-anchor='end' font-weight='700'>P<tspan dy='2.5' font-size='13.2'>R</tspan></text><line x1='347.4' y1='234.3' x2='330.4' y2='193.7' stroke='#0f766e' stroke-width='2.4'/><path d='M326.51 184.50 L334.62 191.94 L326.13 195.50 Z' fill='#0f766e' stroke='#0f766e' stroke-width='0.75' stroke-linejoin='round'/><text x='348.5' y='202.5' font-size='15.75' fill='#0f766e' text-anchor='start' font-weight='500' font-style='italic'>N</text><line x1='286.1' y1='178.7' x2='245.5' y2='195.7' stroke='#b91c1c' stroke-width='2.4'/><path d='M236.31 199.55 L243.75 191.45 L247.31 199.93 Z' fill='#b91c1c' stroke='#b91c1c' stroke-width='0.75' stroke-linejoin='round'/><text x='244.0' y='240.0' font-size='15.75' fill='#b91c1c' text-anchor='middle' font-weight='500' font-style='italic'>fN</text><text x='278.0' y='298.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='500'>π d<tspan dy='2.5' font-size='13.2'>m</tspan></text><text x='480.0' y='200.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='500'>ℓ (리드)</text><text x='494.0' y='72.0' font-size='15.75' fill='#3a4252' text-anchor='middle' font-weight='600'>구동력 P<tspan dy='2.5' font-size='13.2'>R</tspan><tspan dy='-2.5' font-size='15.75'>, 수직항력 N</tspan></text></g></svg>",
+            "tabLabel": "동력나사 빗면 평형"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-collar-friction-omit",
+            "belief": "동력나사의 필요 토크는 나사산 빗면 평형식 \\(T_R\\) 하나만 계산하면 끝난다고 생각합니다.",
+            "refute": "하중을 받는 너트나 잭 머리 아래의 칼라(collar) 면에서도 마찰 토크 \\(T_c = \\frac{F f_c d_c}{2}\\) 가 발생하며, 전체 토크에 상당한 비중을 차지합니다.",
+            "why": "나사산 기하학 유도가 길어 칼라 접촉면을 단순 무마찰 지지로 건너뛰기 때문입니다.",
+            "model": "동력나사 총 토크는 항상 \\(T = T_{\\text{thread}} + T_{\\text{collar}}\\) 두 항으로 나누어 적고, 스러스트 베어링이 있을 때만 \\(f_c\\) 를 줄입니다.",
+            "note": "칼라 마찰 토크 \\(T_c = \\frac{F f_c d_c}{2}\\) 를 합산해야 실제 구동 토크를 맞힙니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-power-screws-b1",
+            "anchor": "운동용 나사는 회전을 직선운동이나 큰 축력으로 변환하며, 고효율 사각나사와 가공성·강도가 균형 잡힌 애크미 나사를 주로 씁니다.",
+            "prose": "**운동용 나사(power screw)**는 두 부재를 묶어 두는 결합용 볼트와 목적이 다릅니다. 자동차 잭, 프레스, 바이스, 공작기계 이송 나사처럼 모터나 핸들의 회전운동을 정밀한 직선운동으로 바꾸거나 작은 입력 토크로 매우 큰 축방향 힘을 만들어 내는 동력전달 요소입니다.\n\n대표적인 나사산 형상은 **사각나사(square thread)**와 **애크미(Acme) 나사**입니다. 사각나사는 하중 지지면이 축에 수직이라 반지름 방향 분력이 생기지 않아 마찰 손실이 적고 기계적 효율이 가장 높지만, 단면 뿌리가 좁고 선반 가공과 마모 후 백래시(맞물린 나사산 사이의 유격) 조정이 까다롭습니다. 애크미 나사는 나사산각 \\(29^{\\circ}\\)의 사다리꼴 단면을 써서 뿌리가 두꺼워 굽힘·전단 강도가 우수하며, 분할 너트로 마모 간극을 쉽게 보정할 수 있어 실무에서 가장 널리 쓰입니다.",
+            "rigor": {
+              "title": "사각나사와 애크미 나사의 역학적 비교",
+              "chunks": [],
+              "items": [
+                "효율 차이: 애크미 나사는 반나사각 \\(\\alpha = 14.5^{\\circ}\\) 때문에 경사면 수직항력이 \\(\\sec\\alpha\\)배 커져 사각나사보다 효율이 소폭 낮아집니다.",
+                "실무 선택 기준: 극대 효율이 꼭 필요한 특수 장치 외에는 가공 생산성과 굽힘 강도, 백래시 보정성이 뛰어난 애크미 나사(미터권은 \\(30^{\\circ}\\) 사다리꼴 나사)를 표준으로 채택합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-thread-profiles",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-power-screws-b2",
+            "anchor": "나사산 한 바퀴를 펼친 경사면 쐐기 모델에서 하중 상승 토크는 마찰력과 경사 성분을 함께 이겨 내야 하므로 하강 토크보다 큽니다.",
+            "prose": "운동용 나사에 걸리는 토크와 축방향 하중 \\(F\\)의 관계는 나사산 한 바퀴를 평면 위에 펼쳐 놓은 **경사면 위 블록(쐐기) 평형 문제**로 정확히 유도됩니다. 전개된 직각삼각형의 밑변은 평균원주 \\(\\pi d_m\\), 높이는 리드 \\(\\ell\\), 경사각은 리드각 \\(\\lambda = \\tan^{-1}\\!\\left(\\frac{\\ell}{\\pi d_m}\\right)\\)입니다.\n\n하중 \\(F\\)를 위로 들어 올릴 때는 토크가 만드는 수평 구동력 \\(P_R = \\frac{2 T_R}{d_m}\\)이 빗면 아래로 미끄러지려는 성분과 빗면 마찰력 \\(f N\\)을 동시에 이겨 내야 합니다. 반면 하중을 내릴 때는 중력 분력이 내려오는 방향을 돕고 마찰력이 저항하므로 필요한 하강 토크 \\(T_L\\)이 훨씬 작아집니다. 여기에 나사 끝단 칼라(추력 베어링면)가 있을 때는 칼라 마찰 토크 \\(T_c = \\frac{F f_c d_c}{2}\\)를 추가로 더해 총 구동 토크를 구합니다.\n\n\\(T_R = \\frac{F d_m}{2}\\left(\\frac{\\ell + \\pi f d_m}{\\pi d_m - f\\ell}\\right), \\qquad T_L = \\frac{F d_m}{2}\\left(\\frac{\\pi f d_m - \\ell}{\\pi d_m + f\\ell}\\right)\\)",
+            "rigor": {
+              "title": "사각나사 상승·하강 토크와 효율 식",
+              "chunks": [
+                "T_R = \\frac{F d_m}{2}\\left(\\frac{\\ell + \\pi f d_m}{\\pi d_m - f\\ell}\\right), \\qquad e = \\frac{F\\ell}{2\\pi T_R}"
+              ],
+              "items": [
+                "효율의 의미: 무마찰 이상 토크 \\(T_0 = \\frac{F\\ell}{2\\pi}\\)를 실제 상승 토크 \\(T_R\\)로 나눈 값 \\(e = \\frac{T_0}{T_R}\\)이 나사 효율입니다.",
+                "애크미 나사 확장: 반나사각 \\(\\alpha = 14.5^{\\circ}\\)인 애크미 나사는 위 식의 마찰계수 \\(f\\) 자리에 \\(f\\sec\\alpha\\)를 대입해 계산합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-screw-wedge",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-power-screws-b3",
+            "anchor": "나사면 마찰각이 리드각보다 커 \\(\\pi f d_m > \\ell\\)이 성립하면 외부 토크 없이도 하중을 붙드는 자립 조건이 만족됩니다.",
+            "prose": "하강 토크 식 \\(T_L\\)의 분자 \\((\\pi f d_m - \\ell)\\)가 양수이면 하중을 내리기 위해서도 일부러 푸는 방향의 양(+)의 토크를 주어야 합니다. 다시 말해 나사면의 마찰각 \\(\\phi = \\tan^{-1} f\\)가 나사의 리드각 \\(\\lambda = \\tan^{-1}\\!\\left(\\frac{\\ell}{\\pi d_m}\\right)\\)보다 클 때(\\(\\pi f d_m > \\ell\\), 곧 \\(f > \\tan\\lambda\\)), 외부 토크를 놓아도 축하중만으로는 나사가 저절로 풀려 내려오지 않는 **자립(self-locking)** 상태가 성립합니다.\n\n자동차 잭이나 기계 프레스처럼 무거운 하중을 들어 올린 채 손을 떼고 유지해야 하는 장치에서는 자립 조건이 안전의 필수 전제입니다. 다만 자립이 성립하는 사각나사는 마찰 소모가 커서 기계적 효율이 항상 50 %를 넘지 못한다는 근본적 트레이드오프가 있으므로, 높은 효율이 필요한 볼스크류 이송계에서는 자립을 포기하고 별도의 브레이크를 조합합니다.",
+            "rigor": {
+              "title": "자립 조건과 50 % 효율 상한 경계",
+              "chunks": [
+                "\\pi f d_m > \\ell \\Leftrightarrow f > \\tan\\lambda \\Leftrightarrow \\phi > \\lambda"
+              ],
+              "items": [
+                "자립과 효율의 역설: 자립 조건(\\(f > \\tan\\lambda\\))을 만족하는 운동용 나사는 칼라 마찰이 0이라도 이론 효율이 50 % 미만으로 제한됩니다.",
+                "진동 환경 주의: 정적 조건에서 자립을 만족하더라도 심한 진동이나 과도한 윤활로 유효 마찰계수 \\(f\\)가 떨어지면 자립이 깨질 수 있으므로 충분한 마찰각 여유를 두어야 합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-screw-wedge",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-02",
+            "title": "잭 나사의 자립 판정",
+            "prompt": "어느 잭 나사의 리드각이 \\(3^\\circ\\), 나사면 마찰각이 \\(8.5^\\circ\\)입니다. 하중을 올린 채 손을 떼면 저절로 내려오나요?",
+            "answer": "내려오지 않습니다. 마찰각(\\(8.5^\\circ\\))이 리드각(\\(3^\\circ\\))보다 크므로 자립 조건을 만족합니다.",
+            "objectives": [
+              "ch05-lo1"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch05-power-screw-torque",
+          "title": "사각나사 잭의 자립 조건 검증과 하중 상승 토크 계산",
+          "given": "평균지름 \\(d_m = 32\\,\\mathrm{mm}\\), 피치 \\(p = 6\\,\\mathrm{mm}\\)인 한줄 사각나사(\\(\\ell = p = 6\\,\\mathrm{mm}\\)) 잭으로 축하중 \\(F = 12\\,\\mathrm{kN}\\)을 들어 올립니다. 나사면 마찰계수 \\(f = 0.12\\)이고 칼라 마찰은 무시할 때 자립 여부와 상승 토크 \\(T_R\\)을 구합니다.",
+          "objectives": [
+            "ch05-lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 자립 판정식의 좌변 값은 \\(\\pi f d_m = \\pi \\times 0.12 \\times 32 =\\) ___BLANK_1___ 이며, 리드 \\(\\ell = 6\\,\\mathrm{mm}\\)보다 크므로 자립(self-locking) 조건을 만족합니다.",
+              "blankId": "B1",
+              "ans": "\\(12.1\\,\\mathrm{mm}\\)",
+              "explain": "\\(\\pi \\times 0.12 \\times 32 = 12.064 \\approx 12.1\\,\\mathrm{mm} > 6\\,\\mathrm{mm}\\)이므로 손을 떼어도 하중만으로 내려오지 않습니다."
+            },
+            {
+              "text": "2단계: 사각나사 상승 토크 식 \\(T_R = \\frac{F d_m}{2}\\left(\\frac{\\ell + \\pi f d_m}{\\pi d_m - f\\ell}\\right)\\)에 대입하면 필요한 상승 토크는 ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(34.7\\,\\mathrm{N\\cdot m}\\)",
+              "explain": "\\(\\frac{12{,}000 \\times 0.032}{2} \\times \\frac{6 + 12.064}{100.531 - 0.72} = 192 \\times 0.18098 = 34.75 \\approx 34.7\\,\\mathrm{N\\cdot m}\\)입니다."
+            }
+          ],
+          "prompt": "나사면 마찰계수 \\(f = 0.12\\)이고 칼라 마찰은 무시할 때 자립 여부와 상승 토크 \\(T_R\\)을 구하시오."
+        }
+      },
+      {
+        "id": "sec-fasteners-and-stiffness",
+        "num": "5.3절",
+        "heading": "결합요소의 종류와 이음의 강성",
+        "topicTag": "초기하중, 예압, 볼트 강성, 부재 강성, 강성상수 C, 병렬 스프링",
+        "defaultAsset": "fig-05-joint",
+        "assets": [
+          "fig-05-joint",
+          "fig-05-joint-diagram",
+          "causal-ch05-fasteners"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-joint",
+            "title": "볼트 이음 선도 — 두 선과 분리점",
+            "anchorText": "**2. 두 스프링 모델과 강성**",
+            "groundClass": "other",
+            "rationale": "조사 sr_solids 37 · 38(볼트 이음 선도, 트라이 try1-bolt-joint-diagram 의 정지판). 외력에 따라 볼트 하중은 기울기 C, 부재 하중은 기울기 1 − C 로 오르고 부재가 0 이 되는 분리점에서 볼트가 전부를 받게 된다 — q6 의 「정적 판정 vs 피로 판정」 이 이 두 기울기에서 갈린다. 볼트(인장, +)는 주황 실선, 부재(압축, −)는 파랑 파선(부호 색 규약). 값(Fi 24, C 0.25, P 16)은 pr1 · q1 · q3 · 절 mx 와 겹치지 않는다. 교재 그림 5-19(덧그림 lec-05-spring-model)와 같은 개념을 외력 축 하나로 새로 그렸다.",
+            "svg": "<svg data-gen='기계요소설계/figapply-1203-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 7 640 293.5' role='img' aria-label='가로축 외력 P, 세로축 하중. 볼트 하중(주황 실선)은 초기하중 24 kN 에서 기울기 C = 0.25 로 오르고, 부재 하중(파랑 파선)은 −24 kN 에서 기울기 0.75 로 올라 P = 32 kN 에서 0 이 된다(분리점, 네모). 분리 뒤에는 볼트가 외력 전부를 받아 기울기 1 로 오른다. P = 16 kN 에서 볼트는 28, 부재는 −12 kN 이고 이음분리 안전계수는 2.0 이다'><g data-layer='main'><g class='axis'><line x1='124.0' y1='191.3' x2='521.0' y2='191.3' stroke='#3a4252' stroke-width='1.6'/><path d='M532.00 191.32 L521.00 196.82 L521.00 185.82 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='130.0' y1='296.0' x2='130.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M130.00 18.00 L135.50 29.00 L124.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><line x1='394.3' y1='191.3' x2='394.3' y2='197.3' stroke='#3a4252' stroke-width='1.4'/><text x='394.3' y='219.3' font-size='15.8' fill='#1f2933' text-anchor='middle'>32</text><line x1='124.0' y1='112.4' x2='130.0' y2='112.4' stroke='#3a4252' stroke-width='1.4'/><text x='118.0' y='118.4' font-size='15.8' fill='#1f2933' text-anchor='end'>24</text><line x1='124.0' y1='270.3' x2='130.0' y2='270.3' stroke='#3a4252' stroke-width='1.4'/><text x='118.0' y='276.3' font-size='15.8' fill='#1f2933' text-anchor='end'>−24</text><text x='540.0' y='197.3' font-size='15.8' fill='#1f2933' text-anchor='start'>P (kN)</text><text x='144.0' y='24.0' font-size='15.8' fill='#1f2933' text-anchor='start'>하중 (kN)</text><path d='M130.0 112.4 L262.2 99.2 L394.3 86.1 L443.9 66.3 L493.5 46.6' fill='none' stroke='#D55E00' stroke-width='2.8' stroke-linejoin='round'/><path d='M130.0 270.3 L394.3 191.3' fill='none' stroke='#0072B2' stroke-width='2.8' stroke-linejoin='round' stroke-dasharray='7 4' class='datum'/><line class='guide' x1='262.2' y1='230.8' x2='262.2' y2='99.2' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><text x='250.2' y='175.3' font-size='15.8' fill='#1f2933' text-anchor='end'>P = 16</text><circle cx='262.2' cy='99.2' r='4.5' fill='#D55E00' stroke='#D55E00' stroke-width='1.8'/><circle cx='262.2' cy='230.8' r='4.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><rect data-group=\"body\" x='389.3' y='186.3' width='10.0' height='10.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.8'/><circle cx='394.3' cy='86.1' r='4.5' fill='#ffffff' stroke='#D55E00' stroke-width='1.8'/><text x='282.2' y='77.0' font-size='15.8' fill='#D55E00' text-anchor='middle'>볼트 F<tspan dy='2.5' font-size='83%'>b</tspan><tspan dy='-2.5'> — 기울기 C</tspan></text><text x='294.2' y='264.9' font-size='15.8' fill='#0072B2' text-anchor='middle'>부재 F<tspan dy='2.5' font-size='83%'>m</tspan><tspan dy='-2.5'> — 기울기 1 − C</tspan></text><text x='394.3' y='177.5' font-size='15.8' fill='#1f2933' text-anchor='middle'>분리점 P<tspan dy='2.5' font-size='83%'>0</tspan><tspan dy='-2.5'> = 32</tspan></text><text x='391.4' y='48.9' font-size='15.8' fill='#D55E00' text-anchor='middle'>분리 뒤 볼트가 전부</text><text x='281.7' y='121.5' font-size='15.8' fill='#D55E00' text-anchor='middle'>28</text><text x='238.0' y='217.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>−12</text></g></svg>"
+          },
+          {
+            "id": "fig-05-joint-diagram",
+            "title": "볼트-부재 체결 이음 하중-변형 선도",
+            "groundClass": "other",
+            "rationale": "외력 P 가 볼트 인장 증가 CP 와 부재 압축 감소 (1-C)P 로 분배되는 삼각형 구조를 시각화합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 25 640 295.5' role='img' aria-label='세로축 하중 F와 가로축 변형량 δ 평면에서 볼트(주황, 완만한 기울기 k_b)보다 3배 가파른 부재(파랑, −k_m)의 체결 이음 하중-변형 선도. δ_b ≫ δ_m 및 ΔF_b = CP ≪ ΔF_m = (1−C)P 관계를 표시했다'><g data-layer='main'><g class='axis'><line x1='84.0' y1='292.0' x2='84.0' y2='44.0' stroke='#3a4252' stroke-width='1.8'/><path d='M84.00 34.00 L88.50 44.00 L79.50 44.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='78.0' y1='286.0' x2='526.0' y2='286.0' stroke='#3a4252' stroke-width='1.8'/><path d='M536.00 286.00 L526.00 290.50 L526.00 281.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text x='100.0' y='42.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>하중 F</text><text x='546.0' y='292.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>변형량 δ</text><line x1='84.0' y1='286.0' x2='382.0' y2='108.2' stroke='#D55E00' stroke-width='2.6'/><line x1='312.0' y1='150.0' x2='388.0' y2='286.0' stroke='#0072B2' stroke-width='2.6'/><line class='datum' x1='312.0' y1='286.0' x2='312.0' y2='150.0' stroke='#3a4252' stroke-width='1.5' stroke-dasharray='6 4'/><line class='guide' x1='84.0' y1='150.0' x2='424' y2='150.0' stroke='#8b929c' stroke-width='1.3' stroke-dasharray='5 3'/><line class='guide' x1='359.0' y1='122.0' x2='424' y2='122.0' stroke='#D55E00' stroke-width='1.2' stroke-dasharray='4 3'/><line class='guide' x1='359.0' y1='234.1' x2='424' y2='234.1' stroke='#0072B2' stroke-width='1.2' stroke-dasharray='4 3'/><line class='datum' x1='359.0' y1='122.0' x2='359.0' y2='234.1' stroke='#6d28d9' stroke-width='1.8' stroke-dasharray='4 3'/><circle cx='312.0' cy='150.0' r='4.2' fill='#3a4252'/><circle cx='359.0' cy='122.0' r='4.0' fill='#D55E00'/><circle cx='359.0' cy='234.1' r='4.0' fill='#0072B2'/><line x1='418.0' y1='150.0' x2='418.0' y2='131.4' stroke='#D55E00' stroke-width='2.2'/><path d='M418.00 121.96 L422.20 131.36 L413.80 131.36 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='418.0' y1='150.0' x2='418.0' y2='224.7' stroke='#0072B2' stroke-width='2.2'/><path d='M418.00 234.11 L413.80 224.71 L422.20 224.71 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='72.0' y='156.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='500'>F<tspan dy='2.5' font-size='13.2'>i</tspan></text><text x='180.0' y='206.0' font-size='15.75' fill='#D55E00' text-anchor='end' font-weight='500'>볼트 k<tspan dy='2.5' font-size='13.2'>b</tspan></text><text x='402.0' y='268.0' font-size='15.75' fill='#0072B2' text-anchor='start' font-weight='500'>−k<tspan dy='2.5' font-size='13.2'>m</tspan></text><text x='434.0' y='134.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>ΔF<tspan dy='2.5' font-size='13.2'>b</tspan><tspan dy='-2.5' font-size='15.75'> = CP</tspan></text><text x='434.0' y='202.0' font-size='15.75' fill='#0072B2' text-anchor='start' font-weight='700'>ΔF<tspan dy='2.5' font-size='13.2'>m</tspan><tspan dy='-2.5' font-size='15.75'> = (1−C)P</tspan></text><text x='198.0' y='312.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='500'>δ<tspan dy='2.5' font-size='13.2'>b</tspan><tspan dy='-2.5' font-size='15.75'> (볼트 신장)</tspan></text><text x='354.0' y='312.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='500'>δ<tspan dy='2.5' font-size='13.2'>m</tspan></text><text x='434.0' y='72.0' font-size='15.75' fill='#3a4252' text-anchor='start' font-weight='600'>k<tspan dy='2.5' font-size='13.2'>m</tspan><tspan dy='-2.5' font-size='15.75'> = 3</tspan>k<tspan dy='2.5' font-size='13.2'>b</tspan><tspan dy='-2.5' font-size='15.75'> (C=0.25)</tspan></text></g></svg>",
+            "tabLabel": "체결 이음 하중-변형 선도"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-bolt-takes-all-load",
+            "belief": "볼트 이음에 외부 인장하중 \\(P\\) 가 걸리면 볼트 하중이 단순히 \\(F_i + P\\) 만큼 늘어난다고 생각합니다.",
+            "refute": "이음이 분리되기 전에는 부재의 압축이 먼저 풀리면서 외력의 \\((1 - C)P\\) 를 받아 주므로, 볼트에 추가되는 하중은 \\(C P\\) (보통 20~30 %)뿐입니다.",
+            "why": "자유물체도에서 부재 사이의 접촉 압축력을 빼먹고 외력이 볼트 축으로 직통한다고 그리기 때문입니다.",
+            "model": "볼트와 부재를 병렬 스프링으로 보고, 먼저 분리 여부(\\(n_0 > 1\\))를 확인한 뒤 분리 전에는 \\(F_b = F_i + C P\\), 분리 후에만 \\(F_b = P\\) 를 씁니다.",
+            "note": "이음이 분리되기 전에는 외력의 \\(C\\) 몫만 볼트에 추가되고 나머지 \\(1 - C\\) 몫은 부재 압축 감소로 흡수됩니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-fasteners-and-stiffness-b1",
+            "anchor": "볼트, 캡나사, 스터드볼트는 너트를 조여 볼트를 인장하고 피체결재를 압축하는 초기하중 \\(F_i\\)로 두 부재를 밀착 결합합니다.",
+            "prose": "기계 구조물을 분해 가능하게 결합하는 대표 체결구에는 관통 볼트, 6각머리 캡나사, 스터드볼트가 있습니다. 셋 모두 두 부재를 강하게 죄어 붙인다는 목적은 같지만 조립 환경에 따라 형태가 다릅니다. 특히 **스터드볼트**는 한쪽 끝을 하부 부재(예: 실린더 블록)에 영구적으로 박아 두고 반대쪽 끝에만 너트를 체결하므로, 정비를 위해 분해와 조립을 반복해도 하부 모재의 암나사산이 마모되거나 손상되지 않게 보호합니다.\n\n볼트 체결의 핵심 물리량은 너트를 돌려 볼트를 탄성적으로 늘어나게(인장 \\(+F_i\\)) 만드는 동시에 피체결 부재를 같은 크기로 눌러 압축(\\(-F_i\\))하는 **초기하중(예압, preload) \\(F_i\\)**입니다. 외력이 전혀 없는 조립 완료 상태에서도 볼트는 이미 큰 인장력을, 부재는 같은 크기의 압축력을 서로 맞대어 평형을 이루고 있습니다.",
+            "rigor": {
+              "title": "초기 체결 상태의 내력 평형 조건",
+              "chunks": [
+                "F_{b0} = +F_i, \\qquad F_{m0} = -F_i, \\qquad F_{b0} + F_{m0} = 0"
+              ],
+              "items": [
+                "예압의 존재 이유: 단순히 부품을 붙잡아 두는 것이 아니라 접합면에 큰 압축력을 미리 저장해 두어 외력이 걸려도 틈이 벌어지지 않고 볼트 응력 변동을 줄이기 위함입니다.",
+                "스터드볼트 선정 자리: 알루미늄이나 주철 하우징처럼 모재가 무르고 잦은 분해 정비가 필요한 엔진 헤드나 압력용기 플랜지에 우선 채택합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-joint",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fasteners-and-stiffness-b2",
+            "anchor": "예압으로 밀착된 플랜지에 외력 P가 걸리면 볼트와 부재가 병렬 스프링으로 거동해 볼트는 C 몫만 추가로 떠안습니다.",
+            "prose": "처음 볼트 이음을 배우면 «볼트를 강하게 조여 둔 플랜지에 외부 인장하중 \\(P\\)가 걸리면 그 힘이 전부 볼트에만 추가로 실리지 않나요?»라고 묻기 쉽습니다. 실제로는 그렇지 않습니다. 예압으로 두 부재가 꽉 눌려 밀착된 상태에서 외력 \\(P\\)가 이음을 잡아당기면, **볼트가 더 늘어나는 변위만큼 눌려 있던 피체결재의 압축이 함께 풀리며 외력을 나누어 받기 때문입니다.**\n\n즉, 볼트와 피체결 부재는 같은 변위 증분 \\(\\Delta\\delta\\)를 공유하는 **병렬 두 스프링**으로 모델링됩니다. 볼트 강성 \\(k_b\\)와 부재 강성 \\(k_m\\)의 합에서 볼트가 차지하는 비율을 **강성상수(joint stiffness constant) \\(C\\)**로 정의하면, 외력 \\(P\\)가 더해진 뒤 볼트 최종 하중 \\(F_b\\)와 부재 최종 하중 \\(F_m\\)은 다음과 같이 분배됩니다.\n\n\\(C = \\frac{k_b}{k_b + k_m}, \\qquad F_b = C P + F_i, \\qquad F_m = (1 - C)P - F_i\\)",
+            "rigor": {
+              "title": "병렬 스프링 분배식의 변위 적합 조건",
+              "chunks": [
+                "\\Delta\\delta = \\frac{P_b}{k_b} = \\frac{P_m}{k_m}, \\qquad P_b + P_m = P \\Rightarrow P_b = C P"
+              ],
+              "items": [
+                "부호 규약: 인장을 양(+), 압축을 음(-)으로 쓰므로 초기 체결 상태에서 부재 하중은 \\(-F_i\\)이고, 외력 \\(P\\)가 부재의 압축을 \\((1-C)P\\)만큼 풀어 주어 \\(F_m = (1-C)P - F_i\\)가 됩니다.",
+                "초학자 오해 해소: 피체결재가 볼트보다 단단할수록(\\(k_m \\gg k_b\\)) \\(C\\)가 작아져 외력의 대부분을 부재의 압축 해제가 흡수하고 볼트에 추가되는 힘은 작아집니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-joint",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fasteners-and-stiffness-b3",
+            "anchor": "볼트 강성 \\(k_b\\)는 무나사 축부와 나사부의 직렬 스프링으로, 부재 강성 \\(k_m\\)은 원뿔대 압축 영역 근사로 산정하며 대개 \\(k_m\\)이 훨씬 큽니다.",
+            "prose": "강성상수 \\(C\\)를 실제로 구하려면 볼트 강성 \\(k_b\\)와 부재 강성 \\(k_m\\)을 각각 계산해야 합니다. 볼트 자체의 강성 \\(k_b\\)는 죔길이(grip length) 안에 들어 있는 무나사 축부(단면적 \\(A_d\\), 길이 \\(\\ell_d\\))와 나사산 구간(인장응력면적 \\(A_t\\), 길이 \\(\\ell_t\\))이 **직렬로 이어진 스프링**으로 계산합니다.\n\n\\(\\frac{1}{k_b} = \\frac{1}{k_d} + \\frac{1}{k_t} = \\frac{\\ell_d}{A_d E_b} + \\frac{\\ell_t}{A_t E_b} \\Rightarrow k_b = \\frac{A_d A_t E_b}{A_d \\ell_t + A_t \\ell_d}\\)\n\n피체결 부재의 강성 \\(k_m\\)은 볼트머리와 너트 아래에서 압축응력이 죔길이 안쪽으로 약 \\(30^{\\circ}\\) 원뿔대(frustum) 모양으로 퍼진다고 보는 **원뿔대법**이나 무차원 계수 실험표로 구합니다. 금속 대 금속 일반 이음에서는 부재의 압축 단면적이 볼트 단면적보다 훨씬 넓으므로 대개 **\\(k_m \\gg k_b\\)**가 되어 \\(C\\)가 \\(0.15\\sim 0.30\\) 수준으로 작게 나옵니다.",
+            "rigor": {
+              "title": "볼트 직렬 강성과 원뿔대 부재 강성 경계",
+              "chunks": [
+                "k_b = \\frac{k_d k_t}{k_d + k_t}"
+              ],
+              "items": [
+                "직렬·병렬 구별: 볼트 내부(축부+나사부)와 적층 부재 판재들 사이는 같은 힘을 받으므로 **직렬**이고, 완성된 볼트(\\(k_b\\))와 전체 부재(\\(k_m\\))는 같은 변위를 겪으므로 **병렬**입니다.",
+                "강성 비대칭 이점: 가늘고 긴 볼트(낮은 \\(k_b\\))로 두껍고 단단한 강철 플랜지(높은 \\(k_m\\))를 체결할수록 \\(C\\)가 낮아져 정적·피로 하중 분담에 유리합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-joint-diagram",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-fasteners-and-stiffness-b4",
+            "anchor": "선형 하중 분배식은 부재에 잔류 압축력 \\(F_m < 0\\)이 남아 접합면이 붙어 있을 때만 성립하며, 분리 순간 볼트가 외력 전체를 떠안습니다.",
+            "prose": "병렬 스프링 분배식 \\(F_b = C P + F_i\\)에는 반드시 지켜야 할 물리적 경계 조건이 있습니다. 부재에 여전히 압축력이 남아 있어야(\\(F_m = (1 - C)P - F_i < 0\\)) 접합면이 밀착된 채 두 스프링이 함께 변형한다는 점입니다. 만약 외력 \\(P\\)가 너무 커져 \\(F_m = 0\\)에 도달하면 접합면이 벌어지면서 부재 스프링의 기여가 사라지고, 그 순간부터는 볼트가 외력 전체(\\(F_b = P\\))를 혼자 떠안아 급격한 항복이나 피로 파손으로 직결됩니다.\n\n따라서 볼트 이음 설계에서는 외력 작용 후에도 잔류 압축력이 유지되는지 검산하는 절차가 핵심이며, 전체 흐름은 아래 3단 조작 사다리를 따릅니다.\n\n| 단계 | 목표 | 핵심 조작 |\n|---|---|---|\n| 1단 (강성 분배) | 강성상수 \\(C\\) 산정 | 볼트 강성 \\(k_b\\)와 원뿔대 부재 강성 \\(k_m\\)으로 \\(C = \\frac{k_b}{k_b + k_m}\\) 계산 |\n| 2단 (동시 판정) | 최종 하중과 3대 안전계수 확인 | \\(F_b = C P + F_i\\), \\(F_m = (1 - C)P - F_i\\)로 \\(n_p, n_L, n_0\\) 동시 비교 |\n| 3단 (역산 선정) | 최소 예압과 볼트 등급 역선정 | 분리 방지(\\(n_0 > 1\\))와 피로 Goodman 한계를 동시에 만족하는 \\(F_i\\)와 등급 결정 |",
+            "rigor": {
+              "title": "미분리 조건과 분리 이후 비선형 전환",
+              "chunks": [
+                "F_m < 0 \\Leftrightarrow P < \\frac{F_i}{1 - C}"
+              ],
+              "items": [
+                "필수 검산: \\(F_b = C P + F_i\\)를 구한 직후 \\(F_m < 0\\)인지 확인하지 않으면, 이미 벌어진 이음에 선형 분배식을 오용해 볼트 응력을 크게 과소평가하게 됩니다.",
+                "임계 분리 하중: \\(P_0 = \\frac{F_i}{1 - C}\\)에서 접합면 압축이 정확히 0이 되며, \\(P > P_0\\) 구간에서는 예압 효과가 완전히 소멸해 \\(F_b = P\\)가 됩니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-joint-diagram",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-03",
+            "title": "접촉면 분리 후 강성 분담식 한계",
+            "prompt": "외력이 커져 플랜지 접촉면이 완전히 벌어진 뒤에도 처음의 강성상수 \\(C\\)로 볼트 하중을 계산해도 될까요?",
+            "answer": "아니요. 강성 분담식은 부재가 압축된 채 접촉할 때만 성립하며, 분리된 뒤에는 풀릴 부재 압축력이 없으므로 추가 외력 전부를 볼트가 단독 부담합니다.",
+            "objectives": [
+              "ch05-lo2"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "볼트-부재 강성 분담과 접합면 분리 판별",
+          "prompt": "강재 플랜지 볼트 이음에서 볼트 강성 \\(k_b\\) 계산 방식과 외력 인가 시 분리 전후 거동을 판정하는 첫 수를 고르시오.",
+          "slot1Label": "① 나사산 구간(\\(k_t\\))과 무나사 축부(\\(k_d\\))로 이루어진 단일 볼트의 등가 강성 \\(k_b\\) 합성 방식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "나사산 구간과 무나사 축부가 같은 축방향 변위를 공유한다고 보고 병렬 스프링 식 \\(k_b = k_t + k_d\\)로 합산합니다."
+            },
+            {
+              "id": "b",
+              "label": "무나사 축부의 강성이 나사산 구간보다 상대적으로 매우 크므로 나사산 강성 \\(k_t\\)만으로 볼트 전체 강성을 근사합니다."
+            },
+            {
+              "id": "c",
+              "label": "같은 축력이 통과하므로 직렬 합성 \\(\\frac{1}{k_b} = \\frac{1}{k_t} + \\frac{1}{k_d}\\)입니다."
+            }
+          ],
+          "slot2Label": "② 외력 \\(P\\)가 분리 한계 \\(P_0 = \\frac{F_i}{1 - C}\\)를 초과한 직후의 볼트 총 하중 \\(F_b\\)",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "접합면이 벌어져 볼트가 외력 전체(\\(F_b = P\\))를 단독 지지합니다."
+            },
+            {
+              "id": "y",
+              "label": "분리 이후에도 \\(F_b = CP + F_i\\)의 완만한 기울기 \\(C\\)를 따라 볼트 하중이 증가합니다."
+            },
+            {
+              "id": "z",
+              "label": "접합면 분리와 동시에 피체결재가 인장 하중을 분담해 볼트 하중 증가를 완화합니다."
+            }
+          ],
+          "ans1": "c",
+          "ans2": "x",
+          "okMsg": "볼트 내부 두 구간은 직렬 스프링으로 합성하며, 접합면이 분리된 뒤에는 볼트 하중이 기울기 1로 \\(F_b = P\\)가 됩니다.",
+          "errMsg": "볼트 내부 구간은 직렬 합성이고, 이음 분리 이후에는 부재 압축이 소멸해 볼트가 외력 100 %를 부담합니다.",
+          "objectives": [
+            "ch05-lo2"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch05-joint-stiffness",
+          "title": "직렬 볼트 강성과 병렬 이음 강성상수 기반의 외력 분배 검산",
+          "given": "축부 강성 \\(k_d = 1000\\,\\mathrm{MN/m}\\)과 나사부 강성 \\(k_t = 1500\\,\\mathrm{MN/m}\\)이 직렬로 연결된 볼트를 부재 강성 \\(k_m = 2400\\,\\mathrm{MN/m}\\)인 강철 플랜지에 초기하중 \\(F_i = 28\\,\\mathrm{kN}\\)으로 체결한 뒤 외부 인장하중 \\(P = 30\\,\\mathrm{kN}\\)을 가합니다.",
+          "objectives": [
+            "ch05-lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 축부와 나사부의 직렬 결합으로 구한 볼트 강성은 \\(k_b = \\frac{k_d k_t}{k_d + k_t} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(600\\,\\mathrm{MN/m}\\)",
+              "explain": "\\(k_b = \\frac{1000 \\times 1500}{1000 + 1500} = \\frac{1{,}500{,}000}{2500} = 600\\,\\mathrm{MN/m}\\)입니다."
+            },
+            {
+              "text": "2단계: 볼트와 부재의 병렬 이음 강성상수는 \\(C = \\frac{k_b}{k_b + k_m} =\\) ___BLANK_2___ 이므로 외력의 20 %만 볼트로 향합니다.",
+              "blankId": "B2",
+              "ans": "\\(0.20\\)",
+              "explain": "\\(C = \\frac{600}{600 + 2400} = \\frac{600}{3000} = 0.20\\)입니다."
+            },
+            {
+              "text": "3단계: 볼트 최종 하중은 \\(F_b = F_i + C P = 34\\,\\mathrm{kN}\\)이고, 부재 잔류 하중은 \\(F_m = (1 - C)P - F_i =\\) ___BLANK_3___ 이므로 잔류 압축력이 남아 이음이 벌어지지 않습니다.",
+              "blankId": "B3",
+              "ans": "\\(-4\\,\\mathrm{kN}\\)",
+              "explain": "\\(F_m = (1 - 0.20)\\times 30 - 28 = 24 - 28 = -4\\,\\mathrm{kN} < 0\\)이므로 선형 분담 조건이 유지됩니다."
+            }
+          ],
+          "prompt": "축부 강성 \\(k_d = 1000\\,\\mathrm{MN/m}\\)과 나사부 강성 \\(k_t = 1500\\,\\mathrm{MN/m}\\)이 직렬로 연결된 볼트를 부재 강성 \\(k_m = 2400\\,\\mathrm{MN/m}\\)인 강철 플랜지에 초기하중 \\(F_i = 28\\,\\mathrm{kN}\\)으로 체결한 뒤 외부 인장하중 \\(P = 30\\,\\mathrm{kN}\\)을 가할 때 등가 볼트 강성, 강성상수, 부재 잔류 하중을 구하시오."
+        }
+      },
+      {
+        "id": "sec-bolt-strength",
+        "num": "5.4절",
+        "heading": "볼트의 강도",
+        "topicTag": "보증강도, 보증하중, 볼트 등급, 피로 파손 위치",
+        "defaultAsset": "fig-05-proof-strength",
+        "assets": [
+          "fig-05-proof-strength",
+          "causal-ch05-fasteners"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-proof-strength",
+            "title": "보증강도, 항복강도, 인장강도 — 곡선 위의 세 높이",
+            "anchorText": "**1. 보증강도**",
+            "groundClass": "other",
+            "rationale": "교재 그림 5-20(응력-변형률 곡선의 보증강도 표시) 자리. 본문 「보증강도는 항복강도의 비례한도와 비슷하지만 약간 더 보수적」을 곡선 위 세 가로선의 서열로 보였다. 곡선은 Ramberg-Osgood 꼴(0.2 % 오프셋이 Sy 에 오게)로 생성기가 계산했고, 등급 8.8 의 비(600 : 660 : 830)를 썼지만 값은 적지 않아 절 mx(Sp = 600 MPa)의 답이 새지 않는다.",
+            "svg": "<svg data-gen='기계요소설계/figapply-1203d-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 17 640 329.5' role='img' aria-label='볼트 재료의 응력-변형률 곡선. 처음 직선 구간 끝 무렵의 보증강도 Sp(영구변형 없이 견디는 응력), 0.2 % 오프셋 직선(파선)이 곡선과 만나는 항복강도 Sy, 곡선 꼭대기의 인장강도 Sut 를 가로 파선으로 표시했다. 보증강도는 항복강도보다 조금 아래라 더 보수적이다'><g data-layer='main'><g class='axis'><line x1='104.0' y1='310.0' x2='501.0' y2='310.0' stroke='#3a4252' stroke-width='1.6'/><path d='M512.00 310.00 L501.00 315.50 L501.00 304.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g class='axis'><line x1='110.0' y1='316.0' x2='110.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 28.00 L115.50 39.00 L104.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><line x1='132.4' y1='310.0' x2='132.4' y2='316.0' stroke='#3a4252' stroke-width='1.4'/><text x='132.4' y='338.0' font-size='15.8' fill='#1f2933' text-anchor='middle'>0.2 %</text><line x1='104.0' y1='136.7' x2='110.0' y2='136.7' stroke='#3a4252' stroke-width='1.4'/><text x='98.0' y='142.7' font-size='15.8' fill='#1f2933' text-anchor='end'>S<tspan dy='2.5' font-size='84%'>p</tspan></text><line x1='104.0' y1='70.2' x2='110.0' y2='70.2' stroke='#3a4252' stroke-width='1.4'/><text x='98.0' y='76.2' font-size='15.8' fill='#1f2933' text-anchor='end'>S<tspan dy='2.5' font-size='84%'>ut</tspan></text><text x='520.0' y='316.0' font-size='15.8' fill='#1f2933' text-anchor='start'>ε</text><text x='124.0' y='34.0' font-size='15.8' fill='#1f2933' text-anchor='start'>σ</text><path d='M110.0 310.0 L110.2 308.8 L110.4 307.6 L110.7 306.4 L110.9 305.2 L111.1 304.0 L111.3 302.8 L111.6 301.6 L111.8 300.4 L112.0 299.2 L112.2 298.0 L112.5 296.8 L112.7 295.6 L112.9 294.4 L113.1 293.2 L113.4 292.0 L113.6 290.8 L113.8 289.6 L114.0 288.4 L114.3 287.2 L114.5 286.0 L114.7 284.8 L114.9 283.6 L115.2 282.4 L115.4 281.2 L115.6 280.0 L115.8 278.8 L116.0 277.6 L116.3 276.4 L116.5 275.2 L116.7 274.0 L116.9 272.8 L117.2 271.6 L117.4 270.4 L117.6 269.2 L117.8 268.0 L118.1 266.8 L118.3 265.6 L118.5 264.4 L118.7 263.2 L119.0 262.0 L119.2 260.8 L119.4 259.6 L119.6 258.4 L119.9 257.2 L120.1 256.1 L120.3 254.9 L120.5 253.7 L120.8 252.5 L121.0 251.3 L121.2 250.1 L121.4 248.9 L121.7 247.7 L121.9 246.5 L122.1 245.3 L122.3 244.1 L122.5 242.9 L122.8 241.7 L123.0 240.5 L123.2 239.3 L123.4 238.1 L123.7 236.9 L123.9 235.7 L124.1 234.5 L124.3 233.3 L124.6 232.1 L124.8 230.9 L125.0 229.7 L125.2 228.5 L125.5 227.3 L125.7 226.1 L125.9 224.9 L126.1 223.7 L126.4 222.5 L126.6 221.3 L126.8 220.1 L127.0 218.9 L127.3 217.7 L127.5 216.5 L127.7 215.3 L127.9 214.1 L128.2 212.9 L128.4 211.7 L128.6 210.5 L128.8 209.3 L129.1 208.1 L129.3 206.9 L129.5 205.7 L129.8 204.5 L130.0 203.3 L130.2 202.1 L130.4 200.9 L130.7 199.7 L130.9 198.5 L131.1 197.3 L131.4 196.1 L131.6 194.9 L131.8 193.7 L132.1 192.5 L132.3 191.3 L132.5 190.1 L132.8 188.9 L133.0 187.7 L133.3 186.5 L133.5 185.3 L133.8 184.1 L134.0 182.9 L134.3 181.7 L134.5 180.5 L134.8 179.3 L135.0 178.1 L135.3 176.9 L135.6 175.7 L135.8 174.5 L136.1 173.3 L136.4 172.1 L136.7 170.9 L137.0 169.7 L137.3 168.5 L137.6 167.3 L137.9 166.1 L138.2 164.9 L138.5 163.7 L138.9 162.5 L139.2 161.3 L139.6 160.1 L140.0 158.9 L140.3 157.7 L140.7 156.5 L141.1 155.3 L141.6 154.1 L142.0 152.9 L142.5 151.7 L142.9 150.5 L143.4 149.3 L143.9 148.1 L144.5 147.0 L145.0 145.8 L145.6 144.6 L146.2 143.4 L146.9 142.2 L147.5 141.0 L148.2 139.8 L149.0 138.6 L149.8 137.4 L150.6 136.2 L151.4 135.0 L152.3 133.8 L153.3 132.6 L154.3 131.4 L155.4 130.2 L156.5 129.0 L157.6 127.8 L158.9 126.6 L160.2 125.4 L161.6 124.2 L163.0 123.0 L164.6 121.8 L166.2 120.6 L167.9 119.4 L169.7 118.2 L171.7 117.0 L173.7 115.8 L175.8 114.6 L178.1 113.4 L180.5 112.2 L183.0 111.0 L185.7 109.8 L188.5 108.6 L191.5 107.4 L194.6 106.2 L198.0 105.0 L201.5 103.8 L205.2 102.6 L209.1 101.4 L213.2 100.2 L217.6 99.0 L222.2 97.8 L227.1 96.6 L232.2 95.4 L237.6 94.2 L243.3 93.0 L249.3 91.8 L255.7 90.6 L262.4 89.4 L269.4 88.2 L276.9 87.0 L284.7 85.8 L292.9 84.6 L301.6 83.4 L310.8 82.2 L320.4 81.0 L330.5 79.8 L341.2 78.6 L352.4 77.4 L364.2 76.2 L376.6 75.0 L389.7 73.8 L403.4 72.6 L417.8 71.4 L432.9 70.2 L437.5 70.3 L442.1 70.7 L446.7 71.3 L451.3 72.1 L455.9 73.1 L460.5 74.4 L465.1 75.9 L469.6 77.6 L474.2 79.6 L478.8 81.8' fill='none' stroke='#3a4252' stroke-width='2.4' stroke-linejoin='round'/><line class='guide' x1='110.0' y1='136.7' x2='150.2' y2='136.7' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><line class='guide' x1='110.0' y1='70.2' x2='432.9' y2='70.2' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><line class='guide' x1='168.0' y1='119.3' x2='445.3' y2='119.3' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><path d='M132.4 310.0 L173.4 90.4' fill='none' stroke='#0072B2' stroke-width='1.6' stroke-linejoin='round' stroke-dasharray='7 4' class='datum'/><text x='460.0' y='123.6' font-size='15.8' fill='#1f2933' text-anchor='middle'>S<tspan dy='2.5' font-size='84%'>y</tspan></text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-bolt-strength-b1",
+            "anchor": "볼트 규격은 영구변형 없이 견디는 보증강도 \\(S_p\\)와 보증하중 \\(F_p = S_p A_t\\)로 강도 등급을 지정합니다.",
+            "prose": "일반 구조용 강재는 항복강도 \\(S_y\\)를 기준으로 설계하지만, 체결용 볼트 규격표에서는 흔히 **보증강도(proof strength) \\(S_p\\)**를 핵심 강도 지표로 명시합니다. 보증강도는 볼트가 눈에 띄는 영구변형(항복) 없이 탄성적으로 버틸 수 있는 최대 축방향 하중인 **보증하중(proof load) \\(F_p = S_p A_t\\)**을 인장응력면적 \\(A_t\\)로 나눈 값입니다.\n\n물리적으로는 재료의 비례한도나 0.2 % 오프셋 항복강도보다 약간 더 보수적인 값(대략 \\(0.85\\,S_y\\sim 0.90\\,S_y\\))으로 정해집니다. 규격 체계에 따라 **SAE(등급 1~8.1)**, **ASTM**, 그리고 **미터계(강도 구분 4.6~12.9)**가 각각 볼트머리 각인 표시와 대응하는 \\(S_p, S_y, S_{ut}\\) 강도표를 제공합니다.",
+            "rigor": {
+              "title": "보증하중 계산과 권장 예압 비율",
+              "chunks": [
+                "F_p = S_p A_t, \\qquad F_i = 0.75\\,F_p \\text{ (재사용)} \\;\\text{또는}\\; 0.90\\,F_p \\text{ (영구)}"
+              ],
+              "items": [
+                "미터계 등급 해독: 예를 들어 10.9등급 볼트는 공칭 극한강도가 약 \\(10\\times 100 = 1000\\,\\mathrm{MPa}\\), 항복강도가 그 \\(90\\,\\%\\)인 약 \\(900\\,\\mathrm{MPa}\\)임을 뜻하며 실제 설계에는 표의 최소 보증강도 \\(S_p = 830\\,\\mathrm{MPa}\\)를 씁니다.",
+                "예압 기준선: 실무 권장 초기하중 \\(F_i\\)는 분해·재조립이 필요한 비영구 체결에서 \\(0.75\\,F_p\\), 영구 체결에서 \\(0.90\\,F_p\\)로 잡습니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-proof-strength",
+              "step": 0,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-bolt-strength-b2",
+            "anchor": "반복 하중을 받는 볼트는 응력집중계수가 2.1에서 2.3에 달하는 세 부위가 취약하며 실무 파손의 65 %가 너트 첫 나사산 맞물림부에서 발생합니다.",
+            "prose": "체결 볼트에 반복 인장하중이 작용하면 매끈한 축부 중간이 아니라 기하학적 단면 변화가 급격한 세 부위에 응력이 몰려 피로균열이 집중적으로 발생합니다. 이 세 취약 부위의 피로응력집중계수는 \\(2.1\\sim 2.3\\)에 이르며, 산업 현장 파손 통계가 보고하는 위치별 비율은 다음과 같습니다.\n\n| 파손 위치 | 실무 파손 비율 |\n|---|---|\n| 볼트머리 아래 필릿 | 15 % |\n| 나사산이 시작되는 지점(런아웃) | 20 % |\n| 너트의 첫 나사산이 물리는 지점 | 65 % |\n\n너트의 첫 번째 물림 나사산에 파손의 3분의 2가 집중되는 이유는, 볼트는 인장되어 늘어나고 너트는 압축되어 줄어들면서 하중의 상당 부분이 첫 1~2개 나사산에 불균등하게 몰리기 때문입니다.",
+            "rigor": {
+              "title": "볼트 피로 취약부 개선 설계 기법",
+              "chunks": [],
+              "items": [
+                "전조 나사 우위: 절삭 가공보다 냉간 전조(rolled thread)로 만든 나사산은 골 부위에 압축 잔류응력이 남아 피로응력집중계수 \\(K_f\\)를 크게 낮춰 줍니다.",
+                "하중 분배 개선: 볼트머리 아래 필릿 반경을 키우고, 나사산 끝단에 완만한 목(undercut)을 두거나 인장 너트를 쓰면 첫 나사산 하중 편중을 줄일 수 있습니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "fig-05-proof-strength",
+              "step": 1,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-04",
+            "title": "볼트 피로 최다 파손 위치",
+            "prompt": "실무에서 볼트 피로 파손이 가장 높은 비율(약 65 %)로 집중되는 위치는 어디인가요?",
+            "answer": "너트의 첫 나사산이 물리는 지점입니다. 하중 전달 집중과 나사 골 응력집중이 겹치기 때문입니다.",
+            "objectives": [
+              "ch05-lo4"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch05-proof-preload",
+          "title": "미터계 10.9등급 볼트의 보증하중과 재사용 체결 권장 예압 계산",
+          "given": "보증강도 \\(S_p = 830\\,\\mathrm{MPa}\\), 인장응력면적 \\(A_t = 115\\,\\mathrm{mm^{2}}\\)인 미터계 10.9등급 M14 볼트를 분해·재조립이 필요한 비영구 체결 기준으로 보증하중의 75 %까지 예압하려 합니다.",
+          "objectives": [
+            "ch05-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 볼트가 영구변형 없이 견딜 수 있는 보증하중은 \\(F_p = S_p A_t =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(95.45\\,\\mathrm{kN}\\)",
+              "explain": "\\(F_p = 830 \\times 115 = 95{,}450\\,\\mathrm{N} = 95.45\\,\\mathrm{kN}\\)입니다."
+            },
+            {
+              "text": "2단계: 비영구 체결 권장 비율 75 %를 적용한 목표 초기하중(예압)은 \\(F_i = 0.75 F_p =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(71.6\\,\\mathrm{kN}\\)",
+              "explain": "\\(F_i = 0.75 \\times 95.45 = 71.59 \\approx 71.6\\,\\mathrm{kN}\\)입니다."
+            }
+          ],
+          "prompt": "보증강도 \\(S_p = 830\\,\\mathrm{MPa}\\), 인장응력면적 \\(A_t = 115\\,\\mathrm{mm^{2}}\\)인 미터계 10.9등급 M14 볼트를 분해·재조립이 필요한 비영구 체결 기준으로 보증하중의 75 %까지 예압할 때 보증하중과 목표 초기하중을 구하시오."
+        }
+      },
+      {
+        "id": "sec-torque-preload",
+        "num": "5.5절",
+        "heading": "볼트토크와 볼트인장력의 관계",
+        "topicTag": "렌치 토크, 토크계수 K, 예압 산포, 신장량 측정",
+        "defaultAsset": "causal-ch05-fasteners",
+        "assets": [
+          "causal-ch05-fasteners"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-torque-friction",
+            "title": "볼트 체결 토크 T = K F_i d 의 마찰 손실과 예압 F_i 전환 비율",
+            "caption": "렌치 토크의 약 90 %는 자리면과 나사면 마찰에 쓰이고 약 10 %만 실제 볼트 예압으로 전환되므로 토크계수 K 관리가 중요합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 278' role='img' aria-label='렌치 체결 토크 T = K F_i d 중 약 50%가 자리면 마찰, 약 40%가 나사면 마찰로 소모되고 약 10%만 볼트 예압 F_i로 전환되는 에너지 분배 막대와 윤활별 K 값 비교 도판'><g data-layer='main'><text data-emph='title' x='320' y='26' font-size='16.4' fill='#1f2933' text-anchor='middle' font-weight='700'>체결 토크 (T = K F<tspan dy='2.5' font-size='13.2'>i</tspan><tspan dy='-2.5'> d)의 마찰 손실과 예압 분배</tspan></text><rect data-group='body' x='30' y='52' width='290' height='54' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.8'/><text x='175' y='85' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='600'>자리면(볼트 머리, 너트) 마찰 ≈ 50 %</text><rect data-group='body' x='320' y='52' width='232' height='54' fill='#dcebf6' stroke='#0072B2' stroke-width='1.8'/><text x='436' y='85' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='600'>나사면 마찰 ≈ 40 %</text><rect data-group='body' x='552' y='52' width='58' height='54' fill='#dcf2ed' stroke='#0f766e' stroke-width='1.8'/><text x='581' y='85' font-size='15.75' fill='#0f766e' text-anchor='middle' font-weight='600'>10 %</text><text x='581' y='132' font-size='15.75' fill='#0f766e' text-anchor='middle' font-weight='600'>예압 F<tspan dy='2.5' font-size='13.2'>i</tspan></text><rect x='30' y='152' width='280' height='126' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.4'/><text x='170' y='184' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='600'>대표 토크계수 K (윤활 상태)</text><text x='50' y='224' font-size='15.75' fill='#0f766e' text-anchor='start'>윤활, 아연도금: K ≈ 0.15 ~ 0.20</text><text x='50' y='252' font-size='15.75' fill='#D55E00' text-anchor='start'>무도금 건조 강재: K ≈ 0.30</text><rect x='330' y='152' width='280' height='126' rx='8' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.4'/><text x='470' y='184' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='600'>윤활 변화의 실무 영향</text><text x='470' y='226' font-size='15.75' fill='#334150' text-anchor='middle'>같은 토크 T라도 K가 절반이면</text><text x='470' y='252' font-size='15.75' fill='#334150' text-anchor='middle'>예압 F<tspan dy='2.5' font-size='13.2'>i</tspan><tspan dy='-2.5'> 가 2배로 급증</tspan></text></g></svg>",
+            "groundClass": "process"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-05-torque-coef-uncertainty",
+            "belief": "볼트 체결 토크 공식 \\(T = K F_i d\\) 에서 \\(K = 0.20\\) 은 나사 윤활 여부와 무관한 물리 상수라고 생각합니다.",
+            "refute": "토크의 약 90 % 가 마찰로 소비되므로 무윤활, 윤활, 도금 상태에 따라 K 가 약 0.15~0.30 범위로 크게 달라집니다.",
+            "why": "문제에서 관행적으로 0.20 을 주어 K 가 기하 상수처럼 보이기 때문입니다.",
+            "model": "도금과 윤활 조건이 다르면 표의 K 값을 확인하고, 정밀 조임이 필요할 때는 토크법 대신 신장량이나 각도법을 검토합니다.",
+            "note": "체결 토크 계수 K 는 마찰 지배 값이므로 윤활 조건 변화에 따른 예압 산포가 큽니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-torque-preload-b1",
+            "anchor": "조립된 볼트는 구멍 속에 매몰되어 신장량을 직접 재기 어려우므로 실무에서는 렌치 토크로 초기하중을 간접 제어합니다.",
+            "prose": "볼트 이음의 안전과 피로 수명은 목표 초기하중 \\(F_i\\)를 얼마나 정확히 심어 넣는지에 달려 있습니다. 그러나 조립이 끝난 볼트의 나사산과 축부는 부재 구멍 속에 완전히 가려져 있어, 볼트가 실제로 몇 마이크로미터 늘어났는지 직접 재어 초기하중을 확인하기 어렵습니다.\n\n이 때문에 산업 현장에서는 토크렌치, 충격렌치, 또는 너트회전각법(turn-of-the-nut) 등을 사용해 **외부에서 가하는 렌치 토크 \\(T\\)로 원하는 초기하중 \\(F_i\\)를 간접적으로 만들어 냅니다.** 설계자는 반대로 주어진 렌치 토크로부터 실제 형성되는 초기하중을 추정할 때도 같은 토크-예압 관계식을 사용합니다.",
+            "rigor": {
+              "title": "예압 제어 방식의 정확도 스펙트럼",
+              "chunks": [],
+              "items": [
+                "토크법의 위치: 토크렌치 방식은 현장에서 가장 빠르고 간편하지만 마찰 계수 변동에 직접 노출되어 예압 산포가 큽니다.",
+                "고정밀 대안: 항공기·엔진 커넥팅로드·압력용기 같은 핵심 체결부에서는 초음파 신장 측정, 마이크로미터 전장 측정, 하중 지시 와셔, 또는 항복점 조임법으로 예압을 직접 관리합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 2,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-torque-preload-b2",
+            "anchor": "나사면과 자리면 마찰의 이론 토크식을 무차원 토크계수 \\(K\\) 하나로 뭉친 근사식 \\(T = K F_i d\\)가 실무 표준으로 쓰입니다.",
+            "prose": "너트를 조일 때 렌치가 이겨 내야 하는 저항은 세 몫의 합입니다. 볼트를 축방향으로 실제로 늘리는 순수 체결 일(보통 전체 토크의 약 10 % 내외), 나사산 경사면의 마찰(약 40 %), 그리고 너트나 볼트머리 밑면(자리면)의 마찰(약 50 %)입니다. 리드각, 나사산각, 나사면 마찰계수 \\(f\\), 자리면 마찰계수 \\(f_c\\)를 모두 담은 이론 토크식은 복잡하지만, 표준 나사 기하에서 모든 무차원 항을 **토크계수(torque coefficient) \\(K\\)** 하나로 묶어 놓아도 실험값과 잘 맞습니다.\n\n\\(T = K F_i d\\)\n\n여기서 \\(T\\)는 렌치 토크(\\(\\mathrm{N\\cdot m}\\)), \\(F_i\\)는 만들어지는 초기하중(\\(\\mathrm{N}\\)), \\(d\\)는 볼트의 공칭 바깥지름(\\(\\mathrm{m}\\))입니다. 나사면과 자리면의 마찰계수가 대표값 약 \\(0.15\\)일 때 이론식을 계산하면 \\(K\\)가 자연스럽게 \\(0.20\\) 부근으로 떨어집니다.",
+            "rigor": {
+              "title": "토크 근사식의 단위 정합과 에너지 배분",
+              "chunks": [
+                "T = K F_i d"
+              ],
+              "items": [
+                "단위 실수 차단: \\(d\\)가 \\(\\mathrm{mm}\\)로, \\(F_i\\)가 \\(\\mathrm{kN}\\)으로 주어질 때 \\(1\\,\\mathrm{kN} \\times 1\\,\\mathrm{mm} = 1\\,\\mathrm{N\\cdot m}\\)이므로 단위를 미리 \\(\\mathrm{N}\\)과 \\(\\mathrm{m}\\)로 맞추거나 \\(\\mathrm{kN\\cdot mm} = \\mathrm{N\\cdot m}\\) 환산을 검산합니다.",
+                "마찰 지배성: 전체 렌치 토크의 약 85~90 %가 나사면과 자리면 마찰로 소모되므로, 마찰 상태가 조금만 바뀌어도 같은 토크에서 얻어지는 초기하중이 크게 달라집니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-torque-preload-b3",
+            "anchor": "토크계수 K는 표면 처리와 윤활 상태에 따라 0.16에서 0.30까지 크게 변하며, 조건 미상 시 기본값 0.20을 쓰고 산포를 감안합니다.",
+            "prose": "토크계수 \\(K\\)는 볼트 나사면과 자리면의 표면 처리 및 윤활 조건에 따라 크게 달라집니다. 대표적인 실무 값은 무도금 건조 흑피 볼트 **0.30**, 아연도금 **0.20**, 기계유 윤활 **0.18**, 카드뮴 도금 **0.16** 수준이며, 표면 조건이 명시되지 않았을 때는 **\\(K = 0.20\\)**을 표준 기본값으로 씁니다.\n\n주의할 점은 같은 로트(lot)의 볼트에 똑같은 토크 \\(T\\)를 가해도 나사산 표면 거칠기와 윤활막 편차 때문에 실제 얻어지는 초기하중 \\(F_i\\)의 표준편차가 평균의 수 %에서 십몇 %까지 흩어진다는 사실입니다. 따라서 \\(T = K F_i d\\)는 정밀한 절대 공식이 아니라 신뢰할 만한 **근사 추정식**으로 다루어야 하며, 무도금 볼트에 임의로 오일을 바른 채 기존 토크로 조이면 \\(K\\)가 급감해 볼트가 과체결로 항복할 수 있음을 명심해야 합니다.",
+            "rigor": {
+              "title": "표면 조건별 K 값과 윤활 오용 사고 방지",
+              "chunks": [],
+              "items": [
+                "과체결 위험: 건조 기준(\\(K = 0.30\\))으로 지정된 토크를 윤활 볼트(\\(K = 0.18\\))에 그대로 가하면 초기하중 \\(F_i = \\frac{T}{Kd}\\)가 \\(1.67\\)배로 치솟아 체결 도중 볼트가 항복하거나 파단할 수 있습니다.",
+                "저체결 위험: 반대로 윤활 기준 토크로 녹슨 볼트를 조이면 마찰이 토크를 다 먹어 버려 예압이 부족해지고 운전 중 접합면 분리와 풀림이 발생합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 2,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-05",
+            "title": "체결 토크 산포와 정밀 예압 제어",
+            "prompt": "같은 토크렌치로 같은 토크 \\(T\\)까지 조였는데도 볼트마다 실제 예압 \\(F_i\\)가 크게 흩어지는 주된 원인은 무엇이며, 정밀 이음에서는 어떻게 극복하나요?",
+            "answer": "나사면과 자리면의 마찰계수 산포가 토크계수 \\(K\\)를 크게 바꾸기 때문이며, 정밀 이음에서는 볼트 신장량을 직접 측정해 예압을 제어합니다.",
+            "objectives": [
+              "ch05-lo3"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "체결 토크 근사식 \\(T = K F_i d\\)에서 토크계수 \\(K\\)의 역할",
+          "prompt": "같은 호칭지름 \\(d\\)의 M16 볼트를 목표 예압 \\(F_i\\)까지 조일 때 윤활 상태가 바뀐 상황의 첫 수를 고르시오.",
+          "slot1Label": "① 무도금 건조 볼트(\\(K = 0.30\\))에 윤활제를 발라 \\(K = 0.15\\)로 낮추고 같은 토크 \\(T\\)로 조였을 때의 결과",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "예압 \\(F_i = \\frac{T}{Kd}\\)가 두 배로 뛰어 항복 위험이 커집니다."
+            },
+            {
+              "id": "b",
+              "label": "마찰 저항이 줄어든 만큼 체결 예압 \\(F_i\\)도 절반으로 감소해 이음이 쉽게 벌어집니다."
+            },
+            {
+              "id": "c",
+              "label": "렌치로 가한 체결 토크 \\(T\\)가 동일하므로 윤활 상태가 바뀌어도 예압 \\(F_i\\)는 유지됩니다."
+            }
+          ],
+          "slot2Label": "② 볼트 조립 시 체결 토크의 상당 부분(약 80~90 %)이 소모되는 주된 경로",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "볼트 축부의 순수 탄성 신장 에너지로 90 % 이상 전환됩니다."
+            },
+            {
+              "id": "y",
+              "label": "나사면 마찰과 너트 자리면(와셔) 마찰에 소모됩니다."
+            },
+            {
+              "id": "z",
+              "label": "피체결재의 열팽창 변형을 억제하는 압축 에너지로 소모됩니다."
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "토크계수 K가 절반으로 줄면 같은 토크에서 예압이 두 배로 뛰어 과체결 위험이 생기며, 실제 렌치 토크의 대부분은 나사면과 자리면 마찰 극복에 쓰입니다.",
+          "errMsg": "\\(F_i = \\frac{T}{K d}\\)이므로 \\(K\\)가 줄어들면 같은 \\(T\\)에서 \\(F_i\\)가 반비례해 급증합니다.",
+          "objectives": [
+            "ch05-lo3"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch05-torque-k",
+          "title": "볼트 표면 마찰 조건에 따른 목표 예압 달성 렌치 토크 비교",
+          "given": "공칭 바깥지름 \\(d = 14\\,\\mathrm{mm}\\)인 M14 볼트에 초기하중 \\(F_i = 45\\,\\mathrm{kN}\\)을 부여하려 합니다. 아연도금(\\(K = 0.20\\)) 상태와 무도금 건조(\\(K = 0.30\\)) 상태에서 필요한 렌치 토크를 비교합니다.",
+          "objectives": [
+            "ch05-lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 아연도금(\\(K = 0.20\\)) 상태에서 토크 근사식 \\(T = K F_i d\\)에 대입하면 필요 렌치 토크는 ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(126\\,\\mathrm{N\\cdot m}\\)",
+              "explain": "\\(T = 0.20 \\times 45{,}000 \\times 0.014 = 126\\,\\mathrm{N\\cdot m}\\)입니다."
+            },
+            {
+              "text": "2단계: 같은 예압을 무도금 건조(\\(K = 0.30\\)) 상태에서 얻으려면 필요 렌치 토크는 ___BLANK_2___ 로 50 % 더 커집니다.",
+              "blankId": "B2",
+              "ans": "\\(189\\,\\mathrm{N\\cdot m}\\)",
+              "explain": "\\(T = 0.30 \\times 45{,}000 \\times 0.014 = 189\\,\\mathrm{N\\cdot m}\\)이며, 늘어난 63 \\(\\mathrm{N\\cdot m}\\)은 전부 마찰 극복에 쓰입니다."
+            }
+          ],
+          "prompt": "아연도금(\\(K = 0.20\\)) 상태와 무도금 건조(\\(K = 0.30\\)) 상태에서 필요한 렌치 토크를 비교하시오."
+        }
+      },
+      {
+        "id": "sec-static-safety-factors",
+        "num": "5.6절",
+        "heading": "초기하중이 있는 이음에 정적 인장하중이 가해질 때",
+        "topicTag": "총 볼트하중과 보증하중의 비교, 외력 배수와 접합면 분리",
+        "defaultAsset": "causal-ch05-fasteners",
+        "assets": [
+          "causal-ch05-fasteners"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-05-static-sf-compare",
+            "title": "예압 볼트 이음의 세 정적 지표와 외력 증가 시 한계",
+            "caption": "현재 볼트력의 여유와 접합면이 벌어질 때까지 늘릴 수 있는 외력의 배수는 서로 다른 값입니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 296' role='img' aria-label='예압 볼트 이음의 보증하중비 n_p, 하중계수 n_L, 분리 안전계수 n_0 세 카드와 예압 고정 시 한계를 비교한 도판'><g data-layer='main'><text data-emph='title' x='320' y='26' font-size='16.4' fill='#1f2933' text-anchor='middle' font-weight='700'>예압 볼트 이음의 3대 정적 안전계수 비교</text><rect data-group='body' x='18' y='46' width='194' height='190' rx='8' fill='#dcebf6' stroke='#0072B2' stroke-width='1.9'/><text x='115' y='74' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='600'>1. 보증하중비 n<tspan dy='2.5' font-size='13.2'>p</tspan></text><g class='frac'><text x='86.84' y='118' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#1f2933' font-weight='400'>n<tspan dy='2.5' font-size='13.2'>p</tspan><tspan dy='-2.5'> =</tspan></text><g class='frac'><text x='138.07' y='108.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='400'>F<tspan dy='2.5' font-size='13.2'>p</tspan></text><line x1='98.1' y1='114.19' x2='178.05' y2='114.19' stroke='#1f2933' stroke-width='1.02' stroke-linecap='butt'/><text x='138.07' y='131.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='400'>C P + F<tspan dy='2.5' font-size='13.2'>i</tspan></text></g></g><text x='115' y='168' font-size='15.75' fill='#334150' text-anchor='middle'>현재 총 볼트 하중이</text><text x='115' y='192' font-size='15.75' fill='#334150' text-anchor='middle'>보증하중 F<tspan dy='2.5' font-size='13.2'>p</tspan><tspan dy='-2.5'> 이하인지</tspan></text><text x='115' y='216' font-size='15.75' fill='#334150' text-anchor='middle'>현재 총하중 기준</text><rect data-group='body' x='223' y='46' width='194' height='190' rx='8' fill='#dcf2ed' stroke='#0f766e' stroke-width='1.9'/><text x='320' y='74' font-size='15.75' fill='#0f766e' text-anchor='middle' font-weight='600'>2. 하중계수 n<tspan dy='3.6' font-size='70%'>L</tspan></text><g class='frac'><text x='296.45' y='118' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#1f2933' font-weight='400'>n<tspan dy='3.6' font-size='70%'>L</tspan><tspan dy='-3.6'> =</tspan></text><g class='frac'><text x='343.07' y='108.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='400'>F<tspan dy='2.5' font-size='13.2'>p</tspan><tspan dy='-2.5'> − </tspan>F<tspan dy='2.5' font-size='13.2'>i</tspan></text><line x1='307.72' y1='114.19' x2='378.43' y2='114.19' stroke='#1f2933' stroke-width='1.02' stroke-linecap='butt'/><text x='343.07' y='131.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='400'>C P</text></g></g><text x='320' y='168' font-size='15.75' fill='#334150' text-anchor='middle'>예압 F<tspan dy='2.5' font-size='13.2'>i</tspan><tspan dy='-2.5'>를 고정한 채</tspan></text><text x='320' y='192' font-size='15.75' fill='#334150' text-anchor='middle'>분리 전 외력 배수</text><text x='320' y='216' font-size='15.75' fill='#334150' text-anchor='middle'>외력 단독 증폭 기준</text><rect data-group='body' x='428' y='46' width='194' height='190' rx='8' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.9'/><text x='525' y='74' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='600'>3. 분리 안전계수 n<tspan dy='3.6' font-size='70%'>0</tspan></text><g class='frac'><text x='496.84' y='118' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#1f2933' font-weight='400'>n<tspan dy='3.6' font-size='70%'>0</tspan><tspan dy='-3.6'> =</tspan></text><g class='frac'><text x='548.07' y='108.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='400'>F<tspan dy='2.5' font-size='13.2'>i</tspan></text><line x1='508.1' y1='114.19' x2='588.05' y2='114.19' stroke='#1f2933' stroke-width='1.02' stroke-linecap='butt'/><text x='548.07' y='131.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#1f2933' font-weight='400'>P(1 − C)</text></g></g><text x='525' y='168' font-size='15.75' fill='#334150' text-anchor='middle'>접합면 잔류압축이 0이</text><text x='525' y='192' font-size='15.75' fill='#334150' text-anchor='middle'>되어 벌어지는 한계</text><text x='525' y='216' font-size='15.75' fill='#334150' text-anchor='middle'>n<tspan dy='3.6' font-size='70%'>0</tspan><tspan dy='-3.6'> = 1에서 분리 시작</tspan></text><rect x='18' y='250' width='604' height='46' rx='6' fill='#f8fafc' stroke='#b91c1c' stroke-width='1.5'/><text x='320' y='279' font-size='15.75' fill='#b91c1c' text-anchor='middle' font-weight='600'>예압 고정 · 외력 증가 시 분리와 보증하중 도달 중 먼저 닿는 한계를 확인합니다.</text></g></svg>",
+            "groundClass": "process"
+          }
+        ],
+        "pitfalls": [],
+        "beats": [
+          {
+            "id": "sec-static-safety-factors-b1",
+            "anchor": "보증하중비 \\(n_p\\)는 현재 볼트력의 여유를 나타냅니다. 하중계수 \\(n_L\\)은 예압을 고정하고 접촉을 유지하는 모형에서 정의한 외력 배수입니다.",
+            "prose": "앞 절에서 구한 하중 분배식 \\(F_b = C P + F_i\\)와 \\(F_m = (1 - C)P - F_i\\)를 실제 정적 설계 판정에 적용하려면 볼트의 보증하중과 접합면 분리를 모두 따져야 합니다. 보증하중 \\(F_p=S_p A_t\\)은 영구변형 없이 견뎌야 하는 규격 하중입니다. 실제 항복하중과 구별합니다.\n\n- **보증하중비 \\(n_p\\)**: 접촉을 유지할 때 볼트에 걸린 총하중 \\(C P + F_i\\) 대비 보증하중 \\(S_p A_t\\)의 비율로, \\(n_p = \\frac{S_p A_t}{C P + F_i}\\)입니다.\n- **하중계수(load factor) \\(n_L\\)**: 이미 조여 놓은 초기하중 \\(F_i\\)는 고정된 채 외부 인장하중 \\(P\\)만 몇 배까지 늘어나야 볼트 하중이 보증하중 \\(S_p A_t\\)에 도달하는지 묻는 지표로, \\(C(n_L P) + F_i = S_p A_t\\)에서 \\(n_L = \\frac{S_p A_t - F_i}{C P}\\)를 얻습니다.",
+            "rigor": {
+              "title": "n_p와 n_L의 물리적 역할 구분",
+              "chunks": [
+                "n_p = \\frac{S_p A_t}{C P + F_i}, \\qquad n_L = \\frac{S_p A_t - F_i}{C P}"
+              ],
+              "items": [
+                "수치 차이 이유: \\(F_i\\)가 고정된 상태에서 외력 \\(P\\)의 \\(C\\) 몫만 볼트 여유분(\\(S_p A_t - F_i\\))을 깎아먹으므로, 보통 \\(n_L\\)은 \\(n_p\\)보다 훨씬 크게 나옵니다.",
+                "적용 한계: \\(n_L\\) 식은 외력이 \\(n_L P\\)까지 커질 때도 접합면이 벌어지지 않는다고 가정하므로, \\(n_L > n_0\\)이면 보증하중 도달보다 분리가 먼저 일어남을 뜻합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 2,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-static-safety-factors-b2",
+            "anchor": "이음분리 안전계수 \\(n_0 = \\frac{F_i}{P(1-C)}\\)는 부재의 잔류 압축력이 0으로 사라져 틈이 벌어지기 전까지의 외력 배수 여유입니다.",
+            "prose": "볼트 자체가 항복하지 않더라도 피체결 부재 사이의 압축(죔하중)이 완전히 사라져 접합면이 벌어지면 이음은 기능을 상실합니다. 압력용기나 파이프 플랜지에서는 개스킷 틈새로 유체가 누설되고, 구조 체결부에서는 분리 직후 볼트가 외력 전체를 혼자 떠안으며 충격·피로 위험이 급증하기 때문입니다.\n\n외력이 \\(n_0 P\\)로 커졌을 때 부재 하중이 정확히 0이 되는 조건 \\((1 - C)(n_0 P) - F_i = 0\\)에서 **이음분리 안전계수(joint-separation factor) \\(n_0\\)**를 얻습니다.\n\n\\(n_0 = \\frac{F_i}{P(1 - C)}\\)\n\n초기하중 \\(F_i\\)를 키우면 \\(n_p\\)와 \\(n_L\\)은 분모가 커지거나 분자가 줄어 낮아지지만, 반대로 분리 안전계수 \\(n_0\\)는 정비례해 올라가는 상충 관계가 나타납니다.",
+            "rigor": {
+              "title": "예압 증가에 따른 항복 여유와 분리 여유의 트레이드오프",
+              "chunks": [
+                "n_0 = \\frac{F_i}{P(1 - C)}"
+              ],
+              "items": [
+                "설계 상충: 예압 \\(F_i\\)가 너무 작으면 \\(n_0 < 1\\)로 접합면이 벌어지고, 예압이 너무 크면 볼트가 보증강도에 바짝 다가서 \\(n_p\\)와 \\(n_L\\)이 깎입니다.",
+                "최적 예압 영역: 실무에서 보증하중의 75~90 %로 높은 예압을 권장하는 까닭은, \\(C\\)가 작아 \\(n_L\\) 여유가 넉넉한 편인 반면 분리 방지(\\(n_0 > 1\\))와 피로 억제가 훨씬 치명적이기 때문입니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 1,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-static-safety-factors-b3",
+            "anchor": "예압이 일정하면 보증하중에 이르는 외력과 분리를 일으키는 외력을 비교합니다. 현재 하중비 \\(n_p\\)를 그대로 외력 배수로 쓰면 안 됩니다.",
+            "prose": "접촉이 유지될 때 \\(F_b=F_i+CP\\)입니다. 외력만 키우면 \\(n_L\\)과 \\(n_0\\) 중 작은 쪽에서 첫 한계에 닿습니다. 분리된 뒤에는 부재 압축력이 0이고 \\(F_b=P\\)입니다.\n\n| 기준 | 보증하중비 \\(n_p\\) | 하중계수 \\(n_L\\) | 분리 안전계수 \\(n_0\\) |\n|---|---|---|---|\n| 판정 수식 | \\(\\frac{S_p A_t}{C P + F_i}\\) | \\(\\frac{S_p A_t - F_i}{C P}\\) | \\(\\frac{F_i}{P(1 - C)}\\) |\n| 기준 상태 | 볼트 총응력이 보증강도 도달 | 예압 고정 후 외력 \\(P\\) 증가로 보증하중 도달 | 부재 압축력이 0이 되어 접합면 틈 발생 |\n| 설계 해석 | 예압과 외력을 합친 현재 강도 여유 | 접촉 유지 시 외력 배수 | 개스킷 누설과 볼트 단독 부담 진입 한계 |",
+            "rigor": {
+              "title": "3대 안전계수 동시 판정 체크리스트",
+              "chunks": [],
+              "items": [
+                "외력 0 극한: 외력 \\(P = 0\\)인 조립 직후에도 \\(n_p = \\frac{S_p A_t}{F_i}\\)는 유한한 값을 가지며, 권장 예압 \\(F_i = 0.75\\,F_p\\)이면 조립 직후 \\(n_p = 1.33\\)입니다.",
+                "분리 여유가 작으면 예압을 높이는 방안을 검토하되 보증하중을 넘지 않는지도 확인합니다. 다른 값이 같을 때 부재 강성을 키우면 \\(C\\)가 줄어들어 오히려 분리 외력 \\(\\frac{F_i}{1-C}\\)이 감소합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 2,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-06",
+            "title": "현재 보증하중비와 외력 배수의 차이",
+            "prompt": "볼트 이음에서 보증하중비 \\(n_p\\)와 하중계수 \\(n_L\\)은 똑같이 보증하중 \\(S_p A_t\\)를 쓰는데 무엇이 다른가요?",
+            "answer": "\\(n_p\\)는 현재 총 볼트 하중에 대한 보증하중의 비입니다. \\(n_L\\)은 접합면이 닫힌 선형 모형에서 예압을 고정한 채 외력을 키워 보증하중에 이르는 배수입니다. 분리가 먼저 일어나면 그 뒤의 하중 관계를 다시 세워야 합니다.",
+            "objectives": [
+              "ch05-lo4"
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "볼트 이음 3대 정적 안전계수(\\(n_p, n_L, n_0\\)) 구분",
+          "prompt": "예압 \\(F_i\\)와 외력 \\(P\\)가 작용하는 정적 인장 볼트 이음에서 세 안전계수의 물리적 의미를 가르는 첫 수를 고르시오.",
+          "slot1Label": "① 접합면이 분리되지 않는다는 가정에서 외력 \\(P\\)만 몇 배까지 키워야 볼트가 보증강도 \\(S_p\\)에 도달하는지 나타내는 하중계수 \\(n_L\\)의 식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(n_L = \\frac{S_p A_t}{C P + F_i}\\)입니다."
+            },
+            {
+              "id": "b",
+              "label": "\\(n_L = \\frac{S_p A_t - F_i}{C P}\\)입니다."
+            },
+            {
+              "id": "c",
+              "label": "\\(n_L = \\frac{F_i}{P(1 - C)}\\)입니다."
+            }
+          ],
+          "slot2Label": "② 세 안전계수 가운데 접합면에 틈이 벌어지는 순간을 판정하는 지표",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "항복 안전계수 \\(n_p\\)(예압과 외력을 동시에 증폭한 비)입니다."
+            },
+            {
+              "id": "y",
+              "label": "하중계수 \\(n_L\\)(보증하중과 예압 차이를 외력 몫으로 나눈 비)입니다."
+            },
+            {
+              "id": "z",
+              "label": "분리 안전계수 \\(n_0 = \\frac{F_i}{P(1 - C)}\\)입니다."
+            }
+          ],
+          "ans1": "b",
+          "ans2": "z",
+          "okMsg": "\\(n_L\\)은 초기하중 \\(F_i\\)를 고정한 채 외력 \\(P\\)의 여유 배수를 재므로 \\(\\frac{S_p A_t - F_i}{C P}\\)이며, 접합면 분리는 \\(n_0 = \\frac{F_i}{P(1-C)}\\)로 판정합니다. \\(n_0<n_L\\)이면 분리 이후의 하중 분담을 다시 계산합니다.",
+          "errMsg": "\\(n_p\\)는 총하중 대비 보증강도 비, \\(n_L\\)은 예압 고정 시 외력 배수, \\(n_0\\)는 부재 압축력 소멸 기준입니다.",
+          "objectives": [
+            "ch05-lo4"
+          ]
+        },
+        "workedExample": {
+          "id": "we-ch05-static-sf",
+          "title": "압력용기 덮개 볼트 이음의 3대 정적 안전계수 계산과 지배 모드 판정",
+          "given": "강성상수 \\(C = 0.22\\), 보증하중 \\(S_p A_t = 92\\,\\mathrm{kN}\\), 초기하중 \\(F_i = 50\\,\\mathrm{kN}\\)인 압력용기 덮개 볼트 이음에 정적 외력 \\(P = 40\\,\\mathrm{kN}\\)이 작용합니다. 보증하중비 \\(n_p\\), 하중계수 \\(n_L\\), 분리 안전계수 \\(n_0\\)를 모두 구합니다.",
+          "objectives": [
+            "ch05-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 볼트 총하중 \\(F_b = C P + F_i = 0.22 \\times 40 + 50 = 58.8\\,\\mathrm{kN}\\)이므로 보증항복 안전계수는 \\(n_p = \\frac{S_p A_t}{C P + F_i} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(1.56\\)",
+              "explain": "\\(n_p = \\frac{92}{58.8} = 1.565 \\approx 1.56\\)입니다."
+            },
+            {
+              "text": "2단계: 초기하중 \\(F_i\\)를 고정한 채 외력 배수 항복 여유를 재는 하중계수는 \\(n_L = \\frac{S_p A_t - F_i}{C P} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(4.77\\)",
+              "explain": "\\(n_L = \\frac{92 - 50}{0.22 \\times 40} = \\frac{42}{8.8} = 4.773 \\approx 4.77\\)입니다."
+            },
+            {
+              "text": "3단계: 접합면 분리 안전계수는 \\(n_0 = \\frac{F_i}{P(1 - C)} =\\) ___BLANK_3___ 입니다. \\(n_p\\)가 숫자로는 가장 작지만 예압이 일정하면 분리에 먼저 닿습니다.",
+              "blankId": "B3",
+              "ans": "\\(1.60\\)",
+              "explain": "\\(n_0 = \\frac{50}{40 \\times (1 - 0.22)} = \\frac{50}{31.2} = 1.603 \\approx 1.60\\)입니다. 분리 외력은 약 64.10 kN입니다. 그때 볼트력도 약 64.10 kN으로 보증하중 92 kN보다 작습니다. \\(n_L\\)은 접촉 관계를 연장한 계산값입니다."
+            }
+          ],
+          "prompt": "보증하중비 \\(n_p\\), 하중계수 \\(n_L\\), 분리 안전계수 \\(n_0\\)를 모두 구하시오."
+        }
+      },
+      {
+        "id": "sec-gasket-fatigue-shear",
+        "num": "5.7절",
+        "heading": "개스킷 이음, 반복 인장하중, 전단이음",
+        "topicTag": "개스킷 이음, 반복 인장 피로, 교번응력, 전단, 지압, 인장 파단",
+        "defaultAsset": "causal-ch05-fasteners",
+        "assets": [
+          "causal-ch05-fasteners"
+        ],
+        "diagrams": [],
+        "pitfalls": [
+          {
+            "id": "pit-05-preload-amplitude",
+            "belief": "볼트 예압 \\(F_i\\) 를 더 세게 조일수록 외력에 의한 볼트 교번응력 진폭 \\(\\sigma_a\\) 가 점점 더 작아진다고 오해합니다.",
+            "refute": "이음이 분리되지 않는 한 \\(\\sigma_a = \\frac{C P}{2 A_t}\\) 는 \\(F_i\\) 와 무관하게 일정하며, 과도한 예압은 오히려 평균응력 \\(\\sigma_m\\) 을 높여 정적 여유를 줄입니다.",
+            "why": "예압이 있을 때가 없을 때(외력 전부 부담)보다 진폭이 작다는 사실을, 예압을 계속 키울수록 진폭이 더 줄어든다고 확대 해석하기 때문입니다.",
+            "model": "예압 \\(F_i\\) 의 역할은 이음을 끝까지 붙여 두어 \\(C P\\) 분담 상태를 유지하는 것으로 정리하고, 분리 방지 하한과 볼트 항복 상한 사이에서 예압을 결정합니다.",
+            "note": "예압은 이음 분리를 막아 외력 분담을 유지하는 역할이며, 분리 전 구간에서 \\(\\sigma_a\\) 는 \\(F_i\\) 와 무관합니다."
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-gasket-fatigue-shear-b1",
+            "anchor": "유연한 개스킷을 끼우면 직렬 부재 강성 \\(k_m\\)이 급감해 강성상수 \\(C\\)가 1에 가까워지고 외력이 볼트에 거의 그대로 실립니다.",
+            "prose": "압력용기 뚜껑이나 배관 플랜지처럼 유체 누설을 막기 위해 두 금속 부재 사이에 고무, 코르크, 연질 섬유 **개스킷(gasket)**을 끼우는 이음이 많습니다. 이때 금속 플랜지와 개스킷은 같은 압축력을 받는 직렬 스프링이므로 전체 부재 강성 \\(\\frac{1}{k_m} = \\frac{1}{k_{\\text{flange}}} + \\frac{1}{k_{\\text{gasket}}}\\)은 훨씬 유연한 개스킷의 강성에 지배됩니다.\n\n결과적으로 \\(k_m\\)이 볼트 강성 \\(k_b\\)에 비해 극단적으로 작아지면서 강성상수 \\(C = \\frac{k_b}{k_b + k_m}\\)가 1에 가까워집니다. 이 때문에 일반 금속 대 금속 이음(\\(C \\approx 0.2\\))과 달리 유연 개스킷 이음에서는 외력 \\(P\\)가 부재로 분산되지 못하고 볼트에 거의 전량(\\(CP \\approx P\\)) 전달되어 정적·피로 하중 부담이 급격히 커집니다.",
+            "rigor": {
+              "title": "개스킷 이음의 강성 붕괴와 금속 접촉 설계 대책",
+              "chunks": [
+                "k_{\\text{gasket}} \\ll k_b \\Rightarrow k_m \\approx k_{\\text{gasket}} \\Rightarrow C \\to 1"
+              ],
+              "items": [
+                "O-링 홈 설계 이점: 고압 플랜지에서 전면 연질 개스킷 대신 홈 안에 O-링을 넣고 금속 플랜지 면끼리 직접 맞닿게(confined gasket) 설계하면 높은 \\(k_m\\)과 낮은 \\(C\\)를 유지하면서도 기밀을 확보할 수 있습니다.",
+                "주의 사항: 유연 개스킷은 시간이 지나며 크리프 이완으로 초기하중 \\(F_i\\)가 빠지기 쉬워 재체결 관리가 필요합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 3,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-gasket-fatigue-shear-b2",
+            "anchor": "반복 인장 이음은 미분리 예압을 확보해야 볼트 교번응력이 \\(\\frac{CP}{2A_t}\\)로 억제되며, 미분리 범위에서 예압을 더 키우면 평균응력만 올라갑니다.",
+            "prose": "외력이 \\(0\\)과 \\(P\\) 사이를 오가는 **반복 인장하중 이음**에서는 볼트 응력이 최소 \\(\\sigma_i = \\frac{F_i}{A_t}\\)와 최대 \\(\\sigma_{\\max} = \\frac{F_i + C P}{A_t}\\) 사이를 주기적으로 변동합니다. 여기에 [[ch04:sec-fatigue-criteria|4장]]의 변동응력 분해와 수정 Goodman 선을 적용하되 두 가지 차이를 반드시 지켜야 합니다. 첫째, 공칭 교번응력 \\(\\sigma_a\\)를 그대로 대입할 때는 나사골 피로응력집중계수 \\(K_f\\)가 이미 반영된 **볼트 전용 완전보정 피로강도 \\(S_e\\)**(4장의 일반 Marin \\(S_e\\)을 쓸 때는 \\(\\sigma_a\\)에 \\(K_f\\) 반영 필수)를 써야 합니다. 둘째, 볼트 피로에서는 예압 \\(\\sigma_i\\)가 고정된 채 외력 \\(P\\)만 증폭되므로 하중선이 원점이 아닌 \\((\\sigma_i, 0)\\)에서 기울기 1로 출발하며, 미분리 및 보증강도 미달 전제에서 볼트 피로 안전계수는 다음과 같습니다.\n\n\\(\\sigma_a = \\frac{C P}{2 A_t}, \\qquad \\sigma_m = \\sigma_i + \\sigma_a, \\qquad n_f = \\frac{S_e(S_{ut} - \\sigma_i)}{\\sigma_a(S_{ut} + S_e)}\\)\n\n초기하중이 부족해 접합면이 벌어지면 볼트가 외력 \\(P\\) 전부를 받아 교번응력 진폭이 \\(\\frac{P}{2A_t}\\)로 치솟아 피로 파손이 빨라집니다. 반면 이음이 벌어지지 않을 만큼 충분한 예압을 확보하면 볼트는 외력의 \\(C\\) 몫만 겪어 \\(\\sigma_a\\)가 작게 유지됩니다. 단, 이미 미분리 조건을 만족하는 상태에서 예압 \\(F_i\\)를 더 키워도 \\(\\sigma_a\\)는 더 줄어들지 않고 평균응력 \\(\\sigma_m\\)만 커져 피로·항복 여유가 오히려 깎입니다.",
+            "rigor": {
+              "title": "볼트 피로 하중선과 예압의 이중 효과",
+              "chunks": [
+                "\\sigma_a = \\frac{C P}{2 A_t}, \\qquad \\sigma_m = \\sigma_i + \\sigma_a, \\qquad n_f = \\frac{S_e(S_{ut} - \\sigma_i)}{\\sigma_a(S_{ut} + S_e)}"
+              ],
+              "items": [
+                "하중선 시작점 차이: 예압 \\(\\sigma_i\\)가 고정된 채 외력만 커지므로 \\((\\sigma_i, 0)\\)에서 기울기 1로 출발하는 볼트 전용 Goodman 식 \\(n_f = \\frac{S_e(S_{ut} - \\sigma_i)}{\\sigma_a(S_{ut} + S_e)}\\)을 쓰며, 원점 비례식 \\(\\frac{1}{n_f} = \\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_{ut}}\\)을 그대로 대입하면 오차가 크게 벌어집니다.",
+                "나사골 \\(K_f\\) 반영 주의: 공칭 \\(\\sigma_a = \\frac{CP}{2A_t}\\)를 쓸 때는 \\(K_f\\)가 이미 나누어진 볼트 등급별 완전보정 피로강도 \\(S_e\\) 표값을 사용해야 하며, 4장의 일반 재료 Marin \\(S_e\\)을 쓴다면 반드시 \\(K_f\\)를 반영해야 합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 2,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-gasket-fatigue-shear-b3",
+            "anchor": "접합면에 나란한 전단 볼트·리벳 이음은 볼트 전단, 판재 지압, 판재 순단면 인장 파단 세 모드를 각각 검토해 최소 허용하중을 잡습니다.",
+            "prose": "앞선 절들은 볼트 축방향 인장 이음을 다루었지만, 철골 구조물이나 브래킷 체결처럼 하중이 접합면과 나란한 방향(전단)으로 걸리는 **전단 볼트·리벳 이음**도 실무에서 매우 흔합니다. 전단 이음에서는 하중이 한 가지 방식으로만 파손을 일으키지 않으므로, 아래 세 가지 대표 파손 모드의 허용 하중을 각각 계산해 가장 작은 값(지배 모드)으로 안전을 판정합니다.\n\n- **볼트(리벳) 전단 파손**: 볼트 축 단면이 전단응력 \\(\\tau = \\frac{F}{A_s}\\)으로 잘리는 모드입니다(나사부가 전단면에 걸치지 않도록 죔길이 안쪽에 매끈한 축부가 놓이게 설계합니다).\n- **판재 지압(bearing) 파손**: 볼트 원통면이 판재 구멍 벽면을 짓눌러 구멍이 타원형으로 찌그러지는 투영면적 압축응력 \\(\\sigma_b = \\frac{F}{t d}\\) 모드입니다.\n- **판재 순단면 인장 파단**: 구멍을 뚫어 폭이 줄어든 판재 순단면 \\(A_{\\mathrm{net}} = (w - n_h d)t\\)(\\(w\\): 판 폭, \\(t\\): 판 두께, \\(n_h\\): 해당 인장 단면선 위의 볼트 구멍 개수, \\(d\\): 구멍 지름)이 인장응력으로 끊어지는 모드입니다.",
+            "rigor": {
+              "title": "전단 이음 3대 파손 모드 검산식",
+              "chunks": [
+                "\\tau = \\frac{F}{A_s}, \\qquad \\sigma_{\\mathrm{bearing}} = \\frac{F}{t d}, \\qquad \\sigma_{\\mathrm{net}} = \\frac{F}{(w - n_h d)t}"
+              ],
+              "items": [
+                "나사부 전단면 배제 원칙: 전단면이 나사산 구간을 지나면 유효 단면적이 줄고 응력집중이 심해지므로 반드시 무나사 축부(shank)가 전단면을 가로지르게 볼트 길이를 선정합니다.",
+                "편심 전단 확장: 외력 작용선이 볼트군 도심을 지나지 않으면 직접 전단력과 모멘트에 의한 회전 전단력을 벡터 합산해 가장 큰 하중을 받는 외곽 볼트를 판정합니다."
+              ]
+            },
+            "stageState": {
+              "assetId": "causal-ch05-fasteners",
+              "step": 3,
+              "dimOthers": false
+            }
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch05-07",
+            "title": "미분리 상태에서 예압 추가 증가의 피로 효과",
+            "prompt": "반복 인장 볼트 이음이 이미 벌어지지 않을 만큼 충분한 예압을 가진 상태에서, 예압 \\(F_i\\)를 더 키우면 교번응력 \\(\\sigma_a\\)와 평균응력 \\(\\sigma_m\\)은 각각 어떻게 변하나요?",
+            "answer": "이미 미분리 상태이므로 교번응력 \\(\\sigma_a = \\frac{CP}{2A_t}\\)는 변하지 않고 평균응력 \\(\\sigma_m\\)만 증가합니다.",
+            "objectives": [
+              "ch05-lo4"
+            ]
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch05-fatigue-bolt",
+          "title": "미분리 반복 인장 볼트 이음의 예압응력, 교번응력, 평균응력 산출",
+          "given": "강성상수 \\(C = 0.24\\), 인장응력면적 \\(A_t = 157\\,\\mathrm{mm^{2}}\\)인 M16 볼트를 초기하중 \\(F_i = 62.8\\,\\mathrm{kN}\\)으로 체결한 이음에 외력이 \\(0\\)과 \\(P = 31.4\\,\\mathrm{kN}\\) 사이를 반복합니다(부재 잔류 하중 \\(F_m = -38.9\\,\\mathrm{kN} < 0\\), 미분리 유지). 볼트의 초기응력 \\(\\sigma_i\\), 교번응력 \\(\\sigma_a\\), 평균응력 \\(\\sigma_m\\)을 구합니다.",
+          "objectives": [
+            "ch05-lo2",
+            "ch05-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 초기하중에 의해 볼트에 미리 걸려 있는 예압 응력은 \\(\\sigma_i = \\frac{F_i}{A_t} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(400\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_i = \\frac{62{,}800}{157} = 400.0\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "2단계: 미분리 조건에서 볼트가 겪는 교번응력 진폭은 \\(\\sigma_a = \\frac{C P}{2 A_t} =\\) ___BLANK_2___ 로 매우 작게 억제됩니다.",
+              "blankId": "B2",
+              "ans": "\\(24.0\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_a = \\frac{0.24 \\times 31{,}400}{2 \\times 157} = \\frac{7536}{314} = 24.0\\,\\mathrm{MPa}\\)입니다."
+            },
+            {
+              "text": "3단계: 예압 응력 위에 교번 진폭을 더한 볼트의 평균응력은 \\(\\sigma_m = \\sigma_i + \\sigma_a =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(424\\,\\mathrm{MPa}\\)",
+              "explain": "\\(\\sigma_m = 400 + 24.0 = 424\\,\\mathrm{MPa}\\)이며, 이후 피로 안전계수는 나사골 \\(K_f\\)가 반영된 볼트 전용 완전보정 피로강도 \\(S_e\\)와 예압 고정 하중선 식 \\(n_f = \\frac{S_e(S_{ut} - \\sigma_i)}{\\sigma_a(S_{ut} + S_e)}\\)으로 검토합니다(4장 일반 Marin \\(S_e\\) 사용 시 \\(K_f\\) 반영 필수)."
+            }
+          ],
+          "prompt": "볼트의 초기응력 \\(\\sigma_i\\), 교번응력 \\(\\sigma_a\\), 평균응력 \\(\\sigma_m\\)을 구하시오."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "df-power-screw",
+        "kind": "derivation",
+        "topic": "동력나사",
+        "name": "사각 동력나사 올림·내림 토크와 효율",
+        "appliesTo": "축하중 F 를 들어 올리거나 내리는 동력나사의 필요 토크, 자립 조건, 효율을 구할 때",
+        "latex": [
+          "T_R = \\frac{F d_m}{2}\\left(\\frac{\\ell + \\pi f d_m}{\\pi d_m - f \\ell}\\right)"
+        ],
+        "variables": {
+          "T_R": "하중을 올리는 데 필요한 나사 토크",
+          "T_L": "하중을 내리는 데 필요한 나사 토크",
+          "F": "축방향 하중",
+          "d_m": "나사의 평균지름",
+          "l": "리드(1회전당 축방향 이동 거리)",
+          "f": "나사면 마찰계수"
+        },
+        "derivationSteps": [
+          {
+            "text": "나사산 한 바퀴를 기울기 \\(\\tan\\lambda = \\frac{\\ell}{\\pi d_m}\\) 인 빗면으로 펼치고, 하중을 밀어 올릴 때의 힘 평형을 세웁니다.",
+            "equations": [
+              "P_R = F\\frac{\\sin\\lambda + f\\cos\\lambda}{\\cos\\lambda - f\\sin\\lambda} = F\\frac{\\ell + \\pi f d_m}{\\pi d_m - f \\ell}"
+            ]
+          },
+          {
+            "text": "수평력 \\(P_R\\) 에 팔 길이 \\(\\frac{d_m}{2}\\) 를 곱해 올림 토크를, 마찰 방향을 뒤집어 내림 토크를 얻습니다.",
+            "equations": [
+              "T_R = \\frac{F d_m}{2}\\left(\\frac{\\ell + \\pi f d_m}{\\pi d_m - f \\ell}\\right)",
+              "T_L = \\frac{F d_m}{2}\\left(\\frac{\\pi f d_m - \\ell}{\\pi d_m + f\\ell}\\right)"
+            ]
+          },
+          {
+            "text": "마찰이 없을 때 토크 \\(T_0 = \\frac{F \\ell}{2\\pi}\\) 와 비교해 효율을 구하며, \\(\\pi f d_m > \\ell\\) 이면 자립(self-locking)합니다.",
+            "equations": [
+              "e = \\frac{T_0}{T_R} = \\frac{F \\ell}{2\\pi T_R}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "칼라(collar) 마찰이 있으면 \\(T_c = \\frac{F f_c d_c}{2}\\) 를 별도로 더합니다.",
+          "사다리꼴(Acme) 나사는 반각 \\(\\alpha\\) 에 의해 마찰계수 f 를 \\(\\frac{f}{\\cos\\alpha}\\) 로 바꿉니다."
+        ],
+        "notes": "자립이 되는 동력나사의 효율은 언제나 50 % 미만입니다(\\(\\pi f d_m > \\ell\\)).",
+        "sectionRef": "sec-power-screws"
+      },
+      {
+        "id": "df-joint-stiffness",
+        "kind": "derivation",
+        "topic": "볼트 이음의 하중 분배",
+        "name": "강성상수 C와 볼트·부재의 최종 하중",
+        "appliesTo": "초기하중이 있는 볼트 이음에 외부 인장하중 P가 추가될 때, 볼트와 부재가 각각 얼마나 하중을 나눠 받는지 구할 때",
+        "latex": [
+          "C = \\frac{k_b}{k_b+k_m}"
+        ],
+        "variables": {
+          "F_i": "초기하중(볼트의 초기 인장력 = 부재의 초기 압축력)",
+          "P": "이음에 가해지는 외부 인장하중",
+          "k_b": "볼트의 강성",
+          "k_m": "부재의 강성",
+          "C": "이음의 강성상수",
+          "F_b": "볼트에 생기는 최종 인장하중",
+          "F_m": "부재에 생기는 최종 압축하중(부재가 분리되지 않는 한 음수)"
+        },
+        "derivationSteps": [
+          {
+            "text": "볼트와 부재를 병렬 두 스프링으로 보면 외력 P 에 따른 둘의 변형량 변화가 같습니다.",
+            "equations": [
+              "\\frac{\\Delta F_b}{k_b} = \\frac{\\Delta F_m}{k_m}"
+            ]
+          },
+          {
+            "text": "힘의 평형 \\(P = P_b + P_m\\)(각각의 몫)과 변형량 관계를 연립하면 외력이 강성 비율대로 나뉩니다.",
+            "equations": [
+              "P_b = \\frac{k_b}{k_b+k_m}P = CP, \\quad P_m = (1-C)P"
+            ]
+          },
+          {
+            "text": "초기하중을 더하면 최종 하중이고, 부재가 아직 압축(\\(F_m < 0\\))일 때만 유효합니다.",
+            "equations": [
+              "F_b = F_i + CP",
+              "F_m = -F_i + (1-C)P"
+            ]
+          }
+        ],
+        "assumptions": [
+          "볼트와 부재 모두 선형 탄성 범위 안에서 거동합니다.",
+          "여러 볼트가 하중을 균등하게 나눠 받는다고 가정합니다.",
+          "부재가 압축 상태를 유지합니다(\\(F_m\\) < 0) — 그렇지 않으면 이음이 벌어집니다."
+        ],
+        "notes": "\\(k_m\\)이 \\(k_b\\)보다 훨씬 크면 C 가 작아 볼트의 추가 몫 CP 가 작고, 이것이 초기하중이 볼트를 «보호»하는 원리입니다.",
+        "sectionRef": "sec-fasteners-and-stiffness"
+      },
+      {
+        "id": "df-bolt-stiffness",
+        "kind": "summary",
+        "topic": "볼트와 부재의 강성",
+        "name": "볼트 강성 및 Frustum 부재 강성",
+        "appliesTo": "조임 이음의 강성상수 C 를 구하기 위해 \\(k_b\\) 와 \\(k_m\\) 을 산출할 때",
+        "latex": [
+          "\\frac{1}{k_b} = \\frac{\\ell_t}{A_t E} + \\frac{\\ell_d}{A_d E}"
+        ],
+        "variables": {
+          "k_b": "볼트 축방향 강성",
+          "A_d, A_t": "공칭 단면적과 인장응력 면적",
+          "k_m": "피체결 부재 압축 강성",
+          "E": "재료의 탄성계수",
+          "\\ell_d, \\ell_t": "체결 길이 내 나사 없는 몸통 길이와 나사부 길이"
+        },
+        "derivationSteps": [
+          "볼트는 나사 없는 몸통과 나사부가 직렬 스프링처럼 작동하므로 유연도(강성의 역수)를 합합니다: \\(\\frac{1}{k_b} = \\frac{\\ell_t}{A_t E} + \\frac{\\ell_d}{A_d E}\\)",
+          "부재 압축 영역은 반각 \\(\\alpha = 30^\\circ\\) 원추대(frustum) 모델로 근사하며, 같은 재료 대칭 이음의 닫힌 식은 \\(k_m = \\frac{0.5774\\pi E d}{2\\ln(5 r_f)}\\) (단, \\(r_f = \\frac{0.5774 \\ell + 0.5 d}{0.5774 \\ell + 2.5 d}\\)) 입니다."
+        ],
+        "assumptions": [
+          "두 부재가 같은 재료이고 와셔 지름이 \\(d_w = 1.5 d\\) 일 때의 표준 닫힌 식입니다.",
+          "서로 다른 재료의 판이 겹쳐 있으면 각 원추대 층을 직렬로 합성합니다."
+        ],
+        "notes": "강성상수 \\(C = \\frac{k_b}{k_b + k_m}\\) 를 줄이려면 볼트는 가늘고 길게(순응), 부재는 두껍고 단단하게 설계합니다.",
+        "sectionRef": "sec-fasteners-and-stiffness"
+      },
+      {
+        "id": "df-bolt-safety-factors",
+        "kind": "derivation",
+        "topic": "초기하중이 있는 이음의 안전 판정",
+        "name": "항복 안전계수, 하중계수, 이음분리 안전계수",
+        "appliesTo": "초기하중이 있는 볼트 이음에 정적 외부 인장하중 P가 걸릴 때, 세 가지 서로 다른 파손 방식에 대한 안전계수를 각각 구할 때",
+        "latex": [
+          "n_p = \\frac{S_{p}A_{t}}{CP+F_i}"
+        ],
+        "variables": {
+          "S_p": "볼트의 보증강도",
+          "A_t": "볼트의 인장응력면적",
+          "n_p": "항복 안전계수 — 볼트 응력이 보증강도를 넘지 않는지",
+          "n_L": "하중계수 — 초기하중은 그대로 두고 외력만 몇 배까지 견디는지",
+          "n_0": "이음분리 안전계수 — 부재의 죔이 완전히 풀리기까지 몇 배 여유가 있는지"
+        },
+        "derivationSteps": [
+          {
+            "text": "볼트 응력 \\(\\frac{CP+F_i}{A_t}\\)이 보증강도 \\(S_p\\)에 이를 때를 기준으로 항복 안전계수를 얻습니다.",
+            "equations": [
+              "n_p = \\frac{S_{p}A_{t}}{CP+F_i}"
+            ]
+          },
+          {
+            "text": "조립 때 고정된 \\(F_i\\)는 두고 외력만 \\(n_L\\)배로 키워 항복에 이르는 조건이 하중계수입니다.",
+            "equations": [
+              "n_L = \\frac{S_{p}A_{t}-F_i}{CP}"
+            ]
+          },
+          {
+            "text": "부재 하중 \\(F_m = -F_i + (1-C)P\\)이 0 이 되는 외력과 실제 외력 P 의 비가 이음분리 안전계수입니다.",
+            "equations": [
+              "n_0 = \\frac{F_i}{P(1-C)}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "정적(반복되지 않는) 인장하중을 가정합니다 — 반복 하중은 4장의 Goodman 선으로 별도 판정합니다.",
+          "볼트 여러 개가 하중을 균등하게 나눠 받는다고 가정합니다."
+        ],
+        "notes": "초기하중을 키우면 \\(n_p\\)와 \\(n_L\\)은 낮아지고 \\(n_0\\)은 커져, 그 사이에서 초기하중을 정합니다.",
+        "sectionRef": "sec-static-safety-factors"
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "pr4",
+      "ramp": 1,
+      "section": "sec-thread-standards",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 줄 수와 피치를 곱해 리드를 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "피치 p = 2 mm 인 3줄나사의 리드와 너트 1회전 시 축방향 이동 거리를 구하시오.",
+      "relatedFormulas": [],
+      "solutionTemplate": "구할 것: 리드 \\ell\\ [\\mathrm{mm}] · 조건: p = 2\\ \\mathrm{mm},\\ \\text{3줄나사}\nn줄나사의 리드는 피치의 n배입니다.\n\n___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\ell = n\\,p\\)",
+          "answer": "\\ell = 3\\times2 = 6\\ \\mathrm{mm}",
+          "explanation": "너트를 한 바퀴 돌리면 나사산 세 줄이 동시에 한 칸씩 밀리므로, 한줄나사(리드=피치=2 mm)보다 세 배 빠르게 전진합니다 — 힘은 그만큼 덜 나지만 조립 속도가 빨라집니다."
+        }
+      ],
+      "expectedOutput": "",
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch05-lo1"
+      ]
+    },
+    {
+      "id": "pr1",
+      "ramp": 1,
+      "section": "sec-fasteners-and-stiffness",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 강성값과 초기하중, 외력을 공식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "어느 볼트 이음의 볼트 강성 \\(k_b\\) = 900 \\(\\mathrm{MN/m}\\), 부재 강성 \\(k_m\\) = 2700 \\(\\mathrm{MN/m}\\), 초기하중 \\(F_i\\) = 18 kN입니다. 외부 인장하중 P = 20 kN이 걸릴 때 강성상수 C와 볼트·부재의 최종 하중을 구하세요.",
+      "relatedFormulas": [
+        "df-joint-stiffness"
+      ],
+      "solutionTemplate": "구할 것: C,\\ F_b,\\ F_m\\ [\\mathrm{kN}] · 조건: k_b = 900\\ \\mathrm{MN/m},\\ k_m = 2700\\ \\mathrm{MN/m},\\ F_i = 18\\ \\mathrm{kN},\\ P = 20\\ \\mathrm{kN}\n먼저 강성상수를 구합니다.\n\n___BLANK_1___\n\n볼트와 부재의 최종 하중을 구합니다.\n\n___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(C = \\frac{k_b}{k_b+k_m}\\)",
+          "answer": "C = \\frac{900}{900+2700} = \\frac{900}{3600} = 0.25",
+          "explanation": "부재가 볼트보다 세 배 뻣뻣해 C가 0.25로 작게 나옵니다 — 외력의 대부분이 부재로 갑니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(F_b=F_i+CP\\), \\(F_m=-F_i+(1-C)P\\)",
+          "answer": "F_b = 18+0.25\\times20 = 23\\ \\mathrm{kN}, \\quad F_m = -18+0.75\\times20 = -3\\ \\mathrm{kN}",
+          "explanation": "\\(F_m\\)이 여전히 음수(압축)이므로 부재는 아직 죔 상태를 유지합니다 — 이음이 벌어지지 않았다는 뜻입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch05-lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch05-pr-proof-load-basic",
+      "section": "sec-bolt-strength",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "보증강도 \\(S_p = 600\\,\\mathrm{MPa}\\), 인장응력면적 \\(A_t = 84.3\\,\\mathrm{mm^2}\\) 인 볼트의 보증하중 \\(F_p\\) [kN]을 구하시오.",
+      "solutionTemplate": "구할 것: 보증하중 F_p\\ [\\mathrm{kN}]\nF_p = S_p A_t = (600)(84.3) \\times 10^{-3} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "보증강도에 인장응력면적을 곱한 뒤 1000으로 나눠 kN 으로 바꿉니다.",
+          "answer": "50.6 kN",
+          "explanation": "\\(600 \\times 84.3 = 50580\\,\\mathrm{N}\\) 이므로 약 \\(50.6\\,\\mathrm{kN}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch05-lo4"
+      ]
+    },
+    {
+      "id": "pr2",
+      "ramp": 1,
+      "section": "sec-torque-preload",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 토크계수와 초기하중, 지름을 근사식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "지름 d = 12 mm 볼트에 초기하중 \\(F_i = 25\\,\\mathrm{kN}\\), 토크계수 K = 0.2 로 예압을 줄 때 필요한 렌치 토크 T 를 구하시오.",
+      "relatedFormulas": [],
+      "solutionTemplate": "구할 것: 체결 토크 T\\ [\\mathrm{N\\cdot m}] · 조건: d = 12\\ \\mathrm{mm},\\ F_i = 25\\ \\mathrm{kN},\\ K = 0.2\n\\(T = K F_i d\\)에 대입합니다(단위를 N, m로 맞춥니다).\n\n___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "d = 0.012 m, \\(F_i\\) = 25 kN을 N 단위로 바꿔 대입합니다",
+          "answer": "T = 0.2\\times25000\\times0.012 = 60\\ \\mathrm{N\\cdot m}",
+          "explanation": "이 근사식은 나사면과 자리면 마찰을 하나의 계수 K로 뭉뚱그린 것이라, 실제로 얻어지는 초기하중은 시편마다 상당히 흩어집니다 — «정확한 값»이 아니라 «믿을 만한 근삿값»입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch05-lo3"
+      ]
+    },
+    {
+      "id": "pr3",
+      "ramp": 1,
+      "section": "sec-static-safety-factors",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 세 안전계수를 각각의 정의식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "C = 0.25, P = 20 kN, \\(F_i = 18\\,\\mathrm{kN}\\), \\(S_p A_t = 75.9\\,\\mathrm{kN}\\) 인 볼트 이음의 항복 안전계수 \\(n_p\\), 하중계수 \\(n_L\\), 이음분리 안전계수 \\(n_0\\) 와 지배 안전계수를 구하시오.",
+      "relatedFormulas": [
+        "df-bolt-safety-factors"
+      ],
+      "solutionTemplate": "구할 것: n_p,\\ n_L,\\ n_0\\text{ 및 지배 계수} · 조건: C = 0.25,\\ P = 20\\ \\mathrm{kN},\\ F_i = 18\\ \\mathrm{kN},\\ S_p A_t = 75.9\\ \\mathrm{kN}\n표: 볼트 이음 제원 | 강성비 \\(C\\) | 외력 \\(P\\) | 초기체결력 \\(F_i\\) | 보증하중 \\(S_p A_t\\) // 주어진 값 | \\(0.25\\) | \\(20\\,\\mathrm{kN}\\) | \\(18\\,\\mathrm{kN}\\) | \\(75.9\\,\\mathrm{kN}\\)\n보증하중비부터 구합니다.\n\n___BLANK_1___\n\n하중계수를 구합니다.\n\n___BLANK_2___\n\n이음분리 안전계수를 구하고 셋을 비교합니다.\n\n___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(n_p=\\frac{S_pA_t}{CP+F_i}\\)",
+          "answer": "n_p = \\frac{75.9}{0.25\\times20+18} = \\frac{75.9}{23} = 3.30",
+          "explanation": "분모는 볼트가 최종적으로 받는 하중(초기하중 + 외력의 몫)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(n_L=\\frac{S_pA_t-F_i}{CP}\\)",
+          "answer": "n_L = \\frac{75.9-18}{0.25\\times20} = \\frac{57.9}{5} = 11.58",
+          "explanation": "이번에는 \\(F_i\\)를 고정해 두고 외력 P만 몇 배로 커져야 항복하는지를 묻습니다 — 그래서 \\(n_p\\)보다 훨씬 큰 값이 나옵니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(n_0=\\frac{F_i}{P(1-C)}\\)",
+          "answer": "n_0 = \\frac{18}{20\\times0.75} = \\frac{18}{15} = 1.2",
+          "explanation": "예압을 고정하면 분리 배수 \\(n_0=1.2\\)에서 먼저 한계에 닿습니다. 이때 볼트력은 24 kN으로 보증하중보다 작습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "promptLanguage": "ko",
+      "objectives": [
+        "ch05-lo4"
+      ]
+    },
+    {
+      "id": "ch05-pr-bolt-alt-stress-basic",
+      "section": "sec-gasket-fatigue-shear",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "미분리 조건에서 이음 강성비 \\(C = 0.2\\), 인장응력면적 \\(A_t = 100\\,\\mathrm{mm^2}\\) 인 볼트에 반복 외력이 0부터 20 kN 까지 걸릴 때 교번응력 \\(\\sigma_a\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: 교번응력 \\sigma_a\\ [\\mathrm{MPa}]\n\\sigma_a = \\frac{CP}{2A_t} = \\frac{(0.2)(20000)}{2(100)} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "볼트가 분담하는 힘 CP를 2At로 나눕니다.",
+          "answer": "20 MPa",
+          "explanation": "\\(\\frac{4000}{200} = 20\\,\\mathrm{MPa}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch05-lo2"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "q1",
+      "ramp": 2,
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 강성값과 초기하중, 외력을 공식에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "어느 이음의 \\(k_b\\) = 600 \\(\\mathrm{MN/m}\\), \\(k_m\\) = 2400 \\(\\mathrm{MN/m}\\), \\(F_i\\) = 20 kN이고 P = 15 kN이 걸립니다. C와 볼트·부재의 최종 하중을 구하세요.",
+      "relatedFormulas": [
+        "df-joint-stiffness"
+      ],
+      "answer": "C = 0.200, \\(F_b\\) = 23.0 kN, \\(F_m\\) = -8.00 kN",
+      "solutionOutline": [
+        {
+          "text": "강성상수를 구합니다.",
+          "equations": [
+            "C = \\frac{600}{600+2400} = 0.200"
+          ]
+        },
+        {
+          "text": "볼트와 부재의 최종 하중을 구합니다.",
+          "equations": [
+            "F_b = 20+0.200\\times15 = 23.0\\ \\mathrm{kN}, \\quad F_m = -20+0.800\\times15 = -8.00\\ \\mathrm{kN}"
+          ]
+        },
+        {
+          "text": "\\(F_m\\)이 음수(압축)를 유지하므로 이음은 아직 벌어지지 않았습니다."
+        }
+      ],
+      "objectives": [
+        "ch05-lo2"
+      ],
+      "promptLanguage": "ko",
+      "level": 4,
+      "parTimeSec": 240
+    },
+    {
+      "id": "q4",
+      "ramp": 2,
+      "difficulty": "basic",
+      "noDiagramReason": "불필요(기준 ⑷) — 줄 수와 피치를 곱해 리드를 구하는 계산이라 배치 정보가 없다.",
+      "prompt": "피치 p = 2.5 mm인 2줄나사의 리드를 구하세요.",
+      "relatedFormulas": [],
+      "answer": "ℓ = 5 mm",
+      "solutionOutline": [
+        {
+          "text": "정의식에 대입합니다.",
+          "equations": [
+            "\\ell = 2\\times2.5 = 5\\ \\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "같은 리드(5 mm)를 한줄나사로 만들려면 피치를 5 mm로 키워야 하는데, 그러면 나사산이 굵어져 강도가 달라집니다 — 다줄나사는 «강도는 가는나사만큼, 전진 속도는 빠르게»를 동시에 얻는 방법입니다."
+        }
+      ],
+      "objectives": [
+        "ch05-lo1"
+      ],
+      "promptLanguage": "ko",
+      "level": 4,
+      "parTimeSec": 240
+    },
+    {
+      "id": "q2",
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "noDiagramReason": "불필요(기준 ⑷) — 토크계수식으로 초기하중을 구하고 이음분리 안전계수에 대입하는 계산이라 배치 정보가 없다.",
+      "prompt": "지름 d = 16 mm인 윤활 볼트(K = 0.18)를 토크렌치로 T = 72 \\(\\mathrm{N\\cdot m}\\)까지 조였습니다. 이 이음의 강성상수는 C = 0.25이고 외력 P = 30 kN이 걸립니다. 이음분리 안전계수 \\(n_0\\)를 구하세요.",
+      "relatedFormulas": [
+        "df-bolt-safety-factors"
+      ],
+      "answer": "\\(n_0\\) ≈ 1.111",
+      "solutionOutline": [
+        {
+          "text": "토크로 만들어진 초기하중을 구합니다. \\(T = K F_i d\\) 를 \\(F_i\\) 에 대해 풀어 단위를 N, m 로 맞춰 대입합니다.",
+          "equations": [
+            "F_i = \\frac{T}{K d} = \\frac{72}{0.18 \\times 0.016 \\times 10^{3}} = 25.0\\ \\mathrm{kN}"
+          ]
+        },
+        {
+          "text": "이음분리 안전계수에 넣습니다. 외력 중 부재가 맡는 몫은 \\(P(1 - C)\\) 입니다.",
+          "equations": [
+            "n_0 = \\frac{F_i}{P(1 - C)} = \\frac{25.0}{30 \\times (1 - 0.25)} = 1.111"
+          ]
+        },
+        {
+          "text": "1.111 로 1 을 겨우 넘는 값입니다. 토크법은 같은 토크에도 초기하중이 흩어지는 근삿값이라, 이 이음은 조임이 조금만 모자라도 외력에 이음이 먼저 벌어질 수 있습니다."
+        }
+      ],
+      "objectives": [
+        "ch05-lo3"
+      ],
+      "promptLanguage": "ko",
+      "level": 5,
+      "parTimeSec": 300
+    },
+    {
+      "id": "q3",
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "noDiagramReason": "외력과 분리 한계를 비교해 부재 접촉 여부를 정하는 문제입니다.",
+      "prompt": "예압 \\(F_i=15\\) kN, 강성상수 \\(C=0.2\\), 볼트당 외력 \\(P=22\\) kN, 보증하중 \\(F_p=87\\) kN입니다. 분리 배수 \\(n_0\\)로 접촉 여부를 판단한 뒤 실제 볼트력과 보증하중비를 구하세요. 접촉을 가정한 \\(n_L\\)을 그대로 쓸 수 있는지도 설명하세요.",
+      "relatedFormulas": [
+        "df-bolt-safety-factors"
+      ],
+      "answer": "\\(n_0\\approx0.852\\)이므로 이미 분리되었습니다. 볼트력은 22.0 kN이고 보증하중비는 약 3.95입니다. 접촉 유지 조건을 충족하지 않으며 미분리 하중계수는 적용할 수 없습니다.",
+      "solutionOutline": [
+        {
+          "text": "먼저 잔류 압축력이 0이 되는 외력과 분리 배수를 구합니다.",
+          "equations": [
+            "P_0=\\frac{15}{1-0.2}=18.75\\,\\mathrm{kN},\\qquad n_0=\\frac{18.75}{22}\\approx0.852"
+          ]
+        },
+        {
+          "text": "외력이 분리 한계를 넘으면 부재는 압축력을 전달하지 않습니다. 외력을 볼트가 모두 받습니다.",
+          "equations": [
+            "F_m=0,\\qquad F_b=P=22\\,\\mathrm{kN},\\qquad n_p=\\frac{87}{22}\\approx3.95"
+          ]
+        },
+        {
+          "text": "접촉이 유지된다고 가정한 두 식을 넣어 보면 서로 다른 결과가 나옵니다.",
+          "equations": [
+            "\\frac{87}{15+0.2\\times22}\\approx4.48,\\qquad\\frac{87-15}{0.2\\times22}\\approx16.36"
+          ]
+        },
+        {
+          "text": "두 값 모두 접합면이 닫혀 있을 때의 관계를 분리 후까지 연장해 얻은 값입니다. 볼트는 보증하중 아래이지만 외력이 18.75 kN을 넘을 때부터 접합면은 벌어집니다."
+        }
+      ],
+      "objectives": [
+        "ch05-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 5,
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch05-cp01",
+      "section": "sec-bolt-strength",
+      "checkpoint": {
+        "range": "1~4절",
+        "minutes": 7,
+        "sections": [
+          "sec-thread-standards",
+          "sec-power-screws",
+          "sec-fasteners-and-stiffness",
+          "sec-bolt-strength"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "relatedFormulas": [
+        "df-joint-stiffness"
+      ],
+      "prompt": "볼트 강성 \\(k_b = 400\\ \\mathrm{MN/m}\\), 부재 강성 \\(k_m = 1600\\ \\mathrm{MN/m}\\) 인 이음에 예압 \\(F_i = 20\\ \\mathrm{kN}\\) 과 외부 인장하중 \\(P = 25\\ \\mathrm{kN}\\) 이 걸립니다. (a) 강성상수 \\(C\\) 와 분리 전 볼트 하중 \\(F_b\\), 부재 하중 \\(F_m\\) 을 암산하세요. (b) 이 조건에서 이음이 분리되었는지(부재 압축이 남았는지) 판정하고, 운동용 나사의 자립 조건을 마찰각과 리드각으로 한 줄로 쓰세요.",
+      "answer": "(a) \\(C = 0.200\\), \\(F_b = 25.0\\ \\mathrm{kN}\\), \\(F_m = 0\\ \\mathrm{kN}\\), (b) 정확히 분리 경계(\\(F_m = 0\\))에 도달했습니다. 자립 조건은 마찰각이 리드각보다 클 때(\\(f > \\tan\\lambda\\))입니다.",
+      "solutionOutline": [
+        "(a) \\(C = \\frac{400}{400 + 1600} = 0.200\\), \\(F_b = 20 + 0.20 \\times 25 = 25.0\\ \\mathrm{kN}\\), \\(F_m = -20 + 0.80 \\times 25 = 0\\ \\mathrm{kN}\\) 입니다.",
+        "(b) 부재 압축력이 0이므로 정확히 분리점 \\(P_0 = 25.0\\ \\mathrm{kN}\\) 에 도달했으며, 운동용 나사는 마찰각 \\(\\phi\\) 가 리드각 \\(\\lambda\\) 보다 클 때(\\(\\pi f d_m > \\ell\\)) 자립 조건을 만족합니다."
+      ],
+      "noDiagramReason": "볼트 강성 분배와 분리 경계, 운동용 나사 자립 조건을 암산 확인하는 무계산기 문항",
+      "objectives": [
+        "ch05-lo2",
+        "ch05-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 6,
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch05-cp02",
+      "section": "sec-gasket-fatigue-shear",
+      "checkpoint": {
+        "range": "5~7절",
+        "minutes": 7,
+        "sections": [
+          "sec-torque-preload",
+          "sec-static-safety-factors",
+          "sec-gasket-fatigue-shear"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "relatedFormulas": [
+        "df-bolt-safety-factors"
+      ],
+      "prompt": "볼트 이음에서 \\(C = 0.25\\), \\(F_i = 30\\ \\mathrm{kN}\\), \\(P = 20\\ \\mathrm{kN}\\), \\(S_p A_t = 70\\ \\mathrm{kN}\\) 입니다. (a) 보증하중비 \\(n_p\\), 하중계수 \\(n_L\\), 분리 안전계수 \\(n_0\\) 를 암산으로 구하고 예압 고정 시 외력을 키우면 어느 한계에 먼저 닿는지 판단하세요. (b) 개스킷을 넣으면 부재 강성 \\(k_m\\) 이 크게 떨어지는데, 분리 전 같은 외력 변동을 줄 때 \\(C\\) 와 볼트 피로 교번응력 \\(\\sigma_a\\) 는 각각 어떻게 변하는지 답하세요.",
+      "answer": "(a) \\(n_p = 2.00\\), \\(n_L = 8.00\\), \\(n_0 = 2.00\\)입니다. 예압을 고정하면 분리에 먼저 이릅니다. (b) \\(k_m\\) 감소로 \\(C\\) 가 커져 볼트가 외력을 더 많이 떠안으므로 교번응력 \\(\\sigma_a\\) 가 커져 피로에 불리해집니다.",
+      "solutionOutline": [
+        "(a) \\(C P = 5.00\\ \\mathrm{kN}\\), \\((1-C)P = 15.0\\ \\mathrm{kN}\\) 이므로 \\(n_p = \\frac{70}{30 + 5} = 2.00\\), \\(n_L = \\frac{70 - 30}{5} = 8.00\\), \\(n_0 = \\frac{30}{15} = 2.00\\) 입니다. 최솟값은 같아도 외력이 두 배인 40 kN일 때 접합면 압축력이 0이 되고 볼트력 40 kN은 보증하중 70 kN보다 작습니다.",
+        "(b) 연질 개스킷은 부재 강성 \\(k_m\\) 을 크게 낮춰 \\(C = \\frac{k_b}{k_b+k_m}\\) 를 1에 가깝게 키우므로, 외력 대부분이 볼트에 실려 \\(\\sigma_a = \\frac{C P}{2 A_t}\\) 가 급증합니다."
+      ],
+      "noDiagramReason": "볼트 3대 안전계수 암산과 개스킷 강성비 영향을 판정하는 무계산기 누적 문항",
+      "objectives": [
+        "ch05-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 6,
+      "parTimeSec": 420
+    },
+    {
+      "id": "q5",
+      "ramp": 2,
+      "difficulty": "advanced",
+      "noDiagramReason": "선택(기준 ⑶) — 개스킷 유무에 따른 강성상수 차이를 비교하는 판단 문항이라 배치보다 계수 비교가 값을 한다.",
+      "prompt": "\\(S_p A_t = 70\\,\\mathrm{kN}\\), \\(F_i = 20\\,\\mathrm{kN}\\), \\(P = 18\\,\\mathrm{kN}\\)인 일반 금속 이음(\\(C \\approx 0.25\\))과 유연한 개스킷 이음(\\(C \\approx 0.9\\))을 비교합니다. ① 두 이음의 항복 안전계수 \\(n_p\\)를 각각 계산하고, ② 부재 강성 \\(k_m\\)과 볼트 하중 분담률 \\(C\\) 관점에서 개스킷 이음이 왜 더 위험한지 설명하시오.",
+      "relatedFormulas": [
+        "df-bolt-safety-factors"
+      ],
+      "answer": "항복 안전계수는 일반 금속 이음(\\(C \\approx 0.250\\))에서 \\(n_p \\approx 2.86\\), 유연한 개스킷 이음(\\(C \\approx 0.900\\))에서 \\(n_p \\approx 1.934\\)입니다. 개스킷이 끼면 피체결재 강성 \\(k_m\\)이 크게 떨어져 강성상수 \\(C = \\frac{k_b}{k_b + k_m}\\)가 1에 가까워지므로 외부 인장하중의 대부분을 볼트가 직접 떠안아 안전계수가 급락합니다.",
+      "solutionOutline": [
+        {
+          "text": "일반 이음부터 구합니다.",
+          "equations": [
+            "n_p = \\frac{70}{0.25\\times18+20} = \\frac{70}{24.5} = 2.86"
+          ]
+        },
+        {
+          "text": "개스킷 이음을 구합니다.",
+          "equations": [
+            "n_p = \\frac{70}{0.9\\times18+20} = \\frac{70}{36.2} = 1.934"
+          ]
+        },
+        {
+          "text": "같은 초기하중과 외력인데도 개스킷 이음의 \\(n_p\\)가 훨씬 낮습니다 — C가 1에 가까울수록 외력 P의 대부분이 볼트로 직접 전달되기 때문입니다(부재 역할을 하는 개스킷이 너무 유연해 하중을 거의 떠받치지 못합니다). 개스킷 이음을 설계할 때 볼트를 더 넉넉하게 잡아야 하는 이유가 여기 있습니다."
+        }
+      ],
+      "objectives": [
+        "ch05-lo2",
+        "ch05-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 7,
+      "parTimeSec": 420,
+      "atomicCriteria": [
+        "[1점] [정량 계산] 일반 이음 \\(n_p \\approx 2.86\\)과 개스킷 이음 \\(n_p \\approx 1.934\\)를 정확히 산출합니다.",
+        "[1점] [강성상수 인과] 유연한 개스킷으로 \\(k_m\\)이 낮아지면 \\(C = \\frac{k_b}{k_b + k_m}\\)가 커져 외력 \\(P\\)의 대부분이 볼트 하중 \\(CP\\)로 전가됨을 설명합니다."
+      ],
+      "acceptedEquivalents": [
+        "개스킷이 부드러워 외력 분담 능력이 떨어지고 볼트가 외력의 90 %를 직접 감당하게 된다는 서술 인정"
+      ],
+      "negativeConstraints": [
+        "개스킷이 충격을 흡수해 볼트 하중을 줄여 준다고 서술하면 2번 항목 0점"
+      ]
+    },
+    {
+      "id": "q6",
+      "ramp": 2,
+      "difficulty": "advanced",
+      "noDiagramReason": "선택(기준 ⑶) — 정의·분류를 묻는 서술형 판단 문항이라 배치 정보가 없다.",
+      "prompt": "볼트 초기하중 \\(F_i\\)를 키우면 정적 안전계수 \\(n_p, n_L\\)은 낮아지지만, 이 장은 충분한 초기하중이 피로에 유리하다고도 설명합니다. ① 정적 판정과 피로 판정이 각각 바라보는 응력 성분(\\(\\sigma_m\\) 대 \\(\\sigma_a\\))의 차이, ② 접합면 미분리 조건을 기준으로 초기하중이 하는 실제 역할을 두 축으로 연결해 설명하시오.",
+      "relatedFormulas": [
+        "df-bolt-safety-factors"
+      ],
+      "answer": "접촉 상태에서 현재 보증하중비 \\(n_p\\)와 외력 배수 \\(n_L\\)은 \\(F_i\\)가 커질수록 감소합니다. 반면 피로 수명은 흔들리는 폭인 교번응력 \\(\\sigma_a\\)가 지배하는데, 충분한 초기하중으로 접합면 분리를 막으면 볼트가 외력의 \\(C\\) 몫만 받아 \\(\\sigma_a = \\frac{CP}{2A_t}\\)로 작게 유지되므로(이미 분리되지 않는 범위에서 과도하게 높이면 \\(\\sigma_m\\)만 커져 불리함) 두 설명은 모순이 아닙니다.",
+      "solutionOutline": [
+        {
+          "text": "\\(n_p\\), \\(n_L\\)의 정의를 다시 봅니다 — 둘 다 분모에 (\\(F_i\\) + CP) 형태로 «최종 하중의 절대 크기»가 들어갑니다. \\(F_i\\)가 커지면 이 절대 크기가 커져 정적 안전계수는 낮아집니다."
+        },
+        {
+          "text": "피로가 보는 것은 절대 크기가 아니라 진폭(\\(\\sigma_a\\))입니다. 이음이 벌어지지 않는 동안 볼트가 받는 하중의 변동폭은 CP 의 변동뿐이라 \\(F_i\\)를 키워도 진폭은 그대로이고, \\(F_i\\)는 변동의 «출발선»만 밀어 올립니다. 초기하중이 부족해 이음이 벌어지면 볼트가 외력 전부를 받아 진폭이 커집니다."
+        },
+        {
+          "text": "결론적으로 정적 판정은 \\(F_i\\)의 절대 크기를, 피로 판정은 진폭을 봅니다. «\\(F_i\\)를 키우면 정적으로는 나빠진다»와 «이음이 벌어지지 않을 만큼의 \\(F_i\\)는 피로에 유리하다»는 서로 다른 구간의 이야기라 모순이 아니고, 실제 설계는 이음이 벌어지지 않는 최소 가까이에서 \\(F_i\\)를 정합니다."
+        }
+      ],
+      "objectives": [
+        "ch05-lo4"
+      ],
+      "promptLanguage": "ko",
+      "level": 7,
+      "parTimeSec": 420,
+      "atomicCriteria": [
+        "[1점] [정적 대 피로 평가량 차이] 정적 판정은 총하중(\\(F_i + CP\\))을 보지만 피로 판정은 교번응력 폭 \\(\\sigma_a\\)가 핵심임을 구분합니다.",
+        "[1점] [미분리 유지 역할과 과예압 경계] 초기하중은 접합면 분리를 막아 볼트 교번 몫을 \\(CP\\)로 묶어 두며, 미분리 상태 이후 과도한 예압은 평균응력 \\(\\sigma_m\\)만 높여 정적 여유를 깎는다는 점을 설명합니다."
+      ],
+      "acceptedEquivalents": [
+        "이음이 벌어지면 볼트가 외력 전체를 받아 교번응력이 급증하므로 예압으로 분리를 방지해야 한다는 서술 인정"
+      ],
+      "negativeConstraints": [
+        "초기하중이 클수록 교번응력 \\(\\sigma_a\\)가 계속 0에 가까워져 무조건 피로에 유리하다고 서술하면 0점"
+      ]
+    }
+  ],
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "summary": "미터·유니파이 나사산 기하(\\(p, d, d_r, d_p, \\ell = np\\))와 운동용 나사의 자립 조건에서 출발해, 예압(\\(F_i\\))이 걸린 볼트-부재 병렬 스프링 모델과 강성상수 \\(C = \\frac{k_b}{k_b + k_m}\\), 보증강도 \\(S_p\\), 체결 토크 근사식 \\(T = K F_i d\\), 3대 정적 안전계수(\\(n_p, n_L, n_0\\)), 그리고 개스킷, 반복 인장 피로, 전단이음까지 비영구 체결 설계를 통합합니다.",
+  "referenceVault": {
+    "title": "5장 나사, 체결 토크, 볼트 이음 3대 안전계수 핵심 참조표",
+    "headers": [
+      "항목",
+      "핵심 식·정의",
+      "물리 해석·기준",
+      "설계 주의점"
+    ],
+    "headersPlain": [
+      "항목",
+      "핵심 식·정의",
+      "물리 해석·기준",
+      "설계 주의점"
+    ],
+    "rows": [
+      [
+        "나사 기하·자립",
+        "\\(\\ell = n p\\); 자립: 마찰각 > 리드각",
+        "가는나사: 큰 \\(A_t\\)(고강도) / 보통나사: 빠른 조립",
+        "다줄나사 리드 \\(\\ell\\)은 피치 \\(p\\)의 줄 수 배"
+      ],
+      [
+        "강성상수·분담",
+        "\\(C = \\frac{k_b}{k_b + k_m},\\ F_b = CP + F_i,\\ F_m = (1-C)P - F_i\\)",
+        "부재 강성 \\(k_m \\gg k_b\\) → 부재가 외력 대부분 분담",
+        "접합면 분리(\\(F_m = 0\\)) 후에는 볼트가 외력 100 % 단독 부담"
+      ],
+      [
+        "보증강도·토크",
+        "\\(F_p = S_p A_t,\\quad T = K F_i d\\)",
+        "표면 처리별 \\(K\\)(기본 0.20, 윤활 0.18, 무도금 0.30)",
+        "지름 \\(d\\)를 미터로 환산; 토크법 산포 커 정밀 이음은 신장량 측정"
+      ],
+      [
+        "3대 정적 안전계수",
+        "\\(n_p = \\frac{S_p A_t}{CP+F_i},\\ n_L = \\frac{S_p A_t - F_i}{CP},\\ n_0 = \\frac{F_i}{P(1-C)}\\)",
+        "예압 고정 시 외력 배수와 분리 배수를 비교하고 분리 후의 볼트력은 외력과 같게 둡니다.",
+        "비영구 재사용 예압 \\(0.75 F_p\\), 영구 체결 \\(0.90 F_p\\)"
+      ],
+      [
+        "개스킷, 피로, 전단",
+        "미분리 피로 \\(\\sigma_a = \\frac{CP}{2A_t}\\); 전단: 볼트 전단, 지압, 인장",
+        "유연 개스킷 시 \\(C \\to 1\\)(외력 대부분 볼트 전달)",
+        "미분리 구간에서 예압 추가 증가는 \\(\\sigma_a\\) 불변, \\(\\sigma_m\\)만 증가"
+      ]
+    ],
+    "footnote": "5장 설계 흐름: 볼트·부재 강성 \\(k_b, k_m\\) → 강성상수 \\(C\\) → 예압 \\(F_i\\) 및 토크 \\(T = K F_i d\\) → \\(n_p, n_L, n_0\\) 동시 비교 → 반복 하중 시 피로 검증."
+  },
+  "stageAssets": {
+    "causal-ch05-fasteners": {
+      "id": "causal-ch05-fasteners",
+      "targetSection": "sec-thread-standards",
+      "driver": "causal-board",
+      "tabLabel": "5장 나사 기하에서 예압, 강성 분담, 3대 안전계수까지의 설계 사슬",
+      "title": "나사산 기하와 자립에서 병렬 스프링 강성상수 C, 체결 토크, 3대 안전계수, 반복 인장·전단 이음까지의 흐름",
+      "states": [
+        {
+          "btn": "1. 나사 기하와 운동용 나사",
+          "chain": "피치 \\(p\\)·줄 수 \\(n\\) → 리드 \\(\\ell = np\\) → 가는나사(\\(A_t\\) 증가) 대 보통나사(조립성) → 운동용 나사는 마찰각 > 리드각으로 자립 확보",
+          "chunks": [
+            "\\ell = n p,\\qquad \\text{자립 조건: 마찰각} > \\text{리드각}"
+          ],
+          "note": "잭이나 프레스처럼 하중을 걸어 둔 채 유지해야 하는 운동용 나사에는 자립 조건이 필수입니다."
+        },
+        {
+          "btn": "2. 병렬 스프링과 강성상수 C",
+          "chain": "예압 \\(F_i\\) 체결(볼트 인장, 부재 압축) → 외력 \\(P\\) 작용 → 볼트는 \\(CP\\)만 추가 부담, 부재는 \\((1-C)P\\)만큼 압축 해제",
+          "chunks": [
+            "C = \\frac{k_b}{k_b + k_m},\\qquad F_b = CP + F_i,\\qquad F_m = (1-C)P - F_i"
+          ],
+          "note": "접합면 압축력이 0이 되어 벌어지는 순간부터 강성 분담식은 깨지고 볼트가 외력 전체를 떠안습니다."
+        },
+        {
+          "btn": "3. 보증강도, 토크, 3대 안전계수",
+          "chain": "보증하중 \\(F_p = S_p A_t\\) 기준 예압 결정 → 렌치 토크 \\(T = K F_i d\\) 체결 → 현재 보증하중비 확인 → 예압 고정 시 분리와 보증하중 도달 순서 판정",
+          "chunks": [
+            "T = K F_i d,\\quad n_p = \\frac{S_p A_t}{CP+F_i},\\quad n_L = \\frac{S_p A_t - F_i}{CP},\\quad n_0 = \\frac{F_i}{P(1-C)}"
+          ],
+          "note": "접촉이 유지되는 구간에서 예압을 고정하고 외력을 높이면 \\(n_L\\)과 \\(n_0\\) 중 작은 쪽에서 첫 한계에 닿습니다. 분리 후에는 볼트가 인장 외력을 모두 받습니다."
+        },
+        {
+          "btn": "4. 개스킷, 피로, 전단 이음",
+          "chain": "유연 개스킷 → \\(k_m\\) 급감으로 \\(C \\approx 1\\) → 반복 인장 시 미분리 예압 확보로 \\(\\sigma_a = \\frac{CP}{2A_t}\\) 억제 / 전단 이음은 전단, 지압, 인장 개별 판정",
+          "chunks": [
+            "\\sigma_a = \\frac{C P}{2 A_t}"
+          ],
+          "note": "이음이 이미 벌어지지 않는 상태라면 예압을 더 올려도 교번응력 \\(\\sigma_a\\)는 줄지 않고 평균응력 \\(\\sigma_m\\)만 커집니다."
+        }
+      ]
+    }
+  },
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch05-ox-02",
+        "type": "ox",
+        "claim": "부재 사이에 아주 유연한 고무 개스킷을 끼우면 개스킷이 충격을 흡수해 강성상수 \\(C\\)가 0에 가까워지므로, 외부 인장하중이 볼트로 거의 전달되지 않습니다.",
+        "prompt": "부재 사이에 아주 유연한 고무 개스킷을 끼우면 개스킷이 충격을 흡수해 강성상수 \\(C\\)가 0에 가까워지므로, 외부 인장하중이 볼트로 거의 전달되지 않습니다.",
+        "answer": "X",
+        "targetAxis": "유연 개스킷 삽입 시 부재 강성 급감과 C의 1 근접",
+        "explanation": "유연한 개스킷이 직렬로 들어가면 부재 등가 강성 \\(k_m\\)이 급격히 작아져 \\(C = \\frac{k_b}{k_b+k_m} \\to 1\\)이 되므로 외력 대부분이 볼트로 전달됩니다.",
+        "objectives": [
+          "ch05-lo2"
+        ],
+        "misconception": "연성 개스킷이 충격을 완충하므로 외부 인장하중이 볼트로 전달되는 비율 \\(C\\)도 함께 낮아질 것이라 반대로 추론하는 오개념입니다.",
+        "refutation": "부재 강성 \\(k_m\\)이 개스킷 때문에 급감하면 강성비 \\(C = \\frac{k_b}{k_b + k_m}\\)이 1에 가까워져 외부 인장력의 대부분이 오히려 볼트로 쏠립니다."
+      },
+      {
+        "id": "ch05-ox-04",
+        "type": "ox",
+        "claim": "같은 호칭 바깥지름에서 보통나사(coarse)는 가는나사(fine)보다 골지름과 인장응력면적 \\(A_t\\)가 더 크므로 고강도 인장 체결에 더 유리합니다.",
+        "prompt": "같은 호칭 바깥지름에서 보통나사(coarse)는 가는나사(fine)보다 골지름과 인장응력면적 \\(A_t\\)가 더 크므로 고강도 인장 체결에 더 유리합니다.",
+        "answer": "X",
+        "targetAxis": "가는나사와 보통나사의 인장응력면적 비교",
+        "explanation": "가는나사는 피치가 작아 나사산 깊이가 얕으므로 골지름과 인장응력면적 \\(A_t\\)가 보통나사보다 커서 고강도 체결에 유리합니다.",
+        "objectives": [
+          "ch05-lo1"
+        ],
+        "misconception": "보통나사의 나사산 높이가 더 크므로 단면의 인장응력면적 \\(A_t\\) 역시 보통나사가 더 클 것이라 착각하는 오개념입니다.",
+        "refutation": "같은 호칭 지름에서는 피치가 작은 가는나사의 나사 골이 덜 깊게 파여 유효 골지름과 인장응력면적 \\(A_t\\)가 더 크게 나옵니다."
+      },
+      {
+        "id": "ch05-ox-01",
+        "type": "ox",
+        "claim": "예압이 걸린 금속 플랜지 볼트 이음에서 피체결재 강성 \\(k_m\\)이 볼트 강성 \\(k_b\\)보다 훨씬 크면, 접합면이 벌어지기 전까지 외부 인장하중의 대부분은 볼트가 아니라 피체결재가 압축 해제로 분담합니다.",
+        "prompt": "예압이 걸린 금속 플랜지 볼트 이음에서 피체결재 강성 \\(k_m\\)이 볼트 강성 \\(k_b\\)보다 훨씬 크면, 접합면이 벌어지기 전까지 외부 인장하중의 대부분은 볼트가 아니라 피체결재가 압축 해제로 분담합니다.",
+        "answer": "O",
+        "targetAxis": "병렬 스프링 모델의 강성상수 C와 부재 분담 비율 (1-C)",
+        "explanation": "\\(C = \\frac{k_b}{k_b + k_m}\\)이므로 \\(k_m \\gg k_b\\)일 때 \\(C\\)가 작고 \\(1 - C\\)가 커서 피체결재가 외력 대부분을 압축 해제로 흡수합니다.",
+        "objectives": [
+          "ch05-lo2"
+        ],
+        "misconception": "예압이 걸린 볼트 이음에 외부 인장력을 가하면 외력의 대부분이 볼트를 직접 더 잡아당긴다고 생각하는 오개념입니다.",
+        "refutation": "접합면이 닫혀 있는 동안 부재가 볼트보다 훨씬 강성이 크면 외력의 대부분 \\((1-C)P\\)는 피체결재의 초기 압축력을 덜어내는 데 쓰입니다."
+      },
+      {
+        "id": "ch05-ox-03",
+        "type": "ox",
+        "claim": "반복 인장하중을 받는 볼트 이음이 이미 분리되지 않을 만큼 충분한 예압을 갖춘 상태에서 예압을 더 높이면, 볼트의 교번응력 진폭 \\(\\sigma_a\\)는 줄어들지 않고 평균응력만 올라갑니다.",
+        "prompt": "반복 인장하중을 받는 볼트 이음이 이미 분리되지 않을 만큼 충분한 예압을 갖춘 상태에서 예압을 더 높이면, 볼트의 교번응력 진폭 \\(\\sigma_a\\)는 줄어들지 않고 평균응력만 올라갑니다.",
+        "answer": "O",
+        "targetAxis": "미분리 구간 예압 추가 증가 시 교번응력 불변과 평균응력 증가",
+        "explanation": "미분리 구간에서 교번응력은 \\(\\sigma_a = \\frac{CP}{2A_t}\\)로 예압 \\(F_i\\)와 무관하므로 예압을 더 높이면 평균응력만 증가합니다.",
+        "objectives": [
+          "ch05-lo4"
+        ],
+        "misconception": "초기 예압을 크게 조일수록 반복 외력에 의한 볼트 응력 진폭이 줄어들어 피로 수명이 늘어난다고 오해하는 오개념입니다.",
+        "refutation": "접합면이 이미 분리되지 않는 조건에서 교번응력 \\(\\sigma_a = \\frac{CP}{2A_t}\\)는 예압과 무관하므로 과도한 예압 증가는 평균응력만 높입니다."
+      },
+      {
+        "id": "ch05-ox-06",
+        "type": "ox",
+        "claim": "볼트 체결 시 토크렌치로 정확한 규정 토크 \\(T\\)를 맞추면, 나사면 윤활 상태가 달라도 모든 볼트에 오차 1 % 이내의 동일한 예압 \\(F_i\\)가 형성될 수 있습니다.",
+        "prompt": "볼트 체결 시 토크렌치로 정확한 규정 토크 \\(T\\)를 맞추면, 나사면 윤활 상태가 달라도 모든 볼트에 오차 1 % 이내의 동일한 예압 \\(F_i\\)가 형성될 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "토크계수 K의 마찰 민감성과 토크법 예압 산포",
+        "explanation": "토크계수 \\(K\\)는 윤활·도금 상태에 따라 0.16~0.30까지 크게 바뀌며, 같은 표면 조건에서도 마찰 산포 때문에 예압이 수~십몇 % 흩어집니다.",
+        "objectives": [
+          "ch05-lo3"
+        ],
+        "misconception": "토크렌치로 체결 토크 값만 정확히 맞추면 볼트 축에 형성되는 예압도 오차 없이 정밀하게 제어된다고 믿는 오개념입니다.",
+        "refutation": "조임 토크의 대부분이 나사면과 베어링면 마찰에 소모되므로 윤활과 표면 마찰계수 편차에 따라 같은 토크에서도 예압이 크게 흩어집니다."
+      },
+      {
+        "id": "ch05-ox-05",
+        "type": "ox",
+        "claim": "운동용 나사에서 나사면의 마찰각이 리드각보다 크면 축하중만 가해질 때 나사가 저절로 풀려 내려오지 않는 자립(self-locking) 상태가 성립합니다.",
+        "prompt": "운동용 나사에서 나사면의 마찰각이 리드각보다 크면 축하중만 가해질 때 나사가 저절로 풀려 내려오지 않는 자립(self-locking) 상태가 성립합니다.",
+        "answer": "O",
+        "targetAxis": "운동용 나사의 자립 조건(마찰각 > 리드각)",
+        "explanation": "내림 토크가 양수로 남으려면 나사면 마찰각이 리드각보다 커야 하며, 이때 축하중만으로 역회전하지 않습니다.",
+        "objectives": [
+          "ch05-lo1"
+        ],
+        "misconception": "운동용 사각나사는 리드각 크기와 상관없이 마찰이 존재하면 모두 하중 아래에서 역회전하지 않는다고 단정하는 오개념입니다.",
+        "refutation": "축하중만으로 풀려 내려오지 않는 자립 조건은 나사면 마찰계수가 리드각의 탄젠트보다 커야만 성립합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch05-bogi-01",
+        "type": "bogi",
+        "stem": "초기하중 \\(F_i\\)가 걸린 비영구 볼트 이음(강성상수 \\(C = 0.25\\), 보증하중 \\(F_p = S_p A_t\\))에 외부 인장하중 \\(P\\)가 작용할 때의 해석으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "이음 분리 안전계수 \\(n_0 = \\frac{F_i}{P(1-C)}\\)가 1보다 작아지면 부재가 인장력을 대신 부담해 볼트 하중이 줄어듭니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "M12 볼트(\\(d = 12\\,\\mathrm{mm}\\))를 \\(K = 0.20\\)으로 조여 예압 \\(20\\,\\mathrm{kN}\\)을 만들 때 필요한 토크는 \\(480\\,\\mathrm{N\\cdot m}\\)입니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "접합면이 분리되지 않는 범위에서 외력 \\(P\\)가 작용하면 볼트 하중은 \\(F_b = 0.25P + F_i\\), 부재 하중은 \\(F_m = 0.75P - F_i\\)가 됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "처음에 접합면이 닫혀 있고 예압을 고정한다면, 인장 외력만 키울 때 \\(n_L>n_0\\)이면 보증하중에 이르기 전에 분리됩니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄷ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ",
+          "ㄱ, ㄷ, ㄹ",
+          "ㄷ, ㄹ"
+        ],
+        "answerIndex": 4,
+        "explanation": "ㄷ은 참입니다: 미분리 구간에서 볼트는 \\(CP\\), 부재는 \\((1-C)P\\)를 분담합니다. ㄱ은 거짓입니다: \\(n_0 < 1\\)로 분리되면 볼트가 외력 전체(\\(P\\))를 단독 부담합니다. ㄹ은 참입니다: 예압을 고정하면 \\(n_0 P\\)에서 압축력이 사라집니다. 이 값이 접촉 모형의 \\(n_L P\\)보다 작아 분리가 먼저입니다. ㄴ은 거짓입니다: \\(T = 0.20(20000)(0.012) = 48.0\\,\\mathrm{N\\cdot m}\\)입니다.",
+        "objectives": [
+          "ch05-lo2",
+          "ch05-lo3",
+          "ch05-lo4"
+        ],
+        "misconception": "볼트 이음 분리 이후의 하중 분담이나 토크 식 \\(T = K F_i d\\)의 단위 환산을 혼동해 예압과 안전계수 순서를 잘못 판정하는 오개념입니다.",
+        "refutation": "미분리 구간에서만 볼트가 \\(CP\\)를 분담하고 분리 후에는 외력 전체를 부담하며, \\(d\\)는 미터 단위로 대입하고 예압 고정 시 \\(n_L > n_0\\)이면 항복보다 분리가 먼저 옵니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch05-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "압력용기 덮개 볼트 이음 설계 검토에서 다음 세 가지 오류가 지적되었습니다: ① 누설을 막기 위해 두꺼운 연질 고무 개스킷을 넣으면 충격이 흡수되어 볼트가 받는 외력 비율 \\(C\\)가 줄어든다고 적은 오류, ② 초기 예압 \\(F_i\\)인 이음에서 외력이 0부터 \\(P\\)까지 반복되고 최대 하중에서 접합면이 분리된 상태(\\(n_0 < 1\\))인데도 볼트 교번응력을 \\(\\sigma_a = \\frac{CP}{2A_t}\\)로 계산한 오류, ③ 윤활제를 바른 M12 볼트에 무도금 기준 토크계수 \\(K = 0.30\\)으로 계산한 큰 토크를 그대로 가하면 더 안전하게 체결된다고 판단한 오류입니다. ① 연질 개스킷 삽입이 \\(k_m\\)과 \\(C\\)에 미치는 영향 교정, ② 접합면 분리 전후 볼트 교번응력 변화 교정, ③ 윤활 볼트에 과대 \\(K\\)로 계산한 토크를 가할 때의 예압 초과 위험을 각각 서술하시오.",
+        "modelAnswer": "첫째, 연질 개스킷을 넣으면 직렬 합성되는 부재 강성 \\(k_m\\)이 급격히 작아지므로 \\(C = \\frac{k_b}{k_b + k_m}\\)이 1에 가까워져 오히려 외력 대부분이 볼트로 전달됩니다. 둘째, \\(\\sigma_a = \\frac{CP}{2A_t}\\)는 접합면 압축력이 남아 분리되지 않은 상태(\\(n_0 > 1\\))에서만 성립하며, 최대 하중에서 분리되면 볼트 하중은 \\(F_i\\)에서 \\(P\\)까지 변하므로 진폭은 \\(\\frac{P-F_i}{2A_t}\\)입니다. 분리점 \\(P=\\frac{F_i}{1-C}\\)에서는 두 식이 일치하고 이후 하중에 대한 진폭의 기울기가 커집니다. 셋째, 윤활 볼트는 실제 토크계수가 \\(K \\approx 0.18\\)로 낮으므로 무도금 기준(\\(K = 0.30\\))의 큰 토크를 그대로 가하면 \\(F_i = \\frac{T}{Kd}\\)에 따라 실제 예압이 목표보다 약 1.67배 과도하게 걸려 체결 도중 볼트 항복이나 파단이 일어날 수 있습니다.",
+        "atomicCriteria": [
+          "[1점] [개스킷 강성상수 교정] 연질 개스킷으로 부재 강성 \\(k_m\\) 급감 → \\(C = \\frac{k_b}{k_b + k_m}\\)이 1에 가까워져 볼트가 외력 대부분을 떠안게 됨을 교정합니다.",
+          "[1점] 최대 하중에서 분리되면 교번응력은 \\(\\frac{P-F_i}{2A_t}\\)입니다. 분리점에서는 진폭이 연속이고 그 뒤 증가율이 커짐을 설명합니다.",
+          "[1점] [윤활 토크 과체결 교정] 실제 윤활 \\(K \\approx 0.18\\)이 계산값 \\(0.30\\)보다 작음 → 동일 토크 인가 시 \\(F_i = \\frac{T}{Kd}\\)가 과도하게 커져 보증하중 초과·항복 위험이 생김을 설명합니다."
+        ],
+        "acceptedEquivalents": [
+          "개스킷 근거로 '개스킷 강성이 직렬 연결되어 전체 부재 강성을 지배' 서술 인정",
+          "과체결 근거로 '마찰이 줄어 같은 토크가 훨씬 큰 축력으로 전환됨' 서술 인정"
+        ],
+        "negativeConstraints": [
+          "연질 개스킷을 넣으면 강성상수 \\(C\\)가 작아져 볼트 하중이 줄어든다고 서술하면 1번 항목 0점 처리",
+          "접합면이 분리되어도 볼트는 계속 \\(CP\\)만 부담한다고 쓰면 2번 항목 0점 처리",
+          "윤활 볼트에 무도금 기준 토크를 가하면 예압이 부족해 풀린다고 반대로 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "부재 강성",
+          "강성상수",
+          "접합면 분리",
+          "교번응력 급증",
+          "토크계수",
+          "과예압 항복"
+        ],
+        "objectives": [
+          "ch05-lo2",
+          "ch05-lo3",
+          "ch05-lo4"
+        ]
+      }
+    ]
+  }
+}

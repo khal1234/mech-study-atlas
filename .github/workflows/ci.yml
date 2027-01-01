@@ -1,0 +1,33 @@
+name: Public Study Atlas CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  cleanroom-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run offline clean-room, copyright, PII, JSON, and Python syntax checks
+        run: |
+          python tools/scan_private.py .
+          python tools/verify_cleanroom.py
+      - name: Install Python SVG geometry dependency and KaTeX compiler
+        run: |
+          python -m pip install --no-cache-dir -r requirements.txt
+          cd tools/v2 && npm install --no-audit --no-fund
+      - name: Smoke-build sample v2.6 chapters across 3 subject archetypes (OPEN_PUBLIC=1)
+        env:
+          OPEN_PUBLIC: "1"
+          REVIEW_HIGHLIGHTS: "0"
+          SITE_TRACK: "public"
+        run: |
+          python tools/build_site.py --only="고체역학/ch01,기계재료/ch06,공학수학 1/ch01" --quiet

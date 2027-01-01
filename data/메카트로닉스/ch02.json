@@ -1,0 +1,1713 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A4-circuit-signal",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 2학기",
+  "subject": "메카트로닉스",
+  "chapterNumber": 2,
+  "chapterTitle": "전기회로와 수동소자 — KVL, KCL, 테브난과 임피던스 (Electric Circuits and Components)",
+  "summary": "수동 소자(저항, 커패시터, 인덕터)의 구성식과 KCL, KVL을 바탕으로 LED 전류제한 저항과 다전원 회로망을 설계합니다. 이어서 테브난·노턴 등가회로로 계측기 부하 오차(\\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\))를 정량화하고, 교류 페이저 임피던스, 실효전력, 역률 개선, 이상 변압기 반사 임피던스 정합과 전기 안전 수칙을 통합합니다.",
+  "keywords": [
+    "KCL",
+    "KVL",
+    "테브난 등가회로",
+    "계측기 부하 효과",
+    "페이저 임피던스",
+    "실효전압",
+    "역률",
+    "변압기",
+    "임피던스 정합"
+  ],
+  "chapterIntro": {
+    "summary": "2장은 메카트로닉스 센서와 구동 회로를 해석하는 데 필요한 직류·교류 회로 도구를 묶어 정리합니다. 선수과목에서 배운 KCL, KVL, 테브난 등가, 페이저 임피던스를 바탕으로 계측기 부하 오차, LED 전류제한 저항 설계, 교류 실효전력, 변압기와 최대 전력 임피던스 정합을 다룹니다.",
+    "question": "센서 분압기에 오실로스코프를 물렸을 때 전압이 낮게 읽히는 이유와, 교류 구동 회로의 전력을 최대로 전달하는 정합 조건은 무엇인가요?",
+    "prerequisite": "[[ch01:sec-measurement-chain|1장]]의 계측 신호처리 구조와 선수과목 [[전기전자공학기초 및 실험@ch01:sec-kcl|전기전자공학기초 및 실험 1장]]의 KCL과 KVL, [[전기전자공학기초 및 실험@ch02:sec-thevenin-norton|전기전자공학기초 및 실험 2장]]의 테브난 등가, [[전기전자공학기초 및 실험@ch03:sec-phasor|전기전자공학기초 및 실험 3장]]의 페이저 임피던스를 전제로 합니다.",
+    "nextLink": "2장에서 다룬 저항과 커패시터 회로망에 비선형 스위칭 소자인 다이오드와 트랜지스터가 들어오면 [[ch03:sec-diode-zener|3장]](반도체 전자공학)으로 이어집니다.",
+    "misconception": "「전압계는 항상 개방전압을 그대로 읽는다」고 여기기 쉽지만, 테브난 저항이 클수록 전압계 입력 저항과 분압이 일어나 측정 전압이 낮아집니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "저항, 커패시터, 인덕터의 전류-전압 관계와 KCL, KVL을 적용해 다전원 직병렬 망과 LED 전류제한 저항을 설계할 수 있습니다.",
+      "text": "저항, 커패시터, 인덕터의 전류-전압 관계와 KCL, KVL을 적용해 다전원 직병렬 망과 LED 전류제한 저항을 설계할 수 있습니다.",
+      "relatedSections": [
+        "sec-passive-kcl-kvl"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "선형 회로망을 테브난 등가로 축약하고, 신호원 출력 임피던스와 계측기 입력 임피던스가 만드는 부하 오차를 계산할 수 있습니다.",
+      "text": "선형 회로망을 테브난 등가로 축약하고, 신호원 출력 임피던스와 계측기 입력 임피던스가 만드는 부하 오차를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-thevenin-loading"
+      ],
+      "relatedFormulas": [
+        "f-mech02-meter-loading"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "교류 RLC 회로를 복소 페이저 임피던스로 해석하고, 실효값(RMS)과 역률을 이용해 평균 소비전력을 구할 수 있습니다.",
+      "text": "교류 RLC 회로를 복소 페이저 임피던스로 해석하고, 실효값(RMS)과 역률을 이용해 평균 소비전력을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-ac-impedance-power"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "이상 변압기의 권수비와 임피던스 변환을 적용하고, 저항 및 복소 임피던스 부하의 최대 전력 전달 정합 조건을 도출해 설계할 수 있습니다.",
+      "text": "이상 변압기의 권수비와 임피던스 변환을 적용하고, 저항 및 복소 임피던스 부하의 최대 전력 전달 정합 조건을 도출해 설계할 수 있습니다.",
+      "relatedSections": [
+        "sec-transformer-matching"
+      ],
+      "relatedFormulas": [
+        "f-mech02-max-power"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "2장 수동 소자, 테브난 부하 오차, 교류 전력, 변압기 정합 핵심 참조표",
+    "headers": [
+      "영역",
+      "핵심 식·정의",
+      "판정 기준·규모",
+      "설계 경계·주의점"
+    ],
+    "headersPlain": [
+      "영역",
+      "핵심 식·정의",
+      "판정 기준·규모",
+      "설계 경계·주의점"
+    ],
+    "rows": [
+      [
+        "수동 소자·LED",
+        "\\(R = \\frac{\\rho L}{A},\\ I = \\frac{V_s - V_D}{R},\\ P_R = I^2 R\\)",
+        "직류: \\(C\\) 개방, \\(L\\) 단락 / 고주파: \\(C\\) 단락, \\(L\\) 개방",
+        "가변저항에는 반드시 고정저항 직렬 삽입; 정격 전력은 최대 전류 조건에서 2배 여유"
+      ],
+      [
+        "테브난·부하 오차",
+        "\\(V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}},\\ e = -\\frac{1}{k+1}\\)",
+        "1 % 오차 한계: \\(k = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}}} \\ge 99\\) (DMM 10 MΩ, 스코프 1배 1 MΩ)",
+        "전원 출력저항 \\(Z_{\\mathrm{out}}\\) 공존 시 먼저 테브난 등가에 합친 뒤 \\(Z_{\\mathrm{in}}\\) 연결"
+      ],
+      [
+        "교류 페이저·역률",
+        "\\(Z_L = j\\omega L,\\ Z_C = \\frac{-j}{\\omega C},\\ P = V_{\\mathrm{rms}} I_{\\mathrm{rms}}\\cos\\theta\\)",
+        "\\(V_{\\mathrm{rms}} = \\sqrt{V_{\\mathrm{dc}}^2 + \\frac{V_m^2}{2}},\\ C = \\frac{P(\\tan\\theta_1 - \\tan\\theta_2)}{\\omega V_{\\mathrm{rms}}^2}\\)",
+        "제2·3사분면(\\(x < 0\\))은 \\(\\mathrm{atan2}(y,x)\\) 필수; 무효전력 커지면 선로 \\(I^2 R\\) 손실 급증"
+      ],
+      [
+        "변압기, 정합, 안전",
+        "\\(\\frac{V_S}{V_P} = \\frac{N_S}{N_P},\\ R_{\\mathrm{ref}} = \\left(\\frac{N_P}{N_S}\\right)^2 R_L,\\ P_{L,\\max} = \\frac{V_S^2}{4 R_S}\\)",
+        "정합: \\(\\frac{N_P}{N_S} = \\sqrt{\\frac{R_S}{R_L}}\\) (효율 50 %), 복소 \\(Z_L = Z_S^*\\)",
+        "변압기는 직류 차단(과열 주의); 송전망은 효율 우선(\\(R_L \\gg R_{\\mathrm{line}}\\)); 인체 100 mA 치명"
+      ]
+    ],
+    "footnote": "2장 실전 해석 3단 사다리: 1단 직류와 교류 극한 및 KCL, KVL → 2단 테브난 축약과 부하 오차 판정 → 3단 페이저 전력 삼각형, 역률 개선, 변압기 임피던스 정합."
+  },
+  "stageAssets": {
+    "causal-ch02-circuits": {
+      "id": "causal-ch02-circuits",
+      "targetSection": "sec-passive-kcl-kvl",
+      "driver": "causal-board",
+      "tabLabel": "2장 회로, 부하, 전력, 정합 보드",
+      "title": "KCL, KVL과 테브난 부하 오차에서 교류 페이저 역률 개선, 변압기 임피던스 정합까지의 인과 사슬",
+      "states": [
+        {
+          "btn": "1. 수동 소자와 LED 보호",
+          "chain": "KCL(마디 전류 균형) + KVL(루프 전압 합 0) → LED 순방향 강하 \\(V_D\\) 제외 전압을 직렬 저항이 분담 → \\(R_{\\min}\\)과 최대 전력 정격 확정",
+          "chunks": [
+            "I = \\frac{V_s - V_D}{R},\\qquad P_{\\max} = I_{\\max}^2 R_{\\min}"
+          ],
+          "note": "가변저항을 0 Ω 끝까지 돌려도 단락되지 않도록 반드시 고정저항을 직렬로 연결합니다."
+        },
+        {
+          "btn": "2. 테브난과 계측기 부하",
+          "chain": "복잡한 센서망 → \\((V_{\\mathrm{OC}}, R_{\\mathrm{TH}})\\) 직렬 축약 → 전압계 \\(R_{\\mathrm{in}}\\) 연결 시 분압 발생 → \\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\) 또는 버퍼로 1 % 이내 유지",
+          "chunks": [
+            "V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}},\\qquad e_{\\mathrm{load}} = -\\frac{R_{\\mathrm{TH}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}}"
+          ],
+          "note": "10배 오실로스코프 프로브(10 MΩ)는 1배 프로브(1 MΩ)보다 부하 오차를 10분의 1 수준으로 낮춥니다."
+        },
+        {
+          "btn": "3. 페이저와 역률 개선",
+          "chain": "유도성 부하 지상 역률(\\(\\theta_1 > 0\\)) → 동일 유효전력 \\(P\\)에 선로 실효전류 증가 → 병렬 커패시터 \\(Q_C\\)로 무효전력 상쇄 → 선로 \\(I^2 R\\) 손실 대폭 절감",
+          "chunks": [
+            "S^2 = P^2 + Q^2,\\qquad C = \\frac{P(\\tan\\theta_1 - \\tan\\theta_2)}{\\omega V_{\\mathrm{rms}}^2}"
+          ],
+          "note": "직각좌표의 덧셈·뺄셈과 극좌표의 곱셈·나눗셈을 교대 사용하고, 위상각은 반드시 사분면(\\(\\mathrm{atan2}\\))을 확인합니다."
+        },
+        {
+          "btn": "4. 변압기 정합과 고전압 송전",
+          "chain": "교류 자속 결합(\\(\\frac{V_S}{V_P} = \\frac{N_S}{N_P}\\)) → 1차 측 반사 저항 \\((\\frac{N_P}{N_S})^2 R_L = R_S\\) 정합(최대 전력, 효율 50 %) 대 고전압 송전(\\(I\\) 10분의 1 → 손실 100분의 1)",
+          "chunks": [
+            "R_{\\mathrm{ref}} = \\left(\\frac{N_P}{N_S}\\right)^2 R_L,\\qquad P_{L,\\max} = \\frac{V_S^2}{4 R_S}"
+          ],
+          "note": "신호원·스피커는 최대 전력 정합을, 장거리 배전망은 전선 손실 억제를 위한 고전압·저전류를 택합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-passive-kcl-kvl",
+        "num": "2.1절",
+        "heading": "수동 소자와 KCL, KVL — 전류제한 저항 설계",
+        "topicTag": "수동 소자 R, L, C, 도선 저항, 4밴드 색띠, KCL, KVL, LED 전류제한 저항",
+        "defaultAsset": "fig-02-kcl-kvl-led",
+        "assets": [
+          "fig-02-kcl-kvl-led",
+          "causal-ch02-circuits"
+        ],
+        "beats": [
+          {
+            "id": "sec-passive-kcl-kvl-b1",
+            "anchor": "저항, 커패시터, 인덕터는 직류(\\(\\omega=0\\))와 고주파(\\(\\omega\\to\\infty\\)) 극한에서 개방·단락 거동이 정반대로 갈리며, 도선 저항 \\(R = \\frac{\\rho L}{A}\\)과 정격 전력 여유를 함께 확인해야 합니다.",
+            "prose": "전기회로의 세 수동 소자 정의는 [[전기전자공학기초 및 실험@ch01:sec-kcl|전기전자공학기초 및 실험 1장]]을 바탕으로 메카트로닉스 회로 설계에 필요한 주파수 극한과 합성 규칙으로 요약합니다.\n\n| 수동 소자 | 전류-전압 관계 | 저장 에너지 | 직류 정상상태 (\\(\\omega=0\\)) | 고주파 극한 (\\(\\omega\\to\\infty\\)) | 합성 규칙 (2소자) |\n|---|---|---|---|---|---|\n| **저항** \\(R\\) | \\(V = IR\\) | 없음 (열 소모) | \\(R\\) | \\(R\\) | 직렬 \\(R_1+R_2\\), 병렬 \\(\\frac{R_1 R_2}{R_1+R_2}\\) |\n| **커패시터** \\(C\\) | \\(I = C\\frac{dV}{dt}\\) | \\(\\frac{1}{2}CV^2\\) | 개방 (open) | 단락 (short) | 직렬 \\(\\frac{C_1 C_2}{C_1+C_2}\\), 병렬 \\(C_1+C_2\\) |\n| **인덕터** \\(L\\) | \\(V = L\\frac{dI}{dt}\\) | \\(\\frac{1}{2}LI^2\\) | 단락 (short) | 개방 (open) | 직렬 \\(L_1+L_2\\), 병렬 \\(\\frac{L_1 L_2}{L_1+L_2}\\) |\n\n도선 자체의 저항은 비저항 \\(\\rho\\), 길이 \\(L\\), 단면적 \\(A\\)로부터 \\(R = \\frac{\\rho L}{A}\\)로 계산하며(구리 \\(\\rho_{\\mathrm{Cu}} = 1.7 \\times 10^{-8}\\ \\mathrm{\\Omega\\cdot m}\\)), 실제 부품 선정에서는 허용오차(금색 \\(\\pm 5\\ \\%\\), 은색 \\(\\pm 10\\ \\%\\))와 소비전력 \\(P_R = I^2 R = \\frac{V_R^2}{R}\\)이 정격 와트(\\(\\frac{1}{8}\\ \\mathrm{W}\\), \\(\\frac{1}{4}\\ \\mathrm{W}\\), \\(\\frac{1}{2}\\ \\mathrm{W}\\))를 넘지 않는지 확인합니다.\n\n| 색 | 숫자 | 승수 | 오차 |\n|---|---|---|---|\n| 검정, 갈색, 빨강 | 0, 1, 2 | \\(1\\), \\(10^1\\), \\(10^2\\) | —, \\(\\pm 1\\ \\%\\), \\(\\pm 2\\ \\%\\) |\n| 주황, 노랑, 초록 | 3, 4, 5 | \\(10^3\\), \\(10^4\\), \\(10^5\\) | —, —, \\(\\pm 0.5\\ \\%\\) |\n| 파랑, 보라, 회색, 흰색 | 6, 7, 8, 9 | \\(10^6\\), \\(10^7\\), —, — | — |\n| 금색, 은색 | — | \\(10^{-1}\\), \\(10^{-2}\\) | \\(\\pm 5\\ \\%\\), \\(\\pm 10\\ \\%\\) |",
+            "stageState": {
+              "assetId": "fig-02-kcl-kvl-led",
+              "focusLayers": [
+                "led-kvl"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-passive-kcl-kvl-b2",
+            "anchor": "LED 구동 회로는 순방향 강하 \\(V_D\\)를 뺀 전압을 직렬 저항 \\(R\\)이 분담해 전류를 \\(I = \\frac{V_s - V_D}{R}\\)로 제한하며, 가변저항에는 단락 방지용 고정저항을 반드시 직렬 연결합니다.",
+            "prose": "마디에서 유입 전류 합이 유출 전류 합과 같다는 **KCL**과 닫힌 루프의 전압 상승·강하 합이 0이라는 **KVL**을 연립하면 어떤 다전원 저항망도 풀립니다. 가지 전류 방향을 임의로 가정해 풀었을 때 음수가 나오면 실제 방향만 반대일 뿐 식의 정확성은 그대로 유지됩니다.\n\n마이크로컨트롤러 출력 핀으로 LED나 광커플러를 구동할 때는 다이오드 순방향 전압 \\(V_D\\)를 제외한 잔여 전압이 직렬 저항 \\(R\\)에 걸립니다.\n\n\\(I = \\frac{V_s - V_D}{R},\\qquad R_{\\min} = \\frac{V_s - V_D}{I_{\\max}},\\qquad R_{\\max} = \\frac{V_s - V_D}{I_{\\min}},\\qquad P_{\\max} = I_{\\max}^2 R_{\\min}\\)\n\n트리머 포텐셔미터(가변저항)로 밝기나 기준전압을 조절할 때는 가변저항을 \\(0\\ \\Omega\\)으로 끝까지 돌렸을 때 단락·과전류가 일어나지 않도록 반드시 고정저항을 **직렬**로 삽입해야 합니다.",
+            "stageState": {
+              "assetId": "fig-02-kcl-kvl-led",
+              "focusLayers": [
+                "led-kvl",
+                "node-kcl"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-passive-kcl-kvl-b3",
+            "anchor": "직병렬 저항망은 전원 반대편 안쪽 블록부터 단계적으로 축약한 뒤 분압·분류로 역추적하면 연립방정식 없이 풀리며, 다전원 회로는 전류원·전압원 분포에 맞춰 마디 해석과 루프 해석을 고릅니다.",
+            "prose": "복잡한 저항망을 손으로 빠르게 풀려면 등가 저항 근사 규칙과 회로 구조에 맞는 해석 기법을 먼저 고릅니다.\n\n| 회로 조건 | 빠른 근사식 | 활용 예 |\n|---|---|---|\n| 동일 저항 \\(N\\)개 직렬 | \\(R_{\\mathrm{eq}} = N R\\) | \\(50\\ \\Omega\\) 둘로 \\(100\\ \\Omega\\) 구성 |\n| 동일 저항 \\(N\\)개 병렬 | \\(R_{\\mathrm{eq}} = \\frac{R}{N}\\) | \\(100\\ \\Omega\\) 둘로 \\(50\\ \\Omega\\) 구성 |\n| 극단적 비대칭 병렬 (\\(R_1 \\gg R_2\\)) | \\(R_1 \\parallel R_2 \\approx R_2\\) | \\(1\\ \\mathrm{M}\\Omega \\parallel 1\\ \\mathrm{k}\\Omega \\approx 1\\ \\mathrm{k}\\Omega\\) |\n| 전력 정격 여유율 | \\(P_{\\mathrm{rating}} \\ge 2 P_{\\mathrm{calc}}\\) | \\(0.15\\ \\mathrm{W}\\) 계산 시 \\(0.5\\ \\mathrm{W}\\) 저항 선정 |\n\n| 해석 기법 | 기본 미지수 | 유리한 회로 구조 | 주의할 점 |\n|---|---|---|---|\n| KCL 마디 해석 | 기준 접지 대비 마디 전압 | 전류원이 많거나 병렬 가지가 많을 때 | 접지 기준 마디를 먼저 정하고 유출 전류 부호를 통일 |\n| KVL 루프 해석 | 각 독립 폐루프 전류 | 전압원이 많거나 직렬 가지가 많을 때 | 공유 가지 저항의 인접 루프 전류 차 부호를 확인 |\n| 직병렬 축약 | 등가 저항 \\(R_{\\mathrm{eq}}\\) | 단일 전원이 달린 사다리형 저항망 | 바깥쪽에서 안쪽으로 단계별 축약 후 역추적 |",
+            "stageState": {
+              "assetId": "causal-ch02-circuits",
+              "step": 0
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch02-s1-wire-led",
+          "title": "구리 도선 저항 계산과 LED 안전 직렬 저항·정격 전력 범위 설계",
+          "given": "(1) 길이 \\(10.0\\ \\mathrm{m}\\), 지름 \\(1.00\\ \\mathrm{mm}\\) 구리선(\\(\\rho_{\\mathrm{Cu}} = 1.7 \\times 10^{-8}\\ \\mathrm{\\Omega\\cdot m}\\))의 저항과, (2) \\(5.00\\ \\mathrm{V}\\) 전원으로 \\(V_D = 2.00\\ \\mathrm{V}\\) LED를 \\(10.0\\)–\\(100\\ \\mathrm{mA}\\) 범위로 구동하는 직렬 저항 범위 및 최소 정격 전력을 구합니다.",
+          "steps": [
+            {
+              "text": "**1. 구리선 단면적과 저항:** \\(A = \\frac{\\pi}{4}(1.00 \\times 10^{-3})^2 = 7.854 \\times 10^{-7}\\ \\mathrm{m^2}\\), \\(R_{\\mathrm{wire}} = \\frac{(1.7 \\times 10^{-8})(10.0)}{7.854 \\times 10^{-7}} = 0.216\\ \\Omega\\)",
+              "note": "지름을 반지름으로 혼동하지 않도록 \\(\\frac{\\pi d^2}{4}\\)를 사용합니다."
+            },
+            {
+              "text": "**2. LED 직렬 저항 상한과 하한:** \\(R_{\\max} = \\frac{5.00 - 2.00}{0.0100} = 300\\ \\Omega\\), \\(R_{\\min} = \\frac{5.00 - 2.00}{0.100} = 30.0\\ \\Omega\\)",
+              "note": "최소 전류가 상한 저항을, 최대 전류가 하한 저항을 결정합니다."
+            },
+            {
+              "text": "**3. 최악 발열 조건 정격 전력:** \\(P_{\\max} = I_{\\max}^2 R_{\\min} = (0.100)^2 \\times 30.0 = 0.300\\ \\mathrm{W}\\)",
+              "note": "가장 큰 전류가 흐르는 하한 저항에서 0.300 W가 소비되므로 표준 0.5 W 이상 정격 저항을 선정합니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-02-kcl-kvl-led",
+            "kind": "concept",
+            "groundClass": "device",
+            "title": "KVL LED 전류제한 폐루프와 KCL 마디 전류 균형",
+            "svg": "<svg viewBox='0 -2 612 232.5' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='왼쪽은 직류 전압원 Vs, 전류제한 저항 R, 발광 다이오드(LED) 순방향 강하 VD가 이루는 KVL 직렬 폐루프이고, 오른쪽은 마디 A에서 유입 전류 I1이 유출 전류 I2와 I3로 갈리는 KCL 균형이다'><g data-layer='led-kvl'><text x='152' y='14' font-size='15.06' font-weight='700' text-anchor='middle' fill='#1f2933'>KVL 폐루프 (LED 전류제한)</text><circle data-group=\"body\" cx='68.00' cy='118.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='41.00' y='113.00' font-size='15.06' fill='#c62828' text-anchor='middle'>+</text><text x='41.00' y='134.00' font-size='15.06' fill='#1f5fa8' text-anchor='middle'>−</text><text class='svg-math' x='95.0' y='123.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>s</tspan></text><line x1='68.00' y1='104.00' x2='68.00' y2='64.00' stroke='#3a4252' stroke-width='2.0'/><line x1='68.00' y1='64.00' x2='116.00' y2='64.00' stroke='#3a4252' stroke-width='2.0'/><path d='M116.00 64.00 L128.00 64.00 L130.22 57.00 L134.67 71.00 L139.11 57.00 L143.56 71.00 L148.00 57.00 L152.44 71.00 L156.89 57.00 L161.33 71.00 L165.78 57.00 L168.00 64.00 L180.00 64.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='148.0' y='47.0' font-size='15.06' fill='#1f2933' text-anchor='middle'><tspan font-style='italic'>R</tspan></text><line x1='180.00' y1='64.00' x2='232.00' y2='64.00' stroke='#3a4252' stroke-width='2.0'/><line x1='232.00' y1='64.00' x2='232.00' y2='102.00' stroke='#3a4252' stroke-width='2.0'/><path d='M221.00 102.00 L243.00 102.00 L232.00 122.00 Z' fill='#f6e6d4' stroke='#b5651d' stroke-width='2.0' stroke-linejoin='round'/><line x1='221.00' y1='122.00' x2='243.00' y2='122.00' stroke='#b5651d' stroke-width='2.6'/><line x1='245.00' y1='102.00' x2='260.71' y2='87.72' stroke='#b5651d' stroke-width='1.5'/><path d='M262.93 90.16 L258.49 85.28 L267.00 82.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><line x1='251.00' y1='118.00' x2='266.71' y2='103.72' stroke='#b5651d' stroke-width='1.5'/><path d='M268.93 106.16 L264.49 101.28 L273.00 98.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='254.0' y='142.0' font-size='15.06' fill='#b5651d' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>D</tspan></text><line x1='232.00' y1='122.00' x2='232.00' y2='168.00' stroke='#3a4252' stroke-width='2.0'/><line x1='232.00' y1='168.00' x2='68.00' y2='168.00' stroke='#3a4252' stroke-width='2.0'/><line x1='68.00' y1='168.00' x2='68.00' y2='132.00' stroke='#3a4252' stroke-width='2.0'/><line x1='182.00' y1='80.00' x2='211.00' y2='80.00' stroke='#2f6690' stroke-width='1.8'/><path d='M211.00 84.20 L211.00 75.80 L220.00 80.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='200.0' y='100.0' font-size='15.06' fill='#2f6690' text-anchor='middle'><tspan font-style='italic'>I</tspan></text><rect data-group=\"body\" x='26' y='184' width='256' height='42' rx='6' fill='#eef1f5' stroke='#8b929c' stroke-width='1.3'/><text class='svg-math' x='154' y='210' font-size='15.06' fill='#1f2933' text-anchor='middle'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>s</tspan><tspan dy='-2.5'> − </tspan><tspan font-style='italic'>I R</tspan><tspan> − </tspan><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>D</tspan><tspan dy='-2.5'> = 0</tspan></text></g><line class='guide' x1='308' y1='18' x2='308' y2='224' stroke='#cbd2d9' stroke-width='1.4' stroke-dasharray='5 4'/><g data-layer='node-kcl'><text x='460' y='14' font-size='15.06' font-weight='700' text-anchor='middle' fill='#1f2933'>KCL 마디 전류 균형</text><line x1='346.00' y1='118.00' x2='437.00' y2='118.00' stroke='#2f6690' stroke-width='2.2'/><path d='M437.00 122.20 L437.00 113.80 L446.00 118.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='392.0' y='103.0' font-size='15.06' fill='#2f6690' text-anchor='middle'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>1</tspan></text><circle cx='452.00' cy='118.00' r='5.00' fill='#3a4252'/><text x='452.0' y='92.0' font-size='15.06' font-weight='700' fill='#1f2933' text-anchor='middle'>마디 A</text><line x1='456.00' y1='116.00' x2='547.74' y2='76.41' stroke='#b5651d' stroke-width='2.2'/><path d='M549.40 80.26 L546.07 72.55 L556.00 72.84 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='504.0' y='74.0' font-size='15.06' fill='#b5651d' text-anchor='middle'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>2</tspan></text><line x1='456.00' y1='120.00' x2='547.74' y2='159.59' stroke='#b5651d' stroke-width='2.2'/><path d='M546.07 163.45 L549.40 155.74 L556.00 163.16 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='504.0' y='170.0' font-size='15.06' fill='#b5651d' text-anchor='middle'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>3</tspan></text><rect data-group=\"body\" x='338' y='184' width='248' height='42' rx='6' fill='#eef1f5' stroke='#8b929c' stroke-width='1.3'/><text class='svg-math' x='462' y='210' font-size='15.06' fill='#1f2933' text-anchor='middle'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'> = </tspan><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>2</tspan><tspan dy='-2.5'> + </tspan><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>3</tspan></text></g></svg>",
+            "tabLabel": "KVL LED 루프·KCL 마디"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech02-trim-pot-parallel",
+            "note": "「전류 제한용 고정저항을 트리머 가변저항과 병렬로 달아도 최소 저항을 확보할 수 있다」고 생각하기 쉽습니다. 그렇지 않습니다 — 병렬 합성저항 \\(R_{\\mathrm{eq}} = \\frac{R_p R_{\\mathrm{fix}}}{R_p + R_{\\mathrm{fix}}}\\)은 가변저항 \\(R_p \\to 0\\)일 때 \\(0\\ \\Omega\\)으로 떨어져 단락과 과전류가 그대로 발생합니다. 이렇게 믿기 쉬운 까닭은 병렬 연결이 전류를 나누어 안전해 보이기 때문입니다. 바르게 보면 직렬로 달아야 \\(R_{\\mathrm{eq}} = R_p + R_{\\mathrm{fix}} \\ge R_{\\mathrm{fix}}\\)가 보장됩니다.",
+            "belief": "「가변저항에 고정저항을 병렬로 연결해도 최소 안전 저항이 유지된다」",
+            "refute": "가변저항이 0 Ω에 가까워지면 병렬 합성저항도 0 Ω이 되어 전류가 폭주합니다.",
+            "why": "고정저항이 우회 전류 경로를 받아 준다고 직관적으로 오해하기 때문입니다.",
+            "model": "최소 저항 하한을 보장하려면 고정저항을 반드시 가변저항과 직렬로 연결합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-s1-01",
+            "title": "5 V 논리 핀 LED 제한저항과 전력 암산",
+            "prompt": "\\(5.00\\ \\mathrm{V}\\) 논리 출력으로 순방향 전압 \\(V_D = 2.00\\ \\mathrm{V}\\)인 LED에 전류 \\(I = 15.0\\ \\mathrm{mA}\\)를 흘리려면 직렬 저항 \\(R\\)과 소비전력 \\(P_R\\)은 얼마여야 하나요?",
+            "answer": "\\(R = \\frac{5.00 - 2.00}{0.0150} = 200\\ \\Omega\\), \\(P_R = (0.0150)^2 \\times 200 = 0.0450\\ \\mathrm{W}\\)"
+          },
+          {
+            "id": "wu-ch02-s1-02",
+            "title": "저항 정격 전력 2배 디레이팅의 실무 이유",
+            "prompt": "LED 전류제한 저항의 소비전력이 \\(0.19\\ \\mathrm{W}\\)로 계산되었을 때, \\(0.25\\ \\mathrm{W}\\) 대신 \\(0.5\\ \\mathrm{W}\\) 정격 저항을 고르는 실무 까닭은 무엇인가요?",
+            "answer": "정격 전력은 상온 통풍 기준 최댓값이므로 케이스 내부 온도 상승, 공급전압 변동, 저항 허용오차를 고려해 약 2배 여유(디레이팅)를 두어야 장기 열화와 과열 파손을 막습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "가변저항 보호 결선과 다전원 회로 해석 기법 선택",
+          "prompt": "트리머를 0 Ω까지 돌려도 LED의 직렬 저항 하한을 유지하려 합니다. 또 다른 회로에는 공통 기준 마디와 미지 전압 마디 하나 사이에 여러 저항과 전류원이 병렬로 연결돼 있습니다. 각각의 방법을 고르시오.",
+          "slot1Label": "① 가변저항의 최소 안전 저항 하한을 보장하는 결선",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "트리머와 직렬로 고정저항 추가"
+            },
+            {
+              "id": "b",
+              "label": "트리머 양단에 고정저항 병렬 연결"
+            },
+            {
+              "id": "c",
+              "label": "LED에 고정저항 병렬 연결"
+            }
+          ],
+          "slot2Label": "② 전류원과 병렬 가지가 많은 다전원 망의 최단 해석법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "기준 마디를 정한 뒤 KCL로 마디 전압 계산"
+            },
+            {
+              "id": "y",
+              "label": "각 망에 KVL을 세우고 전류원마다 전압을 추가"
+            },
+            {
+              "id": "z",
+              "label": "각 전원을 따로 켜고 가지 전류를 모두 중첩"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "직렬 저항의 합은 트리머가 0 Ω일 때도 고정저항 이상입니다. 두 마디 사이에 가지가 여럿 있어도 미지 전압은 하나라 KCL 한 식으로 풀립니다.",
+          "errMsg": "트리머가 단락되면 그와 병렬인 저항도 우회됩니다. 해석법은 가지 수보다 독립 미지수 수를 비교해 고르세요."
+        }
+      },
+      {
+        "id": "sec-thevenin-loading",
+        "num": "2.2절",
+        "heading": "테브난 등가회로와 계측기 부하 오차",
+        "topicTag": "테브난·노턴 등가, 계측기 내부 저항, 부하 오차, 1 % 경계, 10배 프로브",
+        "defaultAsset": "fig-02-thevenin-loading",
+        "assets": [
+          "fig-02-thevenin-loading",
+          "causal-ch02-circuits"
+        ],
+        "beats": [
+          {
+            "id": "sec-thevenin-loading-b1",
+            "anchor": "임의의 선형 회로망은 출력 단자에서 개방전압 \\(V_{\\mathrm{OC}}\\)와 등가저항 \\(R_{\\mathrm{TH}}\\) 직렬(테브난) 또는 단락전류 \\(I_{\\mathrm{SC}} = \\frac{V_{\\mathrm{OC}}}{R_{\\mathrm{TH}}}\\)와 병렬 \\(R_N\\)(노턴)으로 축약됩니다.",
+            "prose": "복잡한 센서 브리지나 분압기 회로라도 출력 단자 한 쌍에서 바라보면 개방전압 \\(V_{\\mathrm{OC}}\\)와 등가저항 \\(R_{\\mathrm{TH}}\\)의 직렬 연결(**테브난 등가회로**, [[전기전자공학기초 및 실험@ch02:sec-thevenin-norton|전기전자공학기초 및 실험 2장]])로 바꿀 수 있습니다. 독립 전압원은 단락, 독립 전류원은 개방한 뒤 출력 단자에서 합성저항을 구하면 \\(R_{\\mathrm{TH}}\\)가 나옵니다. 쌍대 표현인 **노턴 등가회로**는 단락전류원 \\(I_{\\mathrm{SC}} = \\frac{V_{\\mathrm{OC}}}{R_{\\mathrm{TH}}}\\)과 병렬 저항 \\(R_N = R_{\\mathrm{TH}}\\)로 이루어집니다.\n\n| 장치 | 이상적 내부 저항 | 실제 등가 모델 | 대표 실측 규모 | 오차가 커지는 조건 |\n|---|---|---|---|---|\n| **전압원 (전원공급기)** | \\(0\\ \\Omega\\) (직렬) | \\(V_s\\) 직렬 \\(R_{\\mathrm{out}}\\) | 수십 \\(\\mathrm{m}\\Omega\\)–\\(50\\ \\Omega\\) | 부하 저항이 \\(R_{\\mathrm{out}}\\)와 비슷하게 작을 때 |\n| **전류원** | \\(\\infty\\) (병렬) | \\(I_s\\) 병렬 \\(R_{\\mathrm{out}}\\) | 수백 \\(\\mathrm{k}\\Omega\\) 이상 | 부하 저항이 매우 클 때 |\n| **전압계 / 오실로스코프** | \\(\\infty\\) (병렬) | 이상 계기 병렬 \\(R_{\\mathrm{in}}\\) | \\(1\\)–\\(10\\ \\mathrm{M}\\Omega\\) | 회로 등가저항 \\(R_{\\mathrm{TH}}\\)가 클 때 |\n| **전류계** | \\(0\\ \\Omega\\) (직렬) | 이상 계기 직렬 \\(R_{\\mathrm{in}}\\) | 수십 \\(\\mathrm{m}\\Omega\\)–수 \\(\\Omega\\) | 측정 가지 저항이 매우 작을 때 |\n\n| 회로 연결 형태 | 유리한 등가 모델 | 이유 |\n|---|---|---|\n| 부하가 직렬로 바뀌는 경우 | 테브난 (\\(V_{\\mathrm{OC}}, R_{\\mathrm{TH}}\\)) | 전압 분배 한 줄로 부하 전압 계산 |\n| 여러 전압원-저항 가지가 병렬 연결 | 노턴 (\\(I_{\\mathrm{SC}}, R_N\\)) | 전류원과 컨덕턴스를 단순 합산 가능 |\n| 계측기 입력 임피던스 부하 검토 | 테브난 (\\(V_{\\mathrm{OC}}, R_{\\mathrm{TH}}\\)) | \\(\\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}}\\) 오차식 직접 적용 |",
+            "stageState": {
+              "assetId": "fig-02-thevenin-loading",
+              "focusLayers": [
+                "thevenin-src"
+              ],
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-thevenin-loading-b2",
+            "anchor": "계측기 입력 저항 \\(R_{\\mathrm{in}}\\)이 연결되면 분압에 의해 측정 전압이 \\(V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}}\\)로 낮아지며, 부하 오차를 1 % 이하로 막으려면 \\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\)가 필요합니다.",
+            "prose": "테브난 등가가 메카트로닉스 실험에서 결정적인 이유는 **계측기 부하 효과(loading effect)**([[계측공학@ch06:sec-loading-error|계측공학 6장]]) 때문입니다. 계측기를 단자에 연결하면 \\(R_{\\mathrm{TH}}\\)와 \\(R_{\\mathrm{in}}\\)이 전압 분배를 이루어 실제 읽히는 전압 \\(V_m\\)이 개방전압보다 작아집니다.\n\n\\(V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}},\\qquad e_{\\mathrm{load}} = \\frac{V_m - V_{\\mathrm{OC}}}{V_{\\mathrm{OC}}} = -\\frac{R_{\\mathrm{TH}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} = -\\frac{1}{k+1}\\)\n\n| 저항비 \\(k = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}}}\\) | 상대 부하 오차율(오차율) | 실무 판정 |\n|---|---|---|\n| \\(k = 5\\) | \\(-16.7\\ \\%\\) | 사용 불가 (심각한 전압 강하) |\n| \\(k = 10\\) | \\(-9.09\\ \\%\\) | 정성 확인만 가능 |\n| \\(k = 50\\) | \\(-1.96\\ \\%\\) | 일반 간이 점검 수준 |\n| \\(k = 99\\) | \\(-1.00\\ \\%\\) | \\(1\\ \\%\\) 오차 한계 경계 |\n| \\(k = 1000\\) | \\(-0.10\\ \\%\\) | 정밀 계측 권장 |\n\n전원 출력 임피던스 \\(Z_{\\mathrm{out}}\\)과 계측기 입력 임피던스 \\(Z_{\\mathrm{in}}\\)이 동시에 존재하는 이중 부하 상황에서는 먼저 \\(Z_{\\mathrm{out}}\\)을 회로망 안으로 넣어 테브난 등가를 새로 축약한 뒤 \\(Z_{\\mathrm{in}}\\)을 연결합니다. 오차를 \\(1\\ \\%\\) 이내로 막으려면 \\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\)를 만족하거나 뒤의 5장에서 배우는 비반전 버퍼 증폭기를 앞단에 둡니다.",
+            "stageState": {
+              "assetId": "fig-02-thevenin-loading",
+              "focusLayers": [
+                "thevenin-src",
+                "meter-load"
+              ],
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-thevenin-loading-b3",
+            "anchor": "실험 장비의 대표 입출력 임피던스(함수발생기 50 Ω, 1배 스코프 1 MΩ, 10배 프로브·DMM 10 MΩ)를 기준으로 삼으면 실측 전압 이상과 부하 오차 원인을 즉시 진단할 수 있습니다.",
+            "prose": "실험실 장비와 센서의 대표 임피던스 규모를 익혀 두면 브레드보드 실측 전압이 이론과 어긋날 때 원인을 빠르게 좁힐 수 있습니다.\n\n| 실험 장비 / 센서 | 대표 입·출력 임피던스 | 주의할 연결 조건 |\n|---|---|---|\n| DC 전원공급기 (출력) | \\(< 0.05\\ \\Omega\\) | 수 Ω 이하 대전류 부하에서 배선 강하 확인 |\n| 함수발생기 (출력) | \\(50\\ \\Omega\\) | 고주파 신호는 50 Ω 종단 필요 (그렇지 않으면 표시값의 2배 출력) |\n| 디지털 멀티미터 전압 모드 (입력) | \\(10\\ \\mathrm{M}\\Omega\\) | \\(R_{\\mathrm{TH}} \\le 100\\ \\mathrm{k}\\Omega\\)까지 1 % 이내 |\n| 오실로스코프 1배 프로브 (입력) | \\(1.0\\ \\mathrm{M}\\Omega\\) | 고임피던스 분압기에서 큰 전압 강하 |\n| 오실로스코프 10배 프로브 (입력) | \\(10\\ \\mathrm{M}\\Omega\\) | 부하 오차를 1배 프로브 대비 약 10분의 1로 감소 |\n| 압전 센서 (출력) | \\(> 100\\ \\mathrm{M}\\Omega\\) | 일반 전압계 직결 불가, 전하 증폭기 필수 |\n\n| 관측 증상 | 의심 원인 | 확인 방법 |\n|---|---|---|\n| 분압기 전압이 이론보다 낮음 | 계측기 입력 임피던스 부하 효과 | \\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\) 여부 점검 |\n| 대전류 부하 연결 시 전원 강하 | 전원 출력 저항 또는 얇은 배선 강하 | 전원 단자 전압과 부하 단자 전압 동시 측정 |\n| 전류계 삽입 후 회로 전류 감소 | 전류계 직렬 내부 저항 영향 | 저저항 가지에서는 션트 전압 강하로 환산 |\n| AC 파형에 60 Hz 험 잡음 혼입 | 접지 루프 또는 미차폐 배선 | 동축 케이블 사용, 차폐선 한쪽 끝만 접지 |",
+            "stageState": {
+              "assetId": "causal-ch02-circuits",
+              "step": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-thevenin-loading",
+            "kind": "concept",
+            "groundClass": "device",
+            "title": "테브난 등가 출력단에 연결된 계측기의 분압 부하",
+            "svg": "<svg viewBox='0 15.5 612 205' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='테브난 등가회로(Voc와 직렬저항 Rth)의 출력 단자 A-B에 입력 임피던스 Rin인 전압계가 연결되어 분압이 일어나는 회로'><g data-layer='thevenin-src'><rect class='guide' x='24' y='20' width='296' height='196' rx='8' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='6 4'/><text x='172.0' y='196.0' font-size='15.06' fill='#5a6472' text-anchor='middle'>테브난 등가원</text><circle data-group=\"body\" cx='76.00' cy='114.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='47.00' y='110.00' font-size='15.06' fill='#c62828' text-anchor='middle'>+</text><text x='47.00' y='130.00' font-size='15.06' fill='#1f5fa8' text-anchor='middle'>−</text><text class='svg-math' x='106.0' y='119.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>OC</tspan></text><path d='M160.00 58.00 L172.00 58.00 L174.22 51.00 L178.67 65.00 L183.11 51.00 L187.56 65.00 L192.00 51.00 L196.44 65.00 L200.89 51.00 L205.33 65.00 L209.78 51.00 L212.00 58.00 L224.00 58.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='192.0' y='41.0' font-size='15.06' fill='#1f2933' text-anchor='middle'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>TH</tspan></text><path d='M76.00 100.00 L76.00 58.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M76.00 58.00 L160.00 58.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M224.00 58.00 L356.00 58.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M76.00 128.00 L76.00 174.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M76.00 174.00 L356.00 174.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><circle cx='356.00' cy='58.00' r='4.00' fill='#3a4252'/><circle cx='356.00' cy='174.00' r='4.00' fill='#3a4252'/><text x='356.0' y='40.0' font-size='15.06' fill='#2f6690' text-anchor='middle'>A</text><text x='356.0' y='198.0' font-size='15.06' fill='#2f6690' text-anchor='middle'>B</text></g><g data-layer='meter-load'><path d='M432.00 84.00 L432.00 96.00 L439.00 98.22 L425.00 102.67 L439.00 107.11 L425.00 111.56 L439.00 116.00 L425.00 120.44 L439.00 124.89 L425.00 129.33 L439.00 133.78 L432.00 136.00 L432.00 148.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='454.0' y='121.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>in</tspan></text><path d='M356.00 58.00 L432.00 58.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M432.00 58.00 L432.00 84.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M432.00 148.00 L432.00 174.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M432.00 174.00 L356.00 174.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M432.00 58.00 L508.00 58.00' fill='none' stroke='#3a4252' stroke-width='1.8' stroke-dasharray='4 3'/><path d='M432.00 174.00 L508.00 174.00' fill='none' stroke='#3a4252' stroke-width='1.8' stroke-dasharray='4 3'/><circle cx='508.00' cy='58.00' r='3.5' fill='#b5651d'/><circle cx='508.00' cy='174.00' r='3.5' fill='#b5651d'/><line class='guide' x1='508.00' y1='64.00' x2='508.00' y2='168.00' stroke='#b5651d' stroke-width='1.2' stroke-dasharray='3 3'/><text class='svg-math' x='522.0' y='121.0' font-size='15.06' fill='#b5651d' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>m</tspan></text><text x='522.0' y='74.0' font-size='15.06' fill='#c62828' text-anchor='start'>+</text><text x='522.0' y='170.0' font-size='15.06' fill='#1f5fa8' text-anchor='start'>−</text></g></svg>",
+            "tabLabel": "테브난 등가·계측기 부하"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech02-ideal-meter",
+            "note": "「전압계는 항상 회로에 영향을 주지 않고 개방전압 그대로 읽는다」고 생각하기 쉽습니다. 그렇지 않습니다 — 계측기 입력 임피던스 \\(R_{\\mathrm{in}}\\)이 회로의 테브난 저항 \\(R_{\\mathrm{TH}}\\)와 비교할 만큼 크지 않으면 전류가 전압계로 흘러들어 실제 단자 전압 자체가 떨어집니다. 이렇게 믿기 쉬운 까닭은 보통 수십 옴에서 수 킬로옴 수준의 저임피던스 실험 회로에서는 \\(10\\ \\mathrm{M}\\Omega\\) 멀티미터 오차가 무시할 만큼 작았기 때문입니다. 바르게 보면 수백 킬로옴 이상 고임피던스 센서나 분압기에서는 반드시 \\(\\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}}\\) 분압비를 계산해야 합니다.",
+            "belief": "「전압계로 재는 값은 회로의 개방전압과 언제나 같다」",
+            "refute": "회로 등가저항이 클수록 계측기 입력 임피던스와의 분압으로 측정 전압이 낮아집니다.",
+            "why": "저항이 작은 실험 회로에서는 계측기 입력 저항이 상대적으로 매우 커 오차가 보이지 않았기 때문입니다.",
+            "model": "측정 오차를 줄이려면 \\(R_{\\mathrm{in}} \\gg R_{\\mathrm{TH}}\\) 조건을 확인하거나 고입력임피던스 버퍼 증폭기를 사용합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-s2-01",
+            "title": "고임피던스 센서 단자의 계측기 부하 전압 계산",
+            "prompt": "개방전압 \\(V_{\\mathrm{OC}} = 6.00\\ \\mathrm{V}\\), 테브난 등가저항 \\(R_{\\mathrm{TH}} = 250\\ \\mathrm{k}\\Omega\\)인 센서 단자에 입력저항 \\(R_{\\mathrm{in}} = 1.00\\ \\mathrm{M}\\Omega\\)인 전압계를 물리면 계측기가 읽는 전압 \\(V_m\\)은 얼마인가요?",
+            "answer": "\\(V_m = \\frac{1000}{250 + 1000} \\times 6.00 = 0.800 \\times 6.00 = 4.80\\ \\mathrm{V}\\)"
+          },
+          {
+            "id": "wu-ch02-s2-02",
+            "title": "오실로스코프 1배 대 10배 프로브의 트레이드오프",
+            "prompt": "고임피던스 분압기를 측정할 때 1배(1 MΩ) 프로브 대신 10배(10 MΩ) 프로브로 바꾸면 부하 오차와 미약 신호의 신호 대 잡음비는 각각 어떻게 달라지나요?",
+            "answer": "입력 임피던스가 10배 커져 회로에서 빼앗는 전류가 줄므로 부하 오차가 대폭 감소하지만, 프로브가 측정 신호를 10분의 1로 감쇠시키므로 아주 작은 mV급 신호에서는 스코프 내부 잡음이 상대적으로 커집니다."
+          }
+        ],
+        "firstMove": {
+          "title": "이중 부하 회로 축약 순서와 1 % 오차 한계 설계",
+          "prompt": "전원 출력저항 \\(R_{\\mathrm{out}}\\)과 계측기 입력저항 \\(R_{\\mathrm{in}}\\)이 함께 있는 분압기 회로의 해석 순서와, \\(R_{\\mathrm{TH}} = 200\\ \\mathrm{k}\\Omega\\) 센서를 1 % 오차 이내로 재기 위한 해결책을 고르시오.",
+          "slot1Label": "① 전원 출력저항과 계측기 입력저항이 공존할 때의 축약 순서",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "출력저항을 포함해 테브난 등가를 얻고 계측기를 연결"
+            },
+            {
+              "id": "b",
+              "label": "출력저항과 입력저항부터 병렬로 합쳐 무부하 분압비에 반영"
+            },
+            {
+              "id": "c",
+              "label": "무부하 분압비를 구한 뒤 출력저항을 측정 단자에 직렬 추가"
+            }
+          ],
+          "slot2Label": "② \\(R_{\\mathrm{TH}} = 200\\ \\mathrm{k}\\Omega\\) 센서를 1 MΩ 스코프로 1 % 오차 이내 측정하는 대책",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "입력저항 20 MΩ인 전압계로 교체"
+            },
+            {
+              "id": "y",
+              "label": "입력저항 10 MΩ인 프로브 사용"
+            },
+            {
+              "id": "z",
+              "label": "1 MΩ 입력에 20 MΩ 저항 병렬 추가"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "출력저항을 포함한 등가회로에서 오차율은 \\(\\frac{R_{\\mathrm{TH}}}{R_{\\mathrm{TH}}+R_{\\mathrm{in}}}\\)입니다. 1 % 이내에는 19.8 MΩ 이상이 필요하므로 20 MΩ 계측기나 충분한 입력저항의 버퍼가 적합합니다.",
+          "errMsg": "입력에 병렬 저항을 더하면 센서에 보이는 저항은 작아집니다. 10 MΩ에서도 부하 오차는 약 1.96 %입니다."
+        }
+      },
+      {
+        "id": "sec-ac-impedance-power",
+        "num": "2.3절",
+        "heading": "교류 페이저 임피던스와 실효전력",
+        "topicTag": "복소 페이저, 임피던스, atan2 사분면, RMS 실효전압, 전력 삼각형, 역률 개선",
+        "defaultAsset": "fig-02-ac-rlc",
+        "assets": [
+          "fig-02-ac-rlc",
+          "fig-02-power-triangle",
+          "causal-ch02-circuits"
+        ],
+        "beats": [
+          {
+            "id": "sec-ac-impedance-power-b1",
+            "anchor": "정현파 정상상태에서는 수동 소자를 복소 임피던스 \\(Z_R = R\\), \\(Z_L = j\\omega L\\), \\(Z_C = \\frac{-j}{\\omega C}\\)로 치환해 직병렬, 분압, 분류 법칙을 그대로 적용하며, 극좌표 편각은 사분면(\\(\\mathrm{atan2}\\))으로 확정합니다.",
+            "prose": "정상상태 정현파 교류 회로에서는 미분방정식 대신 복소 **페이저(phasor)**와 **임피던스(impedance)**를 씁니다([[전기전자공학기초 및 실험@ch03:sec-phasor|전기전자공학기초 및 실험 3장]]). 일반 정현파 신호는 \\(V(t) = V_{\\mathrm{dc}} + V_m\\sin(\\omega t + \\phi)\\)이며 각주파수 \\(\\omega = 2\\pi f = \\frac{2\\pi}{T}\\)입니다. 여러 전원을 같은 기준으로 맞추려면 \\(\\sin(\\omega t + \\phi) = \\cos(\\omega t + \\phi - \\frac{\\pi}{2})\\) 변환으로 통일한 뒤 복소 임피던스(\\(j = \\sqrt{-1}\\))를 적용합니다.\n\n\\(Z_R = R, \\qquad Z_L = j\\omega L, \\qquad Z_C = \\frac{1}{j\\omega C} = -j\\frac{1}{\\omega C}\\)\n\n| 소자 | 직각좌표 임피던스 | 극좌표 임피던스 | 전압-전류 위상 관계 |\n|---|---|---|---|\n| 저항 \\(R\\) | \\(R + j0\\) | \\(R\\) (위상 \\(0^\\circ\\)) | 동상 (위상차 \\(0^\\circ\\)) |\n| 인덕터 \\(L\\) | \\(0 + j\\omega L\\) | \\(\\omega L\\) (위상 \\(+90^\\circ\\)) | 전압이 전류보다 \\(90^\\circ\\) 앞섬 |\n| 커패시터 \\(C\\) | \\(0 - j\\frac{1}{\\omega C}\\) | \\(\\frac{1}{\\omega C}\\) (위상 \\(-90^\\circ\\)) | 전압이 전류보다 \\(90^\\circ\\) 뒤짐 |\n\n복소수 덧셈·뺄셈은 직각좌표, 곱셈·나눗셈(병렬 합성 등)은 극좌표로 교대 수행하면 계산 오차가 크게 줄어듭니다. 단, 직각좌표 \\(x + jy\\)의 위상각 \\(\\phi\\)는 \\(x < 0\\)인 제2·제3사분면에서 단일 인수 \\(\\tan^{-1}\\left(\\frac{y}{x}\\right)\\)가 \\(180^\\circ\\) 어긋나므로 반드시 2인수 \\(\\mathrm{atan2}(y,x)\\)로 사분면을 판정합니다.\n\n| 사분면 | 부호 조건 | 정확한 위상각 \\(\\phi\\) |\n|---|---|---|\n| 제1사분면 | \\(x > 0, y > 0\\) | \\(\\tan^{-1}\\left(\\frac{y}{x}\\right)\\) (\\(0^\\circ < \\phi < 90^\\circ\\)) |\n| 제2사분면 | \\(x < 0, y > 0\\) | \\(\\tan^{-1}\\left(\\frac{y}{x}\\right) + 180^\\circ\\) (\\(90^\\circ < \\phi < 180^\\circ\\)) |\n| 제3사분면 | \\(x < 0, y < 0\\) | \\(\\tan^{-1}\\left(\\frac{y}{x}\\right) - 180^\\circ\\) (\\(-180^\\circ < \\phi < -90^\\circ\\)) |\n| 제4사분면 | \\(x > 0, y < 0\\) | \\(\\tan^{-1}\\left(\\frac{y}{x}\\right)\\) (\\(-90^\\circ < \\phi < 0^\\circ\\)) |",
+            "stageState": {
+              "assetId": "fig-02-ac-rlc",
+              "focusLayers": [
+                "src-r1",
+                "rlc-branch"
+              ],
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-ac-impedance-power-b2",
+            "anchor": "교류 평균 소비전력(유효전력)은 역률 \\(\\cos\\theta\\)가 곱해진 \\(P_{\\mathrm{avg}} = V_{\\mathrm{rms}} I_{\\mathrm{rms}}\\cos\\theta\\)로 저항 성분에서만 소비되며, 유효, 무효, 피상전력은 직각삼각형 \\(S^2 = P^2 + Q^2\\)을 이룹니다.",
+            "prose": "교류 신호의 발열 능력을 직류와 같은 형태로 쓰려면 진폭 \\(V_m, I_m\\) 대신 **실효값(RMS)** \\(V_{\\mathrm{rms}} = \\frac{V_m}{\\sqrt{2}}\\), \\(I_{\\mathrm{rms}} = \\frac{I_m}{\\sqrt{2}}\\)을 사용합니다. 직류 오프셋 \\(V_{\\mathrm{dc}}\\)가 정현파에 겹쳐 있을 때는 제곱평균 성질에 따라 \\(V_{\\mathrm{rms}} = \\sqrt{V_{\\mathrm{dc}}^2 + \\frac{V_m^2}{2}}\\)가 됩니다.\n\n임피던스 위상각이 \\(\\theta = \\phi_V - \\phi_I\\)일 때 한 주기 평균 소비전력(유효전력)은 **역률(power factor)** \\(\\cos\\theta\\)를 곱해 얻습니다.\n\n\\(P_{\\mathrm{avg}} = \\frac{V_m I_m}{2} \\cos\\theta = V_{\\mathrm{rms}} I_{\\mathrm{rms}} \\cos\\theta = I_{\\mathrm{rms}}^2 |Z| \\cos\\theta\\)\n\n| 전력 성분 | 수식 | 단위 | 물리적 의미 |\n|---|---|---|---|\n| **유효전력** \\(P\\) | \\(V_{\\mathrm{rms}} I_{\\mathrm{rms}}\\cos\\theta\\) | \\(\\mathrm{W}\\) | 저항에서 실제 열·기계일로 소비되는 평균 전력 |\n| **무효전력** \\(Q\\) | \\(V_{\\mathrm{rms}} I_{\\mathrm{rms}}\\sin\\theta\\) | \\(\\mathrm{VAR}\\) | \\(L, C\\)와 전원 사이를 왕복하는 에너지율 |\n| **피상전력** \\(S\\) | \\(V_{\\mathrm{rms}} I_{\\mathrm{rms}} = \\sqrt{P^2+Q^2}\\) | \\(\\mathrm{VA}\\) | 변압기·전선 전류 정격을 정하는 총 전력 크기 |",
+            "stageState": {
+              "assetId": "fig-02-power-triangle",
+              "focusLayers": [
+                "power-tri"
+              ],
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-ac-impedance-power-b3",
+            "anchor": "유도성 부하에 병렬 커패시터 \\(C = \\frac{P(\\tan\\theta_1 - \\tan\\theta_2)}{\\omega V_{\\mathrm{rms}}^2}\\)를 달아 무효전력을 상쇄하면 동일 유효전력에서 선로 실효전류와 \\(I^2 R_{\\mathrm{line}}\\) 손실이 크게 줄어듭니다.",
+            "prose": "모터 같은 유도성 부하는 전류가 뒤지는 **지상 역률**(\\(\\theta_1 > 0\\))을 가지므로 같은 유효전력 \\(P\\)를 보내더라도 전류가 커져 송배전선 손실(\\(I^2 R_{\\mathrm{line}}\\))과 변압기 부담이 늘어납니다. 부하와 병렬로 커패시터 \\(C\\)를 연결해 무효전력 \\(Q_C = \\omega C V_{\\mathrm{rms}}^2\\)만큼 상쇄하면 역률을 \\(\\cos\\theta_2\\)로 높일 수 있습니다.\n\n\\(C = \\frac{P(\\tan\\theta_1 - \\tan\\theta_2)}{\\omega V_{\\mathrm{rms}}^2}\\)\n\n| 부하 성격 | 위상각 \\(\\theta\\) | 역률 \\(\\cos\\theta\\) | 무효전력 \\(Q\\) 부호 |\n|---|---|---|---|\n| 순수 저항성 | \\(0^\\circ\\) | \\(1.00\\) | \\(0\\) (무효전력 없음) |\n| 유도성 (모터, 코일) | \\(0^\\circ < \\theta < 90^\\circ\\) | 지상 (lagging) | \\(Q > 0\\) (무효전력 흡수) |\n| 용량성 (커패시터) | \\(-90^\\circ < \\theta < 0^\\circ\\) | 진상 (leading) | \\(Q < 0\\) (무효전력 공급) |\n\n주파수에 따라 \\(R, L, C\\)의 임피던스 지배 성분이 어떻게 바뀌는지 정리해 두면 뒤의 4장에서 다루는 주파수 응답과 필터 해석의 직관이 바로 섭니다.\n\n| 주파수 영역 | 인덕터 \\(Z_L = j\\omega L\\) | 커패시터 \\(Z_C = \\frac{-j}{\\omega C}\\) | 직렬 RLC 거동 |\n|---|---|---|---|\n| 직류 (\\(\\omega = 0\\)) | \\(0\\ \\Omega\\) (단락) | \\(\\infty\\) (개방) | 전류 차단, 전압이 \\(C\\)에 집중 |\n| 저주파 (\\(\\omega < \\omega_0\\)) | 작음 | 큼 | 용량성 우세 (전류가 앞섬) |\n| 공진 (\\(\\omega = \\frac{1}{\\sqrt{LC}}\\)) | \\(X_L = X_C\\) | 상쇄 | 순수 저항 \\(R\\), 임피던스 최소 |\n| 고주파 (\\(\\omega \\to \\infty\\)) | \\(\\infty\\) (개방) | \\(0\\ \\Omega\\) (단락) | 유도성 우세 (전류가 뒤짐) |",
+            "stageState": {
+              "assetId": "causal-ch02-circuits",
+              "step": 2
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch02-s3-pfc",
+          "title": "유도성 부하의 전력 삼각형과 역률 개선 병렬 커패시터 계산",
+          "given": "\\(220\\ \\mathrm{V_{rms}}\\), \\(60.0\\ \\mathrm{Hz}\\) 단상 전원에 \\(R = 30.0\\ \\Omega\\), \\(L = 0.1061\\ \\mathrm{H}\\)(\\(X_L = 40.0\\ \\Omega\\)) 직렬 부하가 걸릴 때 전력 삼각형과 역률을 \\(0.950\\)(지상)으로 개선할 병렬 커패시터 용량을 구합니다.",
+          "steps": [
+            {
+              "text": "**1. 임피던스, 전류, 초기 역률:** \\(|Z| = \\sqrt{30.0^2 + 40.0^2} = 50.0\\ \\Omega\\), \\(I_{\\mathrm{rms}} = \\frac{220}{50.0} = 4.40\\ \\mathrm{A}\\), \\(\\cos\\theta_1 = \\frac{30.0}{50.0} = 0.600\\)",
+              "note": "3:4:5 직각삼각형 비율로 임피던스 크기와 위상각 \\(\\theta_1 = 53.13^\\circ\\)를 얻습니다."
+            },
+            {
+              "text": "**2. 전력 삼각형 성분:** \\(S = 220 \\times 4.40 = 968\\ \\mathrm{VA}\\), \\(P = 968 \\times 0.600 = 581\\ \\mathrm{W}\\), \\(Q_1 = 968 \\times 0.800 = 774\\ \\mathrm{VAR}\\)",
+              "note": "유효전력 581 W를 공급하면서 774 VAR의 무효전력이 선로를 왕복합니다."
+            },
+            {
+              "text": "**3. 역률 0.950 개선 커패시터:** \\(C = \\frac{580.8(\\tan 53.13^\\circ - \\tan 18.19^\\circ)}{2\\pi(60.0) \\times 220^2} = 32.0\\ \\mu\\mathrm{F}\\)",
+              "note": "\\(\\theta_2 = \\cos^{-1}(0.950) = 18.19^\\circ\\)를 대입해 필요한 병렬 용량 32.0 μF를 얻습니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-02-ac-rlc",
+            "kind": "concept",
+            "groundClass": "device",
+            "title": "RLC 혼합 교류 회로의 복소 임피던스 및 분류 경로",
+            "svg": "<svg viewBox='0 10 612 194' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='교류 전압원 Vin에 저항 R1이 직렬 연결되고 전체 전류 I가 저항 R2와 인덕터 jωL 직렬 가지(전류 IRL)와 커패시터 1/(jωC) 가지(전류 IC)로 분류되는 복소 임피던스 회로'><g data-layer='src-r1'><circle data-group=\"body\" cx='84.00' cy='124.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><path d='M75.5 124.0 Q79.75 117.0 84.0 124.0 T92.5 124.0' fill='none' stroke='#1f2933' stroke-width='1.8' stroke-linecap='round'/><text class='svg-math' x='58.0' y='129.0' font-size='15.06' fill='#1f2933' text-anchor='end'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>in</tspan></text><line x1='102.00' y1='42.00' x2='143.00' y2='42.00' stroke='#2f6690' stroke-width='1.8'/><path d='M143.00 46.20 L143.00 37.80 L152.00 42.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='127.0' y='28.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='middle'><tspan font-style='italic'>I</tspan></text><path d='M174.00 56.00 L186.00 56.00 L188.22 49.00 L192.67 63.00 L197.11 49.00 L201.56 63.00 L206.00 49.00 L210.44 63.00 L214.89 49.00 L219.33 63.00 L223.78 49.00 L226.00 56.00 L238.00 56.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='206.0' y='38.0' font-size='15.06' fill='#1f2933' text-anchor='middle'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>1</tspan></text><line x1='84.00' y1='110.00' x2='84.00' y2='56.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='84.00' y1='56.00' x2='174.00' y2='56.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='238.00' y1='56.00' x2='318.00' y2='56.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/></g><g data-layer='rlc-branch'><circle cx='318.00' cy='56.00' r='4.00' fill='#3a4252'/><line x1='294.00' y1='72.00' x2='294.00' y2='103.00' stroke='#b5651d' stroke-width='1.8'/><path d='M289.80 103.00 L298.20 103.00 L294.00 112.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='280.0' y='97.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='end'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>RL</tspan></text><path d='M318.00 62.00 L318.00 74.00 L325.00 76.22 L311.00 80.67 L325.00 85.11 L311.00 89.56 L325.00 94.00 L311.00 98.44 L325.00 102.89 L311.00 107.33 L325.00 111.78 L318.00 114.00 L318.00 126.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><path d='M318.00 126.00 L318.00 138.00 A5.00 5.00 0 0 1 318.00 148.00 A5.00 5.00 0 0 1 318.00 158.00 A5.00 5.00 0 0 1 318.00 168.00 A5.00 5.00 0 0 1 318.00 178.00 L318.00 190.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><line x1='318.00' y1='56.00' x2='318.00' y2='62.00' stroke='#3a4252' stroke-width='2.0'/><line x1='318.00' y1='190.00' x2='318.00' y2='196.00' stroke='#3a4252' stroke-width='2.0'/><circle cx='318.00' cy='196.00' r='4.00' fill='#3a4252'/><text class='svg-math' x='338.0' y='99.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>2</tspan></text><text class='svg-math' x='338.0' y='163.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='start'><tspan font-style='italic'>jωL</tspan></text><line x1='482.00' y1='94.00' x2='482.00' y2='122.00' stroke='#3a4252' stroke-width='2.0'/><line x1='496.00' y1='122.00' x2='468.00' y2='122.00' stroke='#3a4252' stroke-width='3.0'/><line x1='482.00' y1='158.00' x2='482.00' y2='130.00' stroke='#3a4252' stroke-width='2.0'/><line x1='496.00' y1='130.00' x2='468.00' y2='130.00' stroke='#3a4252' stroke-width='3.0'/><text class='svg-math' x='538.0' y='110.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='middle'>1</text><line x1='516.0' y1='125.0' x2='560.0' y2='125.0' stroke='#2f6690' stroke-width='1.6'/><text class='svg-math' x='538.0' y='148.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='middle'><tspan font-style='italic'>jωC</tspan></text><line x1='318.00' y1='56.00' x2='482.00' y2='56.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='482.00' y1='56.00' x2='482.00' y2='94.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='482.00' y1='158.00' x2='482.00' y2='196.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='482.00' y1='196.00' x2='318.00' y2='196.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='84.00' y1='138.00' x2='84.00' y2='196.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='84.00' y1='196.00' x2='318.00' y2='196.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='448.00' y1='72.00' x2='448.00' y2='103.00' stroke='#2f6690' stroke-width='1.8'/><path d='M443.80 103.00 L452.20 103.00 L448.00 112.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='434.0' y='97.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='end'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>C</tspan></text></g></svg>",
+            "tabLabel": "RLC 교류 복소 임피던스"
+          },
+          {
+            "id": "fig-02-power-triangle",
+            "kind": "comparative",
+            "groundClass": "device",
+            "title": "교류 전력 삼각형과 병렬 커패시터 역률 개선",
+            "svg": "<svg viewBox='0 41.5 612 203' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='교류 전력 삼각형: 유효전력 P [W]와 초기 무효전력 Q1 = QL [VAR]로 이루어진 피상전력 S1 [VA], 병렬 커패시터 무효전력 QC [VAR] 보상 후 감소된 Q2 [VAR]와 S2 [VA]'><g data-layer='power-tri'><polyline points='356,206 356,188 374,188' fill='none' stroke='#8b929c' stroke-width='1.3'/><line x1='64.00' y1='206.00' x2='365.00' y2='206.00' stroke='#3a4252' stroke-width='2.6'/><path d='M365.00 210.20 L365.00 201.80 L374.00 206.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='219' y='236' font-size='15.06' text-anchor='middle' fill='#1f2933' font-weight='700'>유효전력 <tspan font-style='italic'>P</tspan> [W]</text><line x1='374.00' y1='206.00' x2='374.00' y2='55.00' stroke='#2f6690' stroke-width='2.4'/><path d='M378.20 55.00 L369.80 55.00 L374.00 46.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/></g><g data-layer='pfc-corr'><line class='guide' x1='378' y1='46' x2='598' y2='46' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='3 3'/><line class='guide' x1='378' y1='134' x2='490' y2='134' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='3 3'/><line class='guide' x1='378' y1='206' x2='598' y2='206' stroke='#8b929c' stroke-width='1.1' stroke-dasharray='3 3'/><line x1='482' y1='46' x2='482' y2='125' stroke='#b5651d' stroke-width='2.2' stroke-dasharray='6 3'/><path d='M477.8 125 L486.2 125 L482 134 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='472' y='96' font-size='15.06' text-anchor='end' fill='#b5651d' font-weight='700'><tspan font-style='italic'>Q</tspan><tspan dy='2.5' font-size='85%'>C</tspan><tspan dy='-2.5'> [VAR]</tspan></text><g class='dim'><line x1='482.00' y1='144.50' x2='482.00' y2='195.50' stroke='#2f6690' stroke-width='1.5'/><path d='M479.10 144.50 L484.90 144.50 L482.00 135.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><path d='M479.10 195.50 L484.90 195.50 L482.00 205.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='472' y='176' font-size='15.06' text-anchor='end' fill='#2f6690' font-weight='700'><tspan font-style='italic'>Q</tspan><tspan dy='2.5' font-size='85%'>2</tspan><tspan dy='-2.5'> [VAR]</tspan></text></g><g class='dim'><line x1='594.00' y1='56.50' x2='594.00' y2='195.50' stroke='#1f2933' stroke-width='1.5'/><path d='M591.10 56.50 L596.90 56.50 L594.00 47.00 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><path d='M591.10 195.50 L596.90 195.50 L594.00 205.00 Z' fill='#1f2933' stroke='#1f2933' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='584' y='120' font-size='15.06' text-anchor='end' fill='#2f6690' font-weight='700'><tspan font-style='italic'>Q</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'> = </tspan><tspan font-style='italic'>Q</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><text class='svg-math' x='584' y='142' font-size='15.06' text-anchor='end' fill='#2f6690'>[VAR]</text></g><line x1='64.00' y1='206.00' x2='366.00' y2='50.13' stroke='#2f6690' stroke-width='2.6'/><path d='M367.93 53.86 L364.08 46.40 L374.00 46.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='204' y='108' font-size='15.06' text-anchor='end' fill='#2f6690' font-weight='700'><tspan font-style='italic'>S</tspan><tspan dy='2.5' font-size='85%'>1</tspan><tspan dy='-2.5'> [VA]</tspan></text><line x1='64' y1='206' x2='365.24' y2='136.04' stroke='#b5651d' stroke-width='2.4' stroke-dasharray='7 4'/><path d='M366.20 140.13 L364.28 131.95 L374.00 134.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='284' y='132' font-size='15.06' text-anchor='middle' fill='#b5651d' font-weight='700'><tspan font-style='italic'>S</tspan><tspan dy='2.5' font-size='85%'>2</tspan><tspan dy='-2.5'> [VA]</tspan></text><g class='dim'><path d='M150.00 206.00 A86.00 86.00 0 0 0 145.65 178.90' fill='none' stroke='#2f6690' stroke-width='1.40' stroke-linecap='butt'/><path d='M141.32 166.44 L149.02 177.77 L142.28 180.03 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/></g><text class='svg-math' x='220' y='154' font-size='15.06' text-anchor='start' fill='#2f6690'><tspan font-style='italic'>θ</tspan><tspan dy='2.5' font-size='10.54'>1</tspan></text><g class='dim'><path d='M234.00 206.00 A170.00 170.00 0 0 0 232.16 181.20' fill='none' stroke='#b5651d' stroke-width='1.40' stroke-linecap='butt'/><path d='M230.22 168.18 L235.68 180.69 L228.64 181.71 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/></g><text class='svg-math' x='246' y='193' font-size='15.06' text-anchor='start' fill='#b5651d'><tspan font-style='italic'>θ</tspan><tspan dy='2.5' font-size='10.54'>2</tspan></text></g></svg>",
+            "tabLabel": "전력 삼각형·역률 개선"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech02-atan-quadrant",
+            "note": "「복소수 직각좌표 \\(x + jy\\)를 극좌표로 바꿀 때 계산기의 \\(\\tan^{-1}\\left(\\frac{y}{x}\\right)\\) 출력값을 그대로 위상각 \\(\\phi\\)로 쓰면 된다」고 생각하기 쉽습니다. 그렇지 않습니다 — 예를 들어 \\(-1 - j1\\)을 단일 인수 \\(\\tan^{-1}\\left(\\frac{-1}{-1}\\right) = \\tan^{-1}(1)\\)로 계산하면 \\(+45^\\circ\\)가 나오지만 실제 사분면(제3사분면) 각도는 \\(-135^\\circ\\)입니다. 이렇게 믿기 쉬운 까닭은 \\(\\tan\\) 함수 주기가 \\(180^\\circ\\)라 반대 사분면의 부호 정보가 분수 \\(\\frac{y}{x}\\) 안에서 상쇄되기 때문입니다. 바르게 보면 실수부 \\(x < 0\\)일 때 \\(\\pm 180^\\circ\\)를 보정하거나 \\(\\mathrm{atan2}(y,x)\\)를 써야 합니다.",
+            "belief": "「계산기의 아크탄젠트 한 번이면 모든 복소수의 위상각이 정확히 나온다」",
+            "refute": "실수부가 음수인 제2·제3사분면에서는 180°가 어긋난 반대편 각도를 반환합니다.",
+            "why": "비율 \\(\\frac{y}{x}\\)만 계산하면 분자와 분모의 음수 부호가 서로 약분되어 사분면이 사라지기 때문입니다.",
+            "model": "복소평면의 (x, y) 위치를 먼저 확인하고 x < 0이면 180°를 더하거나 빼서, 또는 atan2(y, x) 함수로 각도를 구합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-s3-01",
+            "title": "인덕터·커패시터 리액턴스 직렬 공진 암산",
+            "prompt": "각주파수 \\(\\omega = 2000\\ \\mathrm{rad/s}\\)에서 \\(L = 50.0\\ \\mathrm{mH}\\)와 \\(C = 5.00\\ \\mu\\mathrm{F}\\)의 복소 임피던스 \\(Z_L\\)과 \\(Z_C\\)는 각각 얼마인가요?",
+            "answer": "\\(Z_L = j(2000)(0.0500) = j100\\ \\Omega\\), \\(Z_C = \\frac{-j}{(2000)(5.00 \\times 10^{-6})} = -j100\\ \\Omega\\) (두 허수부가 상쇄되어 직렬 공진합니다)."
+          },
+          {
+            "id": "wu-ch02-s3-02",
+            "title": "무효전력이 평균 소비 0인데도 역률 개선이 필요한 이유",
+            "prompt": "공장 유도 모터의 무효전력 \\(Q\\)는 한 주기 평균 에너지 소비가 0인데도, 전력 설비에서 병렬 커패시터로 역률을 개선하는 물리적 까닭은 무엇인가요?",
+            "answer": "무효전력에 해당하는 전류가 모터와 전원 사이를 매 반 주기마다 실제로 왕복하므로, 역률이 낮을수록 같은 유효전력을 전달할 때 선로 실효전류 \\(I_{\\mathrm{rms}}\\)가 커져 송배전선 손실(\\(I^2 R_{\\mathrm{line}}\\))과 변압기 용량 부담이 급증하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "복소수 사분면 편각 보정과 직류 중첩 신호 RMS 계산",
+          "prompt": "직각좌표 임피던스 \\(Z = -100 - j100\\ \\Omega\\)의 정확한 위상각을 구하는 규칙과, 직류 \\(V_{\\mathrm{dc}}\\)에 정현파 진폭 \\(V_m\\)이 겹친 신호의 실효전압 계산식을 고르시오.",
+          "slot1Label": "① 실수부가 음수인 복소수의 극좌표 편각 판정",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(-135^\\circ\\)"
+            },
+            {
+              "id": "b",
+              "label": "\\(+45^\\circ\\)"
+            },
+            {
+              "id": "c",
+              "label": "\\(-45^\\circ\\)"
+            }
+          ],
+          "slot2Label": "② 직류 오프셋과 교류 정현파가 중첩된 신호의 실효값 \\(V_{\\mathrm{rms}}\\)",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(\\sqrt{V_{\\mathrm{dc}}^2+\\frac{V_m^2}{2}}\\)"
+            },
+            {
+              "id": "y",
+              "label": "\\(V_{\\mathrm{dc}}+\\frac{V_m}{\\sqrt{2}}\\)"
+            },
+            {
+              "id": "z",
+              "label": "\\(\\sqrt{V_{\\mathrm{dc}}^2+V_m^2}\\)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "실수부와 허수부가 모두 음수여서 \\(\\mathrm{atan2}(-100,-100)=-135^\\circ\\)입니다. 한 주기 평균에서 직류와 정현파의 교차항은 0이고 정현파 제곱의 평균은 \\(\\frac{V_m^2}{2}\\)입니다.",
+          "errMsg": "단일 \\(\\tan^{-1}\\left(\\frac{y}{x}\\right)\\)는 음수 부호가 약분되어 180° 틀린 각을 주고, 직류와 교류는 단순 합이 아니라 제곱평균으로 더해야 합니다."
+        }
+      },
+      {
+        "id": "sec-transformer-matching",
+        "num": "2.4절",
+        "heading": "변압기와 최대 전력 전달을 위한 임피던스 정합",
+        "topicTag": "이상 변압기, 반사 임피던스, 최대 전력 전달, 고전압 송전, EMI 배선, 전기 안전",
+        "defaultAsset": "fig-02-transformer-reflection",
+        "assets": [
+          "fig-02-transformer-reflection",
+          "fig-02-max-power",
+          "causal-ch02-circuits"
+        ],
+        "beats": [
+          {
+            "id": "sec-transformer-matching-b1",
+            "anchor": "이상 변압기는 패러데이 유도 법칙에 따라 교류 전압·전류를 권수비로 변환하고 직류를 차단하며, 2차 부하 저항 \\(R_L\\)은 1차 측에 \\(R_{\\mathrm{ref}} = \\left(\\frac{N_P}{N_S}\\right)^2 R_L\\)로 반사됩니다.",
+            "prose": "**이상 변압기(ideal transformer)**는 교류 자속 결합을 통해 1차 권선(\\(N_P\\))과 2차 권선(\\(N_S\\)) 사이의 전압과 전류를 변환하고 직류 성분을 차단해 전기적 절연을 제공합니다. 패러데이 유도 법칙 \\(V = -N\\frac{d\\phi}{dt}\\)로부터 권수비 관계와 1차 측 반사 저항이 도출됩니다.\n\n\\(\\frac{V_S}{V_P} = \\frac{N_S}{N_P}, \\qquad \\frac{I_S}{I_P} = \\frac{N_P}{N_S}, \\qquad R_{\\mathrm{ref}} = \\left(\\frac{N_P}{N_S}\\right)^2 R_L\\)\n\n| 변압기 종류 | 권수비 조건 | 전압·전류 변화 | 주 용도 |\n|---|---|---|---|\n| **승압 (Step-up)** | \\(N_S > N_P\\) | 전압 상승, 전류 감소 | 발전소 송전단, 고전압 점화·구동 |\n| **강압 (Step-down)** | \\(N_S < N_P\\) | 전압 하강, 전류 상승 | 어댑터, 24 V 저압 조명·제어 전원 |\n| **절연 (Isolation)** | \\(N_S = N_P\\) | 크기 유지, 전기적 분리 | 접지 루프 차단, 계측·의료 안전 |",
+            "stageState": {
+              "assetId": "fig-02-transformer-reflection",
+              "focusLayers": [
+                "primary-core",
+                "secondary-ref"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-transformer-matching-b2",
+            "anchor": "최대 전력 전달 조건은 \\(R_L = R_S\\)(교류 \\(Z_L = Z_S^*\\), 효율 50 %)이며, 반대로 배전 송전망은 선로 손실 \\(I^2 R_{\\mathrm{line}}\\)을 줄이려 고전압·저전류(\\(R_L \\gg R_{\\mathrm{line}}\\))로 운전합니다.",
+            "prose": "내부 저항 \\(R_S\\)를 가진 전압원 \\(V_S\\)가 부하 \\(R_L\\)에 전달하는 전력 \\(P_L = \\frac{R_L}{(R_L + R_S)^2} V_S^2\\)을 최대로 만들려면 \\(R_L = R_S\\)(임피던스 정합, [[전기전자공학기초 및 실험@ch02:sec-max-power|전기전자공학기초 및 실험 2장]])여야 하며, 이때 최대 전달 전력은 \\(P_{L,\\max} = \\frac{V_S^2}{4 R_S}\\)입니다. 변압기 권수비를 \\(\\frac{N_P}{N_S} = \\sqrt{\\frac{R_S}{R_L}}\\)로 고르면 \\(8\\ \\Omega\\) 스피커처럼 원 부하 저항이 작아도 증폭기 \\(R_S\\)에 정확히 정합시킬 수 있고, 교류 복소 임피던스에서는 \\(Z_L = Z_S^*\\)로 리액턴스를 상쇄합니다.\n\n| 설계 목적 | 임피던스 관계 | 전력 효율 \\(\\eta\\) | 대표 적용 예 |\n|---|---|---|---|\n| **최대 전력 전달** | \\(R_L = R_S\\) (또는 \\(Z_L = Z_S^*\\)) | \\(50\\ \\%\\) | 오디오 스피커, RF 안테나, 미약 센서 |\n| **신호 반사 억제 (종단)** | \\(R_L = Z_0\\) (예: \\(50\\ \\Omega\\)) | 설계 기준 아님 | 함수발생기 BNC 동축 케이블 종단 |\n| **송전 효율 극대화** | \\(R_L \\gg R_{\\mathrm{line}}\\) (고전압·저전류) | \\(\\to 100\\ \\%\\) | 배전 전력망, 산업용 장거리 배선 |\n\n장거리 송전 선로의 저항 손실은 송전 전압 전체 \\(V_{\\mathrm{tx}}\\)가 아니라 전선 양단 전압 강하 \\(\\Delta V_{\\mathrm{line}} = I R_{\\mathrm{line}}\\)을 쓴 \\(P_{\\mathrm{loss}} = I^2 R_{\\mathrm{line}} = \\frac{\\Delta V_{\\mathrm{line}}^2}{R_{\\mathrm{line}}}\\)입니다. 따라서 같은 전력 \\(P = V_{\\mathrm{tx}} I\\)를 보낼 때 송전 전압을 10배 높이면 전류가 \\(\\frac{1}{10}\\)로 줄어 선로 손실은 \\(\\frac{1}{100}\\)이 됩니다.",
+            "stageState": {
+              "assetId": "fig-02-max-power",
+              "focusLayers": [
+                "circuit-side",
+                "power-curve"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-transformer-matching-b3",
+            "anchor": "실무 회로 제작에서는 커패시터 표기·극성 확인, 디커플링·단일 끝 차폐 접지(EMI 억제), 그리고 60 Hz 100 mA 심실세동 임계 전류 기반의 전기 안전 수칙을 반드시 지켜야 합니다.",
+            "prose": "회로 이론이 맞아도 부품 극성 오결선이나 전자파 잡음(EMI) 때문에 시제품이 오동작하거나 감전 사고가 날 수 있으므로 아래 세 가지 실무 체크리스트를 적용합니다.\n\n| 커패시터 종류 | 대표 표기 예시 | 실제 용량 | 극성 유무 |\n|---|---|---|---|\n| 전해 (Electrolytic) | `+500MF` | \\(500\\ \\mu\\mathrm{F}\\) | 유극성 (역극성 금지) |\n| 탄탈 (Tantalum) | `+475K` | \\(4.7\\ \\mu\\mathrm{F}\\ (\\pm 10\\ \\%)\\) | 유극성 (역극성 금지) |\n| 마일러 (Mylar) | `.01M` | \\(0.01\\ \\mu\\mathrm{F}\\) | 무극성 |\n| 세라믹 디스크 | `104` | \\(0.1\\ \\mu\\mathrm{F}\\) (바이패스) | 무극성 |\n\n| 점검 항목 | 권장 설계 기법 | 방지하는 문제 |\n|---|---|---|\n| IC 전원 디커플링 | 전원-접지 핀 바로 옆에 \\(0.1\\ \\mu\\mathrm{F}\\) 세라믹 | 고주파 스위칭 전원 잡음 |\n| 고주파 신호 배선 | BNC 동축 또는 연선 (twisted pair) | 외부 자기장 유도 잡음 |\n| 동력선 옆 신호선 | 다심 차폐 케이블, 차폐선 한쪽 끝만 접지 | 용량 결합 잡음 및 접지 루프 |\n| PCB 접지 설계 | 넓은 면적의 접지 플레인 확보 | 지점 간 접지 전위차 오차 |\n| 3핀 AC 안전 접지 | 기기 외함(섀시) 전용, 신호 접지와 분리 | EMI 유입 및 감전 사고 |\n\n| 인체 통과 전류 (\\(60\\ \\mathrm{Hz}\\)) | 신체 반응 및 위험도 | 비고 |\n|---|---|---|\n| \\(< 1\\ \\mathrm{mA}\\) | 대부분 감지하지 못함 | 안전한 누설 한계 기준 |\n| \\(10\\ \\mathrm{mA}\\) | 따끔거림, 근육 수축 시작 | 스스로 손을 떼기 어려워질 수 있음 |\n| \\(100\\ \\mathrm{mA}\\) | 심장 박동 리듬 교란 (치명적) | 흉부 통과 시 심실세동 위험 |\n| \\(> 5\\ \\mathrm{A}\\) | 심한 조직 화상 및 손상 | 고전압 설비 아크 사고 수준 |\n\n건조한 피부 저항은 약 \\(10\\ \\mathrm{k}\\Omega\\)이지만 젖은 피부에서는 급격히 떨어지므로, 고전압 측정 시 한 손만 사용하고 절연 접지 규정을 철저히 지킵니다. 아울러 흔한 임피던스 연결 실수 네 가지를 함께 대조해 둡니다.\n\n| 연결 상황 | 문제 현상 | 해결책 |\n|---|---|---|\n| 고출력 저항 신호원에 저저항 스피커 직결 | 출력 전압 급강하, 음량 미달 | 권수비 \\(\\sqrt{\\frac{R_S}{R_L}}\\) 정합 변압기 삽입 |\n| 함수발생기를 고임피던스 회로에 연결 | 표시 진폭의 2배 전압이 측정됨 | 입력단에 50 Ω 종단 저항 병렬 장착 |\n| 직류 전원선에 변압기 직접 연결 | 2차 출력 0 V, 1차 권선 과열 | DC-DC 스위칭 컨버터로 대체 |\n| 유도성 모터 장거리 배선 | 낮은 역률로 차단기 트립, 배선 발열 | 부하 병렬 역률 개선 커패시터 설치 |",
+            "stageState": {
+              "assetId": "causal-ch02-circuits",
+              "step": 3
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-02-transformer-reflection",
+            "kind": "concept",
+            "groundClass": "device",
+            "title": "이상 변압기 권수비와 1차 측 반사 임피던스 모델",
+            "svg": "<svg viewBox='0 14 612 226' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='이상 변압기의 극성 점과 1차 권선 NP, 강자성 코어, 2차 권선 NS, 부하저항 RL 및 1차 측 반사 임피던스 Rref'><g data-layer='primary-core'><rect data-group=\"body\" class='guide' x='272' y='52' width='32' height='116' rx='4' fill='#dce8f5' opacity='0.45' stroke='#2f6690' stroke-width='1.2' stroke-dasharray='4 3'/><text class='svg-math' x='84' y='211' font-size='15.06' text-anchor='end' fill='#2f6690' font-weight='700'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>ref</tspan><tspan dy='-2.5'> =</tspan></text><path d='M100 180 Q90 206 100 232' fill='none' stroke='#2f6690' stroke-width='1.7' stroke-linecap='round'/><text class='svg-math' x='120' y='194' font-size='15.06' text-anchor='middle' fill='#2f6690' font-weight='700'><tspan font-style='italic'>N</tspan><tspan dy='2.5' font-size='85%'>P</tspan></text><line x1='104' y1='206' x2='136' y2='206' stroke='#2f6690' stroke-width='1.6'/><text class='svg-math' x='120' y='228' font-size='15.06' text-anchor='middle' fill='#2f6690' font-weight='700'><tspan font-style='italic'>N</tspan><tspan dy='2.5' font-size='85%'>S</tspan></text><path d='M140 180 Q150 206 140 232' fill='none' stroke='#2f6690' stroke-width='1.7' stroke-linecap='round'/><text class='svg-math' x='155' y='211' font-size='15.06' text-anchor='start' fill='#2f6690' font-weight='700'><tspan dy='-16' font-size='85%'>2</tspan><tspan dy='16'> </tspan><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><circle data-group=\"body\" cx='80' cy='110' r='12' fill='#e4e7ec' stroke='#3a4252' stroke-width='2'/><path d='M73 110 Q76.5 103.5 80 110 T87 110' fill='none' stroke='#1f2933' stroke-width='1.6' stroke-linecap='round'/><text class='svg-math' x='54' y='115' font-size='15.06' text-anchor='end' fill='#1f2933'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>P</tspan></text><text x='114' y='84' font-size='15.06' text-anchor='middle' fill='#c62828' font-weight='700'>+</text><text x='114' y='141' font-size='15.06' text-anchor='middle' fill='#1f5fa8' font-weight='700'>−</text><path d='M80 98 L80 62 L254 62 L254 72' fill='none' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M80 122 L80 158 L254 158 L254 148' fill='none' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><line x1='154.00' y1='44.00' x2='200.00' y2='44.00' stroke='#2f6690' stroke-width='1.8'/><path d='M200.00 48.20 L200.00 39.80 L209.00 44.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='180' y='31' font-size='15.06' text-anchor='middle' fill='#2f6690'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>P</tspan></text><circle cx='242' cy='74' r='3.6' fill='#1f2933'/><path d='M254 72 A9.5 9.5 0 0 1 254 91 A9.5 9.5 0 0 1 254 110 A9.5 9.5 0 0 1 254 129 A9.5 9.5 0 0 1 254 148' fill='none' stroke='#3a4252' stroke-width='2.3'/><text class='svg-math' x='234' y='115' font-size='15.06' text-anchor='end' fill='#1f2933'><tspan font-style='italic'>N</tspan><tspan dy='2.5' font-size='85%'>P</tspan></text><line x1='282' y1='58' x2='282' y2='162' stroke='#3a4252' stroke-width='3'/><line x1='294' y1='58' x2='294' y2='162' stroke='#3a4252' stroke-width='3'/><text x='288' y='40' font-size='15.06' font-weight='700' text-anchor='middle' fill='#2f6690'>코어</text></g><g data-layer='secondary-ref'><circle cx='334' cy='74' r='3.6' fill='#1f2933'/><path d='M322 81 A9.5 9.5 0 0 0 322 100 A9.5 9.5 0 0 0 322 119 A9.5 9.5 0 0 0 322 138' fill='none' stroke='#3a4252' stroke-width='2.3'/><text class='svg-math' x='344' y='115' font-size='15.06' text-anchor='start' fill='#1f2933'><tspan font-style='italic'>N</tspan><tspan dy='2.5' font-size='85%'>S</tspan></text><path d='M322 81 L322 62 L508 62 L508 84' fill='none' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M322 138 L322 158 L508 158 L508 136' fill='none' stroke='#3a4252' stroke-width='2' stroke-linejoin='round'/><path d='M508 84 L508 92 L515 95 L501 100 L515 105 L501 110 L515 115 L501 120 L515 125 L508 128 L508 136' fill='none' stroke='#b5651d' stroke-width='2.2' stroke-linejoin='round'/><text class='svg-math' x='532' y='115' font-size='15.06' text-anchor='start' fill='#b5651d' font-weight='700'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><line x1='386.00' y1='44.00' x2='432.00' y2='44.00' stroke='#b5651d' stroke-width='1.8'/><path d='M432.00 48.20 L432.00 39.80 L441.00 44.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='412' y='31' font-size='15.06' text-anchor='middle' fill='#b5651d'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>S</tspan></text><text class='svg-math' x='454' y='115' font-size='15.06' text-anchor='middle' fill='#1f2933'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>S</tspan></text><text x='454' y='84' font-size='15.06' text-anchor='middle' fill='#c62828' font-weight='700'>+</text><text x='454' y='141' font-size='15.06' text-anchor='middle' fill='#1f5fa8' font-weight='700'>−</text><text x='404' y='211' font-size='15.06' text-anchor='middle' fill='#5a6472'>직류(DC) 차단, 전기적 절연</text></g></svg>",
+            "tabLabel": "변압기 권수비·반사 모델"
+          },
+          {
+            "id": "fig-02-max-power",
+            "kind": "comparative",
+            "groundClass": "device",
+            "title": "내부 저항 Rs 대비 부하 저항 RL 변화에 따른 전달 전력",
+            "svg": "<svg viewBox='0 6 612 210' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='왼쪽은 내부 저항 Rs를 가진 전원 Vs가 가변 부하 저항 RL에 연결된 회로이고, 오른쪽은 RL에 따른 부하 전달 전력 PL이 RL = Rs에서 Pmax 최대가 되는 곡선이다'><g data-layer='circuit-side'><circle data-group=\"body\" cx='66.00' cy='114.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='37.00' y='110.00' font-size='15.06' fill='#c62828' text-anchor='middle'>+</text><text x='37.00' y='130.00' font-size='15.06' fill='#1f5fa8' text-anchor='middle'>−</text><text class='svg-math' x='92.0' y='119.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>S</tspan></text><path d='M120.00 54.00 L132.00 54.00 L134.22 47.00 L138.67 61.00 L143.11 47.00 L147.56 61.00 L152.00 47.00 L156.44 61.00 L160.89 47.00 L165.33 61.00 L169.78 47.00 L172.00 54.00 L184.00 54.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='152.0' y='37.0' font-size='15.06' fill='#1f2933' text-anchor='middle'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>S</tspan></text><path d='M238.00 82.00 L238.00 94.00 L245.00 96.22 L231.00 100.67 L245.00 105.11 L231.00 109.56 L245.00 114.00 L231.00 118.44 L245.00 122.89 L231.00 127.33 L245.00 131.78 L238.00 134.00 L238.00 146.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><line x1='218.00' y1='132.00' x2='253.48' y2='98.21' stroke='#b5651d' stroke-width='1.8'/><path d='M256.38 101.25 L250.59 95.17 L260.00 92.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='264.0' y='122.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='start'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><line x1='66.00' y1='100.00' x2='66.00' y2='54.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='66.00' y1='54.00' x2='120.00' y2='54.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='184.00' y1='54.00' x2='238.00' y2='54.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='238.00' y1='54.00' x2='238.00' y2='82.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='238.00' y1='146.00' x2='238.00' y2='174.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='238.00' y1='174.00' x2='66.00' y2='174.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='66.00' y1='174.00' x2='66.00' y2='128.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/></g><g data-layer='power-curve'><line x1='346.00' y1='178.00' x2='579.00' y2='178.00' stroke='#3a4252' stroke-width='1.8'/><path d='M579.00 182.20 L579.00 173.80 L588.00 178.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='346.00' y1='178.00' x2='346.00' y2='35.00' stroke='#3a4252' stroke-width='1.8'/><path d='M350.20 35.00 L341.80 35.00 L346.00 26.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='576.0' y='204.0' font-size='15.06' fill='#1f2933' text-anchor='middle'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><text class='svg-math' x='332.0' y='34.0' font-size='15.06' fill='#1f2933' text-anchor='end'><tspan font-style='italic'>P</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><path d='M346.0 178.0 L353.4 142.3 L360.8 118.0 L368.2 101.3 L375.6 89.8 L383.0 82.0 L390.4 76.8 L397.8 73.4 L405.2 71.3 L412.6 70.3 L420.0 70.0 L427.4 70.2 L434.8 70.9 L442.2 71.8 L449.6 73.0 L457.0 74.3 L464.4 75.8 L471.8 77.3 L479.2 78.8 L486.6 80.4 L494.0 82.0 L501.4 83.6 L508.8 85.2 L516.2 86.8 L523.6 88.3 L531.0 89.8 L538.4 91.3 L545.8 92.8 L553.2 94.2 L560.6 95.6 L568.0 97.0' fill='none' stroke='#2f6690' stroke-width='2.4' stroke-linejoin='round'/><line class='guide' x1='420' y1='70' x2='420' y2='178' stroke='#b5651d' stroke-width='1.4' stroke-dasharray='5 4'/><circle cx='420' cy='70' r='4.2' fill='#b5651d'/><text class='svg-math' x='420.0' y='202.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='middle'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>S</tspan></text><text class='svg-math' x='474.0' y='42.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='end'><tspan font-style='italic'>P</tspan><tspan dy='2.5' font-size='85%'>max</tspan><tspan dy='-2.5'> =</tspan></text><text class='svg-math' x='506.0' y='26.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='middle'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>S</tspan><tspan dy='-7.5' font-size='85%'>2</tspan></text><line x1='484.0' y1='38.0' x2='528.0' y2='38.0' stroke='#b5651d' stroke-width='1.5'/><text class='svg-math' x='506.0' y='61.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='middle'>4<tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>S</tspan></text><rect data-group=\"body\" x='432' y='100' width='170' height='74' rx='6' fill='#eef1f5' stroke='#8b929c' stroke-width='1.1'/><text class='svg-math' x='478' y='140' font-size='15.06' fill='#1f2933' font-weight='700' text-anchor='end'><tspan font-style='italic'>P</tspan><tspan dy='2.5' font-size='85%'>L</tspan><tspan dy='-2.5'> =</tspan></text><text class='svg-math' x='540' y='124' font-size='15.06' fill='#1f2933' font-weight='700' text-anchor='middle'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>S</tspan><tspan dy='-7.5' font-size='85%'>2</tspan><tspan dy='5'> </tspan><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><line x1='490' y1='136' x2='590' y2='136' stroke='#1f2933' stroke-width='1.5'/><text class='svg-math' x='540' y='162' font-size='15.06' fill='#1f2933' font-weight='700' text-anchor='middle'>(<tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>S</tspan><tspan dy='-2.5'>+</tspan><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>L</tspan><tspan dy='-2.5'>)</tspan><tspan dy='-5' font-size='85%'>2</tspan></text></g></svg>",
+            "tabLabel": "부하 저항·최대 전력 전달"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech02-transformer-dc",
+            "note": "「직류 배터리 전압도 변압기에 연결하면 권수비에 비례해 승압하거나 강압할 수 있다」고 생각하기 쉽습니다. 그렇지 않습니다 — 변압기는 패러데이 유도 법칙 \\(V_S = -N_S \\frac{d\\phi}{dt}\\)으로 동작하므로 시간에 따라 변하지 않는 직류에서는 \\(\\frac{d\\phi}{dt} = 0\\)이 되어 2차 출력이 0이 되고, 1차 권선은 단순 저저항 도선처럼 과전류가 흘러 과열·소손될 수 있습니다. 이렇게 믿기 쉬운 까닭은 전압비 식 \\(\\frac{V_S}{V_P} = \\frac{N_S}{N_P}\\)에 주파수 조건이 적혀 있지 않기 때문입니다. 바르게 보면 직류 전압 변환에는 스위칭 소자로 교류(펄스)를 만든 뒤 정류하는 DC-DC 컨버터를 써야 합니다.",
+            "belief": "「이상 변압기는 직류와 교류 모두 권수비만큼 전압을 변환한다」",
+            "refute": "정상 직류에서는 자속 시간 변화율이 0이므로 2차 측에 전압이 전혀 유도되지 않습니다.",
+            "why": "권수비 공식에 '교류 정현파/시변 신호'라는 전제 조건이 생략되어 보이기 때문입니다.",
+            "model": "변압기는 교류 전용이며, 직류 성분 차단과 전기적 절연이 필요할 때 1차·2차 사이에 배치합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-s4-01",
+            "title": "스피커 정합 변압기 권수비 암산",
+            "prompt": "출력 저항 \\(R_S = 200\\ \\Omega\\)인 신호 발생기에 부하 \\(R_L = 8.00\\ \\Omega\\)을 변압기로 정합시키려면 권수비 \\(\\frac{N_P}{N_S}\\)는 얼마여야 하나요?",
+            "answer": "\\(\\frac{N_P}{N_S} = \\sqrt{\\frac{R_S}{R_L}} = \\sqrt{\\frac{200}{8.00}} = \\sqrt{25.0} = 5.00\\)"
+          },
+          {
+            "id": "wu-ch02-s4-02",
+            "title": "전력 송배전망이 임피던스 정합을 쓰지 않는 이유",
+            "prompt": "발전소에서 가정으로 전력을 보내는 배전망에서 부하 저항을 선로 저항과 같게 맞추는 임피던스 정합(\\(R_L = R_{\\mathrm{line}}\\))을 쓰지 않는 까닭을 효율 관점에서 설명해 보세요.",
+            "answer": "정합 상태에서는 공급 전력의 절반이 선로 저항에서 열로 소실되어 전송 효율이 50 %에 불과하므로, 전력망은 고전압·저전류로 \\(R_L \\gg R_{\\mathrm{line}}\\)을 유지해 전송 효율을 높입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "변압기 직류 인가 판별과 동력선 인접 차폐 접지 원칙",
+          "prompt": "권선저항이 있는 실제 1:2 변압기에 12 V 직류를 가정한 회로 모형을 분석합니다. 별도로 두 접지점 사이에 저주파 전위차가 있을 때 센서 케이블 차폐층의 순환 전류를 줄이려 합니다.",
+          "slot1Label": "① 직류 과도 현상이 끝난 뒤의 2차 개방전압",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "자속 변화가 멎어 2차 유도전압은 0에 가까워짐"
+            },
+            {
+              "id": "b",
+              "label": "권수비에 따라 2차에 직류 24 V가 유지됨"
+            },
+            {
+              "id": "c",
+              "label": "1차 전류가 일정해 2차에 직류 12 V가 유지됨"
+            }
+          ],
+          "slot2Label": "② 보호접지와 독립인 저주파 신호 차폐층의 루프 방지",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "차폐층만 한쪽 끝에서 접지"
+            },
+            {
+              "id": "y",
+              "label": "차폐층 양끝을 각 지점 접지에 연결"
+            },
+            {
+              "id": "z",
+              "label": "한쪽은 섀시, 다른 쪽은 접지된 신호 공통선에 연결"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "자속의 시간 변화가 멎으면 유도전압도 사라집니다. 권수비로 직류를 변환할 수 없고 실제 권선에는 큰 전류가 흐를 수 있습니다. 저주파 순환 전류를 줄이려면 신호 차폐층의 폐경로를 끊습니다.",
+          "errMsg": "유도전압은 자속의 크기보다 변화율에 달려 있습니다. 차폐층 양끝을 서로 전위가 다른 두 점에 연결하면 저주파 순환 전류가 생깁니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-mech02-meter-loading",
+        "sectionRef": "sec-thevenin-loading",
+        "anchorText": "계측기 연결 시",
+        "kind": "derivation",
+        "topic": "계측기 부하 오차",
+        "name": "계측기 부하 전압과 상대 오차율 유도",
+        "latex": "V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}}",
+        "appliesTo": "테브난 등가저항을 가진 회로 단자에 유한한 입력 저항을 가진 전압계나 오실로스코프를 연결했을 때 측정 전압 감소분을 구할 때 씁니다.",
+        "assumptions": [
+          "측정 대상 회로는 선형이며 단자에서 테브난 등가 전압과 저항으로 표현됩니다.",
+          "전압계는 입력 저항 R_in과 이상적 무한 임피던스 지시부의 병렬로 모델링합니다."
+        ],
+        "variables": {
+          "V_{\\mathrm{OC}}": "무부하 개방전압",
+          "R_{\\mathrm{TH}}": "회로 출력 테브난 등가저항",
+          "R_{\\mathrm{in}}": "계측기 입력 임피던스",
+          "V_m": "실제 계측기 지시 전압"
+        },
+        "derivationSteps": [
+          {
+            "text": "계측기 입력 저항 \\(R_{\\mathrm{in}}\\)이 \\(R_{\\mathrm{TH}}\\)와 단일 폐루프를 이루므로 전압 분배 법칙을 적용합니다.",
+            "equations": [
+              "V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}}"
+            ]
+          },
+          {
+            "text": "참값 \\(V_{\\mathrm{OC}}\\) 대비 상대 오차를 계산해 정리합니다.",
+            "equations": [
+              "e_{\\mathrm{load}} = \\frac{V_m - V_{\\mathrm{OC}}}{V_{\\mathrm{OC}}} = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} - 1 = -\\frac{R_{\\mathrm{TH}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}}"
+            ]
+          }
+        ],
+        "notes": "분모가 크고 분자가 작아야 하므로 R_in이 R_TH보다 최소 100배 이상 클 때 오차가 1 % 이내로 들어옵니다."
+      },
+      {
+        "id": "f-mech02-norton-duality",
+        "sectionRef": "sec-thevenin-loading",
+        "anchorText": "- 테브난 등가회로:",
+        "kind": "derivation",
+        "topic": "테브난-노턴 쌍대성",
+        "name": "테브난과 노턴 등가회로의 쌍대 변환",
+        "latex": [
+          "I_{\\mathrm{SC}} = \\frac{V_{\\mathrm{OC}}}{R_{\\mathrm{TH}}}",
+          "R_N = R_{\\mathrm{TH}}"
+        ],
+        "appliesTo": "선형 회로망에서 부하가 직렬인지 병렬인지에 따라 테브난 등가와 노턴 등가를 자유롭게 오가며 해석할 때 씁니다.",
+        "assumptions": [
+          "두 단자 사이의 내부 회로망은 선형 소자와 독립 전원으로만 구성됩니다.",
+          "\\(R_{\\mathrm{TH}}\\)는 \\(0\\)도 \\(\\infty\\)도 아닌 유한한 양의 저항입니다."
+        ],
+        "variables": {
+          "V_{\\mathrm{OC}}": "출력 개방전압",
+          "I_{\\mathrm{SC}}": "출력 단락전류",
+          "R_{\\mathrm{TH}}": "테브난 등가저항",
+          "R_N": "노턴 등가저항"
+        },
+        "derivationSteps": [
+          {
+            "text": "테브난 등가회로의 출력 단자를 단락시켜 단락전류 \\(I_{\\mathrm{SC}}\\)를 구합니다.",
+            "equations": [
+              "I_{\\mathrm{SC}} = \\frac{V_{\\mathrm{OC}}}{R_{\\mathrm{TH}}}"
+            ]
+          },
+          {
+            "text": "노턴 등가회로의 출력 단자를 개방해 개방전압이 테브난과 같음을 확인하고 병렬 저항 \\(R_N\\)을 일치시킵니다.",
+            "equations": [
+              "V_{\\mathrm{OC}} = I_{\\mathrm{SC}} R_N \\Rightarrow R_N = R_{\\mathrm{TH}}"
+            ]
+          },
+          {
+            "text": "부하 저항 \\(R_L\\)을 달았을 때 두 모델이 같은 부하 전류를 주는지 검증합니다.",
+            "equations": [
+              "I_L = \\frac{V_{\\mathrm{OC}}}{R_{\\mathrm{TH}} + R_L} = \\frac{R_N}{R_N + R_L} I_{\\mathrm{SC}}"
+            ]
+          }
+        ],
+        "notes": "전압원-직렬저항이 여럿 병렬로 엮인 회로는 노턴 전류원으로 바꿔 합산한 뒤 다시 테브난으로 되돌리면 계산이 크게 짧아집니다."
+      },
+      {
+        "id": "f-mech02-ac-avg-power-pfc",
+        "sectionRef": "sec-ac-impedance-power",
+        "anchorText": "역률 개선 병렬 커패시터 용량",
+        "kind": "derivation",
+        "topic": "교류 평균 전력과 역률 개선",
+        "name": "교류 평균 전력 유도와 역률 개선 커패시터 공식",
+        "latex": "C = \\frac{P(\\tan\\theta_1 - \\tan\\theta_2)}{\\omega V_{\\mathrm{rms}}^2}",
+        "appliesTo": "유도성 교류 부하의 평균 소비전력을 구하고, 목표 역률로 높이기 위한 병렬 보상 커패시터 용량을 산정할 때 씁니다.",
+        "assumptions": [
+          "정현파 정상상태이며 전원 실효전압과 주파수는 일정합니다.",
+          "보상 커패시터는 이상적으로 유효전력을 소비하지 않습니다."
+        ],
+        "variables": {
+          "P": "부하 유효전력 (W)",
+          "\\theta_1": "보상 전 임피던스 위상각",
+          "\\theta_2": "목표 임피던스 위상각",
+          "\\omega": "전원 각주파수 (\\(\\mathrm{rad/s}\\))",
+          "V_{\\mathrm{rms}}": "전원 실효전압 (V)"
+        },
+        "derivationSteps": [
+          {
+            "text": "순시 전력 \\(p(t) = v(t)i(t)\\)를 삼각함수 곱-합 공식으로 펼치고 한 주기 평균을 취해 \\(2\\omega t\\) 진동 항을 소거합니다.",
+            "equations": [
+              "P_{\\mathrm{avg}} = \\frac{1}{T}\\int_0^T V_m I_m \\sin(\\omega t+\\phi_V)\\sin(\\omega t+\\phi_I)\\,dt = \\frac{V_m I_m}{2}\\cos\\theta = V_{\\mathrm{rms}} I_{\\mathrm{rms}}\\cos\\theta"
+            ]
+          },
+          {
+            "text": "전력 삼각형에서 보상 전·후 무효전력을 유효전력 \\(P\\)와 위상각으로 씁니다.",
+            "equations": [
+              "Q_1 = P\\tan\\theta_1, \\qquad Q_2 = P\\tan\\theta_2"
+            ]
+          },
+          {
+            "text": "병렬 커패시터가 공급해야 할 무효전력 \\(Q_C = Q_1 - Q_2 = \\omega C V_{\\mathrm{rms}}^2\\)을 \\(C\\)에 대해 풉니다.",
+            "equations": [
+              "C = \\frac{P(\\tan\\theta_1 - \\tan\\theta_2)}{\\omega V_{\\mathrm{rms}}^2}"
+            ]
+          }
+        ],
+        "notes": "병렬 커패시터는 부하 자체의 유효전력 \\(P\\)를 바꾸지 않고 전원 선로에서 흐르는 무효전류만 줄여 선로 손실과 피상전력을 절감합니다."
+      },
+      {
+        "id": "f-mech02-max-power",
+        "sectionRef": "sec-transformer-matching",
+        "anchorText": "- 반사 저항:",
+        "kind": "derivation",
+        "topic": "임피던스 정합과 최대 전력",
+        "name": "최대 전력 전달을 위한 임피던스 정합 조건",
+        "latex": "P_{L,\\max} = \\frac{V_S^2}{4 R_S}",
+        "appliesTo": "내부 저항을 가진 전원 또는 센서 신호원에서 부하로 전달하는 전력을 극대화하는 부하 저항을 결정할 때 씁니다.",
+        "assumptions": [
+          "전원 전압 V_S와 내부 저항 R_S는 고정되어 있고 부하 저항 R_L만 조절 가능합니다.",
+          "직류 또는 순수 저항성 교류 실효값 회로입니다."
+        ],
+        "variables": {
+          "V_S": "전원 무부하 전압",
+          "R_S": "전원 내부 등가저항",
+          "R_L": "가변 부하 저항"
+        },
+        "derivationSteps": [
+          {
+            "text": "전압 분배로 부하 전압 \\(V_L\\)을 쓰고 부하 소비전력 \\(P_L\\)을 세웁니다.",
+            "equations": [
+              "V_L = \\frac{R_L}{R_L + R_S} V_S",
+              "P_L = \\frac{V_L^2}{R_L} = \\frac{R_L}{(R_L + R_S)^2} V_S^2"
+            ]
+          },
+          {
+            "text": "\\(P_L\\)을 \\(R_L\\)에 대해 미분해 0으로 놓고 정합 조건을 풉니다.",
+            "equations": [
+              "\\frac{d P_L}{d R_L} = V_S^2 \\frac{(R_L + R_S)^2 - 2 R_L (R_L + R_S)}{(R_L + R_S)^4} = 0",
+              "(R_L + R_S)^2 = 2 R_L (R_L + R_S) \\to R_L = R_S"
+            ]
+          },
+          {
+            "text": "\\(R_L = R_S\\)를 \\(P_L\\) 식에 대입해 최대 전달 전력을 구합니다.",
+            "equations": [
+              "P_{L,\\max} = \\frac{R_S}{(2 R_S)^2} V_S^2 = \\frac{V_S^2}{4 R_S}"
+            ]
+          },
+          {
+            "text": "정합 조건 \\(R_L = R_S\\)에서 전원 총 전력 대비 부하 전달 효율을 계산하면 50 %임을 확인합니다.",
+            "equations": [
+              "\\eta = \\frac{P_L}{P_L + P_S} = \\frac{R_L}{R_L + R_S} = \\frac{R_S}{2 R_S} = 0.50\\ (50\\ \\%)"
+            ]
+          }
+        ],
+        "notes": "신호 전달이나 음향 구동처럼 전력 자체를 최대화할 때는 정합을 쓰고, 전력 효율이 중요할 때는 R_L >> R_S로 둡니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch02-p01",
+      "section": "sec-passive-kcl-kvl",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "단일 직렬 루프에 전원, 저항, LED만 놓인 단순 회로라 별도 회로도 없이 KVL로 바로 풉니다.",
+      "prompt": "\\(V_s = 12.0\\ \\mathrm{V}\\) 직류 전원으로 순방향 전압 강하 \\(V_{\\mathrm{LED}} = 2.20\\ \\mathrm{V}\\)인 표시용 LED를 정격 전류 \\(I = 20.0\\ \\mathrm{mA}\\)로 켜려 합니다. (a) 직렬 전류제한 저항 \\(R\\) (\\(\\Omega\\))과 (b) 저항의 소비전력 \\(P_R\\) (W)을 구하시오.",
+      "solutionTemplate": "조건: \\(V_s = 12.0\\ \\mathrm{V}\\), \\(V_{\\mathrm{LED}} = 2.20\\ \\mathrm{V}\\), \\(I = 20.0\\ \\mathrm{mA}\\)\n(a) 저항 양단 전압: \\(V_R = V_s - V_{\\mathrm{LED}} = ___BLANK_1___\\ \\mathrm{V}\\)\n제한저항: \\(R = \\frac{V_R}{I} = ___BLANK_2___\\ \\Omega\\)\n(b) 소비전력: \\(P_R = I^2 R = ___BLANK_3___\\ \\mathrm{W}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(12.0 - 2.20\\)",
+          "answer": "9.80",
+          "explanation": "KVL에 의해 공급전압 \\(12.0\\ \\mathrm{V}\\)에서 LED 강하 \\(2.20\\ \\mathrm{V}\\)를 뺀 \\(9.80\\ \\mathrm{V}\\)가 저항에 걸립니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{9.80}{0.0200}\\)",
+          "answer": "490",
+          "explanation": "\\(R = \\frac{9.80\\ \\mathrm{V}}{0.0200\\ \\mathrm{A}} = 490\\ \\Omega\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\((0.0200)^2 \\times 490\\)",
+          "answer": "0.1960",
+          "explanation": "\\(P_R = (0.0200)^2 \\times 490 = 0.1960\\ \\mathrm{W}\\)로, 일반적인 0.25 W 저항 한계 안쪽입니다."
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo1"
+      ]
+    },
+    {
+      "id": "ch02-p02",
+      "section": "sec-thevenin-loading",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "테브난 등가 및 오실로스코프 부하 회로(fig-02-thevenin-loading)가 이론 2절에 이미 있어 중복 그림을 생략합니다.",
+      "prompt": "\\(V_s = 10.0\\ \\mathrm{V}\\) 전원과 \\(R_1 = 200\\ \\mathrm{k}\\Omega\\), \\(R_2 = 200\\ \\mathrm{k}\\Omega\\)로 만든 분압기의 \\(R_2\\) 양단 전압을 입력 임피던스 \\(R_{\\mathrm{in}} = 1.00\\ \\mathrm{M}\\Omega\\)인 오실로스코프로 측정합니다. (a) 테브난 등가저항 \\(R_{\\mathrm{TH}}\\) (\\(\\mathrm{k}\\Omega\\)), (b) 측정 전압 \\(V_m\\) (V), (c) 부하 오차율(\\(\\%\\))을 구하시오.",
+      "solutionTemplate": "조건: \\(V_s = 10.0\\ \\mathrm{V}\\), \\(R_1 = R_2 = 200\\ \\mathrm{k}\\Omega\\), \\(R_{\\mathrm{in}} = 1000\\ \\mathrm{k}\\Omega\\)\n개방전압: \\(V_{\\mathrm{OC}} = \\frac{R_2}{R_1 + R_2} V_s = 5.00\\ \\mathrm{V}\\)\n(a) 테브난 저항: \\(R_{\\mathrm{TH}} = R_1 \\parallel R_2 = ___BLANK_1___\\ \\mathrm{k}\\Omega\\)\n(b) 측정 전압: \\(V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}} = ___BLANK_2___\\ \\mathrm{V}\\)\n(c) 부하 오차율: \\(e = -\\frac{R_{\\mathrm{TH}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} \\times 100\\ \\% = ___BLANK_3___\\ \\%\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{200 \\times 200}{200 + 200}\\)",
+          "answer": "100.0",
+          "explanation": "전압원 단락 시 \\(R_1\\)과 \\(R_2\\)가 병렬이므로 \\(R_{\\mathrm{TH}} = 100.0\\ \\mathrm{k}\\Omega\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{1000}{100 + 1000} \\times 5.00\\)",
+          "answer": "4.55",
+          "explanation": "\\(V_m = \\frac{1000}{1100} \\times 5.00 = 4.55\\ \\mathrm{V}\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(-\\frac{100}{1100} \\times 100\\)",
+          "answer": "-9.09",
+          "explanation": "개방전압보다 \\(9.09\\ \\%\\) 낮게 읽히며 오차율은 \\(-9.09\\ \\%\\)입니다."
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-meter-loading"
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch02-p03",
+      "section": "sec-ac-impedance-power",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "직렬 RC 단일 폐루프의 복소 임피던스와 평균 전력 계산이라 별도 회로도를 생략합니다.",
+      "prompt": "교류 전원 \\(V_{\\mathrm{in}}(t) = 10.0\\sin(2000t)\\ \\mathrm{V}\\)에 저항 \\(R = 400\\ \\Omega\\)과 커패시터 \\(C = 1.00\\ \\mu\\mathrm{F}\\)이 직렬로 연결되어 있습니다. (a) 전체 임피던스 크기 \\(|Z|\\) (\\(\\Omega\\)), (b) 전류 진폭 \\(I_m\\) (mA), (c) 회로 평균 소비전력 \\(P_{\\mathrm{avg}}\\) (mW)을 구하시오.",
+      "solutionTemplate": "조건: \\(V_m = 10.0\\ \\mathrm{V}\\), \\(\\omega = 2000\\ \\mathrm{rad/s}\\), \\(R = 400\\ \\Omega\\), \\(C = 1.00\\ \\mu\\mathrm{F}\\)\n커패시터 임피던스: \\(Z_C = -j\\frac{1}{\\omega C} = -j500\\ \\Omega\\)\n(a) 임피던스 크기: \\(|Z| = \\sqrt{R^2 + X_C^2} = ___BLANK_1___\\ \\Omega\\)\n(b) 전류 진폭: \\(I_m = \\frac{V_m}{|Z|} = ___BLANK_2___\\ \\mathrm{mA}\\)\n(c) 평균 전력: \\(P_{\\mathrm{avg}} = \\frac{1}{2} I_m^2 R = ___BLANK_3___\\ \\mathrm{mW}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\sqrt{400^2 + 500^2}\\)",
+          "answer": "640",
+          "explanation": "\\(|Z| = \\sqrt{400^2 + (-500)^2} = \\sqrt{410000} = 640.3\\ \\Omega\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{10.0}{640.3} \\times 1000\\)",
+          "answer": "15.62",
+          "explanation": "\\(I_m = \\frac{10.0}{640.3} = 0.01562\\ \\mathrm{A} = 15.62\\ \\mathrm{mA}\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(0.5 \\times (0.01562)^2 \\times 400 \\times 1000\\)",
+          "answer": "48.8",
+          "explanation": "평균 전력은 저항에서만 소비되므로 \\(P_{\\mathrm{avg}} = \\frac{1}{2} (0.01562)^2 \\times 400 = 0.0488\\ \\mathrm{W} = 48.8\\ \\mathrm{mW}\\)입니다."
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch02-p04",
+      "section": "sec-transformer-matching",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "임피던스 정합 도식(fig-02-max-power)이 이론 4절에 이미 있어 중복 그림을 생략합니다.",
+      "prompt": "무부하 전압 \\(V_S = 24.0\\ \\mathrm{V}\\) (실효값), 출력 저항 \\(R_S = 16.0\\ \\Omega\\)인 오디오 증폭기에 권수비 \\(\\frac{N_P}{N_S} = 2.00\\)인 이상 변압기를 거쳐 부하 스피커를 연결합니다. (a) 증폭기로부터 최대 전력을 전달받기 위한 이상적인 스피커 저항 \\(R_L\\) (\\(\\Omega\\))과 (b) 그때 스피커가 받는 최대 전력 \\(P_{L,\\max}\\) (W)을 구하시오.",
+      "solutionTemplate": "조건: \\(V_S = 24.0\\ \\mathrm{V}\\), \\(R_S = 16.0\\ \\Omega\\), \\(\\frac{N_P}{N_S} = 2.00\\)\n(a) 1차 반사 저항 정합: \\(R_{\\mathrm{ref}} = \\left(\\frac{N_P}{N_S}\\right)^2 R_L = R_S \\to R_L = ___BLANK_1___\\ \\Omega\\)\n(b) 최대 전달 전력: \\(P_{L,\\max} = \\frac{V_S^2}{4 R_S} = ___BLANK_2___\\ \\mathrm{W}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{16.0}{2.00^2}\\)",
+          "answer": "4.00",
+          "explanation": "반사 저항 \\(4 R_L = 16.0\\ \\Omega\\)이 되어야 하므로 \\(R_L = 4.00\\ \\Omega\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{24.0^2}{4 \\times 16.0}\\)",
+          "answer": "9.00",
+          "explanation": "정합 조건에서 \\(P_{L,\\max} = \\frac{24.0^2}{4 \\times 16.0} = \\frac{576}{64.0} = 9.00\\ \\mathrm{W}\\)입니다."
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-max-power"
+      ],
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch02-p05",
+      "section": "sec-thevenin-loading",
+      "ramp": 2,
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "테브난 등가 및 계측기 부하 회로(fig-02-thevenin-loading)가 이론 2절에 이미 있어 중복 도형을 생략합니다.",
+      "prompt": "출력 저항 \\(50.0\\ \\Omega\\)인 \\(12.0\\ \\mathrm{V}\\) 실제 전압원이 \\(R_1 = R_2 = 10.0\\ \\mathrm{k}\\Omega\\) 분압기에 물려 있습니다. \\(R_2\\) 양단을 입력저항 \\(100.0\\ \\mathrm{k}\\Omega\\) 전압계로 잴 때 (a) \\(V_{\\mathrm{OC}}\\) (V)와 \\(R_{\\mathrm{TH}}\\) (\\(\\mathrm{k}\\Omega\\)), (b) 노턴 \\(I_{\\mathrm{SC}}\\) (mA), (c) 측정 전압 \\(V_m\\) (V)을 구하시오.",
+      "solutionTemplate": "조건: \\(V_s = 12.0\\ \\mathrm{V}\\), \\(R_{\\mathrm{out}} = 50.0\\ \\Omega\\), \\(R_1 = R_2 = 10.0\\ \\mathrm{k}\\Omega\\), \\(R_{\\mathrm{in}} = 100.0\\ \\mathrm{k}\\Omega\\)\n상단 합산 저항: \\(R_{\\mathrm{top}} = R_{\\mathrm{out}} + R_1 = 10.05\\ \\mathrm{k}\\Omega\\)\n(a) 개방전압: \\(V_{\\mathrm{OC}} = \\frac{10.0}{10.05 + 10.0} \\times 12.0 = ___BLANK_1___\\ \\mathrm{V}\\)\n테브난 저항: \\(R_{\\mathrm{TH}} = 10.05 \\parallel 10.0 = ___BLANK_2___\\ \\mathrm{k}\\Omega\\)\n(b) 노턴 단락전류: \\(I_{\\mathrm{SC}} = \\frac{V_{\\mathrm{OC}}}{R_{\\mathrm{TH}}} = ___BLANK_3___\\ \\mathrm{mA}\\)\n(c) 측정 전압: \\(V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}} = ___BLANK_4___\\ \\mathrm{V}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{10.0}{20.05} \\times 12.0\\)",
+          "answer": "5.985",
+          "explanation": "전원 출력저항 \\(50\\ \\Omega\\) 때문에 무부하 분압 전압도 이상값 \\(6.00\\ \\mathrm{V}\\)보다 낮은 \\(5.985\\ \\mathrm{V}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{10.05 \\times 10.0}{20.05}\\)",
+          "answer": "5.012",
+          "explanation": "\\(R_{\\mathrm{TH}} = 5.0125\\ \\mathrm{k}\\Omega\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(\\frac{5.985}{5.0125}\\)",
+          "answer": "1.194",
+          "explanation": "\\(I_{\\mathrm{SC}} = \\frac{5.985\\ \\mathrm{V}}{5.0125\\ \\mathrm{k}\\Omega} = 1.194\\ \\mathrm{mA}\\)입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "\\(\\frac{100.0}{5.0125 + 100.0} \\times 5.985\\)",
+          "answer": "5.70",
+          "explanation": "계측기 부하까지 겹쳐 \\(V_m = 5.699\\ \\mathrm{V}\\)로 읽히며, 이상값 \\(6.00\\ \\mathrm{V}\\) 대비 \\(-5.01\\ \\%\\) 오차가 생깁니다."
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-meter-loading",
+        "f-mech02-norton-duality"
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch02-p06",
+      "section": "sec-ac-impedance-power",
+      "ramp": 2,
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "교류 전력 삼각형(fig-02-power-triangle)이 이론 3절에 있어 중복 도형을 생략합니다.",
+      "prompt": "\\(220\\ \\mathrm{V_{rms}}\\), \\(60.0\\ \\mathrm{Hz}\\) 단상 전원에 저항 \\(R = 24.0\\ \\Omega\\)과 인덕터 \\(L = 0.0850\\ \\mathrm{H}\\)가 직렬 연결된 부하가 있습니다. (a) 임피던스 크기 \\(|Z|\\) (\\(\\Omega\\))와 초기 역률 \\(\\cos\\theta_1\\), (b) 유효전력 \\(P\\) (W)와 무효전력 \\(Q_1\\) (VAR), (c) 역률을 \\(0.950\\)(지상)으로 개선할 병렬 커패시터 \\(C\\) (\\(\\mu\\mathrm{F}\\))를 구하시오.",
+      "solutionTemplate": "조건: \\(V_{\\mathrm{rms}} = 220\\ \\mathrm{V}\\), \\(f = 60.0\\ \\mathrm{Hz}\\), \\(\\omega = 377.0\\ \\mathrm{rad/s}\\), \\(R = 24.0\\ \\Omega\\), \\(L = 0.0850\\ \\mathrm{H}\\)\n(a) 임피던스 크기: \\(|Z| = \\sqrt{R^2 + (\\omega L)^2} = ___BLANK_1___\\ \\Omega\\)\n초기 역률: \\(\\cos\\theta_1 = \\frac{R}{|Z|} = ___BLANK_2___\\)\n(b) 유효전력: \\(P = \\left(\\frac{V_{\\mathrm{rms}}}{|Z|}\\right)^2 R = ___BLANK_3___\\ \\mathrm{W}\\)\n무효전력: \\(Q_1=\\left(\\frac{V_{\\mathrm{rms}}}{|Z|}\\right)^2\\omega L=___BLANK_4___\\ \\mathrm{VAR}\\)\n(c) 보상 커패시터: \\(C = \\frac{P(\\tan\\theta_1 - \\tan\\theta_2)}{\\omega V_{\\mathrm{rms}}^2} = ___BLANK_5___\\ \\mu\\mathrm{F}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\sqrt{24.0^2 + 32.04^2}\\)",
+          "answer": "40.0",
+          "explanation": "\\(|Z| = \\sqrt{576.0 + 1026.8} = 40.04\\ \\Omega\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{24.0}{40.04}\\)",
+          "answer": "0.599",
+          "explanation": "\\(\\theta_1 = 53.17^\\circ\\), 초기 역률은 \\(\\cos 53.17^\\circ = 0.599\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(5.495^2 \\times 24.0\\)",
+          "answer": "725",
+          "explanation": "유효전력은 \\(P\\approx724.7\\,\\mathrm{W}\\)입니다. 같은 전류가 인덕터에도 흐릅니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "전류 실효값의 제곱에 유도 리액턴스 \\(\\omega L\\)을 곱합니다.",
+          "answer": "968",
+          "explanation": "유도성 부하이므로 \\(Q_1=I_{\\mathrm{rms}}^2\\omega L\\approx967.6\\,\\mathrm{VAR}\\)입니다. 보상 전후 무효전력의 차이만큼 커패시터가 공급합니다."
+        },
+        {
+          "id": "BLANK_5",
+          "hint": "\\(\\frac{724.7(\\tan 53.17^\\circ - \\tan 18.19^\\circ)}{377.0 \\times 220^2}\\)",
+          "answer": "40.0",
+          "explanation": "\\(C = 39.98\\ \\mu\\mathrm{F} \\approx 40.0\\ \\mu\\mathrm{F}\\)입니다."
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-ac-avg-power-pfc"
+      ],
+      "objectives": [
+        "lo3"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch02-q01",
+      "level": 3,
+      "ramp": 1,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "표준 직병렬 사다리 저항망으로 접속 관계가 지문에 완전히 주어집니다.",
+      "prompt": "전압원 \\(V_s = 12.0\\ \\mathrm{V}\\)에 저항 \\(R_1 = 3.00\\ \\mathrm{k}\\Omega\\)이 직렬로 연결되고, 그 뒤에 \\(R_2 = 6.00\\ \\mathrm{k}\\Omega\\)이 직렬 결합 \\((R_3 + R_4)\\)(\\(R_3 = 4.00\\ \\mathrm{k}\\Omega\\), \\(R_4 = 2.00\\ \\mathrm{k}\\Omega\\))과 병렬로 물려 있습니다. (a) 전체 등가저항 \\(R_{\\mathrm{eq}}\\) (\\(\\mathrm{k}\\Omega\\)), (b) \\(R_2\\) 양단 전압 \\(V_2\\) (V), (c) \\(R_3\\)에 흐르는 전류 \\(I_3\\) (mA)를 구하시오.",
+      "answer": "(a) \\(R_{\\mathrm{eq}} = 6.00\\ \\mathrm{k}\\Omega\\), (b) \\(V_2 = 6.00\\ \\mathrm{V}\\), (c) \\(I_3 = 1.000\\ \\mathrm{mA}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 바깥쪽 직렬 가지부터 안쪽으로 저항을 축약합니다.",
+          "equations": [
+            "R_{34} = R_3 + R_4 = 4.00 + 2.00 = 6.00\\ \\mathrm{k}\\Omega",
+            "R_{234} = \\frac{R_2 R_{34}}{R_2 + R_{34}} = \\frac{6.00 \\times 6.00}{6.00 + 6.00} = 3.00\\ \\mathrm{k}\\Omega",
+            "R_{\\mathrm{eq}} = R_1 + R_{234} = 3.00 + 3.00 = 6.00\\ \\mathrm{k}\\Omega"
+          ]
+        },
+        {
+          "text": "(b) 전압 분배 법칙으로 병렬 블록 양단 전압 \\(V_2\\)를 구합니다.",
+          "equations": [
+            "V_2 = \\frac{R_{234}}{R_{\\mathrm{eq}}} V_s = \\frac{3.00}{6.00} \\times 12.0 = 6.00\\ \\mathrm{V}"
+          ]
+        },
+        {
+          "text": "(c) \\((R_3 + R_4)\\) 가지 양단에 \\(V_2\\)가 걸리므로 옴의 법칙으로 \\(I_3\\)를 구합니다.",
+          "equations": [
+            "I_3 = \\frac{V_2}{R_{34}} = \\frac{6.00\\ \\mathrm{V}}{6.00\\ \\mathrm{k}\\Omega} = 1.000\\ \\mathrm{mA}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-passive-kcl-kvl",
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch02-q02",
+      "level": 4,
+      "ramp": 1,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "기준 마디 1개를 포함한 2-가지 다전원 KCL 마디 방정식이라 별도 회로도를 생략합니다.",
+      "prompt": "마디 A에 세 가지가 연결되어 있습니다: 첫째 가지는 \\(V_1 = 12.0\\ \\mathrm{V}\\) 전압원이 저항 \\(R_1 = 4.00\\ \\Omega\\)을 거쳐 마디 A에 연결되고, 둘째 가지는 접지로부터 \\(I_1 = 1.50\\ \\mathrm{A}\\) 정전류원이 마디 A로 전류를 밀어 넣으며, 셋째 가지는 마디 A와 접지 사이에 저항 \\(R_2 = 6.00\\ \\Omega\\)이 연결되어 있습니다. (a) 마디 A의 전압 \\(V_A\\) (V)와 (b) \\(R_2\\)를 통해 접지로 흐르는 전류 \\(I_2\\) (A)를 구하시오.",
+      "answer": "(a) \\(V_A = 10.80\\ \\mathrm{V}\\), (b) \\(I_2 = 1.800\\ \\mathrm{A}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 마디 A에서 유출 전류의 합 = 0으로 KCL 방정식을 세워 \\(V_A\\)를 풉니다.",
+          "equations": [
+            "\\frac{V_A - V_1}{R_1} - I_1 + \\frac{V_A}{R_2} = 0",
+            "\\frac{V_A - 12.0}{4.00} + \\frac{V_A}{6.00} = 1.50 \\to \\frac{5}{12} V_A = 4.50",
+            "V_A = 4.50 \\times \\frac{12}{5} = 10.80\\ \\mathrm{V}"
+          ]
+        },
+        {
+          "text": "(b) \\(R_2\\)에 걸린 전압 \\(V_A\\)를 저항으로 나누어 전류 \\(I_2\\)를 구합니다.",
+          "equations": [
+            "I_2 = \\frac{V_A}{R_2} = \\frac{10.80\\ \\mathrm{V}}{6.00\\ \\Omega} = 1.800\\ \\mathrm{A}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-passive-kcl-kvl",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch02-q03",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "테브난 부하 도식(fig-02-thevenin-loading)과 동일한 분압기 센서 단자 구조입니다.",
+      "prompt": "\\(V_s = 10.0\\ \\mathrm{V}\\)와 \\(R_1 = 10.0\\ \\mathrm{k}\\Omega\\), \\(R_2 = 40.0\\ \\mathrm{k}\\Omega\\) 분압기의 \\(R_2\\) 양단 전압을 측정할 때 부하 오차 크기를 \\(1.00\\ \\%\\) 이하로 제한하려 합니다. (a) 테브난 등가전압 \\(V_{\\mathrm{OC}}\\) (V)와 등가저항 \\(R_{\\mathrm{TH}}\\) (\\(\\mathrm{k}\\Omega\\)), (b) 필요한 최소 계측기 입력 임피던스 \\(R_{\\mathrm{in},\\min}\\) (\\(\\mathrm{k}\\Omega\\))을 구하시오.",
+      "answer": "(a) \\(V_{\\mathrm{OC}} = 8.00\\ \\mathrm{V}\\), \\(R_{\\mathrm{TH}} = 8.00\\ \\mathrm{k}\\Omega\\), (b) \\(R_{\\mathrm{in},\\min} = 792\\ \\mathrm{k}\\Omega\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 무부하 분압으로 \\(V_{\\mathrm{OC}}\\)를 구하고, \\(V_s\\) 단락 시 병렬 합성으로 \\(R_{\\mathrm{TH}}\\)를 구합니다.",
+          "equations": [
+            "V_{\\mathrm{OC}} = \\frac{40.0}{10.0 + 40.0} \\times 10.0 = 8.00\\ \\mathrm{V}",
+            "R_{\\mathrm{TH}} = \\frac{10.0 \\times 40.0}{10.0 + 40.0} = 8.00\\ \\mathrm{k}\\Omega"
+          ]
+        },
+        {
+          "text": "(b) 부하 오차 크기 상한 \\(0.0100\\) 조건에서 \\(R_{\\mathrm{in}}\\)의 하한을 풉니다.",
+          "equations": [
+            "\\frac{R_{\\mathrm{TH}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} \\le 0.0100 \\to R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}",
+            "R_{\\mathrm{in},\\min} = 99 \\times 8.00\\ \\mathrm{k}\\Omega = 792\\ \\mathrm{k}\\Omega"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-meter-loading"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-thevenin-loading",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch02-q04",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "이론 3절의 RLC 혼합 교류 회로도(fig-02-ac-rlc)와 동일한 위상·구조를 씁니다.",
+      "prompt": "교류 전원 \\(V_{\\mathrm{in}}(t) = 12.0\\cos(4000t)\\ \\mathrm{V}\\)에 \\(R_1 = 200\\ \\Omega\\)이 직렬 연결되고, 그 뒤에 \\((R_2 + L)\\) 직렬 가지(\\(R_2 = 300\\ \\Omega\\), \\(L = 0.100\\ \\mathrm{H}\\))와 커패시터 \\(C = 0.500\\ \\mu\\mathrm{F}\\)이 병렬로 물려 있습니다. (a) 병렬 블록 합성 임피던스 \\(Z_p\\)와 전체 등가 임피던스 \\(Z_{\\mathrm{eq}}\\) (\\(\\Omega\\), 직각좌표), (b) 커패시터 전류 진폭 \\(|I_C|\\) (mA)를 구하시오.",
+      "answer": "(a) \\(Z_p = 750 - j250\\ \\Omega\\), \\(Z_{\\mathrm{eq}} = 950 - j250\\ \\Omega\\), (b) \\(|I_C| = 19.31\\ \\mathrm{mA}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) \\(\\omega = 4000\\ \\mathrm{rad/s}\\)에서 각 리액턴스를 구하고 병렬 및 직렬 합성 임피던스를 계산합니다.",
+          "equations": [
+            "Z_L = j(4000)(0.100) = j400\\ \\Omega, \\qquad Z_C = \\frac{-j}{(4000)(0.500 \\times 10^{-6})} = -j500\\ \\Omega",
+            "Z_{2L} = 300 + j400\\ \\Omega, \\qquad Z_p = \\frac{(300 + j400)(-j500)}{300 - j100} = 750 - j250\\ \\Omega",
+            "Z_{\\mathrm{eq}} = 200 + (750 - j250) = 950 - j250\\ \\Omega"
+          ]
+        },
+        {
+          "text": "(b) 전체 전류와 병렬 마디 전압 크기 \\(|V_p|\\)로 커패시터 전류 진폭을 구합니다.",
+          "equations": [
+            "I_1 = \\frac{12.0}{950 - j250}, \\qquad V_p = I_1 Z_p = 12.0 \\times \\frac{750 - j250}{950 - j250}",
+            "|V_p| = 12.0 \\times \\frac{\\sqrt{750^2 + 250^2}}{\\sqrt{950^2 + 250^2}} = 9.657\\ \\mathrm{V}",
+            "|I_C| = \\frac{|V_p|}{|Z_C|} = \\frac{9.657}{500} = 19.31\\ \\mathrm{mA}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-ac-impedance-power",
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch02-q05",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "이상 변압기 1차와 2차 권선 및 저항성 부하의 전력 수지 계산이라 별도 도형이 불필요합니다.",
+      "prompt": "\\(220\\ \\mathrm{V_{rms}}\\), \\(60.0\\ \\mathrm{Hz}\\) 교류 상용 전원에 이상 변압기를 연결해 정격 \\(22.0\\ \\mathrm{V_{rms}}\\), \\(44.0\\ \\mathrm{W}\\)인 순수 저항성 히터 코일을 구동합니다. (a) 변압기 권수비 \\(\\frac{N_P}{N_S}\\), (b) 2차 측 부하 저항 \\(R_L\\) (\\(\\Omega\\))과 1차 측에서 바라본 반사 저항 \\(R_{\\mathrm{ref}}\\) (\\(\\Omega\\)), (c) 1차 측 실효전류 \\(I_P\\) (A)를 구하시오.",
+      "answer": "(a) \\(\\frac{N_P}{N_S} = 10.00\\), (b) \\(R_L = 11.00\\ \\Omega\\), \\(R_{\\mathrm{ref}} = 1100\\ \\Omega\\), (c) \\(I_P = 0.200\\ \\mathrm{A}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 1차와 2차 실효전압 비로부터 권수비를 구합니다.",
+          "equations": [
+            "\\frac{N_P}{N_S} = \\frac{V_P}{V_S} = \\frac{220}{22.0} = 10.00"
+          ]
+        },
+        {
+          "text": "(b) 정격 전력과 전압에서 부하 저항을 구한 뒤 권수비 제곱을 곱해 반사 저항을 얻습니다.",
+          "equations": [
+            "R_L = \\frac{V_S^2}{P_L} = \\frac{22.0^2}{44.0} = 11.00\\ \\Omega",
+            "R_{\\mathrm{ref}} = \\left(\\frac{N_P}{N_S}\\right)^2 R_L = 10.00^2 \\times 11.00 = 1100\\ \\Omega"
+          ]
+        },
+        {
+          "text": "(c) 1차 측 소비전력이 2차 측과 같으므로 1차 실효전류를 구합니다(검산: \\(\\frac{220}{1100} = 0.200\\ \\mathrm{A}\\)).",
+          "equations": [
+            "I_P = \\frac{P_L}{V_P} = \\frac{44.0\\ \\mathrm{W}}{220\\ \\mathrm{V}} = 0.200\\ \\mathrm{A}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "section": "sec-transformer-matching",
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch02-q06",
+      "level": 7,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "분압기 + 직렬저항의 테브난 축약과 부하 정합 전력 비교 계산 문제입니다.",
+      "prompt": "전압원 \\(V_1 = 15.0\\ \\mathrm{V}\\)에 \\(R_1 = 2.00\\ \\mathrm{k}\\Omega\\)과 접지 쪽 \\(R_2 = 6.00\\ \\mathrm{k}\\Omega\\)의 분압기가 달리고, 두 저항 사이 마디에서 출력 단자까지 \\(R_3 = 1.50\\ \\mathrm{k}\\Omega\\)이 직렬 연결되어 있습니다. (a) 출력 단자의 \\(V_{\\mathrm{OC}}\\) (V)와 \\(R_{\\mathrm{TH}}\\) (\\(\\mathrm{k}\\Omega\\)), (b) 최대 전달 전력 \\(P_{L,\\max}\\) (mW), (c) 부하 \\(R_L = 1.00\\ \\mathrm{k}\\Omega\\)일 때의 전달 전력 \\(P_L\\) (mW)을 구하시오.",
+      "answer": "(a) \\(V_{\\mathrm{OC}} = 11.25\\ \\mathrm{V}\\), \\(R_{\\mathrm{TH}} = 3.00\\ \\mathrm{k}\\Omega\\), (b) \\(P_{L,\\max} = 10.55\\ \\mathrm{mW}\\), (c) \\(P_L = 7.91\\ \\mathrm{mW}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 개방 시 \\(R_3\\)에는 전류가 흐르지 않으므로 분압 전압이 곧 \\(V_{\\mathrm{OC}}\\)이고, 전원 단락 시 \\((R_1 \\parallel R_2)\\)와 \\(R_3\\)가 직렬입니다.",
+          "equations": [
+            "V_{\\mathrm{OC}} = \\frac{6.00}{2.00 + 6.00} \\times 15.0 = 11.25\\ \\mathrm{V}",
+            "R_{\\mathrm{TH}} = \\frac{2.00 \\times 6.00}{2.00 + 6.00} + 1.50 = 1.50 + 1.50 = 3.00\\ \\mathrm{k}\\Omega"
+          ]
+        },
+        {
+          "text": "(b) 정합 부하 \\(R_L = R_{\\mathrm{TH}} = 3.00\\ \\mathrm{k}\\Omega\\)일 때 최대 전력을 구합니다.",
+          "equations": [
+            "P_{L,\\max} = \\frac{V_{\\mathrm{OC}}^2}{4 R_{\\mathrm{TH}}} = \\frac{11.25^2}{4 \\times 3.00 \\times 10^3} = 10.55\\ \\mathrm{mW}"
+          ]
+        },
+        {
+          "text": "(c) 비정합 부하 \\(R_L = 1.00\\ \\mathrm{k}\\Omega\\)에서의 전달 전력을 계산해 최대값보다 작음을 확인합니다.",
+          "equations": [
+            "P_L = \\frac{R_L}{(R_L + R_{\\mathrm{TH}})^2} V_{\\mathrm{OC}}^2 = \\frac{1.00 \\times 10^3}{(4.00 \\times 10^3)^2} \\times 11.25^2 = 7.91\\ \\mathrm{mW}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-max-power"
+      ],
+      "objectives": [
+        "lo2",
+        "lo4"
+      ],
+      "section": "sec-transformer-matching",
+      "parTimeSec": 420
+    },
+    {
+      "id": "ch02-q07",
+      "level": 8,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "복소 테브난 등가 임피던스에 대한 공액 복소 임피던스 정합 설계 문항입니다.",
+      "prompt": "\\(\\omega = 5000\\ \\mathrm{rad/s}\\)에서 동작하는 음향 트랜스듀서의 교류 테브난 등가가 \\(V_{\\mathrm{OC,rms}} = 10.00\\ \\mathrm{V}\\), \\(Z_{\\mathrm{TH}} = 50.0 + j30.0\\ \\Omega\\)입니다. 부하에 평균 전력을 최대로 전달하려고 저항 \\(R_L\\)과 커패시터 \\(C\\)를 직렬 연결한 부하 \\(Z_L = R_L - j\\frac{1}{\\omega C}\\)를 설계할 때, (a) 정합 \\(R_L\\) (\\(\\Omega\\))과 \\(C\\) (\\(\\mu\\mathrm{F}\\)), (b) 최대 부하 평균 전력 \\(P_{L,\\max}\\) (W)과 부하 단자 실효전압 크기 \\(|V_L|\\) (V)을 구하시오.",
+      "answer": "(a) \\(R_L = 50.0\\ \\Omega\\), \\(C = 6.67\\ \\mu\\mathrm{F}\\), (b) \\(P_{L,\\max} = 0.500\\ \\mathrm{W}\\), \\(|V_L| = 5.83\\ \\mathrm{V}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 공액 복소 정합 \\(Z_L = Z_{\\mathrm{TH}}^*\\)로 리액턴스를 상쇄하고 실수부 저항을 일치시킵니다.",
+          "equations": [
+            "Z_L = 50.0 - j30.0\\ \\Omega \\to R_L = 50.0\\ \\Omega",
+            "\\frac{1}{\\omega C} = 30.0\\ \\Omega \\to C = \\frac{1}{5000 \\times 30.0} = 6.67 \\times 10^{-6}\\ \\mathrm{F} = 6.67\\ \\mu\\mathrm{F}"
+          ]
+        },
+        {
+          "text": "(b) 리액턴스가 상쇄되어 전체 임피던스가 \\(R_{\\mathrm{TH}} + R_L = 100.0\\ \\Omega\\)의 순수 저항이 되므로 최대 평균 전력을 구합니다.",
+          "equations": [
+            "I_{\\mathrm{rms}} = \\frac{10.00}{50.0 + 50.0} = 0.1000\\ \\mathrm{A}",
+            "P_{L,\\max} = I_{\\mathrm{rms}}^2 R_L = (0.1000)^2 \\times 50.0 = 0.500\\ \\mathrm{W}"
+          ]
+        },
+        {
+          "text": "(b) 부하 양단 실효전압 크기는 \\(I_{\\mathrm{rms}} |Z_L|\\)로 계산합니다.",
+          "equations": [
+            "|Z_L| = \\sqrt{50.0^2 + 30.0^2} = 58.31\\ \\Omega",
+            "|V_L| = 0.1000 \\times 58.31 = 5.83\\ \\mathrm{V}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-max-power"
+      ],
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "section": "sec-transformer-matching",
+      "parTimeSec": 480
+    },
+    {
+      "id": "ch02-q08",
+      "level": 3,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "도선 비저항 공식과 커패시터 직·병렬 합성 규칙 대입 문항이라 별도 도형이 불필요합니다.",
+      "prompt": "(a) 구리 비저항 \\(\\rho = 1.7 \\times 10^{-8}\\ \\mathrm{\\Omega\\cdot m}\\)을 사용해 길이 \\(250\\ \\mathrm{m}\\), 지름 \\(2.00\\ \\mathrm{mm}\\) 구리 도선의 저항 \\(R\\) (\\(\\Omega\\))을 구하시오. (b) \\(C_1 = 10.0\\ \\mu\\mathrm{F}\\)와 \\(C_2 = 15.0\\ \\mu\\mathrm{F}\\)을 직렬로 묶은 뒤 \\(C_3 = 6.00\\ \\mu\\mathrm{F}\\)과 병렬 연결한 전체 등가 정전용량 \\(C_{\\mathrm{eq}}\\) (\\(\\mu\\mathrm{F}\\))을 구하시오.",
+      "answer": "(a) \\(R = 1.353\\ \\Omega\\), (b) \\(C_{\\mathrm{eq}} = 12.00\\ \\mu\\mathrm{F}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 원형 단면적을 구하고 \\(R = \\frac{\\rho L}{A}\\)에 대입합니다.",
+          "equations": [
+            "A = \\frac{\\pi}{4}(2.00 \\times 10^{-3})^2 = 3.142 \\times 10^{-6}\\ \\mathrm{m^2}",
+            "R = \\frac{1.7 \\times 10^{-8} \\times 250}{3.142 \\times 10^{-6}} = 1.353\\ \\Omega"
+          ]
+        },
+        {
+          "text": "(b) 커패시터 직렬은 역수 합(곱/합), 병렬은 단순 합으로 계산합니다.",
+          "equations": [
+            "C_{12} = \\frac{10.0 \\times 15.0}{10.0 + 15.0} = 6.00\\ \\mu\\mathrm{F}",
+            "C_{\\mathrm{eq}} = C_{12} + C_3 = 6.00 + 6.00 = 12.00\\ \\mu\\mathrm{F}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-passive-kcl-kvl",
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch02-q09",
+      "level": 4,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "noDiagramReason": "DC 오프셋 정현파의 RMS 전력과 전류계 직렬 저항 부하 오차 계산 문항입니다.",
+      "prompt": "전압 신호 \\(v(t) = 6.00 + 4.00\\sin(100\\pi t)\\ \\mathrm{V}\\)가 저항 \\(R_L = 100.0\\ \\Omega\\) 부하에 인가됩니다. (a) 합성 실효전압 \\(V_{\\mathrm{rms}}\\) (V)와 부하 평균 소비전력 \\(P\\) (W), (b) 이 회로의 전류를 재기 위해 내부 저항 \\(R_a = 2.50\\ \\Omega\\)인 전류계를 직렬 삽입했을 때 측정 전류 \\(I_m\\) (mA)와 상대 오차(\\(\\%\\))를 구하시오.",
+      "answer": "(a) \\(V_{\\mathrm{rms}} = 6.63\\ \\mathrm{V}\\), \\(P = 0.440\\ \\mathrm{W}\\), (b) \\(I_m = 64.7\\ \\mathrm{mA}\\), 오차 \\(-2.44\\ \\%\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 직류와 교류 성분의 제곱평균 합에서 실효전압과 소비전력을 계산합니다.",
+          "equations": [
+            "V_{\\mathrm{rms}} = \\sqrt{6.00^2 + \\frac{4.00^2}{2}} = \\sqrt{44.0} = 6.633\\ \\mathrm{V}",
+            "P = \\frac{V_{\\mathrm{rms}}^2}{R_L} = \\frac{44.0}{100.0} = 0.440\\ \\mathrm{W}"
+          ]
+        },
+        {
+          "text": "(b) 이상 전류와 전류계 직렬 삽입 시 전류를 비교해 오차율을 구합니다.",
+          "equations": [
+            "I_{\\mathrm{ideal}} = \\frac{6.633}{100.0} = 66.33\\ \\mathrm{mA}, \\qquad I_m = \\frac{6.633}{100.0 + 2.50} = 64.71\\ \\mathrm{mA}",
+            "e = \\frac{64.71 - 66.33}{66.33} \\times 100 = -2.44\\ \\%"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "section": "sec-thevenin-loading",
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch02-q10",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "noDiagramReason": "단일 출력 마디 A에 전압원 가지와 전류원 가지가 병렬로 연결된 테브난-노턴 쌍대 변환 문제입니다.",
+      "prompt": "마디 A에는 세 가지가 연결됩니다. 전압원 \\(V_1 = 20.0\\ \\mathrm{V}\\)가 저항 \\(R_1 = 4.00\\ \\mathrm{k}\\Omega\\)을 통해 연결되고, 저항 \\(R_2 = 6.00\\ \\mathrm{k}\\Omega\\)이 접지로 연결되며, 독립 전류원 \\(I_1 = 2.00\\ \\mathrm{mA}\\)가 접지에서 마디 A로 전류를 밀어 넣습니다. (a) 마디 A의 테브난 \\(V_{\\mathrm{OC}}\\) (V), \\(R_{\\mathrm{TH}}\\) (\\(\\mathrm{k}\\Omega\\)), (b) 노턴 \\(I_{\\mathrm{SC}}\\) (mA), (c) 부하 \\(R_L = 2.60\\ \\mathrm{k}\\Omega\\) 연결 시 부하 전류 \\(I_L\\) (mA)를 구하시오.",
+      "answer": "(a) \\(V_{\\mathrm{OC}} = 16.80\\ \\mathrm{V}\\), \\(R_{\\mathrm{TH}} = 2.40\\ \\mathrm{k}\\Omega\\), (b) \\(I_{\\mathrm{SC}} = 7.00\\ \\mathrm{mA}\\), (c) \\(I_L = 3.36\\ \\mathrm{mA}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 마디 A의 KCL로 무부하 개방전압을 풀고, 독립 전원을 제거해 합성저항을 구합니다.",
+          "equations": [
+            "\\frac{V_{\\mathrm{OC}} - 20.0}{4.00} + \\frac{V_{\\mathrm{OC}}}{6.00} = 2.00 \\Rightarrow V_{\\mathrm{OC}} = 16.80\\ \\mathrm{V}",
+            "R_{\\mathrm{TH}} = 4.00 \\parallel 6.00 = 2.40\\ \\mathrm{k}\\Omega"
+          ]
+        },
+        {
+          "text": "(b) 쌍대 변환으로 노턴 단락전류를 구합니다.",
+          "equations": [
+            "I_{\\mathrm{SC}} = \\frac{V_{\\mathrm{OC}}}{R_{\\mathrm{TH}}} = \\frac{16.80}{2.40} = 7.00\\ \\mathrm{mA}"
+          ]
+        },
+        {
+          "text": "(c) 테브난 등가로 부하 전류를 구하고 노턴 전류 분배(\\(7.00 \\times \\frac{2.40}{5.00} = 3.36\\ \\mathrm{mA}\\))와 일치함을 확인합니다.",
+          "equations": [
+            "I_L = \\frac{16.80}{2.40 + 2.60} = 3.36\\ \\mathrm{mA}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-norton-duality"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-thevenin-loading",
+      "parTimeSec": 300
+    },
+    {
+      "id": "ch02-q11",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "교류 전력 삼각형(fig-02-power-triangle)과 동일한 단상 모터 역률 개선 설계 문항입니다.",
+      "prompt": "\\(220\\ \\mathrm{V_{rms}}\\), \\(60.0\\ \\mathrm{Hz}\\) 전원에 연결된 단상 유도 모터가 유효전력 \\(P = 3300\\ \\mathrm{W}\\), 지상 역률 \\(\\cos\\theta_1 = 0.650\\)으로 동작합니다. 왕복 배선 저항이 \\(R_{\\mathrm{line}} = 0.400\\ \\Omega\\)일 때, 역률을 \\(0.950\\)(지상)으로 올리려 합니다. (a) 필요한 병렬 커패시터 \\(C\\) (\\(\\mu\\mathrm{F}\\)), (b) 보정 전후 선로 실효전류 \\(I_1, I_2\\) (A), (c) 선로 저항 손실 저감률(\\(\\%\\))을 구하시오.",
+      "answer": "(a) \\(C = 152.0\\ \\mu\\mathrm{F}\\), (b) \\(I_1 = 23.1\\ \\mathrm{A}\\), \\(I_2 = 15.79\\ \\mathrm{A}\\), (c) 손실 \\(53.2\\ \\%\\) 저감",
+      "solutionOutline": [
+        {
+          "text": "(a) 보정 전·후 위상각을 구하고 역률 개선 커패시턴스 공식에 대입합니다.",
+          "equations": [
+            "\\theta_1 = \\cos^{-1}(0.650) = 49.46^\\circ, \\qquad \\theta_2 = \\cos^{-1}(0.950) = 18.19^\\circ",
+            "C = \\frac{3300(\\tan 49.46^\\circ - \\tan 18.19^\\circ)}{2\\pi(60.0)(220)^2} = 152.0\\ \\mu\\mathrm{F}"
+          ]
+        },
+        {
+          "text": "(b) 유효전력 \\(P = V_{\\mathrm{rms}} I \\cos\\theta\\)에서 보정 전·후 선로 전류를 구합니다.",
+          "equations": [
+            "I_1 = \\frac{3300}{220 \\times 0.650} = 23.08\\ \\mathrm{A}, \\qquad I_2 = \\frac{3300}{220 \\times 0.950} = 15.79\\ \\mathrm{A}"
+          ]
+        },
+        {
+          "text": "(c) 배선 저항 손실(\\(I^2 R_{\\mathrm{line}}\\))과 저감률을 계산합니다.",
+          "equations": [
+            "P_{\\mathrm{loss},1} = 23.08^2 \\times 0.400 = 213.0\\ \\mathrm{W}, \\qquad P_{\\mathrm{loss},2} = 15.79^2 \\times 0.400 = 99.7\\ \\mathrm{W}",
+            "\\frac{213.0 - 99.7}{213.0} \\times 100 = 53.2\\ \\%"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-ac-avg-power-pfc"
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-ac-impedance-power",
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch02-q12",
+      "level": 8,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "noDiagramReason": "이상 변압기 정합 도식(fig-02-transformer-reflection)과 고전압 송전 손실 비교를 결합한 종합 설계 문제입니다.",
+      "prompt": "(a) 무부하 전압 \\(V_S=120.0\\ \\mathrm{V_{rms}}\\), 내부 저항 \\(R_S=300\\ \\Omega\\)인 신호원과 \\(R_L=12.0\\ \\Omega\\) 부하를 이상 변압기로 정합할 때 권수비 \\(\\frac{N_P}{N_S}\\), 최대 부하 전력(W) \\(P_{L,\\max}\\)과 변압기 없이 직결한 전력 \\(P_{\\mathrm{dir}}\\)(W)을 구하시오. (b) 별도 단상 교류 회로에서 부하가 소비하는 유효전력은 \\(12.0\\ \\mathrm{kW}\\), 부하 역률은 1입니다. 왕복 저항 \\(0.500\\ \\Omega\\)인 선로의 부하단 전압이 \\(240\\ \\mathrm{V_{rms}}\\)와 \\(2400\\ \\mathrm{V_{rms}}\\)일 때 선로 손실(W)을 비교하시오.",
+      "answer": "(a) \\(\\frac{N_P}{N_S} = 5.00\\), \\(P_{L,\\max} = 12.00\\ \\mathrm{W}\\), 직결 시 \\(1.775\\ \\mathrm{W}\\), (b) 저압 \\(1250\\ \\mathrm{W}\\) 대 고압 \\(12.50\\ \\mathrm{W}\\) (100분의 1)",
+      "solutionOutline": [
+        {
+          "text": "(a) 정합할 때는 1차 쪽으로 환산한 부하가 내부 저항과 같습니다. 직결할 때는 두 저항이 직렬이므로 전압을 두 저항의 합으로 나누어 부하 전류를 구합니다.",
+          "equations": [
+            "\\frac{N_P}{N_S} = \\sqrt{\\frac{R_S}{R_L}} = \\sqrt{\\frac{300}{12.0}} = 5.00",
+            "P_{L,\\max} = \\frac{120.0^2}{4 \\times 300} = 12.00\\ \\mathrm{W}, \\qquad P_{\\mathrm{dir}} = 12.0\\left(\\frac{120.0}{300 + 12.0}\\right)^2 = 1.775\\ \\mathrm{W}"
+          ]
+        },
+        {
+          "text": "(b) 역률이 1이므로 부하의 유효전력을 부하단 실효전압으로 나누면 선로 전류가 됩니다. 이 전류와 왕복 저항으로 \\(I^2 R_{\\mathrm{wire}}\\) 손실을 구합니다.",
+          "equations": [
+            "I_{\\mathrm{low}} = \\frac{12000}{240} = 50.0\\ \\mathrm{A} \\Rightarrow P_{\\mathrm{loss,low}} = 50.0^2 \\times 0.500 = 1250\\ \\mathrm{W}",
+            "I_{\\mathrm{high}} = \\frac{12000}{2400} = 5.00\\ \\mathrm{A} \\Rightarrow P_{\\mathrm{loss,high}} = 5.00^2 \\times 0.500 = 12.50\\ \\mathrm{W}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech02-max-power"
+      ],
+      "objectives": [
+        "lo4"
+      ],
+      "section": "sec-transformer-matching",
+      "parTimeSec": 480
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch02-ox-01",
+        "type": "ox",
+        "claim": "트리머 가변저항을 \\(0\\ \\Omega\\)까지 돌렸을 때 LED 과전류 파손을 막기 위해 고정저항을 가변저항과 병렬로 연결하면, 합성저항 하한이 고정저항 값으로 안전하게 유지됩니다.",
+        "prompt": "트리머 가변저항을 \\(0\\ \\Omega\\)까지 돌렸을 때 LED 과전류 파손을 막기 위해 고정저항을 가변저항과 병렬로 연결하면, 합성저항 하한이 고정저항 값으로 안전하게 유지됩니다.",
+        "answer": "X",
+        "targetAxis": "가변저항 보호용 고정저항의 직렬 대 병렬 결선",
+        "explanation": "병렬 합성저항 \\(\\frac{R_p R_{\\mathrm{fix}}}{R_p + R_{\\mathrm{fix}}}\\)은 \\(R_p \\to 0\\)일 때 \\(0\\ \\Omega\\)으로 떨어져 단락이 발생하므로, 최소 저항 하한을 보장하려면 고정저항을 직렬로 연결해야 합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "고정저항을 가변저항과 함께 연결하기만 하면 어느 쪽이든 합성저항이 고정저항 아래로 내려가지 않는다고 착각하기 쉽습니다.",
+        "refutation": "병렬 접속에서는 한 가지 저항이 \\(0\\ \\Omega\\)에 가까워질 때 전체 합성저항도 \\(0\\ \\Omega\\)으로 수렴하므로 전류 제한용 고정저항은 반드시 직렬로 넣어야 합니다."
+      },
+      {
+        "id": "ch02-ox-02",
+        "type": "ox",
+        "claim": "테브난 등가저항 \\(R_{\\mathrm{TH}}\\)를 가진 센서 단자에 전압계를 물려 계측기 부하 오차 크기를 \\(1\\ \\%\\) 이하로 억제하려면, 전압계 입력 임피던스 \\(R_{\\mathrm{in}}\\)이 최소 \\(99 R_{\\mathrm{TH}}\\) 이상이어야 합니다.",
+        "prompt": "테브난 등가저항 \\(R_{\\mathrm{TH}}\\)를 가진 센서 단자에 전압계를 물려 계측기 부하 오차 크기를 \\(1\\ \\%\\) 이하로 억제하려면, 전압계 입력 임피던스 \\(R_{\\mathrm{in}}\\)이 최소 \\(99 R_{\\mathrm{TH}}\\) 이상이어야 합니다.",
+        "answer": "O",
+        "targetAxis": "계측기 부하 오차 1 % 한계 조건",
+        "explanation": "부하 오차 크기 \\(\\frac{R_{\\mathrm{TH}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} \\le 0.01\\)을 풀면 \\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\)가 도출됩니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "전압계의 입력 임피던스가 테브난 등가저항보다 10배 정도만 커도 계측기 부하 오차가 \\(1\\ \\%\\) 이내로 충분하다고 어림잡기 쉽습니다.",
+        "refutation": "분압 비에 따른 부하 오차율은 \\(\\frac{R_{\\mathrm{TH}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}}\\)이므로, 10배에서는 약 \\(9.1\\ \\%\\) 오차가 남고 \\(1\\ \\%\\) 이하를 맞추려면 최소 99배가 필요합니다."
+      },
+      {
+        "id": "ch02-ox-03",
+        "type": "ox",
+        "claim": "직각좌표 복소수 \\(x + jy\\)의 실수부 \\(x\\)가 음수인 제2사분면이나 제3사분면에서도, 단일 인수 아크탄젠트 \\(\\tan^{-1}\\left(\\frac{y}{x}\\right)\\)는 사분면 부호를 반영해 정확한 위상각을 반환합니다.",
+        "prompt": "직각좌표 복소수 \\(x + jy\\)의 실수부 \\(x\\)가 음수인 제2사분면이나 제3사분면에서도, 단일 인수 아크탄젠트 \\(\\tan^{-1}\\left(\\frac{y}{x}\\right)\\)는 사분면 부호를 반영해 정확한 위상각을 반환합니다.",
+        "answer": "X",
+        "targetAxis": "복소수 극좌표 변환 시 제2, 3사분면 180도 보정",
+        "explanation": "단일 인수 \\(\\tan^{-1}\\left(\\frac{y}{x}\\right)\\)는 \\((-90^\\circ, +90^\\circ)\\)만 반환해 \\(x < 0\\)에서 \\(180^\\circ\\) 어긋난 각을 주므로 \\(\\mathrm{atan2}(y,x)\\) 또는 \\(\\pm 180^\\circ\\) 보정이 필수입니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "공학용 계산기의 \\(\\tan^{-1}(\\frac{y}{x})\\) 버튼이 \\(x\\)와 \\(y\\)의 부호를 자동으로 구분해 모든 사분면의 위상각을 계산한다고 믿기 쉽습니다.",
+        "refutation": "단일 인수 아크탄젠트는 나눗셈 과정에서 제2사분면과 제4사분면의 부호 정보가 지워지므로 \\(x < 0\\) 영역에서는 반드시 \\(180^\\circ\\) 사분면 보정을 해야 합니다."
+      },
+      {
+        "id": "ch02-ox-04",
+        "type": "ox",
+        "claim": "일정한 유효전력을 소비하는 유도성 모터 부하에 병렬 역률 보상 커패시터를 연결해 역률을 \\(1\\)에 가깝게 높이면, 모터가 소비하는 유효전력 자체도 역률에 반비례해 함께 감소하므로 선로 손실이 줄어듭니다.",
+        "prompt": "일정한 유효전력을 소비하는 유도성 모터 부하에 병렬 역률 보상 커패시터를 연결해 역률을 \\(1\\)에 가깝게 높이면, 모터가 소비하는 유효전력 자체도 역률에 반비례해 함께 감소하므로 선로 손실이 줄어듭니다.",
+        "answer": "X",
+        "targetAxis": "병렬 커패시터 역률 개선의 유효전력 유지 및 선로 손실 저감",
+        "explanation": "병렬 커패시터는 무효전력 \\(Q\\)만 국부적으로 상쇄할 뿐 부하 양단 전압과 모터의 기계적 유효전력 \\(P\\)는 그대로 유지되며, 유효전력이 아닌 피상전력 \\(S\\)와 선로 실효전류 \\(I = \\frac{P}{V\\cos\\theta}\\)가 줄어 선로 손실이 감소합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "역률이 높아져 전류가 줄어들면 부하가 소비하는 유효전력 \\(P\\)까지 함께 줄어든다고 혼동하기 쉽습니다.",
+        "refutation": "선로 전류 감소는 병렬 커패시터가 유도성 무효전력을 상쇄해 피상전력 \\(S\\)를 낮춘 결과이며, 모터의 일률에 해당하는 유효전력 \\(P\\)는 변하지 않습니다."
+      },
+      {
+        "id": "ch02-ox-05",
+        "type": "ox",
+        "claim": "내부 저항 \\(R_S\\)를 가진 신호원에 이상 변압기를 통해 부하 \\(R_L\\)을 최대 전력 전달 조건으로 정합시키면, 신호원에서 공급된 총 전력 중 절반이 부하로 가고 나머지 절반은 내부 저항에서 소모됩니다.",
+        "prompt": "내부 저항 \\(R_S\\)를 가진 신호원에 이상 변압기를 통해 부하 \\(R_L\\)을 최대 전력 전달 조건으로 정합시키면, 신호원에서 공급된 총 전력 중 절반이 부하로 가고 나머지 절반은 내부 저항에서 소모됩니다.",
+        "answer": "O",
+        "targetAxis": "최대 전력 전달 정합 시 전력 효율 50 % 경계",
+        "explanation": "반사 저항 \\(R_{\\mathrm{ref}} = R_S\\)로 정합되면 \\(R_S\\)와 \\(R_{\\mathrm{ref}}\\)에 같은 전류가 흘러 소비전력이 1:1로 나뉘므로 전력 전달 효율은 정확히 50 %입니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "최대 전력 전달 조건에서 부하가 최대 전력을 받는다고 하면 공급 전력의 대부분이 부하로 가는 고효율 동작이라고 오해하기 쉽습니다.",
+        "refutation": "최대 전력 정합은 효율 극대화가 아니라 출력 전력 극대화 조건이며, 내부 저항과 부하 저항이 같아져 총 공급 전력의 정확히 절반이 내부에서 열로 소모됩니다."
+      },
+      {
+        "id": "ch02-ox-06",
+        "type": "ox",
+        "claim": "장거리 송전선에서 같은 유효전력을 보낼 때 송전 전압을 10배로 높이면, 선로 저항 손실은 \\(\\frac{V_{\\mathrm{tx}}^2}{R_{\\mathrm{line}}}\\)에 따라 송전 전압 제곱에 비례해 오히려 100배 증가합니다.",
+        "prompt": "장거리 송전선에서 같은 유효전력을 보낼 때 송전 전압을 10배로 높이면, 선로 저항 손실은 \\(\\frac{V_{\\mathrm{tx}}^2}{R_{\\mathrm{line}}}\\)에 따라 송전 전압 제곱에 비례해 오히려 100배 증가합니다.",
+        "answer": "X",
+        "targetAxis": "고전압 송전 선로 손실의 전선 전압강하와 송전전압 구분",
+        "explanation": "선로 손실은 송전 전압 전체가 아니라 전선 전압강하 \\(\\Delta V_{\\mathrm{line}} = I R_{\\mathrm{line}}\\) 기준 \\(I^2 R_{\\mathrm{line}}\\)이므로, 전압 10배 시 전류가 \\(\\frac{1}{10}\\)로 줄어 손실은 \\(\\frac{1}{100}\\)로 감소합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "저항 손실 공식 \\(\\frac{V^2}{R}\\)에 선로 저항과 송전 전압을 바로 대입해 고전압 송전일수록 손실이 커진다고 잘못 적용하기 쉽습니다.",
+        "refutation": "선로 발열에는 송전선 전체 대지 전압이 아니라 전선 양단의 전압강하 \\(I R_{\\mathrm{line}}\\)만 걸리므로, 같은 전력에서 전압을 높이면 전류와 손실이 모두 급감합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch02-bogi-01",
+        "type": "bogi",
+        "stem": "교류 신호원(\\(V_{\\mathrm{OC,rms}} = 10.0\\ \\mathrm{V}\\), 출력 임피던스 \\(Z_{\\mathrm{TH}} = 50.0 + j30.0\\ \\Omega\\), \\(\\omega = 5000\\ \\mathrm{rad/s}\\))과 계측기·부하 연결에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "이 신호원에서 부하로 최대 평균 전력을 전달하려면 부하 임피던스를 공액 복소 정합 \\(Z_L = 50.0 - j30.0\\ \\Omega\\)으로 맞춰 유도성 리액턴스 \\(+j30.0\\ \\Omega\\)을 직렬 커패시터로 상쇄해야 합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "공액 복소 정합이 이루어지면 전체 회로의 등가 임피던스는 \\(100 + j60.0\\ \\Omega\\)이 되며, 부하로 전달되는 최대 평균 전력은 \\(0.250\\ \\mathrm{W}\\)로 제한됩니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "동일 저항 분압기(\\(R_1 = R_2 = 200\\ \\mathrm{k}\\Omega\\))의 출력 전압을 입력 임피던스 \\(1.00\\ \\mathrm{M}\\Omega\\) 전압계로 재면, 테브난 저항이 \\(100\\ \\mathrm{k}\\Omega\\)이므로 무부하 전압보다 약 \\(9.09\\ \\%\\) 낮게 읽힙니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "함수발생기(출력 저항 \\(50\\ \\Omega\\))에 \\(10\\ \\mathrm{M}\\Omega\\) 고임피던스 회로를 종단 저항 없이 직결하면, 부하 전류가 거의 흐르지 않아 표시 진폭의 절반 전압만 측정됩니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ은 참입니다: 교류 최대 전력 정합은 공액 복소 \\(Z_L = Z_{\\mathrm{TH}}^* = 50.0 - j30.0\\ \\Omega\\)입니다. ㄴ은 거짓입니다: 공액 정합 시 허수부가 상쇄되어 전체 임피던스는 순수 실수 \\(100\\ \\Omega\\)이 되고 최대 평균 전력은 \\(\\frac{10.0^2}{4 \\times 50.0} = 0.500\\ \\mathrm{W}\\)입니다. ㄷ은 참입니다: \\(R_{\\mathrm{TH}} = 200 \\parallel 200 = 100\\ \\mathrm{k}\\Omega\\)이고 \\(k = \\frac{1000}{100} = 10\\)이므로 상대 오차는 \\(-\\frac{1}{11} = -9.09\\ \\%\\)입니다. ㄹ은 거짓입니다: 함수발생기는 \\(50\\ \\Omega\\) 종단 시 절반 분압을 기준으로 표시하므로 고임피던스 직결 시 표시값의 2배 전압이 측정됩니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "복소 임피던스 정합 시 허수부도 같은 부호로 맞추어야 한다거나, 함수발생기의 출력 설정값이 부하 임피던스와 무관하게 그대로 나온다고 착각하기 쉽습니다.",
+        "refutation": "교류 최대 전력 전달은 리액턴스 부호를 뒤집어 상쇄하는 공액 복소 정합이 필수이며, 함수발생기는 \\(50\\ \\Omega\\) 종단 기준 표시이므로 고임피던스 무부하 연결 시 표시값의 두 배가 뜹니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch02-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "공장 계측·동력 배선 점검에서 다음 세 가지 문제가 보고되었습니다: ① \\(R_1 = R_2 = 500\\ \\mathrm{k}\\Omega\\) 분압기의 \\(R_2\\) 양단 전압을 \\(1.00\\ \\mathrm{M}\\Omega\\) 오실로스코프 1배 프로브로 재었더니 무부하 기대값보다 크게 낮게 측정된 현상, ② \\(220\\ \\mathrm{V_{rms}}\\), \\(60\\ \\mathrm{Hz}\\) 단상 유도 모터(지상 역률 \\(0.60\\))의 배선 발열을 줄이려는데 무효전력은 평균 소비가 0이므로 커패시터를 달아도 배선 발열은 그대로라는 주장, ③ 신호용 차폐 케이블 양쪽 끝을 섀시 3핀 AC 안전 접지에 함께 묶었더니 60 Hz 험 잡음이 오히려 커진 현상입니다. ① 테브난 등가저항과 상대 부하 오차 식에 근거한 현상 ①의 정량 원인과 개선 대책, ② 피상전력, 실효전류, 선로 손실(\\(I^2 R_{\\mathrm{line}}\\)) 인과에 근거한 주장 ②의 오류 교정, ③ 접지 루프와 안전 접지 분리 원칙에 근거한 현상 ③의 원인 및 교정 배선을 각각 서술하시오.",
+        "modelAnswer": "첫째, 분압기 출력 단자에서 본 테브난 등가저항은 \\(R_{\\mathrm{TH}} = 500\\ \\mathrm{k}\\Omega \\parallel 500\\ \\mathrm{k}\\Omega = 250\\ \\mathrm{k}\\Omega\\)입니다. \\(R_{\\mathrm{in}} = 1.00\\ \\mathrm{M}\\Omega\\) 프로브를 물리면 \\(k = 4\\)가 되어 상대 부하 오차가 \\(-\\frac{1}{4+1} = -20.0\\ \\%\\)나 발생합니다. 오차를 줄이려면 10배 프로브(\\(10\\ \\mathrm{M}\\Omega\\))로 교체하거나 고입력임피던스 비반전 버퍼 증폭기를 앞단에 삽입해야 합니다. 둘째, 무효전력은 한 주기 평균 소비 에너지가 0이지만 실제로는 모터와 전원 사이를 매 반 주기마다 왕복하는 무효전류를 만듭니다. 지상 역률 \\(0.60\\)에서는 동일 유효전력 대비 선로 실효전류 \\(I_{\\mathrm{rms}} = \\frac{P}{V_{\\mathrm{rms}}\\cos\\theta}\\)가 커져 배선 손실 \\(I_{\\mathrm{rms}}^2 R_{\\mathrm{line}}\\)이 증가하므로, 병렬 커패시터로 무효전력을 국부 상쇄해 역률을 높이면 선로 전류가 줄고 배선 발열은 전류의 제곱에 비례해 줄어듭니다. 유효전력과 전압을 유지한 채 역률을 0.60에서 1로 높이면 선로 전류는 0.60배, 배선 손실은 0.36배입니다. 셋째, 차폐선 양끝을 서로 떨어진 접지점에 동시에 연결하면 두 지점의 미세한 전위차로 차폐선을 따라 60 Hz 순환 전류(접지 루프)가 흘러 신호선에 잡음을 유도합니다. 따라서 차폐선은 한쪽 끝만 신호 기준 접지에 연결하고, 3핀 AC 안전 접지는 기기 외함(섀시) 안전 전용으로 신호 접지와 분리해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [분압기 테브난 저항·부하 오차 교정] \\(R_{\\mathrm{TH}} = 500 \\parallel 500 = 250\\ \\mathrm{k}\\Omega\\)과 \\(1.00\\ \\mathrm{M}\\Omega\\) 분압으로 \\(-20\\ \\%\\) 부하 오차 발생 → 10배 프로브(\\(10\\ \\mathrm{M}\\Omega\\)) 또는 비반전 버퍼 증폭기 삽입을 제시합니다.",
+          "[1점] [역률 개선·선로 손실 인과 교정] 무효전력 평균 소비 0이라도 왕복 무효전류가 실효전류 \\(I_{\\mathrm{rms}} = \\frac{P}{V\\cos\\theta}\\)를 키움 → 병렬 커패시터로 무효전력을 상쇄해 선로 손실 \\(I_{\\mathrm{rms}}^2 R_{\\mathrm{line}}\\)을 줄임을 밝힙니다.",
+          "[1점] [차폐 단일 끝 접지·안전 접지 분리] 양끝 접지 시 지점 간 전위차로 60 Hz 접지 루프 전류 유입 → 차폐선은 한쪽 끝만 접지하고 3핀 AC 안전 접지는 섀시 전용으로 신호 접지와 분리함을 서술합니다."
+        ],
+        "acceptedEquivalents": [
+          "현상 ① 개선 대책으로 분압기 저항값 자체를 낮춰 \\(R_{\\mathrm{TH}}\\)를 줄이는 방법(단, 분압기 자체 소비전력 허용 범위 내) 병기 인정",
+          "주장 ② 설명에서 전력 삼각형 \\(S = \\sqrt{P^2 + Q^2}\\) 감소를 통해 피상전류 감소를 보인 서술 인정",
+          "현상 ③ 교정에서 연선(twisted pair) 또는 절연 변압기, 차동 증폭기 병용을 추가 제시한 서술 인정"
+        ],
+        "negativeConstraints": [
+          "분압기 테브난 저항을 직렬 합 1 MΩ이나 단일 500 kΩ으로 계산해 오차를 잘못 도출하면 1번 항목 0점 처리",
+          "무효전력이 열로 소비되지 않으므로 커패시터를 달아도 배선 발열 손실은 변하지 않는다고 동조하면 2번 항목 0점 처리",
+          "차폐선 양쪽 끝을 섀시 접지에 더 굵게 묶어 접지 저항을 낮추라고 서술하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "테브난 등가저항",
+          "부하 오차",
+          "버퍼 증폭기",
+          "선로 실효전류",
+          "병렬 커패시터",
+          "접지 루프"
+        ],
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

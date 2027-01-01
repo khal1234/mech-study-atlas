@@ -1,0 +1,2594 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A6-causal-microstructure",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "en",
+  "semesterLabel": "2학년 1학기",
+  "subject": "기계재료",
+  "chapterNumber": 6,
+  "chapterTitle": "고체 내의 확산",
+  "summary": "고체 내부의 원자 이동 기구인 공공 확산과 침입형 확산을 대조하고, 정상상태 픽의 제1법칙(\\(J = -D\\frac{dC}{dx}\\))과 비정상상태 픽의 제2법칙(\\(\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}\\))의 오차함수(\\(\\mathrm{erf}\\)) 침탄 해를 정립합니다. 아레니우스 온도 의존성(\\(D = D_0\\exp\\left(-\\frac{Q_d}{RT}\\right)\\)), 철의 동소변태 점프, 단축 확산 경로를 기어 침탄 설계와 11장 TTT C-곡선으로 직결합니다.",
+  "keywords": [
+    "확산",
+    "상호확산",
+    "자체확산",
+    "공공 확산",
+    "침입형 확산",
+    "확산 선속",
+    "픽의 제1법칙",
+    "정상상태 확산",
+    "픽의 제2법칙",
+    "비정상상태 확산",
+    "오차함수",
+    "침탄",
+    "활성화 에너지",
+    "아레니우스 식",
+    "단축 확산 경로",
+    "기어 표면 경화",
+    "선증착",
+    "드라이브인"
+  ],
+  "chapterIntro": {
+    "summary": "5장에서는 절대영도보다 높은 모든 결정에 공공이 열평형 농도만큼 존재하고 작은 비금속 원자가 격자 틈새에 고용된다는 사실을 배웠습니다. 6장은 그 원자들이 **시간이 지나며 고체 안에서 실제로 자리를 옮기는 현상인 확산(diffusion)**을 다룹니다. 원자 수준의 점프 기구에서 출발해 정상상태 격막 투과, 비정상상태 오차함수 표면 경화, 아레니우스 온도 민감도, 그리고 기어 침탄과 상변태 속도론까지 하나의 물리 사슬로 잇습니다.",
+    "question": "단단한 고체 강철 기어를 뜨거운 탄소 분위기에 몇 시간 넣어 두었을 뿐인데, 어떻게 겉면만 유리처럼 단단해지고 속은 질긴 상태로 남을까요?",
+    "prerequisite": "[[ch05:sec-vacancy|5장]]의 열평형 공공 농도 식 \\(N_v = N\\exp\\left(-\\frac{Q_v}{kT}\\right)\\)과 치환형 및 침입형 고용체 개념, 그리고 [[ch03:sec-density-metal|3장]]의 BCC(\\(\\mathrm{APF} = 0.68\\)) 대 FCC(\\(\\mathrm{APF} = 0.74\\)) 원자충전율 차이를 이 장에서 그대로 다시 씁니다.",
+    "nextLink": "[[ch09:sec-creep-curve|9장]]의 고온 크리프, [[ch11:sec-undercooling-pearlite|11장]]의 상변태 TTT C-곡선과 무확산 마텐자이트, 그리고 [[ch12:sec-glass-forming|12장]]의 분말 소결 공정이 모두 이 장의 아레니우스 확산계수 \\(D(T)\\) 위에 서 있습니다. 특히 [[ch11:sec-undercooling-pearlite|11장]]에서 과냉각이 커질수록 변태 속도가 오히려 느려지는 까닭이 바로 6장의 확산 동결입니다.",
+    "misconception": "「침탄 깊이를 2배로 늘리려면 침탄 시간도 2배만 늘리면 된다」고 생각하기 쉽습니다. 비정상상태 확산 깊이는 시간의 제곱근(\\(x \\propto \\sqrt{Dt}\\))에 비례하므로, 같은 온도에서 깊이를 2배로 키우려면 시간은 4배가 필요합니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "ch06-lo1",
+      "statement": "상호확산과 자체확산을 구분하고, 공공 확산보다 침입형 확산이 훨씬 빠른 까닭을 빈자리 가용성과 활성화 에너지로 설명할 수 있습니다.",
+      "text": "상호확산과 자체확산을 구분하고, 공공 확산보다 침입형 확산이 훨씬 빠른 까닭을 빈자리 가용성과 활성화 에너지로 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-diffusion-mechanisms"
+      ]
+    },
+    {
+      "id": "ch06-lo2",
+      "statement": "확산 선속을 정의하고, 정상상태 픽의 제1법칙을 적용해 금속 격막을 통과하는 확산 선속과 누적 통과 질량을 계산할 수 있습니다.",
+      "text": "확산 선속을 정의하고, 정상상태 픽의 제1법칙을 적용해 금속 격막을 통과하는 확산 선속과 누적 통과 질량을 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-fick-first"
+      ]
+    },
+    {
+      "id": "ch06-lo3",
+      "statement": "픽의 제2법칙이 농도 곡선의 곡률로 시간에 따른 농도 변화를 지배함을 설명하고, 반무한 고체 오차함수 해와 선형 보간으로 농도 또는 깊이를 산출할 수 있습니다.",
+      "text": "픽의 제2법칙이 농도 곡선의 곡률로 시간에 따른 농도 변화를 지배함을 설명하고, 반무한 고체 오차함수 해와 선형 보간으로 농도 또는 깊이를 산출할 수 있습니다.",
+      "relatedSections": [
+        "sec-fick-second"
+      ]
+    },
+    {
+      "id": "ch06-lo4",
+      "statement": "비정상상태 스케일링 불변량 \\(\\frac{x}{\\sqrt{Dt}} = \\text{상수}\\)를 활용해 목표 농도 도달 깊이와 공정 시간 사이의 제곱 관계를 계산할 수 있습니다.",
+      "text": "비정상상태 스케일링 불변량 \\(\\frac{x}{\\sqrt{Dt}} = \\text{상수}\\)를 활용해 목표 농도 도달 깊이와 공정 시간 사이의 제곱 관계를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-fick-second",
+        "sec-diffusion-engineering"
+      ]
+    },
+    {
+      "id": "ch06-lo5",
+      "statement": "아레니우스 식 \\(D = D_0\\exp\\left(-\\frac{Q_d}{RT}\\right)\\)과 \\(\\ln D\\) 대 \\(\\frac{1}{T}\\) 직선 그래프에서 활성화 에너지 \\(Q_d\\)와 진동인자 \\(D_0\\)를 구하고 자연로그와 상용로그 기울기 차이를 구분할 수 있습니다.",
+      "text": "아레니우스 식 \\(D = D_0\\exp\\left(-\\frac{Q_d}{RT}\\right)\\)과 \\(\\ln D\\) 대 \\(\\frac{1}{T}\\) 직선 그래프에서 활성화 에너지 \\(Q_d\\)와 진동인자 \\(D_0\\)를 구하고 자연로그와 상용로그 기울기 차이를 구분할 수 있습니다.",
+      "relatedSections": [
+        "sec-diffusion-arrhenius"
+      ]
+    },
+    {
+      "id": "ch06-lo6",
+      "statement": "912 °C 동소변태에서 열린 BCC 철이 조밀한 FCC 철보다 확산계수가 큰 이유와 격자, 전위, 결정립계, 표면 순의 단축 확산 경로를 설명할 수 있습니다.",
+      "text": "912 °C 동소변태에서 열린 BCC 철이 조밀한 FCC 철보다 확산계수가 큰 이유와 격자, 전위, 결정립계, 표면 순의 단축 확산 경로를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-diffusion-arrhenius"
+      ]
+    },
+    {
+      "id": "ch06-lo7",
+      "statement": "기어 가스 침탄의 온도와 시간 역설계 및 맞바꿈을 평가하고, 확산 속도론을 반도체 도핑, 소결, 11장 TTT C-곡선과 연결해 설명할 수 있습니다.",
+      "text": "기어 가스 침탄의 온도와 시간 역설계 및 맞바꿈을 평가하고, 확산 속도론을 반도체 도핑, 소결, 11장 TTT C-곡선과 연결해 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-diffusion-engineering"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "6장 가우스 오차함수 및 대표 확산 계수 참조표",
+    "tables": [
+      {
+        "title": "표 1. 가우스 오차함수 erf(z) 수치 조견표",
+        "numeric": true,
+        "headers": [
+          "z",
+          "erf(z)",
+          "z",
+          "erf(z)",
+          "z",
+          "erf(z)"
+        ],
+        "rows": [
+          [
+            "0.00",
+            "0.0000",
+            "0.55",
+            "0.5633",
+            "1.30",
+            "0.9340"
+          ],
+          [
+            "0.025",
+            "0.0282",
+            "0.60",
+            "0.6039",
+            "1.40",
+            "0.9523"
+          ],
+          [
+            "0.05",
+            "0.0564",
+            "0.65",
+            "0.6420",
+            "1.50",
+            "0.9661"
+          ],
+          [
+            "0.10",
+            "0.1125",
+            "0.70",
+            "0.6778",
+            "1.60",
+            "0.9763"
+          ],
+          [
+            "0.15",
+            "0.1680",
+            "0.75",
+            "0.7112",
+            "1.70",
+            "0.9838"
+          ],
+          [
+            "0.20",
+            "0.2227",
+            "0.80",
+            "0.7421",
+            "1.80",
+            "0.9891"
+          ],
+          [
+            "0.25",
+            "0.2763",
+            "0.85",
+            "0.7707",
+            "1.90",
+            "0.9928"
+          ],
+          [
+            "0.30",
+            "0.3286",
+            "0.90",
+            "0.7969",
+            "2.00",
+            "0.9953"
+          ],
+          [
+            "0.35",
+            "0.3794",
+            "0.95",
+            "0.8209",
+            "2.20",
+            "0.9981"
+          ],
+          [
+            "0.40",
+            "0.4284",
+            "1.00",
+            "0.8427",
+            "2.40",
+            "0.9993"
+          ],
+          [
+            "0.45",
+            "0.4755",
+            "1.10",
+            "0.8802",
+            "2.60",
+            "0.9998"
+          ],
+          [
+            "0.50",
+            "0.5205",
+            "1.20",
+            "0.9103",
+            "2.80",
+            "0.9999"
+          ]
+        ],
+        "footnote": "표에 없는 중간 \\(z\\) 또는 \\(\\mathrm{erf}(z)\\) 값은 인접 두 행 사이의 선형 보간으로 계산합니다."
+      },
+      {
+        "title": "표 2. 대표 금속 확산 계수 데이터 (D₀ 및 활성화 에너지 Q_d)",
+        "numeric": false,
+        "headers": [
+          "확산계",
+          "진동수 인자 \\(D_0\\) (\\(\\mathrm{m^2/s}\\))",
+          "활성화 에너지 \\(Q_d\\) (\\(\\mathrm{kJ/mol}\\))",
+          "모재 결정상 및 확산 기구"
+        ],
+        "headersPlain": [
+          "확산계",
+          "진동수 인자 D₀",
+          "활성화 에너지 Q_d",
+          "모재 결정상 및 확산 기구"
+        ],
+        "rows": [
+          [
+            "C in \\(\\alpha\\text{-Fe}\\) (BCC)",
+            "\\(6.2\\times 10^{-7}\\)",
+            "\\(80.0\\)",
+            "침입형 (\\(< 912\\ ^\\circ\\mathrm{C}\\))"
+          ],
+          [
+            "C in \\(\\gamma\\text{-Fe}\\) (FCC)",
+            "\\(2.3\\times 10^{-5}\\)",
+            "\\(148\\)",
+            "침입형 (\\(> 912\\ ^\\circ\\mathrm{C}\\), 가스 침탄)"
+          ],
+          [
+            "N in \\(\\alpha\\text{-Fe}\\) (BCC)",
+            "\\(5.0\\times 10^{-7}\\)",
+            "\\(77.0\\)",
+            "침입형 (저온 질화 처리)"
+          ],
+          [
+            "Fe in \\(\\alpha\\text{-Fe}\\) (BCC)",
+            "\\(2.8\\times 10^{-4}\\)",
+            "\\(251\\)",
+            "공공 자체확산 (열린 BCC)"
+          ],
+          [
+            "Fe in \\(\\gamma\\text{-Fe}\\) (FCC)",
+            "\\(5.0\\times 10^{-5}\\)",
+            "\\(284\\)",
+            "공공 자체확산 (조밀 FCC)"
+          ],
+          [
+            "Cu in Ni (FCC)",
+            "\\(2.7\\times 10^{-5}\\)",
+            "\\(256\\)",
+            "공공 치환형 상호확산"
+          ]
+        ]
+      }
+    ],
+    "footnote": "표준 물리 상수는 기체 상수 \\(R = 8.314\\ \\mathrm{J/(mol\\cdot K)}\\), 볼츠만 상수 \\(k = 8.62\\times 10^{-5}\\ \\mathrm{eV/(atom\\cdot K)}\\)를 씁니다."
+  },
+  "stageAssets": {
+    "causal-ch06-diffusion": {
+      "id": "causal-ch06-diffusion",
+      "targetSection": "sec-diffusion-mechanisms",
+      "driver": "causal-board",
+      "tabLabel": "① 확산 기구, 법칙, 아레니우스, 공정 인과 보드",
+      "title": "원자 점프 기구, 농도 구배와 곡률, 아레니우스 온도 민감도가 표면 경화와 상변태 속도를 지배하는 인과 사슬",
+      "states": [
+        {
+          "btn": "1. 공공 vs 침입형 기구",
+          "chain": "공공 확산은 인접 빈자리 존재(5장 열평형 공공)와 큰 격자 왜곡이 필요해 \\(Q_d\\)가 큰 반면, 침입형 확산(\\(\\mathrm{C, N, H}\\))은 빈 틈새가 항상 열려 있고 장벽이 낮아 \\(10^2 \\sim 10^5\\)배 빠릅니다",
+          "chunks": [
+            "Q_{d,\\mathrm{vac}} = Q_v + Q_m \\;\\gg\\; Q_{d,\\mathrm{int}}"
+          ],
+          "note": "탄소강 가스 침탄이 실용적인 수 시간 안에 끝나는 까닭은 탄소가 철 격자의 침입형 경로를 타고 빠르게 이동하기 때문입니다."
+        },
+        {
+          "btn": "2. 픽 제1법칙 vs 제2법칙",
+          "chain": "정상상태는 농도 구배가 일정한 직선(\\(J = -D\\frac{dC}{dx}\\))이고, 비정상상태는 농도 곡선의 곡률(\\(\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}\\))이 농도 상승 속도를 정해 \\(\\mathrm{erf}\\) 해와 \\(x \\propto \\sqrt{Dt}\\) 스케일링을 만듭니다",
+          "chunks": [
+            "J = -D\\frac{dC}{dx},\\qquad \\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}\\!\\left(\\frac{x}{2\\sqrt{Dt}}\\right)"
+          ],
+          "note": "같은 온도에서 침탄 깊이를 2배 늘리려면 시간은 2배가 아니라 4배가 필요합니다."
+        },
+        {
+          "btn": "3. 아레니우스와 결정 구조",
+          "chain": "절대온도 \\(T\\) 상승 → \\(D = D_0\\exp\\left(-\\frac{Q_d}{RT}\\right)\\) 지수적 급증; \\(912\\ ^\\circ\\mathrm{C}\\)에서 열린 BCC(\\(\\mathrm{APF}=0.68\\))가 조밀한 FCC(\\(0.74\\))보다 훨씬 빠르며 결정립계와 표면은 단축 경로로 작용합니다",
+          "chunks": [
+            "\\ln D = \\ln D_0 - \\frac{Q_d}{R}\\left(\\frac{1}{T}\\right)"
+          ],
+          "note": "상용로그 \\(\\log_{10} D\\) 그래프의 기울기는 \\(-\\frac{Q_d}{2.303 R}\\)이므로 \\(2.303\\) 인자와 켈빈 온도 변환을 절대 빠뜨리면 안 됩니다."
+        },
+        {
+          "btn": "4. 기어 침탄과 11장 TTT",
+          "chain": "기어 표면 고탄소 경화층(내마모)과 심부 저탄소 코어(인성) 역할 분담 → 과도한 승온은 결정립 조대화와 변형 유발; 11장 TTT C-곡선의 하단 지연은 저온 확산 동결의 직접 귀결입니다",
+          "chunks": [
+            "\\frac{x^2}{Dt} = \\text{상수}"
+          ],
+          "note": "마텐자이트 변태는 확산 시간 0초의 무확산 전단 변태로, 저온 확산 동결을 우회해 초고경도를 얻는 대표 기구입니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-diffusion-mechanisms",
+        "num": "6.1절",
+        "heading": "확산의 원자적 기구: 상호확산, 자체확산과 공공 vs 침입형 확산",
+        "topicTag": "상호확산, 자체확산, 공공 확산, 침입형 확산, 활성화 에너지 장벽",
+        "defaultAsset": "fig-06-interdiffusion-self",
+        "assets": [
+          "fig-06-interdiffusion-self",
+          "fig-06-vacancy-vs-interstitial",
+          "causal-ch06-diffusion"
+        ],
+        "beats": [
+          {
+            "id": "sec-diffusion-mechanisms-b1",
+            "anchor": "고체 내 확산은 원자의 무작위 열진동이 농도 구배와 결합해 순 물질 이동을 일으키는 현상으로, 이종 원소의 상호확산과 동종 원소의 자체확산으로 구분됩니다.",
+            "prose": "고체는 겉보기에 단단히 멈춰 있지만 내부 원자들은 절대영도보다 높은 모든 온도에서 평형 자리 주위를 초당 약 \\(10^{13}\\)회 진동합니다. 이 가운데 우연히 큰 열에너지를 얻은 원자가 이웃 자리로 뛰어넘는 과정이 누적되어 거시적인 물질 이동이 일어나는 현상을 **확산(diffusion)**이라 부릅니다.\n\n- **상호확산(interdiffusion, 불순물 확산):** 구리(\\(\\mathrm{Cu}\\)) 막대와 니켈(\\(\\mathrm{Ni}\\)) 막대를 맞대어 고온에서 오래 유지하면 경계면에서 구리는 니켈 쪽으로, 니켈은 구리 쪽으로 스며들어 날카롭던 계단형 농도 분포가 부드러운 S자 곡선으로 완만해집니다. 두 원소가 서로의 농도 구배를 낮추는 방향으로 이동하는 전형적인 합금 균질화 과정입니다.\n- **자체확산(self-diffusion):** 순수한 금속처럼 화학 조성이 완전히 균일한 단원소 고체에서도 원자들은 계속 자리를 맞바꿉니다. 거시적 농도 변화는 보이지 않지만 방사성 동위원소 추적자를 한쪽 끝에 입혀 두면 원자가 내부로 퍼져 나가는 속도를 정밀하게 측정할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-06-interdiffusion-self",
+              "focusLayers": [
+                "interdiffusion",
+                "self-diffusion"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-diffusion-mechanisms-b2",
+            "anchor": "공공 확산은 치환형 원자와 모재 원자의 주된 이동 경로로, 인접한 열평형 공공의 존재와 큰 격자 왜곡 에너지가 동시에 요구되어 속도가 느립니다.",
+            "prose": "구리와 니켈처럼 원자 크기가 비슷한 금속의 자체확산이나 치환형 합금의 상호확산은 거의 전적으로 **공공 확산(vacancy diffusion)**으로 진행됩니다. 원자가 이웃 정상 격자점으로 옮겨 가려면 두 가지 조건이 동시에 만족되어야 합니다.\n\n1. **바로 옆 격자점이 비어 있어야 합니다.** [[ch05:sec-vacancy|5장]]에서 확인했듯 공공 농도는 열평형 식 \\(N_v = N\\exp\\left(-\\frac{Q_v}{kT}\\right)\\)로 정해지므로, 온도가 낮으면 옆에 빈자리가 있을 확률 자체가 극히 희박합니다. 원자가 한 칸 이동할 때마다 공공은 정확히 반대 방향으로 한 칸 이동합니다.\n2. **주위 원자들의 결합을 벌리며 통과할 이동 에너지(\\(Q_m\\))를 넘어야 합니다.** 정상 격자 원자는 크기가 커서 이웃 원자들 사이를 비집고 지나갈 때 격자를 크게 밀어내야 하므로 활성화 에너지 장벽이 높습니다.\n\n따라서 공공 확산의 전체 활성화 에너지는 빈자리를 만드는 에너지와 원자가 이동하는 에너지의 합(\\(Q_d = Q_v + Q_m\\))으로 나타나며, 금속의 자체확산 및 치환형 확산은 일반적으로 수백 \\(\\mathrm{kJ/mol}\\)의 높은 장벽을 갖습니다.",
+            "stageState": {
+              "assetId": "fig-06-vacancy-vs-interstitial",
+              "focusLayers": [
+                "vacancy-path",
+                "energy-hill"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-diffusion-mechanisms-b3",
+            "anchor": "침입형 확산은 탄소, 질소, 수소 같은 작은 원자가 대부분 비어 있는 격자간 틈새를 바로 건너뛰므로 활성화 에너지가 낮고 공공 확산보다 수백에서 수만 배 빠릅니다.",
+            "prose": "탄소(\\(\\mathrm{C}\\)), 질소(\\(\\mathrm{N}\\)), 수소(\\(\\mathrm{H}\\)), 산소(\\(\\mathrm{O}\\))처럼 원자 반지름이 모재 금속보다 훨씬 작은 비금속 원소는 정상 격자점이 아니라 격자 사이의 빈틈을 옮겨 다니는 **침입형 확산(interstitial diffusion)**을 따릅니다. 침입형 확산이 공공 확산보다 압도적으로 빠른 이유는 두 가지입니다.\n\n1. **빈자리가 항상 열려 있어 공공 형성 에너지(\\(Q_v\\))가 들지 않습니다.** 치환형 원자는 이웃에 열평형 공공이 나타날 때까지 기다려야 하지만, 침입형 원자는 주변 격자간 틈새가 대부분 비어 있어 곧바로 다음 틈새로 뛰어넘을 수 있습니다.\n2. **원자 반지름이 작아 길목 왜곡 장벽(\\(Q_m\\))이 훨씬 낮습니다.** 작은 비금속 원자가 모재 원자 사이를 통과할 때 주변 결합을 크게 밀어내지 않으므로 이동 활성화 에너지가 크게 줄어듭니다.\n\n강철 기어 표면에 탄소를 넣는 가스 침탄이 실용적인 몇 시간 안에 완결되는 물리적 바탕이 바로 이 침입형 확산 속도 우위입니다. 두 확산 기구의 차이를 아래 표로 정리합니다.\n\n| 비교 항목 | 공공 확산 (치환형, 자체확산) | 침입형 확산 (C, N, H 등) |\n|---|---|---|\n| 대표 확산계 | \\(\\mathrm{Cu{-}Ni}\\), \\(\\mathrm{Fe\\ in\\ Fe}\\) | \\(\\mathrm{C\\ in\\ Fe}\\), \\(\\mathrm{N\\ in\\ Fe}\\), \\(\\mathrm{H\\ in\\ Fe}\\) |\n| 빈자리 가용성 | 이웃에 열평형 공공이 올 때까지 대기 | 주변 격자간 틈새가 대부분 항상 비어 있음 |\n| 활성화 에너지 \\(Q_d\\) | 높음 (약 \\(230 \\sim 290\\ \\mathrm{kJ/mol}\\)) | 낮음 (약 \\(75 \\sim 150\\ \\mathrm{kJ/mol}\\)) |\n| 상대 확산 속도 | 기준 속도 | 동일 온도에서 약 \\(10^2 \\sim 10^5\\)배 빠름 |",
+            "stageState": {
+              "assetId": "causal-ch06-diffusion",
+              "step": 0
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-interdiffusion-self",
+            "kind": "illustrative",
+            "title": "상호확산 (Cu-Ni S자 농도 프로파일)과 자체확산 (동위원소 추적)",
+            "caption": "이종 원소 접합 쌍에서는 계단형 농도 분포가 가열 후 S자 곡선으로 완만해지고, 순금속에서는 동종 원자가 조성을 유지한 채 자리를 교환합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 10 640 374' role='img' aria-label='구리-니켈 맞댐 접합의 가열 전후 농도 프로파일 상호확산과 순금속 동위원소 자체확산 비교'><text data-emph='title' x='320' y='30' text-anchor='middle' font-size='18' font-weight='700' fill='#20242b'>상호확산 (Cu-Ni 접합) vs 자체확산 (동위원소 추적)</text><g data-layer='interdiffusion'><rect data-group='body' x='14' y='44' width='318' height='334' rx='8' fill='#fcfaf5' stroke='#cbd5e1' stroke-width='1.4'/><text x='173' y='68' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690'>① 상호확산 (Cu-Ni)</text><rect x='42' y='83' width='131' height='40' fill='#f3d2b3' stroke='#b85f28' stroke-width='1.5'/><rect x='173' y='83' width='131' height='40' fill='#cbd9e6' stroke='#2f6690' stroke-width='1.5'/><text x='107' y='109' text-anchor='middle' font-size='15.75' font-weight='700' fill='#7c3a11'>순수 Cu</text><text x='239' y='109' text-anchor='middle' font-size='15.75' font-weight='700' fill='#1d4363'>순수 Ni</text><line x1='138' y1='138' x2='196' y2='138' stroke='#b85f28' stroke-width='2.2' stroke-linecap='butt'/><path d='M196 134 L196 142 L206 138 Z' fill='#b85f28' stroke='#b85f28' stroke-width='0.75' stroke-linejoin='round'/><text x='254' y='144' text-anchor='middle' font-size='15.75' fill='#b85f28'>Cu 이동</text><line x1='208' y1='160' x2='150' y2='160' stroke='#2f6690' stroke-width='2.2' stroke-linecap='butt'/><path d='M150 156 L150 164 L140 160 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='92' y='166' text-anchor='middle' font-size='15.75' fill='#2f6690'>Ni 이동</text><line x1='52' y1='310' x2='306' y2='310' stroke='#334155' stroke-width='1.6' stroke-linecap='butt'/><path d='M306 306 L306 314 L316 310 Z' fill='#334155' stroke='#334155' stroke-width='0.75' stroke-linejoin='round'/><line x1='52' y1='310' x2='52' y2='190' stroke='#334155' stroke-width='1.6' stroke-linecap='butt'/><path d='M48 190 L56 190 L52 180 Z' fill='#334155' stroke='#334155' stroke-width='0.75' stroke-linejoin='round'/><line x1='180' y1='194' x2='180' y2='310' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='4 3' class='guide'/><path d='M 58 218 L 180 218 L 180 304 L 298 304' fill='none' stroke='#94a3b8' stroke-width='1.8' stroke-dasharray='5 4'/><path d='M 58 220 C 122 220 148 242 180 262 C 212 282 240 302 298 302' fill='none' stroke='#b85f28' stroke-width='2.6'/><path d='M 58 302 C 116 302 144 282 180 262 C 216 242 242 220 298 220' fill='none' stroke='#2f6690' stroke-width='2.6'/><text x='32' y='212' text-anchor='middle' font-size='15.75' fill='#334155'>C</text><text x='114' y='204' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b85f28'>Cu 농도</text><text x='246' y='204' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690'>Ni 농도</text><text x='180' y='334' text-anchor='middle' font-size='15.75' fill='#334155'>접합 계면 (x = 0)</text><text x='173' y='362' text-anchor='middle' font-size='15.75' fill='#475569'>계단형 → S자 곡선</text></g><g data-layer='self-diffusion'><rect data-group='body' x='346' y='44' width='280' height='334' rx='8' fill='#fffaf5' stroke='#e2cbb5' stroke-width='1.4'/><text x='486' y='70' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b85f28'>② 자체확산 (순수 Fe)</text><circle cx='396' cy='116' r='13' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='456' cy='116' r='13' fill='#e07a32' stroke='#9a4612' stroke-width='2.0'/><circle cx='516' cy='116' r='13' fill='#ffffff' stroke='#64748b' stroke-width='1.6' stroke-dasharray='4 3'/><circle cx='576' cy='116' r='13' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='396' cy='172' r='13' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='456' cy='172' r='13' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='516' cy='172' r='13' fill='#e07a32' stroke='#9a4612' stroke-width='2.0'/><circle cx='576' cy='172' r='13' fill='#ffffff' stroke='#64748b' stroke-width='1.6' stroke-dasharray='4 3'/><circle cx='396' cy='228' r='13' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='456' cy='228' r='13' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='516' cy='228' r='13' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='576' cy='228' r='13' fill='#e07a32' stroke='#9a4612' stroke-width='2.0'/><line x1='471' y1='116' x2='491' y2='116' stroke='#b85f28' stroke-width='2.2' stroke-linecap='butt'/><path d='M491 112 L491 120 L500 116 Z' fill='#b85f28' stroke='#b85f28' stroke-width='0.75' stroke-linejoin='round'/><line x1='531' y1='172' x2='551' y2='172' stroke='#b85f28' stroke-width='2.2' stroke-linecap='butt'/><path d='M551 168 L551 176 L560 172 Z' fill='#b85f28' stroke='#b85f28' stroke-width='0.75' stroke-linejoin='round'/><circle cx='396' cy='280' r='9' fill='#e07a32' stroke='#9a4612' stroke-width='1.6'/><text x='416' y='286' text-anchor='start' font-size='15.75' font-weight='700' fill='#9a4612'>표지 동위원소 원자</text><circle cx='396' cy='316' r='9' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><text x='416' y='322' text-anchor='start' font-size='15.75' fill='#334155'>동종 모재 금속 원자</text><text x='486' y='362' text-anchor='middle' font-size='15.75' fill='#475569'>조성 균일, 자리만 교환</text></g></svg>",
+            "groundClass": "process",
+            "rationale": "6.1절 핵심 원리 1(상호확산과 자체확산)에 1:1 대응하는 전용 도판."
+          },
+          {
+            "id": "fig-06-vacancy-vs-interstitial",
+            "kind": "illustrative",
+            "title": "공공 확산과 침입형 확산의 이동 경로 및 에너지 장벽",
+            "caption": "공공 확산은 인접 빈자리와 큰 격자 왜곡 장벽이 필요하지만, 침입형 확산은 비어 있는 틈새를 낮은 장벽으로 연속 이동합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 11.9 640 418.6' role='img' aria-label='공공 확산과 침입형 확산의 격자 이동 경로 및 활성화 에너지 장벽 비교'><text data-emph='title' x='320' y='30' text-anchor='middle' font-size='17.5' font-weight='700' fill='#20242b'>공공 확산 vs 침입형 확산 — 빈자리 조건과 에너지 장벽</text><g data-layer='vacancy-path'><rect data-group='body' x='16' y='48' width='296' height='210' rx='8' fill='#fcfaf5' stroke='#cbd5e1' stroke-width='1.4'/><text x='164' y='74' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690'>공공 확산 (치환형, 자체)</text><circle cx='62' cy='108' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='128' cy='108' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='194' cy='108' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='260' cy='108' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='62' cy='152' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='128' cy='152' r='14' fill='#2f6690' stroke='#1d4363' stroke-width='2.0'/><circle cx='194' cy='152' r='14' fill='#ffffff' stroke='#64748b' stroke-width='1.8' stroke-dasharray='5 4'/><circle cx='260' cy='152' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='62' cy='196' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='128' cy='196' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='194' cy='196' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='260' cy='196' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><line x1='144.0' y1='152.0' x2='169.0' y2='152.0' stroke='#b85f28' stroke-width='2.4' stroke-linecap='butt'/><path d='M169.0 148.0 L169.0 156.0 L178.0 152.0 Z' fill='#b85f28' stroke='#b85f28' stroke-width='0.75' stroke-linejoin='round'/><text x='164' y='240' text-anchor='middle' font-size='15.75' fill='#475569'>이웃 공공 필수, 격자 왜곡 큼</text></g><g data-layer='interstitial-path'><rect data-group='body' x='328' y='48' width='296' height='210' rx='8' fill='#fffaf5' stroke='#e2cbb5' stroke-width='1.4'/><text x='476' y='74' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b85f28'>침입형 확산 (C, N, H)</text><circle cx='374' cy='108' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='440' cy='108' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='506' cy='108' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='572' cy='108' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='374' cy='152' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='440' cy='152' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='506' cy='152' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='572' cy='152' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='374' cy='196' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='440' cy='196' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='506' cy='196' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='572' cy='196' r='14' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.5'/><circle cx='407' cy='130' r='7.0' fill='#e07a32' stroke='#9a4612' stroke-width='1.8'/><circle cx='473' cy='130' r='7.0' fill='none' stroke='#b85f28' stroke-width='1.5' stroke-dasharray='3 2'/><circle cx='539' cy='130' r='7.0' fill='none' stroke='#b85f28' stroke-width='1.5' stroke-dasharray='3 2'/><line x1='417.0' y1='130.0' x2='454.0' y2='130.0' stroke='#b85f28' stroke-width='2.2' stroke-linecap='butt'/><path d='M454.0 126.1 L454.0 133.9 L463.0 130.0 Z' fill='#b85f28' stroke='#b85f28' stroke-width='0.75' stroke-linejoin='round'/><line x1='483.0' y1='130.0' x2='520.0' y2='130.0' stroke='#b85f28' stroke-width='2.2' stroke-linecap='butt'/><path d='M520.0 126.1 L520.0 133.9 L529.0 130.0 Z' fill='#b85f28' stroke='#b85f28' stroke-width='0.75' stroke-linejoin='round'/><text x='476' y='240' text-anchor='middle' font-size='15.75' fill='#475569'>빈 틈 상존, 매우 빠름</text></g><g data-layer='energy-hill'><rect data-group='body' x='16' y='272' width='608' height='154' rx='8' fill='#fcfaf5' stroke='#cbd5e1' stroke-width='1.4'/><text x='320' y='298' text-anchor='middle' font-size='15.75' font-weight='700' fill='#20242b'>원자 이동 활성화 에너지 장벽 비교</text><line x1='46' y1='384' x2='290' y2='384' stroke='#64748b' stroke-width='1.5'/><path d='M 64 384 C 102 384 118 318 148 318 C 178 318 194 384 232 384' fill='#dbeafe' fill-opacity='0.65' stroke='#2f6690' stroke-width='2.4'/><line x1='148' y1='318' x2='148' y2='384' stroke='#2f6690' stroke-width='1.4' stroke-dasharray='4 3' class='guide'/><text x='272' y='324' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690'>높은 장벽</text><text x='168' y='410' text-anchor='middle' font-size='15.75' fill='#475569'>공공 형성+이동 (큰 Q<tspan baseline-shift='sub' font-size='13.4'>d</tspan>)</text><line x1='350' y1='384' x2='594' y2='384' stroke='#64748b' stroke-width='1.5'/><path d='M 368 384 C 406 384 422 350 452 350 C 482 350 498 384 536 384' fill='#ffedd5' fill-opacity='0.75' stroke='#b85f28' stroke-width='2.4'/><line x1='452' y1='350' x2='452' y2='384' stroke='#b85f28' stroke-width='1.4' stroke-dasharray='4 3' class='guide'/><text x='558' y='342' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b85f28'>낮은 장벽</text><text x='472' y='410' text-anchor='middle' font-size='15.75' fill='#475569'>틈새 이동만 (작은 Q<tspan baseline-shift='sub' font-size='13.4'>d</tspan>)</text></g></svg>",
+            "groundClass": "device",
+            "rationale": "6.1절 공공 확산과 침입형 확산의 빈자리 가용성 및 에너지 장벽 차이를 Beat별 포커스 레이어로 분리 작도."
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-ch06-01",
+            "belief": "고용 농도가 낮으면 침입형 확산도 느릴 것이라고 생각하기 쉽습니다.",
+            "refute": "탄소가 철 격자에 약 \\(2\\ \\mathrm{wt\\%}\\) 이하만 녹아 있더라도 침입형 확산계수 \\(D\\)는 치환형보다 수천 배 이상 큽니다.",
+            "why": "탄소 원자 하나가 마주하는 주변 격자간 틈새는 거의 전부 비어 있어 공공 형성 에너지 \\(Q_v\\)가 필요 없고 격자 왜곡 장벽 \\(Q_m\\)도 낮기 때문입니다.",
+            "model": "개별 원자의 확산계수 \\(D\\)는 용질 농도가 아니라 빈자리 가용성과 활성화 에너지로 결정된다고 정리합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-sec-mech-01",
+            "title": "상호확산과 자체확산 구분",
+            "prompt": "구리와 니켈 막대를 접합해 가열할 때 일어나는 확산과 순철 내부에서 철 원자끼리 자리를 맞바꾸는 확산은 각각 무엇이라 부르나요?",
+            "answer": "이종 원소가 농도 구배를 따라 서로 섞이는 구리-니켈 계는 상호확산이고, 순철 내부에서 동종 원자가 자리를 바꾸는 현상은 자체확산입니다.",
+            "items": [
+              {
+                "label": "구리-니켈 접합 가열 확산",
+                "blank": "상호확산"
+              },
+              {
+                "label": "순철 내부 동종 원자 자리바꿈",
+                "blank": "자체확산"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-mech-02",
+            "title": "공공 이동과 원자 이동의 방향",
+            "prompt": "공공 확산에서 격자 원자가 오른쪽 빈 격자점으로 한 칸 뛰어넘으면 공공은 어느 방향으로 이동한 셈인가요?",
+            "answer": "원자가 오른쪽 빈자리를 채우고 원래 있던 왼쪽 자리가 비게 되므로 공공은 원자와 정확히 반대 방향인 왼쪽으로 한 칸 이동합니다.",
+            "items": [
+              {
+                "label": "원자 이동 방향(오른쪽) 대비 공공 이동 방향",
+                "blank": "왼쪽 (반대 방향)"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-mech-03",
+            "title": "탄소 대 니켈의 철 내 확산 속도 비교",
+            "prompt": "같은 고온의 오스테나이트 철 안에서 탄소(C)와 니켈(Ni) 중 어느 원소가 훨씬 빠르게 확산하며, 그 주된 이유 두 가지는 무엇인가요?",
+            "answer": "탄소가 훨씬 빠릅니다. 탄소는 작은 침입형 원자라 주변 격자간 틈새가 대부분 비어 있고 이동 에너지 장벽이 낮기 때문입니다.",
+            "items": [
+              {
+                "label": "더 빠른 원소",
+                "blank": "탄소(C) (침입형)"
+              },
+              {
+                "label": "이유 ① 빈자리 조건",
+                "blank": "격자간 틈새 상시 비어 있음"
+              },
+              {
+                "label": "이유 ② 이동 장벽",
+                "blank": "낮은 격자 왜곡(작은 Q_m)"
+              }
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "확산 구동력 판별과 온도·경로별 확산 계수 상승 전략",
+          "prompt": "고온 열처리에서 용질 원자의 이동 거리를 단시간에 크게 늘려야 할 때, 확산 구동력 방향과 확산 계수 \\(D\\)를 가장 민감하게 끌어올리는 변수를 고르시오.",
+          "slot1Label": "① 확산 구동력과 순이동 방향",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "원자는 무작위 열운동 중 농도가 높은 쪽에서 낮은 쪽으로 순이동(농도 기울기 해소 방향)"
+            },
+            {
+              "id": "b",
+              "label": "용질 원자의 질량이 클수록 중력과 관성력의 영향을 받아 농도와 무관하게 한쪽 방향으로만 편향 이동"
+            },
+            {
+              "id": "c",
+              "label": "농도가 균일해지면 열운동 자체가 완전히 멈추어 원자 도약이 0이 됨"
+            }
+          ],
+          "slot2Label": "② 확산 계수 증대 핵심 변수와 단락 경로",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "절대온도 \\(T\\)를 올리면 \\(\\exp\\!\\left(-\\frac{Q_d}{RT}\\right)\\) 항이 지수적으로 커지며, 결정립계·표면 단락 경로는 격자 내부보다 이동이 더 수월함"
+            },
+            {
+              "id": "y",
+              "label": "온도는 영향이 거의 없고 시편 단면적만 두 배로 늘리면 확산 계수 \\(D\\)가 두 배가 됨"
+            },
+            {
+              "id": "z",
+              "label": "원자 충전율이 높은 조밀 격자일수록 인접 공극이 규칙적으로 정렬되어 이동 장벽이 낮아지므로, 활성화 에너지 \\(Q_d\\)가 작은 단결정 격자 내부가 결정립계보다 확산 속도가 더 크게 나타남"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "순확산은 농도 기울기를 줄이는 방향으로 진행되며, 절대온도 상승에 따른 지수적 열활성화와 열린 결정립계 단락 경로가 확산 속도를 극대화합니다.",
+          "errMsg": "확산 계수 \\(D\\)는 형상과 무관한 온도 지수 함수이며, 원자가 듬성한 결정립계·표면이 조밀한 격자 내부보다 이동에 유리합니다."
+        },
+        "workedExample": {
+          "id": "we-ch06-mechanisms",
+          "title": "합금계별 지배 확산 기구와 상대 활성화 에너지 비교 판정",
+          "given": "고온 열처리 중인 세 금속계 (A) 순철 내부의 철 원자 이동, (B) 구리-니켈 접합 계면의 니켈 이동, (C) 철 격자 내부의 질소(\\(\\mathrm{N}\\)) 이동이 주어져 있습니다(\\(r_{\\mathrm{Fe}} = 0.124\\ \\mathrm{nm}\\), \\(r_{\\mathrm{Cu}} = 0.128\\ \\mathrm{nm}\\), \\(r_{\\mathrm{Ni}} = 0.125\\ \\mathrm{nm}\\), \\(r_{\\mathrm{N}} = 0.065\\ \\mathrm{nm}\\)). 세 계의 확산 종류, 지배 기구, 그리고 상대 활성화 에너지 대소 관계를 차례로 판정하시오.",
+          "objectives": [
+            "ch06-lo1"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 계 (A) 순철 내 철 원자 이동은 동종 원자가 빈 격자점을 통해 이동하는 공공 기구에 의한 ___BLANK_1___ 입니다.",
+              "ans": "자체확산",
+              "explain": "순금속 내부의 동종 원자 이동은 자체확산이며, 모재 원자 크기가 커서 공공을 매개로 이동합니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 계 (B) 구리-니켈 계면에서는 반지름 차가 \\(2.3\\ \\%\\)인 치환형 원소가 공공 기구로 이동하는 ___BLANK_2___ 이 지배합니다.",
+              "ans": "상호확산",
+              "explain": "크기가 비슷한 이종 치환형 원소는 정상 격자점을 차지하므로 인접 공공이 올 때 이동하는 상호확산을 따릅니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 계 (C) 철 속 질소 원자는 반지름이 철의 절반 수준이므로 격자간 틈새를 타는 ___BLANK_3___ 기구를 따릅니다.",
+              "ans": "침입형 확산",
+              "explain": "질소 원자는 격자간 틈새를 통해 공공 형성 없이 낮은 장벽으로 이동하므로 세 계 중 가장 빠릅니다."
+            },
+            {
+              "blankId": "BLANK_4",
+              "text": "4단계 — 공공 형성 에너지(\\(Q_v\\)) 유무와 격자 왜곡 장벽을 비교하면 세 계의 활성화 에너지는 \\(Q_d(\\mathrm{A}),\\ Q_d(\\mathrm{B})\\) ___BLANK_4___ \\(Q_d(\\mathrm{C})\\) 관계를 갖습니다.",
+              "ans": "\\(\\gg\\)",
+              "explain": "공공 확산은 \\(Q_d = Q_v + Q_m\\)(약 \\(250 \\sim 284\\ \\mathrm{kJ/mol}\\))인 반면, 질소 침입형 확산은 \\(Q_d \\approx 77\\ \\mathrm{kJ/mol}\\)로 월등히 낮습니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-fick-first",
+        "num": "6.2절",
+        "heading": "정상상태 확산과 픽의 제1법칙",
+        "topicTag": "확산 선속, 정상상태 확산, 픽의 제1법칙, 직선 농도 구배, 단위 환산",
+        "defaultAsset": "fig-06-fick1-membrane",
+        "assets": [
+          "fig-06-fick1-membrane",
+          "causal-ch06-diffusion"
+        ],
+        "beats": [
+          {
+            "id": "sec-fick-first-b1",
+            "anchor": "확산 선속 \\(J = \\frac{M}{A t}\\)는 단위 시간 동안 단위 단면적을 수직으로 통과하는 확산 물질의 질량 또는 원자 수로 정의됩니다.",
+            "prose": "원자가 얼마나 빨리 이동하는지 공학적으로 정량화하는 첫 번째 물리량이 **확산 선속(diffusion flux, \\(J\\))**입니다. 단면적 \\(A\\)인 고체 판을 시간 \\(t\\) 동안 통과한 확산 종의 질량을 \\(M\\)이라 하면 확산 선속은 다음과 같이 정의됩니다.\n\n\\(J = \\frac{M}{A t} = \\frac{1}{A}\\frac{dM}{dt}\\)\n\n질량 기준으로 적으면 \\(J\\)의 SI 단위는 \\(\\mathrm{kg/(m^2\\cdot s)}\\)이며, 원자 개수로 세면 \\(\\mathrm{atoms/(m^2\\cdot s)}\\)가 됩니다. 이 식을 거꾸로 정리하면 일정한 선속 \\(J\\)가 유지될 때 누적 통과 질량 \\(M = J A t\\)를 곧바로 구할 수 있어, 수소 정제 분리막의 시간당 생산량이나 압력용기 벽의 기체 누설량 계산에 직접 쓰입니다.",
+            "stageState": {
+              "assetId": "fig-06-fick1-membrane",
+              "focusLayers": [
+                "membrane",
+                "flux-arrow"
+              ],
+              "dimOthers": false,
+              "focusNote": "단면적 A인 금속 격막을 수직으로 통과하는 단위면적·단위시간당 질량이 확산 선속 J입니다."
+            },
+            "rigor": {
+              "title": "확산 선속의 정의",
+              "chunks": [
+                "J = \\frac{M}{At}"
+              ],
+              "items": [
+                "적용 조건: 일정한 단면적 \\(A\\)를 통해 시간 \\(t\\) 동안 정상상태로 통과한 질량 \\(M\\)과 선속 \\(J\\)를 환산할 때",
+                "단위 통일: \\(M\\) [\\(\\mathrm{kg}\\)], \\(A\\) [\\(\\mathrm{m^2}\\)], \\(t\\) [\\(\\mathrm{s}\\)] → \\(J\\) [\\(\\mathrm{kg/(m^2\\cdot s)}\\)]"
+              ]
+            }
+          },
+          {
+            "id": "sec-fick-first-b2",
+            "anchor": "시간에 따라 내부 농도 분포가 변하지 않는 정상상태 확산에서는 농도 곡선이 직선이 되며, 픽의 제1법칙 \\(J = -D\\frac{dC}{dx}\\)의 음부호는 고농도에서 저농도로의 흐름을 보장합니다.",
+            "prose": "금속 격막 양쪽의 기체 압력을 일정하게 유지한 채 충분히 시간이 지나면 격막 안으로 들어오는 선속과 반대편으로 빠져나가는 선속이 정확히 같아져, 어느 위치 \\(x\\)에서도 농도가 더 이상 시간에 따라 변하지 않는 **정상상태 확산(steady-state diffusion)**에 도달합니다. 이때 1차원 확산 선속은 농도 구배 \\(\\frac{dC}{dx}\\)에 비례한다는 **픽의 제1법칙(Fick's first law)**을 따릅니다.\n\n\\(J = -D\\frac{dC}{dx} = -D\\frac{C_B - C_A}{x_B - x_A}\\)\n\n비례 상수 \\(D\\)를 **확산계수(diffusion coefficient, 단위 \\(\\mathrm{m^2/s}\\))**라 합니다. 식 앞의 **음(\\( - \\)) 부호**는 단순한 관례가 아닙니다. 농도는 왼쪽(\\(x_A\\))이 높고 오른쪽(\\(x_B\\))이 낮아 기울기 \\(\\frac{dC}{dx}\\)가 음수인데, 물질은 고농도에서 저농도인 \\(+x\\) 방향으로 흐르므로 음부호가 붙어야 \\(J > 0\\)가 됩니다. 이 선형 수송 구조는 열전달의 푸리에 법칙(\\(q'' = -k\\frac{dT}{dx}\\)) 및 전기전도의 옴 법칙(\\(j = -\\sigma\\frac{dV}{dx}\\))과 수학적으로 완전히 동형입니다.",
+            "stageState": {
+              "assetId": "fig-06-fick1-membrane",
+              "focusLayers": [
+                "linear-grad",
+                "flux-arrow"
+              ],
+              "dimOthers": false,
+              "focusNote": "정상상태에서는 농도 구배가 음의 상수 직선이 되며, 음부호가 붙어 고농도에서 저농도로 양(+)의 선속 J가 흐릅니다."
+            },
+            "rigor": {
+              "title": "픽의 제1법칙 (정상상태 1차원 확산)",
+              "chunks": [
+                "J = -D\\frac{dC}{dx} = -D\\frac{C_B - C_A}{x_B - x_A}"
+              ],
+              "items": [
+                "적용 조건: 양쪽 표면 농도 \\(C_A, C_B\\)가 시간에 무관하게 일정하고 확산계수 \\(D\\)가 농도에 무관한 상수일 때",
+                "물리 해석: \\(C_A > C_B\\)이면 \\(\\frac{C_B - C_A}{x_B - x_A} < 0\\)이므로 음부호와 상쇄되어 \\(J > 0\\)(고농도 → 저농도)가 됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-fick-first-b3",
+            "anchor": "픽의 제1법칙 계산에서는 농도를 \\(\\mathrm{kg/m^3}\\)으로 맞추고 격막 두께 \\(\\Delta x\\)를 \\(\\mathrm{mm}\\)에서 \\(\\mathrm{m}\\)로 환산해야 자릿수 오차를 막을 수 있습니다.",
+            "prose": "정상상태 확산 계산 자체는 일차 비례식이지만 실전에서 가장 잦은 실수는 **단위 불일치**에서 발생합니다. 확산계수 \\(D\\)의 SI 단위가 \\(\\mathrm{m^2/s}\\)이므로 나머지 항도 반드시 아래 표처럼 기본 SI 단위로 맞춰 대입해야 합니다.\n\n| 물리량 | 흔한 지문 표기 | 필수 SI 환산 | 검산 기준 |\n|---|---|---|---|\n| 격막 두께 \\(\\Delta x\\) | \\(\\mathrm{mm}\\) | \\(1\\ \\mathrm{mm} = 10^{-3}\\ \\mathrm{m}\\) | 분모가 작아지므로 \\(J\\)가 \\(10^3\\)배 커짐 |\n| 질량 농도 \\(C\\) | \\(\\mathrm{g/cm^3}\\) 또는 \\(\\mathrm{wt\\%}\\) | \\(1\\ \\mathrm{g/cm^3} = 10^3\\ \\mathrm{kg/m^3}\\) | \\(C = \\frac{\\mathrm{wt\\%}}{100}\\rho_{\\mathrm{alloy}}\\) [\\(\\mathrm{kg/m^3}\\)] |\n| 공정 시간 \\(t\\) | \\(\\mathrm{h}\\) (시간) | \\(1\\ \\mathrm{h} = 3600\\ \\mathrm{s}\\) | \\(M = JAt\\)에서 초 단위 상쇄 확인 |\n\n특히 합금 농도가 중량 백분율(\\(\\mathrm{wt\\%}\\))로 주어졌을 때 그대로 픽의 제1법칙에 넣으면 단위가 \\(\\mathrm{kg/(m^2\\cdot s)}\\)로 나오지 않으므로, 반드시 합금 밀도 \\(\\rho\\) [\\(\\mathrm{kg/m^3}\\)]를 곱해 질량 농도 \\(\\mathrm{kg/m^3}\\)으로 환산한 뒤 농도 구배를 구해야 합니다.",
+            "stageState": {
+              "assetId": "fig-06-fick1-membrane",
+              "focusLayers": [
+                "membrane",
+                "linear-grad"
+              ],
+              "dimOthers": false,
+              "focusNote": "두께 Δx를 m로, 양면 농도 CA와 CB를 kg/m³으로 통일하면 D [m²/s]와 결합해 선속 J [kg/(m²·s)]가 정확히 떨어집니다."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-fick1-membrane",
+            "kind": "illustrative",
+            "title": "정상상태 격막 투과와 픽의 제1법칙 직선 농도 구배",
+            "caption": "양면 농도가 일정한 금속 격막 내부에서는 직선 농도 구배가 유지되며 유입 선속과 유출 선속이 같습니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 11.9 640 366.1' role='img' aria-label='고압과 저압 기체실 사이의 금속 격막을 통과하는 정상상태 확산의 직선 농도 분포와 확산 선속 벡터'><text data-emph='title' x='320' y='30' text-anchor='middle' font-size='17.5' font-weight='700' fill='#20242b'>정상상태 격막 투과와 픽의 제1법칙 직선 농도 구배</text><g data-layer='membrane'><rect data-group='body' x='20' y='80' width='162' height='216' rx='6' fill='#eef6fb' stroke='#93b5ce' stroke-width='1.4'/><text x='101' y='112' text-anchor='middle' font-size='15.75' font-weight='700' fill='#1f4e73'>고압 기체실</text><text x='101' y='140' text-anchor='middle' font-size='15.75' fill='#334155'>P<tspan baseline-shift='sub' font-size='13.4'>A</tspan> (고농도)</text><rect data-group='body' x='182' y='80' width='276' height='216' fill='#e2e8f0' stroke='#334155' stroke-width='2.0'/><text x='320' y='66' text-anchor='middle' font-size='15.75' font-weight='700' fill='#334155'>금속 격막 (단면적 A)</text><rect data-group='body' x='458' y='80' width='162' height='216' rx='6' fill='#fcfaf5' stroke='#cbd5e1' stroke-width='1.4'/><text x='539' y='112' text-anchor='middle' font-size='15.75' font-weight='700' fill='#475569'>저압 기체실</text><text x='539' y='140' text-anchor='middle' font-size='15.75' fill='#475569'>P<tspan baseline-shift='sub' font-size='13.4'>B</tspan> (저농도)</text><line x1='182' y1='306' x2='182' y2='338' stroke='#475569' stroke-width='1.2'/><line x1='458' y1='306' x2='458' y2='338' stroke='#475569' stroke-width='1.2'/><line x1='274.0' y1='326.0' x2='191.5' y2='326.0' stroke='#475569' stroke-width='1.4' stroke-linecap='butt'/><path d='M191.5 322.0 L191.5 330.0 L182.0 326.0 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><line x1='366.0' y1='326.0' x2='448.5' y2='326.0' stroke='#475569' stroke-width='1.4' stroke-linecap='butt'/><path d='M448.5 330.0 L448.5 322.0 L458.0 326.0 Z' fill='#475569' stroke='#475569' stroke-width='0.75' stroke-linejoin='round'/><text x='320' y='332' text-anchor='middle' font-size='15.75' font-weight='700' fill='#20242b'>두께 Δx</text><text x='182' y='364' text-anchor='middle' font-size='15.75' fill='#334155'>x<tspan baseline-shift='sub' font-size='13.4'>A</tspan></text><text x='458' y='364' text-anchor='middle' font-size='15.75' fill='#334155'>x<tspan baseline-shift='sub' font-size='13.4'>B</tspan></text></g><g data-layer='linear-grad'><rect data-group='body' x='198' y='96' width='244' height='184' rx='4' fill='#ffffff' stroke='#94a3b8' stroke-width='1.2'/><line x1='198' y1='132' x2='442' y2='244' stroke='#2f6690' stroke-width='3.0'/><circle cx='198' cy='132' r='5' fill='#2f6690'/><circle cx='442' cy='244' r='5' fill='#2f6690'/><line x1='266' y1='163' x2='376' y2='163' stroke='#64748b' stroke-width='1.4' stroke-dasharray='4 3' class='guide'/><line x1='376' y1='163' x2='376' y2='214' stroke='#64748b' stroke-width='1.4' stroke-dasharray='4 3' class='guide'/><text x='170' y='174' text-anchor='end' font-size='15.75' font-weight='700' fill='#2f6690'>C<tspan baseline-shift='sub' font-size='13.4'>A</tspan></text><text x='470' y='254' text-anchor='start' font-size='15.75' font-weight='700' fill='#2f6690'>C<tspan baseline-shift='sub' font-size='13.4'>B</tspan></text><text x='344' y='124' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690'>기울기 음수</text><text x='320' y='268' text-anchor='middle' font-size='15.75' fill='#475569'>직선 구배 일정</text></g><g data-layer='flux-arrow'><line x1='54.0' y1='214.0' x2='153.0' y2='214.0' stroke='#b85f28' stroke-width='2.8' stroke-linecap='butt'/><path d='M153.0 209.2 L153.0 218.8 L164.0 214.0 Z' fill='#b85f28' stroke='#b85f28' stroke-width='0.75' stroke-linejoin='round'/><line x1='476.0' y1='214.0' x2='575.0' y2='214.0' stroke='#b85f28' stroke-width='2.8' stroke-linecap='butt'/><path d='M575.0 209.2 L575.0 218.8 L586.0 214.0 Z' fill='#b85f28' stroke='#b85f28' stroke-width='0.75' stroke-linejoin='round'/><text x='101' y='250' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b85f28'>유입 J</text><text x='539' y='194' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b85f28'>유출 J</text><text x='546' y='364' text-anchor='middle' font-size='15.75' fill='#b85f28'>고농도 → 저농도</text></g></svg>",
+            "groundClass": "process",
+            "rationale": "6.2절 정상상태 격막 투과의 직선 농도 분포와 음부호 선속 방향을 3개 포커스 레이어로 시각화."
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-ch06-02",
+            "belief": "정상상태 확산에서는 원자 이동 자체가 멈추어 선속이 0이 된다고 오해하기 쉽습니다.",
+            "refute": "정상상태는 정적 평형이 아니라 일정한 선속 \\(J \\neq 0\\)이 끊임없이 흐르는 동적 균형입니다.",
+            "why": "격막으로 유입되는 선속과 반대편으로 유출되는 선속이 정확히 일치하므로 내부 농도 분포만 시간에 무관하게 유지되기 때문입니다.",
+            "model": "양면 농도 차(\\(C_A \\neq C_B\\))가 유지되는 한 \\(J = -D\\frac{dC}{dx} \\neq 0\\)의 일정한 물질 이동이 계속 일어납니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-sec-f1-01",
+            "title": "픽의 제1법칙 음부호의 물리적 뜻",
+            "prompt": "픽의 제1법칙 \\(J = -D\\frac{dC}{dx}\\)에서 오른쪽으로 갈수록 농도가 낮아질 때 식 앞의 음부호는 어떤 역할을 하나요?",
+            "answer": "농도 기울기 \\(\\frac{dC}{dx}\\)가 음수이므로 앞의 음부호가 상쇄되어 고농도에서 저농도인 \\(+x\\) 방향의 확산 선속 \\(J\\)를 양수로 만듭니다.",
+            "items": [
+              {
+                "label": "오른쪽으로 갈수록 농도 감소 시 \\(\\frac{dC}{dx}\\) 부호",
+                "blank": "음수 (< 0)"
+              },
+              {
+                "label": "앞 음부호의 역할",
+                "blank": "고→저농도 선속 J > 0 보장"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-f1-02",
+            "title": "격막 두께 변화가 확산 선속에 미치는 영향",
+            "prompt": "온도와 확산계수가 일정한 수소 분리막입니다. 양쪽 표면의 서로 다른 농도를 각각 그대로 유지한 채 두께만 절반으로 줄이면 정상상태 확산 선속은 몇 배가 되나요?",
+            "answer": "농도 차는 그대로이고 두께 \\(\\Delta x\\)가 절반이므로 농도 구배와 확산 선속은 각각 2배가 됩니다. 양쪽 농도가 서로 같으면 처음부터 순확산이 없어 배율을 구할 수 없습니다.",
+            "items": [
+              {
+                "label": "두께 \\(\\Delta x\\) 절반 축소 시 정상상태 선속 \\(J\\) 변화",
+                "blank": "2배"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-f1-03",
+            "title": "정상상태 선속의 위치 의존성",
+            "prompt": "일정한 단면적과 일정한 확산계수 \\(D\\)를 갖는 평판 격막에서 정상상태 확산이 진행될 때, 입구 쪽 선속과 출구 쪽 선속의 크기는 어떤 관계인가요?",
+            "answer": "격막 내부 어느 단면에서도 농도가 시간에 따라 쌓이거나 줄지 않으므로 입구와 출구의 확산 선속 크기는 정확히 같습니다.",
+            "items": [
+              {
+                "label": "정상상태 입구 선속 대 출구 선속 크기 관계",
+                "blank": "같음 (=)"
+              }
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "정상상태 격막 투과량 계산의 첫 수 잡기",
+          "prompt": "양면 표면 농도 \\(C_A, C_B\\) [\\(\\mathrm{kg/m^3}\\)]와 두께 \\(\\Delta x\\) [\\(\\mathrm{mm}\\)]가 주어진 강판 격막의 시간 \\(t\\) [\\(\\mathrm{h}\\)] 동안 통과 질량 \\(M\\)을 구하는 올바른 식과 단위 변환을 고르시오.",
+          "slot1Label": "① 정상상태 확산 선속과 누적 통과 질량 식 선택",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(J = -D\\frac{C_B - C_A}{\\Delta x}\\)로 선속을 먼저 구한 뒤 단면적 \\(A\\)와 시간 \\(t\\)를 곱해 \\(M = JAt\\)를 구합니다"
+            },
+            {
+              "id": "b",
+              "label": "비정상상태 거리 스케일링을 혼용해 \\(J = D\\frac{C_A - C_B}{(\\Delta x)^2}\\)로 선속을 구한 뒤 면적 \\(A\\)와 시간 \\(t\\)를 곱합니다"
+            },
+            {
+              "id": "c",
+              "label": "정상상태이므로 농도 차가 있어도 내부 순 통과 질량 \\(M\\)은 항상 \\(0\\)입니다"
+            }
+          ],
+          "ans1": "a",
+          "slot2Label": "② SI 단위 정합 점검",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "두께 \\(\\Delta x\\)에 \\(10^{-3}\\)을 곱해 \\(\\mathrm{m}\\)로, 시간 \\(t\\)에 \\(3600\\)을 곱해 \\(\\mathrm{s}\\)로 변환해 대입합니다"
+            },
+            {
+              "id": "y",
+              "label": "두께는 \\(\\mathrm{mm}\\) 그대로 두고 시간만 분(\\(\\mathrm{min}\\))으로 바꾸면 \\(D\\) [\\(\\mathrm{m^2/s}\\)]와 단위가 맞습니다"
+            },
+            {
+              "id": "z",
+              "label": "질량 농도 \\(\\mathrm{kg/m^3}\\)을 무차원 \\(\\mathrm{wt\\%}\\)로 되돌려 넣어야 \\(J\\)가 \\(\\mathrm{kg/(m^2\\cdot s)}\\)가 됩니다"
+            }
+          ],
+          "ans2": "x",
+          "okMsg": "정상상태 직선 구배로 선속 J를 구하고 m와 s 단위를 맞춘 뒤 M = JAt로 누적 질량을 산출합니다.",
+          "errMsg": "두께를 mm 그대로 넣으면 선속이 1000배 작게 나오고, 시간을 s로 바꾸지 않으면 통과 질량이 3600배 어긋납니다."
+        },
+        "workedExample": {
+          "id": "we-ch06-fick1-h2",
+          "title": "수소 정제 강판 격막의 정상상태 확산 선속과 시간당 투과 질량 산정",
+          "given": "두께 \\(\\Delta x = 2.5\\ \\mathrm{mm}\\), 유효 단면적 \\(A = 0.25\\ \\mathrm{m^2}\\)인 고온 강판 격막의 고압 측 표면 수소 농도가 \\(C_A = 2.0\\ \\mathrm{kg/m^3}\\), 저압 측 표면 농도가 \\(C_B = 0.5\\ \\mathrm{kg/m^3}\\)로 일정하게 유지됩니다. 이 온도에서 수소의 확산계수는 \\(D = 1.4\\times 10^{-10}\\ \\mathrm{m^2/s}\\)입니다. 정상상태 확산 선속 \\(J\\)와 \\(1.0\\ \\mathrm{h}\\) 동안 격막을 통과하는 총 수소 질량 \\(M\\)을 구하시오.",
+          "objectives": [
+            "ch06-lo2"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 두께를 \\(\\Delta x = 2.5\\times 10^{-3}\\ \\mathrm{m}\\)로 환산해 픽의 제1법칙 \\(J = -D\\frac{C_B - C_A}{\\Delta x}\\)에 대입하면 정상상태 확산 선속 \\(J\\)는 ___BLANK_1___ 입니다.",
+              "ans": "\\(8.40\\times 10^{-8}\\ \\mathrm{kg/(m^2\\cdot s)}\\)",
+              "explain": "\\(J = -(1.4\\times 10^{-10})\\frac{0.5 - 2.0}{2.5\\times 10^{-3}} = (1.4\\times 10^{-10})(600) = 8.40\\times 10^{-8}\\ \\mathrm{kg/(m^2\\cdot s)}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — \\(t = 1.0\\ \\mathrm{h} = 3600\\ \\mathrm{s}\\) 동안 단면적 \\(A = 0.25\\ \\mathrm{m^2}\\)를 통과하는 수소 총 질량 \\(M = JAt\\)는 ___BLANK_2___ 입니다.",
+              "ans": "\\(7.56\\times 10^{-5}\\ \\mathrm{kg}\\) (\\(75.6\\ \\mathrm{mg}\\))",
+              "explain": "\\(M = (8.40\\times 10^{-8})(0.25)(3600) = 7.56\\times 10^{-5}\\ \\mathrm{kg} = 75.6\\ \\mathrm{mg}\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-fick-second",
+        "num": "6.3절",
+        "heading": "비정상상태 확산과 픽의 제2법칙, 오차함수 표면 경화 해",
+        "topicTag": "픽의 제2법칙, 비정상상태 확산, 곡률, 오차함수 erf, 선형 보간, 깊이 스케일링",
+        "defaultAsset": "fig-06-fick2-carburizing",
+        "assets": [
+          "fig-06-fick2-carburizing",
+          "causal-ch06-diffusion"
+        ],
+        "beats": [
+          {
+            "id": "sec-fick-second-b1",
+            "anchor": "비정상상태 확산 지배방정식인 픽의 제2법칙 \\(\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}\\)은 농도 기울기 자체가 아니라 농도 곡선의 곡률이 시간에 따른 농도 상승 속도를 결정함을 뜻합니다.",
+            "prose": "실제 공학 열처리인 강재 침탄이나 반도체 불순물 도핑은 대부분 시간에 따라 내부 농도와 선속이 계속 변하는 **비정상상태 확산(nonsteady-state diffusion)**입니다. 두께 \\(\\Delta x\\)인 미소 체적에 왼쪽으로 들어오는 선속 \\(J_{\\mathrm{in}}\\)과 오른쪽으로 나가는 선속 \\(J_{\\mathrm{out}}\\)의 차이가 내부 농도 증가율과 같다는 물질수지(\\(J_{\\mathrm{in}} - J_{\\mathrm{out}} = \\frac{\\partial C}{\\partial t}\\Delta x\\))에 픽의 제1법칙을 대입하면(\\(D\\)가 일정할 때) **픽의 제2법칙(Fick's second law)**이 유도됩니다.\n\n\\(\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}\\)\n\n이 편미분방정식의 핵심 물리 해석은 **곡률(\\(\\frac{\\partial^2 C}{\\partial x^2}\\))**입니다. 농도 분포가 직선이면 곡률이 \\(0\\)이므로 유입 선속과 유출 선속이 같아 \\(\\frac{\\partial C}{\\partial t} = 0\\)(정상상태)이 됩니다. 반대로 침탄 초기처럼 농도 곡선이 **아래로 볼록(\\(\\frac{\\partial^2 C}{\\partial x^2} > 0\\))**하면 들어오는 선속이 나가는 선속보다 커서 그 지점의 농도가 시간에 따라 올라갑니다.",
+            "stageState": {
+              "assetId": "causal-ch06-diffusion",
+              "step": 1
+            },
+            "rigor": {
+              "title": "픽의 제2법칙 (일정 D 조건)",
+              "chunks": [
+                "\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}"
+              ],
+              "items": [
+                "적용 조건: 확산계수 \\(D\\)가 농도 및 위치에 무관한 상수인 1차원 비정상상태 확산",
+                "정상상태 환원: \\(\\frac{\\partial C}{\\partial t} = 0\\)이면 \\(\\frac{d^2 C}{dx^2} = 0\\)이 되어 직선 농도 분포로 귀결됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-fick-second-b2",
+            "anchor": "초기 농도 \\(C_0\\)인 반무한 고체 표면을 일정 농도 \\(C_s\\)로 유지할 때의 해석해는 \\(\\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}\\left(\\frac{x}{2\\sqrt{Dt}}\\right)\\)이며, 표에 없는 값은 선형 보간으로 읽습니다.",
+            "prose": "강철 부품을 고온 침탄로에 넣는 상황을 모형화할 때 ① 초기(\\(t = 0\\)) 내부 농도는 균일한 \\(C_0\\)이고, ② \\(t > 0\\)에서 표면(\\(x = 0\\)) 농도는 \\(C_s\\)로 고정되며, ③ 부품이 확산 거리보다 훨씬 두꺼워 반대편 끝(\\(x \\to \\infty\\))에서는 \\(C_0\\)가 유지되는 **반무한 고체(semi-infinite solid)** 조건을 두면 픽의 제2법칙의 닫힌 해석해가 얻어집니다.\n\n\\(\\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}\\!\\left(\\frac{x}{2\\sqrt{Dt}}\\right), \\qquad z = \\frac{x}{2\\sqrt{Dt}}\\)\n\n여기서 **가우스 오차함수(Gaussian error function)** \\(\\mathrm{erf}(z) = \\frac{2}{\\sqrt{\\pi}}\\int_0^z e^{-u^2}\\,du\\)는 \\(\\mathrm{erf}(0) = 0\\)에서 출발해 \\(z \\to \\infty\\)일 때 \\(1\\)로 수렴합니다. 좌변이 무차원 농도 비이므로 \\(C_0, C_s, C(x,t)\\)는 \\(\\mathrm{wt\\%}\\) 그대로 대입해도 단위가 깔끔하게 약분됩니다. 상단 **참조표(`referenceVault`)**에 \\(z = 0.00 \\sim 2.00\\) 정밀표를 수록해 두었으며, 표에 없는 중간값은 인접 두 행 \\((z_1, \\mathrm{erf}_1)\\)과 \\((z_2, \\mathrm{erf}_2)\\) 사이의 **선형 보간** \\(z = z_1 + (z_2 - z_1)\\frac{\\mathrm{erf}(z) - \\mathrm{erf}_1}{\\mathrm{erf}_2 - \\mathrm{erf}_1}\\)으로 \\(0.1\\ \\%\\) 이내 오차로 정밀하게 구할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-06-fick2-carburizing",
+              "focusLayers": [
+                "axes",
+                "erf-curves"
+              ],
+              "dimOthers": false,
+              "focusNote": "표면 농도 Cs에서 출발해 심부 C0로 감쇠하는 오차함수 곡선이 시간 t₁ → t₂ → t₃에 따라 내부로 깊어집니다."
+            },
+            "rigor": {
+              "title": "반무한 고체 일정 표면농도 오차함수 해",
+              "chunks": [
+                "\\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}\\!\\left(\\frac{x}{2\\sqrt{Dt}}\\right)"
+              ],
+              "items": [
+                "적용 조건: 반무한 고체(부품 두께 \\(L \\ge 10\\sqrt{Dt}\\)), 일정한 \\(C_s\\), 균일 초기 농도 \\(C_0\\), 일정한 \\(D\\)",
+                "단위 요령: 좌변의 농도는 \\(\\mathrm{wt\\%}\\) 그대로 써도 약분되지만, 우변의 \\(x\\) [\\(\\mathrm{m}\\)], \\(D\\) [\\(\\mathrm{m^2/s}\\)], \\(t\\) [\\(\\mathrm{s}\\)]는 반드시 SI 단위로 통일해야 \\(z\\)가 무차원이 됩니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-fick-second-b3",
+            "anchor": "동일한 목표 농도에 도달하는 깊이와 시간은 무차원 인자 \\(\\frac{x}{\\sqrt{Dt}} = \\text{상수}\\)를 보존하므로, 목표 깊이를 2배로 늘리려면 침탄 시간은 4배가 필요합니다.",
+            "prose": "오차함수 해에서 \\(C_0, C_s\\)와 목표 농도 \\(C^*\\)가 모두 정해져 있으면 좌변 \\(\\frac{C^* - C_0}{C_s - C_0}\\)이 상수이므로 우변의 \\(\\mathrm{erf}(z)\\)와 변수 \\(z = \\frac{x}{2\\sqrt{Dt}}\\) 역시 반드시 같은 상숫값을 유지해야 합니다. 여기서 공정 설계의 가장 강력한 **스케일링 불변량**이 튀어나옵니다.\n\n\\(\\frac{x}{\\sqrt{Dt}} = \\text{상수} \\quad\\Rightarrow\\quad \\frac{x_1^2}{D_1 t_1} = \\frac{x_2^2}{D_2 t_2}\\)\n\n온도가 같아 \\(D_1 = D_2\\)일 때 목표 경화 깊이 \\(x\\)를 **2배** 늘리려면 공정 시간은 \\(t_2 = t_1\\left(\\frac{x_2}{x_1}\\right)^2 = 4 t_1\\), 즉 **4배**가 들며 3배 깊이에는 **9배**의 시간이 필요합니다. 반대로 같은 깊이(\\(x_1 = x_2\\))를 더 짧은 시간에 달성하려면 \\(D_1 t_1 = D_2 t_2\\)를 이용해 확산계수 \\(D\\)를 키우는 쪽으로 온도를 높여야 합니다. 이 비례식 덕분에 목표 농도와 경계 조건이 같다면 오차함수 표를 다시 찾지 않고도 공정 변경 시간을 단 한 줄로 산출할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-06-fick2-carburizing",
+              "focusLayers": [
+                "axes",
+                "erf-curves",
+                "depth-scaling"
+              ],
+              "dimOthers": false,
+              "focusNote": "같은 목표 농도 C*에 도달하는 깊이가 x₁에서 2x₁로 2배 커질 때 시간은 t₁에서 4t₁로 4배 증가합니다."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-fick2-carburizing",
+            "kind": "illustrative",
+            "title": "비정상상태 침탄 농도 곡선 진화와 제곱 깊이 스케일링",
+            "caption": "일정 표면 농도 Cs에서 비정상상태 침탄 곡선은 시간의 제곱근에 비례해 내부로 전진하며, 깊이 2배에는 시간 4배가 필요합니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 11.9 640 384.4' role='img' aria-label='비정상상태 침탄에서 시간에 따른 오차함수 농도 곡선 진화와 깊이 2배에 시간 4배가 드는 스케일링'><text data-emph='title' x='320' y='30' text-anchor='middle' font-size='17.5' font-weight='700' fill='#20242b'>비정상상태 침탄 곡선 진화와 깊이 제곱 스케일링</text><g data-layer='axes'><line x1='96.0' y1='322.0' x2='96.0' y2='78.0' stroke='#334155' stroke-width='1.8' stroke-linecap='butt'/><path d='M91.6 78.0 L100.4 78.0 L96.0 68.0 Z' fill='#334155' stroke='#334155' stroke-width='0.75' stroke-linejoin='round'/><line x1='96.0' y1='322.0' x2='600.0' y2='322.0' stroke='#334155' stroke-width='1.8' stroke-linecap='butt'/><path d='M600.0 317.6 L600.0 326.4 L610.0 322.0 Z' fill='#334155' stroke='#334155' stroke-width='0.75' stroke-linejoin='round'/><text x='80' y='64' text-anchor='end' font-size='15.75' fill='#20242b'>농도 C</text><text x='614' y='345' text-anchor='end' font-size='15.75' fill='#20242b'>깊이 x</text><line x1='96.0' y1='85.3' x2='584.0' y2='85.3' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='5 4' class='guide'/><line x1='96.0' y1='288.2' x2='584.0' y2='288.2' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='5 4' class='guide'/><text x='82' y='90.3' text-anchor='end' font-size='15.75' fill='#20242b'>C<tspan baseline-shift='sub' font-size='13.4'>s</tspan></text><text x='84' y='293.2' text-anchor='end' font-size='15.75' fill='#20242b'>C<tspan baseline-shift='sub' font-size='13.4'>0</tspan></text><text x='96' y='345' text-anchor='middle' font-size='15.75' fill='#475569'>0</text></g><g data-layer='curvature'><rect data-group='body' x='348' y='118' width='256' height='70' rx='8' fill='#fff7ed' stroke='#d97706' stroke-width='1.5'/><text x='476' y='146' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b45309'>아래로 볼록 (양의 곡률)</text><text x='476' y='174' text-anchor='middle' font-size='15.75' fill='#78350f'>유입 &gt; 유출 → 농도 상승</text></g><g data-layer='erf-curves'><polyline points='96.0,85.3 104.9,106.6 113.7,127.6 122.6,147.9 131.5,167.1 140.4,185.0 149.2,201.4 158.1,216.2 167.0,229.3 175.9,240.7 184.7,250.4 193.6,258.6 202.5,265.3 211.3,270.8 220.2,275.2 229.1,278.6 238.0,281.2 246.8,283.2 255.7,284.7 264.6,285.7 273.5,286.5 282.3,287.1 291.2,287.4 300.1,287.7 308.9,287.9 317.8,288.0 326.7,288.1 335.6,288.1 344.4,288.1 353.3,288.2 362.2,288.2 371.1,288.2 379.9,288.2 388.8,288.2 397.7,288.2 406.5,288.2 415.4,288.2 424.3,288.2 433.2,288.2 442.0,288.2 450.9,288.2 459.8,288.2 468.7,288.2 477.5,288.2 486.4,288.2 495.3,288.2 504.1,288.2 513.0,288.2 521.9,288.2 530.8,288.2 539.6,288.2 548.5,288.2 557.4,288.2 566.3,288.2 575.1,288.2 584.0,288.2' fill='none' stroke='#64748b' stroke-width='2.4'/><polyline points='96.0,85.3 104.9,96.0 113.7,106.6 122.6,117.2 131.5,127.6 140.4,137.8 149.2,147.9 158.1,157.6 167.0,167.1 175.9,176.2 184.7,185.0 193.6,193.4 202.5,201.4 211.3,209.0 220.2,216.2 229.1,223.0 238.0,229.3 246.8,235.2 255.7,240.7 264.6,245.8 273.5,250.4 282.3,254.7 291.2,258.6 300.1,262.1 308.9,265.3 317.8,268.2 326.7,270.8 335.6,273.1 344.4,275.2 353.3,277.0 362.2,278.6 371.1,280.0 379.9,281.2 388.8,282.3 397.7,283.2 406.5,284.0 415.4,284.7 424.3,285.3 433.2,285.7 442.0,286.2 450.9,286.5 459.8,286.8 468.7,287.1 477.5,287.3 486.4,287.4 495.3,287.6 504.1,287.7 513.0,287.8 521.9,287.9 530.8,287.9 539.6,288.0 548.5,288.0 557.4,288.1 566.3,288.1 575.1,288.1 584.0,288.1' fill='none' stroke='#2f6690' stroke-width='2.8'/><polyline points='96.0,85.3 104.9,90.6 113.7,96.0 122.6,101.3 131.5,106.6 140.4,111.9 149.2,117.2 158.1,122.4 167.0,127.6 175.9,132.7 184.7,137.8 193.6,142.9 202.5,147.9 211.3,152.8 220.2,157.6 229.1,162.4 238.0,167.1 246.8,171.7 255.7,176.2 264.6,180.7 273.5,185.0 282.3,189.3 291.2,193.4 300.1,197.5 308.9,201.4 317.8,205.3 326.7,209.0 335.6,212.7 344.4,216.2 353.3,219.7 362.2,223.0 371.1,226.2 379.9,229.3 388.8,232.3 397.7,235.2 406.5,238.0 415.4,240.7 424.3,243.3 433.2,245.8 442.0,248.2 450.9,250.4 459.8,252.6 468.7,254.7 477.5,256.7 486.4,258.6 495.3,260.4 504.1,262.1 513.0,263.8 521.9,265.3 530.8,266.8 539.6,268.2 548.5,269.6 557.4,270.8 566.3,272.0 575.1,273.1 584.0,274.2' fill='none' stroke='#b85f28' stroke-width='2.8'/><text x='123' y='194' text-anchor='end' font-size='15.75' fill='#475569'>t₁</text><text x='324' y='246' text-anchor='middle' font-size='15.75' fill='#2f6690'>t₂=4t₁</text><text x='518' y='224' text-anchor='middle' font-size='15.75' fill='#b85f28'>t₃=16t₁</text></g><g data-layer='depth-scaling'><line x1='96.0' y1='209.3' x2='238.9' y2='209.3' stroke='#0f766e' stroke-width='1.6' stroke-dasharray='5 3' class='guide'/><line x1='155.5' y1='209.3' x2='155.5' y2='322.0' stroke='#0f766e' stroke-width='1.5' stroke-dasharray='4 3' class='guide'/><line x1='214.9' y1='209.3' x2='214.9' y2='322.0' stroke='#0f766e' stroke-width='1.5' stroke-dasharray='4 3' class='guide'/><circle cx='155.5' cy='209.3' r='5' fill='#0f766e'/><circle cx='214.9' cy='209.3' r='5' fill='#0f766e'/><text x='84' y='214.3' text-anchor='end' font-size='15.75' fill='#0f766e'>목표 C*</text><text x='155.5' y='345' text-anchor='middle' font-size='15.75' fill='#0f766e'>x₁</text><text x='214.9' y='345' text-anchor='middle' font-size='15.75' fill='#0f766e'>2x₁</text><text x='320' y='388' text-anchor='middle' font-size='15.75' font-weight='700' fill='#0f766e'>목표 깊이 2배 (x₁ → 2x₁)에는 시간 4배 (t₁ → 4t₁) 필요</text></g></svg>",
+            "groundClass": "process",
+            "rationale": "6.3절 픽의 제2법칙 곡률 해석, 오차함수 농도 곡선 시간 진화, 깊이 제곱 스케일링을 3개 포커스 레이어로 작도."
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-ch06-03",
+            "belief": "비정상상태 오차함수 해를 \\(\\frac{C(x,t) - C_0}{C_s - C_0} = \\mathrm{erf}(z)\\)로 쓰면 된다고 \\(1 - \\)를 빼먹기 쉽습니다.",
+            "refute": "\\(1 - \\)를 빼먹으면 표면(\\(x = 0\\))에서 농도가 \\(C_s\\)가 아니라 \\(C_0\\)가 되어 경계 조건과 모순됩니다.",
+            "why": "\\(\\mathrm{erf}(0) = 0\\)이므로 \\(1 - \\mathrm{erf}(0) = 1\\)이 되어야 표면 농도 \\(C(0,t) = C_s\\)가 성립하기 때문입니다.",
+            "model": "반드시 \\(\\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}\\!\\left(\\frac{x}{2\\sqrt{Dt}}\\right)\\)를 쓰고, \\(z=0 \\Rightarrow C=C_s\\)로 검산합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-sec-f2-01",
+            "title": "곡률 부호와 농도 변화 방향",
+            "prompt": "확산계수 \\(D\\)가 양의 상수이고 내부 생성이나 소멸이 없는 1차원 비정상상태 확산 중 어느 지점의 농도 곡선이 아래로 볼록(\\(\\frac{\\partial^2 C}{\\partial x^2} > 0\\))하다면 그 지점의 농도는 시간에 따라 올라가나요, 내려가나요?",
+            "answer": "픽의 제2법칙 \\(\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}\\)에서 \\(D\\)가 일정한 양수이므로 곡률이 양수이면 농도는 시간에 따라 올라갑니다.",
+            "items": [
+              {
+                "label": "곡률 \\(\\frac{\\partial^2 C}{\\partial x^2} > 0\\) 지점의 농도 변화",
+                "blank": "시간에 따라 상승"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-f2-02",
+            "title": "표면과 무한 심부 경계 조건 검산",
+            "prompt": "오차함수 해 \\(\\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}(z)\\)에 \\(z = 0\\)과 \\(z \\to \\infty\\)를 넣으면 \\(C(x,t)\\)는 각각 어떤 값이 되나요?",
+            "answer": "\\(\\mathrm{erf}(0) = 0\\)이므로 표면(\\(z = 0\\))에서 \\(C = C_s\\)이고, \\(\\mathrm{erf}(\\infty) = 1\\)이므로 무한 심부(\\(z \\to \\infty\\))에서 \\(C = C_0\\)가 됩니다.",
+            "items": [
+              {
+                "label": "표면(\\(z = 0\\))에서의 농도 \\(C\\)",
+                "blank": "\\(C_s\\)"
+              },
+              {
+                "label": "무한 심부(\\(z \\to \\infty\\))에서의 농도 \\(C\\)",
+                "blank": "\\(C_0\\)"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-f2-03",
+            "title": "침탄 깊이 3배와 공정 시간 스케일링",
+            "prompt": "같은 침탄 온도와 표면 농도 조건에서 목표 탄소 농도 도달 깊이를 3배로 늘리려면 침탄 시간은 몇 배로 늘려야 하나요?",
+            "answer": "\\(\\frac{x}{\\sqrt{Dt}} = \\text{상수}\\)에서 \\(t \\propto x^2\\)이므로 깊이를 3배 늘리려면 침탄 시간은 \\(3^2 = 9\\)배가 필요합니다.",
+            "items": [
+              {
+                "label": "동일 온도에서 목표 깊이 3배 확대 시 필요 시간 배수",
+                "blank": "9배 (\\(3^2\\))"
+              }
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "비정상상태 오차함수 해 적용과 깊이 스케일링 선택",
+          "prompt": "일정 표면 농도 \\(C_s\\)로 저탄소강을 침탄할 때, 특정 깊이·시간의 탄소 농도를 구하는 식과 목표 깊이 2배 변경 시 시간 계산법을 고르시오.",
+          "slot1Label": "① 반무한 고체 오차함수 식의 부호·경계 정합",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(\\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}\\left(\\frac{x}{2\\sqrt{Dt}}\\right)\\)를 쓰고 \\(x, D, t\\)는 SI 단위(\\(\\mathrm{m, s}\\))로 맞춥니다"
+            },
+            {
+              "id": "b",
+              "label": "\\(\\frac{C(x,t) - C_0}{C_s - C_0} = \\mathrm{erf}\\left(\\frac{x}{2\\sqrt{Dt}}\\right)\\)를 쓰면 표면에서 \\(C = C_s\\)가 됩니다"
+            },
+            {
+              "id": "c",
+              "label": "시간이 변하므로 픽의 제1법칙 \\(J = -D\\frac{C_0 - C_s}{x}\\)로 깊이를 곧바로 나눕니다"
+            }
+          ],
+          "ans1": "a",
+          "slot2Label": "② 동일 온도에서 목표 농도 깊이 2배 확대 시 시간 환산",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "불변량 \\(\\frac{x}{\\sqrt{Dt}} = \\text{상수}\\)를 적용해 침탄 시간을 \\(2^2 = 4\\)배로 늘립니다"
+            },
+            {
+              "id": "y",
+              "label": "오차함수 해의 인자가 \\(\\frac{x}{2Dt}\\)에 비례한다고 보아 침탄 깊이를 \\(2\\)배 늘릴 때 시간도 \\(2\\)배로 잡습니다"
+            },
+            {
+              "id": "z",
+              "label": "오차함수가 로그 함수처럼 자라므로 시간을 \\(e^2 \\approx 7.4\\)배로 늘립니다"
+            }
+          ],
+          "ans2": "x",
+          "okMsg": "1 - erf(z) 꼴로 표면과 심부 경계 조건을 확인하고, 동일 농도 깊이는 시간의 제곱근 비례 법칙으로 스케일링합니다.",
+          "errMsg": "1 - 를 빼먹으면 표면(z=0)에서 C = C0가 되어 경계 조건이 뒤집히며, 깊이를 2배 늘리는 데는 시간이 4배 필요합니다."
+        },
+        "workedExample": {
+          "id": "we-ch06-fick2-carb",
+          "title": "5시간 가스 침탄 후 깊이 0.50 mm 지점의 탄소 농도 산정 (표 선형 보간 대조)",
+          "given": "초기 탄소 농도가 \\(C_0 = 0.20\\ \\mathrm{wt\\%}\\)인 강재의 표면 탄소 농도를 \\(C_s = 1.00\\ \\mathrm{wt\\%}\\)로 일정하게 유지하며 \\(t = 5.0\\ \\mathrm{h}\\) 동안 가스 침탄합니다. 이 침탄 온도에서 탄소의 확산계수는 \\(D = 1.6\\times 10^{-11}\\ \\mathrm{m^2/s}\\)입니다. 표면 아래 \\(x = 0.50\\ \\mathrm{mm}\\) 지점의 탄소 농도를 구하시오.",
+          "objectives": [
+            "ch06-lo3"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — \\(t = 5.0\\times 3600 = 18000\\ \\mathrm{s}\\), \\(x = 5.0\\times 10^{-4}\\ \\mathrm{m}\\)로 환산해 무차원 인자 \\(z = \\frac{x}{2\\sqrt{Dt}}\\)를 구하면 ___BLANK_1___ 입니다.",
+              "ans": "\\(z = 0.4658\\)",
+              "explain": "\\(2\\sqrt{Dt} = 2\\sqrt{(1.6\\times 10^{-11})(18000)} = 1.0733\\times 10^{-3}\\ \\mathrm{m}\\)이므로 \\(z = \\frac{5.0\\times 10^{-4}}{1.0733\\times 10^{-3}} = 0.4658\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 참조표의 \\(z = 0.45\\)(\\(\\mathrm{erf} = 0.4755\\))와 \\(z = 0.50\\)(\\(\\mathrm{erf} = 0.5205\\)) 사이를 선형 보간하면 \\(\\mathrm{erf}(0.4658)\\)은 ___BLANK_2___ 입니다.",
+              "ans": "\\(0.4898\\) (정밀값 \\(0.4900\\))",
+              "explain": "\\(0.4755 + (0.5205 - 0.4755)\\frac{0.4658 - 0.45}{0.50 - 0.45} = 0.4898\\)이며, 정밀 계산값 \\(\\mathrm{erf}(0.4658) = 0.4900\\)과 소수 넷째 자리 수준에서 일치합니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 오차함수 해 \\(C(x,t) = C_0 + (C_s - C_0)[1 - \\mathrm{erf}(z)]\\)에 대입한 깊이 \\(0.50\\ \\mathrm{mm}\\)의 탄소 농도는 ___BLANK_3___ 입니다.",
+              "ans": "\\(0.608\\ \\mathrm{wt\\%\\ C}\\)",
+              "explain": "\\(C = 0.20 + (1.00 - 0.20)(1 - 0.4900) = 0.20 + 0.4080 = 0.608\\ \\mathrm{wt\\%\\ C}\\)(선형 보간 \\(0.6082\\ \\mathrm{wt\\%}\\))입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-diffusion-arrhenius",
+        "num": "6.4절",
+        "heading": "확산계수의 아레니우스 온도 의존성, 결정 구조 및 단축 확산 경로",
+        "topicTag": "아레니우스 식, 활성화 에너지, 자연로그 vs 상용로그 기울기, 알파-감마 철 동소변태, 단축 확산 경로",
+        "defaultAsset": "fig-06-arrhenius-plot",
+        "assets": [
+          "fig-06-arrhenius-plot",
+          "causal-ch06-diffusion"
+        ],
+        "beats": [
+          {
+            "id": "sec-diffusion-arrhenius-b1",
+            "anchor": "확산계수 \\(D = D_0\\exp\\left(-\\frac{Q_d}{RT}\\right)\\)는 절대온도 \\(T\\)가 오를수록 지수적으로 급증하며, 공공 확산의 활성화 에너지 \\(Q_d\\)는 5장의 공공 형성 에너지와 원자 이동 에너지의 합입니다.",
+            "prose": "온도는 고체 내 확산 속도를 바꾸는 가장 강력한 손잡이입니다. 확산계수 \\(D\\)는 [[ch05:sec-vacancy|5장]]의 열평형 공공 농도 식과 똑같은 **아레니우스(Arrhenius) 지수 법칙**을 따릅니다.\n\n\\(D = D_0 \\exp\\!\\left(-\\frac{Q_d}{RT}\\right)\\)\n\n여기서 \\(D_0\\)는 온도에 무관한 **진동인자(preexponential factor, \\(\\mathrm{m^2/s}\\))**, \\(Q_d\\)는 **확산 활성화 에너지(\\(\\mathrm{J/mol}\\) 또는 \\(\\mathrm{eV/atom}\\))**, \\(R = 8.314\\ \\mathrm{J/(mol\\cdot K)}\\)는 기체 상수(\\(Q_d\\)가 \\(\\mathrm{eV/atom}\\)이면 볼츠만 상수 \\(k = 8.62\\times 10^{-5}\\ \\mathrm{eV/(atom\\cdot K)}\\)), \\(T\\)는 반드시 **절대온도(\\(\\mathrm{K} = ^\\circ\\mathrm{C} + 273\\))**입니다.\n\n5장의 공공 형성과 직결해 보면 왜 \\(D\\)가 온도에 그토록 민감한지 투명하게 보입니다. 공공 확산에서는 이웃에 공공이 존재할 확률 \\(\\exp\\left(-\\frac{Q_v}{RT}\\right)\\)과 원자가 에너지 장벽을 넘을 확률 \\(\\exp\\left(-\\frac{Q_m}{RT}\\right)\\)이 곱해지므로 \\(Q_d = Q_v + Q_m\\)이 됩니다. 예를 들어 \\(\\gamma\\text{-Fe}\\) 속 탄소는 온도를 \\(900\\ ^\\circ\\mathrm{C}\\)에서 \\(1000\\ ^\\circ\\mathrm{C}\\)로 겨우 \\(100\\ ^\\circ\\mathrm{C}\\) 올렸을 뿐인데 확산계수가 \\(3.3\\)배 가까이 뛰어오릅니다.",
+            "stageState": {
+              "assetId": "fig-06-arrhenius-plot",
+              "focusLayers": [
+                "axes",
+                "arrhenius-slope"
+              ],
+              "dimOthers": false,
+              "focusNote": "가로축 역절대온도가 왼쪽(고온)으로 갈수록 확산계수 D가 지수적으로 급증하여 직선으로 올라갑니다."
+            },
+            "rigor": {
+              "title": "확산계수의 아레니우스 식",
+              "chunks": [
+                "D = D_0\\exp\\!\\left(-\\frac{Q_d}{RT}\\right)"
+              ],
+              "items": [
+                "단위 짝짓기: \\(Q_d\\)가 \\(\\mathrm{kJ/mol}\\)로 주어지면 \\(10^3\\)을 곱해 \\(\\mathrm{J/mol}\\)로 바꾼 뒤 \\(R = 8.314\\ \\mathrm{J/(mol\\cdot K)}\\)와 짝지어야 합니다.",
+                "절대온도 필수: 섭씨 온도를 그대로 넣으면 지수가 틀어져 자릿수 단위의 치명적 오차가 납니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-diffusion-arrhenius-b2",
+            "anchor": "아레니우스 식의 양변에 로그를 취하면 \\(\\ln D\\) 대 \\(\\frac{1}{T}\\) 직선의 기울기는 \\(-\\frac{Q_d}{R}\\)인 반면 상용로그 \\(\\log_{10} D\\) 직선의 기울기는 \\(-\\frac{Q_d}{2.303 R}\\)이므로 밑 변환 인자 \\(2.303\\)을 정확히 구분해야 합니다.",
+            "prose": "실험으로 두 온도 \\(T_1, T_2\\)에서 확산계수 \\(D_1, D_2\\)를 측정하면 양변에 로그를 취해 미지의 \\(Q_d\\)와 \\(D_0\\)를 역산할 수 있습니다. 이때 **자연로그(\\(\\ln\\))와 상용로그(\\(\\log_{10}\\))의 기울기 차이**가 시험과 실무에서 가장 흔한 함정입니다.\n\n\\(\\ln D = \\ln D_0 - \\frac{Q_d}{R}\\left(\\frac{1}{T}\\right), \\qquad \\log_{10} D = \\log_{10} D_0 - \\frac{Q_d}{2.303 R}\\left(\\frac{1}{T}\\right)\\)\n\n따라서 두 측정점 \\((T_1, D_1)\\)과 \\((T_2, D_2)\\)로부터 활성화 에너지 \\(Q_d\\)를 구하는 공식은 다음과 같습니다.\n\n\\(Q_d = \\frac{R T_1 T_2}{T_2 - T_1}\\ln\\!\\left(\\frac{D_2}{D_1}\\right) = \\frac{2.303 R T_1 T_2}{T_2 - T_1}\\log_{10}\\!\\left(\\frac{D_2}{D_1}\\right)\\)\n\n활성화 에너지 \\(Q_d\\)를 구한 뒤에는 한 측정점을 \\(D_0 = D_1 \\exp\\left(\\frac{Q_d}{R T_1}\\right)\\)에 대입해 \\(D_0\\)를 확정하고, 두 번째 점 \\(D_2\\)로 되대입해 일치 여부를 검산합니다. 그래프가 가파를수록(기울기 절댓값이 클수록) 활성화 에너지 \\(Q_d\\)가 크며, 동일한 온도 변화에 대해 확산계수가 더 민감하게 바뀝니다.\n\n또한 고온 금속 온도(\\(T \\sim 1000\\ \\mathrm{K}\\))에서는 \\(\\frac{1}{T}\\)가 \\(0.001\\ \\mathrm{K^{-1}}\\)처럼 너무 작아지므로 실제 그래프 가로축은 \\(1000\\)을 곱한 \\(\\frac{1000}{T}\\) 눈금을 씁니다(예: 눈금 \\(1.0 \\Rightarrow T = 1000\\ \\mathrm{K}\\)). 가로축 눈금 그대로 기울기를 읽을 때는 분모의 \\(1000\\)(\\(10^{-3}\\ \\mathrm{K^{-1}}\\)) 환산을 반드시 챙겨야 \\(\\mathrm{J/mol} \\leftrightarrow \\mathrm{kJ/mol}\\) \\(1000\\)배 실수를 막을 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-06-arrhenius-plot",
+              "focusLayers": [
+                "axes",
+                "arrhenius-slope"
+              ],
+              "dimOthers": false,
+              "focusNote": "기울기가 가파른 Fe 자체확산(큰 활성화 에너지)과 완만한 C 침입형 확산(작은 활성화 에너지)의 차이를 직선 기울기로 읽습니다."
+            }
+          },
+          {
+            "id": "sec-diffusion-arrhenius-b3",
+            "anchor": "912 °C에서 FCC는 팔면체 방이 넓어 탄소 고용도가 100배 크지만, BCC는 방 바닥에서 길목 문턱까지 장벽(\\(Q_d\\))이 절반이라 개별 탄소 이동 속도(\\(D\\))가 약 27배 빠르며 결함이 많을수록 단축 경로가 열립니다.",
+            "prose": "확산계수 \\(D\\)는 온도뿐만 아니라 **모재의 결정 구조와 결함 밀도**에도 크게 좌우됩니다. 좌측 아레니우스 도판의 \\(912\\ ^\\circ\\mathrm{C}\\)(\\(1185\\ \\mathrm{K}\\)) 수직선에서 철의 확산 곡선이 수직으로 뚝 끊어지며 점프하는 현상이 그 대표 증거입니다.\n\n- **고용도(방 크기)와 확산 속도(문턱 높이 차 \\(Q_d\\))의 역설 구분:** [[ch05:sec-vacancy|5장]]의 고용체 원리에서 배웠듯 **FCC(\\(\\gamma\\text{-Fe}\\))**는 팔면체 침입형 '방' 자체가 넓고 깊어(\\(r_{\\text{oct}} = 0.414R\\)) 탄소 수용량인 **고용도(\\(2.14\\ \\mathrm{wt\\%}\\))**가 훨씬 크지만, 조밀 평면 사이의 '길목(안부점)'을 비집고 넘어가는 에너지 낙차(\\(Q_d = 148\\ \\mathrm{kJ/mol}\\))가 큽니다. 반면 **BCC(\\(\\alpha\\text{-Fe}\\))**는 방 자체는 좁고 얕아(\\(r_{\\text{oct}} = 0.155R\\)) 고용도(\\(0.022\\ \\mathrm{wt\\%}\\))는 극히 낮지만, 격자 전체 충전율(\\(\\mathrm{APF} = 0.68\\))과 배위수(\\(8\\))가 낮고 인접 자리 간 점프 거리가 짧아 방 바닥에서 길목 문턱까지 넘어야 할 장벽(\\(Q_d = 80\\ \\mathrm{kJ/mol}\\))이 절반 수준입니다. 따라서 일단 들어온 탄소 한 개의 이동 속도(\\(D\\))는 \\(912\\ ^\\circ\\mathrm{C}\\)에서 BCC가 약 \\(27\\)배 빠르지만, 실제 산업 침탄 공정은 표면과 심부 사이에 큰 농도차 \\(\\Delta C\\)를 만들 높은 고용도가 필요하므로 \\(\\gamma\\text{-Fe}\\) 온도역(\\(900 \\sim 950\\ ^\\circ\\mathrm{C}\\))에서 수행합니다.\n- **단축 확산 경로(short-circuit diffusion):** 하단 미세조직 단면처럼 결정 내부의 결함 부위는 원자가 느슨하게 배열되어 이동 장벽이 낮습니다. 확산 속도는 **격자 내부 < 전위 코어(파이프 확산) < 결정립계 < 자유표면** 순으로 빨라지므로, 결정립이 미세한 다결정 재료는 결정립계 고속도로 면적이 넓어 저온에서 확산이 훨씬 빠릅니다.",
+            "stageState": {
+              "assetId": "causal-ch06-diffusion",
+              "step": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-arrhenius-plot",
+            "kind": "illustrative",
+            "numericLabels": "intentional",
+            "title": "철 계의 아레니우스 확산 직선도, 912 °C 동소변태 점프 및 단축 확산 단면",
+            "caption": "역절대온도에 1000을 곱한 가로축과 확산계수의 상용로그를 사용했습니다. 확산계수의 단위는 m²/s입니다. 912 °C에서 BCC 철의 탄소 확산계수는 FCC 철의 약 27배입니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 10 640 572' role='img' aria-label='철 계의 아레니우스 확산 직선도와 912도 동소변태 점프 및 결정립계 단축 확산 경로 단면 도해'><text data-emph='title' x='320' y='30' text-anchor='middle' font-size='17.5' font-weight='700' fill='#20242b'>아레니우스 확산 직선도, 912 °C 변태 점프 및 단축 확산 단면</text><g data-layer='axes'><rect data-group='body' x='16' y='44' width='608' height='330' rx='8' fill='#fcfaf5' stroke='#cbd5e1' stroke-width='1.4'/><line x1='103.000' y1='95.000' x2='103.000' y2='283.000' stroke='#475569' stroke-width='1.4'/><line x1='103.000' y1='283.000' x2='468.000' y2='283.000' stroke='#475569' stroke-width='1.4'/><line x1='99.000' y1='95.000' x2='107.000' y2='95.000' stroke='#475569' stroke-width='1.1'/><text x='82.00' y='100.00' font-size='15.75' fill='#475569' text-anchor='end'>−8</text><line x1='99.000' y1='135.286' x2='107.000' y2='135.286' stroke='#475569' stroke-width='1.1'/><text x='82.00' y='140.29' font-size='15.75' fill='#475569' text-anchor='end'>−11</text><line x1='99.000' y1='175.571' x2='107.000' y2='175.571' stroke='#475569' stroke-width='1.1'/><text x='82.00' y='180.57' font-size='15.75' fill='#475569' text-anchor='end'>−14</text><line x1='99.000' y1='215.857' x2='107.000' y2='215.857' stroke='#475569' stroke-width='1.1'/><text x='82.00' y='220.86' font-size='15.75' fill='#475569' text-anchor='end'>−17</text><line x1='99.000' y1='256.143' x2='107.000' y2='256.143' stroke='#475569' stroke-width='1.1'/><text x='82.00' y='261.14' font-size='15.75' fill='#475569' text-anchor='end'>−20</text><text x='81.00' y='77.00' font-size='15.75' fill='#475569' text-anchor='end'>lg D</text><line x1='121.879' y1='279.000' x2='121.879' y2='287.000' stroke='#475569' stroke-width='1.4'/><text x='121.88' y='307.00' font-size='15.75' fill='#475569' text-anchor='middle'>0.75</text><line x1='180.960' y1='279.000' x2='180.960' y2='287.000' stroke='#b85f28' stroke-width='1.4'/><text x='180.96' y='307.00' font-size='15.75' fill='#b85f28' text-anchor='middle'>0.844</text><line x1='279.207' y1='279.000' x2='279.207' y2='287.000' stroke='#475569' stroke-width='1.4'/><text x='279.21' y='307.00' font-size='15.75' fill='#475569' text-anchor='middle'>1.00</text><line x1='373.603' y1='279.000' x2='373.603' y2='287.000' stroke='#475569' stroke-width='1.4'/><text x='373.60' y='307.00' font-size='15.75' fill='#475569' text-anchor='middle'>1.15</text><line x1='468.000' y1='279.000' x2='468.000' y2='287.000' stroke='#475569' stroke-width='1.4'/><text x='468.00' y='307.00' font-size='15.75' fill='#475569' text-anchor='middle'>1.30</text><text x='285.50' y='332.00' font-size='15.75' fill='#475569' text-anchor='middle'>역절대온도 × 1000</text><text x='180.96' y='77.00' font-size='15.75' fill='#b85f28' text-anchor='middle'>912 °C</text><text x='323.26' y='77.00' font-size='15.75' fill='#20242b' text-anchor='middle'>α-Fe</text><text x='128.17' y='77.00' font-size='15.75' fill='#20242b' text-anchor='middle'>γ-Fe</text></g><g data-layer='arrhenius-slope'><line x1='180.960' y1='118.287' x2='468.000' y2='143.883' stroke='#b85f28' stroke-width='2.8'/><line x1='103.000' y1='124.605' x2='180.960' y2='137.466' stroke='#b85f28' stroke-width='2.8'/><line x1='180.960' y1='183.861' x2='468.000' y2='264.168' stroke='#2f6690' stroke-width='2.8'/><line x1='103.000' y1='188.763' x2='180.960' y2='213.442' stroke='#2f6690' stroke-width='2.8'/><text x='483.00' y='148.88' font-size='15.75' fill='#b85f28' text-anchor='start'>C 침입형 확산</text><text x='483.00' y='269.17' font-size='15.75' fill='#2f6690' text-anchor='start'>Fe 자체확산</text></g><g data-layer='allotropic-jump'><line x1='180.960' y1='95.000' x2='180.960' y2='113.287' stroke='#475569' stroke-width='1.1' stroke-dasharray='4 5' class='guide'/><line x1='180.960' y1='142.466' x2='180.960' y2='178.861' stroke='#475569' stroke-width='1.1' stroke-dasharray='4 5' class='guide'/><line x1='180.960' y1='218.442' x2='180.960' y2='278.000' stroke='#475569' stroke-width='1.1' stroke-dasharray='4 5' class='guide'/><circle cx='180.960' cy='118.287' r='4' fill='#b85f28'/><circle cx='180.960' cy='137.466' r='4' fill='#b85f28'/><line x1='180.960' y1='118.287' x2='180.960' y2='137.466' stroke='#b85f28' stroke-width='2'/><text x='483.00' y='123.88' font-size='15.75' fill='#b85f28' text-anchor='start'>변태점 약 27배</text><circle cx='180.960' cy='183.861' r='4' fill='#2f6690'/><circle cx='180.960' cy='213.442' r='4' fill='#2f6690'/><line x1='180.960' y1='183.861' x2='180.960' y2='213.442' stroke='#2f6690' stroke-width='2'/><text x='483.00' y='244.17' font-size='15.75' fill='#2f6690' text-anchor='start'>변태점 약 160배</text></g><g data-layer='short-circuit'><rect data-group='body' x='16' y='381' width='608' height='197' rx='8' fill='#fffaf5' stroke='#e2cbb5' stroke-width='1.4'/><text x='320' y='406' text-anchor='middle' font-size='15.75' font-weight='700' fill='#20242b'>단축 확산 경로 미세조직 단면 (D<tspan baseline-shift='sub' font-size='13.4'>격자</tspan> &lt; D<tspan baseline-shift='sub' font-size='13.4'>전위</tspan> &lt; D<tspan baseline-shift='sub' font-size='13.4'>결정립계</tspan> &lt; D<tspan baseline-shift='sub' font-size='13.4'>표면</tspan>)</text><line x1='74' y1='430' x2='232' y2='430' stroke='#c2410c' stroke-width='3.0' stroke-linecap='butt'/><path d='M232 425 L232 435 L244 430 Z' fill='#c2410c' stroke='#c2410c' stroke-width='0.75' stroke-linejoin='round'/><text x='418' y='434' text-anchor='middle' font-size='15.75' font-weight='700' fill='#c2410c'>① 자유표면 확산 (결합 끊김, 최속)</text><rect x='38' y='446' width='564' height='90' fill='#e8eff6' stroke='#3a5a78' stroke-width='1.8'/><path d='M 292 446 L 302 472 L 288 502 L 306 536' fill='none' stroke='#b85f28' stroke-width='3.0'/><path d='M 304 446 L 314 472 L 300 502 L 318 536' fill='none' stroke='#b85f28' stroke-width='1.4' stroke-dasharray='4 3' class='guide'/><line x1='298' y1='456' x2='298' y2='512' stroke='#b85f28' stroke-width='2.6' stroke-linecap='butt'/><path d='M293.5 512 L302.5 512 L298 523 Z' fill='#b85f28' stroke='#b85f28' stroke-width='0.75' stroke-linejoin='round'/><text x='396' y='484' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b85f28'>② 결정립계 경로</text><line x1='494' y1='460' x2='494' y2='488' stroke='#0f766e' stroke-width='2.4'/><line x1='480' y1='488' x2='508' y2='488' stroke='#0f766e' stroke-width='2.4'/><line x1='516' y1='488' x2='562' y2='488' stroke='#0f766e' stroke-width='2.2' stroke-linecap='butt'/><path d='M562 483.5 L562 492.5 L573 488 Z' fill='#0f766e' stroke='#0f766e' stroke-width='0.75' stroke-linejoin='round'/><text x='524' y='522' text-anchor='middle' font-size='15.75' font-weight='700' fill='#0f766e'>③ 전위 코어</text><circle cx='78' cy='476' r='8' fill='#cbd9e6' stroke='#3a5a78' stroke-width='1.4'/><circle cx='122' cy='476' r='8' fill='#2f6690' stroke='#1d4363' stroke-width='1.6'/><circle cx='178' cy='476' r='8' fill='#ffffff' stroke='#64748b' stroke-width='1.4' stroke-dasharray='3 2'/><line x1='132' y1='476' x2='154' y2='476' stroke='#2f6690' stroke-width='2.0' stroke-linecap='butt'/><path d='M154 472 L154 480 L164 476 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='152' y='522' text-anchor='middle' font-size='15.75' fill='#334155'>④ 격자 내부 (조밀, 최느림)</text><text x='320' y='564' text-anchor='middle' font-size='15.75' fill='#475569'>원자 배열이 느슨한 결함일수록 이동 장벽이 낮아 확산이 빠름</text></g></svg>",
+            "groundClass": "other",
+            "rationale": "표 2의 네 확산계에 같은 역온도·상용로그 좌표 변환을 적용해 변태점 양쪽의 기울기와 점프 배율을 비교한다."
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-ch06-04",
+            "belief": "고온 상인 \\(\\gamma\\text{-Fe}\\)(FCC)가 저온 상인 \\(\\alpha\\text{-Fe}\\)(BCC)보다 같은 온도에서 항상 확산이 빠르다고 착각하기 쉽습니다.",
+            "refute": "동일 온도(\\(912\\ ^\\circ\\mathrm{C}\\))에서는 열린 BCC(\\(\\alpha\\text{-Fe}\\))가 조밀한 FCC(\\(\\gamma\\text{-Fe}\\))보다 확산계수가 수십에서 백 배 이상 큽니다.",
+            "why": "BCC의 원자충전율(\\(0.68\\))이 FCC(\\(0.74\\))보다 낮아 원자가 지나갈 열린 공간이 더 넓기 때문입니다.",
+            "model": "가스 침탄을 \\(\\gamma\\text{-Fe}\\) 영역(\\(900 \\sim 950\\ ^\\circ\\mathrm{C}\\))에서 수행하는 까닭은 확산계수가 아니라 FCC의 높은 탄소 고용 한도(최대 \\(2.14\\ \\mathrm{wt\\%}\\)) 때문입니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-sec-arr-01",
+            "title": "자연로그 대 상용로그 아레니우스 기울기",
+            "prompt": "\\(\\ln D\\) 대 \\(\\frac{1}{T}\\) 그래프의 기울기와 \\(\\log_{10} D\\) 대 \\(\\frac{1}{T}\\) 그래프의 기울기는 각각 어떻게 표현되나요?",
+            "answer": "\\(\\ln D\\) 그래프의 기울기는 \\(-\\frac{Q_d}{R}\\)이고, \\(\\log_{10} D\\) 그래프의 기울기는 \\(-\\frac{Q_d}{2.303 R}\\)입니다.",
+            "items": [
+              {
+                "label": "\\(\\ln D\\) 대 \\(\\frac{1}{T}\\) 직선 기울기",
+                "blank": "\\(-\\frac{Q_d}{R}\\)"
+              },
+              {
+                "label": "\\(\\log_{10} D\\) 대 \\(\\frac{1}{T}\\) 직선 기울기",
+                "blank": "\\(-\\frac{Q_d}{2.303 R}\\)"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-arr-02",
+            "title": "같은 온도에서 BCC 철과 FCC 철의 확산 속도",
+            "prompt": "동소변태 온도 \\(912\\ ^\\circ\\mathrm{C}\\)에서 \\(\\alpha\\text{-Fe}\\)(BCC)와 \\(\\gamma\\text{-Fe}\\)(FCC) 중 어느 상의 확산계수가 더 크며 그 구조적 이유는 무엇인가요?",
+            "answer": "BCC 구조인 \\(\\alpha\\text{-Fe}\\)의 확산계수가 더 큽니다. BCC는 원자충전율(0.68)이 FCC(0.74)보다 낮아 원자가 움직일 열린 공간이 더 넓기 때문입니다.",
+            "items": [
+              {
+                "label": "\\(912\\ ^\\circ\\mathrm{C}\\)에서 확산계수가 더 큰 상",
+                "blank": "\\(\\alpha\\text{-Fe}\\) (BCC)"
+              },
+              {
+                "label": "구조적 근거(원자충전율)",
+                "blank": "APF 0.68 < 0.74 (열린 격자)"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-arr-03",
+            "title": "단축 확산 경로의 속도 순서",
+            "prompt": "격자 내부, 전위 코어, 결정립계, 자유표면 네 경로를 확산계수 \\(D\\)가 작은 것부터 큰 순서대로 배열하세요.",
+            "answer": "격자 내부 < 전위 코어 < 결정립계 < 자유표면 순으로 원자 배열이 느슨해질수록 활성화 에너지가 낮아져 확산이 빨라집니다.",
+            "items": [
+              {
+                "label": "확산계수 \\(D\\) 오름차순(느림 → 빠름)",
+                "blank": "격자 < 전위 < 결정립계 < 표면"
+              }
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "아레니우스 두 온도 역산과 결정 구조 점프 판정",
+          "prompt": "두 온도 \\(T_1, T_2\\) [\\(^\\circ\\mathrm{C}\\)]의 확산계수 \\(D_1, D_2\\)가 주어졌을 때 \\(Q_d\\)를 구하는 올바른 식과 \\(912\\ ^\\circ\\mathrm{C}\\) 철의 확산계수 방향을 고르시오.",
+          "slot1Label": "① 두 점 측정값에서 활성화 에너지 \\(Q_d\\) 역산식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "온도를 \\(\\mathrm{K}\\)로 환산한 뒤 \\(Q_d = \\frac{R T_1 T_2}{T_2 - T_1}\\ln\\left(\\frac{D_2}{D_1}\\right)\\)을 적용합니다"
+            },
+            {
+              "id": "b",
+              "label": "두 절대온도 \\(T_1, T_2\\)를 쓰되 상용로그 변환 계수를 혼동해 자연로그 \\(\\ln\\left(\\frac{D_2}{D_1}\\right)\\) 식에 \\(2.303 R\\)을 추가로 곱해 \\(Q_d\\)를 계산합니다"
+            },
+            {
+              "id": "c",
+              "label": "섭씨 온도 차 \\(T_2 - T_1\\)으로 \\(\\ln\\left(\\frac{D_2}{D_1}\\right)\\)을 나눕니다"
+            }
+          ],
+          "ans1": "a",
+          "slot2Label": "② 912 °C에서 \\(\\alpha\\text{-Fe}\\)(BCC)와 \\(\\gamma\\text{-Fe}\\)(FCC)의 확산계수 비교",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "APF가 낮은 열린 BCC \\(\\alpha\\text{-Fe}\\)의 확산계수가 조밀한 FCC \\(\\gamma\\text{-Fe}\\)보다 훨씬 큽니다"
+            },
+            {
+              "id": "y",
+              "label": "FCC는 배위수가 \\(12\\)로 BCC(\\(8\\))보다 크고 팔면체 침입형 자리도 넓으므로, 동소변태 온도에서도 FCC 감마 철의 확산계수가 더 큽니다"
+            },
+            {
+              "id": "z",
+              "label": "같은 온도이므로 결정 구조가 바뀌어도 확산계수는 연속적으로 같습니다"
+            }
+          ],
+          "ans2": "x",
+          "okMsg": "자연로그에는 R, 상용로그에는 2.303R을 짝짓고 절대온도 K를 쓰며, 912 °C에서는 열린 BCC가 조밀 FCC보다 훨씬 빠르게 확산합니다.",
+          "errMsg": "자연로그에 2.303을 중복 곱하거나 섭씨를 쓰면 Qd가 틀어지며, FCC는 조밀 충전(APF 0.74)이라 오히려 격자 장벽이 높아집니다."
+        },
+        "workedExample": {
+          "id": "we-ch06-arrhenius-fe",
+          "title": "900 °C와 1000 °C 오스테나이트 철(γ-Fe) 내 탄소 확산계수 계산 및 배율 비교",
+          "given": "오스테나이트(\\(\\gamma\\text{-Fe}\\)) 내 탄소의 확산 상수는 \\(D_0 = 2.3\\times 10^{-5}\\ \\mathrm{m^2/s}\\), \\(Q_d = 148\\ \\mathrm{kJ/mol}\\)입니다(\\(R = 8.314\\ \\mathrm{J/(mol\\cdot K)}\\)). \\(900\\ ^\\circ\\mathrm{C}\\)와 \\(1000\\ ^\\circ\\mathrm{C}\\)에서의 확산계수 및 증가 배율을 구하시오.",
+          "objectives": [
+            "ch06-lo5"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — \\(T_1 = 900 + 273 = 1173\\ \\mathrm{K}\\)와 \\(Q_d = 1.48\\times 10^{5}\\ \\mathrm{J/mol}\\)을 대입한 \\(900\\ ^\\circ\\mathrm{C}\\) 확산계수 \\(D(900\\ ^\\circ\\mathrm{C})\\)는 ___BLANK_1___ 입니다.",
+              "ans": "\\(5.90\\times 10^{-12}\\ \\mathrm{m^2/s}\\)",
+              "explain": "\\(\\frac{Q_d}{RT_1} = \\frac{1.48\\times 10^{5}}{(8.314)(1173)} = 15.176\\)이므로 \\(D_1 = (2.3\\times 10^{-5})e^{-15.176} = 5.90\\times 10^{-12}\\ \\mathrm{m^2/s}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — \\(T_2 = 1000 + 273 = 1273\\ \\mathrm{K}\\)에서의 확산계수 \\(D(1000\\ ^\\circ\\mathrm{C})\\)와 두 값의 배율 \\(\\frac{D_2}{D_1}\\)은 ___BLANK_2___ 입니다.",
+              "ans": "\\(1.94\\times 10^{-11}\\ \\mathrm{m^2/s}\\), 약 \\(3.29\\)배",
+              "explain": "\\(\\frac{Q_d}{RT_2} = \\frac{1.48\\times 10^{5}}{(8.314)(1273)} = 13.984\\)이므로 \\(D_2 = (2.3\\times 10^{-5})e^{-13.984} = 1.94\\times 10^{-11}\\ \\mathrm{m^2/s}\\)이며, 배율은 \\(\\exp(15.176 - 13.984) = 3.29\\)배입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-diffusion-engineering",
+        "num": "6.5절",
+        "heading": "공정 설계 응용과 후속 장 연결: 기어 침탄, 반도체 도핑, 소결 및 11장 TTT C-곡선",
+        "topicTag": "기어 표면 침탄 역설계, 온도와 결정립 조대화 맞바꿈, 크리프, 소결, 2단계 반도체 도핑, 11장 TTT C-곡선",
+        "defaultAsset": "fig-06-gear-case-hardening",
+        "assets": [
+          "fig-06-gear-case-hardening",
+          "causal-ch06-diffusion"
+        ],
+        "beats": [
+          {
+            "id": "sec-diffusion-engineering-b1",
+            "anchor": "변속기 기어의 표면 침탄은 고탄소 마텐자이트 표층의 내마모성과 저탄소 심부의 파괴인성을 양립시키며, 침탄 온도 선정에서는 공정 시간 단축과 결정립 조대화 및 열변형 사이의 맞바꿈을 제어해야 합니다.",
+            "prose": "자동차 변속기 기어처럼 치면이 반복 접촉 마모와 굽힘 피로를 동시에 받는 부품은 처음부터 고탄소강으로 통째로 만들면 충격 하중에서 쉽게 부러집니다. 그래서 **저탄소강(\\(0.15 \\sim 0.25\\ \\mathrm{wt\\%\\ C}\\))**으로 기어를 가공한 뒤 오스테나이트 온도 영역(\\(900 \\sim 950\\ ^\\circ\\mathrm{C}\\))의 탄소 분위기에서 **가스 침탄(gas carburizing)**을 실시해 표면 약 \\(0.5 \\sim 1.5\\ \\mathrm{mm}\\) 깊이까지만 탄소를 \\(0.8 \\sim 1.2\\ \\mathrm{wt\\%}\\)로 높이고 담금질합니다.\n\n- **표면 경화층(case):** 고탄소 마텐자이트가 형성되어 높은 표면 경도와 내마모성을 확보하며, 마텐자이트 부피 팽창이 표면에 **압축 잔류응력**을 남겨 피로 균열 개시를 억제합니다.\n- **심부 코어(core):** 저탄소 상태가 유지되어 높은 파괴인성으로 충격 하중을 흡수합니다.\n- **공정 설계의 맞바꿈(«얻으면 내줍니다»):** 아레니우스 식에 따라 침탄 온도를 \\(1000\\ ^\\circ\\mathrm{C}\\) 이상으로 무작정 높이면 \\(D\\)가 커져 침탄 시간은 크게 줄어들지만, 오스테나이트 **결정립이 급격히 조대화**되고 담금질 시 기어 치형 **열변형(distortion)**과 잔류 오스테나이트가 늘어 품질이 무너집니다.",
+            "stageState": {
+              "assetId": "causal-ch06-diffusion",
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-diffusion-engineering-b2",
+            "anchor": "고체 내 확산은 9장의 고온 크리프 변형, 12장의 분말 소결 목 성장, 그리고 반도체 실리콘 웨이퍼의 2단계(선증착 → 드라이브인) 도핑 공정을 지배하는 공통 물리 기구입니다.",
+            "prose": "확산 원리는 강재 열처리를 넘어 기계재료 후반부 전역과 첨단 제조 공정으로 곧바로 확장됩니다.\n\n- **9장 고온 크리프(creep):** 융점의 \\(0.4 T_m\\) 이상 고온에서 하중을 받는 터빈 블레이드는 전위가 공공 확산을 통해 장애물을 넘어 올라가는 상승(climb) 운동을 일으켜 시간에 따라 서서히 늘어납니다.\n- **12장 분말 소결(sintering):** 금속이나 세라믹 분말을 압축해 융점 아래로 가열하면 입자 접촉부로 원자가 표면·입계 확산해 **목(neck)이 자라고 기공이 수축**하며 치밀한 부품이 됩니다.\n- **반도체 2단계 도핑(doping):** 실리콘 웨이퍼에 붕소(\\(\\mathrm{B}\\))나 인(\\(\\mathrm{P}\\))을 주입할 때는 먼저 일정 표면 농도(\\(C_s\\))로 얕게 넣는 **선증착(predeposition, 오차함수 해)**을 수행한 뒤, 외부 공급을 끊고 고온에서 총 도핑량만 일정하게 유지하며 원하는 접합 깊이까지 밀어 넣는 **드라이브인(drive-in, 가우스 분포 해)**의 2단계로 정밀 제어합니다.",
+            "stageState": {
+              "assetId": "fig-06-gear-case-hardening",
+              "focusLayers": [
+                "gear-case",
+                "process-paths"
+              ],
+              "dimOthers": false,
+              "focusNote": "확산 법칙은 기어 침탄뿐 아니라 9장 크리프, 12장 분말 소결, 반도체 선증착-드라이브인 공정까지 하나로 관통합니다."
+            }
+          },
+          {
+            "id": "sec-diffusion-engineering-b3",
+            "anchor": "11장의 TTT 항온변태 곡선이 코 모양 C자 곡선을 이루는 이유는 고온의 핵생성 구동력 부족과 저온의 아레니우스 확산계수 급감이 맞물리기 때문이며, 마텐자이트는 확산을 우회하는 무확산 전단 변태입니다.",
+            "prose": "이 장을 [[ch05:sec-vacancy|5장]]과 11장 사이에 놓은 가장 결정적인 이유가 **11장 상변태(TTT 항온변태 곡선)**의 C자 모양에 있습니다. 고온의 오스테나이트(\\(\\gamma\\))를 공석 온도(\\(727\\ ^\\circ\\mathrm{C}\\)) 아래로 급랭해 일정 온도에서 유지할 때 펄라이트나 베이나이트로 바뀌는 속도는 두 요인의 곱으로 정해집니다.\n\n1. **공석 온도 바로 아래(고온, 작은 과냉도):** 확산계수 \\(D\\)는 매우 크지만 열역학적 **과냉도(\\(\\Delta T\\))와 핵생성 구동력이 부족**해 변태가 느리게 진행됩니다.\n2. **매우 낮은 온도(큰 과냉도):** 핵생성 구동력은 넘치지만 아레니우스 식 \\(D = D_0\\exp\\left(-\\frac{Q_d}{RT}\\right)\\)에 따라 **원자 확산이 사실상 동결**되어 탄소 원자가 시멘타이트로 모이지 못하므로 변태가 다시 느려집니다.\n3. **중간 온도 코(nose)와 마텐자이트(\\(M_s\\)):** 두 상반된 효과가 균형을 이루는 중간 온도(약 \\(540\\ ^\\circ\\mathrm{C}\\))에서 변태 속도가 최대인 C-곡선의 코가 형성됩니다. 이 코를 피해 물이나 기름으로 급랭해 \\(M_s\\) 온도 아래로 내려가면 탄소 원자가 확산할 시간이 **0초**가 되어 격자 전체가 한꺼번에 비틀리는 **무확산(diffusionless) 마텐자이트 변태**가 일어납니다.",
+            "stageState": {
+              "assetId": "fig-06-gear-case-hardening",
+              "focusLayers": [
+                "ttt-bridge"
+              ],
+              "dimOthers": false,
+              "focusNote": "TTT C-곡선의 상단은 핵생성 구동력 부족, 하단은 6장 아레니우스 확산 동결이 만들며 Ms 아래는 무확산 마텐자이트 영역입니다."
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-gear-case-hardening",
+            "kind": "illustrative",
+            "title": "기어 치면 침탄 경화층 설계와 11장 TTT C-곡선 확산 연결",
+            "caption": "침탄 기어는 표층 고탄소 경화층과 심부 저탄소 코어를 조합하며, 확산 속도론은 소결, 도핑, 11장 TTT C-곡선의 물리적 바탕이 됩니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 11.9 640 390.6' role='img' aria-label='기어 치면 침탄 경화층 단면, 소결 및 반도체 도핑 응용, 11장 TTT C-곡선의 확산 지배 영역 연결'><text data-emph='title' x='320' y='30' text-anchor='middle' font-size='17.5' font-weight='700' fill='#20242b'>기어 침탄 경화층 설계와 11장 TTT C-곡선 확산 연결</text><g data-layer='gear-case'><rect data-group='body' x='16' y='48' width='296' height='222' rx='8' fill='#fcfaf5' stroke='#cbd5e1' stroke-width='1.4'/><text x='164' y='74' text-anchor='middle' font-size='15.75' font-weight='700' fill='#20242b'>기어 치면 침탄 단면</text><path d='M 46 218 L 86 218 L 108 116 L 220 116 L 242 218 L 282 218 L 282 256 L 46 256 Z' fill='#334155' stroke='#1e293b' stroke-width='1.8' stroke-linejoin='round'/><path d='M 66 234 L 102 234 L 122 136 L 206 136 L 226 234 L 262 234 L 262 256 L 66 256 Z' fill='#e2e8f0' stroke='#64748b' stroke-width='1.4' stroke-linejoin='round'/><text x='164' y='102' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b85f28'>고탄소 경화층 (내마모)</text><text x='164' y='184' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690'>저탄소 심부</text><text x='164' y='212' text-anchor='middle' font-size='15.75' fill='#334155'>(높은 인성)</text></g><g data-layer='process-paths'><rect data-group='body' x='16' y='284' width='296' height='114' rx='8' fill='#fffaf5' stroke='#e2cbb5' stroke-width='1.4'/><text x='164' y='313' text-anchor='middle' font-size='15.75' font-weight='700' fill='#b85f28'>확산 공정 확장</text><text x='164' y='355' text-anchor='middle' font-size='15.75' fill='#334155'>9장 크리프, 12장 소결</text><text x='164' y='379' text-anchor='middle' font-size='15.75' fill='#334155'>반도체 선증착 → 드라이브인</text></g><g data-layer='ttt-bridge'><rect data-group='body' x='328' y='48' width='296' height='350' rx='8' fill='#fcfaf5' stroke='#cbd5e1' stroke-width='1.4'/><text x='476' y='74' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2f6690'>11장 TTT C-곡선 연결</text><line x1='368.0' y1='344.0' x2='368.0' y2='112.0' stroke='#334155' stroke-width='1.8' stroke-linecap='butt'/><path d='M363.6 112.0 L372.4 112.0 L368.0 102.0 Z' fill='#334155' stroke='#334155' stroke-width='0.75' stroke-linejoin='round'/><line x1='368.0' y1='344.0' x2='596.0' y2='344.0' stroke='#334155' stroke-width='1.8' stroke-linecap='butt'/><path d='M596.0 339.6 L596.0 348.4 L606.0 344.0 Z' fill='#334155' stroke='#334155' stroke-width='0.75' stroke-linejoin='round'/><text x='352' y='112' text-anchor='end' font-size='15.75' font-weight='700' fill='#20242b'>T</text><text x='604' y='374' text-anchor='end' font-size='15.75' font-weight='700' fill='#20242b'>log t</text><path d='M 526 112 C 424 132 414 196 440 218 C 464 240 500 264 562 276' fill='none' stroke='#2f6690' stroke-width='2.8'/><circle cx='426' cy='194' r='5' fill='#b85f28'/><text x='446' y='198' text-anchor='start' font-size='15.75' font-weight='700' fill='#b85f28'>코 (최대 속도)</text><text x='546' y='152' text-anchor='middle' font-size='15.75' fill='#475569'>고온: 핵생성 약</text><text x='548' y='244' text-anchor='middle' font-size='15.75' fill='#2f6690'>저온: 확산 동결</text><line x1='368' y1='306' x2='598' y2='306' stroke='#dc2626' stroke-width='2.0' stroke-dasharray='6 4' class='guide'/><text x='484' y='330' text-anchor='middle' font-size='15.75' font-weight='700' fill='#dc2626'>M<tspan baseline-shift='sub' font-size='13.4'>s</tspan> 아래: 무확산 변태</text></g></svg>",
+            "groundClass": "process",
+            "rationale": "6.5절 기어 표면 경화 단면, 공정 확장, 11장 TTT C-곡선의 확산 동결 연결을 3개 포커스 레이어로 작도."
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-ch06-05",
+            "belief": "과냉각이 커질수록 열역학적 구동력이 커지므로 상변태 속도도 계속 빨라진다고 단정하기 쉽습니다.",
+            "refute": "TTT 곡선의 코(nose) 온도 아래에서는 과냉각이 커져도 변태 속도가 오히려 급격히 느려집니다.",
+            "why": "온도가 낮아질수록 아레니우스 확산계수 \\(D = D_0\\exp\\left(-\\frac{Q_d}{RT}\\right)\\)가 지수적으로 급감해 원자가 장거리 이동을 못 하기 때문입니다.",
+            "model": "저온 영역에서는 확산 동결이 지배해 변태가 지연되며, \\(M_s\\) 이하에서는 무확산 전단 변태인 마텐자이트가 형성됩니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-sec-eng-01",
+            "title": "기어 침탄에서 표층과 심부의 역할 분담",
+            "prompt": "변속기 기어를 저탄소강으로 가공한 뒤 표면만 침탄 경화할 때 표층과 심부가 각각 담당하는 기계적 역할은 무엇인가요?",
+            "answer": "고탄소 마텐자이트 표층은 높은 경도, 내마모성, 표면 압축 잔류응력을 담당하고, 저탄소 심부는 충격 하중을 견디는 높은 파괴인성을 담당합니다.",
+            "items": [
+              {
+                "label": "고탄소 표층의 기계적 역할",
+                "blank": "내마모성, 고경도, 압축 잔류응력"
+              },
+              {
+                "label": "저탄소 심부의 기계적 역할",
+                "blank": "충격 흡수, 높은 파괴인성"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-eng-02",
+            "title": "반도체 선증착과 드라이브인의 경계 조건 차이",
+            "prompt": "반도체 2단계 도핑에서 1단계 선증착과 2단계 드라이브인은 외부 불순물 공급 조건이 어떻게 다른가요?",
+            "answer": "선증착은 표면 농도 \\(C_s\\)를 일정하게 유지하며 불순물을 공급하고, 드라이브인은 외부 공급을 차단해 웨이퍼 내 총 불순물 양을 일정하게 유지한 채 깊이 확산시킵니다.",
+            "items": [
+              {
+                "label": "1단계 선증착의 경계 조건",
+                "blank": "표면 농도 \\(C_s\\) 일정"
+              },
+              {
+                "label": "2단계 드라이브인의 보존 조건",
+                "blank": "총 불순물 양 일정"
+              }
+            ]
+          },
+          {
+            "id": "wu-sec-eng-03",
+            "title": "TTT C-곡선 하단과 마텐자이트의 확산 관계",
+            "prompt": "TTT 곡선에서 코 온도보다 낮은 영역의 변태가 느려지는 이유와 \\(M_s\\) 아래 마텐자이트 변태의 확산 유무를 말하세요.",
+            "answer": "코 아래에서는 아레니우스 확산계수 \\(D\\)가 급감해 원자 이동이 동결되므로 변태가 느려지며, \\(M_s\\) 아래 마텐자이트는 원자 확산이 없는 무확산 전단 변태입니다.",
+            "items": [
+              {
+                "label": "TTT 코 아래 변태 지연 원인",
+                "blank": "저온 확산 동결(\\(D\\) 급감)"
+              },
+              {
+                "label": "\\(M_s\\) 이하 마텐자이트의 확산 유무",
+                "blank": "무확산 전단 변태"
+              }
+            ]
+          }
+        ],
+        "firstMove": {
+          "title": "기어 침탄 역설계 변수 결합과 공정 맞바꿈 판정",
+          "prompt": "목표 깊이 \\(x\\)와 목표 탄소 농도 \\(C^*\\)가 주어진 기어 침탄 공정에서 필요한 침탄 시간 \\(t\\)를 역산하고 온도를 과도하게 올릴 때의 부작용을 고르시오.",
+          "slot1Label": "① 온도 지정 시 목표 깊이 도달 시간 \\(t\\) 역산 절차",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "아레니우스 식으로 \\(D(T)\\)를 구하고 \\(1 - \\mathrm{erf}(z) = \\frac{C^* - C_0}{C_s - C_0}\\)에서 \\(z\\)를 역조회한 뒤 \\(t = \\frac{x^2}{4Dz^2}\\)로 계산합니다"
+            },
+            {
+              "id": "b",
+              "label": "픽의 제1법칙으로 선속 \\(J\\)를 구한 뒤 기어 표면적 \\(A\\)로 나누어 시간을 구합니다"
+            },
+            {
+              "id": "c",
+              "label": "침탄 시간은 온도와 무관하게 \\(t \\propto x\\)로 선형 비례하므로 아레니우스 식이 필요 없습니다"
+            }
+          ],
+          "ans1": "a",
+          "slot2Label": "② 침탄 온도를 과도하게 높일 때 발생하는 대표적 공정 손실",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "확산 시간은 줄어들지만 오스테나이트 결정립 조대화와 담금질 열변형이 심해져 인성과 치수 정밀도가 떨어집니다"
+            },
+            {
+              "id": "y",
+              "label": "온도를 높이면 오스테나이트 격자의 열진동이 커져 탄소의 이동 경로가 막히므로 확산계수 \\(D\\)가 감소해 침탄 깊이가 얕아집니다"
+            },
+            {
+              "id": "z",
+              "label": "고온에서는 탄소가 침입형에서 치환형으로 바뀌어 표면 경도가 0이 됩니다"
+            }
+          ],
+          "ans2": "x",
+          "okMsg": "D(T)와 erf 역조회를 결합해 침탄 시간 t를 역산하며, 과도한 승온은 결정립 조대화와 변형이라는 맞바꿈을 부릅니다.",
+          "errMsg": "침탄은 비정상상태 공정이라 픽의 제2법칙 erf 해를 써야 하며, 고온에서는 D가 커지지만 결정립 조대화 위험이 커집니다."
+        },
+        "workedExample": {
+          "id": "we-ch06-gear-time",
+          "title": "950 °C 변속기 기어 가스 침탄의 목표 경화 깊이 도달 시간 역산",
+          "given": "초기 탄소 농도 \\(C_0 = 0.20\\ \\mathrm{wt\\%}\\)인 기어를 \\(950\\ ^\\circ\\mathrm{C}\\)(\\(1223\\ \\mathrm{K}\\))에서 표면 농도 \\(C_s = 1.10\\ \\mathrm{wt\\%}\\)로 가스 침탄합니다(\\(\\gamma\\text{-Fe}\\) 내 탄소 \\(D_0 = 2.3\\times 10^{-5}\\ \\mathrm{m^2/s}\\), \\(Q_d = 148\\ \\mathrm{kJ/mol}\\), \\(R = 8.314\\ \\mathrm{J/(mol\\cdot K)}\\)). 깊이 \\(x = 0.80\\ \\mathrm{mm}\\)에서 탄소 농도가 \\(0.50\\ \\mathrm{wt\\%}\\)에 도달하는 침탄 시간 \\(t\\) [\\(\\mathrm{h}\\)]를 구하시오.",
+          "objectives": [
+            "ch06-lo4",
+            "ch06-lo5",
+            "ch06-lo7"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — \\(950\\ ^\\circ\\mathrm{C}\\)(\\(1223\\ \\mathrm{K}\\))에서 \\(\\gamma\\text{-Fe}\\) 내 탄소 확산계수 \\(D\\)를 아레니우스 식으로 구하면 ___BLANK_1___ 입니다.",
+              "ans": "\\(1.10\\times 10^{-11}\\ \\mathrm{m^2/s}\\)",
+              "explain": "\\(D = (2.3\\times 10^{-5})\\exp\\left(-\\frac{1.48\\times 10^{5}}{(8.314)(1223)}\\right) = 1.097\\times 10^{-11}\\ \\mathrm{m^2/s}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — \\(\\frac{0.50 - 0.20}{1.10 - 0.20} = \\frac{1}{3} = 1 - \\mathrm{erf}(z)\\)에서 \\(\\mathrm{erf}(z) = 0.6667\\)이며, 참조표 \\(z = 0.65\\)(\\(0.6420\\))과 \\(z = 0.70\\)(\\(0.6778\\)) 사이 선형 보간으로 구한 \\(z\\)는 ___BLANK_2___ 입니다.",
+              "ans": "\\(z = 0.6845\\) (정밀값 \\(0.6841\\))",
+              "explain": "\\(z = 0.65 + (0.70 - 0.65)\\frac{0.6667 - 0.6420}{0.6778 - 0.6420} = 0.6845\\)이며, 정밀 \\(\\mathrm{erfinv}\\left(\\frac{2}{3}\\right) = 0.6841\\)과 일치합니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — \\(z = \\frac{x}{2\\sqrt{Dt}}\\)를 시간에 대해 정리한 \\(t = \\frac{x^2}{4 D z^2}\\)에 대입하면 필요한 침탄 시간은 ___BLANK_3___ 입니다.",
+              "ans": "\\(8.65\\ \\mathrm{h}\\) (\\(3.12\\times 10^4\\ \\mathrm{s}\\))",
+              "explain": "\\(t = \\frac{(0.80\\times 10^{-3})^2}{4(1.097\\times 10^{-11})(0.6841)^2} = 31156\\ \\mathrm{s} = 8.65\\ \\mathrm{h}\\)(선형 보간 \\(z = 0.6845\\) 대입 시 \\(8.64\\ \\mathrm{h}\\))입니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-fick-first",
+        "sectionRef": "sec-fick-first",
+        "kind": "derivation",
+        "topic": "정상상태 확산 선속",
+        "name": "픽의 제1법칙과 격막 통과 질량",
+        "appliesTo": "금속 격막 양면의 농도가 시간에 무관하게 일정할 때 확산 선속과 누적 투과 질량을 구할 때",
+        "latex": [
+          "J = -D\\frac{dC}{dx} = -D\\frac{C_B - C_A}{x_B - x_A}"
+        ],
+        "variables": {
+          "J": "확산 선속 [\\(\\mathrm{kg/(m^2\\cdot s)}\\)]",
+          "D": "확산계수 [\\(\\mathrm{m^2/s}\\)]",
+          "C_A, C_B": "격막 양면의 질량 농도 [\\(\\mathrm{kg/m^3}\\)]",
+          "x_B - x_A": "격막 두께 \\(\\Delta x\\) [\\(\\mathrm{m}\\)]"
+        },
+        "derivationSteps": [
+          {
+            "text": "단면적 \\(A\\)를 시간 \\(t\\) 동안 통과하는 질량 \\(M\\)으로부터 확산 선속을 정의합니다.",
+            "equations": [
+              "J = \\frac{M}{At}"
+            ]
+          },
+          {
+            "text": "정상상태에서는 격막 내부 어디서나 선속이 같으므로 농도 구배가 일정한 직선이 되며, 고농도에서 저농도로의 흐름을 양수로 맞추기 위해 음부호를 붙입니다.",
+            "equations": [
+              "J = -D\\frac{dC}{dx} = -D\\frac{C_B - C_A}{\\Delta x}"
+            ]
+          },
+          {
+            "text": "두께 \\(2.5\\ \\mathrm{mm}\\), \\(C_A = 2.0\\ \\mathrm{kg/m^3}\\), \\(C_B = 0.5\\ \\mathrm{kg/m^3}\\), \\(D = 1.4\\times 10^{-10}\\ \\mathrm{m^2/s}\\)인 강판 격막에 대입합니다.",
+            "equations": [
+              "J = -(1.4\\times 10^{-10})\\frac{0.5 - 2.0}{2.5\\times 10^{-3}}",
+              "J = 8.40\\times 10^{-8}\\ \\mathrm{kg/(m^2\\cdot s)}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "정상상태로 내부 농도 분포가 시간에 따라 변하지 않습니다",
+          "확산계수 \\(D\\)는 농도와 위치에 무관한 상수입니다"
+        ],
+        "notes": "두께 \\(\\Delta x\\)를 \\(\\mathrm{m}\\)로, 농도 \\(C\\)를 \\(\\mathrm{kg/m^3}\\)으로 통일해야 합니다.",
+        "pitfalls": []
+      },
+      {
+        "id": "f-fick-second-erf",
+        "sectionRef": "sec-fick-second",
+        "kind": "derivation",
+        "topic": "비정상상태 침탄 해석해",
+        "name": "픽의 제2법칙과 반무한 고체 오차함수 해",
+        "appliesTo": "초기 농도 \\(C_0\\)인 고체 표면을 일정 농도 \\(C_s\\)로 유지하며 비정상상태 침탄 농도나 깊이를 구할 때",
+        "latex": [
+          "\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}",
+          "\\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}\\!\\left(\\frac{x}{2\\sqrt{Dt}}\\right)"
+        ],
+        "variables": {
+          "C(x,t)": "시간 \\(t\\), 깊이 \\(x\\)에서의 농도 (\\(\\mathrm{wt\\%}\\) 또는 \\(\\mathrm{kg/m^3}\\))",
+          "C_0": "초기 균일 농도",
+          "C_s": "일정하게 유지되는 표면 농도",
+          "z": "무차원 유사 변수 \\(\\frac{x}{2\\sqrt{Dt}}\\)"
+        },
+        "derivationSteps": [
+          {
+            "text": "미소 두께 \\(\\Delta x\\)의 물질수지(유입 선속과 유출 선속의 차 = 내부 농도 축적률)를 세웁니다.",
+            "equations": [
+              "\\frac{\\partial C}{\\partial t} = -\\frac{\\partial J}{\\partial x}"
+            ]
+          },
+          {
+            "text": "픽의 제1법칙 \\(J = -D\\frac{\\partial C}{\\partial x}\\)을 대입하고 \\(D\\)를 상수로 꺼내 픽의 제2법칙을 얻습니다.",
+            "equations": [
+              "\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}"
+            ]
+          },
+          {
+            "text": "반무한 고체 경계 조건(\\(C(0,t) = C_s\\), \\(C(\\infty,t) = C_0\\))과 초기 조건(\\(C(x,0) = C_0\\))을 유사 변수 \\(z = \\frac{x}{2\\sqrt{Dt}}\\)로 적분하면 오차함수 해가 됩니다.",
+            "equations": [
+              "\\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}\\!\\left(\\frac{x}{2\\sqrt{Dt}}\\right)"
+            ]
+          }
+        ],
+        "assumptions": [
+          "부품 두께가 확산 거리보다 충분히 큰 반무한 고체 조건을 만족합니다",
+          "표면 농도 \\(C_s\\)와 확산계수 \\(D\\)가 공정 중 일정합니다"
+        ],
+        "notes": "표면(\\(z = 0\\))에서 \\(1 - \\mathrm{erf}(0) = 1\\)로 \\(C = C_s\\)가 맞는지 항상 검산합니다.",
+        "pitfalls": []
+      },
+      {
+        "id": "f-carburizing-scaling",
+        "sectionRef": "sec-fick-second",
+        "kind": "derivation",
+        "topic": "비정상상태 깊이 스케일링",
+        "name": "동일 목표 농도의 깊이-시간-확산계수 불변량",
+        "appliesTo": "초기 및 표면 농도와 목표 농도가 동일할 때 공정 시간이나 온도를 바꾼 새 침탄 깊이와 시간을 구할 때",
+        "latex": [
+          "\\frac{x}{\\sqrt{Dt}} = \\text{상수}",
+          "\\frac{x_1^2}{D_1 t_1} = \\frac{x_2^2}{D_2 t_2}"
+        ],
+        "variables": {
+          "x_1, x_2": "목표 농도 \\(C^*\\)에 도달하는 깊이 [\\(\\mathrm{m}\\) 또는 \\(\\mathrm{mm}\\)]",
+          "D_1, D_2": "각 공정 온도에서의 확산계수 [\\(\\mathrm{m^2/s}\\)]",
+          "t_1, t_2": "각 공정의 침탄 시간 [\\(\\mathrm{s}\\) 또는 \\(\\mathrm{h}\\)]"
+        },
+        "derivationSteps": [
+          {
+            "text": "오차함수 해에서 \\(C_0, C_s, C^*\\)가 고정되면 무차원 농도 비가 일정하므로 \\(\\mathrm{erf}(z)\\)와 변수 \\(z\\)도 일정합니다.",
+            "equations": [
+              "z = \\frac{x}{2\\sqrt{Dt}} = \\text{상수}"
+            ]
+          },
+          {
+            "text": "양변을 제곱해 상수 \\(4\\)를 흡수하면 두 공정 상태 사이의 스케일링 불변량이 나옵니다.",
+            "equations": [
+              "\\frac{x_1^2}{D_1 t_1} = \\frac{x_2^2}{D_2 t_2}"
+            ]
+          },
+          {
+            "text": "같은 온도(\\(D_1 = D_2\\))에서 깊이를 \\(2\\)배(\\(x_2 = 2x_1\\))로 늘리면 시간은 \\(4\\)배가 됩니다.",
+            "equations": [
+              "t_2 = t_1\\left(\\frac{x_2}{x_1}\\right)^2 = 4 t_1"
+            ]
+          }
+        ],
+        "assumptions": [
+          "두 공정의 초기 농도 \\(C_0\\), 표면 농도 \\(C_s\\), 목표 농도 \\(C^*\\)가 동일합니다",
+          "반무한 고체 조건과 일정 \\(D\\) 조건이 성립합니다"
+        ],
+        "notes": "비율 식이므로 \\(x_1, x_2\\)가 같은 단위(\\(\\mathrm{mm}\\))이고 \\(t_1, t_2\\)가 같은 단위(\\(\\mathrm{h}\\))이면 곧바로 대입할 수 있습니다.",
+        "pitfalls": []
+      },
+      {
+        "id": "f-diffusion-arrhenius",
+        "sectionRef": "sec-diffusion-arrhenius",
+        "kind": "derivation",
+        "topic": "확산계수의 온도 의존성",
+        "name": "아레니우스 식과 두 온도 활성화 에너지 역산",
+        "appliesTo": "임의 온도에서 확산계수 \\(D\\)를 구하거나 두 온도의 측정값으로 \\(Q_d\\)와 \\(D_0\\)를 역산할 때",
+        "latex": [
+          "D = D_0\\exp\\!\\left(-\\frac{Q_d}{RT}\\right)",
+          "Q_d = \\frac{R T_1 T_2}{T_2 - T_1}\\ln\\!\\left(\\frac{D_2}{D_1}\\right)"
+        ],
+        "variables": {
+          "D_0": "온도 무관 진동인자 [\\(\\mathrm{m^2/s}\\)]",
+          "Q_d": "확산 활성화 에너지 [\\(\\mathrm{J/mol}\\)]",
+          "R": "기체 상수 \\(8.314\\ \\mathrm{J/(mol\\cdot K)}\\)",
+          "T": "절대온도 [\\(\\mathrm{K}\\)]"
+        },
+        "derivationSteps": [
+          {
+            "text": "아레니우스 지수 식 양변에 자연로그를 취해 \\(\\frac{1}{T}\\)에 대한 일차 직선으로 만듭니다.",
+            "equations": [
+              "\\ln D = \\ln D_0 - \\frac{Q_d}{R}\\left(\\frac{1}{T}\\right)"
+            ]
+          },
+          {
+            "text": "두 절대온도 \\(T_1, T_2\\)의 식을 서로 빼면 절편 \\(\\ln D_0\\)가 소거됩니다.",
+            "equations": [
+              "\\ln\\!\\left(\\frac{D_2}{D_1}\\right) = \\frac{Q_d}{R}\\left(\\frac{1}{T_1} - \\frac{1}{T_2}\\right) = \\frac{Q_d (T_2 - T_1)}{R T_1 T_2}"
+            ]
+          },
+          {
+            "text": "\\(Q_d\\)에 대해 정리하면 두 점 기울기 공식이 얻어집니다. 상용로그 \\(\\log_{10}\\)을 쓰면 \\(R\\) 앞에 \\(2.303\\)이 붙습니다.",
+            "equations": [
+              "Q_d = \\frac{R T_1 T_2}{T_2 - T_1}\\ln\\!\\left(\\frac{D_2}{D_1}\\right)"
+            ]
+          }
+        ],
+        "assumptions": [
+          "주어진 온도 구간 안에서 결정 구조의 동소변태가 일어나지 않습니다",
+          "활성화 에너지 \\(Q_d\\)와 진동인자 \\(D_0\\)는 해당 온도 구간에서 일정합니다"
+        ],
+        "notes": "철의 \\(912\\ ^\\circ\\mathrm{C}\\)처럼 상변태 경계를 가로지르는 두 점에는 단일 직선식을 적용할 수 없습니다.",
+        "pitfalls": []
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch06-p01",
+      "section": "sec-diffusion-mechanisms",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 고압 배관의 수소 취성 침투와 내식 크롬 확산 코팅의 원자 크기·확산 기구·온도 스케일을 비교 판정하는 사슬입니다.",
+      "prompt": "고압 수소 배관 강판 내부로의 수소(\\(\\mathrm{H}\\)) 침투와 내식 표면 개질을 위한 강판 위 크롬(\\(\\mathrm{Cr}\\)) 확산 코팅(\\(r_{\\mathrm{Fe}} = 0.124\\ \\mathrm{nm}\\), \\(r_{\\mathrm{Cr}} = 0.125\\ \\mathrm{nm}\\), \\(r_{\\mathrm{H}} = 0.046\\ \\mathrm{nm}\\))에 대해 각 원소의 지배 확산 기구와 상온 근방에서 빠르게 침투해 취성을 유발하는 원소를 차례로 판정하시오.",
+      "solutionTemplate": "구할 것: Fe-H 침투와 Fe-Cr 코팅의 지배 기구 및 저온 고속 침투 원소 판정 · 조건: \\(\\frac{r_{\\mathrm{H}}}{r_{\\mathrm{Fe}}} = 0.37\\), \\(\\frac{r_{\\mathrm{Cr}}}{r_{\\mathrm{Fe}}} = 1.01\\)\n1단계 — 철 격자 속 수소(\\(\\mathrm{H}\\)) 이동 기구: ___BLANK_1___\n2단계 — 철 격자 속 크롬(\\(\\mathrm{Cr}\\)) 이동 기구: ___BLANK_2___\n3단계 — 상온·저온에서도 격자 틈새를 빠르게 투과해 취성을 일으키는 원소: ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "원자 반지름이 모재 철의 37 %에 불과한 극소 비금속 원소입니다",
+          "answer": "침입형 확산",
+          "explanation": "수소는 반지름이 매우 작아 철 격자의 틈새를 공공 형성 없이 통과하는 침입형 확산을 따릅니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "철과 크롬의 원자 반지름 차이는 1 % 미만으로 치환형 고용체를 이룹니다",
+          "answer": "공공 확산",
+          "explanation": "크롬은 철과 크기가 거의 같은 치환형 원소이므로 인접 열평형 공공이 있을 때만 이동하는 공공 확산이 지배합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "공공 형성 에너지가 필요 없어 저온에서도 활성화 에너지 장벽이 가장 낮은 원소입니다",
+          "answer": "수소(H)",
+          "explanation": "크롬 코팅은 높은 온도와 장시간이 필요하지만, 수소는 침입형 확산 장벽이 극도로 낮아 상온에서도 강판 내부로 빠르게 침투해 수소 취성을 일으킵니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch06-lo1"
+      ]
+    },
+    {
+      "id": "ch06-p02",
+      "section": "sec-fick-first",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 픽의 제1법칙에 단위 환산 후 값을 대입하는 기초 계산입니다.",
+      "prompt": "두께 \\(2.0\\ \\mathrm{mm}\\)인 강판 격막 양면의 수소 농도가 \\(C_A = 2.4\\ \\mathrm{kg/m^3}\\), \\(C_B = 0.4\\ \\mathrm{kg/m^3}\\)이고 확산계수가 \\(D = 1.2\\times 10^{-10}\\ \\mathrm{m^2/s}\\)일 때 정상상태 확산 선속 \\(J\\) [\\(\\mathrm{kg/(m^2\\cdot s)}\\)]를 구하시오.",
+      "solutionTemplate": "구할 것: 정상상태 확산 선속 \\(J\\) [\\(\\mathrm{kg/(m^2\\cdot s)}\\)] · 조건: \\(\\Delta x = 2.0\\ \\mathrm{mm}\\), \\(C_A = 2.4\\ \\mathrm{kg/m^3}\\), \\(C_B = 0.4\\ \\mathrm{kg/m^3}\\), \\(D = 1.2\\times 10^{-10}\\ \\mathrm{m^2/s}\\)\n\\frac{dC}{dx} = \\frac{C_B - C_A}{\\Delta x} = ___BLANK_1___\nJ = -D\\frac{dC}{dx} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "두께 2.0 mm를 m로 바꾼 뒤 (0.4 - 2.4)를 나눕니다",
+          "answer": "\\frac{0.4 - 2.4}{2.0\\times 10^{-3}} = -1.00\\times 10^{3}\\ \\mathrm{kg/m^4}",
+          "explanation": "\\(\\Delta x = 2.0\\times 10^{-3}\\ \\mathrm{m}\\)로 환산하면 농도 구배는 \\(-1000\\ \\mathrm{kg/m^4}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "음부호를 붙여 확산계수와 곱합니다",
+          "answer": "-(1.2\\times 10^{-10})(-1.00\\times 10^{3}) = 1.20\\times 10^{-7}\\ \\mathrm{kg/(m^2\\cdot s)}",
+          "explanation": "음부호끼리 상쇄되어 고농도에서 저농도 방향으로 \\(1.20\\times 10^{-7}\\ \\mathrm{kg/(m^2\\cdot s)}\\)가 흐릅니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-fick-first"
+      ],
+      "objectives": [
+        "ch06-lo2"
+      ]
+    },
+    {
+      "id": "ch06-p03",
+      "section": "sec-fick-second",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 오차함수 해에 z 값을 대입해 참조표를 직접 읽는 기초 계산입니다.",
+      "prompt": "초기 탄소 농도 \\(C_0 = 0.20\\ \\mathrm{wt\\%}\\)인 강재를 표면 농도 \\(C_s = 1.00\\ \\mathrm{wt\\%}\\), 확산계수 \\(D = 1.6\\times 10^{-11}\\ \\mathrm{m^2/s}\\) 조건에서 \\(t = 10000\\ \\mathrm{s}\\) 동안 침탄할 때 깊이 \\(x = 0.80\\ \\mathrm{mm}\\)에서의 탄소 농도 [\\(\\mathrm{wt\\%}\\)]를 구하시오.",
+      "solutionTemplate": "구할 것: 깊이 \\(0.80\\ \\mathrm{mm}\\) 탄소 농도 \\(C(x,t)\\) [\\(\\mathrm{wt\\%}\\)] · 조건: \\(C_0 = 0.20\\), \\(C_s = 1.00\\ \\mathrm{wt\\%}\\), \\(D = 1.6\\times 10^{-11}\\ \\mathrm{m^2/s}\\), \\(t = 10000\\ \\mathrm{s}\\)\nz = \\frac{x}{2\\sqrt{Dt}} = ___BLANK_1___\n\\mathrm{erf}(z) = ___BLANK_2___\nC(x,t) = C_0 + (C_s - C_0)[1 - \\mathrm{erf}(z)] = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "x = 8.0×10⁻⁴ m를 넣고 분모 \\(2\\sqrt{Dt}\\)를 먼저 계산해 나눕니다",
+          "answer": "\\frac{8.0\\times 10^{-4}}{8.0\\times 10^{-4}} = 1.000",
+          "explanation": "\\(2\\sqrt{Dt} = 2\\sqrt{(1.6\\times 10^{-11})(10000)} = 8.0\\times 10^{-4}\\ \\mathrm{m}\\)이므로 \\(z = 1.000\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "참조표에서 z = 1.00 행을 읽습니다",
+          "answer": "0.8427",
+          "explanation": "참조표에서 \\(\\mathrm{erf}(1.00) = 0.8427\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "1 - erf(z) = 0.1573에 농도 차 0.80 wt%를 곱하고 C0를 더합니다",
+          "answer": "0.20 + (1.00 - 0.20)(1 - 0.8427) = 0.326\\ \\mathrm{wt\\%}",
+          "explanation": "\\(0.20 + 0.80(0.1573) = 0.3258 \\approx 0.326\\ \\mathrm{wt\\%}\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-fick-second-erf"
+      ],
+      "objectives": [
+        "ch06-lo3"
+      ]
+    },
+    {
+      "id": "ch06-p04",
+      "section": "sec-diffusion-arrhenius",
+      "stage": "multi_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 아레니우스 식에 절대온도와 활성화 에너지를 대입하는 기초 계산입니다.",
+      "prompt": "오스테나이트 철(\\(\\gamma\\text{-Fe}\\)) 내 탄소의 \\(D_0 = 2.3\\times 10^{-5}\\ \\mathrm{m^2/s}\\), \\(Q_d = 148\\ \\mathrm{kJ/mol}\\)일 때 \\(950\\ ^\\circ\\mathrm{C}\\)에서의 확산계수 \\(D\\) [\\(\\mathrm{m^2/s}\\)]를 구하시오(\\(R = 8.314\\ \\mathrm{J/(mol\\cdot K)}\\)).",
+      "solutionTemplate": "구할 것: \\(950\\ ^\\circ\\mathrm{C}\\) 확산계수 \\(D\\) [\\(\\mathrm{m^2/s}\\)] · 조건: \\(D_0 = 2.3\\times 10^{-5}\\ \\mathrm{m^2/s}\\), \\(Q_d = 148\\ \\mathrm{kJ/mol}\\), \\(T = 950\\ ^\\circ\\mathrm{C}\\)\n\\frac{Q_d}{RT} = ___BLANK_1___\nD = D_0\\exp\\!\\left(-\\frac{Q_d}{RT}\\right) = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "950 °C를 1223 K로, 148 kJ/mol을 \\(1.48\\times 10^{5}\\ \\mathrm{J/mol}\\)로 환산합니다",
+          "answer": "\\frac{1.48\\times 10^{5}}{(8.314)(1223)} = 14.555",
+          "explanation": "분모 \\(RT = 8.314\\times 1223 = 10.17\\ \\mathrm{kJ/mol}\\)로 나누면 무차원 지수 \\(14.555\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "음수 지수 exp(-14.555)를 D₀에 곱합니다",
+          "answer": "(2.3\\times 10^{-5})\\exp(-14.555) = 1.10\\times 10^{-11}\\ \\mathrm{m^2/s}",
+          "explanation": "\\(\\exp(-14.555) = 4.77\\times 10^{-7}\\)을 곱하면 \\(1.097\\times 10^{-11} \\approx 1.10\\times 10^{-11}\\ \\mathrm{m^2/s}\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-diffusion-arrhenius"
+      ],
+      "objectives": [
+        "ch06-lo5"
+      ]
+    },
+    {
+      "id": "ch06-p05",
+      "section": "sec-fick-first",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 목표 통과 질량으로부터 격막 두께를 역산하는 2단계 계산입니다.",
+      "prompt": "단면적 \\(A = 0.50\\ \\mathrm{m^2}\\)인 질소 분리 강판 격막 양면의 농도가 \\(C_A = 1.6\\ \\mathrm{kg/m^3}\\), \\(C_B = 0.4\\ \\mathrm{kg/m^3}\\)이고 \\(D = 2.5\\times 10^{-10}\\ \\mathrm{m^2/s}\\)입니다. \\(1.0\\ \\mathrm{h}\\) 동안 정상상태 투과 질량이 정확히 \\(M = 1.8\\times 10^{-4}\\ \\mathrm{kg}\\)이 되려면 격막 두께 \\(\\Delta x\\) [\\(\\mathrm{mm}\\)]는 얼마여야 하나요?",
+      "solutionTemplate": "구할 것: 격막 두께 \\(\\Delta x\\) [\\(\\mathrm{mm}\\)] · 조건: \\(A = 0.50\\ \\mathrm{m^2}\\), \\(t = 3600\\ \\mathrm{s}\\), \\(M = 1.8\\times 10^{-4}\\ \\mathrm{kg}\\), \\(C_A - C_B = 1.2\\ \\mathrm{kg/m^3}\\), \\(D = 2.5\\times 10^{-10}\\ \\mathrm{m^2/s}\\)\nJ = \\frac{M}{At} = ___BLANK_1___\n\\Delta x = \\frac{D(C_A - C_B)}{J} = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "1.0 h = 3600 s로 환산해 \\(J = \\frac{M}{At}\\)를 구합니다",
+          "answer": "\\frac{1.8\\times 10^{-4}}{(0.50)(3600)} = 1.00\\times 10^{-7}\\ \\mathrm{kg/(m^2\\cdot s)}",
+          "explanation": "\\(At = 1800\\ \\mathrm{m^2\\cdot s}\\)이므로 목표 확산 선속은 \\(1.00\\times 10^{-7}\\ \\mathrm{kg/(m^2\\cdot s)}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "픽의 제1법칙을 두께 Δx에 대해 풀어 mm로 환산합니다",
+          "answer": "\\frac{(2.5\\times 10^{-10})(1.6 - 0.4)}{1.00\\times 10^{-7}} = 3.00\\times 10^{-3}\\ \\mathrm{m} = 3.00\\ \\mathrm{mm}",
+          "explanation": "두께가 \\(3.00\\ \\mathrm{mm}\\)일 때 목표 투과 질량 조건을 정확히 만족합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-fick-first"
+      ],
+      "objectives": [
+        "ch06-lo2"
+      ]
+    },
+    {
+      "id": "ch06-p06",
+      "section": "sec-fick-second",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 오차함수 역조회 선형 보간으로 침탄 시간을 역산하는 중급 계산입니다.",
+      "prompt": "초기 농도 \\(C_0 = 0.20\\ \\mathrm{wt\\%}\\)인 강재를 \\(C_s = 1.20\\ \\mathrm{wt\\%}\\), \\(D = 2.0\\times 10^{-11}\\ \\mathrm{m^2/s}\\) 조건으로 침탄합니다. 깊이 \\(x = 1.0\\ \\mathrm{mm}\\)에서 탄소 농도가 \\(0.60\\ \\mathrm{wt\\%}\\)에 도달하는 시간 \\(t\\) [\\(\\mathrm{h}\\)]를 참조표 선형 보간으로 구하시오.",
+      "solutionTemplate": "구할 것: 목표 농도 도달 침탄 시간 \\(t\\) [\\(\\mathrm{h}\\)] · 조건: \\(C_0 = 0.20\\), \\(C_s = 1.20\\), \\(C = 0.60\\ \\mathrm{wt\\%}\\), \\(x = 1.0\\ \\mathrm{mm}\\), \\(D = 2.0\\times 10^{-11}\\ \\mathrm{m^2/s}\\)\n\\mathrm{erf}(z) = 1 - \\frac{C - C_0}{C_s - C_0} = ___BLANK_1___\nz = ___BLANK_2___\nt = \\frac{x^2}{4Dz^2} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "좌변 무차원 농도 비 0.40을 1에서 뺍니다",
+          "answer": "1 - \\frac{0.60 - 0.20}{1.20 - 0.20} = 0.6000",
+          "explanation": "\\(1 - 0.40 = 0.6000\\)이므로 \\(\\mathrm{erf}(z) = 0.6000\\)인 \\(z\\)를 찾습니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "참조표 z = 0.55(0.5633)와 z = 0.60(0.6039) 사이를 선형 보간합니다",
+          "answer": "0.55 + (0.60 - 0.55)\\frac{0.6000 - 0.5633}{0.6039 - 0.5633} = 0.5952",
+          "explanation": "선형 보간 \\(z = 0.5952\\)이며, 정밀 \\(\\mathrm{erfinv}(0.60) = 0.5951\\)과 소수 넷째 자리까지 일치합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "x = 1.0×10⁻³ m를 넣고 초를 3600으로 나누어 시간으로 바꿉니다",
+          "answer": "\\frac{(1.0\\times 10^{-3})^2}{4(2.0\\times 10^{-11})(0.5951)^2} = 35294\\ \\mathrm{s} = 9.80\\ \\mathrm{h}",
+          "explanation": "선형 보간 \\(z = 0.5952\\)를 대입해도 \\(35282\\ \\mathrm{s} = 9.80\\ \\mathrm{h}\\)로 동일합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-fick-second-erf"
+      ],
+      "objectives": [
+        "ch06-lo3"
+      ]
+    },
+    {
+      "id": "ch06-p07",
+      "section": "sec-diffusion-engineering",
+      "stage": "multi_blank",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "noDiagramReason": "안 그립니다(기준 ⑷) — 아레니우스 확산계수 비와 깊이 스케일링 불변량을 결합하는 공정 재설계 계산입니다.",
+      "prompt": "변속기 기어를 \\(900\\ ^\\circ\\mathrm{C}\\)에서 \\(10.0\\ \\mathrm{h}\\) 침탄해 목표 농도 깊이 \\(0.60\\ \\mathrm{mm}\\)를 얻었습니다. 동일 표면 농도로 온도를 \\(950\\ ^\\circ\\mathrm{C}\\)로 올리고 목표 깊이를 \\(0.90\\ \\mathrm{mm}\\)로 늘릴 때 필요한 침탄 시간 \\(t_2\\) [\\(\\mathrm{h}\\)]를 구하시오(\\(\\gamma\\text{-Fe}\\) 내 탄소 \\(Q_d = 148\\ \\mathrm{kJ/mol}\\), \\(R = 8.314\\ \\mathrm{J/(mol\\cdot K)}\\)).",
+      "solutionTemplate": "구할 것: 새 침탄 시간 \\(t_2\\) [\\(\\mathrm{h}\\)] · 조건: \\(T_1 = 1173\\ \\mathrm{K}\\), \\(t_1 = 10.0\\ \\mathrm{h}\\), \\(x_1 = 0.60\\ \\mathrm{mm}\\), \\(T_2 = 1223\\ \\mathrm{K}\\), \\(x_2 = 0.90\\ \\mathrm{mm}\\)\n\\frac{D_1}{D_2} = \\exp\\!\\left[-\\frac{Q_d}{R}\\left(\\frac{1}{T_1} - \\frac{1}{T_2}\\right)\\right] = ___BLANK_1___\nt_2 = t_1\\left(\\frac{x_2}{x_1}\\right)^2\\left(\\frac{D_1}{D_2}\\right) = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "절대온도 역수 차에 음의 활성화 에너지 비를 곱해 지수를 계산합니다",
+          "answer": "\\exp\\!\\left[-\\frac{1.48\\times 10^{5}}{8.314}\\left(\\frac{1}{1173} - \\frac{1}{1223}\\right)\\right] = \\exp(-0.6205) = 0.5377",
+          "explanation": "\\(950\\ ^\\circ\\mathrm{C}\\)의 확산계수가 \\(900\\ ^\\circ\\mathrm{C}\\)보다 약 \\(1.86\\)배 크므로 \\(\\frac{D_1}{D_2} = 0.5377\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "깊이 비의 제곱 2.25에 시간 10.0 h와 확산계수 비를 곱합니다",
+          "answer": "(10.0)\\left(\\frac{0.90}{0.60}\\right)^2(0.5377) = 12.10\\ \\mathrm{h}",
+          "explanation": "깊이 \\(1.5\\)배에 필요한 \\(2.25\\)배 시간 증가를 승온 효과(\\(0.5377\\)배)가 크게 상쇄해 \\(12.10\\ \\mathrm{h}\\)가 됩니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-carburizing-scaling",
+        "f-diffusion-arrhenius"
+      ],
+      "objectives": [
+        "ch06-lo4",
+        "ch06-lo5",
+        "ch06-lo7"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch06-q01",
+      "section": "sec-diffusion-mechanisms",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 3,
+      "prompt": "Identify the dominant atomic diffusion mechanism for nickel in copper and carbon in iron, and state why carbon diffuses much faster.",
+      "promptEn": "Identify the dominant atomic diffusion mechanism for nickel in copper and carbon in iron, and state why carbon diffuses much faster.",
+      "promptKo": "구리 내 니켈 확산과 철 내 탄소 확산의 지배적인 원자 확산 기구를 각각 밝히고, 탄소가 훨씬 빠르게 확산하는 이유를 설명하시오.",
+      "glossary": [
+        {
+          "term": "diffusion",
+          "ko": "확산"
+        },
+        {
+          "term": "mechanism",
+          "ko": "기구"
+        }
+      ],
+      "answer": "구리 내 니켈: 공공 확산(치환형)\n\n철 내 탄소: 침입형 확산\n\n속도 우위 근거: 탄소는 원자 반지름이 작아 대부분 비어 있는 격자간 틈새를 공공 형성 없이 낮은 활성화 에너지 장벽으로 연속 이동하기 때문입니다",
+      "solutionOutline": [
+        "구리(0.128 nm)와 니켈(0.125 nm)은 원자 반지름이 비슷해 정상 격자점을 치환하므로 인접 빈자리(공공)를 통해 이동하는 공공 확산이 지배합니다.",
+        "탄소(0.071 nm)는 철(0.124 nm)보다 훨씬 작아 격자간 틈새를 옮겨 다니는 침입형 확산을 따릅니다.",
+        "침입형 확산은 주변 빈틈이 대부분 항상 비어 있어 공공 형성 에너지가 들지 않고 이동 장벽도 낮으므로 같은 온도에서 공공 확산보다 수백에서 수만 배 빠릅니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑶) — 두 합금계의 확산 기구와 속도 차이를 판별하는 개념 문항이며 격자 도식은 6.1절 삽화가 정본입니다.",
+      "relatedFormulas": [],
+      "objectives": [
+        "ch06-lo1"
+      ],
+      "parTimeSec": 120
+    },
+    {
+      "id": "ch06-q02",
+      "section": "sec-fick-first",
+      "difficulty": "basic",
+      "level": 3,
+      "ramp": 3,
+      "prompt": "Calculate the steady-state hydrogen diffusion flux through a 1.5 mm steel membrane with surface concentrations 2.1 and 0.3 kg/m³ at a diffusivity of \\(D = 1.5\\times 10^{-10}\\ \\mathrm{m^2/s}\\) across the wall.",
+      "promptEn": "Calculate the steady-state hydrogen diffusion flux through a 1.5 mm steel membrane with surface concentrations 2.1 and 0.3 kg/m³ at a diffusivity of \\(D = 1.5\\times 10^{-10}\\ \\mathrm{m^2/s}\\) across the wall.",
+      "promptKo": "양면 표면 수소 농도가 각각 2.1 kg/m³, 0.3 kg/m³이고 확산계수가 1.5×10⁻¹⁰ m²/s인 두께 1.5 mm 강판 격막의 정상상태 확산 선속을 구하시오.",
+      "glossary": [
+        {
+          "term": "steady-state",
+          "ko": "정상상태"
+        },
+        {
+          "term": "flux",
+          "ko": "선속"
+        },
+        {
+          "term": "membrane",
+          "ko": "격막"
+        }
+      ],
+      "answer": "답: 1.800×10⁻⁷ kg/(m²·s)",
+      "solutionOutline": [
+        {
+          "text": "격막 두께를 미터(\\(\\mathrm{m}\\))로 바꾸어 픽의 제1법칙에 대입합니다.",
+          "equations": [
+            "J = -D\\frac{C_B - C_A}{\\Delta x} = -(1.5\\times 10^{-10})\\frac{0.3 - 2.1}{1.5\\times 10^{-3}} = 1.800\\times 10^{-7}\\ \\mathrm{kg/(m^2\\cdot s)}"
+          ]
+        },
+        "고농도(\\(2.1\\ \\mathrm{kg/m^3}\\))에서 저농도(\\(0.3\\ \\mathrm{kg/m^3}\\)) 방향으로 일정한 선속이 흐릅니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 픽의 제1법칙에 두께 단위 환산 후 바로 대입하는 기초 계산입니다.",
+      "relatedFormulas": [
+        "f-fick-first"
+      ],
+      "objectives": [
+        "ch06-lo2"
+      ],
+      "parTimeSec": 120
+    },
+    {
+      "id": "ch06-q03",
+      "section": "sec-fick-first",
+      "difficulty": "intermediate",
+      "level": 4,
+      "ramp": 4,
+      "prompt": "A stainless-steel reactor baffle wall of cross-sectional area \\(0.40\\ \\mathrm{m^2}\\) and thickness \\(3.0\\ \\mathrm{mm}\\) separates high-pressure and low-pressure nitrogen chambers under steady-state diffusion. The nitrogen surface concentrations are \\(3.2\\ \\mathrm{kg/m^3}\\) and \\(0.2\\ \\mathrm{kg/m^3}\\) with a diffusion coefficient of \\(D = 6.0\\times 10^{-11}\\ \\mathrm{m^2/s}\\) in the steel. (a) Determine the diffusion flux \\(J\\) in \\(\\mathrm{kg/(m^2\\cdot s)}\\) units. (b) Calculate the total mass of nitrogen in \\(\\mathrm{kg}\\) that permeates the wall during a \\(5.0\\ \\mathrm{h}\\) period.",
+      "promptEn": "A stainless-steel reactor baffle wall of cross-sectional area \\(0.40\\ \\mathrm{m^2}\\) and thickness \\(3.0\\ \\mathrm{mm}\\) separates high-pressure and low-pressure nitrogen chambers under steady-state diffusion. The nitrogen surface concentrations are \\(3.2\\ \\mathrm{kg/m^3}\\) and \\(0.2\\ \\mathrm{kg/m^3}\\) with a diffusion coefficient of \\(D = 6.0\\times 10^{-11}\\ \\mathrm{m^2/s}\\) in the steel. (a) Determine the diffusion flux \\(J\\) in \\(\\mathrm{kg/(m^2\\cdot s)}\\) units. (b) Calculate the total mass of nitrogen in \\(\\mathrm{kg}\\) that permeates the wall during a \\(5.0\\ \\mathrm{h}\\) period.",
+      "promptKo": "단면적 0.40 m², 두께 3.0 mm인 스테인리스강 반응기 격벽이 고압과 저압 질소실을 가르고 있으며 정상상태 확산이 진행됩니다. 양면 질소 농도는 3.2 kg/m³과 0.2 kg/m³, 확산계수는 6.0×10⁻¹¹ m²/s입니다. (a) 확산 선속 J [kg/(m²·s)]를 구하시오. (b) 5.0 h 동안 격벽을 통과하는 총 질소 질량 [kg]을 계산하시오.",
+      "glossary": [
+        {
+          "term": "baffle",
+          "ko": "격벽"
+        },
+        {
+          "term": "permeates",
+          "ko": "투과"
+        }
+      ],
+      "answer": "(a) 6.00×10⁻⁸ kg/(m²·s)\n\n(b) 4.32×10⁻⁴ kg (0.432 g)",
+      "solutionOutline": [
+        {
+          "text": "(a) 두께를 \\(3.0\\times 10^{-3}\\ \\mathrm{m}\\)로 환산해 픽의 제1법칙에 대입합니다.",
+          "equations": [
+            "J = -D\\frac{C_B - C_A}{\\Delta x} = -(6.0\\times 10^{-11})\\frac{0.2 - 3.2}{3.0\\times 10^{-3}} = 6.00\\times 10^{-8}\\ \\mathrm{kg/(m^2\\cdot s)}"
+          ]
+        },
+        {
+          "text": "(b) 시간 \\(5.0\\ \\mathrm{h} = 18000\\ \\mathrm{s}\\)로 환산해 \\(M = JAt\\)를 계산합니다.",
+          "equations": [
+            "M = JAt = (6.00\\times 10^{-8})(0.40)(5.0\\times 3600) = 4.32\\times 10^{-4}\\ \\mathrm{kg}"
+          ]
+        },
+        "함정 점검: 두께를 \\(\\mathrm{mm}\\) 그대로 넣거나 시간을 \\(\\mathrm{s}\\)로 바꾸지 않으면 각각 \\(10^3\\)배, \\(3600\\)배 어긋납니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 평판 격벽의 정상상태 선속과 누적 투과량 계산이며 6.2절 격막 도식이 정본입니다.",
+      "relatedFormulas": [
+        "f-fick-first"
+      ],
+      "objectives": [
+        "ch06-lo2"
+      ],
+      "parTimeSec": 180
+    },
+    {
+      "id": "ch06-q04",
+      "section": "sec-fick-second",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 4,
+      "prompt": "A low-carbon steel bar with an initial uniform carbon concentration of \\(0.20\\ \\mathrm{wt\\%}\\) is carburized for \\(6.0\\ \\mathrm{h}\\) at a constant surface concentration of \\(1.10\\ \\mathrm{wt\\%}\\) and fixed diffusivity \\(D = 1.8\\times 10^{-11}\\ \\mathrm{m^2/s}\\) throughout the process. (a) Calculate the carbon concentration in \\(\\mathrm{wt\\%}\\) at a depth of \\(0.75\\ \\mathrm{mm}\\) below the surface. (b) Determine the depth in \\(\\mathrm{mm}\\) at which the carbon concentration reaches \\(0.50\\ \\mathrm{wt\\%}\\) after this treatment.",
+      "promptEn": "A low-carbon steel bar with an initial uniform carbon concentration of \\(0.20\\ \\mathrm{wt\\%}\\) is carburized for \\(6.0\\ \\mathrm{h}\\) at a constant surface concentration of \\(1.10\\ \\mathrm{wt\\%}\\) and fixed diffusivity \\(D = 1.8\\times 10^{-11}\\ \\mathrm{m^2/s}\\) throughout the process. (a) Calculate the carbon concentration in \\(\\mathrm{wt\\%}\\) at a depth of \\(0.75\\ \\mathrm{mm}\\) below the surface. (b) Determine the depth in \\(\\mathrm{mm}\\) at which the carbon concentration reaches \\(0.50\\ \\mathrm{wt\\%}\\) after this treatment.",
+      "promptKo": "초기 탄소 농도가 균일하게 0.20 wt%인 저탄소강 봉을 표면 농도 1.10 wt%, 일정 확산계수 1.8×10⁻¹¹ m²/s 조건으로 6.0 h 동안 침탄합니다. (a) 표면 아래 0.75 mm 깊이의 탄소 농도 [wt%]를 구하시오. (b) 탄소 농도가 0.50 wt%에 도달하는 깊이 [mm]를 구하시오.",
+      "glossary": [
+        {
+          "term": "carburized",
+          "ko": "침탄 처리된"
+        },
+        {
+          "term": "diffusivity",
+          "ko": "확산계수"
+        }
+      ],
+      "answer": "(a) 0.556 wt%\n\n(b) 0.853 mm (참조표 선형 보간 0.854 mm)",
+      "solutionOutline": [
+        {
+          "text": "먼저 \\(t = 6.0\\times 3600 = 21600\\ \\mathrm{s}\\)에서 확산 특성 길이 \\(2\\sqrt{Dt}\\)를 계산합니다.",
+          "equations": [
+            "2\\sqrt{Dt} = 2\\sqrt{(1.8\\times 10^{-11})(21600)} = 1.2471\\times 10^{-3}\\ \\mathrm{m} = 1.2471\\ \\mathrm{mm}"
+          ]
+        },
+        {
+          "text": "(a) \\(x = 0.75\\ \\mathrm{mm}\\)에서 \\(z\\)를 구하고 참조표 \\(z = 0.60\\)(0.6039)과 \\(z = 0.65\\)(0.6420) 사이를 선형 보간합니다.",
+          "equations": [
+            "z = \\frac{0.75}{1.2471} = 0.6014,\\qquad \\mathrm{erf}(0.6014) = 0.6050",
+            "C = 0.20 + (1.10 - 0.20)(1 - 0.6050) = 0.5555 \\approx 0.556\\ \\mathrm{wt\\%}"
+          ]
+        },
+        {
+          "text": "(b) \\(C = 0.50\\ \\mathrm{wt\\%}\\)에서 \\(\\mathrm{erf}(z) = 1 - \\frac{0.50 - 0.20}{1.10 - 0.20} = 0.6667\\)이며, 참조표 \\(z = 0.65\\)(0.6420)과 \\(0.70\\)(0.6778) 사이 보간값 \\(z = 0.6845\\)(정밀 \\(0.6841\\))를 씁니다.",
+          "equations": [
+            "x = z(2\\sqrt{Dt}) = (0.6841)(1.2471\\ \\mathrm{mm}) = 0.853\\ \\mathrm{mm}"
+          ]
+        },
+        "선형 보간 \\(z = 0.6845\\)로 계산하면 \\(x = 0.854\\ \\mathrm{mm}\\)로 정밀해와 \\(0.06\\ \\%\\) 이내에서 일치합니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 반무한 고체 오차함수 정방향과 역방향 조회를 함께 다루는 계산이며 곡선 도식은 6.3절 삽화가 정본입니다.",
+      "relatedFormulas": [
+        "f-fick-second-erf"
+      ],
+      "objectives": [
+        "ch06-lo3"
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch06-q05",
+      "section": "sec-fick-second",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 4,
+      "prompt": "During isothermal carburizing of a steel shaft, a target carbon level of \\(0.45\\ \\mathrm{wt\\%}\\) is reached at a depth of \\(0.50\\ \\mathrm{mm}\\) after \\(4.0\\ \\mathrm{h}\\) of exposure. Assuming the surface and initial concentrations remain unchanged at the same temperature, (a) find the carburizing time in \\(\\mathrm{h}\\) required to reach \\(0.45\\ \\mathrm{wt\\%}\\) at a depth of \\(1.00\\ \\mathrm{mm}\\) below the surface, and (b) find the depth in \\(\\mathrm{mm}\\) of the \\(0.45\\ \\mathrm{wt\\%}\\) contour after \\(9.0\\ \\mathrm{h}\\) of heating.",
+      "promptEn": "During isothermal carburizing of a steel shaft, a target carbon level of \\(0.45\\ \\mathrm{wt\\%}\\) is reached at a depth of \\(0.50\\ \\mathrm{mm}\\) after \\(4.0\\ \\mathrm{h}\\) of exposure. Assuming the surface and initial concentrations remain unchanged at the same temperature, (a) find the carburizing time in \\(\\mathrm{h}\\) required to reach \\(0.45\\ \\mathrm{wt\\%}\\) at a depth of \\(1.00\\ \\mathrm{mm}\\) below the surface, and (b) find the depth in \\(\\mathrm{mm}\\) of the \\(0.45\\ \\mathrm{wt\\%}\\) contour after \\(9.0\\ \\mathrm{h}\\) of heating.",
+      "promptKo": "강철 축의 등온 침탄 공정에서 4.0 h 후 깊이 0.50 mm 지점이 목표 탄소 농도 0.45 wt%에 도달했습니다. 표면 농도와 초기 농도, 온도가 모두 같다고 할 때 (a) 깊이 1.00 mm에서 0.45 wt%에 도달하는 데 필요한 침탄 시간 [h]과 (b) 9.0 h 후 0.45 wt% 등농도선의 깊이 [mm]를 구하시오.",
+      "glossary": [
+        {
+          "term": "isothermal",
+          "ko": "등온"
+        },
+        {
+          "term": "contour",
+          "ko": "등농도선"
+        }
+      ],
+      "answer": "(a) 16.00 h\n\n(b) 0.750 mm",
+      "solutionOutline": [
+        {
+          "text": "등온(\\(D\\) 일정)이고 목표, 초기, 표면 농도가 모두 같으므로 스케일링 불변량 \\(\\frac{x_1^2}{t_1} = \\frac{x_2^2}{t_2}\\)가 성립합니다.",
+          "equations": [
+            "t_2 = t_1\\left(\\frac{x_2}{x_1}\\right)^2 = (4.0)\\left(\\frac{1.00}{0.50}\\right)^2 = 16.00\\ \\mathrm{h}"
+          ]
+        },
+        {
+          "text": "(b) \\(9.0\\ \\mathrm{h}\\) 후 깊이는 시간 비의 제곱근에 비례합니다.",
+          "equations": [
+            "x_3 = x_1\\sqrt{\\frac{t_3}{t_1}} = (0.50)\\sqrt{\\frac{9.0}{4.0}} = (0.50)(1.5) = 0.750\\ \\mathrm{mm}"
+          ]
+        },
+        "오차함수 표나 확산계수 \\(D\\) 수치 없이도 스케일링 불변량만으로 정확히 풀립니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 깊이-시간 제곱 스케일링 비례식 계산이며 6.3절 도식이 정본입니다.",
+      "relatedFormulas": [
+        "f-carburizing-scaling"
+      ],
+      "objectives": [
+        "ch06-lo4"
+      ],
+      "parTimeSec": 150
+    },
+    {
+      "id": "ch06-q06",
+      "section": "sec-diffusion-arrhenius",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 4,
+      "prompt": "The diffusion coefficient of a solute element in a nickel-base alloy is measured as \\(D_1 = 4.0\\times 10^{-15}\\ \\mathrm{m^2/s}\\) at \\(800\\ ^\\circ\\mathrm{C}\\) and \\(D_2 = 8.0\\times 10^{-14}\\ \\mathrm{m^2/s}\\) at \\(1000\\ ^\\circ\\mathrm{C}\\) in laboratory tests. (a) Calculate the activation energy for diffusion \\(Q_d\\) in \\(\\mathrm{kJ/mol}\\) units. (b) Determine the preexponential factor \\(D_0\\) in \\(\\mathrm{m^2/s}\\) units. (c) Predict the diffusion coefficient \\(D\\) in \\(\\mathrm{m^2/s}\\) at \\(900\\ ^\\circ\\mathrm{C}\\) for this alloy.",
+      "promptEn": "The diffusion coefficient of a solute element in a nickel-base alloy is measured as \\(D_1 = 4.0\\times 10^{-15}\\ \\mathrm{m^2/s}\\) at \\(800\\ ^\\circ\\mathrm{C}\\) and \\(D_2 = 8.0\\times 10^{-14}\\ \\mathrm{m^2/s}\\) at \\(1000\\ ^\\circ\\mathrm{C}\\) in laboratory tests. (a) Calculate the activation energy for diffusion \\(Q_d\\) in \\(\\mathrm{kJ/mol}\\) units. (b) Determine the preexponential factor \\(D_0\\) in \\(\\mathrm{m^2/s}\\) units. (c) Predict the diffusion coefficient \\(D\\) in \\(\\mathrm{m^2/s}\\) at \\(900\\ ^\\circ\\mathrm{C}\\) for this alloy.",
+      "promptKo": "니켈기 합금 내 용질 원소의 확산계수를 측정한 결과 800 °C에서 4.0×10⁻¹⁵ m²/s, 1000 °C에서 8.0×10⁻¹⁴ m²/s였습니다. (a) 확산 활성화 에너지 [kJ/mol]를 구하시오. (b) 진동인자 [m²/s]를 구하시오. (c) 900 °C에서의 확산계수 [m²/s]를 예측하시오.",
+      "glossary": [
+        {
+          "term": "activation energy",
+          "ko": "활성화 에너지"
+        },
+        {
+          "term": "preexponential",
+          "ko": "진동인자"
+        }
+      ],
+      "answer": "(a) 170.1 kJ/mol\n\n(b) 7.64×10⁻⁷ m²/s\n\n(c) 2.03×10⁻¹⁴ m²/s",
+      "solutionOutline": [
+        {
+          "text": "(a) \\(T_1 = 1073\\ \\mathrm{K}\\), \\(T_2 = 1273\\ \\mathrm{K}\\)로 환산해 아레니우스 두 점 식에 대입합니다(\\(\\ln\\left(\\frac{D_2}{D_1}\\right) = \\ln 20 = 2.9957\\)).",
+          "equations": [
+            "Q_d = \\frac{R T_1 T_2}{T_2 - T_1}\\ln\\!\\left(\\frac{D_2}{D_1}\\right) = \\frac{(8.314)(1073)(1273)}{1273 - 1073}(2.9957) = 1.701\\times 10^5\\ \\mathrm{J/mol} = 170.1\\ \\mathrm{kJ/mol}"
+          ]
+        },
+        {
+          "text": "(b) 첫째 측정점을 \\(D_0 = D_1\\exp\\left(\\frac{Q_d}{RT_1}\\right)\\)에 대입합니다.",
+          "equations": [
+            "D_0 = (4.0\\times 10^{-15})\\exp\\!\\left(\\frac{1.701\\times 10^{5}}{(8.314)(1073)}\\right) = 7.64\\times 10^{-7}\\ \\mathrm{m^2/s}"
+          ]
+        },
+        {
+          "text": "(c) \\(T_3 = 900 + 273 = 1173\\ \\mathrm{K}\\)를 대입합니다.",
+          "equations": [
+            "D(900\\ ^\\circ\\mathrm{C}) = (7.64\\times 10^{-7})\\exp\\!\\left(-\\frac{1.701\\times 10^{5}}{(8.314)(1173)}\\right) = 2.03\\times 10^{-14}\\ \\mathrm{m^2/s}"
+          ]
+        },
+        "검산: \\(900\\ ^\\circ\\mathrm{C}\\) 값은 \\(D_1\\)과 \\(D_2\\)의 산술평균(\\(4.2\\times 10^{-14}\\))보다 훨씬 작은 기하평균 부근(\\(1.79\\times 10^{-14}\\))에 가깝게 놓여 지수 거동과 일치합니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 두 온도 측정값에서 아레니우스 파라미터를 역산하는 표준 계산입니다.",
+      "relatedFormulas": [
+        "f-diffusion-arrhenius"
+      ],
+      "objectives": [
+        "ch06-lo5"
+      ],
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch06-q07",
+      "section": "sec-diffusion-arrhenius",
+      "difficulty": "advanced",
+      "level": 7,
+      "ramp": 4,
+      "prompt": "At the allotropic transformation temperature of pure iron (\\(912\\ ^\\circ\\mathrm{C}\\), \\(1185\\ \\mathrm{K}\\)), carbon diffusion parameters are \\(D_0 = 6.2\\times 10^{-7}\\ \\mathrm{m^2/s},\\ Q_d = 80.0\\ \\mathrm{kJ/mol}\\) in BCC \\(\\alpha\\text{-Fe}\\) and \\(D_0 = 2.3\\times 10^{-5}\\ \\mathrm{m^2/s},\\ Q_d = 148\\ \\mathrm{kJ/mol}\\) in FCC \\(\\gamma\\text{-Fe}\\) phases. (a) Compute both diffusivities in \\(\\mathrm{m^2/s}\\) at \\(912\\ ^\\circ\\mathrm{C}\\) and find their ratio \\(\\frac{D_{\\alpha}}{D_{\\gamma}}\\) directly. (b) Explain the physical origin of this jump using atomic packing factor, and compare lattice diffusion with grain-boundary short-circuit diffusion.",
+      "promptEn": "At the allotropic transformation temperature of pure iron (\\(912\\ ^\\circ\\mathrm{C}\\), \\(1185\\ \\mathrm{K}\\)), carbon diffusion parameters are \\(D_0 = 6.2\\times 10^{-7}\\ \\mathrm{m^2/s},\\ Q_d = 80.0\\ \\mathrm{kJ/mol}\\) in BCC \\(\\alpha\\text{-Fe}\\) and \\(D_0 = 2.3\\times 10^{-5}\\ \\mathrm{m^2/s},\\ Q_d = 148\\ \\mathrm{kJ/mol}\\) in FCC \\(\\gamma\\text{-Fe}\\) phases. (a) Compute both diffusivities in \\(\\mathrm{m^2/s}\\) at \\(912\\ ^\\circ\\mathrm{C}\\) and find their ratio \\(\\frac{D_{\\alpha}}{D_{\\gamma}}\\) directly. (b) Explain the physical origin of this jump using atomic packing factor, and compare lattice diffusion with grain-boundary short-circuit diffusion.",
+      "promptKo": "순철의 동소변태 온도 912 °C(1185 K)에서 탄소 확산 상수는 BCC α-Fe가 진동인자 6.2×10⁻⁷ m²/s, 활성화 에너지 80.0 kJ/mol이고 FCC γ-Fe가 진동인자 2.3×10⁻⁵ m²/s, 활성화 에너지 148 kJ/mol입니다. (a) 912 °C에서 두 확산계수 [m²/s]와 두 값의 비를 구하시오. (b) 이 불연속 점프의 원인을 원자충전율로 설명하고, 격자 확산과 결정립계 단축 확산을 비교하시오.",
+      "glossary": [
+        {
+          "term": "allotropic",
+          "ko": "동소변태"
+        },
+        {
+          "term": "atomic packing factor",
+          "ko": "원자충전율"
+        },
+        {
+          "term": "short-circuit",
+          "ko": "단축 경로"
+        }
+      ],
+      "answer": "(a) 알파 철 1.844×10⁻¹⁰ m²/s, 감마 철 6.88×10⁻¹² m²/s, 비 26.8배\n\n(b) BCC(원자충전율 0.680)는 FCC(0.740)보다 덜 조밀해 원자가 이동할 때 격자 왜곡 장벽이 훨씬 낮으며, 결정립계는 방위 불일치로 격자 내부보다 더 열려 있어 활성화 에너지가 낮고 특히 저온에서 빠른 단축 확산 통로로 작용합니다",
+      "solutionOutline": [
+        {
+          "text": "(a) \\(T = 1185\\ \\mathrm{K}\\)에서 두 상의 탄소 확산계수를 각각 계산합니다.",
+          "equations": [
+            "D_{\\alpha} = (6.2\\times 10^{-7})\\exp\\!\\left(-\\frac{8.00\\times 10^{4}}{(8.314)(1185)}\\right) = 1.844\\times 10^{-10}\\ \\mathrm{m^2/s}",
+            "D_{\\gamma} = (2.3\\times 10^{-5})\\exp\\!\\left(-\\frac{1.48\\times 10^{5}}{(8.314)(1185)}\\right) = 6.881\\times 10^{-12}\\ \\mathrm{m^2/s}",
+            "\\frac{D_{\\alpha}}{D_{\\gamma}} = \\frac{1.844\\times 10^{-10}}{6.881\\times 10^{-12}} = 26.8"
+          ]
+        },
+        "(b) BCC는 원자충전율이 \\(0.68\\)로 조밀한 FCC(\\(0.74\\))보다 빈 공간 비율이 높아 탄소가 틈새 사이를 통과할 때 활성화 에너지가 \\(80.0\\ \\mathrm{kJ/mol}\\)로 크게 낮아집니다.",
+        "마찬가지 원리로 결정립계는 결정립 내부보다 원자 배열이 느슨해 격자 < 전위 < 결정립계 < 표면 순의 단축 확산 경로를 제공합니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑶) — 912 °C 동소변태 점프 계산과 단축 경로 해석이며 6.4절 아레니우스 도판이 정본입니다.",
+      "relatedFormulas": [
+        "f-diffusion-arrhenius"
+      ],
+      "objectives": [
+        "ch06-lo5",
+        "ch06-lo6"
+      ],
+      "parTimeSec": 270
+    },
+    {
+      "id": "ch06-q08",
+      "section": "sec-diffusion-engineering",
+      "difficulty": "advanced",
+      "level": 8,
+      "ramp": 4,
+      "prompt": "An automotive transmission gear made of \\(0.25\\ \\mathrm{wt\\%\\ C}\\) steel is gas-carburized in the austenite regime (\\(D_0 = 2.3\\times 10^{-5}\\ \\mathrm{m^2/s}\\), \\(Q_d = 148\\ \\mathrm{kJ/mol}\\)) with a fixed surface concentration of \\(1.25\\ \\mathrm{wt\\%\\ C}\\) during heat treatment. To meet the case-hardening specification, the carbon concentration must reach \\(0.65\\ \\mathrm{wt\\%\\ C}\\) at a depth of \\(0.90\\ \\mathrm{mm}\\) within an \\(8.0\\ \\mathrm{h}\\) cycle. (a) Compute the required diffusion coefficient \\(D\\) in \\(\\mathrm{m^2/s}\\) units. (b) Determine the required furnace temperature in \\(\\mathrm{K}\\) and \\(^\\circ\\mathrm{C}\\) scales. (c) Discuss the microstructural trade-off if the process engineer raises the temperature even further to shorten cycle time.",
+      "promptEn": "An automotive transmission gear made of \\(0.25\\ \\mathrm{wt\\%\\ C}\\) steel is gas-carburized in the austenite regime (\\(D_0 = 2.3\\times 10^{-5}\\ \\mathrm{m^2/s}\\), \\(Q_d = 148\\ \\mathrm{kJ/mol}\\)) with a fixed surface concentration of \\(1.25\\ \\mathrm{wt\\%\\ C}\\) during heat treatment. To meet the case-hardening specification, the carbon concentration must reach \\(0.65\\ \\mathrm{wt\\%\\ C}\\) at a depth of \\(0.90\\ \\mathrm{mm}\\) within an \\(8.0\\ \\mathrm{h}\\) cycle. (a) Compute the required diffusion coefficient \\(D\\) in \\(\\mathrm{m^2/s}\\) units. (b) Determine the required furnace temperature in \\(\\mathrm{K}\\) and \\(^\\circ\\mathrm{C}\\) scales. (c) Discuss the microstructural trade-off if the process engineer raises the temperature even further to shorten cycle time.",
+      "promptKo": "초기 탄소 농도 0.25 wt% C인 자동차 변속기 강철 기어를 오스테나이트 영역(진동인자 2.3×10⁻⁵ m²/s, 활성화 에너지 148 kJ/mol)에서 표면 농도 1.25 wt% C로 가스 침탄합니다. 경화층 규격을 맞추기 위해 8.0 h 안에 깊이 0.90 mm에서 탄소 농도가 0.65 wt% C에 도달해야 합니다. (a) 필요한 확산계수 [m²/s]를 구하시오. (b) 필요한 침탄로 온도를 K와 °C로 구하시오. (c) 공정 시간을 더 줄이려고 온도를 추가로 높일 때 생기는 미세조직 맞바꿈을 설명하시오.",
+      "glossary": [
+        {
+          "term": "case-hardening",
+          "ko": "표면 경화"
+        },
+        {
+          "term": "austenite",
+          "ko": "오스테나이트"
+        },
+        {
+          "term": "trade-off",
+          "ko": "맞바꿈"
+        }
+      ],
+      "answer": "(a) 1.985×10⁻¹¹ m²/s\n\n(b) 1275 K (1002 °C)\n\n(c) 온도를 더 올리면 침탄 시간은 단축되지만 오스테나이트 결정립 조대화로 심부 인성이 저하되고 담금질 시 열변형과 잔류 오스테나이트가 증가합니다",
+      "solutionOutline": [
+        {
+          "text": "(a) 무차원 농도 비에서 \\(\\mathrm{erf}(z)\\)를 구하고 참조표 \\(z = 0.55\\)(0.5633)과 \\(0.60\\)(0.6039) 사이를 선형 보간합니다.",
+          "equations": [
+            "1 - \\mathrm{erf}(z) = \\frac{0.65 - 0.25}{1.25 - 0.25} = 0.4000 \\;\\Rightarrow\\; \\mathrm{erf}(z) = 0.6000 \\;\\Rightarrow\\; z = 0.5951"
+          ]
+        },
+        {
+          "text": "\\(t = 8.0\\times 3600 = 28800\\ \\mathrm{s}\\), \\(x = 9.0\\times 10^{-4}\\ \\mathrm{m}\\)에서 필요 확산계수 \\(D\\)를 역산합니다.",
+          "equations": [
+            "D = \\frac{x^2}{4 t z^2} = \\frac{(9.0\\times 10^{-4})^2}{4(28800)(0.5951)^2} = 1.985\\times 10^{-11}\\ \\mathrm{m^2/s}"
+          ]
+        },
+        {
+          "text": "(b) 아레니우스 식을 온도 \\(T\\)에 대해 풀어 절대온도와 섭씨 온도를 구합니다.",
+          "equations": [
+            "\\ln\\!\\left(\\frac{D}{D_0}\\right) = \\ln\\!\\left(\\frac{1.985\\times 10^{-11}}{2.3\\times 10^{-5}}\\right) = -13.963",
+            "T = \\frac{Q_d}{R(\\ln D_0 - \\ln D)} = \\frac{1.48\\times 10^{5}}{(8.314)(13.963)} = 1274.9\\ \\mathrm{K} = 1001.9\\ ^\\circ\\mathrm{C}"
+          ]
+        },
+        "(c) 이미 \\(1002\\ ^\\circ\\mathrm{C}\\)로 일반 침탄 상한(\\(950\\ ^\\circ\\mathrm{C}\\))보다 높으므로 여기서 온도를 더 높이면 오스테나이트 결정립이 급격히 조대화되고 담금질 열변형이 커져 기어 치합 정밀도와 충격 인성을 잃게 됩니다."
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — erf 역조회와 아레니우스 온도 역산을 잇는 종합 역설계 문항입니다.",
+      "relatedFormulas": [
+        "f-fick-second-erf",
+        "f-diffusion-arrhenius"
+      ],
+      "objectives": [
+        "ch06-lo3",
+        "ch06-lo5",
+        "ch06-lo7"
+      ],
+      "parTimeSec": 360
+    },
+    {
+      "id": "ch06-cp01",
+      "section": "sec-diffusion-engineering",
+      "difficulty": "intermediate",
+      "level": 5,
+      "ramp": 4,
+      "checkpoint": {
+        "range": "1~3절",
+        "minutes": 7,
+        "sections": [
+          "sec-diffusion-mechanisms",
+          "sec-fick-first",
+          "sec-fick-second"
+        ]
+      },
+      "prompt": "Answer without numerical calculation. (a) Contrast vacancy diffusion and interstitial diffusion in terms of empty-site availability and activation energy barrier. (b) Explain why the steady-state profile in a source-free plane slab with constant diffusivity is linear and why a minus sign appears in Fick's first law. (c) Explain how concentration curvature governs Fick's second law and why doubling a carburizing case depth requires four times the process time.",
+      "promptEn": "Answer without numerical calculation. (a) Contrast vacancy diffusion and interstitial diffusion in terms of empty-site availability and activation energy barrier. (b) Explain why the steady-state profile in a source-free plane slab with constant diffusivity is linear and why a minus sign appears in Fick's first law. (c) Explain how concentration curvature governs Fick's second law and why doubling a carburizing case depth requires four times the process time.",
+      "promptKo": "수치 계산 없이 답하시오. (a) 공공 확산과 침입형 확산을 빈자리 가용성과 활성화 에너지 장벽으로 대조하시오. (b) 정상상태 농도 분포가 직선이 되는 이유와 픽의 제1법칙에 음부호가 붙는 이유를 설명하시오. (c) 픽의 제2법칙에서 농도 곡선의 곡률이 하는 역할과 침탄 깊이를 2배 늘리는 데 시간이 4배 드는 이유를 설명하시오.",
+      "glossary": [
+        {
+          "term": "vacancy",
+          "ko": "공공"
+        },
+        {
+          "term": "interstitial",
+          "ko": "침입형"
+        },
+        {
+          "term": "curvature",
+          "ko": "곡률"
+        }
+      ],
+      "answer": "(a) 공공 확산은 인접 열평형 공공이 있어야 이동하고 격자 왜곡 장벽이 큰 반면, 침입형 확산은 비어 있는 격자간 틈새가 항상 많고 작은 원자의 이동 장벽이 낮아 훨씬 빠릅니다.\n\n(b) 확산계수가 일정하고 내부 생성이 없는 평판의 일차원 정상 확산에서는 단면마다 확산 선속이 같아 기울기 \\(\\frac{dC}{dx}\\)가 상수인 직선이 되며, 음부호는 농도가 감소하는 쪽으로 선속이 향함을 나타냅니다. \\(\\frac{dC}{dx}>0\\)이면 \\(J_x<0\\)입니다.\n\n(c) \\(\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}\\)에서 곡률이 양수(아래로 볼록)이면 유입 선속이 유출 선속보다 커 농도가 오르며, 동일 농도 깊이는 \\(x \\propto \\sqrt{Dt}\\)를 따르므로 깊이 2배에는 시간 4배가 필요합니다.",
+      "solutionOutline": [
+        "(a) 6.1절 핵심 대조: 공공 확산은 공공 형성과 이동 에너지가 모두 들지만, 침입형 확산은 빈 틈새가 상존해 활성화 에너지가 훨씬 작습니다.",
+        "(b) 6.2절 핵심 원리: 축적이 0인 정상상태에서는 \\(J\\)가 위치에 무관한 상수이므로 일정 \\(D\\) 조건에서 직선 구배가 성립합니다.",
+        "(c) 6.3절 핵심 원리: 비정상상태 농도 변화는 기울기가 아니라 곡률에 비례하며, 유사 변수 \\(z = \\frac{x}{2\\sqrt{Dt}}\\) 불변성에서 \\(t \\propto x^2\\)가 도출됩니다."
+      ],
+      "noDiagramReason": "비계산 누적 복습 체크포인트 문항이며 6.1절~6.3절 핵심 원리를 통합 점검합니다.",
+      "relatedFormulas": [
+        "f-fick-first",
+        "f-fick-second-erf",
+        "f-carburizing-scaling"
+      ],
+      "objectives": [
+        "ch06-lo1",
+        "ch06-lo2",
+        "ch06-lo3",
+        "ch06-lo4"
+      ],
+      "parTimeSec": 240
+    },
+    {
+      "id": "ch06-cp02",
+      "section": "sec-diffusion-engineering",
+      "difficulty": "intermediate",
+      "level": 6,
+      "ramp": 4,
+      "checkpoint": {
+        "range": "4~5절",
+        "minutes": 7,
+        "sections": [
+          "sec-diffusion-arrhenius",
+          "sec-diffusion-engineering"
+        ]
+      },
+      "prompt": "Answer without numerical calculation. (a) Distinguish the slope of a natural-log Arrhenius plot (\\(\\ln D\\) versus \\(\\frac{1}{T}\\)) from a base-10 plot (\\(\\log_{10} D\\) versus \\(\\frac{1}{T}\\)). (b) Explain why carbon diffuses faster in BCC \\(\\alpha\\text{-Fe}\\) than in FCC \\(\\gamma\\text{-Fe}\\) at \\(912\\ ^\\circ\\mathrm{C}\\), and rank lattice, dislocation, grain-boundary, and surface diffusion paths. (c) Explain how Arrhenius diffusion kinetics creates the C-shaped nose on a TTT diagram and how martensite bypasses diffusion.",
+      "promptEn": "Answer without numerical calculation. (a) Distinguish the slope of a natural-log Arrhenius plot (\\(\\ln D\\) versus \\(\\frac{1}{T}\\)) from a base-10 plot (\\(\\log_{10} D\\) versus \\(\\frac{1}{T}\\)). (b) Explain why carbon diffuses faster in BCC \\(\\alpha\\text{-Fe}\\) than in FCC \\(\\gamma\\text{-Fe}\\) at \\(912\\ ^\\circ\\mathrm{C}\\), and rank lattice, dislocation, grain-boundary, and surface diffusion paths. (c) Explain how Arrhenius diffusion kinetics creates the C-shaped nose on a TTT diagram and how martensite bypasses diffusion.",
+      "promptKo": "수치 계산 없이 답하시오. (a) 자연로그 아레니우스 그래프와 상용로그 아레니우스 그래프의 기울기 차이를 밝히시오. (b) 912 °C에서 BCC 알파 철이 FCC 감마 철보다 확산이 빠른 이유를 설명하고, 격자, 전위, 결정립계, 표면 확산 경로를 속도순으로 나열하시오. (c) 아레니우스 확산 속도론이 11장 TTT C-곡선의 코를 만드는 원리와 마텐자이트의 무확산 변태를 설명하시오.",
+      "glossary": [
+        {
+          "term": "kinetics",
+          "ko": "속도론"
+        },
+        {
+          "term": "martensite",
+          "ko": "마텐자이트"
+        }
+      ],
+      "answer": "(a) \\(\\ln D\\) 대 \\(\\frac{1}{T}\\) 기울기는 \\(-\\frac{Q_d}{R}\\)이고, \\(\\log_{10} D\\) 대 \\(\\frac{1}{T}\\) 기울기는 \\(-\\frac{Q_d}{R\\ln 10}\\)입니다.\n\n(b) BCC는 원자충전율(0.680)이 FCC(0.740)보다 낮아 열린 격자 구조이므로 이동 장벽이 낮습니다. 단축 경로 순서는 격자 < 전위 < 결정립계 < 표면입니다.\n\n(c) 공석 온도 직하는 과냉도·핵생성 구동력이 부족하고 저온은 아레니우스 확산계수 \\(D\\)가 급감해 원자 이동이 동결되므로 중간 온도에서 변태 속도가 최대인 C-곡선의 코가 생기며, \\(M_s\\) 아래로 급랭하면 확산 시간 0초의 무확산 전단 변태로 마텐자이트가 형성됩니다.",
+      "solutionOutline": [
+        "(a) 6.4절 아레니우스 선형화: 밑 변환 \\(\\ln D = 2.303\\log_{10} D\\)에서 인자 \\(2.303\\)이 나옵니다.",
+        "(b) 6.4절 구조와 결함 경로: 격자가 느슨할수록 원자가 비집고 지나갈 에너지 장벽이 낮아집니다.",
+        "(c) 6.5절 11장 연결: 변태 속도는 핵생성 구동력과 확산 속도의 경쟁이며, 확산이 불가능한 급랭 조건에서 무확산 마텐자이트가 탄생합니다."
+      ],
+      "noDiagramReason": "비계산 누적 복습 체크포인트 문항이며 6.4절~6.5절 핵심 원리와 11장 연결을 종합 점검합니다.",
+      "relatedFormulas": [
+        "f-diffusion-arrhenius"
+      ],
+      "objectives": [
+        "ch06-lo5",
+        "ch06-lo6",
+        "ch06-lo7"
+      ],
+      "parTimeSec": 240
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch06-ox-01",
+        "type": "ox",
+        "claim": "오스테나이트 철에서 니켈은 전 농도 범위로 고용되는 반면 탄소는 최대 약 2 wt% 수준까지만 고용되므로, 같은 온도에서 치환형 니켈의 확산계수가 침입형 탄소보다 훨씬 큽니다.",
+        "prompt": "오스테나이트 철에서 니켈은 전 농도 범위로 고용되는 반면 탄소는 최대 약 2 wt% 수준까지만 고용되므로, 같은 온도에서 치환형 니켈의 확산계수가 침입형 탄소보다 훨씬 큽니다.",
+        "answer": "X",
+        "oxCorrect": false,
+        "targetAxis": "침입형 고용 한계와 침입형 확산계수의 구분",
+        "explanation": "고용 한계가 크다고 확산이 빠른 것은 아니며, 탄소는 작은 원자 크기로 거의 비어 있는 팔면체 격자간 틈새를 낮은 에너지 장벽으로 뛰어넘어 치환형 니켈보다 훨씬 빠르게 확산합니다.",
+        "objectives": [
+          "ch06-lo1"
+        ],
+        "misconception": "용해도 한계가 큰 합금 원소일수록 격자 내 자리 이동도 더 쉬워 확산계수가 클 것이라고 혼동하기 쉽습니다.",
+        "refutation": "확산 속도는 최대 고용량이 아니라 도약 장벽과 빈자리 가용성에 의해 결정되므로, 빈 틈새를 이용하는 침입형 탄소가 치환형 니켈보다 압도적으로 빠릅니다."
+      },
+      {
+        "id": "ch06-ox-02",
+        "type": "ox",
+        "claim": "금속 격막 양면의 기체 압력이 일정해져 정상상태 확산에 도달하면 격막 내부의 농도 분포가 고정되므로 격막을 통과하는 순 확산 선속도 0으로 수렴합니다.",
+        "prompt": "금속 격막 양면의 기체 압력이 일정해져 정상상태 확산에 도달하면 격막 내부의 농도 분포가 고정되므로 격막을 통과하는 순 확산 선속도 0으로 수렴합니다.",
+        "answer": "X",
+        "oxCorrect": false,
+        "targetAxis": "정상상태의 농도 분포와 정적 평형의 확산 선속 구분",
+        "explanation": "정상상태는 유입 선속과 유출 선속이 같아 시간에 따른 농도 변화율(\\(\\frac{\\partial C}{\\partial t}\\))이 0인 동적 균형이며, 양면 농도 차가 유지되는 한 픽의 제1법칙에 따른 0이 아닌 일정한 선속이 계속 흐릅니다.",
+        "objectives": [
+          "ch06-lo2"
+        ],
+        "misconception": "정상상태에서 시간에 따른 농도 변화가 0이라는 조건을 확산 흐름 자체가 0인 정적 평형과 혼동하기 쉽습니다.",
+        "refutation": "정상상태는 유입량과 유출량이 같아 농도 구배가 시간에 무관하게 유지되는 동적 흐름이므로, 양단 농도 차가 있으면 픽 제1법칙에 따라 선속이 계속 흐릅니다."
+      },
+      {
+        "id": "ch06-ox-03",
+        "type": "ox",
+        "claim": "같은 온도와 표면 탄소 농도로 저탄소강 기어를 가스 침탄할 때 목표 농도 도달 깊이를 2배로 깊게 설계하려면 침탄 유지 시간을 정확히 2배로 늘리면 됩니다.",
+        "prompt": "같은 온도와 표면 탄소 농도로 저탄소강 기어를 가스 침탄할 때 목표 농도 도달 깊이를 2배로 깊게 설계하려면 침탄 유지 시간을 정확히 2배로 늘리면 됩니다.",
+        "answer": "X",
+        "oxCorrect": false,
+        "targetAxis": "비정상상태 확산에서 목표 깊이와 소요 시간의 관계",
+        "explanation": "동일 목표 농도의 침탄 깊이는 무차원 인자 \\(\\frac{x}{2\\sqrt{Dt}}\\)가 상수이므로 \\(t \\propto x^2\\)를 따릅니다. 따라서 깊이를 2배 늘리려면 침탄 시간은 2배가 아니라 4배가 필요합니다.",
+        "objectives": [
+          "ch06-lo3",
+          "ch06-lo4"
+        ],
+        "misconception": "침탄 깊이가 시간의 제곱근이 아니라 시간에 정비례한다고 가정해 깊이를 2배 늘릴 때 시간도 2배만 늘리면 된다고 오산하기 쉽습니다.",
+        "refutation": "비정상상태 오차함수 해에서 같은 농도비에 대응하는 무차원 변수 \\(\\frac{x}{2\\sqrt{Dt}}\\)가 일정하므로, 깊이를 2배 늘리려면 시간은 \\(2^2=4\\)배가 필요합니다."
+      },
+      {
+        "id": "ch06-ox-04",
+        "type": "ox",
+        "claim": "순철의 동소변태 온도인 912 °C에서 저온 상인 BCC 알파 철의 탄소 확산계수는 고온 상인 FCC 감마 철의 탄소 확산계수보다 약 스물일곱 배 더 크게 나타납니다.",
+        "prompt": "순철의 동소변태 온도인 912 °C에서 저온 상인 BCC 알파 철의 탄소 확산계수는 고온 상인 FCC 감마 철의 탄소 확산계수보다 약 스물일곱 배 더 크게 나타납니다.",
+        "answer": "O",
+        "oxCorrect": true,
+        "targetAxis": "912 °C에서 철의 결정구조에 따른 확산 속도 비교",
+        "explanation": "같은 온도 912 °C에서 BCC(원자충전율 0.68)는 FCC(0.74)보다 덜 조밀한 열린 격자여서 활성화 에너지가 훨씬 낮으므로, 탄소 확산계수는 약 26.8배, 철 자체확산은 약 159배 더 큽니다.",
+        "objectives": [
+          "ch06-lo6"
+        ],
+        "misconception": "같은 온도 912 °C에서 배위수가 크고 탄소 용해도가 높은 FCC 구조가 확산 속도 역시 BCC보다 빠를 것이라고 오해하기 쉽습니다.",
+        "refutation": "BCC는 원자충전율(0.68)이 FCC(0.74)보다 낮아 열린 이동 통로를 제공하므로 동일 온도 912 °C에서 BCC의 확산계수가 훨씬 크게 나타납니다."
+      },
+      {
+        "id": "ch06-ox-05",
+        "type": "ox",
+        "claim": "아레니우스 확산 데이터를 상용로그 \\(\\log_{10} D\\) 대 \\(\\frac{1}{T}\\) 직선으로 그렸을 때 얻어지는 직선 기울기에 기체 상수 \\(-R\\)만 곱하면 확산 활성화 에너지 \\(Q_d\\)가 산출됩니다.",
+        "prompt": "아레니우스 확산 데이터를 상용로그 \\(\\log_{10} D\\) 대 \\(\\frac{1}{T}\\) 직선으로 그렸을 때 얻어지는 직선 기울기에 기체 상수 \\(-R\\)만 곱하면 확산 활성화 에너지 \\(Q_d\\)가 산출됩니다.",
+        "answer": "X",
+        "oxCorrect": false,
+        "targetAxis": "자연로그(ln D)와 상용로그(log₁₀ D) 아레니우스 기울기의 2.303 인자 구분",
+        "explanation": "\\(\\log_{10} D = \\log_{10} D_0 - \\frac{Q_d}{2.303 R}\\frac{1}{T}\\)이므로 상용로그 직선 기울기에는 \\(-R\\)이 아니라 \\(-2.303 R\\)을 곱해야 활성화 에너지 \\(Q_d\\)가 정확히 나옵니다.",
+        "objectives": [
+          "ch06-lo5"
+        ],
+        "misconception": "자연로그 아레니우스 식과 상용로그 아레니우스 식의 기울기 환산 인자 2.303을 빼먹고 동일하게 \\(-R\\)만 곱하기 쉽습니다.",
+        "refutation": "상용로그 \\(\\log_{10} D\\)의 기울기는 \\(-\\frac{Q_d}{2.303R}\\)이므로 활성화 에너지를 구할 때는 반드시 \\(-2.303R\\)을 곱해 밑 변환을 보정해야 합니다."
+      },
+      {
+        "id": "ch06-ox-06",
+        "type": "ox",
+        "claim": "공석강 오스테나이트를 TTT 곡선의 코 온도 아래로 더 깊이 과냉각하면 핵생성 구동력은 커지지만 아레니우스 확산계수가 급감해 확산형 변태 완료 시간은 오히려 길어집니다.",
+        "prompt": "공석강 오스테나이트를 TTT 곡선의 코 온도 아래로 더 깊이 과냉각하면 핵생성 구동력은 커지지만 아레니우스 확산계수가 급감해 확산형 변태 완료 시간은 오히려 길어집니다.",
+        "answer": "O",
+        "oxCorrect": true,
+        "targetAxis": "TTT C-곡선 하단에서 과냉도 증가에도 확산 동결로 변태가 지연되는 반직관 현상",
+        "explanation": "코 온도 아래에서는 열역학적 과냉도가 커져 핵생성 구동력은 높아지지만, 온도가 낮아질수록 확산계수 \\(D\\)가 지수적으로 동결되어 원자 재배열이 느려지므로 변태 시간이 다시 길어집니다.",
+        "objectives": [
+          "ch06-lo7"
+        ],
+        "misconception": "과냉도가 커질수록 열역학적 변태 구동력이 커지므로 저온으로 내릴수록 확산형 변태도 계속 빨라질 것이라고 생각하기 쉽습니다.",
+        "refutation": "TTT 코 아래에서는 과냉 구동력은 커지지만 확산계수가 아레니우스 식에 따라 급감해 원자 이동이 동결되므로 변태 완료 시간이 오히려 다시 길어집니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch06-bogi-01",
+        "type": "bogi",
+        "stem": "고체 내 원자 확산 기구와 정상상태 픽의 제1법칙에 관한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "치환형 합금의 공공 확산에서는 원자가 이웃 빈자리로 뛰어넘을 때마다 공공이 원자와 반대 방향으로 한 칸 이동하며, 전체 활성화 에너지에는 공공 형성과 이동 에너지가 함께 들어갑니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "순금속 단결정 내부에는 화학 조성의 농도 구배가 존재하지 않으므로 온도를 녹는점 가까이까지 높여도 동종 원자 간의 자체확산 도약은 일어나지 않습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "일정한 확산계수를 갖는 평판 금속 격막 양면의 기체 농도가 시간에 무관하게 유지되면 정상상태에 도달해 격막 내부 농도는 직선 분포를 이루며 유입 선속과 유출 선속이 같습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "픽의 제1법칙 \\(J = -D\\frac{dC}{dx}\\)에서 농도를 \\(\\mathrm{kg/m^3}\\)으로 두고 두께를 \\(\\mathrm{mm}\\) 단위로 그대로 대입하면 확산계수 \\(D\\) [\\(\\mathrm{m^2/s}\\)]와 결합해 선속의 SI 단위가 바로 맞춰집니다."
+          }
+        ],
+        "choices": [
+          "ㄱ, ㄷ",
+          "ㄱ",
+          "ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "hardBogi": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "explanation": "ㄱ, ㄷ이 옳습니다. ㄴ에서 순금속도 농도 구배 없이 열운동과 공공을 통해 자체확산할 수 있습니다. 낮은 온도에서는 확산계수가 매우 작을 수 있지만 녹는점 가까이에서는 원자 도약이 활발해집니다. ㄹ에서 두께 \\(\\Delta x\\)를 \\(\\mathrm{mm}\\) 그대로 넣으면 \\(\\mathrm{m}\\)와 \\(10^3\\)배 어긋나므로 반드시 \\(\\mathrm{m}\\)로 환산해야 합니다.",
+        "objectives": [
+          "ch06-lo1",
+          "ch06-lo2"
+        ],
+        "misconception": "순금속에서 농도 구배가 없으면 원자 도약 자체가 멈춘다거나 픽의 제1법칙에서 두께 단위 mm를 변환 없이 대입해도 된다고 오해하기 쉽습니다.",
+        "refutation": "순금속도 열진동으로 자체확산 도약을 지속하며, SI 단위 정합성을 위해 격막 두께는 반드시 미터 단위로 환산해 대입해야 합니다."
+      },
+      {
+        "id": "ch06-bogi-02",
+        "type": "bogi",
+        "stem": "반무한 저탄소강 시편의 일정 표면 농도 비정상상태 가스 침탄 공정에 관한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "시편 내부의 어떤 깊이에서 농도 기울기 \\(\\frac{\\partial C}{\\partial x}\\)의 절댓값이 클수록 곡률 \\(\\frac{\\partial^2 C}{\\partial x^2}\\)이 0이더라도 그 지점의 탄소 농도는 시간에 따라 빠르게 상승합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "오차함수 해 \\(\\frac{C(x,t) - C_0}{C_s - C_0} = 1 - \\mathrm{erf}\\left(\\frac{x}{2\\sqrt{Dt}}\\right)\\)의 좌변은 농도 비로 단위가 약분되므로 \\(C_0, C_s, C(x,t)\\)는 \\(\\mathrm{wt\\%}\\) 단위로 대입할 수 있습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "같은 온도의 두 침탄 실험에서 표면 농도는 초기 농도보다 높고 두 농도는 실험 간에 각각 같습니다. 그 사이의 같은 목표 농도에 도달하는 깊이를 \\(1.5\\)배로 늘리려면 침탄 시간을 \\(2.25\\)배로 늘려야 합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "동일한 목표 농도와 목표 깊이를 달성할 때 승온으로 확산계수 \\(D\\)가 \\(2\\)배 커지면 불변량 \\(Dt = \\text{상수}\\)에 따라 필요한 침탄 시간은 절반으로 줄어듭니다."
+          }
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄱ, ㄴ",
+          "ㄴ, ㄷ",
+          "ㄴ, ㄷ, ㄹ",
+          "ㄷ, ㄹ"
+        ],
+        "answerIndex": 3,
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄷ",
+          "ㄹ"
+        ],
+        "hardBogi": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "explanation": "ㄴ, ㄷ, ㄹ이 옳습니다. ㄱ에서 픽의 제2법칙 \\(\\frac{\\partial C}{\\partial t} = D\\frac{\\partial^2 C}{\\partial x^2}\\)에 따라 곡률이 0인 직선 분포에서는 기울기가 아무리 커도 유입과 유출 선속이 같아 시간에 따른 농도 변화가 0입니다.",
+        "objectives": [
+          "ch06-lo3",
+          "ch06-lo4"
+        ],
+        "misconception": "농도 기울기가 크면 곡률이 0인 직선 분포에서도 그 지점의 농도가 시간에 따라 빠르게 변할 것이라고 1법칙과 2법칙을 혼동하기 쉽습니다.",
+        "refutation": "픽의 제2법칙에 따르면 시간에 따른 농도 변화율은 농도 곡률에 비례하므로 직선 농도 구배에서는 유입과 유출 선속이 같아 농도가 변하지 않습니다."
+      },
+      {
+        "id": "ch06-bogi-03",
+        "type": "bogi",
+        "stem": "확산계수 \\(D\\)의 아레니우스 온도 의존성, 결정 구조 효과 및 단축 확산 경로에 관한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "두 온도 측정값으로 \\(\\ln D\\) 대 \\(\\frac{1}{T}\\) 그래프를 그릴 때 직선 기울기의 절댓값이 큰 확산계일수록 활성화 에너지 \\(Q_d\\)가 크고 온도 변화에 대한 \\(D\\)의 민감도가 높습니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "철의 \\(912\\ ^\\circ\\mathrm{C}\\) 동소변태점에서 원자충전율이 낮은 BCC \\(\\alpha\\text{-Fe}\\)는 조밀한 FCC \\(\\gamma\\text{-Fe}\\)보다 탄소와 철 원자의 확산계수가 모두 불연속적으로 더 큽니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "결정립계는 인접 결정립의 방위 불일치로 원자 배열이 엉켜 있어 격자 내부보다 확산 활성화 에너지가 더 크므로 다결정 금속의 결정립을 미세화하면 저온 확산이 억제됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "단축 확산 경로는 격자 내부, 전위 코어, 결정립계, 자유표면 순으로 원자 배열이 느슨해지며 확산계수 \\(D\\)가 점차 커지는 서열을 보입니다."
+          }
+        ],
+        "choices": [
+          "ㄷ",
+          "ㄱ, ㄴ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄱ, ㄹ",
+          "ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄹ"
+        ],
+        "hardBogi": [
+          "ㄱ",
+          "ㄴ"
+        ],
+        "explanation": "ㄱ, ㄴ, ㄹ이 옳습니다. ㄷ에서 결정립계는 격자 내부보다 원자 배열이 느슨하고 열린 통로여서 활성화 에너지가 더 낮고 확산계수가 훨씬 크므로, 결정립이 미세할수록 저온에서 입계 단축 확산 기여가 커집니다.",
+        "objectives": [
+          "ch06-lo5",
+          "ch06-lo6"
+        ],
+        "misconception": "결정립계가 무질서하므로 원자 이동을 가로막아 격자 내부보다 확산 활성화 에너지가 더 클 것이라고 반대로 추론하기 쉽습니다.",
+        "refutation": "결정립계는 원자 배열이 느슨하고 열린 공간이 많아 이동 에너지 장벽이 낮으므로 격자 내부보다 훨씬 빠른 단축 확산 경로로 작동합니다."
+      },
+      {
+        "id": "ch06-bogi-04",
+        "type": "bogi",
+        "stem": "기어 표면 침탄, 분말 소결, 반도체 도핑 및 11장 상변태로의 확산 응용에 관한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "자동차 변속기 기어 가스 침탄에서는 침탄 온도를 \\(1050\\ ^\\circ\\mathrm{C}\\) 이상으로 높일수록 확산 시간 단축과 함께 오스테나이트 결정립 미세화 및 열변형 감소가 동시에 달성됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "실리콘 웨이퍼의 반도체 2단계 도핑에서는 일정 표면 농도로 불순물을 얕게 주입하는 선증착 후, 외부 공급을 차단한 드라이브인 단계에서 총 도핑량을 보존하며 접합 깊이를 조절합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "금속 분말의 고상 소결 공정은 입자 전체가 액상으로 완전히 용융된 뒤 재응고하면서 입자 사이의 기공을 채워 치밀화하는 액상 유동 현상입니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "강재의 TTT 항온변태 곡선에서 공석 온도 바로 아래는 핵생성 구동력 부족으로, 코 아래 저온 영역은 확산계수 급감으로 변태가 느려져 C자 형태가 형성됩니다."
+          }
+        ],
+        "choices": [
+          "ㄴ",
+          "ㄹ",
+          "ㄱ, ㄷ",
+          "ㄱ, ㄴ, ㄷ",
+          "ㄴ, ㄹ"
+        ],
+        "answerIndex": 4,
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "hardBogi": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "explanation": "ㄴ, ㄹ이 옳습니다. ㄱ에서 과도한 승온은 시간은 줄이지만 결정립 조대화와 담금질 열변형을 심화시키는 맞바꿈이 생깁니다. ㄷ에서 고상 소결은 융점 아래에서 표면·입계 확산을 통해 입자 간 목이 성장하고 기공이 줄어드는 고체 확산 공정입니다.",
+        "objectives": [
+          "ch06-lo7"
+        ],
+        "misconception": "침탄 온도를 높일수록 모든 품질 지표가 함께 개선된다거나 고상 소결이 분말을 완전히 녹여 붙이는 과정이라고 오인하기 쉽습니다.",
+        "refutation": "침탄 온도 상승은 결정립 조대화와 열변형을 부르는 맞바꿈이 따르며, 고상 소결은 융점 이하에서 고체 확산으로 기공을 줄여 치밀화하는 공정입니다."
+      },
+      {
+        "id": "ch06-bogi-05",
+        "type": "bogi",
+        "stem": "고체 내 확산의 지배 원리와 공학 설계 경계를 종합적으로 판단할 때 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "산업 가스 침탄을 확산계수가 더 큰 BCC 페라이트 영역이 아니라 \\(900 \\sim 950\\ ^\\circ\\mathrm{C}\\)의 FCC 오스테나이트 영역에서 수행하는 주된 이유는 FCC의 탄소 고용 한계가 훨씬 높기 때문입니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "반무한 고체 오차함수 해 \\(1 - \\mathrm{erf}(z)\\)는 격막 양면의 농도를 일정하게 유지해 두 면의 확산 전선이 서로 만나 직선 분포를 이룬 박막 정상상태 투과에도 그대로 적용됩니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "공공 확산 활성화 에너지가 공공 형성 에너지와 원자 이동 에너지의 합이므로, 융점이 높은 금속일수록 원자 결합이 강해 같은 온도에서 자체확산 계수가 대체로 작습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "고온 터빈 블레이드의 크리프 변형은 전위가 공공 확산을 통해 장애물을 넘어가는 상승 운동에 지배되므로 확산계수가 커지는 고온에서 크리프 속도가 급격히 증가합니다."
+          }
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄴ",
+          "ㄱ, ㄷ, ㄹ",
+          "ㄷ, ㄹ",
+          "ㄱ, ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 2,
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ",
+          "ㄹ"
+        ],
+        "hardBogi": [
+          "ㄱ",
+          "ㄹ"
+        ],
+        "explanation": "ㄱ, ㄷ, ㄹ이 옳습니다. ㄴ에서 반무한 고체 오차함수 해는 반대편 경계가 확산 전선의 영향을 받지 않는 두꺼운 고체의 비정상상태에만 유효하며, 양면 농도가 고정된 박막 정상상태 투과에는 픽의 제1법칙 직선 해를 써야 합니다.",
+        "objectives": [
+          "ch06-lo1",
+          "ch06-lo2",
+          "ch06-lo6",
+          "ch06-lo7"
+        ],
+        "misconception": "반무한 고체 오차함수 해를 양면 농도가 고정된 박막 정상상태 확산 문제에까지 구분 없이 그대로 적용하기 쉽습니다.",
+        "refutation": "오차함수 해는 확산 전선이 반대편 경계에 닿지 않는 비정상상태용이므로 양면 농도가 고정된 정상상태 격막에는 픽 제1법칙 직선 해를 써야 합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch06-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "열처리 엔지니어가 저탄소강 변속기 기어를 \\(930\\ ^\\circ\\mathrm{C}\\)에서 \\(6\\ \\mathrm{h}\\) 가스 침탄하여 유효 경화 깊이 \\(0.6\\ \\mathrm{mm}\\)를 확보했습니다. 설계 변경으로 유효 경화 깊이를 \\(1.2\\ \\mathrm{mm}\\)로 2배 늘려야 하는 상황에서 현장 담당자가 '같은 온도에서 시간만 2배인 \\(12\\ \\mathrm{h}\\)로 늘리거나, 아예 \\(1080\\ ^\\circ\\mathrm{C}\\)로 온도를 확 올려 빠르게 끝내자'고 제안했습니다. ① 비정상상태 스케일링 불변량(\\(\\frac{x}{\\sqrt{Dt}} = \\text{상수}\\))에 근거한 '시간 2배' 제안의 오류 진단 및 올바른 소요 시간 교정, ② \\(1080\\ ^\\circ\\mathrm{C}\\) 과승온 제안이 불러오는 미세조직·치수 측면의 공학적 맞바꿈 2가지, ③ 기어 전체를 처음부터 고탄소강으로 제작하지 않고 저탄소강 표층만 침탄하는 구조적 이유를 각각 설명하시오.",
+        "modelAnswer": "첫째, 동일 온도와 표면·초기 농도에서 특정 탄소 농도 도달 깊이는 \\(\\frac{x}{\\sqrt{Dt}} = \\text{상수}\\) 즉 \\(t \\propto x^2\\)를 따르므로 경화 깊이를 \\(0.6\\ \\mathrm{mm}\\)에서 \\(1.2\\ \\mathrm{mm}\\)로 2배 늘리려면 침탄 시간은 2배(\\(12\\ \\mathrm{h}\\))가 아니라 4배인 \\(24\\ \\mathrm{h}\\)가 필요합니다. 둘째, \\(1080\\ ^\\circ\\mathrm{C}\\)로 과도하게 승온하면 아레니우스 확산계수 \\(D\\)가 커져 시간은 줄어들지만 오스테나이트 결정립이 급격히 조대화되어 인성이 저하되고, 담금질 시 열변형과 잔류 오스테나이트가 증가해 치형 정밀도가 떨어지는 맞바꿈이 생깁니다. 셋째, 고탄소강으로 통째로 만들면 충격에 취성 파괴되므로, 저탄소 심부로 높은 파괴인성을 확보하고 표층에만 고탄소 마텐자이트 경화층(내마모성과 표면 압축 잔류응력)을 형성해 두 물성을 양립시키기 위해 침탄을 적용합니다.",
+        "atomicCriteria": [
+          "[1점] [스케일링 오류 교정] 비정상상태 깊이 스케일링 불변량 \\(\\frac{x}{\\sqrt{Dt}} = \\text{상수}\\)(\\(t \\propto x^2\\)) 제시 → 깊이 2배 확대에 필요한 시간이 12 h가 아니라 4배인 24 h임을 정확히 교정함",
+          "[1점] [과승온 맞바꿈] 고온 승온 시 확산계수 증가로 시간은 단축되나 → 오스테나이트 결정립 조대화(인성 저하)와 담금질 열변형(치수 정밀도 저하) 또는 잔류 오스테나이트 증가 등 구체적 손실 2가지를 제시함",
+          "[1점] [표층-심부 역할 분담] 전체 고탄소강의 취성 한계 지적 → 고탄소 경화 표층(높은 경도, 내마모성, 압축 잔류응력)과 저탄소 심부 코어(높은 파괴인성)의 역할 분담을 대조함"
+        ],
+        "acceptedEquivalents": [
+          "시간 24 h 도출 시 \\(\\frac{x_1^2}{t_1} = \\frac{x_2^2}{t_2}\\) 식을 직접 전개해 24 h로 보인 서술 인정",
+          "표면 압축 잔류응력 대신 '치면 접촉 마모 저항과 굽힘 피로 수명 향상'으로 서술해도 세 번째 항목 인정"
+        ],
+        "negativeConstraints": [
+          "깊이 2배에 시간이 2배(12 h)로 충분하거나 \\(\\sqrt{2}\\)배만 늘리면 된다고 서술하면 첫째 항목 0점 처리",
+          "온도를 높일수록 결정립이 미세해지거나 확산계수 D가 줄어든다고 방향을 역전하면 둘째 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "비정상상태 제곱 스케일링과 24시간 교정",
+          "과승온 시 결정립 조대화와 열변형 맞바꿈",
+          "고탄소 내마모 표층과 저탄소 고인성 심부 분담"
+        ],
+        "objectives": [
+          "ch06-lo4",
+          "ch06-lo7"
+        ]
+      },
+      {
+        "id": "ch06-essay-02",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "순철(\\(\\mathrm{Fe}\\))의 동소변태 온도인 \\(912\\ ^\\circ\\mathrm{C}\\)에서 한 학생이 'BCC \\(\\alpha\\text{-Fe}\\)의 탄소 확산계수가 FCC \\(\\gamma\\text{-Fe}\\)보다 약 27배나 크므로, 기어 가스 침탄도 굳이 \\(930\\ ^\\circ\\mathrm{C}\\) FCC 영역에서 할 필요 없이 \\(850\\ ^\\circ\\mathrm{C}\\) BCC 영역에서 하는 편이 훨씬 유리하다'고 주장했습니다. ① \\(912\\ ^\\circ\\mathrm{C}\\)에서 BCC \\(\\alpha\\text{-Fe}\\)가 FCC \\(\\gamma\\text{-Fe}\\)보다 확산계수가 큰 결정학적·에너지적 원인, ② 학생 주장과 달리 산업 가스 침탄을 반드시 \\(\\gamma\\text{-Fe}\\) 영역에서 수행해야 하는 탄소 고용 한계 측면의 결정적 이유, ③ 동일 금속에서 격자 내부 확산과 결정립계 단축 확산의 활성화 에너지 및 저온 기여도 차이를 각각 비교·설명하시오.",
+        "modelAnswer": "912 °C는 순철의 동소변태 온도입니다. 철과 탄소의 합금은 조성에 따라 850 °C에서도 오스테나이트 또는 혼합상일 수 있어 온도만으로 BCC라고 단정할 수 없습니다. 아래 탄소 고용 한계는 각 상이 상태도에서 보이는 최댓값이며 특정 침탄 온도의 평형 농도와 구별해야 합니다. 첫째, BCC 구조는 원자충전율이 \\(0.68\\)로 조밀한 FCC(\\(0.74\\))보다 빈 공간이 넓고 배위수도 작아 원자가 격자 사이를 이동할 때 주변 격자 왜곡 에너지(활성화 에너지 \\(Q_d\\))가 크게 낮아지므로 같은 온도에서 확산계수가 훨씬 큽니다. 둘째, 그럼에도 산업 침탄을 \\(\\gamma\\text{-Fe}\\) 영역에서 수행하는 이유는 BCC 페라이트의 최대 탄소 고용 한계가 \\(0.022\\ \\mathrm{wt\\%}\\)에 불과해 표면에 경화층을 만들 만큼 탄소를 녹일 수 없는 반면, FCC 오스테나이트는 최대 약 \\(2.14\\ \\mathrm{wt\\%}\\)까지 탄소를 고용해 \\(0.8 \\sim 1.2\\ \\mathrm{wt\\%}\\)의 높은 표면 농도 구동력(\\(C_s - C_0\\))을 제공할 수 있기 때문입니다. 셋째, 결정립계는 방위 불일치로 원자 배열이 느슨해 격자 내부보다 확산 활성화 에너지가 낮고 확산계수가 크며, 온도가 낮아질수록 활성화 에너지가 큰 격자 확산은 급격히 동결되는 반면 결정립계 단축 확산의 상대 기여도가 커집니다.",
+        "atomicCriteria": [
+          "[1점] [BCC 대 FCC 확산 원인] BCC(APF 0.68)가 FCC(APF 0.74)보다 덜 조밀한 열린 구조 → 이동 시 격자 왜곡과 활성화 에너지 Qd가 작아 동일 온도 확산계수가 더 큼을 연결함",
+          "[1점] [오스테나이트 침탄 필수 근거] 850 °C의 상은 탄소 농도에 따라 달라집니다. 상태도에서 BCC 페라이트의 극히 낮은 탄소 최대 고용 한계(약 0.022 wt%) 대 FCC 오스테나이트의 넓은 탄소 고용 한계(최대 ~2 wt%) 대조 → 고탄소 표면 농도 Cs 형성과 확산 구동력 확보를 위해 γ-Fe 영역이 필수임을 판정함",
+          "[1점] [입계 단축 경로와 저온 기여] 결정립계가 느슨한 배열로 격자 내부보다 낮은 활성화 에너지·큰 확산계수를 가짐 → 저온에서 격자 확산이 급감할수록 입계 단축 확산 비중이 커짐을 설명함"
+        ],
+        "acceptedEquivalents": [
+          "FCC 오스테나이트의 최대 탄소 고용 한계를 '약 2 wt%' 또는 '2.11~2.14 wt%' 범위로 적은 서술 모두 인정",
+          "결정립계 대신 '입계와 전위, 표면 같은 열린 결함 경로'로 일반화하되 결정립계와 격자 내부의 활성화 에너지·저온 비중을 명시하면 셋째 항목 인정"
+        ],
+        "negativeConstraints": [
+          "BCC의 원자충전율이 FCC보다 크거나 FCC가 더 열린 구조라고 반대로 서술하면 첫째 항목 0점 처리",
+          "BCC 페라이트가 FCC보다 탄소를 더 많이 녹인다고 서술하거나, 결정립계의 활성화 에너지가 격자 내부보다 높다고 역전하면 해당 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "BCC 낮은 원자충전율과 작은 활성화 에너지",
+          "오스테나이트 높은 탄소 고용 한계와 침탄 구동력",
+          "결정립계 낮은 장벽과 저온 단축 확산 기여"
+        ],
+        "objectives": [
+          "ch06-lo6",
+          "ch06-lo7"
+        ]
+      },
+      {
+        "id": "ch06-essay-03",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "공석강(0.76 wt% C) 시편을 오스테나이트 영역에서 가열한 뒤 서로 다른 세 냉각 경로 (A) 공석 온도(\\(727\\ ^\\circ\\mathrm{C}\\)) 바로 아래 \\(700\\ ^\\circ\\mathrm{C}\\) 항온 유지, (B) 코 부근 \\(540\\ ^\\circ\\mathrm{C}\\) 항온 유지, (C) \\(M_s\\) 온도 아래로 초고속 수랭에 각각 투입합니다. ① 경로 (A)와 코 아래 저온 영역에서 확산형 상변태 속도가 모두 느려져 TTT 곡선이 C자 형태를 띠는 두 가지 상반된 물리적 이유, ② 경로 (B)에서 변태 시작 시간이 최소가 되는 원리, ③ 경로 (C)에서 형성되는 마텐자이트가 앞선 펄라이트·베이나이트와 확산 유무 및 결정 구조 변형 기구 면에서 어떻게 다른지 인과 기제를 설명하시오.",
+        "modelAnswer": "첫째, 공석 온도 바로 아래인 \\(700\\ ^\\circ\\mathrm{C}\\)(경로 A)에서는 온도가 높아 탄소의 아레니우스 확산계수 \\(D\\)는 크지만 과냉도가 작아 핵생성 열역학적 구동력이 부족하므로 변태가 느립니다. 반대로 코 아래 저온 영역에서는 과냉도와 핵생성 구동력이 크지만 아레니우스 식에 따라 확산계수 \\(D\\)가 지수적으로 급감해 탄소 원자의 이동이 동결되므로 변태가 다시 느려져 C자 곡선이 생깁니다. 둘째, 코 부근 \\(540\\ ^\\circ\\mathrm{C}\\)(경로 B)는 적절한 핵생성 구동력과 충분한 원자 확산 속도가 최적의 균형을 이루는 온도이므로 이 TTT 시작 곡선에서 변태 시작까지 걸리는 시간이 가장 짧습니다. 완료 시간은 완료 곡선을 따로 읽습니다. 셋째, 경로 (C)의 초고속 급랭에서는 탄소 원자가 확산할 시간이 0초에 가까워 확산형 변태(펄라이트·베이나이트)가 완전히 억제되고, \\(M_s\\) 아래로 냉각하면 개별 영역에서 원자의 협동 전단으로 FCC 오스테나이트가 BCT 마텐자이트로 바뀌기 시작합니다. 온도가 더 내려가며 변태 분율이 증가하고 일부 오스테나이트가 남을 수도 있습니다.",
+        "atomicCriteria": [
+          "[1점] [TTT C-곡선 상·하단 원인] 공석 온도 직하(700 °C)는 과냉도·핵생성 구동력 부족으로, 코 아래 저온은 아레니우스 확산계수 D 급감(확산 동결)으로 변태가 지연됨을 양쪽 모두 정확히 연결함",
+          "[1점] 시작 곡선의 코 부근에서 핵생성 구동력과 원자 확산 속도가 균형을 이루어 변태 시작 시간이 최소임을 설명합니다. 완료 시간은 별개입니다.",
+          "[1점] [마텐자이트 무확산 변태] 경로 (C) 급랭 시 확산 시간 부재로 확산형 변태가 차단됨 → 원자 장거리 확산 없이 영역별 협동 전단으로 시작하고 냉각에 따라 변태 분율이 커지는 무확산 변태(FCC → BCT)임을 대조함"
+        ],
+        "acceptedEquivalents": [
+          "무확산 전단 변태 대신 '탄소 원자가 빠져나갈 시간이 없어 격자 틈새에 갇힌 채 협동적 원자 이동(athermal shear)으로 BCT 구조가 형성됨'으로 서술해도 셋째 항목 인정",
+          "핵생성 구동력 부족을 '임계 핵 반지름 \\(r^*\\)와 핵생성 장벽 \\(\\Delta G^*\\)가 매우 커 핵생성이 지연됨'으로 표현해도 첫째 항목 인정"
+        ],
+        "negativeConstraints": [
+          "고온(700 °C)에서 확산계수가 작아서 변태가 느리다거나 저온에서 핵생성 구동력이 부족해 변태가 느리다고 두 원인을 뒤바꾸어 쓰면 첫째 항목 0점 처리",
+          "마텐자이트가 빠른 탄소 확산에 의해 형성된다고 서술하면 셋째 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "고온 핵생성 구동력 부족과 저온 확산 동결",
+          "코 온도에서 구동력과 확산의 최적 균형",
+          "급랭 시 무확산 전단 변태 마텐자이트"
+        ],
+        "objectives": [
+          "ch06-lo5",
+          "ch06-lo7"
+        ]
+      }
+    ]
+  }
+}

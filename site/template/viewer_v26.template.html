@@ -1,0 +1,128 @@
+<!--@shell 조립본: Stage 3 v2.6 실전 학습 뷰어 껍데기 (tools/buildlib/viewer_src.assemble 조립) -->
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>{{PAGE_TITLE}}</title>
+<style>
+/*@include src_v26/v26.css*/
+</style>
+
+<div class="shell">
+  <header class="topbar" id="topbar">
+    <div class="topbar-row">
+      <div class="topbar-brand">
+        <a class="home-link" id="backHomeLink" href="../index.html">← 전체 과목</a>
+        <div class="tb-ch-cluster" role="group" aria-label="장 이동 및 목차">
+          <a class="tb-icon-btn" id="tbPrevCh" hidden aria-label="이전 장" title="이전 장">◀</a>
+          <button type="button" class="tb-toc-btn" id="btnOpenToc" title="과목 내 전체 장과 절 목차">📑 {{SUBJECT}} · {{CH_NUM2}}장 ▾</button>
+          <a class="tb-icon-btn" id="tbNextCh" hidden aria-label="다음 장" title="다음 장">▶</a>
+        </div>
+        <div class="sec-drop-wrap" id="secDropWrap">
+          <button type="button" class="sec-drop-btn" id="secDropBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="secDropMenu" title="이 장의 절 바로가기">
+            <span class="sec-drop-lbl" id="secDropLabel">절 목차</span>
+            <span class="sec-drop-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="sec-drop-menu" id="secDropMenu" role="listbox" aria-label="현재 장 절 목록" hidden></div>
+        </div>
+        <span class="top-appendix">{{STEAM_LINK}}</span>
+      </div>
+      <div class="topbar-controls">
+        <div class="mode-bar" id="modeBar" role="tablist" aria-label="학습 모드">
+          <button type="button" class="mode-btn active" data-mode="lecture" data-tab="theory">1 📖 강의·이해</button>
+          <button type="button" class="mode-btn" data-mode="training" data-tab="problems">2 ⚡ 문제 훈련</button>
+          <button type="button" class="mode-btn" data-mode="restore" data-tab="summary">3 ⏱ 핵심 복원</button>
+        </div>
+        <div class="util-bar">
+          <button type="button" class="util-btn" id="btnOpenSearch" title="단축키 Ctrl+K 또는 /">🔍 개념·공식 검색</button>
+          <button type="button" class="util-btn" id="btnOpenVault">📚 공식·물성표</button>
+          <button type="button" class="util-btn" id="srBtnLabel">⚡ 복습 큐</button>
+          <span class="scale-ctl" role="group" aria-label="화면 배율 조절">
+            <button type="button" class="util-btn scale-btn" id="btnScaleDown" title="글자·도판 축소">가−</button>
+            <span class="scale-lbl" id="scalePctLabel">100%</span>
+            <button type="button" class="util-btn scale-btn" id="btnScaleUp" title="글자·도판 확대">가+</button>
+          </span>
+          <button type="button" class="util-btn" id="themeBtn">🌙 다크 모드</button>
+          <button type="button" class="util-btn" id="btnAuditExpandAll" hidden title="로컬 검수용 전 모드·전 문항 동시 펼침 (Ctrl+Shift+A)">🔎 전수 펼침 검수</button>
+          <button type="button" class="util-btn to-top-btn" id="toTop" aria-label="맨 위로 올라가기" title="맨 위로 올라가기">↑ 맨 위</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="return-crumb-bar" id="returnCrumbBar"></div>
+  <section class="chapter-hero" id="heroSection"></section>
+  <main class="chapter-main" id="chapterMain" data-page="theory"></main>
+</div>
+
+<div class="gloss-popover" id="glossPopover" role="tooltip"></div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<aside class="drawer-panel" id="drawer-toc" data-scroll-intent="1" aria-label="과목 및 장·절 목차">
+  <div id="tocDrawerHead"></div>
+  <nav class="course-tree" id="courseTree" aria-label="과목과 챕터"></nav>
+  <div id="tocSectionList"></div>
+</aside>
+
+<aside class="drawer-panel" id="drawer-vault" data-scroll-intent="1" aria-label="공식 및 물성 참조표"></aside>
+
+<aside class="drawer-panel" id="drawer-sr" data-scroll-intent="1" aria-label="간격 복습 큐"></aside>
+
+<div class="search-modal-backdrop" id="searchBackdrop">
+  <div class="search-modal" role="dialog" aria-modal="true" aria-label="전 과목 개념 및 공식 검색">
+    <div class="search-input-bar">
+      <span class="search-ico" aria-hidden="true">🔍</span>
+      <input type="search" id="globalSearchInput" class="search-input" autocomplete="off" spellcheck="false"
+        placeholder="개념, 공식, 영문 용어 검색 (예: 베르누이, 노이만, 론스키안, 밀러 지수, 전위)">
+      <button type="button" class="pill-btn" id="btnCloseSearch">닫기 (Esc)</button>
+    </div>
+    <div class="search-chip-row">
+      <div class="search-suggest">
+        <span>추천 검색어:</span>
+        <button type="button" class="pill-btn" data-sq="베르누이">베르누이</button>
+        <button type="button" class="pill-btn" data-sq="노이만">노이만</button>
+        <button type="button" class="pill-btn" data-sq="론스키안">론스키안</button>
+        <button type="button" class="pill-btn" data-sq="밀러">밀러</button>
+        <button type="button" class="pill-btn" data-sq="전위">전위</button>
+      </div>
+      <span id="searchCountLabel" class="search-count-lbl"></span>
+    </div>
+    <div class="search-results-pane" id="searchResultsPane" data-scroll-intent="1"></div>
+  </div>
+</div>
+
+<div id="lecfigZoom" class="lecfig-zoom" hidden role="dialog" aria-modal="true" aria-label="도판 확대 보기">
+  <div class="lecfig-zoom-inner">
+    <div class="lecfig-zoom-bar">
+      <span id="lecfigZoomTitle" class="lecfig-zoom-title">도판 확대 보기</span>
+      <div class="lecfig-scale" role="group" aria-label="도판 배율">
+        <button type="button" class="pill-btn" id="figSmaller" aria-label="도판 축소" disabled>−</button>
+        <output id="figScale" aria-live="polite">1배</output>
+        <button type="button" class="pill-btn" id="figLarger" aria-label="도판 확대">+</button>
+        <button type="button" class="pill-btn" id="figFit" disabled>맞춤</button>
+      </div>
+      <button type="button" class="pill-btn" id="btnCloseZoom">닫기 (Esc)</button>
+    </div>
+    <div id="lecfigZoomBody" class="lecfig-zoom-body" tabindex="0" role="region" aria-label="확대한 도판"></div>
+  </div>
+</div>
+
+<div id="wgLive" class="sr-only" aria-live="polite"></div>
+
+<script>
+var CH = {{CHAPTER_JSON}};
+var SUBJECT_NAV = {{CHAPTER_NAV_JSON}};
+var COURSE_TREE = {{COURSE_TREE_JSON}};
+var CURRENT_SUBJECT = {{SUBJECT_JSON}};
+var REVIEW_NOTE_SEEN = {{REVIEW_NOTE_SEEN_JSON}};
+var VIEWER_CHANGES = {{VIEWER_CHANGES_JSON}};
+</script>
+<script src="../_assets/concept-index.js"></script>
+<script>
+/*@include src_v26/v26_pre.js*/
+/*@include src/widgets.js*/
+/*@include src_v26/learning.js*/
+/*@include src_v26/v26.js*/
+</script>
+</html>

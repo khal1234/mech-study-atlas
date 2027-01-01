@@ -1,0 +1,800 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A3-fbd-mechanics",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 2학기",
+  "subject": "유한요소해석 및 최적설계",
+  "chapterNumber": 90,
+  "chapterTitle": "유한요소해석 및 최적설계 2축 총정리 — 장 순서 전개와 통합 원리",
+  "noTheoryDiagramReason": "2.6판 2축 총정리 장은 본문 산문 내 인라인 diagrams 대신 좌측 고정 스테이지의 stageAssets(인과 보드 1개와 마스터 벡터 SVG 4개)를 6개 절 전체에 연결해 시각 자료를 제공합니다.",
+  "summary": "1장부터 7장까지 지나온 유한요소해석 전체를 두 축으로 묶어 정리합니다. 축 1은 연속체 이산화와 스프링 직접강성법에서 출발해 1차원 봉과 트러스, 오일러-베르누이 보, 평면 프레임과 격자, 삼각형(CST) 연속체, 사각형(Q₄) 등매개변수 요소와 상용해석 검증까지 어떤 가정이 추가되거나 해제되는지를 추적합니다. 축 2는 3대 유도법 합류와 8단계 골격, 요소군 통합 사다리, 문제 유형별 의사결정 지도, 4대 수치 및 모델링 경계로 전 범위를 한눈에 통합합니다.",
+  "keywords": [
+    "2축 총정리",
+    "직접강성법",
+    "최소포텐셜에너지",
+    "좌표변환",
+    "에르미트 형상함수",
+    "정적 응축",
+    "일정변형률 삼각형",
+    "등매개변수 사상",
+    "가우스 구적",
+    "전단 잠김",
+    "패치 테스트"
+  ],
+  "chapterIntro": {
+    "summary": "일곱 장의 유한요소해석 전 과정을 마친 뒤 개념 연결과 수치 경계 판별을 다지는 2축 총정리 장입니다. 새 공식을 늘리지 않고 [[ch01:sec-why-fem|1장 1절]]부터 [[ch07:sec-modeling-verification|7장 4절]]까지 어떤 가정을 추가하거나 내려놓는지(축 1), 그리고 3대 유도법, 요소군 강성 구조, 좌표변환, 검증 절차가 전 과목을 어떻게 관통하는지(축 2)를 네 장의 통합 도판과 인과 보드로 정리합니다.",
+    "question": "각 요소의 강성행렬과 수치적분 절차는 따로 익혔는데, 낯선 구조 해석 문제를 만났을 때 어느 차원의 요소와 유도법을 꺼내고 어떤 수치 함정을 먼저 점검해야 하나요?",
+    "prerequisite": "[[ch01:sec-why-fem|1장 1절]]부터 [[ch07:sec-modeling-verification|7장 4절]]까지의 이론과 유도 과정을 한 번씩 학습한 상태를 전제합니다. 축대칭, 3차원 입체, 판 굽힘, 열전달 및 동역학 유한요소는 본 과목 범위 밖으로 제외합니다.",
+    "nextLink": "총정리를 마친 뒤 취약한 가정 전환이나 좌표변환 부호, 수치적분 경계가 보이면 본문 내부 링크를 따라 [[ch01:sec-why-fem|1장 1절]]부터 [[ch07:sec-modeling-verification|7장 4절]]의 해당 절로 즉시 돌아가 복습합니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "1장~7장의 장 순서 전개를 이산화, 직접강성법, 형상함수 연속성 확장, 자유도 결합, 2차원 연속체 해제, 등매개변수 사상의 가정 변화로 연결해 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis1-foundations",
+        "sec-axis1-1d-elements",
+        "sec-axis1-2d-continuum"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "직접평형법, 최소포텐셜에너지법, 갤러킨 가중잔차법이 동일한 대칭 강성행렬과 등가절점하중으로 합류해 8단계 변위법 절차를 공유하는 구조를 대조할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-unified-pipeline"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "스프링, 봉, 트러스, 보, 프레임, 격자, CST, Q₄ 요소군의 자유도, 연속성, 직교 변환 불변성, 정적 응축, 적분 방식 및 내력 복원 식을 일대일로 비교할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-element-ladder"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "문제 단서에서 최적 요소와 출발 장을 판별하고, 특이 행렬, 부호 및 고정단 미차감, 체적 잠김, 전단 잠김과 모래시계 모드, 응력 스무딩 오류의 4대 경계를 진단할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-decision-and-pitfalls"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "유한요소해석 전 범위(1~7장) 2축 통합 참조표",
+    "headers": [
+      "통합 축",
+      "연결 장",
+      "핵심 지배 관계",
+      "경계 및 검산 조건"
+    ],
+    "headersPlain": [
+      "통합 축",
+      "연결 장",
+      "핵심 지배 관계",
+      "경계 및 검산 조건"
+    ],
+    "rows": [
+      [
+        "이산화, 행렬, 8단계 절차",
+        "1장",
+        "\\(\\{F\\} = [K]\\{d\\},\\ b = (D_{\\max}+1)d_n\\)",
+        "구속 전 \\([K]\\{r\\}=\\{0\\}\\) 특이; 이차 미지수 응력 불연속"
+      ],
+      [
+        "직접강성법과 변분 원리",
+        "2장",
+        "\\([k] = k\\begin{bmatrix}1&-1\\\\-1&1\\end{bmatrix},\\ \\frac{\\partial \\Pi_p}{\\partial u_i}=0\\)",
+        "비동차 \\(K_{ik}\\delta_0\\) 이항; 벌칙비 \\(10^4\\)에서 \\(10^5\\)배"
+      ],
+      [
+        "1D 봉과 2D 평면 트러스",
+        "3장",
+        "\\([k]=[T]^T[k'][T],\\ \\sigma=\\frac{E}{L}[-C,-S,C,S]\\{d\\}\\)",
+        "절점 1→2 방향코사인 부호; 대칭선 부재 \\(\\frac{A}{2},\\frac{P}{2}\\)"
+      ],
+      [
+        "오일러-베르누이 보 요소",
+        "4장",
+        "\\(\\{f_0\\}=\\int_0^L [N]^T w_y\\,dx,\\ \\{f\\}=[k]\\{d\\}-\\{f_0\\}\\)",
+        "3차 에르미트 \\(C^1\\) 연속; 내부 힌지 회전 응축"
+      ],
+      [
+        "프레임, 격자, 부분구조",
+        "5장",
+        "\\(\\{f'\\}=[k'][T]\\{d\\}-\\{f'_0\\},\\ [K_c]=[K_{ii}]-[K_{ie}][K_{ee}]^{-1}[K_{ei}]\\)",
+        "격자 비틀림 상수 \\(J\\ne I_p\\); 내부 외력 전달 항 동반"
+      ],
+      [
+        "평면 구성행렬과 CST",
+        "6장",
+        "\\([k]=tA[B]^T[D][B],\\ \\iint_A L_1^a L_2^b L_3^c\\,dA=\\frac{a!b!c!}{(a+b+c+2)!}(2A)\\)",
+        "반시계 \\(2A>0\\); \\(\\nu\\to 0.5\\) 체적 잠김; 굽힘 잠김"
+      ],
+      [
+        "Q₄ 등매개변수와 실무 검증",
+        "7장",
+        "\\([k]\\approx t\\sum W_i W_j [B]^T[D][B]\\det[J]\\)",
+        "\\(\\det[J]>0\\); 2×2 잠김 vs 1×1 모래시계; 비평균 응력"
+      ]
+    ],
+    "footnote": "1~5장은 선 요소와 골조(직접강성법 확장)이고, 6~7장은 2차원 연속체 이산화와 수치적분 검증입니다."
+  },
+  "stageAssets": {
+    "causal-ch90-progression": {
+      "id": "causal-ch90-progression",
+      "targetSection": "sec-axis1-foundations",
+      "driver": "causal-board",
+      "tabLabel": "① 1~7장 개념 확장 인과 보드",
+      "title": "가정 추가와 해제로 이어지는 유한요소해석 1~7장 사슬",
+      "states": [
+        {
+          "btn": "1. 이산화와 변분 기초 (1~2장)",
+          "chain": "연속체 분할 → 대칭 희소 행렬 → 직접강성법 → 변분 정류",
+          "chunks": [
+            "\\{F\\} = [K]\\{d\\},\\qquad \\frac{\\partial \\Pi_p}{\\partial u_i} = 0"
+          ],
+          "note": "1장은 무한 자유도 연속체를 유한 개 절점으로 나누고 8단계 표준 절차와 행렬 성질을 정립합니다. 2장은 1차원 스프링의 일관 양(+) 부호 규약에서 적합조건과 평형을 직접 중첩으로 압축하며, 경계조건 처리와 최소포텐셜에너지 동치성을 확인합니다."
+        },
+        {
+          "btn": "2. 1D 선 요소 확장 (3~4장)",
+          "chain": "추상 k → 선형 봉 \\(\\frac{EA}{L}\\) → [T] 트러스 → C¹ 에르미트 보",
+          "chunks": [
+            "[k] = [T]^T[k'][T],\\qquad \\{f\\} = [k]\\{d\\} - \\{f_0\\}"
+          ],
+          "note": "3장은 형상함수와 열변형률, 방향코사인 직교 변환을 도입해 임의 각도 평면 트러스로 나아갑니다. 4장은 곡률(v″) 변형에너지 때문에 처짐과 회전각을 동시에 맞추는 C¹ 3차 에르미트 보 요소로 확장하고, 분포하중 등가화 및 고정단 내력 차감을 정립합니다."
+        },
+        {
+          "btn": "3. 자유도 결합과 응축 (5장)",
+          "chain": "봉 ⊕ 보 → 6×6 프레임 → x-z 격자(J) → 부분구조 초요소",
+          "chunks": [
+            "\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\},\\qquad [K_c] = [K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}]"
+          ],
+          "note": "5장은 축강성과 휨강성을 결합한 6×6 평면 프레임(회전 불변)과 면외 하중을 받는 x-z 격자 요소(비틀림 상수 J 사용)를 완성합니다. 나아가 대규모 반복 모듈의 내부 자유도를 소거해 경계 초요소로 조립하는 정적 응축을 도입합니다."
+        },
+        {
+          "btn": "4. 2D 연속체와 검증 (6~7장)",
+          "chain": "골조 가정 해제 → [D]와 CST → Q₄ 가우스 구적 → 잠김 및 V&V",
+          "chunks": [
+            "[k] = tA[B]^T[D][B] \\quad\\longrightarrow\\quad [k] \\approx t\\sum_{i,j} W_i W_j [B]^T[D][B]\\det[J]"
+          ],
+          "note": "6장은 1차원 골조 가정을 해제해 평면응력과 평면변형률 [D] 그리고 닫힌 적분의 3절점 CST 요소를 세웁니다. 7장은 자연좌표 [-1,1]² 위의 Q₄ 등매개변수 사상과 가우스 구적으로 일반 사변형을 다루고, 전단 잠김, 모래시계 모드, 패치 테스트 및 비평균 응력 검증으로 마감합니다."
+        }
+      ]
+    },
+    "fig-ch90-unified-pipeline": {
+      "id": "fig-ch90-unified-pipeline",
+      "driver": "svg",
+      "tabLabel": "② 3대 유도법 합류와 8단계 골격",
+      "title": "3대 유도법 합류와 변위법 8단계 단일 골격",
+      "caption": "직접평형법, 최소포텐셜에너지법, 갤러킨 가중잔차법은 모두 동일한 대칭 강성행렬과 등가절점하중으로 합류해 8단계 절차를 탑니다.",
+      "groundClass": "other",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\" aria-label=\"직접평형법, 최소포텐셜에너지법, 갤러킨 가중잔차법이 공통 변분 골격으로 합류하고 전처리, 솔버, 후처리 8단계로 이어지는 구조도\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\"/><g data-layer=\"title\"><text x=\"320\" y=\"36\" data-emph=\"title\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1c2430\" text-anchor=\"middle\">3대 유도법 합류와 변위법 8단계 단일 골격</text><text x=\"320\" y=\"56\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">출발 원리는 달라도 동일 요소에서는 같은 강성행렬이 얻어집니다</text></g><g data-layer=\"method-direct\"><rect x=\"30\" y=\"72\" width=\"180\" height=\"60\" rx=\"8\" fill=\"#e8eef5\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><text x=\"120\" y=\"97\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2c4a6e\" text-anchor=\"middle\">직접평형법</text><text x=\"120\" y=\"120\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">절점 힘 평형 기반</text></g><g data-layer=\"method-mpe\"><rect x=\"230\" y=\"72\" width=\"180\" height=\"60\" rx=\"8\" fill=\"#e8f3ed\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><text x=\"320\" y=\"97\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2d6a4f\" text-anchor=\"middle\">최소포텐셜에너지</text><text x=\"320\" y=\"120\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">에너지 정류 조건</text></g><g data-layer=\"method-galerkin\"><rect x=\"430\" y=\"72\" width=\"180\" height=\"60\" rx=\"8\" fill=\"#faeee6\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><text x=\"520\" y=\"97\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#9c4a1a\" text-anchor=\"middle\">갤러킨 가중잔차</text><text x=\"520\" y=\"120\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">약형 잔차 직교화</text></g><line x1=\"120\" y1=\"132\" x2=\"120\" y2=\"148\" stroke=\"#5a6577\" stroke-width=\"1.8\"/><line x1=\"320\" y1=\"132\" x2=\"320\" y2=\"148\" stroke=\"#5a6577\" stroke-width=\"1.8\"/><line x1=\"520\" y1=\"132\" x2=\"520\" y2=\"148\" stroke=\"#5a6577\" stroke-width=\"1.8\"/><line x1=\"120\" y1=\"148\" x2=\"520\" y2=\"148\" stroke=\"#5a6577\" stroke-width=\"1.8\"/><line x1=\"320\" y1=\"148\" x2=\"320\" y2=\"157\" stroke=\"#1c2430\" stroke-width=\"2\"/><path d=\"M320,166 L315,157 L325,157 Z\" fill=\"#1c2430\"/><g data-layer=\"hub-core\"><rect x=\"44\" y=\"168\" width=\"552\" height=\"62\" rx=\"8\" fill=\"#1c2430\"/><text x=\"320\" y=\"194\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#f7f4ec\" text-anchor=\"middle\">공통 변분 골격: 대칭 [K]{d} = {F} 및 {f₀}</text><text x=\"320\" y=\"217\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#d9e2ec\" text-anchor=\"middle\">변위를 푼 뒤 등가하중을 차감해 실제 내력을 복원합니다</text></g><line x1=\"320\" y1=\"230\" x2=\"320\" y2=\"243\" stroke=\"#1c2430\" stroke-width=\"2\"/><path d=\"M320,252 L315,243 L325,243 Z\" fill=\"#1c2430\"/><g data-layer=\"phase-pre\"><rect x=\"30\" y=\"254\" width=\"180\" height=\"82\" rx=\"8\" fill=\"#e8eef5\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><text x=\"120\" y=\"280\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2c4a6e\" text-anchor=\"middle\">전처리 (1~3단계)</text><text x=\"120\" y=\"303\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">이산화와 요소 선택</text><text x=\"120\" y=\"323\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">품질 및 구속 점검</text></g><line x1=\"210\" y1=\"295\" x2=\"219\" y2=\"295\" stroke=\"#2c4a6e\" stroke-width=\"2\"/><path d=\"M228,295 L219,290 L219,300 Z\" fill=\"#2c4a6e\"/><g data-layer=\"phase-solve\"><rect x=\"230\" y=\"254\" width=\"180\" height=\"82\" rx=\"8\" fill=\"#e8f3ed\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><text x=\"320\" y=\"280\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2d6a4f\" text-anchor=\"middle\">솔버 (4~6단계)</text><text x=\"320\" y=\"303\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">전역 조립과 구속</text><text x=\"320\" y=\"323\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">절점 변위 벡터 풀이</text></g><line x1=\"410\" y1=\"295\" x2=\"419\" y2=\"295\" stroke=\"#9c4a1a\" stroke-width=\"2\"/><path d=\"M428,295 L419,290 L419,300 Z\" fill=\"#9c4a1a\"/><g data-layer=\"phase-post\"><rect x=\"430\" y=\"254\" width=\"180\" height=\"82\" rx=\"8\" fill=\"#faeee6\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><text x=\"520\" y=\"280\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#9c4a1a\" text-anchor=\"middle\">후처리 (7~8단계)</text><text x=\"520\" y=\"303\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">반력 및 응력 복원</text><text x=\"520\" y=\"323\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">비평균과 수렴 검증</text></g></svg>"
+    },
+    "fig-ch90-element-matrix": {
+      "id": "fig-ch90-element-matrix",
+      "driver": "svg",
+      "tabLabel": "③ 요소군 통합 사다리 (스프링~Q₄)",
+      "title": "요소군 통합 사다리 — 스프링에서 Q₄까지",
+      "caption": "2장 스프링에서 7장 등매개변수 Q₄ 요소까지 차원, 자유도, 연속성, 강성 구조가 단계별로 확장됩니다.",
+      "groundClass": "other",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\" aria-label=\"스프링, 봉과 트러스, 보, 프레임과 격자, 삼각형 CST, 사각형 Q4로 확장되는 요소군 통합 사다리\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\"/><g data-layer=\"title\"><text x=\"320\" y=\"39\" data-emph=\"title\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1c2430\" text-anchor=\"middle\">요소군 통합 사다리 — 스프링에서 Q₄까지</text><text x=\"320\" y=\"59\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">차원, 자유도, 연속성, 적분 방식이 단계마다 확장됩니다</text></g><g data-layer=\"elem-spring\"><rect x=\"23\" y=\"71\" width=\"186\" height=\"114\" rx=\"8\" fill=\"#e8eef5\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><text x=\"116\" y=\"96\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2c4a6e\" text-anchor=\"middle\">1. 스프링 (2장)</text><line x1=\"39\" y1=\"109\" x2=\"193\" y2=\"109\" stroke=\"#b9c8d8\" stroke-width=\"1\"/><text x=\"116\" y=\"128\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">일차원 병진 변위 uᵢ</text><text x=\"116\" y=\"147\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">직접평형과 부호 통일</text><rect x=\"35\" y=\"154\" width=\"162\" height=\"21\" rx=\"4\" fill=\"#ffffff\"/><text x=\"116\" y=\"169\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#2c4a6e\" text-anchor=\"middle\">기초 강성 k 중첩 골격</text></g><line x1=\"209\" y1=\"128\" x2=\"216\" y2=\"128\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><path d=\"M225,128 L216,123 L216,133 Z\" fill=\"#2c4a6e\"/><g data-layer=\"elem-bar\"><rect x=\"227\" y=\"71\" width=\"186\" height=\"114\" rx=\"8\" fill=\"#e8eef5\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><text x=\"320\" y=\"96\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2c4a6e\" text-anchor=\"middle\">2. 봉과 트러스 (3장)</text><line x1=\"243\" y1=\"109\" x2=\"397\" y2=\"109\" stroke=\"#b9c8d8\" stroke-width=\"1\"/><text x=\"320\" y=\"128\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">일차원 및 평면 u, v</text><text x=\"320\" y=\"147\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">선형 형상과 직교 변환</text><rect x=\"239\" y=\"154\" width=\"162\" height=\"21\" rx=\"4\" fill=\"#ffffff\"/><text x=\"320\" y=\"169\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#2c4a6e\" text-anchor=\"middle\">축강성과 열하중 반영</text></g><line x1=\"413\" y1=\"128\" x2=\"420\" y2=\"128\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><path d=\"M429,128 L420,123 L420,133 Z\" fill=\"#2d6a4f\"/><g data-layer=\"elem-beam\"><rect x=\"431\" y=\"71\" width=\"186\" height=\"114\" rx=\"8\" fill=\"#e8f3ed\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><text x=\"524\" y=\"96\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2d6a4f\" text-anchor=\"middle\">3. 보 요소 (4장)</text><line x1=\"447\" y1=\"109\" x2=\"601\" y2=\"109\" stroke=\"#b5d3c2\" stroke-width=\"1\"/><text x=\"524\" y=\"128\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">처짐과 회전각 v, φ</text><text x=\"524\" y=\"147\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">삼차 에르미트 연속성</text><rect x=\"443\" y=\"154\" width=\"162\" height=\"21\" rx=\"4\" fill=\"#ffffff\"/><text x=\"524\" y=\"169\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#2d6a4f\" text-anchor=\"middle\">휨강성과 힌지 응축</text></g><line x1=\"524\" y1=\"185\" x2=\"524\" y2=\"201\" stroke=\"#5a6577\" stroke-width=\"1.6\"/><line x1=\"524\" y1=\"201\" x2=\"116\" y2=\"201\" stroke=\"#5a6577\" stroke-width=\"1.6\"/><line x1=\"116\" y1=\"201\" x2=\"116\" y2=\"208\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><path d=\"M116,217 L111,208 L121,208 Z\" fill=\"#2d6a4f\"/><g data-layer=\"elem-frame\"><rect x=\"23\" y=\"219\" width=\"186\" height=\"114\" rx=\"8\" fill=\"#e8f3ed\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><text x=\"116\" y=\"244\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2d6a4f\" text-anchor=\"middle\">4. 프레임과 격자</text><line x1=\"39\" y1=\"257\" x2=\"193\" y2=\"257\" stroke=\"#b5d3c2\" stroke-width=\"1\"/><text x=\"116\" y=\"276\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">절점당 세 자유도 구성</text><text x=\"116\" y=\"295\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">축과 휨, 비틀림 결합</text><rect x=\"35\" y=\"302\" width=\"162\" height=\"21\" rx=\"4\" fill=\"#ffffff\"/><text x=\"116\" y=\"317\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#2d6a4f\" text-anchor=\"middle\">회전 불변과 비틀림 상수</text></g><line x1=\"209\" y1=\"276\" x2=\"216\" y2=\"276\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><path d=\"M225,276 L216,271 L216,281 Z\" fill=\"#9c4a1a\"/><g data-layer=\"elem-cst\"><rect x=\"227\" y=\"219\" width=\"186\" height=\"114\" rx=\"8\" fill=\"#faeee6\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><text x=\"320\" y=\"244\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#9c4a1a\" text-anchor=\"middle\">5. 삼각형 CST (6장)</text><line x1=\"243\" y1=\"257\" x2=\"397\" y2=\"257\" stroke=\"#dfc1ad\" stroke-width=\"1\"/><text x=\"320\" y=\"276\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">이차원 연속체 u, v</text><text x=\"320\" y=\"295\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">선형 삼각형 상수 행렬</text><rect x=\"239\" y=\"302\" width=\"162\" height=\"21\" rx=\"4\" fill=\"#ffffff\"/><text x=\"320\" y=\"317\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#9c4a1a\" text-anchor=\"middle\">적분 없는 닫힌 강성식</text></g><line x1=\"413\" y1=\"276\" x2=\"420\" y2=\"276\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><path d=\"M429,276 L420,271 L420,281 Z\" fill=\"#9c4a1a\"/><g data-layer=\"elem-q4\"><rect x=\"431\" y=\"219\" width=\"186\" height=\"114\" rx=\"8\" fill=\"#faeee6\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><text x=\"524\" y=\"244\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#9c4a1a\" text-anchor=\"middle\">6. 사각형 Q₄ (7장)</text><line x1=\"447\" y1=\"257\" x2=\"601\" y2=\"257\" stroke=\"#dfc1ad\" stroke-width=\"1\"/><text x=\"524\" y=\"276\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">등매개 사각형 u, v</text><text x=\"524\" y=\"295\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#5a6577\" text-anchor=\"middle\">쌍선형과 가우스 구적</text><rect x=\"443\" y=\"302\" width=\"162\" height=\"21\" rx=\"4\" fill=\"#ffffff\"/><text x=\"524\" y=\"317\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#9c4a1a\" text-anchor=\"middle\">양의 야코비안 조건</text></g></svg>"
+    },
+    "fig-ch90-decision-map": {
+      "id": "fig-ch90-decision-map",
+      "driver": "svg",
+      "tabLabel": "④ 문제 유형별 의사결정 지도",
+      "title": "문제 단서에서 장과 요소를 고르는 의사결정 지도",
+      "caption": "지문의 기하, 하중, 목표량을 보고 선 요소, 골조 결합, 2차원 연속체 네 갈래 중 출발점을 고릅니다.",
+      "groundClass": "other",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\" aria-label=\"문제 단서에서 해당 장과 핵심 요소 도구를 고르는 4단계 의사결정 지도\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\"/><g data-layer=\"title\"><text x=\"320\" y=\"42\" data-emph=\"title\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1c2430\" text-anchor=\"middle\">문제 단서에서 장과 요소를 고르는 의사결정 지도</text></g><g data-layer=\"row-axial\"><rect x=\"24\" y=\"68\" width=\"210\" height=\"52\" rx=\"8\" fill=\"#e8eef5\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><text x=\"129\" y=\"99\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">축력, 핀 트러스, 열하중 문제</text><line x1=\"234\" y1=\"94\" x2=\"263\" y2=\"94\" stroke=\"#2c4a6e\" stroke-width=\"2\"/><path d=\"M272,94 L263,89 L263,99 Z\" fill=\"#2c4a6e\"/><rect x=\"274\" y=\"74\" width=\"92\" height=\"40\" rx=\"20\" fill=\"#2c4a6e\"/><text x=\"320\" y=\"99\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\">2~3장</text><line x1=\"366\" y1=\"94\" x2=\"395\" y2=\"94\" stroke=\"#2c4a6e\" stroke-width=\"2\"/><path d=\"M404,94 L395,89 L395,99 Z\" fill=\"#2c4a6e\"/><rect x=\"406\" y=\"68\" width=\"210\" height=\"52\" rx=\"8\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/><text x=\"511\" y=\"99\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">축강성, 좌표변환, 부호 검산</text></g><g data-layer=\"row-beam-frame\"><rect x=\"24\" y=\"138\" width=\"210\" height=\"52\" rx=\"8\" fill=\"#e8f3ed\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><text x=\"129\" y=\"169\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">횡하중 보, 프레임, 격자 문제</text><line x1=\"234\" y1=\"164\" x2=\"263\" y2=\"164\" stroke=\"#2d6a4f\" stroke-width=\"2\"/><path d=\"M272,164 L263,159 L263,169 Z\" fill=\"#2d6a4f\"/><rect x=\"274\" y=\"144\" width=\"92\" height=\"40\" rx=\"20\" fill=\"#2d6a4f\"/><text x=\"320\" y=\"169\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\">4~5장</text><line x1=\"366\" y1=\"164\" x2=\"395\" y2=\"164\" stroke=\"#2d6a4f\" stroke-width=\"2\"/><path d=\"M404,164 L395,159 L395,169 Z\" fill=\"#2d6a4f\"/><rect x=\"406\" y=\"138\" width=\"210\" height=\"52\" rx=\"8\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/><text x=\"511\" y=\"169\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">삼차 보간, 고정단 차감 복원</text></g><g data-layer=\"row-cst\"><rect x=\"24\" y=\"208\" width=\"210\" height=\"52\" rx=\"8\" fill=\"#ece7db\" stroke=\"#5a6577\" stroke-width=\"1.8\"/><text x=\"129\" y=\"239\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">얇은 판재, 긴 댐, 면압 문제</text><line x1=\"234\" y1=\"234\" x2=\"263\" y2=\"234\" stroke=\"#5a6577\" stroke-width=\"2\"/><path d=\"M272,234 L263,229 L263,239 Z\" fill=\"#5a6577\"/><rect x=\"274\" y=\"214\" width=\"92\" height=\"40\" rx=\"20\" fill=\"#5a6577\"/><text x=\"320\" y=\"239\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\">6장</text><line x1=\"366\" y1=\"234\" x2=\"395\" y2=\"234\" stroke=\"#5a6577\" stroke-width=\"2\"/><path d=\"M404,234 L395,229 L395,239 Z\" fill=\"#5a6577\"/><rect x=\"406\" y=\"208\" width=\"210\" height=\"52\" rx=\"8\" fill=\"#ffffff\" stroke=\"#5a6577\" stroke-width=\"1.6\"/><text x=\"511\" y=\"239\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">평면 구성행렬, 반시계 면적</text></g><g data-layer=\"row-q4\"><rect x=\"24\" y=\"278\" width=\"210\" height=\"52\" rx=\"8\" fill=\"#faeee6\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><text x=\"129\" y=\"309\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">평면 굽힘, 곡변, 모델 검증</text><line x1=\"234\" y1=\"304\" x2=\"263\" y2=\"304\" stroke=\"#9c4a1a\" stroke-width=\"2\"/><path d=\"M272,304 L263,299 L263,309 Z\" fill=\"#9c4a1a\"/><rect x=\"274\" y=\"284\" width=\"92\" height=\"40\" rx=\"20\" fill=\"#9c4a1a\"/><text x=\"320\" y=\"309\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\">7장</text><line x1=\"366\" y1=\"304\" x2=\"395\" y2=\"304\" stroke=\"#9c4a1a\" stroke-width=\"2\"/><path d=\"M404,304 L395,299 L395,309 Z\" fill=\"#9c4a1a\"/><rect x=\"406\" y=\"278\" width=\"210\" height=\"52\" rx=\"8\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/><text x=\"511\" y=\"309\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">양의 야코비안, 가우스 적분</text></g></svg>"
+    },
+    "fig-ch90-numerical-pitfalls": {
+      "id": "fig-ch90-numerical-pitfalls",
+      "driver": "svg",
+      "tabLabel": "⑤ 4대 수치 및 모델링 경계",
+      "title": "4대 수치 및 모델링 경계 — FEM이 깨지는 자리",
+      "caption": "특이 행렬, 부호 및 고정단 누락, 평면 구성행렬 및 잠김, 적분 차수와 스무딩 네 경계를 한눈에 점검합니다.",
+      "groundClass": "other",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" role=\"img\" aria-label=\"유한요소해석의 4대 수치 및 모델링 붕괴 경계 지도: 특이 행렬, 좌표변환 복원, 평면 구성과 잠김, 수치적분과 스무딩\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f7f4ec\" rx=\"10\"/><g data-layer=\"title\"><text x=\"320\" y=\"38\" data-emph=\"title\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#1c2430\" text-anchor=\"middle\">4대 수치 및 모델링 경계 — FEM이 깨지는 자리</text></g><g data-layer=\"bound-bc\"><rect x=\"26\" y=\"60\" width=\"284\" height=\"130\" rx=\"8\" fill=\"#e8eef5\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/><text x=\"168\" y=\"88\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2c4a6e\" text-anchor=\"middle\">1. 특이 행렬과 경계조건</text><rect x=\"42\" y=\"104\" width=\"252\" height=\"34\" rx=\"6\" fill=\"#ffffff\"/><text x=\"168\" y=\"126\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">성립: 강체 구속 완료, 적정 벌칙비</text><rect x=\"42\" y=\"146\" width=\"252\" height=\"34\" rx=\"6\" fill=\"#faeee6\"/><text x=\"168\" y=\"168\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#9c4a1a\" text-anchor=\"middle\">붕괴: 구속 누락 특이, 이항 생략</text></g><g data-layer=\"bound-coord\"><rect x=\"330\" y=\"60\" width=\"284\" height=\"130\" rx=\"8\" fill=\"#e8f3ed\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/><text x=\"472\" y=\"88\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#2d6a4f\" text-anchor=\"middle\">2. 좌표변환과 내력 복원</text><rect x=\"346\" y=\"104\" width=\"252\" height=\"34\" rx=\"6\" fill=\"#ffffff\"/><text x=\"472\" y=\"126\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">성립: 절점 부호 일치, 고정단 차감</text><rect x=\"346\" y=\"146\" width=\"252\" height=\"34\" rx=\"6\" fill=\"#faeee6\"/><text x=\"472\" y=\"168\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#9c4a1a\" text-anchor=\"middle\">붕괴: 역순 부호 반전, 등가 미차감</text></g><g data-layer=\"bound-cst\"><rect x=\"26\" y=\"208\" width=\"284\" height=\"130\" rx=\"8\" fill=\"#ece7db\" stroke=\"#5a6577\" stroke-width=\"1.8\"/><text x=\"168\" y=\"236\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#1c2430\" text-anchor=\"middle\">3. 평면 구성과 체적 잠김</text><rect x=\"42\" y=\"252\" width=\"252\" height=\"34\" rx=\"6\" fill=\"#ffffff\"/><text x=\"168\" y=\"274\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">성립: 반시계 양의 넓이, 회전 분리</text><rect x=\"42\" y=\"294\" width=\"252\" height=\"34\" rx=\"6\" fill=\"#faeee6\"/><text x=\"168\" y=\"316\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#9c4a1a\" text-anchor=\"middle\">붕괴: 시계 음수 넓이, 비압축 잠김</text></g><g data-layer=\"bound-q4\"><rect x=\"330\" y=\"208\" width=\"284\" height=\"130\" rx=\"8\" fill=\"#faeee6\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/><text x=\"472\" y=\"236\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.75\" font-weight=\"700\" fill=\"#9c4a1a\" text-anchor=\"middle\">4. 적분 차수와 스무딩</text><rect x=\"346\" y=\"252\" width=\"252\" height=\"34\" rx=\"6\" fill=\"#ffffff\"/><text x=\"472\" y=\"274\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#1c2430\" text-anchor=\"middle\">성립: 양의 야코비안, 비평균 검증</text><rect x=\"346\" y=\"294\" width=\"252\" height=\"34\" rx=\"6\" fill=\"#e8eef5\"/><text x=\"472\" y=\"316\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"13.5\" fill=\"#2c4a6e\" text-anchor=\"middle\">붕괴: 전단 잠김, 모래시계, 단차 평균</text></g></svg>"
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-axis1-foundations",
+        "heading": "축 1-1: 연속체 이산화에서 직접강성법과 변분 원리까지 (1장~2장)",
+        "summary": "무한 자유도 연속체를 유한 개 절점으로 나누는 행렬 기반 틀을 세우고, 스프링 요소에서 직접강성법과 최소포텐셜에너지 동치성을 확립하는 기초 구간입니다.",
+        "assets": [
+          "causal-ch90-progression",
+          "fig-ch90-unified-pipeline"
+        ],
+        "defaultAsset": "causal-ch90-progression",
+        "beats": [
+          {
+            "id": "b-a1-found-0",
+            "anchor": "1장은 해석해가 없는 연속체를 유한 개 요소와 절점으로 이산화해 대칭 희소 행렬과 8단계 표준 절차를 세웁니다.",
+            "prose": "유한요소해석의 출발은 무한 자유도를 가진 연속체 문제를 컴퓨터가 풀 수 있는 연립선형방정식으로 바꾸는 일입니다. [[ch01:sec-why-fem|1장 1절 이산화와 자유도]]에서는 전체 자유도 수 \\(n = N d_n\\), 대칭 저장량 \\(S_{\\mathrm{sym}} = \\frac{n(n+1)}{2}\\), 반대역폭 \\(b = (D_{\\max}+1)d_n\\)으로 해석 비용을 정량화하고, 요소 크기 \\(h\\)를 줄이는 h-세분화 수렴(\\(e(h) \\approx C h^p\\))과 수학적 검증(Verification) 대 물리적 타당성 확인(Validation)을 구분합니다. 이어서 [[ch01:sec-matrix-stiffness|1장 2절 변위법 행렬 표기]]는 절점 변위를 미지수로 두는 강성영향계수 \\(K_{ij}\\)의 열 의미, 구속 전 강체 이동에 따른 특이성(\\([K]\\{r\\}=\\{0\\}\\)), 그리고 영행렬에 요소 강성을 위치별로 더하는 4줄 조립 골격을 확립합니다.\n\n계산 흐름의 뼈대는 [[ch01:sec-eight-steps|1장 3절 8단계 표준 절차]]에서 전처리(1~3단계), 솔버(4~6단계), 후처리(7~8단계)로 나뉘며, 변위(일차 미지수)가 연속이어도 미분해서 얻는 변형률과 응력(이차 미지수)은 요소 경계에서 불연속이 날 수 있음을 미리 못 박습니다. 마지막으로 [[ch01:sec-methods-elements|1장 4절 3대 요소 유도법과 요소군]]은 직접평형법, 최소포텐셜에너지법, 갤러킨 가중잔차법의 역할과 1D, 2D, 축대칭, 3D 중 가장 낮은 유효 차원을 고르는 원칙을 열어 뒤 장 전체의 출발선을 만듭니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 0
+            }
+          },
+          {
+            "id": "b-a1-found-1",
+            "anchor": "1장의 추상 행렬 골격에 국소 양(+) 부호 규약과 강성 k를 입히면 2장 스프링 직접강성법과 에너지 정류 원리가 열립니다.",
+            "prose": "1장에서 2장으로 넘어갈 때 추가되는 핵심 가정은 일관된 국소 \\(+x\\) 부호 규약과 선형 탄성 스프링 관계(\\(f = k\\delta\\))입니다. [[ch02:sec-spring-element|2장 1절 스프링 요소]]는 두 절점 변위와 힘을 같은 양(+) 방향으로 맞추어 압축 시에도 변하지 않는 대칭 2×2 강성행렬을 유도하고, 중간 외력이 없는 축방향 직렬과 병렬 축약 검산식을 세웁니다. 이어서 [[ch02:sec-direct-stiffness|2장 2절 직접강성법]]은 공유 절점의 변위 적합조건과 힘 평형을 요소 연결표 기반의 직접 중첩으로 압축하며, 전기 회로망이나 1차원 열전도와의 물리 상사(서로 다른 물리계의 지배 방정식 구조가 같음)를 보여 줍니다.\n\n조립이 끝난 특이 행렬에 구속을 넣는 단계는 [[ch02:sec-boundary-conditions|2장 3절 경계조건 처리]]가 맡습니다. 지정 변위가 0이 아닌 비동차 경계조건에서는 \\(K_{ik}\\delta_0\\) 항을 우변 하중으로 이항한 뒤 자유 변위를 풀고 구속 행에서 반력을 복원하며, 행렬 크기를 유지하는 대입법이나 벌칙법(벌칙 계수 \\(10^4\\)에서 \\(10^5\\)배)도 다룹니다. 끝으로 [[ch02:sec-potential-energy|2장 4절 최소포텐셜에너지 원리]]는 총 포텐셜에너지 \\(\\Pi_p = U + \\Omega_p\\)의 정류 조건이 직접강성법 평형식과 완전히 동치임을 증명하고, 비선형 스프링 적분 에너지와 선형 계 평형점의 \\(\\Pi_{\\min} = -U\\) 검산식을 남깁니다.",
+            "stageState": {
+              "assetId": "fig-ch90-unified-pipeline",
+              "focusLayers": [
+                "method-direct",
+                "method-mpe",
+                "hub-core"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis1-1d-elements",
+        "heading": "축 1-2: 1차원 선 요소의 기하, 회전, 결합 확장 (3장~5장)",
+        "summary": "추상 스프링에 재료와 단면 물리량, 2차원 좌표변환, 3차 에르미트 굽힘, 축과 휨 결합, 면외 비틀림과 부분구조 응축을 차례로 덧붙이는 골조 확장 구간입니다.",
+        "assets": [
+          "causal-ch90-progression",
+          "fig-ch90-element-matrix"
+        ],
+        "defaultAsset": "causal-ch90-progression",
+        "beats": [
+          {
+            "id": "b-a1-1d-0",
+            "anchor": "2장에서 3장으로 오면 추상 k가 \\(\\frac{EA}{L}\\)로 구체화되고, 선형 형상함수와 직교 좌표변환으로 평면 트러스가 열립니다.",
+            "prose": "2장의 스프링은 길이와 단면 개념이 없었지만, [[ch03:sec-bar-shape|3장 1절 1차원 봉 요소]]에서는 연속 변위장을 가정하는 선형 형상함수 \\(N_1 = 1 - \\frac{x}{L}\\), \\(N_2 = \\frac{x}{L}\\)을 도입해 강성 \\(k\\)를 \\(\\frac{EA}{L}\\)로 바꿉니다. 여기서 테이퍼 봉의 중앙 단면적 근사(\\(A_{\\mathrm{mid}} = \\frac{A_i + A_j}{2}\\))와 열변형률을 차감한 등가 열하중 및 응력 복원(\\(\\sigma = E(\\varepsilon - \\alpha\\Delta T)\\))이 함께 붙습니다. 이어서 [[ch03:sec-2d-transform|3장 2절 2차원 좌표변환]]은 방향코사인 \\(C = \\cos\\theta\\), \\(S = \\sin\\theta\\)의 직교 행렬 \\([T]\\)로 4×4 전역 강성행렬 \\([k] = [T]^T[k'][T]\\)와 한 줄 응력 식 \\(\\sigma = \\frac{E}{L}[-C, -S, C, S]\\{d\\}\\)를 세웁니다. 강성행렬은 2차항이라 절점 번호 반전에 둔감하지만 응력 식은 1차항이라 절점 1→2 방향 부호를 반드시 지켜야 합니다.\n\n이 4×4 봉 요소를 핀으로 연결하면 [[ch03:sec-plane-truss|3장 3절 평면 트러스]]가 됩니다. 반사 대칭 축소에서는 대칭선 위 부재의 단면적과 하중을 절반(\\(\\frac{A}{2}\\), \\(\\frac{P}{2}\\))으로 줄이고, 경사 롤러 지점은 해당 절점 블록만 회전 변환해 법선 변위를 구속합니다. 또한 [[ch03:sec-bar-energy|3장 4절 에너지법 등가절점하중]]은 최소포텐셜에너지와 갤러킨 약형으로 축 분포하중 \\(T_x(x)\\)를 절점에 분배하고, 일정 \\(EA\\) 봉에서는 정확한 적분 시 절점 변위가 해석해와 일치함을 확인합니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 1
+            }
+          },
+          {
+            "id": "b-a1-1d-1",
+            "anchor": "3장에서 4장으로 넘어갈 때 횡굽힘 변형에너지가 v″을 요구하므로 C⁰ 선형 요소가 C¹ 3차 에르미트 보 요소로 바뀝니다.",
+            "prose": "축력만 전달하는 봉의 \\(C^0\\) 선형 형상함수는 2계 미분 \\(v''\\)이 0이라 굽힘을 표현할 수 없습니다. 그래서 [[ch04:sec-beam-stiffness|4장 1절 보 요소 강성행렬]]에서는 절점 자유도를 처짐과 회전각(\\(v_i, \\phi_i\\))으로 바꾸고 기울기까지 연속(\\(C^1\\))인 3차 에르미트 다항식을 도입해 4×4 강성행렬(\\(\\frac{EI}{L^3}\\))을 유도합니다. [[ch04:sec-beam-dsm|4장 2절 직접강성법 보 해석]]은 같은 조립 틀 위에서 고정단, 핀, 롤러 구속과 탄성 스프링 지지(수직 대각 항에 \\(k_s\\) 가산)를 처리합니다.\n\n경간 내부 분포하중 \\(w_y(x)\\)가 나타나면 [[ch04:sec-beam-dist|4장 3절 분포하중 등가절점하중]]이 \\(\\{f_0\\} = \\int_0^L [N(x)]^T w_y(x)\\,dx\\)로 하중을 절점에 치환하고, 실제 끝단 내력은 반드시 \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\)으로 복원합니다. 등분포 하중의 엄밀 처짐은 4차 다항식이라 3차 보 요소 1개는 절점값과 반력만 엄밀하고 경간 내부 포물선 모멘트를 보려면 중앙 분할이 필요합니다. 이어서 [[ch04:sec-beam-hinge-energy|4장 4절 절점 힌지 응축과 에너지 유도]]는 전달 모멘트 0 조건으로 회전 자유도를 응축한 힌지 보 행렬을 세우고, 에너지 최소화나 4계 미분방정식의 갤러킨 2회 부분적분 모두가 동일한 4×4 행렬과 \\(\\{f_0\\}\\)를 낳음을 증명합니다.",
+            "stageState": {
+              "assetId": "fig-ch90-element-matrix",
+              "focusLayers": [
+                "elem-spring",
+                "elem-bar",
+                "elem-beam"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-a1-1d-2",
+            "anchor": "5장은 3장 축강성과 4장 휨강성을 결합해 평면 프레임과 면외 격자 요소를 만들고, 정적 응축으로 대규모 구조를 줄입니다.",
+            "prose": "4장의 보 요소는 축력을 받지 못하므로, [[ch05:sec-plane-frame|5장 1절 평면 프레임]]에서는 3장 봉 강성과 4장 보 강성을 하나의 국소 6×6 행렬로 묶고 면내 회전이 좌표 회전에 불변(\\(\\phi' = \\phi\\))인 직교 행렬 \\([T]\\)로 전역 변환합니다. 이때 강재 프레임에서는 축강성이 휨강성보다 수백에서 수천 배 커서 수평 횡처짐이 지배하게 됩니다. [[ch05:sec-frame-loads-skew|5장 2절 분포하중, 경사 지점, 합성응력]]은 경사 부재의 분포하중을 국소 좌표로 세워 전역 우변에 \\(\\{f_0\\} = [T]^T\\{f'_0\\}\\)로 더한 뒤, 풀이 후 반드시 \\(\\{f'\\} = [k'][T]\\{d\\} - \\{f'_0\\}\\)으로 국소 내력을 복원하고 축과 굽힘의 합성응력(\\(\\sigma_{\\max} = \\frac{|N|}{A} + \\frac{|M|_{\\max} c}{I}\\))을 점검합니다.\n\n면외 하중을 받는 수평 구조물은 [[ch05:sec-grid|5장 3절 격자 구조물]]에서 처짐 \\(v_y\\)와 두 회전 \\((\\theta'_x, \\theta'_z)\\) 3자유도의 6×6 행렬로 다룹니다. 여기서 비틀림 강성 \\(\\frac{GJ}{L}\\)에는 극관성모멘트 \\(I_p\\)가 아니라 비틀림 상수 \\(J\\)를 써야 하며, 동일 단면적에서도 박벽 폐단면이 개단면보다 비틀림 강성이 훨씬 큽니다. 끝으로 [[ch05:sec-substructure|5장 4절 부분구조 정적 응축]]은 내부 자유도 \\(d_e\\)를 소거해 경계 초요소 강성 \\([K_c]\\)와 내부 외력의 등가 경계 전달 항 \\(\\{F_c\\}\\)를 한 쌍으로 조립하는 기법으로 반복 모듈 해석 비용을 크게 줄입니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis1-2d-continuum",
+        "heading": "축 1-3: 선 요소에서 2차원 연속체와 등매개변수 검증까지 (6장~7장)",
+        "summary": "길이가 단면보다 훨씬 크다는 1차원 골조 가정을 해제하고, 삼각형(CST)에서 등매개변수 사각형(Q₄) 수치적분과 상용 모델링 검증으로 나아가는 연속체 구간입니다.",
+        "assets": [
+          "causal-ch90-progression",
+          "fig-ch90-numerical-pitfalls"
+        ],
+        "defaultAsset": "causal-ch90-progression",
+        "beats": [
+          {
+            "id": "b-a1-2d-0",
+            "anchor": "6장은 1차원 단면 평면 유지 가정을 내려놓고 평면응력과 평면변형률 [D] 위에 닫힌 적분의 CST 연속체 요소를 세웁니다.",
+            "prose": "단면 치수가 길이와 비슷해지는 판재나 댐에서는 1차원 골조 가정이 무너집니다. [[ch06:sec-plane-constitutive|6장 1절 평면 구성 방정식]]은 3차원 후크 법칙을 두 극단으로 줄여 얇은 판의 평면응력(\\(\\sigma_z = 0\\))과 긴 단면의 평면변형률(\\(\\varepsilon_z = 0\\), \\(\\sigma_z = \\nu(\\sigma_x+\\sigma_y)\\)) 구성행렬 \\([D]\\)를 가릅니다. 같은 면내 변형률에서는 두께 구속 때문에 평면변형률이 더 큰 응력을 내며, 푸아송 비 \\(\\nu\\)가 0.5에 가까워지면 저차 변위 요소에 체적 잠김이 나타납니다. 이어서 [[ch06:sec-cst-stiffness|6장 2절 CST 형상함수와 강성행렬]]은 반시계 절점 순서(\\(2A > 0\\))의 선형 삼각형 변위장을 미분해 상수 \\([B]\\)를 얻으므로 수치적분 없이 \\([k] = tA[B]^T[D][B]\\)가 닫힙니다.\n\n분포하중 처리는 [[ch06:sec-body-surface|6장 3절 체적력과 모서리 표면압력]]에서 면적좌표 적분 공식으로 간결해집니다. 균일 체적력은 세 꼭짓점에 정확히 \\(\\frac{1}{3}\\)씩 배분되고, 모서리 표면압력은 맞은편 꼭짓점 형상함수가 0이라 부하 모서리의 두 절점에만 나뉩니다(0에서 \\(p_0\\)로 선형 증가하면 \\(\\frac{tLp_0}{6}\\)와 \\(\\frac{tLp_0}{3}\\)). 마지막으로 [[ch06:sec-cst-assembly|6장 4절 다요소 CST 조립과 한계]]는 균일 인장 패치 테스트 통과와 병진 자유도 봉 요소와의 호환성, 회전 자유도가 있는 보 요소와의 비호환성, 그리고 굵은 CST 메쉬가 굽힘에서 기생 전단으로 처짐을 과소 예측하는 전단 잠김을 짚습니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 3
+            }
+          },
+          {
+            "id": "b-a1-2d-1",
+            "anchor": "7장은 CST의 상수 변형률 한계를 자연좌표 Q₄ 등매개변수 사상과 가우스 구적으로 넘고, 잠김과 스무딩 검증으로 실무를 닫습니다.",
+            "prose": "직선 삼각형의 상수 변형률 한계를 보완하기 위해 [[ch07:sec-isoparametric-q4|7장 1절 등매개변수 사상과 야코비안]]은 정사각형 모요소 \\([-1,1]^2\\) 위에서 기하와 변위를 같은 쌍선형 형상함수 \\(N_i(s,t)\\)로 보간합니다. 형상함수 합 1과 편미분 합 0은 1차 디버깅 검산이며, 좌표 변환 야코비안 행렬 \\([J]\\)는 직사각형에서만 상수이고 일반 사다리꼴에서는 위치에 따라 달라져 전 영역에서 \\(\\det[J] > 0\\)을 지켜야 합니다. 따라서 적분이 닫히지 않으므로 [[ch07:sec-gauss-quadrature|7장 2절 가우스-르장드르 수치적분]]을 써서 \\(n\\)점으로 \\(2n-1\\)차 다항식을 엄밀 적분하고, 표준 2×2(4점) 적분 뒤 가우스점 최적 응력 편차를 \\(\\sqrt{3}\\)배 늘려 절점 응력으로 선형 외삽합니다.\n\n적분 차수를 고를 때는 [[ch07:sec-q4-shear-locking|7장 3절 감차 적분과 고차 요소]]의 트레이드오프가 핵심입니다. 2×2 완전 적분 \\(Q_4\\)는 세장 굽힘에서 기생 전단 잠김을 겪는 반면, 1×1 감차 적분은 중심 변형률이 0인 교번 왜곡에서 강성이 사라지는 영에너지 모래시계 모드를 일으키므로 비적합 모드 \\(Q_6\\)나 2차 사각형 \\(Q_8\\), \\(Q_9\\) 요소로 근본 해결합니다. 끝으로 [[ch07:sec-modeling-verification|7장 4절 상용 FEM 모델링과 검증]]은 종횡비 4:1 이내, 비공유 T절점 금지, 대칭 경계, 생베낭 원리 이격, 패치 테스트 통과, 그리고 반력 평형과 비평균 응력 점프 검사로 두께 단차나 이종 재료 경계에서 스무딩이 피크 응력을 가리는 사고를 막습니다.",
+            "stageState": {
+              "assetId": "fig-ch90-numerical-pitfalls",
+              "focusLayers": [
+                "bound-cst",
+                "bound-q4"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-unified-pipeline",
+        "heading": "축 2-1: 3대 유도법 합류와 변위법 8단계 단일 골격",
+        "summary": "출발 원리가 다른 세 가지 요소 유도법이 모두 같은 대칭 강성행렬과 일 등가절점하중으로 모이고, 모든 장이 8단계 변위법 절차를 공유하는 구조를 정리합니다.",
+        "assets": [
+          "fig-ch90-unified-pipeline"
+        ],
+        "defaultAsset": "fig-ch90-unified-pipeline",
+        "beats": [
+          {
+            "id": "b-a2-pipe-0",
+            "anchor": "직접평형법, 최소포텐셜에너지법, 갤러킨 가중잔차법은 출발점만 다를 뿐 동일 요소에서는 같은 [k]와 {f₀}를 냅니다.",
+            "prose": "유한요소해석을 처음 공부하면 장마다 유도 방법이 달라 보여 외울 식이 많다고 느끼기 쉽습니다. 그러나 1장~7장 전체를 가로질러 보면 세 유도법은 동일한 행렬 방정식 \\([k]\\{d\\} = \\{f\\} + \\{f_0\\}\\)에 합류합니다. 요소의 기하가 단순한 1차원 스프링, 봉, 보에서는 직접평형법이 가장 직관적이지만, 분포하중이나 2차원 연속체로 넘어가면 변분법과 가중잔차법이 압도적으로 유리해집니다. 특히 에너지 함수가 존재하는 선형 탄성 문제에서 최소포텐셜에너지 정류 조건과 갤러킨 약형은 부분적분 결과 수학적으로 완전히 같은 적분식을 줍니다.\n\n| 비교 항목 | 직접평형법 (2~4장) | 최소포텐셜에너지법 (2~6장) | 갤러킨 가중잔차법 (1, 3, 4장) |\n|---|---|---|---|\n| 출발 원리 | 절점 힘과 모멘트 평형 | 총 에너지 \\(\\Pi_p = U + \\Omega_p\\) 정류 | 잔차 가중 적분 \\(\\int_V N_i R\\,dV = 0\\) |\n| 주 적용 요소 | 1D 스프링, 등단면 봉, 보 | 모든 선형 및 비선형 탄성 요소 | 에너지 함수 없는 비보존 문제 포함 |\n| 분포하중 처리 | 정역학 고정단 반력 별도 계산 | 외력 포텐셜 \\(-\\{d\\}^T\\int [N]^T p\\,dV\\) | 부분적분 경계항과 우변 하중 적분 |\n| 강성행렬 구조 | 단위 변위 열 정의로 대칭 확인 | 이차형식 헤세 행렬로 자동 대칭 | 대칭 자기수반 연산자일 때 대칭 |",
+            "stageState": {
+              "assetId": "fig-ch90-unified-pipeline",
+              "focusLayers": [
+                "method-direct",
+                "method-mpe",
+                "method-galerkin",
+                "hub-core"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-a2-pipe-1",
+            "anchor": "전처리, 솔버, 후처리의 8단계 흐름과 {f} = [k]{d} − {f₀} 내력 복원 식은 1장부터 7장까지 한 번도 바뀌지 않습니다.",
+            "prose": "요소 종류가 스프링에서 \\(Q_4\\)로 바뀌어도 해석의 3단계 파이프라인은 변하지 않습니다. 전처리(1~3단계)에서 이산화 품질과 강체 구속을 점검하고, 솔버(4~6단계)에서 요소 강성을 위치별로 중첩 조립해 경계조건을 넣은 뒤 일차 미지수인 변위 \\(\\{d\\}\\)를 풉니다. 여기서 비동차 경계조건은 반드시 \\(K_{ik}\\delta_0\\) 항을 우변으로 이항해야 반력이 맞으며, 후처리(7~8단계)에서는 변위를 미분해 이차 미지수인 변형률과 응력을 복원합니다.\n\n특히 경간 내부 분포하중이나 열하중이 있는 모든 요소(3장 열 봉, 4장 보, 5장 경사 프레임, 6장 CST, 7장 \\(Q_4\\))는 공통된 내력 복원 원리를 따릅니다. 솔버가 푼 변위에 강성행렬을 곱한 \\([k]\\{d\\}\\)에는 등가절점하중으로 미리 옮겨 둔 고정단 효과가 섞여 있으므로, 실제 물리적 끝단 내력과 응력을 얻으려면 반드시 등가절점하중 \\(\\{f_0\\}\\)(또는 국소 \\(\\{f'_0\\}\\)) 및 자유 열변형률을 차감해야 합니다. 일차 미지수인 변위는 요소 경계에서 연속이지만, 미분한 응력은 경계에서 불연속이 날 수 있으므로 후처리의 첫 검산은 반력 평형과 비평균 응력 점프 확인입니다.",
+            "stageState": {
+              "assetId": "fig-ch90-unified-pipeline",
+              "focusLayers": [
+                "phase-pre",
+                "phase-solve",
+                "phase-post"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-element-ladder",
+        "heading": "축 2-2: 요소군 통합 사다리와 변환 및 응축 공통 대수 구조",
+        "summary": "2장 스프링부터 7장 Q₄까지 여덟 요소군의 자유도, 연속성, 강성 식, 적분 방식을 한 표로 비교하고 직교 변환과 정적 응축의 공통 대수를 정리합니다.",
+        "assets": [
+          "fig-ch90-element-matrix"
+        ],
+        "defaultAsset": "fig-ch90-element-matrix",
+        "beats": [
+          {
+            "id": "b-a2-elem-0",
+            "anchor": "여덟 요소군은 차원과 자유도 수만 다를 뿐, 변위 보간과 [B]ᵀ[D][B] 부피 적분이라는 단일 공식 가족에 속합니다.",
+            "prose": "전 범위 요소군을 나란히 펼쳐 놓으면 새로운 공식이 아니라 어떤 자유도를 추가해 연속성 요구와 변형 에너지를 맞추었는지가 한눈에 보입니다. 특히 보 요소만 2계 미분 \\(v''\\) 때문에 \\(C^1\\) 3차 에르미트 형상함수가 필요하고, 나머지 스프링, 봉, 트러스, CST, \\(Q_4\\)는 모두 1계 미분만 쓰므로 \\(C^0\\) 연속성으로 충분합니다.\n\n| 요소군 (장) | 절점 자유도 (행렬 크기) | 연속성 및 보간 | 대표 강성 계수 / 적분 방식 | 핵심 복원 및 주의점 |\n|---|---|---|---|---|\n| 스프링 (2장) | \\(u\\) (2×2) | 국소 선형 | \\(k\\) (대수식) | \\(f = k(u_2 - u_1)\\) 부호 판정 |\n| 1D 봉 (3장) | \\(u\\) (2×2) | \\(C^0\\) 선형 | \\(\\frac{EA}{L}\\) (닫힌 적분) | \\(\\sigma = E(\\varepsilon - \\alpha\\Delta T)\\) |\n| 2D 트러스 (3장) | \\(u, v\\) (4×4) | \\(C^0\\) 선형 | \\([T]^T[k'][T]\\) (닫힌 식) | 절점 1→2 방향코사인 부호 |\n| 보 요소 (4장) | \\(v, \\phi\\) (4×4) | \\(C^1\\) 3차 에르미트 | \\(\\frac{EI}{L^3}\\) (닫힌 식) | \\(\\{f\\} = [k]\\{d\\} - \\{f_0\\}\\) |\n| 평면 프레임 (5장) | \\(u, v, \\phi\\) (6×6) | 봉 \\(C^0\\) + 보 \\(C^1\\) | \\(\\frac{EA}{L}\\), \\(\\frac{EI}{L^3}\\) 결합 | \\(\\phi' = \\phi\\) 불변, \\(\\{f'\\}\\) 복원 |\n| x-z 격자 (5장) | \\(v_y, \\theta_x, \\theta_z\\) (6×6) | 보 \\(C^1\\) + 비틀림 \\(C^0\\) | \\(\\frac{EI}{L^3}\\), \\(\\frac{GJ}{L}\\) 결합 | \\(I_p\\) 아닌 비틀림 상수 \\(J\\) |\n| CST 삼각형 (6장) | \\(u, v\\) (6×6) | \\(C^0\\) 선형 (상수 \\([B]\\)) | \\(tA[B]^T[D][B]\\) (닫힌 식) | 반시계 \\(2A > 0\\), 굽힘 잠김 |\n| 사각형 \\(Q_4\\) (7장) | \\(u, v\\) (8×8) | \\(C^0\\) 쌍선형 등매개 | 2×2 가우스 구적 | \\(\\det[J] > 0\\), \\(\\sqrt{3}\\) 외삽 |",
+            "stageState": {
+              "assetId": "fig-ch90-element-matrix",
+              "focusLayers": [
+                "elem-spring",
+                "elem-bar",
+                "elem-beam",
+                "elem-frame",
+                "elem-cst",
+                "elem-q4"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-a2-elem-1",
+            "anchor": "직교 변환 [T]ᵀ[k'][T]는 대칭과 강체 특이성을 보존하고, 정적 응축은 자유도 소거의 공통 대수 도구로 반복됩니다.",
+            "prose": "장을 넘어 반복되는 대수 패턴은 크게 두 가지입니다. 첫째는 좌표변환 합동식 \\([k] = [T]^T[k'][T]\\)입니다. 3장 트러스(4×4), 5장 평면 프레임(6×6), 5장 격자(6×6), 그리고 3장 및 5장의 경사 롤러 부분 회전 변환까지 모두 직교 행렬 \\([T]^{-1} = [T]^T\\)을 양쪽에 곱합니다. 전치 규칙 \\(([A][B])^T = [B]^T[A]^T\\) 덕분에 변환 뒤에도 대칭성과 양의 반정치 성질이 깨지지 않으며, 반대로 회전 자유도가 없는 CST나 \\(Q_4\\) 요소에 보 요소를 직접 붙이면 회전 자유도가 공유되지 않아 의도치 않은 힌지가 생긴다는 호환성 경계가 나타납니다.\n\n둘째는 정적 응축(슈어 여수 소거)입니다. 4장의 내부 힌지 보 요소는 끝단 모멘트 0 조건으로 회전 자유도 하나를 소거해 4×4 행렬의 해당 행과 열을 0으로 만들고, 5장의 부분구조 초요소는 내부 자유도 묶음 \\(d_e\\)를 통째로 소거해 \\([K_c] = [K_{ii}] - [K_{ie}][K_{ee}]^{-1}[K_{ei}]\\)와 등가 경계하중 \\(\\{F_c\\}\\)를 만듭니다. 두 기법 모두 핵심은 내부 자유도의 힘 평형을 경계 자유도로 대수 대입해 크기를 줄이되, 내부 외력 전달 항을 절대 빠뜨리지 않는 것입니다.",
+            "stageState": {
+              "assetId": "fig-ch90-element-matrix",
+              "focusLayers": [
+                "elem-frame",
+                "elem-cst",
+                "elem-q4"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-decision-and-pitfalls",
+        "heading": "축 2-3: 실전 요소 선정 기준과 해법 붕괴 함정 4선",
+        "summary": "처음 보는 문제를 받았을 때 어느 장과 어느 요소를 꺼낼지 판정하고, 유한요소해석이 실패하는 네 가지 수치 및 모델링 경계를 점검합니다.",
+        "assets": [
+          "fig-ch90-decision-map",
+          "fig-ch90-numerical-pitfalls"
+        ],
+        "defaultAsset": "fig-ch90-decision-map",
+        "beats": [
+          {
+            "id": "b-a2-dec-0",
+            "anchor": "문제를 받으면 가장 낮은 유효 차원의 요소를 먼저 고르고, 지문 단서로 출발 장과 필수 검산 조건을 정합니다.",
+            "prose": "실전 해석에서는 문제에 장 번호나 요소 이름이 적혀 있지 않습니다. 지문의 기하 형상, 하중 방향, 지지 조건, 구하려는 물리량을 보고 아래 의사결정표에서 첫 도구와 필수 검산 항목을 바로 꺼냅니다.\n\n| 문제에서 주어진 단서와 목표 | 먼저 확인할 가정 | 꺼낼 장과 핵심 식 | 자주 빠지는 함정 |\n|---|---|---|---|\n| 자유도, 저장량, 반대역폭 산정 | 절점당 자유도 \\(d_n\\), 번호 차이 | 1장 \\(b = (D_{\\max}+1)d_n\\) | 대각 항 제외 대역 수 오계산 |\n| 1D 스프링 계, 지정 변위, 비선형 | 국소 \\(+x\\) 통일, 강체 구속 | 2장 \\([K]\\{d\\}=\\{F\\}\\), \\(\\Pi_p\\) | 비동차 \\(K_{ik}\\delta_0\\) 이항 누락 |\n| 축력 부재, 열하중, 테이퍼 봉 | \\(C^0\\) 선형, 구간 평균 \\(A_{\\mathrm{mid}}\\) | 3장 \\(\\frac{EA}{L}\\), \\(\\sigma=E(\\varepsilon-\\alpha\\Delta T)\\) | 열변형률 미차감 응력 계산 |\n| 2D 핀 연결 트러스, 경사 롤러 | 대칭선 \\(\\frac{A}{2},\\frac{P}{2}\\), 핀 회전 자유 | 3장 \\([T]^T[k'][T]\\), 부분 회전 | 절점 1→2 역순 부호 반전 |\n| 횡하중 보, 탄성 스프링 지지, 힌지 | \\(C^1\\) 3차 보간, 내부 힌지 위치 | 4장 \\(\\frac{EI}{L^3}\\), \\(\\{f\\}=[k]\\{d\\}-\\{f_0\\}\\) | 고정단 \\(\\{f_0\\}\\) 미차감 내력 보고 |\n| 2D 강결 프레임, 경사 분포하중 | 축강성 ⊕ 휨강성, \\(\\phi'=\\phi\\) | 5장 6×6 변환, 합성응력 | 국소 좌표 대신 전역 \\([k]\\{d\\}\\) 사용 |\n| 수평 면외 격자, 반복 모듈 구조 | 비틀림 상수 \\(J\\), 내부 외력 | 5장 \\(\\frac{GJ}{L}\\), \\([K_c]\\) 응축 | \\(J\\) 자리에 \\(I_p\\) 대입, \\(\\{F_e\\}\\) 누락 |\n| 얇은 판재 대 긴 단면, 면압 | 평면응력/평면변형률 \\([D]\\) | 6장 \\(tA[B]^T[D][B]\\), 면적좌표 | 시계 방향 \\(2A < 0\\), \\(\\nu\\to 0.5\\) |\n| 곡변 사변형, 2D 굽힘, 결과 검증 | \\(\\det[J]>0\\), 종횡비, 패치 | 7장 2×2 구적, \\(Q_8\\), 비평균 | 1×1 모래시계, 단차 스무딩 |",
+            "stageState": {
+              "assetId": "fig-ch90-decision-map",
+              "focusLayers": [
+                "row-axial",
+                "row-beam-frame",
+                "row-cst",
+                "row-q4"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-a2-dec-1",
+            "anchor": "특이 행렬, 부호 및 고정단 누락, 평면 잠김, 적분 차수와 스무딩 네 경계를 넘으면 그럴듯한 오답이 출력됩니다.",
+            "prose": "상용 소프트웨어는 입력이 물리적으로 틀려도 오류 없이 화려한 색상 지도를 그릴 수 있습니다. 전 범위를 꿰뚫는 4대 수치 및 모델링 경계를 결과 신뢰 판정의 최종 문지기로 삼습니다. 첫째, 특이 행렬과 경계조건 경계(1~2장)입니다. 강체 운동을 막는 구속이 빠지면 \\([K]\\{r\\}=\\{0\\}\\)으로 특이 오류가 나며, 벌칙 계수를 무턱대고 키우면 조건수가 무너지고 비동차 항을 이항하지 않으면 지점 반력이 평형과 어긋납니다. 둘째, 좌표변환과 내력 복원 경계(3~5장)입니다. 트러스 응력에서 절점 1→2 방향코사인 부호가 뒤집히면 인장과 압축이 통째로 바뀌고, 보와 프레임에서 등가절점하중을 빼지 않으면 분포하중 고정단 모멘트가 사라집니다.\n\n셋째, 평면 구성행렬과 체적 잠김 경계(6장)입니다. CST 절점을 시계 방향으로 입력하면 면적 \\(2A\\)가 음수가 되어 강성행렬 부호가 깨지고, 평면변형률에서 \\(\\nu\\)가 0.5에 근접하면 분모 \\(1-2\\nu\\)가 0으로 가며 체적 잠김이 발생합니다. 또한 회전 자유도가 없는 2D 연속체 요소와 보 요소를 직접 맞대면 모멘트가 전달되지 않습니다. 넷째, 적분 차수와 응력 스무딩 경계(7장)입니다. 오목 사변형으로 \\(\\det[J] \\le 0\\)이 되거나 2×2 전단 잠김, 1×1 모래시계 모드를 놓치면 변위와 강성이 망가지며, 두께 단차나 이종 재료 경계에서 절점 평균(스무딩)을 켠 채 최대 응력을 읽으면 실제 위험 피크가 가려집니다.",
+            "stageState": {
+              "assetId": "fig-ch90-numerical-pitfalls",
+              "focusLayers": [
+                "bound-bc",
+                "bound-coord",
+                "bound-cst",
+                "bound-q4"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-senior-field-lens",
+        "heading": "시니어 시선 — 힘 줄 핵심 20 %와 현장 경계",
+        "summary": "상용 유한요소 소프트웨어가 일상이 된 현장에서 해석자의 실력을 가르는 핵심 20 % 물리 검산과 수치 모델이 현장에서 틀리는 경계를 정리합니다.",
+        "assets": [
+          "fig-ch90-decision-map",
+          "fig-ch90-numerical-pitfalls"
+        ],
+        "defaultAsset": "fig-ch90-decision-map",
+        "beats": [
+          {
+            "id": "b-senior-core20",
+            "anchor": "차원 축소 모델링, 경계조건과 반력 평형 검산, 잠김과 특이점 판별이 상용 해석 시대를 버티게 하는 핵심 20 %입니다.",
+            "prose": "현장에서 유한요소해석을 잘한다는 것은 격자를 잘게 쪼개는 기술이 아니라, 3차원 CAD 형상을 무작정 입체 요소로 채우기 전에 보, 프레임, 평면응력, 평면변형률, 대칭 모델 중 가장 가볍고 물리적으로 정확한 차원을 고르는 눈을 뜻합니다. 솔버가 계산을 마쳤을 때 색상 등고선부터 보지 않고 지점 반력 총합 \\(\\sum R\\)이 외력 총합과 일치하는지, 강체 운동 구속이 과하거나 모자라지 않은지부터 1분 안에 손계산으로 대조하는 습관이 평생의 방어선이 됩니다. 또한 변위는 일차 미지수라 연속이지만 미분해서 얻는 응력은 요소 경계에서 불연속이라는 원리를 알아야 비평균 응력 점프로 격자 수렴 여부를 스스로 판정할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-ch90-decision-map",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-senior-skip80",
+            "anchor": "다자유도 전역 강성행렬의 손 역행렬 계산과 고차 가우스 구적 가중치 암기는 컴퓨터 솔버에 맡겨 두는 80 % 영역입니다.",
+            "prose": "6×6이나 8×8 요소 강성행렬의 개별 숫자를 외우거나 수십 개 자유도의 연립방정식을 손으로 가우스 소거하는 일은 원리 확인용 예제 한 번으로 충분하며 실무에서는 희소 행렬 솔버가 전담합니다. 가우스 적분점 좌표 \\(\\pm \\frac{1}{\\sqrt{3}}\\) 너머의 다점 구적표나 복잡한 형상함수 미분 대수 역시 코드가 자동으로 처리하므로 암기 대상이 아닙니다. 대신 형상함수 합이 1이 되어 강체 이동을 재현하는지, 직교 좌표변환 \\([T]^T[k'][T]\\) 뒤에도 대칭성이 유지되는지, 그리고 분포하중과 열변형률이 걸릴 때 등가절점하중을 차감해 내력을 복원했는지의 구조만 명확히 기억하면 됩니다.",
+            "stageState": {
+              "assetId": "fig-ch90-numerical-pitfalls",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-senior-field-breaks",
+            "anchor": "과도한 완전 구속, 날카로운 직각 모서리의 응력 특이점, 이종 요소 접합과 스무딩이 현장 해석을 망가뜨리는 세 함정입니다.",
+            "prose": "첫째, 볼트 체결면이나 핀 구멍 전체 절점을 모든 방향으로 완전 고정하면 실제 접촉면의 미세 미끄럼과 회전 여유가 사라져 지점 강성을 2배 이상 부풀리고 가짜 열응력을 만들어 냅니다. 둘째, 필릿을 생략한 90도 직각 단차나 점하중 작용점에서는 선형탄성 이론상 요소 크기 \\(h\\)를 절반으로 줄일 때마다 피크 응력이 끝없이 치솟는 수학적 특이점이 생기므로, 격자 세분화만으로 최대 응력을 읽으면 설계가 불가능해집니다. 셋째, 회전 자유도가 있는 보나 셸 요소를 병진 자유도만 가진 연속체 요소에 강체 연결 처리 없이 한 점으로 맞붙이면 의도치 않은 힌지가 생기고, 두께 단차 경계에서 절점 평균 스무딩을 켠 채 보고서를 쓰면 실제 피크 응력을 30 % 이상 축소 보고하는 사고로 이어집니다.",
+            "stageState": {
+              "assetId": "fig-ch90-decision-map",
+              "dimOthers": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [],
+  "problems": [],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch90-ox-01",
+        "type": "ox",
+        "claim": "2차원 평면 트러스 요소에서 전역 변위 벡터의 절점 순서는 그대로 둔 채 방향코사인 부호만 절점 2에서 1 방향으로 반전해 대입해도 전역 강성행렬과 축 응력 복원 식 모두 동일한 값을 줍니다.",
+        "prompt": "2차원 평면 트러스 요소에서 전역 변위 벡터의 절점 순서는 그대로 둔 채 방향코사인 부호만 절점 2에서 1 방향으로 반전해 대입해도 전역 강성행렬과 축 응력 복원 식 모두 동일한 값을 줍니다.",
+        "answer": "X",
+        "targetAxis": "좌표변환 강성 대칭성과 축 응력 부호 민감도",
+        "explanation": "전역 강성행렬은 방향코사인의 이차항(C², CS, S²)으로만 이루어져 부호가 상쇄되므로 변하지 않습니다. 그러나 축 응력 복원 식은 방향코사인의 일차항([-C, -S, C, S])이므로 변위 순서를 그대로 둔 채 방향코사인만 뒤집으면 인장과 압축 부호가 정반대로 출력됩니다.",
+        "misconception": "강성행렬이 절점 번호 반전에 불변이므로 같은 방향코사인을 쓰는 응력 복원 식도 부호에 둔감하다고 일반화합니다.",
+        "refutation": "강성행렬은 [T]ᵀ[k'][T]의 이차 형식이라 (-1)² = 1로 부호가 지워지지만, 응력 식은 [T]의 선형 행벡터 내적이라 부호 반전이 그대로 남습니다.",
+        "objectives": [
+          "lo1",
+          "lo3"
+        ]
+      },
+      {
+        "id": "ch90-ox-02",
+        "type": "ox",
+        "claim": "탄성계수와 단면적이 일정한 1차원 봉이나 오일러-베르누이 보에 매끄러운 분포하중이 작용할 때 일 등가절점하중을 정확히 적분해 1요소로 풀면 경간 내부는 달라도 절점 변위와 반력은 해석해와 정확히 일치합니다.",
+        "prompt": "탄성계수와 단면적이 일정한 1차원 봉이나 오일러-베르누이 보에 매끄러운 분포하중이 작용할 때 일 등가절점하중을 정확히 적분해 1요소로 풀면 경간 내부는 달라도 절점 변위와 반력은 해석해와 정확히 일치합니다.",
+        "answer": "O",
+        "targetAxis": "일 등가절점하중의 절점 엄밀성 경계",
+        "explanation": "선형 봉 형상함수는 2계 미분이 0이고 3차 에르미트 보 형상함수는 4계 미분이 0이므로, 일정 강성에서 부분적분하면 오차 함수의 잔여 영역 적분이 사라집니다. 따라서 등분포 하중 보의 경간 내부 4차 처짐 곡선과 달리 절점 처짐, 절점 회전각, 반력은 1요소만으로도 해석해와 정확히 일치합니다.",
+        "misconception": "경간 내부 처짐 곡선이 4차 다항식이라 3차 보 요소 1개로는 절점 처짐과 반력까지 근사 오차가 남는다고 생각합니다.",
+        "refutation": "등가절점하중이 외력 일을 엄밀히 보존하고 균질 지배방정식의 기저 공간이 형상함수와 일치하므로 절점 자유도 값에는 오차가 0이 됩니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ]
+      },
+      {
+        "id": "ch90-ox-03",
+        "type": "ox",
+        "claim": "경간 내 등분포 하중이 작용하는 4장 보 요소와 5장 평면 프레임 요소에서 일 등가절점하중으로 변위 벡터를 푼 뒤 [k]{d} 또는 국소 [k'][T]{d}만 곱해 얻은 벡터는 부재 양끝의 실제 물리적 내력과 같습니다.",
+        "prompt": "경간 내 등분포 하중이 작용하는 4장 보 요소와 5장 평면 프레임 요소에서 일 등가절점하중으로 변위 벡터를 푼 뒤 [k]{d} 또는 국소 [k'][T]{d}만 곱해 얻은 벡터는 부재 양끝의 실제 물리적 내력과 같습니다.",
+        "answer": "X",
+        "targetAxis": "분포하중 요소의 고정단 내력 차감 복원",
+        "explanation": "풀이 단계에서 분포하중을 절점으로 옮겨 고정단 효과를 우변에 더했으므로, 변위에 강성만 곱한 값은 실제 단면 내력에 고정단 등가하중이 더해진 값입니다. 반드시 {f} = [k]{d} − {f₀} 또는 국소 좌표에서 {f'} = [k'][T]{d} − {f'₀}로 차감해야 실제 전단력과 굽힘모멘트를 얻습니다.",
+        "misconception": "스프링이나 집중하중만 있는 트러스처럼 변위 풀이 후 [k]{d}만 곱하면 항상 실제 부재 내력이 복원된다고 오해합니다.",
+        "refutation": "양단이 고정된 등분포 보처럼 절점 변위 {d}가 모두 0이어도 실제로는 고정단 전단력과 모멘트가 존재하므로 -{f₀} 항이 없으면 물리적으로 모순됩니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ]
+      },
+      {
+        "id": "ch90-ox-04",
+        "type": "ox",
+        "claim": "평면 병진 자유도 (u, v)만 갖는 6장 삼각형(CST) 요소의 모서리 절점에 4장 오일러-베르누이 보 요소를 직접 붙여 조립하면 공유 절점 변위가 같아지므로 굽힘모멘트까지 연속으로 전달됩니다.",
+        "prompt": "평면 병진 자유도 (u, v)만 갖는 6장 삼각형(CST) 요소의 모서리 절점에 4장 오일러-베르누이 보 요소를 직접 붙여 조립하면 공유 절점 변위가 같아지므로 굽힘모멘트까지 연속으로 전달됩니다.",
+        "answer": "X",
+        "targetAxis": "이종 요소 결합 시 회전 자유도 호환성",
+        "explanation": "CST 요소는 절점에 회전 자유도가 없고 병진 자유도만 가지므로 보 요소의 회전 자유도와 공유되는 강성 항이 없습니다. 그대로 연결하면 병진 힘만 전달되고 접합부가 의도치 않은 핀(힌지)처럼 돌아가 굽힘모멘트를 전달하지 못합니다.",
+        "misconception": "공유 절점의 좌표와 수직 변위만 일치하면 두 요소 사이의 회전과 모멘트도 자연스럽게 연속된다고 여깁니다.",
+        "refutation": "회전 강성을 전달하려면 자유도 목록에 회전각이 양쪽 모두 존재하거나 보 부재를 연속체 내부로 연장해 우력으로 변환해야 합니다.",
+        "objectives": [
+          "lo3",
+          "lo4"
+        ]
+      },
+      {
+        "id": "ch90-ox-05",
+        "type": "ox",
+        "claim": "4절점 사각형(Q₄) 요소에서 적분점을 2×2 대신 1×1 중심점 하나로 줄이면 굽힘의 기생 전단 잠김은 완화되지만 중심 변형률이 0인 비물리적 교번 왜곡 모드에서 변형에너지가 0이 되어 강성이 사라질 수 있습니다.",
+        "prompt": "4절점 사각형(Q₄) 요소에서 적분점을 2×2 대신 1×1 중심점 하나로 줄이면 굽힘의 기생 전단 잠김은 완화되지만 중심 변형률이 0인 비물리적 교번 왜곡 모드에서 변형에너지가 0이 되어 강성이 사라질 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "감차 적분의 전단 잠김 완화와 모래시계 모드",
+        "explanation": "1×1 감차 적분은 직사각형 요소 중심점에서 기생 전단 변형률이 0이 되어 순수 굽힘 잠김을 없애 줍니다. 그러나 모래시계 형태의 교번 굽힘 왜곡도 중심점 변형률이 모두 0이 되므로 강성행렬 계수가 부족해 영에너지 모래시계 모드가 발생합니다.",
+        "misconception": "적분점을 줄여도 직사각형 요소의 기본 강성은 항상 양의 정부호를 유지해 안전하다고 오해합니다.",
+        "refutation": "2차원 요소의 한 점만 샘플링하면 8×8 행렬의 유효 계수가 3개뿐이라 3개 강체 모드 외에 2개의 비물리적 영에너지 모드가 남습니다.",
+        "objectives": [
+          "lo1",
+          "lo4"
+        ]
+      },
+      {
+        "id": "ch90-ox-06",
+        "type": "ox",
+        "claim": "상용 유한요소해석 후처리에서 두께 단차 모서리나 이종 재료 경계면을 평가할 때 절점 응력 평균(스무딩)을 항상 켜 두어야만 실제 최대 피크 응력을 빠뜨리지 않고 정확히 판독할 수 있습니다.",
+        "prompt": "상용 유한요소해석 후처리에서 두께 단차 모서리나 이종 재료 경계면을 평가할 때 절점 응력 평균(스무딩)을 항상 켜 두어야만 실제 최대 피크 응력을 빠뜨리지 않고 정확히 판독할 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "후처리 응력 스무딩의 피크 은폐 위험",
+        "explanation": "절점 응력 평균(스무딩)은 인접 요소들의 응력을 평균 내어 등고선을 매끄럽게 보이게 할 뿐입니다. 두께 단차나 이종 재료 경계처럼 물리적으로 응력이 급변해야 하는 자리에서는 큰 응력과 작은 응력이 섞여 실제 최대 피크 응력을 낮추고 메쉬 불연속 경고를 숨깁니다.",
+        "misconception": "그래픽이 매끄럽게 보일수록 수치해가 더 정밀해져 최대 응력도 정확하다고 착각합니다.",
+        "refutation": "검증 단계에서는 반드시 비평균(unsmoothed) 요소 응력 점프를 먼저 확인해 메쉬 수렴 여부를 판정한 뒤에만 보조 시각화로 스무딩을 씁니다.",
+        "objectives": [
+          "lo4"
+        ]
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch90-bogi-01",
+        "type": "bogi",
+        "stem": "직접강성법, 좌표변환, 자유도 결합 및 정적 응축(2~5장) 사이의 공통 원리로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "전역 강성행렬의 직교 변환 [T]ᵀ[k'][T]은 전치 규칙과 직교성 덕분에 변환 뒤에도 대칭성과 강체 운동에 따른 특이성을 그대로 유지합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "반사 대칭을 이용해 평면 트러스를 절반으로 축소해 풀 때는 대칭선 위에 놓인 부재의 단면적은 그대로 두고 작용 하중만 절반으로 줄여야 합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "부분구조 정적 응축으로 반복 모듈의 내부 자유도를 소거할 때는 경계 초요소 강성 [K_c]뿐 아니라 내부 절점 외력의 등가 경계 전달 항 {F_c}도 함께 만들어 조립해야 합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "x-z 수평 평면 격자 요소의 비틀림 강성 항목에는 직사각형이나 개단면 평판에서도 극관성모멘트 I_p를 그대로 대입해야 정확한 면외 회전각이 나옵니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "hardBogi": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄱ, ㄷ",
+          "ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ과 ㄷ이 참입니다. ㄱ은 [k]ᵀ = ([T]ᵀ[k'][T])ᵀ = [T]ᵀ[k']ᵀ[T] = [k]로 대칭이 유지되고 강체 운동이 직교 변환 아래에서도 변형에너지 0을 유지하기 때문입니다. ㄷ은 내부 자유도 평형식에서 내부 외력을 소거해 넘길 때 경계 등가하중 항이 반드시 동반되기 때문입니다. ㄴ은 대칭선 위 부재 단면적도 절반(\\(\\frac{A}{2}\\))으로 줄여야 전체 강성 보존이 맞습니다. ㄹ은 원형 단면이 아닌 이상 뒤틀림 때문에 극관성모멘트 대신 비틀림 상수 J를 써야 합니다.",
+        "misconception": "대칭 축소 시 단면적을 절반으로 나누는 규칙을 빠뜨리거나, 격자 요소 비틀림에 극관성모멘트 I_p를 무차별 대입합니다.",
+        "refutation": "대칭면이 부재 축을 따라 자르면 물리적으로 절반 단면만 남으며, 개단면 평판에서는 I_p가 비틀림 상수 J보다 수십 배 커 강성이 극단적으로 과대평가됩니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ]
+      },
+      {
+        "id": "ch90-bogi-02",
+        "type": "bogi",
+        "stem": "2차원 연속체 구성 방정식, CST 요소, Q₄ 등매개변수 사상 및 수치적분(6~7장)에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "평면응력과 평면변형률에 동일한 면내 변형률을 대입하면 두께 방향 변형이 자유로운 평면응력 쪽이 항상 더 큰 면내 수직응력을 냅니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "3절점 삼각형(CST) 요소의 모서리 2-3 위에 선형 분포 표면압력이 작용할 때 맞은편 꼭짓점 1의 형상함수는 모서리 위에서 0이므로 등가절점하중은 절점 2와 3에만 배분됩니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "사다리꼴 모양으로 찌그러진 일반 Q₄ 요소의 야코비안 행렬 [J]는 직사각형 요소와 마찬가지로 요소 내부 모든 좌표에서 상수 행렬로 유지됩니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "2×2 가우스 구적은 1차원 기준 3차 다항식까지만 오차 0으로 적분하며, Q₄ 응력은 변위 미분 정확도가 가장 높은 2×2 가우스점에서 평가해 절점으로 \\(\\sqrt{3}\\)배 선형 외삽합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "hardBogi": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄴ",
+          "ㄹ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄴ과 ㄹ이 참입니다. ㄴ은 모서리 2-3 위에서 N₁ = 0 항등식이 성립하므로 표면압력 적분이 절점 2와 3에만 배분됩니다. ㄹ은 n점 가우스 구적이 2n−1차까지 엄밀하므로 n=2에서 3차까지 정확하고, 가우스점 응력을 중심 대비 \\(\\sqrt{3}\\)배 확장해 절점으로 외삽합니다. ㄱ은 두께 방향을 구속해 푸아송 팽창을 막는 평면변형률 쪽이 더 큰 면내 응력을 냅니다. ㄷ은 야코비안 행렬이 직사각형에서만 상수이고 일반 사다리꼴에서는 자연좌표 (s, t)의 함수로 변합니다.",
+        "misconception": "평면응력과 평면변형률의 상대 강성 크기를 반대로 기억하거나, 등매개변수 사다리꼴의 야코비안이 항상 상수라고 생각합니다.",
+        "refutation": "두께 구속이 있는 평면변형률은 더 뻣뻣해 같은 변형률에서 큰 응력이 나오며, 사다리꼴 대변 기울기가 다르면 좌표 미분항에 교차항 st가 살아남아 [J]가 위치 함수가 됩니다.",
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch90-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "한 해석 담당자의 1~7장 통합 보고서에 다음 세 가지 실수가 발견되었습니다. ① 2차원 댐 단면을 평면변형률(푸아송 비 0.49)과 시계 방향으로 절점 번호를 매긴 CST 요소로 분할함. ② 경사 평면 프레임 부재에 국소 분포하중이 걸렸는데 변위를 푼 뒤 국소 강성행렬과 변위 벡터의 곱만 보고하고 등가 고정단 하중을 빼지 않음. ③ 두께 단차가 있는 판재를 1×1 감차 적분 Q₄ 요소로 푼 뒤 절점 응력 평균(스무딩) 화면만 보고 안전하다고 판정함. 각 실수 ①, ②, ③이 위반한 원리와 발생하는 수치 이상, 그리고 바른 교정 절차를 각각 오류를 진단·교정하시오.",
+        "modelAnswer": "오류 ①은 CST 요소의 양의 면적 규약과 평면변형률 비압축 경계를 동시에 위반한 것입니다. 절점을 시계 방향으로 입력하면 2A가 음수가 되어 강성행렬 부호가 뒤집히며, 푸아송 비 0.49는 평면변형률 구성행렬 분모 (1−2ν)가 0에 가까워져 저차 변위 요소에서 체적 잠김을 유발하므로 절점을 반시계 순서(2A > 0)로 재정렬하고 비압축 근방에서는 혼합 정식화나 고차 요소로 전환해야 합니다. 오류 ②는 등가절점하중 치환 후 내력 복원 원리를 위반한 것입니다. 경사 프레임 부재의 국소 분포하중을 전역 우변으로 넘겨 변위를 풀었으므로 [k'][T]{d}만 곱하면 고정단 효과가 섞인 거짓 내력이 나옵니다. 반드시 {f'} = [k'][T]{d} − {f'₀}로 등가하중을 차감한 뒤 축과 굽힘 합성응력을 계산해야 합니다. 오류 ③은 감차 적분의 영에너지 모드와 후처리 스무딩 은폐 위험을 놓친 것입니다. 1×1 감차 적분 Q₄ 요소는 중심점 변형률이 0인 교번 왜곡에서 강성이 사라지는 모래시계 모드를 일으킬 수 있으며, 두께 단차에서 스무딩을 켜면 실제 피크 응력이 희석됩니다. 따라서 2×2 적분 또는 Q₈ 같은 고차 요소로 교체해 모래시계 여부를 배제하고, 반력 평형과 비평균 응력 점프를 먼저 확인해 수렴 여부를 검증해야 합니다.",
+        "atomicCriteria": [
+          "[1점] 오류 ① 진단과 교정 → 시계 방향 CST 입력이 2A < 0 부호 반전을 만들고 ν = 0.49 평면변형률이 분모 (1−2ν) 근접으로 체적 잠김을 일으킴을 밝히고, 반시계 정렬 및 요소/정식화 교정을 제시함",
+          "[1점] 오류 ② 진단과 교정 → 국소 분포하중을 등가절점하중으로 치환해 풀었으므로 [k'][T]{d}만 쓰면 고정단 내력이 왜곡됨을 지적하고, {f'} = [k'][T]{d} − {f'₀} 차감 복원으로 교정함",
+          "[1점] 오류 ③ 진단과 교정 → 1×1 감차 적분 Q₄의 영에너지 모래시계 모드 위험과 두께 단차 스무딩의 피크 응력 은폐 위험을 함께 진단하고, 적분/요소 보강 및 비평균 응력과 반력 평형 검증 절차를 제시함"
+        ],
+        "acceptedEquivalents": [
+          "오류 ①에서 '반시계 번호 부여로 양의 야코비안/면적 확보 및 비압축성 잠김 완화 정식화 적용'으로 표현해도 인정함",
+          "오류 ②에서 '고정단 반력 벡터를 더하거나 등가하중을 빼는 부호 규약이 일관되게 {f'} = [k'][T]{d} − {f'₀}임을 명시'하면 인정함",
+          "오류 ③에서 '비적합 모드 Q₆나 2차 사각형 Q₈, Q₉ 요소 채택 및 unsmoothed 요소 응력 점프 검사'로 서술해도 인정함"
+        ],
+        "negativeConstraints": [
+          "오류 ①에서 절점 번호 방향은 강성행렬 부호에 영향이 없다고 쓰거나 푸아송 비 0.49에서 평면응력보다 평면변형률이 덜 뻣뻣하다고 뒤집으면 첫째 항목을 0점 처리함",
+          "오류 ②에서 국소 변위 변환 [T]만 맞으면 {f'₀}를 빼지 않아도 실제 전단력과 모멘트가 나온다고 서술하면 둘째 항목을 0점 처리함",
+          "오류 ③에서 스무딩을 켜는 것이 단차 피크 응력을 더 정확히 보여 준다고 서술하거나 1×1 적분이 항상 영에너지 모드 없이 안정적이라고 쓰면 셋째 항목을 0점 처리함"
+        ],
+        "gradingKeywords": [
+          "CST 반시계 2A와 체적 잠김",
+          "프레임 고정단 등가하중 차감 복원",
+          "모래시계 모드와 비평균 응력 검증"
+        ],
+        "objectives": [
+          "lo3",
+          "lo4"
+        ]
+      },
+      {
+        "id": "ch90-essay-02",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "길이에 비해 높이가 큰 단차형 평면 외팔 판재를 굽힘 해석하려고 합니다. 후보 전략은 (A) 4장 오일러-베르누이 보 요소와 6장 CST 요소를 직접 접합, (B) 전체를 굵은 CST 또는 2×2 적분 Q₄ 요소로 모델링, (C) 전체를 Q₈(또는 Q₆) 요소로 모델링하고 2×2 이상 가우스 구적과 패치 테스트 및 비평균 응력 검증을 수행하는 것입니다. ① 후보 (A)의 자유도 호환성 결함 기제, ② 후보 (B)의 굽힘 과다 강성(전단 잠김) 발생 기제, ③ 후보 (C)의 적분 차수와 검증 기준(야코비안 조건, 패치 테스트, 수렴 판정)을 비교·대조해 최적 전략을 판정하고 정당화하시오.",
+        "modelAnswer": "최적 전략은 후보 (C)입니다. 첫째, 후보 (A)는 자유도 불일치 결함이 있습니다. 오일러-베르누이 보 요소는 처짐과 회전각을 자유도로 갖지만 CST 요소는 병진 자유도 (u, v)만 가지므로, 공유 절점에서 회전이 연결되지 않아 접합부가 의도치 않은 힌지처럼 작동하고 굽힘모멘트를 연속으로 전달하지 못합니다. 또한 단차가 크고 높이가 큰 판재는 1차원 골조 가정이 맞지 않습니다. 둘째, 후보 (B)의 굵은 CST나 2×2 완전 적분 Q₄ 요소는 1차 선형 또는 쌍선형 보간이 직선 모서리를 유지한 채 굽힘 곡률을 흉내 내려 하기 때문에 실제로는 0이어야 할 기생 전단 변형률이 생겨 변형에너지가 커지고 처짐이 실제보다 과소 예측되는 전단 잠김을 겪습니다. 셋째, 후보 (C)는 변 중점 절점을 갖춘 2차 요소 Q₈이나 내부 비적합 모드를 추가한 Q₆ 요소로 굽힘 곡률과 모래시계 억제를 동시에 확보합니다. 다만 등매개변수 사상에서 전 적분점 det[J] > 0을 유지하고, 적분 차수는 피적분 다항식을 오차 없이 담는 가우스 구적(2차 요소는 3×3 등 적절 차수, 표준 Q₄는 2×2)을 선택하며, 강체 및 상수 변형률 패치 테스트 통과와 반력 평형, 비평균 응력 점프 축소를 h-수렴으로 확인해야 신뢰할 수 있습니다.",
+        "atomicCriteria": [
+          "[1점] 후보 (A) 자유도 호환성 기제 → 보 요소의 회전 자유도와 CST 요소의 병진 전용 자유도가 맞물리지 않아 접합부가 힌지처럼 작동하고 굽힘모멘트를 전달하지 못함을 인과적으로 설명함",
+          "[1점] 후보 (B) 전단 잠김 기제 → 저차 변위장(직선 모서리 보간)이 굽힘 곡률을 표현하려다 기생 전단 변형률을 유발해 추가 강성이 생기고 처짐을 과소 예측함을 설명함",
+          "[1점] 후보 (C) 선정과 정량 검증 기준 → Q₈ 또는 Q₆로 전단 잠김과 모래시계 모드를 함께 넘고, 전 영역 det[J] > 0, 다항식 차수에 맞춘 가우스 구적, 패치 테스트 및 비평균 응력 점프 확인으로 수렴을 정당화함"
+        ],
+        "acceptedEquivalents": [
+          "후보 (B)에서 '에너지 원리상 변위 기반 저차 요소가 실제보다 뻣뻣한 하한해(처짐 과소 예측)를 낸다'고 덧붙여 설명해도 인정함",
+          "후보 (C)에서 '2×2 구적이 3차 다항식까지만 엄밀하므로 2차 요소 강성행렬에는 3×3 구적 등을 적용한다'고 구체화해도 인정함",
+          "패치 테스트를 '상수 변형률 경계 변위 부과 시 내부 절점이 평형과 균일 응력을 재현하는지 확인'으로 표현해도 인정함"
+        ],
+        "negativeConstraints": [
+          "후보 (A)에서 공유 절점의 수직 변위가 같으므로 모멘트도 자동 전달된다고 서술하면 첫째 항목을 0점 처리함",
+          "후보 (B)의 전단 잠김이 처짐을 실제보다 과대 예측(유연해짐)한다고 방향을 뒤집으면 둘째 항목을 0점 처리함",
+          "후보 (C)에서 요소 뒤집힘 검사(det[J] > 0)나 비평균 응력 점검 없이 요소 개수만 늘리면 충분하다고 쓰면 셋째 항목을 감점·불인정함"
+        ],
+        "gradingKeywords": [
+          "보와 CST 회전 자유도 불일치 힌지",
+          "기생 전단 잠김과 처짐 과소 예측",
+          "Q₆ Q₈ det[J]>0 패치 테스트 비평균 응력"
+        ],
+        "objectives": [
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  },
+  "restore": {
+    "title": "유한요소해석 및 최적설계 백지 복원 — 2축 핵심 명제와 경계 판별",
+    "cues": [
+      {
+        "id": "res-ch90-1",
+        "section": "sec-axis1-foundations",
+        "prompt": "구속 전 전역 강성행렬이 특이한 물리적 이유와 비동차 경계조건 처리 시 반드시 해야 할 조작은 무엇인가요?",
+        "answer": "지반에 묶이지 않은 구조는 변형 없는 강체 운동 벡터 r에 대해 Kr = 0이므로 행렬이 특이합니다. 지정 변위가 0이 아닌 비동차 경계조건에서는 해당 강성 항과 지정 변위의 곱을 우변 하중으로 이항한 뒤 자유 변위를 풀고 구속 행에서 반력을 복원합니다.",
+        "check": "행 합 0과 벌칙비 상한(10⁴~10⁵배)도 함께 떠올렸는지 확인합니다."
+      },
+      {
+        "id": "res-ch90-2",
+        "section": "sec-axis1-1d-elements",
+        "prompt": "1D 봉(C⁰), 보(C¹), 평면 프레임(6×6), 격자(6×6)로 확장할 때 새로 붙는 가정과 조심할 상수는 무엇인가요?",
+        "answer": "봉은 선형 형상함수와 방향코사인 [T]로 트러스가 되며, 보는 굽힘 2계 미분 때문에 C¹ 3차 에르미트 형상함수로 확장됩니다. 프레임은 축강성과 휨강성을 결합하고 면내 회전각이 불변이며, x-z 격자 비틀림은 극관성모멘트 대신 비틀림 상수 J를 씁니다.",
+        "check": "트러스 응력의 절점 1→2 부호 민감도와 부분구조 내부 외력 전달 항도 짚었는지 확인합니다."
+      },
+      {
+        "id": "res-ch90-3",
+        "section": "sec-axis1-2d-continuum",
+        "prompt": "6장 CST 요소가 적분 없이 닫히는 이유와 7장 Q₄ 요소가 가우스 수치적분을 필요로 하는 이유는 무엇인가요?",
+        "answer": "CST는 직선 삼각형의 1차 선형 변위장을 미분해 좌표와 무관한 상수 [B]를 얻으므로 [k] = tA[B]ᵀ[D][B]가 닫힙니다. 반면 등매개변수 Q₄는 일반 사변형에서 야코비안 [J(s,t)]가 자연좌표 함수로 변해 분모에 det[J]가 들어가므로 가우스-르장드르 수치적분을 씁니다.",
+        "check": "CST 반시계 2A > 0과 Q₄ 전 영역 det[J] > 0 조건을 연결했는지 확인합니다."
+      },
+      {
+        "id": "res-ch90-4",
+        "section": "sec-axis2-unified-pipeline",
+        "prompt": "3대 유도법이 공통으로 낳는 분포하중 내력 복원 식과 그 식에서 등가하중을 빼는 이유는 무엇인가요?",
+        "answer": "내력 복원 식은 {f} = [k]{d} − {f₀}(프레임은 국소 좌표에서 {f'} = [k'][T]{d} − {f'₀})입니다. 경간 내 분포하중을 절점으로 옮기며 생긴 고정단 효과를 제거해야 변위가 0일 때도 실제 고정단 전단력과 모멘트가 복원됩니다.",
+        "check": "열하중 봉에서 열변형률을 빼는 원리와 구조가 같음을 연결했는지 확인합니다."
+      },
+      {
+        "id": "res-ch90-5",
+        "section": "sec-axis2-element-ladder",
+        "prompt": "CST나 Q₄ 요소 모서리에 보 요소를 직접 붙일 수 없는 이유와 정적 응축 두 가지 사례는 무엇인가요?",
+        "answer": "CST와 Q₄는 병진 자유도 (u, v)만 갖고 회전 자유도가 없으므로 보 요소와 붙이면 힌지처럼 돌아가 모멘트가 전달되지 않습니다. 정적 응축 사례는 4장 내부 힌지 보의 회전 자유도 소거와 5장 부분구조 초요소의 내부 자유도 소거입니다.",
+        "check": "직교 변환 [T]ᵀ[k'][T]의 대칭성 보존까지 떠올렸는지 확인합니다."
+      },
+      {
+        "id": "res-ch90-6",
+        "section": "sec-axis2-decision-and-pitfalls",
+        "prompt": "Q₄ 요소의 2×2 적분과 1×1 적분이 각각 겪는 실패 모드와 상용 후처리 첫 검산 항목은 무엇인가요?",
+        "answer": "2×2 완전 적분은 세장 굽힘에서 기생 전단 잠김을 겪고, 1×1 감차 적분은 중심 변형률이 0인 영에너지 모래시계 모드를 일으킵니다. 후처리의 첫 검산은 반력 평형과 비평균(unsmoothed) 요소 응력 점프 확인입니다.",
+        "check": "종횡비 4:1, T절점 금지, 패치 테스트 통과도 함께 점검합니다."
+      }
+    ],
+    "corePropositions": [
+      "구속 전 모든 강성행렬은 강체 운동 벡터에 대해 Kr = 0으로 특이하며, 비동차 경계조건은 지정 변위 항을 우변으로 이항합니다.",
+      "직접평형법, 최소포텐셜에너지법, 갤러킨 가중잔차법은 동일 요소에서 같은 대칭 강성행렬과 일 등가절점하중으로 합류합니다.",
+      "직교 변환 [T]ᵀ[k'][T]은 대칭성을 보존하지만, 트러스 응력 복원 식은 일차항이라 절점 1→2 방향코사인 부호에 민감합니다.",
+      "분포하중이나 열하중이 있는 요소의 실제 내력과 응력은 반드시 등가절점하중 {f₀}와 자유 열변형률을 차감해 복원합니다.",
+      "굽힘 변형에너지가 2계 미분(v″)에 의존하므로 보 요소만 C¹ 3차 에르미트 보간이 필요하고, 회전 없는 CST, Q₄와는 직접 모멘트 접합이 안 됩니다.",
+      "격자 요소 비틀림 강성에는 극관성모멘트 대신 비틀림 상수 J를 쓰며, 부분구조 응축에는 내부 외력의 경계 전달 항을 반드시 동반합니다.",
+      "CST는 반시계 2A > 0과 평면변형률 비압축 체적 잠김을, Q₄는 전 영역 det[J] > 0과 2×2 전단 잠김 대 1×1 모래시계 모드를 점검합니다.",
+      "상용 FEM 검증은 종횡비, 패치 테스트, 반력 평형, 비평균 요소 응력 점프 확인을 마친 뒤에만 스무딩 결과를 해석합니다."
+    ]
+  }
+}

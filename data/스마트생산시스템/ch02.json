@@ -1,0 +1,1521 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A7-manufacturing-systems",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 1학기",
+  "subject": "스마트생산시스템",
+  "chapterNumber": 2,
+  "chapterTitle": "생산 운영 (Manufacturing Operations)",
+  "summary": "1, 2, 3차 산업 분류와 2차 산업의 공정산업·이산제품산업, 연속생산·배치생산 운영 방식을 정립하고, 공장의 네 가지 기본 활동(가공·조립, 자재 취급, 검사·시험, 조정·통제)과 Merchant의 체류 시간 분포(이동·대기 95 %, 실제 절삭 1.5 %)를 분석합니다. 나아가 생산량 3구간과 하드·소프트 제품 다양성에 따른 잡숍, 배치생산, 셀생산, 대량생산 및 4대 공장 배치를 매칭하고, 모델 수(\\(P\\)), 총생산량(\\(Q_f\\)), 총부품수(\\(n_{pf}\\)), 총공정수(\\(n_{of}\\))의 정확 합산식·평균 간편식과 공장 제조 능력 3한계·집중공장 원리를 통합합니다.",
+  "keywords": [
+    "공정산업",
+    "이산제품산업",
+    "연속생산",
+    "배치생산",
+    "잡숍",
+    "셀생산",
+    "대량생산",
+    "하드 다양성",
+    "소프트 다양성",
+    "생산능력",
+    "집중공장"
+  ],
+  "chapterIntro": {
+    "summary": "이 장은 제조 산업이 어떻게 나뉘는지, 공장 안에서 어떤 활동이 일어나는지, 그리고 생산량과 제품 다양성에 따라 생산설비가 어떻게 조직되는지를 다룹니다. 제품 계열, 모델 수, 부품 수, 공정 수를 숫자로 표현해 공장의 생산 규모를 계산하는 방법도 함께 봅니다.",
+    "question": "같은 자동화라도, 생산량과 제품 다양성이 다르면 왜 전혀 다른 설비와 배치를 써야 하나요.",
+    "prerequisite": "[[ch01:sec-system|1장]]에서 다룬 설비와 지원시스템의 구분, 그리고 고정, 프로그램가능, 유연자동화의 차이를 알고 있으면 이 장의 잡숍, 배치생산, 대량생산 구분이 왜 그렇게 갈리는지 자연스럽게 연결됩니다.",
+    "nextLink": "다음 [[ch04:sec-elements|4장]](자동화 개론)은 이 장에서 정리한 공장 생산 활동을 동력, 프로그램, 제어시스템으로 자동화하는 구조를 다룹니다.",
+    "misconception": "「24시간 쉬지 않고 돌아가는 고속 캔 라인이면 공정산업이다」라고 오해하거나, 연속생산이 공정산업에만 있다고 혼동하기 쉽지만, 산업 축(공정산업 대 이산제품산업)과 운용 축(연속생산 대 배치생산)은 서로 직교합니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "산업을 1차, 2차, 3차로, 2차산업을 공정산업과 이산제품산업으로 분류하고, 연속생산과 배치생산을 구분해 설명할 수 있습니다.",
+      "text": "산업을 1차, 2차, 3차로, 2차산업을 공정산업과 이산제품산업으로 분류하고, 연속생산과 배치생산을 구분해 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-industries"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "공장의 네 가지 기본 활동(가공·조립, 자재 취급, 검사·시험, 조정·통제)을 나열하고, 가공작업의 네 범주와 조립작업의 두 방식을 설명할 수 있습니다.",
+      "text": "공장의 네 가지 기본 활동(가공·조립, 자재 취급, 검사·시험, 조정·통제)을 나열하고, 가공작업의 네 범주와 조립작업의 두 방식을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-operations"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "생산량 구간(저생산, 중생산, 고생산)과 제품 다양성(하드·소프트)에 따라 잡숍, 배치생산, 셀생산, 대량생산 중 어느 것이 맞는지 판단하고, 그에 맞는 배치 유형을 짝지을 수 있습니다.",
+      "text": "생산량 구간(저생산, 중생산, 고생산)과 제품 다양성(하드·소프트)에 따라 잡숍, 배치생산, 셀생산, 대량생산 중 어느 것이 맞는지 판단하고, 그에 맞는 배치 유형을 짝지을 수 있습니다.",
+      "relatedSections": [
+        "sec-facilities"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "제품 계열 수, 모델 수, 생산량, 부품 수, 공정 수를 나타내는 기호(\\(P\\), \\(Q\\), \\(n_p\\), \\(n_o\\))를 이용해 공장의 총생산량, 총부품수, 총공정수를 계산할 수 있습니다.",
+      "text": "제품 계열 수, 모델 수, 생산량, 부품 수, 공정 수를 나타내는 기호(\\(P\\), \\(Q\\), \\(n_p\\), \\(n_o\\))를 이용해 공장의 총생산량, 총부품수, 총공정수를 계산할 수 있습니다.",
+      "relatedSections": [
+        "sec-relationships"
+      ],
+      "relatedFormulas": [
+        "f-02-quantity-variety",
+        "f-02-total-parts-ops",
+        "f-02-average-model"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "공장의 제조 능력을 제한하는 세 요인(기술적 가공능력, 제품의 물리적 크기와 무게, 생산능력)과 집중공장 개념을 설명할 수 있습니다.",
+      "text": "공장의 제조 능력을 제한하는 세 요인(기술적 가공능력, 제품의 물리적 크기와 무게, 생산능력)과 집중공장 개념을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-relationships"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "2장 생산 운영, 설비 배치, 생산량·공정 수 수식 핵심 참조표",
+    "headers": [
+      "구분·영역",
+      "핵심 기준·수식",
+      "대표 분류·수치",
+      "해석 경계·주의점"
+    ],
+    "headersPlain": [
+      "구분·영역",
+      "핵심 기준·수식",
+      "대표 분류·수치",
+      "해석 경계·주의점"
+    ],
+    "rows": [
+      [
+        "산업·운영 방식",
+        "2차: 공정 대 이산 / 연속 대 배치",
+        "공정(유체·분말 흐름) 대 이산(낱개 계수)",
+        "24시간 전용 캔 라인: 공정산업 X → 이산제품산업(이산 내 연속생산)"
+      ],
+      [
+        "공장 4대 활동·시간",
+        "\\(T_{\\mathrm{cut}} = 0.05 \\times 0.30\\,T_{\\mathrm{total}} = 0.015\\,T_{\\mathrm{total}}\\)",
+        "이동·대기 95 %, 기계 위 5 %(절삭 30 %)",
+        "절삭 속도만 2배 높여도 전체 리드타임 감소는 0.75 %p뿐"
+      ],
+      [
+        "생산량, 다양성, 배치",
+        "저(1~100)·중(100~10,000)·고(10,000+)",
+        "하드(부품 미공유) 대 소프트(공유) / 4대 배치",
+        "배치(설비 위치)와 생산 방식(운용 리듬)은 별개 축"
+      ],
+      [
+        "정확 합산 대 간편식",
+        "\\(Q_f=\\sum Q_j,\\ n_{pf}=\\sum Q_j n_{pj},\\ n_{of}=P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}} n_{o,\\mathrm{avg}}\\)",
+        "전량 사내 제조 전제; 외주율 \\(\\alpha_{\\mathrm{buy}}\\) 시 \\((1-\\alpha_{\\mathrm{buy}})\\) 승산",
+        "모델 간 수량·부품수 편차가 크면 평균 곱 오차 발생"
+      ],
+      [
+        "제조 능력 3한계",
+        "가공능력, 물리적 크기·무게, 생산능력",
+        "집중공장(약 500명 이하, 핵심 공정·품목 집중)",
+        "세 한계 밖 주문은 효율 저하를 막기 위해 의도적 거절"
+      ]
+    ],
+    "footnote": "2장 실전 조작 3단 사다리: 1단 평균 간편식 직산 → 2단 비균일 제품군 이중 합산 → 3단 외주 비율 제외 및 연간 가동시간 역산 인력·면적 산정."
+  },
+  "stageAssets": {
+    "causal-ch02-ops": {
+      "id": "causal-ch02-ops",
+      "targetSection": "sec-industries",
+      "driver": "causal-board",
+      "tabLabel": "2장 생산 운영, 설비, 집계 인과 보드",
+      "title": "산업 분류와 공장 시간 병목에서 설비 배치 선정, P, Q, n_p, n_o 집계, 집중공장 한계까지의 연결 사슬",
+      "states": [
+        {
+          "btn": "1. 공정 대 이산 · 연속 대 배치",
+          "chain": "산출물 형태(연속 흐름 대 낱개) → 공정산업 대 이산제품산업 / 설비 전용 여부(100 % 전담 대 셋업 전환 공유) → 연속생산 대 배치생산",
+          "chunks": [],
+          "note": "프레스 생산능력이 하루 수요보다 크면 남는 시간에 다른 부품을 돌려쓰므로 배치생산이 됩니다."
+        },
+        {
+          "btn": "2. 가공·조립과 95 % 병목",
+          "chain": "형상 변환(응고, 분말, 변형, 제거) + 조립(영구 접합·기계 체결) → 배치 공장 체류 시간의 95 %가 이동·대기, 실제 절삭은 1.5 %",
+          "chunks": [
+            "T_{\\mathrm{cut}} = 0.05 \\times 0.30\\,T_{\\mathrm{total}} = 0.015\\,T_{\\mathrm{total}}"
+          ],
+          "note": "리드타임을 크게 줄이려면 절삭 속도보다 95 %를 차지하는 자재 취급과 대기 시간을 먼저 줄여야 합니다."
+        },
+        {
+          "btn": "3. 생산량 × 다양성 → 설비·배치",
+          "chain": "저생산(잡숍: 고정위치·공정별) → 중생산 하드(배치: 공정별) / 중생산 소프트(셀: 셀배치) → 고생산(수량: 공정별 / 흐름: 제품별)",
+          "chunks": [],
+          "note": "같은 공정별배치라도 잡숍, 배치생산, 수량생산 세 곳에 모두 쓰일 수 있으므로 배치와 생산 방식을 구분해야 합니다."
+        },
+        {
+          "btn": "4. 공장 집계식과 능력 3한계",
+          "chain": "모델 수 \\(P\\) → 총생산량 \\(Q_f\\) → 총부품수 \\(n_{pf}\\) → 사내 총공정수 \\(n_{of,\\mathrm{in}}\\) → 연간 근무시간 환산 인력 · 집중공장 3한계 점검",
+          "chunks": [
+            "n_{pf} = \\sum_{j=1}^{P} Q_j n_{pj},\\qquad n_{of,\\mathrm{in}} = (1 - \\alpha_{\\mathrm{buy}}) P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}} n_{o,\\mathrm{avg}}"
+          ],
+          "note": "구매 부품이 섞여 있거나 모델별 편차가 크면 전량 사내 평균 간편식을 그대로 쓸 수 없습니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-industries",
+        "num": "2.1절",
+        "heading": "제조업은 어떻게 나뉘는가 – 산업 분류와 생산 방식",
+        "topicTag": "1, 2, 3차 산업, 공정산업, 이산제품산업, 연속생산, 배치생산",
+        "defaultAsset": "fig-ch02-production-mode",
+        "assets": [
+          "fig-ch02-production-mode",
+          "causal-ch02-ops"
+        ],
+        "beats": [
+          {
+            "id": "sec-industries-b1",
+            "anchor": "제조는 원료에 가치를 더하는 2차 산업의 핵심이며, 산출물이 연속 흐름인지 낱개인지에 따라 공정산업과 이산제품산업으로 갈립니다.",
+            "prose": "제조(manufacturing)는 원료를 가공하거나 조립해 더 높은 부가가치를 지닌 제품으로 바꾸는 과정입니다. 산업 전체는 자연자원을 채취하는 **1차 산업**(농업, 광업), 자원을 가공해 제품화하는 **2차 산업**(제조·건설), 서비스를 제공하는 **3차 산업**(금융, 의료)으로 나뉩니다.\n\n2차 산업 안에서도 다루는 재료의 물리적 형태에 따라 성격이 뚜렷이 갈립니다.\n\n- **공정산업(process industries):** 화학, 제철, 정유, 시멘트처럼 액체, 기체, 분말 형태의 재료를 끊김 없는 흐름으로 처리합니다.\n- **이산제품산업(discrete product industries):** 자동차, 가전, 기계 부품처럼 낱개로 셀 수 있는 부품과 완제품을 생산합니다.",
+            "stageState": {
+              "assetId": "causal-ch02-ops",
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-industries-b2",
+            "anchor": "생산 방식은 설비가 한 제품 전용으로 끊김 없이 돌아가는 연속생산과, 유한량 단위로 셋업을 바꾸며 설비를 공유하는 배치생산으로 나뉩니다.",
+            "prose": "공정산업과 이산제품산업 모두 설비를 운용하는 방식은 **연속생산**과 **배치생산** 둘로 구분합니다.\n\n- **연속생산(continuous production):** 설비가 한 제품 전용으로 100 % 할당되어 품종 전환 중단 없이 산출이 이어집니다(예: 알루미늄 프레임 튜브 연속 압출).\n- **배치생산(batch production):** 유한한 수량(배치) 단위로 나누어 가공하며 배치 사이에 공구·치구 셋업 중단이 발생합니다. 부품마다 공정이 다르거나, 설비의 시간당 생산능력이 개별 제품 수요보다 커서 여러 제품이 설비를 돌려쓰는 편이 경제적이기 때문입니다.\n\n예를 들어 시간당 600개를 찍는 프레스로 하루 수요 1,200개인 브래킷을 만들면 하루 8시간 중 2시간만 쓰고 남는 6시간은 다른 부품을 생산하므로 배치생산에 해당합니다.",
+            "stageState": {
+              "assetId": "fig-ch02-production-mode",
+              "dimOthers": false
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch02-production-mode",
+            "kind": "illustrative",
+            "title": "연속생산과 배치생산의 설비 운영 차이",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 350.8' role='img' aria-label='시간축 위에서 연속생산과 배치생산을 비교한다. 연속생산은 설비가 제품 A에 100퍼센트 전용 할당되어 중단 없이 이어지고, 배치생산은 배치 A, 셋업 중단, 배치 B, 셋업 중단, 배치 C로 설비를 공유한다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>시간축으로 본 연속생산(전용) 대 배치생산(전환)</text><text x='94.0' y='82.0' font-size='15.75' fill='#0072B2' text-anchor='end' font-weight='700'>연속생산</text><text x='94.0' y='108.0' font-size='15.75' fill='#5b6472' text-anchor='end'>전용 할당</text><rect x='108.0' y='56.0' width='492.0' height='68.0' rx='6' fill='#cfe3f1' stroke='#0072B2' stroke-width='2.0'/><text x='354.0' y='84.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>제품 A — 100 % 전용 무중단 가동</text><text x='354.0' y='110.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>전환 중단 없음 (공정 · 이산 모두 성립)</text><line x1='108.0' y1='138.0' x2='606.5' y2='138.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M616.00 138.00 L606.50 142.40 L606.50 133.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='614.0' y='164.0' font-size='15.75' fill='#5b6472' text-anchor='end'>시간 <tspan font-style='italic' font-family='Georgia, serif'>t</tspan></text><text x='94.0' y='230.0' font-size='15.75' fill='#D55E00' text-anchor='end' font-weight='700'>배치생산</text><text x='94.0' y='256.0' font-size='15.75' fill='#5b6472' text-anchor='end'>설비 공유</text><rect x='108.0' y='204.0' width='122.0' height='62.0' rx='5' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.8'/><text x='169.0' y='241.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>배치 A</text><rect x='230.0' y='204.0' width='62.0' height='62.0' rx='5' fill='#fef3c7' stroke='#D55E00' stroke-width='1.8' stroke-dasharray='5 3'/><text x='261.0' y='241.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>셋업</text><rect x='292.0' y='204.0' width='122.0' height='62.0' rx='5' fill='#e5f6f0' stroke='#009E73' stroke-width='1.8'/><text x='353.0' y='241.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>배치 B</text><rect x='414.0' y='204.0' width='62.0' height='62.0' rx='5' fill='#fef3c7' stroke='#D55E00' stroke-width='1.8' stroke-dasharray='5 3'/><text x='445.0' y='241.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>셋업</text><rect x='476.0' y='204.0' width='124.0' height='62.0' rx='5' fill='#f0ebfe' stroke='#6d28d9' stroke-width='1.8'/><text x='538.0' y='241.0' font-size='15.75' fill='#6d28d9' text-anchor='middle' font-weight='700'>배치 C</text><line x1='108.0' y1='280.0' x2='606.5' y2='280.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M616.00 280.00 L606.50 284.40 L606.50 275.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='614.0' y='306.0' font-size='15.75' fill='#5b6472' text-anchor='end'>시간 <tspan font-style='italic' font-family='Georgia, serif'>t</tspan></text><line x1='261.0' y1='322.0' x2='261.0' y2='279.5' stroke='#D55E00' stroke-width='2.0' stroke-linecap='butt'/><path d='M261.00 270.00 L265.40 279.50 L256.60 279.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='338.0' y='346.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>공구 · 치구 셋업 중단 후 다음 배치 가공</text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-02-highvolume-discrete-not-continuous",
+            "note": "산업 축(공정산업 대 이산제품산업)과 운용 축(연속생산 대 배치생산)은 직교합니다. 24시간 단일 품목 전용 캔 라인은 공정산업이 아닌 이산제품산업이며, 동시에 이산제조 내 연속생산입니다.",
+            "belief": "음료 캔이나 볼트를 24시간 멈추지 않고 분당 수백 개씩 쏟아내는 전용 대량생산 라인은 끊김 없이 흐르므로 공정산업으로 분류하거나, 반대로 이산제품산업에는 연속생산이 없다고 생각합니다.",
+            "refute": "아닙니다. 산업·산출물 축(공정산업 대 이산제품산업)과 설비 운용 축(연속생산 대 배치생산)은 직교하는 2×2 분류입니다. 24시간 단일 규격 캔만 찍어 내는 전용 스탬핑 라인은 산출물을 낱개로 셀 수 있으므로 공정산업이 아닌 이산제품산업이면서, 한 제품 100 % 전용 무중단 운용이므로 이산제조 내 연속생산에 해당합니다.",
+            "why": "정유·화학 같은 공정산업에서도 반응기 단위로 회분 제조하면 배치생산이 되고, 자동차·캔 같은 이산제품산업에서도 단일 품목 전용 라인을 전환 중단 없이 돌리면 연속생산이 성립하기 때문입니다.",
+            "model": "먼저 산출물이 연속 흐름인지 낱개인지로 공정산업 대 이산제품산업을 가르고, 다음으로 설비가 한 제품 100 % 전용인지 셋업 전환 공유인지로 연속생산 대 배치생산을 독립 판정합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-ind-01",
+            "title": "공정산업과 이산제품산업의 구분 사례",
+            "prompt": "분말 원료를 연속 소성해 출하하는 시멘트 회사와 완제품을 대수로 세어 출하하는 냉장고 회사는 2차 산업 중 각각 어느 갈래인가요?",
+            "answer": "분말 재료를 연속 흐름으로 다루는 시멘트 회사는 공정산업, 낱개로 세는 완제품을 만드는 냉장고 회사는 이산제품산업입니다."
+          },
+          {
+            "id": "wu-ch02-ind-02",
+            "title": "셋업 손실을 감수하고 배치생산을 택하는 이유",
+            "prompt": "배치생산은 품종 전환마다 셋업 정지 손실이 생기는데도 왜 제품마다 전용 설비를 두지 않고 배치로 나누어 만드나요?",
+            "answer": "개별 제품의 수요가 설비 생산능력보다 작아 전용 설비를 두면 유휴 비용이 커지므로, 설비 한 대를 여러 제품이 돌려쓰는 편이 전체 비용이 낮기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "이산·공정 산업 분류와 연속·배치 운영 판별",
+          "prompt": "고속 음료 캔 라인의 산업 분류 기준과, 단일 프레스가 여러 부품을 교대 생산할 때 운영 방식을 가르는 기준을 고르시오.",
+          "slot1Label": "① 24시간 단일 규격 캔을 생산하는 라인을 공정산업이 아닌 이산제품산업으로 분류하는 기준",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "라인 가동 시간이 아니라 최종 산출물을 낱개(개수)로 셀 수 있는가 여부"
+            },
+            {
+              "id": "b",
+              "label": "공장이 야간에도 멈추지 않고 24시간 가동되는가 여부"
+            },
+            {
+              "id": "c",
+              "label": "원재료가 금속인가 플라스틱인가 여부"
+            }
+          ],
+          "slot2Label": "② 설비가 배치생산 방식으로 운용되는 대표 신호",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "설비 생산능력이 개별 제품 수요보다 커서 유한 수량 단위로 셋업을 바꾸며 여러 품목이 설비를 공유"
+            },
+            {
+              "id": "y",
+              "label": "단일 규격 제품 전용 라인이 모델 전환이나 셋업 교체 없이 연중 같은 품목만 연속으로 계속 산출하는 운용 형태"
+            },
+            {
+              "id": "z",
+              "label": "원료를 지하에서 직접 채굴해 별도의 이산 가공이나 배치 전환 없이 1차 원자재 형태로 바로 출하하는 형태"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "가동 연속성과 산출물의 가산성(낱개 여부)을 분리해 보고, 설비 공유와 셋업 중단 여부로 배치생산을 판별합니다.",
+          "errMsg": "24시간 단일 품목 전용 가동은 연속생산 운용 조건이며, 낱개로 세는 캔은 공정산업이 아니라 이산제품산업입니다. 설비 공유·셋업 전환이 배치생산의 핵심 신호입니다."
+        }
+      },
+      {
+        "id": "sec-operations",
+        "num": "2.2절",
+        "heading": "공장 안에서 일어나는 일 – 가공·조립, 그리고 그 밖의 활동",
+        "topicTag": "가공 4분류, 조립 2방식, 자재 취급, Merchant 95 % 관찰, 검사·조정",
+        "defaultAsset": "fig-ch02-process-tree",
+        "assets": [
+          "fig-ch02-process-tree",
+          "fig-ch02-time-breakdown",
+          "causal-ch02-ops"
+        ],
+        "beats": [
+          {
+            "id": "sec-operations-b1",
+            "anchor": "공장의 네 기본 활동은 물리적 활동 셋(가공·조립, 자재 취급, 검사·시험)과 정보 활동 하나(조정·통제)로 구성되며, 형상 가공은 네 범주로 나뉩니다.",
+            "prose": "공장에서 원료가 완제품이 되기까지는 **가공·조립, 자재 취급, 검사·시험**(물리적 활동)과 **조정·통제**(정보 활동) 네 가지 기본 활동이 돌아갑니다. 이 가운데 재료의 형상을 바꾸는 **가공(processing)**은 네 범주로 갈립니다.\n\n1. **응고성형:** 액체나 반유동 재료를 틀에 부어 굳힙니다(주조, 사출성형).\n2. **분말가공:** 분말을 압축한 뒤 가열해 결합시킵니다(분말야금).\n3. **변형가공:** 항복강도를 넘는 힘으로 재료를 떼어 내지 않고 모양을 바꿉니다(단조, 압출, 압연, 판금 성형).\n4. **재료제거가공:** 공구나 연삭재로 여분의 재료를 깎아 냅니다(선삭, 밀링, 연삭).\n\n여기에 형상 변화 없이 강도·경도를 높이는 **성질개선**(열처리)과 표면만 다루는 **표면처리**(세척, 도금, 도장)가 더해집니다.",
+            "stageState": {
+              "assetId": "fig-ch02-process-tree",
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-operations-b2",
+            "anchor": "조립은 분해 불가능한 영구적 접합과 분해 가능한 기계적 체결로 나뉘며, 배치 공장 부품 체류 시간의 95 %는 가공이 아닌 이동과 대기입니다.",
+            "prose": "둘 이상의 부품을 합치는 **조립(assembly)**은 용접, 브레이징, 접착 같은 **영구적 접합**과 나사, 볼트, 리벳 같은 **기계적 체결**로 나뉩니다. 자전거 프레임은 용접으로 영구 접합하고 안장·핸들바는 조정을 위해 볼트로 체결하는 식입니다.\n\n생산성 관점에서 결정적인 사실은 **자재 취급의 시간 비중**입니다. 배치생산 기계공장을 조사한 Merchant의 관찰에 따르면 부품의 공장 전체 체류 시간 중 **약 95 %가 이동과 대기**이고 기계 위에 올라가 있는 시간은 **5 %**뿐입니다. 그 5 % 가운데서도 실제 칩을 깎는 절삭 시간은 **30 %**(전체의 \\(0.05 \\times 0.30 = 1.5\\,\\%\\))에 불과하고 나머지 70 %는 적재, 탈거, 측정에 쓰입니다. 마지막으로 **검사·시험**은 규격 만족을 확인하고, **조정·통제**는 개별 기계와 공장 전체 일정을 맞춥니다.",
+            "stageState": {
+              "assetId": "fig-ch02-time-breakdown",
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-operations-b3",
+            "anchor": "가공과 조립의 공정 분류에 95 % 이동·대기 병목 관점을 결합하면, 절삭 속도보다 물류와 대기 단축이 리드타임 개선의 핵심임을 알 수 있습니다.",
+            "prose": "공정 분류 나무에서 형상 변환과 조립 공정이 아무리 빨라져도, 부품이 공장 전체에 머무는 시간의 95 %가 이동과 대기라면 리드타임은 거의 줄지 않습니다. 따라서 가공 조건 개선과 자재 취급, 일정 단축의 우선순위를 함께 판단해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch02-ops",
+              "step": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch02-process-tree",
+            "kind": "illustrative",
+            "title": "제조 작업의 분류 나무",
+            "svg": "<svg data-gen='스마트생산시스템/figapply-tbh2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -12.0 640 352.8' role='img' aria-label='제조 작업의 분류 나무. 맨 위 제조 작업이 가공과 조립 두 갈래로 나뉜다. 가공은 형상 가공 · 성질개선 · 표면처리로, 형상 가공은 다시 응고성형 · 분말가공 · 변형가공 · 재료제거로 나뉜다. 조립은 영구적 접합과 기계적 체결로 나뉜다'><text x='320.0' y='12.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>가공은 모양 · 성질 · 표면을, 조립은 잇는 방식을 가릅니다</text><path d='M250.00 50.00 L390.00 50.00 L390.00 90.00 L250.00 90.00 Z' fill='#ffffff' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><text x='320.0' y='76.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>제조 작업</text><path d='M110.00 130.00 L230.00 130.00 L230.00 170.00 L110.00 170.00 Z' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.6' stroke-linejoin='round'/><text x='170.0' y='156.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>가공</text><path d='M440.00 130.00 L560.00 130.00 L560.00 170.00 L440.00 170.00 Z' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.6' stroke-linejoin='round'/><text x='500.0' y='156.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>조립</text><path d='M320.00 90.00 L320.00 110.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M170.00 126.00 L170.00 110.00 L500.00 110.00 L500.00 126.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M40.00 210.00 L144.00 210.00 L144.00 248.00 L40.00 248.00 Z' fill='#ffffff' stroke='#0072B2' stroke-width='1.6' stroke-linejoin='round'/><text x='92.0' y='235.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>형상 가공</text><path d='M160.00 210.00 L250.00 210.00 L250.00 248.00 L160.00 248.00 Z' fill='#ffffff' stroke='#0072B2' stroke-width='1.6' stroke-linejoin='round'/><text x='205.0' y='235.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>성질개선</text><path d='M260.00 210.00 L350.00 210.00 L350.00 248.00 L260.00 248.00 Z' fill='#ffffff' stroke='#0072B2' stroke-width='1.6' stroke-linejoin='round'/><text x='305.0' y='235.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>표면처리</text><path d='M170.00 170.00 L170.00 190.00' fill='none' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/><path d='M92.00 206.00 L92.00 190.00 L305.00 190.00 L305.00 206.00' fill='none' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/><path d='M205.00 190.00 L205.00 206.00' fill='none' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/><path d='M52.00 287.00 L70.00 287.00' fill='none' stroke='#3a4252' stroke-width='1.2' stroke-linejoin='round'/><text x='76.0' y='293.0' font-size='15.8' fill='#3a4252' text-anchor='start'>응고성형, 분말가공</text><path d='M52.00 248.00 L52.00 280.00 L52.00 321.00 L70.00 321.00' fill='none' stroke='#3a4252' stroke-width='1.2' stroke-linejoin='round'/><text x='76.0' y='327.0' font-size='15.8' fill='#3a4252' text-anchor='start'>변형가공, 재료제거</text><path d='M410.00 210.00 L506.00 210.00 L506.00 248.00 L410.00 248.00 Z' fill='#ffffff' stroke='#D55E00' stroke-width='1.6' stroke-linejoin='round'/><text x='458.0' y='235.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>영구적 접합</text><path d='M510.00 210.00 L606.00 210.00 L606.00 248.00 L510.00 248.00 Z' fill='#ffffff' stroke='#D55E00' stroke-width='1.6' stroke-linejoin='round'/><text x='558.0' y='235.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>기계적 체결</text><path d='M500.00 170.00 L500.00 190.00' fill='none' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/><path d='M458.00 206.00 L458.00 190.00 L558.00 190.00 L558.00 206.00' fill='none' stroke='#3a4252' stroke-width='1.4' stroke-linejoin='round'/></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch02-time-breakdown",
+            "kind": "illustrative",
+            "title": "부품의 공장 체류 시간 – 가공보다 이동과 대기가 대부분입니다",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 387.0' role='img' aria-label='전체 공장 체류 시간의 95퍼센트는 이동과 대기, 5퍼센트는 기계 위 체류임을 실제 폭 비율로 보여 준다. 기계 위 5퍼센트를 아래에 확대 분해하면 적재, 탈거, 측정이 70퍼센트(전체의 3.5퍼센트), 실제 절삭은 30퍼센트(전체의 1.5퍼센트)다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>체류 시간의 95 %는 이동·대기, 실제 절삭은 1.5 %</text><text x='36.0' y='92.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>전체 공장 체류 시간 (100 %)</text><rect x='36.0' y='108.0' width='539.6' height='68.0' rx='4' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.8'/><text x='305.8' y='136.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>이동 · 대기 · 보관 95 %</text><text x='305.8' y='162.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>가공 밖 비부가가치 병목 구간</text><rect x='575.6' y='108.0' width='28.4' height='68.0' rx='3' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><line x1='589.8' y1='68.0' x2='589.8' y2='94.8' stroke='#0072B2' stroke-width='2.0' stroke-linecap='butt'/><path d='M589.80 104.00 L585.50 94.80 L594.10 94.80 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='604.0' y='58.0' font-size='15.75' fill='#0072B2' text-anchor='end' font-weight='700'>기계 위 체류 5 %</text><line x1='575.6' y1='176.0' x2='74.0' y2='250.0' stroke='#0072B2' stroke-width='1.4' stroke-linecap='round' stroke-dasharray='5 4' class='guide'/><line x1='604.0' y1='176.0' x2='604.0' y2='250.0' stroke='#0072B2' stroke-width='1.4' stroke-linecap='round' stroke-dasharray='5 4' class='guide'/><text x='452.0' y='234.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>기계 위 5 % 확대 분해</text><rect x='74.0' y='250.0' width='371.0' height='68.0' rx='4' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.8'/><text x='259.5' y='278.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>적재 · 탈거 · 측정 70 %</text><text x='259.5' y='304.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>(전체의 3.5 %)</text><rect x='445.0' y='250.0' width='159.0' height='68.0' rx='4' fill='#c3ebd9' stroke='#009E73' stroke-width='1.8'/><text x='524.5' y='278.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>실제 절삭 30 %</text><text x='524.5' y='304.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>(전체의 1.5 %)</text><rect x='36.0' y='340.0' width='568.0' height='46.0' rx='8' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.2'/><text x='320.0' y='369.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>절삭 2배 단축 효과 = 0.75 %p뿐 · 물류·대기 단축이 핵심</text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-02-handling-blindspot",
+            "note": "「가공 속도만 높이면 생산성이 크게 오른다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 전체 시간의 5 %만 가공에 쓰입니다. 이렇게 믿기 쉬운 까닭은 기계가 돌아가는 모습이 눈에 잘 띄어 그것이 시간의 대부분처럼 느껴지기 때문입니다. 바르게 보면 **이동과 대기가 95 %**이므로 이를 줄이지 않으면 개선 효과가 제한적입니다.",
+            "belief": "「가공 속도만 높이면 생산성이 크게 오른다」",
+            "refute": "전체 시간의 5 %만 가공에 쓰입니다.",
+            "why": "기계가 돌아가는 모습이 눈에 잘 띄어 그것이 시간의 대부분처럼 느껴지기 때문입니다.",
+            "model": "**이동과 대기가 95 %**이므로 이를 줄이지 않으면 개선 효과가 제한적입니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-ops-01",
+            "title": "판금 프레스 성형이 재료제거가공이 아닌 이유",
+            "prompt": "자동차 문짝용 강판을 프레스로 눌러 오목하게 성형하는 공정이 재료제거가공이 아니라 변형가공으로 분류되는 까닭은 무엇인가요?",
+            "answer": "금속 내부의 응력이 항복 조건에 이르러 하중을 제거해도 변형이 남습니다. 절삭으로 재료를 덜어 내지 않고 소성 변형으로 형상을 만듭니다."
+          },
+          {
+            "id": "wu-ch02-ops-02",
+            "title": "나사 고정과 스폿 용접의 조립 방식 구분",
+            "prompt": "노트북 하판을 나사로 고정하는 작업과 배터리 셀 탭을 스폿 용접하는 작업은 조립의 두 방식 중 각각 어디에 속하나요?",
+            "answer": "나사 고정은 추후 분해·정비가 가능한 기계적 체결이고, 스폿 용접은 쉽게 분리할 수 없는 영구적 접합입니다."
+          },
+          {
+            "id": "wu-ch02-ops-03",
+            "title": "절삭 속도 개선의 리드타임 한계 직관",
+            "prompt": "배치생산 공장에서 실제 절삭 시간은 전체 체류 시간의 극히 일부(1.5 %)뿐입니다. 절삭 속도만 2배로 올려도 공장 전체 리드타임이 거의 안 줄어드는 까닭은 무엇인가요?",
+            "answer": "부품이 공장에 머무는 시간의 95 %가 이동과 대기이고 기계 위 시간의 70 %도 적재·측정이므로, 절삭만 반으로 줄여도 전체 시간의 0.75 %p만 줄기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "가공 범주 판별과 공장 체류 시간 병목 진단",
+          "prompt": "열처리와 판금 성형의 가공 분류와, 배치생산 공장의 리드타임 단축 우선순위를 고르시오.",
+          "slot1Label": "① 형상을 유지한 채 경도만 높이는 열처리와 재료를 깎지 않고 누르는 단조의 분류",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "열처리는 성질개선 가공, 단조는 변형가공에 해당"
+            },
+            {
+              "id": "b",
+              "label": "열처리는 응고성형, 단조는 재료제거가공에 해당"
+            },
+            {
+              "id": "c",
+              "label": "둘 다 표면처리 가공에 속해 내부 물성이나 형상과 무관"
+            }
+          ],
+          "slot2Label": "② Merchant 관찰 기준에서 전체 리드타임을 가장 크게 줄이는 개선 방향",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "체류 시간의 95 %를 차지하는 공정 간 이동·대기와 기계 위 적재·측정 비가공 시간을 우선 단축"
+            },
+            {
+              "id": "y",
+              "label": "공정 간 이동과 대기 시간은 기존 배치 그대로 두고 절삭 공구의 회전속도와 이송속도를 높여 가공만 가속"
+            },
+            {
+              "id": "z",
+              "label": "공정 중간의 검사, 시험, 조정, 통제 절차를 생략해 부품이 작업대 위에서 물리적으로 가공되는 시간만 남김"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "열처리는 성질개선·단조는 변형가공이며, 95 %를 차지하는 이동·대기 단축이 절삭 속도 향상보다 훨씬 큰 리드타임 개선을 냅니다.",
+          "errMsg": "형상 변화 없이 물성을 바꾸면 성질개선, 칩 없이 소성 변형하면 변형가공이며, 병목은 절삭(1.5 %)이 아니라 이동·대기(95 %)입니다."
+        }
+      },
+      {
+        "id": "sec-facilities",
+        "num": "2.3절",
+        "heading": "생산설비는 생산량과 다양성에 따라 어떻게 갈리는가",
+        "topicTag": "생산량 3구간, 하드·소프트 다양성, 잡숍, 배치, 셀, 대량생산, 4대 공장 배치",
+        "defaultAsset": "fig-ch02-volume-variety-facilities",
+        "assets": [
+          "fig-ch02-volume-variety-facilities",
+          "fig-ch02-layouts",
+          "causal-ch02-ops"
+        ],
+        "beats": [
+          {
+            "id": "sec-facilities-b1",
+            "anchor": "생산설비 조직은 연간 생산량 세 구간(저, 중, 고생산)과 부품 공유도로 가르는 하드·소프트 제품 다양성 두 축에 의해 결정됩니다.",
+            "prose": "주문 사양이 자주 바뀌는 공장에 단일 품목 고속 전용기를 들이면 전환 정지와 개조 비용이 커집니다. 설비를 알맞게 조직하려면 **연간 생산량**과 **제품 다양성** 두 축을 함께 봐야 합니다.\n\n- **연간 생산량 3구간:** 저생산(연 1~100개), 중생산(연 100~10,000개), 고생산(연 10,000개~수백만 개)으로 나누며, 제품 성격에 따라 자릿수 경계는 유동적입니다.\n- **하드 제품 다양성(hard product variety):** 제품 간 차이가 커서 부품을 거의 공유하지 않습니다(예: 로드바이크 대 산악자전거).\n- **소프트 제품 다양성(soft product variety):** 제품 간 차이가 작아 부품 대부분을 공유합니다(예: 같은 모델의 색상·트림 옵션).",
+            "stageState": {
+              "assetId": "fig-ch02-volume-variety-facilities",
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-facilities-b2",
+            "anchor": "생산량과 다양성 조합에 따라 잡숍, 배치생산, 셀생산, 대량생산(수량·흐름)으로 갈리며 네 가지 공장 배치가 짝지어집니다.",
+            "prose": "두 축 위에서 공장의 설비 유형과 배치(layout)는 다음과 같이 대응됩니다.\n\n- **저생산(잡숍):** 범용 설비와 숙련 인력으로 맞춤 제작합니다. 대형·중량 제품은 **고정위치배치**, 개별 부품 가공은 같은 기능 기계를 부서별로 모으는 **공정별배치**를 씁니다.\n- **중생산:** 하드 다양성이면 셋업 전환을 거치는 **배치생산(공정별배치)**, 소프트 다양성이면 닮은 부품군을 한 묶음 설비로 처리하는 **셀생산(셀배치, 그룹테크놀로지)**을 씁니다.\n- **고생산(대량생산):** 전용 공구를 단 범용 기계로 대량 가공하는 **수량생산(공정별배치)**과, 작업장을 순차 연결하는 **흐름생산(제품별배치)**으로 나뉘며, 흐름생산은 다시 단일모델 라인과 혼합모델 라인으로 갈립니다.",
+            "stageState": {
+              "assetId": "fig-ch02-layouts",
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-facilities-b3",
+            "anchor": "설비 유형과 표준 공장 배치의 대응 관계를 한 표로 대조하면 품종 전환 손실과 이동·대기 단축 효과를 동시에 비교할 수 있습니다.",
+            "prose": "생산량과 다양성 구간별로 표준 설비 성격, 공장 배치, 품종 전환 손실을 비교하면 다음과 같습니다.\n\n| 비교 축 | 저생산 잡숍(1~100) | 중생산 배치(하드 다양성) | 중생산 셀(소프트 다양성) | 고생산 대량(10,000 이상) |\n|---|---|---|---|---|\n| 대표 설비 | 범용 기계·숙련 작업자 | 범용 설비 묶음(배치 전환) | 부품군 전용 기계 셀 | 전용 고속 기계·이송 라인 |\n| 표준 배치 | 고정위치 또는 공정별배치 | 기능별 구역(공정별배치) | 셀배치(이동·대기 단축) | 제품별배치(흐름) 또는 공정별(수량) |\n| 전환 손실 | 매우 작음 | 배치 교체마다 셋업 중단 | 공통 부품군 내 전환 최소 | 품종 변경 거의 불가 |",
+            "stageState": {
+              "assetId": "causal-ch02-ops",
+              "step": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch02-volume-variety-facilities",
+            "kind": "illustrative",
+            "title": "생산량, 제품 다양성과 설비 유형",
+            "svg": "<svg data-gen='스마트생산시스템/figapply-tbh2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -12.0 640 383.8' role='img' aria-label='가로는 연간 생산량(로그 눈금, 1 · 100 · 10,000 개 경계), 세로는 제품 다양성이다. 왼쪽 위 저생산 · 다양성 큼 자리에는 잡숍(범용 설비), 가운데 중생산에는 배치생산(공정별배치)과 셀생산(다양성이 소프트일 때), 오른쪽 아래 고생산 · 다양성 작음 자리에는 대량생산(수량생산 · 흐름생산)이 놓인다. 생산량이 늘수록 다양성은 줄어드는 띠 위에 셋이 있다'><text x='320.0' y='12.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>생산량이 늘수록 다양성은 줄고, 설비가 바뀝니다</text><path d='M90.00 66.00 L90.00 300.80' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M90.00 54.00 L95.00 66.00 L85.00 66.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M89.20 300.00 L620.00 300.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M632.00 300.00 L620.00 305.00 L620.00 295.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M300.00 80.00 L300.00 300.00' fill='none' stroke='#8b929c' stroke-width='1.0' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><text x='300.0' y='324.0' font-size='15.8' fill='#6b7280' text-anchor='middle'>100</text><path d='M510.00 80.00 L510.00 300.00' fill='none' stroke='#8b929c' stroke-width='1.0' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><text x='510.0' y='324.0' font-size='15.8' fill='#6b7280' text-anchor='middle'>10,000</text><path d='M111.00 96.00 C235.00 124.00 415.00 176.00 604.50 270.00' fill='none' stroke='#0072B2' stroke-width='6.0' stroke-linejoin='round'/><text x='195.0' y='164.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>잡숍</text><text x='195.0' y='188.0' font-size='15.8' fill='#6b7280' text-anchor='middle'>범용 설비</text><text x='405.0' y='214.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>배치, 셀</text><text x='405.0' y='238.0' font-size='15.8' fill='#6b7280' text-anchor='middle'>중생산</text><text x='625.0' y='196.0' font-size='15.8' fill='#3a4252' text-anchor='end'>대량생산</text><text x='625.0' y='220.0' font-size='15.8' fill='#6b7280' text-anchor='end'>수량 · 흐름</text><text x='625.0' y='358.0' font-size='15.8' fill='#6b7280' text-anchor='end'>연간 생산량(개, 로그)</text><text x='108.0' y='58.0' font-size='15.8' fill='#6b7280' text-anchor='start'>제품 다양성</text></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch02-layouts",
+            "kind": "illustrative",
+            "title": "네 가지 공장 배치 유형 비교",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 552.8' role='img' aria-label='고정위치배치, 공정별배치, 셀배치, 제품별배치를 비교한다. 공정별배치는 같은 기계끼리 선반 A, 밀링 B, 드릴 C 부서로 모으고, 셀배치는 한 셀 안에 서로 다른 기계 A, B, C를 부품 흐름으로 묶어 대비한다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>고정위치 · 공정별 · 셀 · 제품별 네 가지 공장 배치</text><rect x='14.0' y='42.0' width='298.0' height='232.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='163.0' y='70.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>① 고정위치배치</text><rect x='112.0' y='130.0' width='102.0' height='48.0' rx='6' fill='#d6d9de' stroke='#3a4252' stroke-width='1.8'/><text x='163.0' y='160.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>고정 제품</text><line x1='40.0' y1='154.0' x2='98.5' y2='154.0' stroke='#D55E00' stroke-width='2.0' stroke-linecap='butt'/><path d='M108.00 154.00 L98.50 158.40 L98.50 149.60 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='66.0' y='134.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>작업자</text><line x1='286.0' y1='154.0' x2='227.5' y2='154.0' stroke='#D55E00' stroke-width='2.0' stroke-linecap='butt'/><path d='M218.00 154.00 L227.50 149.60 L227.50 158.40 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='262.0' y='134.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>장비</text><line x1='163.0' y1='230.0' x2='163.0' y2='191.5' stroke='#D55E00' stroke-width='2.0' stroke-linecap='butt'/><path d='M163.00 182.00 L167.40 191.50 L158.60 191.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='163.0' y='256.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>자재 접근</text><rect x='328.0' y='42.0' width='298.0' height='232.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='477.0' y='70.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>② 공정별배치 (동일 기능)</text><rect x='340.0' y='86.0' width='86.0' height='126.0' rx='6' fill='#ffffff' stroke='#0072B2' stroke-width='1.5' stroke-dasharray='5 3' class='guide'/><text x='383.0' y='110.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>선반</text><rect x='364.0' y='124.0' width='38.0' height='36.0' rx='6' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.6'/><text x='383.0' y='148.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>A</text><rect x='364.0' y='170.0' width='38.0' height='36.0' rx='6' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.6'/><text x='383.0' y='194.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>A</text><rect x='434.0' y='86.0' width='86.0' height='126.0' rx='6' fill='#ffffff' stroke='#D55E00' stroke-width='1.5' stroke-dasharray='5 3' class='guide'/><text x='477.0' y='110.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>밀링</text><rect x='458.0' y='124.0' width='38.0' height='36.0' rx='6' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.6'/><text x='477.0' y='148.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>B</text><rect x='458.0' y='170.0' width='38.0' height='36.0' rx='6' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.6'/><text x='477.0' y='194.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>B</text><rect x='528.0' y='86.0' width='86.0' height='126.0' rx='6' fill='#ffffff' stroke='#009E73' stroke-width='1.5' stroke-dasharray='5 3' class='guide'/><text x='571.0' y='110.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>드릴</text><rect x='552.0' y='124.0' width='38.0' height='36.0' rx='6' fill='#c3ebd9' stroke='#009E73' stroke-width='1.6'/><text x='571.0' y='148.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>C</text><rect x='552.0' y='170.0' width='38.0' height='36.0' rx='6' fill='#c3ebd9' stroke='#009E73' stroke-width='1.6'/><text x='571.0' y='194.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>C</text><line x1='383.0' y1='226.0' x2='571.0' y2='226.0' stroke='#5b6472' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='5 3'/><line x1='383.0' y1='212.0' x2='383.0' y2='226.0' stroke='#5b6472' stroke-width='1.8' stroke-linecap='round'/><line x1='477.0' y1='212.0' x2='477.0' y2='226.0' stroke='#5b6472' stroke-width='1.8' stroke-linecap='round'/><line x1='571.0' y1='212.0' x2='571.0' y2='226.0' stroke='#5b6472' stroke-width='1.8' stroke-linecap='round'/><path d='M427.00 221.00 L434.50 226.00 L427.00 231.00' fill='none' stroke='#5b6472' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round' class='travel'/><path d='M521.00 221.00 L528.50 226.00 L521.00 231.00' fill='none' stroke='#5b6472' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round' class='travel'/><text x='477.0' y='258.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>부서 간 장거리 이동</text><rect x='14.0' y='288.0' width='298.0' height='232.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='163.0' y='316.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>③ 셀배치 (이종 부품군 셀)</text><rect x='24.0' y='332.0' width='134.0' height='144.0' rx='8' fill='#ffffff' stroke='#009E73' stroke-width='1.6' stroke-dasharray='5 3' class='guide'/><text x='91.0' y='356.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>셀 1</text><rect x='35.0' y='372.0' width='38.0' height='36.0' rx='6' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.6'/><text x='54.0' y='396.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>A</text><rect x='109.0' y='372.0' width='38.0' height='36.0' rx='6' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.6'/><text x='128.0' y='396.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>B</text><rect x='72.0' y='430.0' width='38.0' height='36.0' rx='6' fill='#c3ebd9' stroke='#009E73' stroke-width='1.6'/><text x='91.0' y='454.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>C</text><line x1='73.0' y1='390.0' x2='109.0' y2='390.0' stroke='#1f2933' stroke-width='2.0' stroke-linecap='round'/><path d='M87.50 385.50 L94.25 390.00 L87.50 394.50' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round' class='travel'/><line x1='124.0' y1='408.0' x2='106.0' y2='432.0' stroke='#1f2933' stroke-width='2.0' stroke-linecap='round'/><rect x='168.0' y='332.0' width='134.0' height='144.0' rx='8' fill='#ffffff' stroke='#009E73' stroke-width='1.6' stroke-dasharray='5 3' class='guide'/><text x='235.0' y='356.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>셀 2</text><rect x='179.0' y='372.0' width='38.0' height='36.0' rx='6' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.6'/><text x='198.0' y='396.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>A</text><rect x='253.0' y='372.0' width='38.0' height='36.0' rx='6' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.6'/><text x='272.0' y='396.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>B</text><rect x='216.0' y='430.0' width='38.0' height='36.0' rx='6' fill='#c3ebd9' stroke='#009E73' stroke-width='1.6'/><text x='235.0' y='454.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>C</text><line x1='217.0' y1='390.0' x2='253.0' y2='390.0' stroke='#1f2933' stroke-width='2.0' stroke-linecap='round'/><path d='M231.50 385.50 L238.25 390.00 L231.50 394.50' fill='none' stroke='#1f2933' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round' class='travel'/><line x1='268.0' y1='408.0' x2='250.0' y2='432.0' stroke='#1f2933' stroke-width='2.0' stroke-linecap='round'/><text x='163.0' y='504.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>한 셀에 A, B, C 혼합 배치</text><rect x='328.0' y='288.0' width='298.0' height='232.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='477.0' y='316.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>④ 제품별배치 (흐름 라인)</text><rect x='340.0' y='380.0' width='274.0' height='58.0' rx='6' fill='#ffffff' stroke='#D55E00' stroke-width='1.6'/><rect x='351.0' y='391.0' width='38.0' height='36.0' rx='6' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.6'/><text x='370.0' y='415.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>A</text><rect x='419.0' y='391.0' width='38.0' height='36.0' rx='6' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.6'/><text x='438.0' y='415.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>B</text><rect x='487.0' y='391.0' width='38.0' height='36.0' rx='6' fill='#c3ebd9' stroke='#009E73' stroke-width='1.6'/><text x='506.0' y='415.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>C</text><rect x='554.0' y='391.0' width='52.0' height='36.0' rx='6' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.6'/><text x='580.0' y='415.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>조립</text><line x1='389.0' y1='409.0' x2='419.0' y2='409.0' stroke='#D55E00' stroke-width='2.0' stroke-linecap='round'/><path d='M399.50 404.50 L406.25 409.00 L399.50 413.50' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round' class='travel'/><line x1='457.0' y1='409.0' x2='487.0' y2='409.0' stroke='#D55E00' stroke-width='2.0' stroke-linecap='round'/><path d='M467.50 404.50 L474.25 409.00 L467.50 413.50' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round' class='travel'/><line x1='525.0' y1='409.0' x2='554.0' y2='409.0' stroke='#D55E00' stroke-width='2.0' stroke-linecap='round'/><path d='M535.00 404.50 L541.75 409.00 L535.00 413.50' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-linejoin='round' stroke-linecap='round' class='travel'/><text x='477.0' y='486.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>공정 순서대로 직선 배열</text><text x='320.0' y='548.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>기계 기호: A 선반, B 밀링, C 드릴</text></svg>",
+            "groundClass": "process"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-02-layout-vs-facility",
+            "note": "「배치(layout)와 생산 방식(잡숍, 배치생산, 대량생산 등)은 같은 말이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 같은 공정별배치라도 저생산 잡숍에도, 중생산 배치생산에도, 고생산 수량생산에도 쓰일 수 있습니다. 이렇게 믿기 쉬운 까닭은 둘 다 공장이 어떻게 생겼는지를 말하는 낱말이라 한 덩어리로 외우기 쉽기 때문입니다. 바르게 보면 **배치는 설비를 어떻게 놓는가**이고, **생산 방식은 그 설비를 어떤 리듬으로 쓰는가**입니다.",
+            "belief": "「배치(layout)와 생산 방식(잡숍, 배치생산, 대량생산 등)은 같은 말이다」",
+            "refute": "같은 공정별배치라도 저생산 잡숍에도, 중생산 배치생산에도, 고생산 수량생산에도 쓰일 수 있습니다.",
+            "why": "둘 다 공장이 어떻게 생겼는지를 말하는 낱말이라 한 덩어리로 외우기 쉽기 때문입니다.",
+            "model": "**배치는 설비를 어떻게 놓는가**이고, **생산 방식은 그 설비를 어떤 리듬으로 쓰는가**입니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-fac-01",
+            "title": "냉장고 문 색상과 가전 품목 간 다양성 구분",
+            "prompt": "같은 냉장고의 문 색상 세 가지 차이와, 냉장고 대 세탁기의 차이는 각각 하드 다양성과 소프트 다양성 중 어디에 속하나요?",
+            "answer": "문 색상 차이는 부품 대부분을 공유하므로 소프트 다양성이고, 냉장고와 세탁기는 부품을 거의 공유하지 않으므로 하드 다양성입니다."
+          },
+          {
+            "id": "wu-ch02-fac-02",
+            "title": "중생산 셀생산이 셋업 손실을 줄이는 원리",
+            "prompt": "같은 중생산 구간에서 배치생산 대신 셀생산으로 닮은 샤프트 다섯 종을 묶어 처리하면 왜 셋업 손실과 이동 시간이 줄어드나요?",
+            "answer": "부품 간 차이가 작아 공구·치구 변경 폭이 최소화되고, 필요한 기계들을 한 셀 안에 모아 두어 부서 간 장거리 이동과 대기가 줄기 때문입니다."
+          },
+          {
+            "id": "wu-ch02-fac-03",
+            "title": "대형 선박과 소형 표준 부품의 배치 분리",
+            "prompt": "같은 기업이 대형 선박과 소형 표준 부품을 함께 만들 때, 선박용 고정위치배치를 소형 표준 부품 공장에도 그대로 써야 할까요?",
+            "answer": "아닙니다. 대형 선박은 옮기기 어려워 고정위치배치를 쓰지만, 운반하기 쉬운 소형 표준 부품은 생산량과 흐름에 맞춰 공정별, 셀, 제품별 배치를 따로 선택해야 합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "공장 배치와 생산 방식 분리 및 흐름생산 라인 판별",
+          "prompt": "공정별배치가 쓰이는 범위와, 고생산 조립라인에서 단일모델·혼합모델을 가르는 기준을 고르시오.",
+          "slot1Label": "① 공장 배치(layout)와 생산 방식(잡숍, 배치, 대량)의 올바른 관계",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "배치는 설비의 공간적 놓임이고 생산 방식은 운용 리듬이므로, 공정별배치 하나가 잡숍, 배치, 수량생산에 공통으로 쓰일 수 있음"
+            },
+            {
+              "id": "b",
+              "label": "공장 배치와 생산 방식은 일대일로 대응하는 같은 분류 체계이므로, 공정별배치는 중생산 배치생산 구간의 다품종 공정에서만 제한적으로 사용함"
+            },
+            {
+              "id": "c",
+              "label": "연간 생산량이 커지는 고생산 구간에서는 설비 간 이동 거리를 줄이기 위해 제품별배치를 채택하며 공정별배치는 수량생산에서도 쓰기 어려움"
+            }
+          ],
+          "slot2Label": "② 연 15만 대 조립라인에 사양이 다른 SUV 세 트림을 섞어 흘리는 시스템의 명칭",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "흐름생산(제품별배치)의 혼합모델 생산라인"
+            },
+            {
+              "id": "y",
+              "label": "저생산 잡숍의 고정위치배치"
+            },
+            {
+              "id": "z",
+              "label": "흐름생산의 단일모델 생산라인"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "배치와 생산 방식은 독립된 축이라 공정별배치가 여러 구간에 쓰이며, 여러 트림을 섞어 흘리는 고생산 조립라인은 혼합모델 라인입니다.",
+          "errMsg": "고생산 수량생산에도 공정별배치가 쓰이며, 옵션·트림이 섞인 흐름라인은 단일모델이 아니라 혼합모델 라인입니다."
+        },
+        "workedExample": {
+          "id": "we-ch02-layout-choice",
+          "title": "생산량과 부품 유사성 조건으로 생산설비와 공장 배치 선정",
+          "given": "연간 3,000개 규모의 중생산 공장이 형상과 공정 순서가 비슷한 밸브 바디 6종을 생산하고 있으며, 부품군별 전용 작업장을 묶어 이동 거리와 셋업 시간을 줄이려 합니다.",
+          "objectives": [
+            "lo3"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 생산량이 중생산 구간이고 부품들 사이에 형상과 가공 순서의 유사성이 크므로, 이 공장의 제품 다양성 성격은 ___BLANK_1___ 입니다.",
+              "ans": "소프트 제품 다양성",
+              "explain": "부품 간 차이가 작아 공통 공정이 많은 경우는 소프트 다양성이고, 부품마다 공정 경로가 크게 다르면 하드 다양성입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 중생산과 소프트 다양성 조합에 가장 적합한 설비 방식과 공장 배치 유형은 각각 셀룰러 제조와 ___BLANK_2___ 입니다.",
+              "ans": "셀배치",
+              "explain": "공정별 배치는 유사 부품의 이동·대기가 길어지고, 제품별 배치는 6종 혼류에 유연성이 떨어지므로 부품군 전용 셀을 구성하는 셀배치가 적합합니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-relationships",
+        "num": "2.4절",
+        "heading": "제품과 생산량을 수로 표현하기 – \\(P\\), \\(Q\\), \\(n_p\\), \\(n_o\\)",
+        "topicTag": "모델 수, 총생산량, 총부품수, 총공정수, 평균 간편식, 집중공장",
+        "defaultAsset": "fig-ch02-parameter-chain",
+        "assets": [
+          "fig-ch02-parameter-chain",
+          "causal-ch02-ops"
+        ],
+        "beats": [
+          {
+            "id": "sec-relationships-b1",
+            "anchor": "전체 모델 수 \\(P = \\sum P_{2j}\\), 총생산량 \\(Q_f = \\sum Q_j\\), 총부품수 \\(n_{pf} = \\sum Q_j n_{pj}\\), 총공정수 \\(n_{of} = \\sum Q_j \\sum n_{ojk}\\)가 공장의 정확 합산식을 이룹니다.",
+            "prose": "공장의 제품 구성과 생산 규모는 네 기호로 정량화합니다. 제품 계열 수 \\(P_1\\)은 하드 다양성을, 계열 \\(j\\) 안의 모델 수 \\(P_{2j}\\)는 소프트 다양성을 나타내며 전체 모델 수는 \\(P = \\sum_{j=1}^{P_1} P_{2j}\\)입니다.\n\n스타일 \\(j\\)의 연간 생산량을 \\(Q_j\\), 제품당 부품 수를 \\(n_{pj}\\), 부품 \\(k\\)당 공정 수를 \\(n_{ojk}\\)라 하면, 모든 부품을 사내에서 제작할 때의 **정확 합산식**은 다음과 같습니다.\n\n\\(Q_f = \\sum_{j=1}^{P} Q_j,\\qquad n_{pf} = \\sum_{j=1}^{P} Q_j n_{pj},\\qquad n_{of} = \\sum_{j=1}^{P} Q_j \\sum_{k=1}^{n_{pj}} n_{ojk}\\)\n\n모델마다 생산량과 부품 수 편차가 클 때는 반드시 이 정확 합산식을 써야 가중치 오차를 피할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-ch02-parameter-chain",
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-relationships-b2",
+            "anchor": "모델 간 편차가 작고 전량 사내 제작이면 평균값 간편식 \\(n_{of} = P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}} n_{o,\\mathrm{avg}}\\)으로 연쇄 계산하며, 외주율 \\(\\alpha_{\\mathrm{buy}}\\)가 있으면 \\((1 - \\alpha_{\\mathrm{buy}})\\)만 남깁니다.",
+            "prose": "모델 간 차이가 크지 않을 때는 평균값으로 사슬처럼 곱하는 **평균값 간편식**을 씁니다.\n\n- 총생산량: \\(Q_f = P Q_{\\mathrm{avg}}\\)\n- 총부품수: \\(n_{pf} = P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}}\\)\n- 총공정수: \\(n_{of} = P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}} n_{o,\\mathrm{avg}}\\)\n\n이 간편식은 **모든 부품을 공장 안에서 만든다**는 전제 위에 서 있습니다. 전 모델의 외부 구매 비율이 \\(\\alpha_{\\mathrm{buy}}\\)로 같으면 사내 총공정수는 \\(n_{of,\\mathrm{in}} = (1 - \\alpha_{\\mathrm{buy}}) P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}} n_{o,\\mathrm{avg}}\\)로 줄어듭니다. 예를 들어 모델 8개, 평균 2,500대, 평균 45부품, 평균 6공정인 공장이라면 \\(Q_f = 20{,}000\\), \\(n_{pf} = 900{,}000\\), \\(n_{of} = 5{,}400{,}000\\)이 됩니다.",
+            "stageState": {
+              "assetId": "causal-ch02-ops",
+              "step": 3
+            },
+            "rigor": {
+              "title": "평균값 간편식과 외주 보정의 성립 조건",
+              "chunks": [
+                "n_{of,\\mathrm{in}} = (1 - \\alpha_{\\mathrm{buy}}) P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}} n_{o,\\mathrm{avg}}"
+              ],
+              "items": [
+                "모델별 생산량과 부품 수 사이에 큰 상관·편차가 있으면 평균의 곱이 정확 합산과 달라지므로(평균 곱 오차) 정확 합산식을 씁니다.",
+                "필요 직접 작업자 수는 사내 총공정수에 공정당 시간을 곱해 연간 1인 근무시간으로 나눈 뒤 정수로 올림해 산정합니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-relationships-b3",
+            "anchor": "공장의 제조 능력은 기술적 가공능력, 제품의 물리적 크기와 무게, 생산능력 세 차원으로 제한되며, 이를 의도적으로 좁힌 형태가 집중공장입니다.",
+            "prose": "어떤 공장도 모든 제품을 무한히 만들 수는 없으며 세 가지 한계를 갖습니다.\n\n1. **기술적 가공능력:** 공장이 보유한 물리적 공정 집합과 인력 전문성입니다(기계공장은 철판을 압연할 수 없습니다).\n2. **제품의 물리적 크기와 무게:** 크레인·기계 베드 등 취급 가능한 최대 치수와 중량 한계입니다.\n3. **생산능력:** 정해진 근무조건에서 공장이 낼 수 있는 최대 연간 생산율입니다.\n\n오늘날 많은 공장이 약 500명 이하 규모로 제품, 기술, 물량 범위를 좁혀 핵심 역량에 특화하는 **집중공장(focused factory)**으로 설계되는 까닭이 바로 이 세 한계 때문입니다.",
+            "stageState": {
+              "assetId": "fig-ch02-parameter-chain",
+              "dimOthers": false,
+              "step": 3
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch02-parameter-chain",
+            "kind": "illustrative",
+            "title": "모델 수에서 총공정수까지의 집계 사슬",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 434.0' role='img' aria-label='제품 모델 수 P에 Q_avg를 곱해 연간 총생산량 Q_f를, n_{p,avg}를 곱해 연간 총부품수 n_{pf}를 구한다. 편차가 크면 정확 합산식 n_{pf} = sum_{j=1}^{P} Q_j n_{pj}를 쓰며, 외주 비율 alpha_buy는 사내 공정에서 제외하고 사내 제작 몫 (1 - alpha_buy)에 n_{o,avg}를 곱해 사내 연간 총공정수 n_{of,in}으로 집계하는 계층 사슬이다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>모델 수에서 사내 총공정수까지의 집계 사슬</text><rect x='22.0' y='48.0' width='220.0' height='74.0' rx='10' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.8'/><text x='132.0' y='78.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>P</tspan>  제품 모델 수</text><text x='132.0' y='108.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>모델 1, 2, …, <tspan font-style='italic' font-family='Georgia, serif'>P</tspan></text><line x1='246.0' y1='85.0' x2='370.5' y2='85.0' stroke='#0072B2' stroke-width='2.2' stroke-linecap='butt'/><path d='M380.00 85.00 L370.50 89.40 L370.50 80.60 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='313.0' y='66.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>× <tspan font-style='italic' font-family='Georgia, serif'>Q</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>avg</tspan></text><rect x='384.0' y='48.0' width='234.0' height='74.0' rx='10' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.8'/><text x='501.0' y='78.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>Q</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>f</tspan><tspan dx='5.0' dy='-3.0'>연간 총생산량</tspan></text><text x='501.0' y='108.0' font-size='15.75' fill='#1f2933' text-anchor='middle'><tspan font-style='italic' font-family='Georgia, serif'>Q</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>f</tspan><tspan dy='-3.0'> = </tspan><tspan font-style='italic' font-family='Georgia, serif'>P</tspan> <tspan font-style='italic' font-family='Georgia, serif'>Q</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>avg</tspan></text><line x1='501.0' y1='124.0' x2='501.0' y2='172.5' stroke='#009E73' stroke-width='2.2' stroke-linecap='butt'/><path d='M501.00 182.00 L496.60 172.50 L505.40 172.50 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><text x='518.0' y='158.0' font-size='15.75' fill='#009E73' text-anchor='start' font-weight='700'>× <tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>p</tspan><tspan dy='0' font-size='13.2' font-style='normal'>,avg</tspan></text><rect x='384.0' y='186.0' width='234.0' height='84.0' rx='10' fill='#e5f6f0' stroke='#009E73' stroke-width='1.8'/><text x='501.0' y='219.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>pf</tspan><tspan dx='5.0' dy='-3.0'>연간 총부품수</tspan></text><text x='501.0' y='251.0' font-size='15.75' fill='#1f2933' text-anchor='middle'><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>pf</tspan><tspan dy='-3.0'> = </tspan><tspan font-style='italic' font-family='Georgia, serif'>Q</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>f</tspan><tspan dy='-3.0'> </tspan><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>p</tspan><tspan dy='0' font-size='13.2' font-style='normal'>,avg</tspan></text><rect x='22.0' y='186.0' width='294.0' height='84.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.5'/><text x='169.0' y='214.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>편차 크면 정확 합산식 사용</text><text x='169.0' y='250.0' font-size='15.75' fill='#0072B2' text-anchor='middle'><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>pf</tspan><tspan dy='-3.0'> = </tspan><tspan font-size='18.5' font-family='Georgia, serif'>Σ</tspan><tspan baseline-shift='-3.5' font-size='13.2' font-style='italic' font-family='Georgia, serif'>j</tspan><tspan baseline-shift='-3.5' font-size='13.2' font-style='normal'>=1</tspan><tspan dx='-18.0' baseline-shift='7.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>P</tspan><tspan dx='12.0'> <tspan font-style='italic' font-family='Georgia, serif'>Q</tspan></tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>j</tspan><tspan dy='-3.0'> </tspan><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>pj</tspan></text><line x1='501.0' y1='272.0' x2='501.0' y2='316.0' stroke='#009E73' stroke-width='2.0' stroke-linecap='round'/><line x1='501.0' y1='316.0' x2='558.0' y2='316.0' stroke='#8b929c' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='5 3'/><line x1='558.0' y1='316.0' x2='558.0' y2='346.8' stroke='#8b929c' stroke-width='1.8' stroke-linecap='butt' stroke-dasharray='5 3'/><path d='M558.00 356.00 L553.80 346.80 L562.20 346.80 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><rect x='448.0' y='360.0' width='174.0' height='68.0' rx='8' fill='#ffffff' stroke='#8b929c' stroke-width='1.5' stroke-dasharray='5 3' class='guide'/><text x='535.0' y='388.0' font-size='15.75' fill='#5b6472' text-anchor='middle' font-weight='700'>구매 <tspan font-style='italic' font-family='Georgia, serif'>α</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>buy</tspan></text><text x='535.0' y='414.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>사내 공정 제외</text><line x1='501.0' y1='316.0' x2='224.0' y2='316.0' stroke='#D55E00' stroke-width='2.2' stroke-linecap='round'/><line x1='224.0' y1='316.0' x2='224.0' y2='346.5' stroke='#D55E00' stroke-width='2.2' stroke-linecap='butt'/><path d='M224.00 356.00 L219.60 346.50 L228.40 346.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='340.0' y='298.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>(1 − <tspan font-style='italic' font-family='Georgia, serif'>α</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>buy</tspan><tspan dy='-3.0'>) × </tspan><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>o</tspan><tspan dy='0' font-size='13.2' font-style='normal'>,avg</tspan></text><rect x='22.0' y='360.0' width='404.0' height='72.0' rx='10' fill='#fdf0e7' stroke='#D55E00' stroke-width='2.0'/><text x='224.0' y='389.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>of</tspan><tspan dy='0' font-size='13.2' font-style='normal'>,in</tspan><tspan dx='5.0' dy='-3.0'>사내 연간 총공정수</tspan></text><text x='224.0' y='418.0' font-size='15.75' fill='#1f2933' text-anchor='middle'><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>of</tspan><tspan dy='0' font-size='13.2' font-style='normal'>,in</tspan><tspan dy='-3.0'> = (1 − </tspan><tspan font-style='italic' font-family='Georgia, serif'>α</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>buy</tspan><tspan dy='-3.0'>) </tspan><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>pf</tspan><tspan dy='-3.0'> </tspan><tspan font-style='italic' font-family='Georgia, serif'>n</tspan><tspan dy='3.0' font-size='13.2' font-style='italic' font-family='Georgia, serif'>o</tspan><tspan dy='0' font-size='13.2' font-style='normal'>,avg</tspan></text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-02-average-assumption",
+            "note": "「평균값 간편식은 어느 공장에나 그대로 쓸 수 있다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 이 식은 모든 부품을 공장 안에서 만든다는 가정 위에 서 있습니다. 이렇게 믿기 쉬운 까닭은 식에 가정이 적혀 있지 않아 결과 숫자만 눈에 들어오기 때문입니다. 바르게 보면 **구매 부품이 섞여 있으면 총부품수 간편식은 실제 사내 제작량보다 크게 나오므로** 구매 비율을 곱해 걸러내야 합니다.",
+            "belief": "「평균값 간편식은 어느 공장에나 그대로 쓸 수 있다」",
+            "refute": "이 식은 모든 부품을 공장 안에서 만든다는 가정 위에 서 있습니다.",
+            "why": "식에 가정이 적혀 있지 않아 결과 숫자만 눈에 들어오기 때문입니다.",
+            "model": "**구매 부품이 섞여 있으면 총부품수 간편식은 실제 사내 제작량보다 크게 나오므로** 구매 비율을 곱해 걸러내야 합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch02-rel-01",
+            "title": "계열 수 P_1과 전체 모델 수 P의 구분",
+            "prompt": "한 공장의 제품 계열이 두 개이고 각 계열의 모델 수가 서로 다를 때, 전체 모델 수 \\(P\\)는 계열별 모델 수를 곱하는 값인가요 더하는 값인가요?",
+            "answer": "더하는 값(\\(P = \\sum P_{2j}\\))입니다. 계열 수 \\(P_1\\)은 하드 다양성을, 계열 안 모델 수 \\(P_{2j}\\)는 소프트 다양성을 나타냅니다."
+          },
+          {
+            "id": "wu-ch02-rel-02",
+            "title": "평균값 간편식이 정확 합산식과 어긋나는 조건",
+            "prompt": "어떤 공장의 모든 부품을 사내에서 만들더라도, 평균값 간편식 \\(P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}}\\)이 실제 총부품수 \\(\\sum Q_j n_{pj}\\)와 달라지는 상황은 언제인가요?",
+            "answer": "생산량과 대당 부품 수의 공분산이 0이 아니면 평균의 곱과 곱의 평균이 다릅니다. 많은 양을 생산하는 모델일수록 부품 수도 많으면 간편식이 과소평가하고, 반대이면 과대평가합니다."
+          },
+          {
+            "id": "wu-ch02-rel-03",
+            "title": "제조 능력 세 한계의 구분",
+            "prompt": "정해진 근무조건에서 연 최대 산출량을 넘는 대량 주문이 들어온 상황은 공장의 제조 능력 세 한계 중 어느 차원에 걸린 것인가요?",
+            "answer": "생산능력 한계입니다. 보유하지 않은 공정(기술적 가공능력)이나 크레인 용량 초과(물리적 크기·무게)와는 다른 차원입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "공장 집계식 선택과 집중공장 능력 한계 판별",
+          "prompt": "외주 구매 부품이 섞이고 모델별 편차가 큰 공장의 집계 방법과, 집중공장의 세 능력 한계를 구분하는 기준을 고르시오.",
+          "slot1Label": "① 모델별 생산량, 부품수, 외주율이 서로 다른 공장의 사내 총부품수 계산",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "각 모델별로 생산량 × 부품수 × 사내 제작 비율을 계산해 정확 합산"
+            },
+            {
+              "id": "b",
+              "label": "전체 평균 생산량과 전체 평균 부품수를 곱해 그대로 사내 총부품수로 확정"
+            },
+            {
+              "id": "c",
+              "label": "외주 구매 부품도 완제품에 들어가므로 사내 가공 부하에 전량 포함"
+            }
+          ],
+          "slot2Label": "② 압연 설비가 없고 취급 한도가 5톤인 절삭 공장이 10톤 후판 압연 주문을 거절하는 이유",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "압연 공정 부재(기술적 가공능력)와 10톤 취급 불가(물리적 크기·무게 한계) 초과"
+            },
+            {
+              "id": "y",
+              "label": "작업자 교대 수와 주간 가동 시간만 늘리면 공정 종류나 중량 한계와 무관하게 주문 생산량을 소화 가능함"
+            },
+            {
+              "id": "z",
+              "label": "집중공장은 생산량 규모가 클수록 단위 고정비가 내려가므로 가동률 유지를 위해 다양한 외부 주문을 폭넓게 수락함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "모델별 사내 제작량을 합하면 평균 간편식의 오차를 피합니다. 이 주문에는 공정과 중량 두 제약이 모두 걸립니다.",
+          "errMsg": "모델마다 실제 사내 제작량을 계산해 더하세요. 평균을 따로 내어 곱하면 서로의 연관성을 놓칠 수 있습니다. 교대만 늘려서는 없는 설비나 취급 한도를 해결할 수 없습니다."
+        },
+        "workedExample": {
+          "id": "we-ch02-plant-capacity",
+          "title": "사내 제작 비율을 반영한 총공정수와 필요 작업자 수 산출",
+          "given": "연간 6개 모델(\\(P = 6\\))을 모델당 평균 \\(Q_{\\mathrm{avg}} = 1{,}500\\)대 생산하는 공장이 있습니다. 제품당 평균 부품 수는 \\(n_{p,\\mathrm{avg}} = 40\\)개이고 그중 \\(70\\ \\%\\)만 사내에서 가공하며(\\(30\\ \\%\\) 외부 구매), 사내 부품당 평균 공정 수는 \\(n_{o,\\mathrm{avg}} = 5\\)회, 공정당 평균 시간은 \\(2.4\\ \\mathrm{min}\\), 작업자 1명의 연간 근무 시간은 \\(2{,}000\\ \\mathrm{h}\\)입니다.",
+          "objectives": [
+            "lo4"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 연간 총생산량 \\(Q_f = P Q_{\\mathrm{avg}} = 6 \\times 1500 =\\) ___BLANK_1___ 입니다.",
+              "ans": "\\(9{,}000\\ \\mathrm{대/yr}\\)",
+              "explain": "모델 수와 모델당 평균 생산량을 곱해 공장 전체 연간 생산량을 먼저 구합니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 외부 구매 \\(30\\ \\%\\)를 제외한 연간 사내 제작 총부품수는 \\(n_{pf,\\mathrm{in}} = 0.70 \\times 9000 \\times 40 =\\) ___BLANK_2___ 입니다.",
+              "ans": "\\(252{,}000\\ \\mathrm{개/yr}\\)",
+              "explain": "총부품수 \\(360{,}000\\)개 가운데 사내 가공 비중 \\(0.70\\)만 공정 부하로 계상해야 인력 과대추정을 막습니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 연간 사내 총공정수는 \\(n_{of,\\mathrm{in}} = 252{,}000 \\times 5 =\\) ___BLANK_3___ 입니다.",
+              "ans": "\\(1{,}260{,}000\\ \\mathrm{회/yr}\\)",
+              "explain": "사내 제작 부품 수에 부품당 평균 공정 수 \\(5\\)회를 곱합니다."
+            },
+            {
+              "blankId": "BLANK_4",
+              "text": "4단계 — 총 소요 시간 \\(\\frac{1{,}260{,}000 \\times 2.4}{60} = 50{,}400\\ \\mathrm{h/yr}\\)을 작업자 1인당 연간 \\(2{,}000\\ \\mathrm{h}\\)로 나누어 올림하면 최소 필요 작업자 수는 ___BLANK_4___ 입니다.",
+              "ans": "26명 (계산값 25.2명)",
+              "explain": "작업자 수는 \\(\\frac{50{,}400}{2000} = 25.2\\)명이므로 연간 생산 목표를 감당하려면 정수로 올림한 26명이 필요합니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-02-parts-ops-summary",
+        "sectionRef": "sec-relationships",
+        "kind": "summary",
+        "topic": "총부품수와 총공정수",
+        "name": "총부품수와 총공정수 — 합산식과 평균값 간편식",
+        "appliesTo": "공장 전체가 한 해에 만드는 부품 수와 수행하는 공정 수를 낼 때(모든 부품을 공장 안에서 만든다고 볼 때)",
+        "latex": [
+          "n_{pf} = \\sum_{j=1}^{P} Q_j n_{pj}",
+          "n_{of} = \\sum_{j=1}^{P} Q_j \\sum_{k=1}^{n_{pj}} n_{ojk}",
+          "n_{pf} = PQ_{avg}n_{p,avg}",
+          "n_{of} = PQ_{avg}n_{p,avg}n_{o,avg}"
+        ],
+        "assumptions": [
+          "모든 부품을 공장 안에서 만듭니다(구매 부품이 없습니다)"
+        ],
+        "variables": {
+          "n_{pf}": "공장 전체의 연간 총부품수",
+          "n_{of}": "공장 전체의 연간 총공정수",
+          "n_{pj}": "제품 j 하나에 드는 부품 수",
+          "n_{ojk}": "제품 j의 부품 k 하나에 드는 공정 수"
+        },
+        "derivationSteps": [
+          "제품별 값이 주어지면 합산식을, 평균값만 주어지면 간편식을 씁니다."
+        ],
+        "notes": "두 식의 유도는 유도 카드 f-02-total-parts-ops와 f-02-average-model이 맡습니다."
+      },
+      {
+        "id": "f-02-quantity-variety",
+        "kind": "summary",
+        "topic": "생산량과 모델 수의 정의",
+        "name": "총생산량과 총모델수의 정의",
+        "latex": [
+          "Q_f = \\sum_{j=1}^{P} Q_j",
+          "P = \\sum_{j=1}^{P_1} P_{2j}"
+        ],
+        "appliesTo": "한 공장이 여러 제품 스타일을 만들 때, 개별 생산량과 모델 수를 전체 값으로 합칠 때.",
+        "assumptions": [
+          "첨자 \\(j\\)는 개별 제품 스타일(모델)을 가리킵니다.",
+          "\\(P_1\\)은 하드 다양성(제품계열 수), \\(P_2\\)는 소프트 다양성(계열당 모델 수)을 나타냅니다."
+        ],
+        "variables": {
+          "Q_f": "공장 전체의 연간 총생산량",
+          "Q_j": "제품 스타일 j의 연간 생산량",
+          "P": "전체 모델 수",
+          "P_1": "제품 계열 수",
+          "P_{2j}": "계열 j 안의 모델 수"
+        },
+        "derivationSteps": [
+          "제품 계열 수는 \\(P_1\\), 계열 j 안의 모델 수는 \\(P_{2j}\\)로 적고, 전체 모델 수는 \\(P = \\sum_{j=1}^{P_1} P_{2j}\\)로 정의합니다.",
+          "제품 스타일 j의 연간 생산량은 \\(Q_j\\)로 적고, 공장 전체의 총생산량은 \\(Q_f = \\sum_{j=1}^{P} Q_j\\)로 정의합니다."
+        ],
+        "notes": "이 두 식은 유도가 아니라 표기의 정의입니다. 실제 계산은 f-02-total-parts-ops, f-02-average-model 카드에서 이어집니다."
+      },
+      {
+        "id": "f-02-total-parts-ops",
+        "sectionRef": "sec-relationships",
+        "kind": "derivation",
+        "topic": "총 부품수와 총 공정수",
+        "name": "총부품수와 총공정수를 총생산량으로부터 유도하기",
+        "latex": [
+          "n_{pf} = \\sum_{j=1}^{P} Q_j n_{pj}",
+          "n_{of} = \\sum_{j=1}^{P} Q_j \\sum_{k=1}^{n_{pj}} n_{ojk}"
+        ],
+        "appliesTo": "모든 부품이 그 공장 안에서 만들어지는 경우(구매 부품이 없는 경우), 제품별 생산량과 부품수·공정수로부터 공장 전체의 총 부품수와 총 공정수를 구할 때.",
+        "assumptions": [
+          "모든 부품이 공장 안에서 제작됩니다(구매 부품이 없습니다).",
+          "\\(n_{pj}\\)는 제품 j 하나에 들어가는 부품 수, \\(n_{ojk}\\)는 그 제품의 부품 k를 만드는 데 필요한 공정 수입니다."
+        ],
+        "variables": {
+          "n_{pf}": "공장 전체의 연간 총 부품수",
+          "n_{of}": "공장 전체의 연간 총 공정수",
+          "Q_j": "제품 j의 연간 생산량",
+          "n_{pj}": "제품 j 하나에 들어가는 부품 수",
+          "n_{ojk}": "제품 j의 부품 k 하나를 만드는 데 필요한 공정 수"
+        },
+        "derivationSteps": [
+          {
+            "text": "제품 j 한 개에 부품 \\(n_{pj}\\)개가 들고, 이 제품을 한 해에 \\(Q_j\\)개 만듭니다.",
+            "equations": []
+          },
+          {
+            "text": "제품 j 하나가 한 해 동안 소요하는 부품 수입니다.",
+            "equations": [
+              "Q_j n_{pj}"
+            ]
+          },
+          "공장은 제품을 한 종류만 만들지 않습니다. 스타일 1부터 P까지 모든 제품에 대해 이 값을 구해 더하면, 공장 전체가 한 해 동안 만드는 총 부품 수가 됩니다.",
+          {
+            "text": "총부품수의 정의식입니다.",
+            "equations": [
+              "n_{pf} = \\sum_{j=1}^{P} Q_j n_{pj}"
+            ]
+          },
+          {
+            "text": "부품 k 하나에 공정이 \\(n_{ojk}\\)번 든다면, 제품 j 의 부품 \\(n_{pj}\\)개에 대해 이를 더한 것이 제품 j 하나의 총 공정 수입니다.",
+            "equations": []
+          },
+          {
+            "text": "제품 j 하나가 소요하는 공정 수의 합입니다.",
+            "equations": [
+              "\\sum_{k=1}^{n_{pj}} n_{ojk}"
+            ]
+          },
+          "여기에 다시 제품 j의 연간 생산량 Q_j를 곱하고, 모든 제품 스타일에 대해 더하면 공장 전체의 총 공정 수를 얻습니다.",
+          {
+            "text": "총공정수의 정의식입니다.",
+            "equations": [
+              "n_{of} = \\sum_{j=1}^{P} Q_j \\sum_{k=1}^{n_{pj}} n_{ojk}"
+            ]
+          }
+        ],
+        "notes": "\\(n_{pf}\\), \\(n_{of}\\)는 정확한 합산식이고, 실무에서는 평균값 간편식(f-02-average-model 카드)을 더 자주 씁니다."
+      },
+      {
+        "id": "f-02-average-model",
+        "sectionRef": "sec-relationships",
+        "kind": "derivation",
+        "topic": "평균값을 이용한 간편식",
+        "name": "총생산량, 총부품수, 총공정수의 평균값 간편식",
+        "latex": [
+          "Q_f = PQ_{avg}",
+          "n_{pf} = PQ_{avg}n_{p,avg}",
+          "n_{of} = PQ_{avg}n_{p,avg}n_{o,avg}"
+        ],
+        "appliesTo": "제품마다 생산량, 부품수, 공정수가 크게 다르지 않아 평균값으로 근사해도 되는 경우. 모든 부품이 공장 안에서 만들어진다는 가정은 그대로 유지됩니다.",
+        "assumptions": [
+          "\\(Q_{avg}\\), \\(n_{p,avg}\\), \\(n_{o,avg}\\)는 각각 P개 제품에 대한 평균 생산량, 평균 부품수, 평균 공정수입니다.",
+          "이 간편식은 정확한 합산식(f-02-total-parts-ops)의 근사입니다 — 제품 간 편차가 크면 오차가 커집니다."
+        ],
+        "variables": {
+          "Q_f": "총생산량",
+          "P": "총모델수",
+          "Q_{avg}": "평균 생산량",
+          "n_{pf}": "총부품수",
+          "n_{p,avg}": "평균 부품수",
+          "n_{of}": "총공정수",
+          "n_{o,avg}": "평균 공정수"
+        },
+        "derivationSteps": [
+          "정확한 합산식에서, 만약 모든 제품의 생산량이 거의 같은 값 주위에 몰려 있다면, P개의 개별 생산량을 하나하나 더하는 대신 평균값을 P번 더한 것으로 근사할 수 있습니다.",
+          {
+            "text": "총생산량의 평균값 간편식입니다.",
+            "equations": [
+              "Q_f = PQ_{avg}"
+            ]
+          },
+          "같은 논리를 부품수에도 적용합니다. 개별 생산량과 개별 부품수를 각각 평균값으로 바꾸고 P번 더하면 됩니다.",
+          {
+            "text": "총부품수의 평균값 간편식입니다.",
+            "equations": [
+              "n_{pf} = PQ_{avg}n_{p,avg}"
+            ]
+          },
+          "공정수까지 한 단계 더 밀면, 총공정수에도 같은 근사를 적용해 평균 공정수를 곱합니다.",
+          {
+            "text": "총공정수의 평균값 간편식입니다.",
+            "equations": [
+              "n_{of} = PQ_{avg}n_{p,avg}n_{o,avg}"
+            ]
+          },
+          {
+            "text": "확인 — 모델 12개, 평균 생산량 800개, 평균 부품수 90개, 평균 공정수 7개인 공장입니다.",
+            "equations": [
+              "Q_f = 12 \\times 800 = 9{,}600",
+              "n_{pf} = 9{,}600 \\times 90 = 864{,}000",
+              "n_{of} = 864{,}000 \\times 7 = 6{,}048{,}000"
+            ]
+          }
+        ],
+        "notes": "부품 10개 모델과 1,000개 모델이 섞이듯 제품 간 차이가 크면 평균값의 오차가 커서 정확한 합산식을 씁니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "prac-02-sec-operations",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "section": "sec-operations",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "부품이 공장에 100시간 머문다면, Merchant 의 관찰로 볼 때 그중 기계 위에 있는 시간은 몇 시간인가요?",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: t_{mach} · 조건: t_{tot} = 100\\,\\mathrm{h},\\ r = 5\\,\\%\\ (0.05)\n\\text{기계 위 시간} = 100 \\times 0.05 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "머무는 시간의 5 %만 기계 위에 있습니다",
+          "answer": "5시간",
+          "explanation": "나머지 95시간은 이동과 대기입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "절 본문의 「부품이 공장에서 보내는 시간」 그림이 같은 비율을 이미 보인다.",
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "prac-02-sec-facilities",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "section": "sec-facilities",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "한 해 5,000개를 만드는 공장은 생산량 세 구간 가운데 어느 구간에 드나요?",
+      "diagrams": [],
+      "solutionTemplate": "조건: \\(Q = 5{,}000\\,\\mathrm{units/yr}\\), \\(100 < Q < 10{,}000\\)\n구할 것: \\(Q\\) 생산량 구간 판정\n100 < 5{,}000 < 10{,}000 \\Rightarrow ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "중생산은 연 100개부터 10,000개까지입니다",
+          "answer": "중생산",
+          "explanation": "구간 경계 100개와 10,000개 사이에 있으므로 중생산입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "구간 경계 둘과 비교하는 판정이라 그림이 판정을 바꾸지 않는다.",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "prac-02-sec-relationships",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "section": "sec-relationships",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "모델 6개를 모델마다 한 해 평균 500대씩 만드는 공장의 총생산량 Q_f 를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: Q_f · 조건: P = 6,\\ Q_{avg} = 500\nQ_f = P Q_{avg} = 6 \\times 500 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "모델 수에 평균 생산량을 곱합니다",
+          "answer": "3,000대",
+          "explanation": "평균값 간편식 \\(Q_f = PQ_{avg}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-02-average-model"
+      ],
+      "noDiagramReason": "곱셈 한 번이라 그림이 계산을 바꾸지 않는다.",
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "prac-02-exact-totals",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "section": "sec-relationships",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "한 공장이 한 해에 두 제품 스타일을 만듭니다. 스타일 A 는 3,000대(대당 부품 40개), 스타일 B 는 2,000대(대당 부품 25개)입니다. 정확한 합산식으로 총생산량 Q_f 와 총부품수 n_pf 를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "표: 제품 스타일 | \\(Q_{j}\\;[\\mathrm{units/yr}]\\) | \\(n_{pj}\\) // 스타일 A (1) | 3,000 | 40 // 스타일 B (2) | 2,000 | 25\n구할 것: \\(Q_{f}\\;[\\mathrm{units/yr}]\\), \\(n_{pf}\\)\n기호: \\(Q_{f}\\): 총생산량 · \\(n_{pj}\\): 대당 부품 수 · \\(n_{pf}\\): 연간 총부품수\nQ_f = \\sum_{j=1}^{P} Q_j = 3{,}000 + 2{,}000 = ___BLANK_1___\n\\text{스타일 A 의 부품 수} = Q_1 n_{p1} = 3{,}000 \\times 40 = ___BLANK_2___\nn_{pf} = \\sum_{j=1}^{P} Q_j n_{pj} = Q_1 n_{p1} + 2{,}000 \\times 25 = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "총생산량은 스타일별 생산량을 그냥 더한 것입니다",
+          "answer": "5,000개",
+          "explanation": "Q_f 는 스타일 수가 아니라 **개수의 합**입니다. 여기서 스타일 수 P 는 2이고 Q_f 는 5,000개입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "한 대에 들어가는 부품 수를 대수에 곱합니다",
+          "answer": "120,000개",
+          "explanation": "\\(3{,}000 \\times 40 = 120{,}000\\)개입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "스타일 B 의 몫을 같은 방식으로 구해 더합니다",
+          "answer": "170,000개",
+          "explanation": "\\(120{,}000 + 50{,}000 = 170{,}000\\)개입니다. 두 스타일의 부품 수가 크게 다르므로, 여기에 평균값 간편식을 쓰면 값이 달라집니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-02-quantity-variety",
+        "f-02-total-parts-ops"
+      ],
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "prac-02-facility-choice",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "section": "sec-facilities",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "한 협력사가 한 부품군을 한 해 350개 만들고, 그 부품군의 모델들은 부품의 약 85 %를 함께 씁니다. 생산량 구간, 다양성(하드 또는 소프트), 알맞은 설비 유형과 배치 유형을 판정하시오.",
+      "diagrams": [],
+      "solutionTemplate": "조건: \\(Q_{f} = 350\\,\\mathrm{units/yr}\\), 공통 부품 비율 약 \\(85\\,\\%\\)\n구할 것: \\(Q_{f}\\) 생산량 구간 판정, 다양성 판정, 설비·배치 유형 판정\n\\text{연간 생산량 } Q_{f} = 350\\text{개에 대한 생산량 구간} : ___BLANK_1___\n\\text{다양성} : ___BLANK_2___\n\\text{설비 유형} : ___BLANK_3___\n\\text{배치 유형} : ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "350은 어느 구간에 드나요",
+          "answer": "중생산",
+          "explanation": "저생산은 1~100개, 중생산은 100~10,000개, 고생산은 10,000개 이상입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "공통 부품 비율이 높으면 어느 쪽인가요",
+          "answer": "소프트 다양성",
+          "explanation": "모델 사이에 공통 부품이 많으면 소프트, 거의 없으면 하드입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "중생산에서 갈리는 두 갈래 중 소프트 쪽입니다",
+          "answer": "셀생산",
+          "explanation": "같은 중생산이라도 하드 다양성이면 배치생산(생산할 때마다 재준비), 소프트 다양성이면 셀생산으로 갑니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "설비 유형이 정해지면 배치도 따라옵니다",
+          "answer": "셀배치",
+          "explanation": "셀생산은 한 계열을 전담하는 설비 묶음을 두므로 셀배치가 짝입니다. 배치생산 쪽이었다면 공정별배치입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "prac-02-average-shortcut",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "section": "sec-relationships",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "제품 계열 5개가 계열마다 평균 4개 모델을 갖고, 모델마다 한 해 250대를 만들며, 대당 부품은 평균 90개, 부품마다 공정은 평균 7회입니다. 평균값 간편식으로 P, Q_f, n_pf, n_of 를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "표:\n| 단계 | 기호 | 주어진 평균값 |\n| 계열 수 | \\(P_{1}\\) | \\(5\\) |\n| 계열당 모델 | \\(P_{2}\\) | \\(4\\) |\n| 모델당 생산량 | \\(Q_{\\mathrm{avg}}\\) | \\(250\\) |\n| 대당 부품 수 | \\(n_{p,\\mathrm{avg}}\\) | \\(90\\) |\n| 부품당 공정 | \\(n_{o,\\mathrm{avg}}\\) | \\(7\\) |\n구할 것: \\(P\\), \\(Q_{f}\\), \\(n_{pf}\\), \\(n_{of}\\)\n기호: \\(P\\): 총 모델 수, \\(Q_{f}\\): 총생산량, \\(n_{pf}\\): 총부품수, \\(n_{of}\\): 총공정수\nP = P_1 P_2 = 5 \\times 4 = ___BLANK_1___\nQ_f = P Q_{avg} = P \\times 250 = ___BLANK_2___\nn_{pf} = P Q_{avg} n_{p,avg} = 5{,}000 \\times 90 = ___BLANK_3___\nn_{of} = P Q_{avg} n_{p,avg} n_{o,avg} = n_{pf} \\times 7 = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "계열 수에 계열당 평균 모델 수를 곱합니다",
+          "answer": "20",
+          "explanation": "\\(P = \\sum_{j} P_{2j}\\) 인데 계열마다 모델 수가 같다고 보면 곱으로 줄어듭니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "모델 수에 모델당 평균 생산량을 곱합니다",
+          "answer": "5,000개",
+          "explanation": "\\(20 \\times 250 = 5{,}000\\)개입니다. 여기서 곱하는 것은 계열 수 5가 아니라 **모델 수 20**입니다 — 가장 흔한 실수 자리입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "앞 줄의 총생산량을 그대로 받아 씁니다",
+          "answer": "450,000개",
+          "explanation": "\\(5{,}000 \\times 90 = 450{,}000\\)개입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "부품 하나마다 공정이 여러 번입니다",
+          "answer": "3,150,000회",
+          "explanation": "\\(450{,}000 \\times 7 = 3{,}150{,}000\\)회입니다. 네 값이 한 줄씩 앞의 값을 받아 커지는 사슬이라는 것이 이 간편식의 생김새입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-02-average-model"
+      ],
+      "objectives": [
+        "lo4"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch02-q01",
+      "difficulty": "basic",
+      "prompt": "다음 네 업체를 1차, 2차, 3차 산업 중 하나로 분류하고, 2차 산업에 해당하는 사례는 공정산업인지 이산제품산업인지도 함께 밝히시오. (a) 해상에서 원유를 시추해 채굴하는 기업, (b) 원유를 정제해 가솔린을 생산하는 석유화학 공장, (c) 강판을 프레스 성형하고 용접해 자전거 프레임을 만드는 공장, (d) 기업 대출을 관리하는 은행.",
+      "answer": "(a) 1차산업입니다(석유 채굴). (b) 2차산업이고, 정제 과정에서 액체 형태의 재료를 다루므로 공정산업입니다. (c) 2차산업이고, 낱개로 셀 수 있는 프레임을 만드므로 이산제품산업입니다. (d) 3차산업(서비스업)입니다.",
+      "solutionOutline": [
+        "먼저 세 산업 구분(1차, 2차, 3차)의 기준을 떠올립니다. 자원을 채취하는지, 그 자원을 제품으로 가공하는지, 서비스를 제공하는지입니다.",
+        "(a) 원유를 채취하는 활동이므로 1차산업입니다.",
+        "(b) 원유를 가솔린으로 가공하는 활동이므로 2차산업이고, 재료가 액체 흐름으로 다뤄지므로 공정산업입니다.",
+        "(c) 강판을 프레임이라는 낱개 부품으로 만드는 활동이므로 2차산업 중 이산제품산업입니다.",
+        "(d) 대출을 관리하는 활동은 물건을 만들지 않는 서비스이므로 3차산업입니다."
+      ],
+      "noDiagramReason": "네 사례를 문장으로 이미 구체적으로 제시했고, 판정 기준(채취인지 가공인지 서비스인지, 연속인지 낱개인지)이 그림보다 문장에서 더 명확히 드러난다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo1"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-q03",
+      "difficulty": "basic",
+      "prompt": "한 자전거 부품 제조사가 한 공장에서 세 제품 계열을 생산합니다. A 계열은 모델 4개(모델당 연 평균 1,200개), B 계열은 모델 6개(모델당 연 평균 800개), C 계열은 모델 2개(모델당 연 평균 250개)입니다. 이 공장의 (a) 전체 제품 모델 수 \\(P\\)와 (b) 연간 총생산량 \\(Q_f\\)를 구하시오.",
+      "answer": "(a) 전체 모델 수 P는 12개입니다(4+6+2). (b) 총생산량 \\(Q_f\\)는 연 10,100개입니다(라인A 4,800개, 라인B 4,800개, 라인C 500개를 더한 값).",
+      "solutionOutline": [
+        "(a) P = 4 + 6 + 2 = 12개입니다.",
+        "(b) 계열별 소계: 라인A = 4×1,200 = 4,800개, 라인B = 6×800 = 4,800개, 라인C = 2×250 = 500개입니다.",
+        "(b) \\(Q_f\\)는 이 소계를 모두 더한 값이므로 \\(Q_f = 4,800 + 4,800 + 500 = 10,100\\)개/yr입니다.",
+        "라인마다 모델당 생산량이 다릅니다. 세 라인의 모델당 생산량을 단순 평균하면 모델 수가 가장 적은 C의 비중이 실제보다 커집니다."
+      ],
+      "noDiagramReason": "값이 이미 표 형태 문장으로 정확히 주어져 있어, 그림으로 옮겨도 계산 방법이 달라지지 않는다.",
+      "relatedFormulas": [
+        "f-02-quantity-variety"
+      ],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-q02",
+      "difficulty": "intermediate",
+      "prompt": "한 스탬핑 프레스는 시간당 800개의 브래킷을 생산할 수 있습니다. 공장은 하루 8시간 근무 동안 브래킷 2,000개가 필요하며, 나머지 시간에는 공구와 셋업을 바꾸어 다른 부품을 생산합니다. 이 프레스가 하루에 브래킷에 써야 하는 가동 시간을 구하고, 이 장의 기준에 따라 연속생산과 배치생산 중 어느 쪽인지 근거와 함께 판정하시오.",
+      "answer": "필요한 가동 시간: 하루 2.50시간입니다\n\n생산 방식: 배치생산입니다 — 나머지 시간에 다른 부품을 만들며 전환 중단이 있어 설비가 브래킷 전용이 아님",
+      "solutionOutline": [
+        "구할 것: 하루에 브래킷에 쓰는 시간 t 와 연속·배치 판정입니다.",
+        {
+          "text": "필요한 수량을 시간당 생산능력으로 나눕니다.",
+          "equations": [
+            "t = \\frac{Q_d}{r} = \\frac{2000}{800} = 2.50\\ \\mathrm{hr}"
+          ]
+        },
+        "하루 8시간 중 2.50시간만 브래킷에 쓰므로 나머지 시간은 같은 프레스가 다른 부품을 만듭니다.",
+        "그때마다 공구와 셋업을 바꾸는 전환 중단이 생기고 설비가 브래킷 전용이 아니므로 배치생산입니다 — 생산량이 많고 적음이 아니라 전용 여부와 전환 중단이 기준입니다."
+      ],
+      "noDiagramReason": "판정 기준이 전용 사용 여부와 전환 중단 유무라는 서술적 성질이라 그림으로 옮길 수치나 형상이 없다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo1"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-q04",
+      "difficulty": "intermediate",
+      "prompt": "신규 공장이 8개 제품 모델을 모델당 연 평균 2,500개씩 생산할 계획입니다. 제품 1개당 평균 부품 수는 45개이고, 부품 1개당 평균 가공 공정 수는 6회이며, 공정 1회당 평균 시간(셋업·취급 여유 포함)은 1.2분입니다. 모든 부품은 공장 안에서 제작하며 1교대 작업자 1인당 연간 근무시간은 2,000시간입니다. (a) 연간 총생산량, (b) 연간 총부품수, (c) 연간 총공정수, (d) 필요한 작업자 수를 구하시오.",
+      "answer": "(a) 총생산량 \\(Q_f\\)는 20,000개/yr입니다. (b) 총부품수 \\(n_{pf}\\)는 900,000개/yr입니다. (c) 총공정수 \\(n_{of}\\)는 5,400,000건/yr입니다. (d) 필요 작업자 수는 54명입니다.",
+      "solutionOutline": [
+        "(a) 평균값 간편식: \\(Q_f = PQ_{avg} = 8 \\times 2{,}500 = 20{,}000\\)개/yr입니다.",
+        "(b) \\(n_{pf} = Q_f\\,n_{p,avg} = 20{,}000 \\times 45 = 900{,}000\\)개/yr입니다.",
+        "(c) \\(n_{of} = n_{pf}\\,n_{o,avg} = 900{,}000 \\times 6 = 5{,}400{,}000\\)건/yr입니다.",
+        "(d) 총 작업시간: \\(n_{of}\\) × 1.2분 = 6,480,000분 = 108,000시간/yr입니다.",
+        "(d) 작업자 수 = \\(\\frac{108{,}000}{2{,}000} = 54\\)명입니다.",
+        "(종합) 한 명이 1년에 처리하는 공정은 \\(\\frac{2{,}000\\times60}{1.2}=100{,}000\\)건입니다. 54명이면 연간 540만 건을 처리할 수 있습니다."
+      ],
+      "noDiagramReason": "계산이 순차적인 곱셈과 나눗셈 사슬이라, 값을 이미 문장으로 정확히 준 상태에서 그림으로 옮기면 오히려 계산 순서가 흐려진다.",
+      "relatedFormulas": [
+        "f-02-average-model"
+      ],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-q05",
+      "difficulty": "intermediate",
+      "prompt": "맞춤형 자전거 프레임 제작사는 연간 20개 미만의 수제 브레이징 프레임을 만들며, 각 프레임은 작업대 한 자리에서 제작자 한 명이 처음부터 끝까지 완성합니다. 별도의 허브·기어 공급사는 15종의 허브 모델을 모델당 연 약 400개씩 만들며 모델이 바뀔 때마다 공구를 교체합니다. 두 회사에 각각 알맞은 생산설비 유형(잡숍, 배치생산, 셀생산, 대량생산 중 택일)과 공장 배치 유형을 권고하고, 생산량과 다양성 기준으로 근거를 밝히시오.",
+      "answer": "프레임 빌더: 잡숍, 배치는 고정위치배치입니다\n\n그 근거: 연 20개 미만의 저생산 구간이고, 한 작업대에서 한 사람이 완성까지 만든다는 것은 제품이 머물고 도구가 오는 방식\n\n허브와 기어 공급사의 경우: 배치생산, 배치는 공정별배치입니다\n\n그 근거: 중생산 구간(모델당 연 400개)이고 모델마다 도구를 바꿔야 해 셋업 전환이 있는 배치생산이 적합(지문에 공통 부품 비율이 없어 하드·소프트 다양성은 따로 가르지 않음)",
+      "solutionOutline": [
+        "생산량 구간을 먼저 확인합니다. 프레임 빌더는 연 20개 미만이라 저생산입니다. 허브 공급사는 모델당 연 400개라 중생산입니다.",
+        "저생산 구간의 전형적 시설은 잡숍이고, 제품이 한 자리에 머물며 작업자가 그 자리로 이동해 작업을 마치는 방식이므로 고정위치배치가 맞습니다.",
+        "중생산 구간에서는 다양성을 봅니다. 허브 15개 모델마다 도구를 바꿔야 한다는 것은 모델마다 셋업 전환이 따른다는 신호이므로, 배치생산(공정별배치)이 맞습니다.",
+        "확인 — 만약 허브 공급사의 모델들이 공통 부품이 많은 소프트 다양성이어서 도구 전환이 거의 필요 없었다면 셀생산(셀배치) 쪽으로 판단이 바뀌었을 것입니다."
+      ],
+      "noDiagramReason": "sec-facilities의 fig-ch02-layouts가 이미 배치 유형의 일반 구조를 보여주었고, 이 문항은 어느 유형을 고르는가라는 판단이 핵심이라 같은 그림을 다시 붙이면 답을 미리 보여주게 된다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-q06",
+      "difficulty": "intermediate",
+      "prompt": "한 제조사가 같은 조립 라인에서 로드바이크와 산악자전거를 생산하는데, 두 차종은 프레임 형상, 바퀴, 구동계 등 부품을 거의 공유하지 않습니다. 한편 로드바이크 계열 안에는 안장·핸들바 테이프 색·일부 액세서리만 다르고 부품의 약 90 %를 공유하는 세 트림이 있습니다. (a) 로드바이크와 산악자전거의 차이는 하드 다양성과 소프트 다양성 중 어느 쪽인가요? (b) 로드바이크 세 트림 사이의 차이는 어느 쪽인가요? (c) 같은 생산 라인이 하드 다양성과 소프트 다양성을 동시에 가질 수 있는 까닭을 설명하시오.",
+      "answer": "(a) 로드바이크와 산악자전거: 하드 다양성입니다\n\n(b) 로드바이크 세 트림: 소프트 다양성입니다\n\n(c) 두 층위: 같은 라인이 계열 사이의 하드 다양성과 계열 안 모델 사이의 소프트 다양성을 동시에 가질 수 있습니다\n\n(c) 그래서: P₁(계열 수)과 P₂(계열 안 모델 수)를 나눠 셈",
+      "solutionOutline": [
+        "하드와 소프트 다양성의 기준(공통 부품 비율)을 다시 봅니다.",
+        "(a) 로드바이크와 산악자전거는 공통 부품이 거의 없다고 했으므로 하드 다양성입니다.",
+        "(b) 트림 세 종류는 공통 부품이 약 90 %라고 했으므로 소프트 다양성입니다.",
+        "(c) 다양성은 어떤 두 제품을 비교하는지에 따라 다른 층위에서 존재할 수 있습니다. 계열 사이 비교는 하드, 계열 안 비교는 소프트일 수 있고, 이 구조를 숫자로 담은 것이 P₁과 P₂의 구분입니다.",
+        "확인 — 이 문항은 1장의 «같은 설비도 어떤 제품 집합을 두고 말하는지에 따라 분류가 달라진다»는 통찰과 같은 결의 논리입니다."
+      ],
+      "noDiagramReason": "판정 대상이 두 층위 비교의 논리적 구조라 형상이나 수치보다 문장 설명이 더 정확하다.",
+      "relatedFormulas": [
+        "f-02-quantity-variety"
+      ],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-cp01",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "1~2절",
+        "minutes": 8,
+        "sections": [
+          "sec-industries",
+          "sec-operations"
+        ]
+      },
+      "prompt": "두 소문항에 답하시오. (a) 「하루 24시간 쉬지 않고 단일 규격의 음료 캔만 전용으로 분당 1,200개 찍어 내는 스탬핑 라인은 끊김 없이 가동되므로 이산제품산업이 아니라 공정산업으로 분류된다」는 진술의 참·거짓을 판정하고 산업 분류와 설비 운용 방식(연속생산·배치생산)을 구분해 근거를 밝히시오. (b) Merchant의 배치 공장 관찰 기준(기계 위 체류 5 %, 그중 실제 절삭 30 %)을 적용할 때, 부품 하나가 공장에 200시간 머문다면 이동·대기 시간, 기계 위 시간, 실제 절삭 시간은 각각 몇 시간인지 구하시오.",
+      "answer": "(a) 거짓입니다. 설비가 24시간 쉬지 않고 돌아가더라도 산출물을 낱개(캔 개수)로 셀 수 있으므로 공정산업이 아니라 이산제품산업이며, 단일 품목 전용 무중단 운용이라는 점에서 이산제조 내 연속생산(continuous production in discrete manufacturing)에 해당합니다. (b) 이동·대기 시간은 \\(190\\,\\mathrm{h}\\), 기계 위 시간은 \\(10.00\\,\\mathrm{h}\\), 실제 절삭 시간은 \\(3.00\\,\\mathrm{h}\\) (전체 체류 시간의 1.500 %)입니다.",
+      "solutionOutline": [
+        "(a) 산업 분류 축(공정산업 대 이산제품산업)과 설비 운용 축(연속생산 대 배치생산)은 직교합니다. 캔을 낱개로 셀 수 있으므로 공정산업이 아닌 이산제품산업이며, 한 제품 전용 무중단 운용이므로 이산제조 내 연속생산입니다.",
+        "(b) 이동·대기는 \\(200\\times0.95=190\\)시간, 기계 위 체류는 \\(200-190=10\\)시간입니다. 절삭 비율은 기계 위 시간에 적용하므로 \\(10\\times0.30=3\\)시간입니다. 전체 체류 시간 중 비율은 \\(\\frac{3}{200}\\times100=1.5\\) %입니다."
+      ],
+      "noDiagramReason": "이산·연속 분류 판별과 Merchant 시간 비율 산술 계산 문항으로 별도 도형이 필요하지 않습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "section": "sec-operations",
+      "objectives": [
+        "lo1",
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-cp02",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "3~4절",
+        "minutes": 8,
+        "sections": [
+          "sec-facilities",
+          "sec-relationships"
+        ]
+      },
+      "prompt": "두 소문항에 답하시오. (a) 한 공장이 3개 제품 계열(계열당 평균 2모델, 공통 부품 비율 80 %)에 걸쳐 연간 450개를 생산할 때 알맞은 설비 유형과 공장 배치를 고르시오. (b) 다른 공장이 10개 모델을 모델당 연 400개씩 만들며 제품당 부품 30개, 사내 제작 부품당 5공정이 필요합니다. 전량 사내 제작일 때의 총생산량, 총부품수, 총공정수와 완성 부품 20 %를 외부 구매할 때의 사내 총공정수를 구하시오.",
+      "answer": "(a) 중생산 구간이면서 소프트 다양성이므로 셀생산(cellular manufacturing)과 셀형 배치(cellular layout)가 알맞습니다. (b) 총생산량 \\(Q_f = 4000\\) 개/yr, 총부품수 \\(n_{pf} = 120000\\) 개/yr입니다. 전량 사내 제조 시 총공정수는 \\(n_{of} = 600000\\) 회/yr이며, 외주 구매 제외 시 사내 총공정수는 \\(480000\\) 회/yr입니다.",
+      "solutionOutline": [
+        "(a) 제품 간 공통 부품이 80 %이므로 비슷한 가공을 거치는 제품군을 한 셀에서 처리할 수 있습니다.",
+        "(b) 연간 완제품 수는 \\(10\\times400=4{,}000\\)개이고 부품은 \\(4{,}000\\times30=120{,}000\\)개입니다.",
+        "(b) 모두 직접 만들면 \\(120{,}000\\times5=600{,}000\\)회입니다. 완성 부품을 20 % 구매해도 필요한 부품 수는 같고 사내 공정만 \\(600{,}000\\times0.80=480{,}000\\)회로 줄어듭니다."
+      ],
+      "noDiagramReason": "설비·배치 분류와 공장 생산지표 평균 간편식 계산 문항으로 별도 도형이 필요하지 않습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "section": "sec-relationships",
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-q07",
+      "difficulty": "advanced",
+      "prompt": "한 공장이 한 해에 두 제품을 생산합니다. 제품 A는 연 4,000개, 대당 부품 60개이며 그중 40 %를 사내 제작(나머지 구매)합니다. 제품 B는 연 1,500개, 대당 부품 80개이며 그중 75 %를 사내 제작합니다. 두 제품을 합쳐 (a) 사내에서 제작하는 총부품수와 (b) 외부에서 구매하는 총부품수를 구하시오. (c) 만약 누군가 전량 사내 제작을 가정한 평균값 간편식 \\(n_{pf} = P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}}\\)으로 이 공장의 사내 부품 산출량을 추정했다면, 실제 사내 제작량보다 몇 개나 과대 추정하게 되는지 구하시오.",
+      "answer": "(a) 사내 제작 부품은 합계 186,000개입니다(제품A 96,000개, 제품B 90,000개). (b) 구매 부품은 합계 174,000개입니다(제품A 144,000개, 제품B 30,000개). (c) 간편식으로 계산하면 2×2,750×70 = 385,000개가 나오는데, 실제 사내 제작량(186,000개)보다 199,000개 더 많게 추정됩니다 — 구매 부품 174,000개를 사내 제작으로 센 몫에, 제품별 곱 대신 평균값을 곱해 생긴 오차 25,000개가 더해진 값입니다.",
+      "solutionOutline": [
+        "제품별 총부품수: 제품A = 4,000×60 = 240,000개, 제품B = 1,500×80 = 120,000개입니다.",
+        "(a) 사내 제작량: 제품A = 240,000×0.40 = 96,000개, 제품B = 120,000×0.75 = 90,000개, 합계 186,000개입니다.",
+        "(b) 구매 부품: 제품A = 240,000-96,000 = 144,000개, 제품B = 120,000-90,000 = 30,000개, 합계 174,000개입니다.",
+        "(c) 평균값으로 계산한 간편식 추정은 2×2,750×70 = 385,000개이고, 실제 사내 제작량을 빼면 385,000-186,000 = 199,000개 과대입니다.",
+        "확인 — 정확한 총부품수 360,000개와 비교한 평균 곱 오차 385,000-360,000 = 25,000개에 구매 부품 174,000개를 더하면 199,000개이고, 따로 계산 스크립트를 돌려도 같은 값이 나옵니다."
+      ],
+      "noDiagramReason": "계산이 순차적인 곱셈과 뺄셈 사슬이라, 값을 이미 문장으로 정확히 준 상태에서 그림으로 옮기면 오히려 계산 순서가 흐려진다.",
+      "relatedFormulas": [
+        "f-02-total-parts-ops"
+      ],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-q08",
+      "difficulty": "advanced",
+      "prompt": "한 공장 관리자가 공정 간 이동과 보관 방식은 전혀 바꾸지 않은 채 실제 절삭 시간만 절반으로 줄이는 고속 CNC 기계를 사서 출하량을 크게 늘리자고 제안했습니다. 배치생산 기계공장의 시간 분포(Merchant 관찰)를 바탕으로 이 투자가 부품의 전체 공장 체류 시간을 대략 얼마나 줄일지 예측하고, 더 큰 개선을 원한다면 대신 어디를 조사해야 하는지 설명하시오.",
+      "answer": "판정: 이 투자로 얻는 개선 폭은 매우 작을 것입니다\n\n절삭의 몫: Merchant의 관찰로 공장 체류 시간의 95.0 %는 이동과 대기이고, 기계 위 시간(5 %) 중 실제 절삭은 30 %(전체의 약 1.500 %)뿐\n\n절반으로 줄인 이득: 전체 시간의 약 0.750 %p에 불과해 리드타임에 거의 영향이 없음\n\n조사할 방향: 전체의 95.0 %인 이동과 대기(자재 취급), 기계 위 시간의 나머지 70 %(로딩과 측정 등)를 줄이는 쪽입니다",
+      "solutionOutline": [
+        "Merchant의 관찰 비율을 떠올립니다. 전체 시간 중 95 %는 이동과 대기, 5 %가 기계 위 시간이고, 그 5 % 중 30 %(전체의 1.5 %)만 실제 절삭입니다.",
+        "절삭시간을 절반으로 줄인다는 것은 전체의 약 1.5 %를 약 0.75 %로 줄이는 것과 같습니다.",
+        "즉 전체 리드타임에서 줄어드는 몫은 약 0.75 %포인트에 불과해, 체감할 만한 개선이 되기 어렵습니다.",
+        "더 큰 개선을 원한다면, 시간을 가장 많이 차지하는 항목(이동과 대기 95 %, 그리고 로딩과 측정 등 70 %)을 줄이는 쪽 — 즉 자재 취급 방식이나 작업장 배치를 조사해야 한다는 결론이 나옵니다.",
+        "확인 — 이 문항은 빠른 기계 하나보다 전체 흐름의 병목을 먼저 짚어야 한다는 이 절의 핵심 통찰을 수치로 확인합니다."
+      ],
+      "noDiagramReason": "sec-operations의 fig-ch02-time-breakdown이 이미 95 %와 5 % 비율의 일반 구조를 보여주었고, 이 문항은 그 비율을 새로운 상황에 적용해 추론하는 것이 핵심이라 같은 그림을 다시 붙이면 답을 미리 보여주게 된다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch02-q09",
+      "promptLanguage": "ko",
+      "difficulty": "advanced",
+      "level": 3,
+      "prompt": "소규모 정밀 기계공장이 무게 10톤짜리 선박용 대형 후판을 월 500매 압연해 달라는 주문을 받았습니다. 공장의 제조 능력을 제한하는 세 차원(기술적 가공능력, 제품의 물리적 크기와 무게, 생산능력)을 기준으로 어느 한계가 초과되는지 판별하고, 집중공장이 이런 주문을 의도적으로 거절하는 까닭을 설명하시오.",
+      "answer": "기술적 가공능력, 제품의 물리적 크기와 무게, 생산능력 세 차원의 한계를 모두 초과합니다.",
+      "objectives": [
+        "lo5"
+      ],
+      "ramp": 4,
+      "noDiagramReason": "제조 능력의 세 한계 차원을 분류해 판정하는 개념 문항이므로 별도 도식이 필요하지 않습니다.",
+      "solutionOutline": [
+        "① 보유 공정이 절삭가공 위주이므로 후판 압연이 불가능해 **기술적 가공능력(technological processing capability)** 한계를 넘습니다.",
+        "② 10톤 대형 강판은 소형 공장의 크레인과 기계 크기 범위를 벗어나 **제품의 물리적 크기와 무게(physical product limitations)** 한계를 넘습니다.",
+        "③ 월 500매 물량은 기존 설비와 인력으로 감당할 수 있는 최대 산출률을 넘으므로 **생산능력(production capacity)** 한계에도 걸립니다.",
+        "④ 집중공장은 제품, 공정, 물량, 시장 범위를 좁혀 경쟁 우위를 확보하므로 세 한계 밖의 주문을 의도적으로 거절합니다."
+      ]
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch02-ox-01",
+        "type": "ox",
+        "claim": "이동과 대기 등 다른 시간이 일정한 배치생산 기계공장에서 절삭 공구 속도를 두 배로 올려 실제 절삭 시간을 절반으로 단축하면, 부품이 공장에 머무는 전체 리드타임도 절반 가까이 줄어듭니다.",
+        "prompt": "이동과 대기 등 다른 시간이 일정한 배치생산 기계공장에서 절삭 공구 속도를 두 배로 올려 실제 절삭 시간을 절반으로 단축하면, 부품이 공장에 머무는 전체 리드타임도 절반 가까이 줄어듭니다.",
+        "answer": "X",
+        "targetAxis": "Merchant 체류 시간 분포(이동·대기 95 % 대 절삭 1.5 %)",
+        "explanation": "이 장의 예에서는 절삭이 전체 시간의 1.5 %입니다. 이 시간만 절반으로 줄이면 리드타임은 원래의 99.25 %가 됩니다. 시간 감소율은 0.75 %입니다. 병목이 바뀌어 대기시간도 달라지는 경우에는 따로 계산합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "기계 가공 속도를 두 배로 높이면 가공에 걸리는 시간이 절반으로 줄어 공장 전체 리드타임도 비슷하게 절반 가까이 단축된다고 직관적으로 착각하기 쉽습니다.",
+        "refutation": "배치생산 공장에서는 전체 체류 시간의 약 95 %가 공정 간 이동과 대기 등 비가공 시간이므로, 실제 절삭 시간만 절반으로 줄여도 전체 리드타임 감소 폭은 극히 작습니다."
+      },
+      {
+        "id": "ch02-ox-02",
+        "type": "ox",
+        "claim": "단일 규격 음료 캔만 24시간 쉬지 않고 전용으로 찍어 내는 스탬핑 라인은 낱개로 셀 수 있어 공정산업이 아닌 이산제품산업에 속하며, 설비 운용 방식으로는 이산제조 내 연속생산으로 분류됩니다.",
+        "prompt": "단일 규격 음료 캔만 24시간 쉬지 않고 전용으로 찍어 내는 스탬핑 라인은 낱개로 셀 수 있어 공정산업이 아닌 이산제품산업에 속하며, 설비 운용 방식으로는 이산제조 내 연속생산으로 분류됩니다.",
+        "answer": "O",
+        "targetAxis": "공정산업 대 이산제품산업과 연속생산 대 배치생산의 직교 2×2 분류",
+        "explanation": "산업 축(공정산업 대 이산제품산업)과 설비 운용 축(연속생산 대 배치생산)은 서로 직교합니다. 캔은 낱개로 셀 수 있어 공정산업이 아닌 이산제품산업이지만, 단일 제품 100 % 전용 무중단 운용이므로 설비 운용 방식은 이산제조 내 연속생산입니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "24시간 멈추지 않고 연속 가동되는 생산라인은 모두 석유화학이나 제지 같은 공정산업에 속한다고 분류축을 혼동하기 쉽습니다.",
+        "refutation": "산업 분류는 산출물을 낱개로 셀 수 있는지(이산 대 공정)를 따지고 운용 방식은 전환 없이 전용 연속 가동하는지(연속 대 배치)를 따지므로, 24시간 캔 라인은 이산제품산업의 연속생산입니다."
+      },
+      {
+        "id": "ch02-ox-03",
+        "type": "ox",
+        "claim": "공정별배치(기능별 구역 배치)는 설비를 놓는 공간적 방식이므로, 저생산 잡숍과 중생산 배치생산뿐 아니라 고생산 수량생산에도 공통으로 적용됩니다.",
+        "prompt": "공정별배치(기능별 구역 배치)는 설비를 놓는 공간적 방식이므로, 저생산 잡숍과 중생산 배치생산뿐 아니라 고생산 수량생산에도 공통으로 적용됩니다.",
+        "answer": "O",
+        "targetAxis": "공장 배치와 생산 방식의 독립성",
+        "explanation": "배치는 설비의 공간적 배치이고 생산 방식은 설비를 쓰는 리듬이므로, 같은 공정별배치가 저생산 잡숍, 중생산 배치생산, 고생산 수량생산에 모두 쓰입니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "공정별배치와 배치생산을 같은 단어가 들어간 동의어로 보고, 공정별배치는 오직 중생산 배치생산에서만 쓰인다고 오해하기 쉽습니다.",
+        "refutation": "공정별배치는 기능별로 기계를 모으는 공간 배치 규칙이고 생산 방식은 작업 리듬이므로, 공정별배치는 저생산 잡숍과 중생산 배치생산뿐 아니라 고생산 수량생산에도 공통으로 적용됩니다."
+      },
+      {
+        "id": "ch02-ox-04",
+        "type": "ox",
+        "claim": "한 공장의 제품군에서 두 모델이 서로 부품을 85 % 이상 공유하는 소프트 다양성 관계라면, 중생산 구간에서는 셀생산보다 공정별배치 기반 배치생산이 셋업 손실을 줄이는 데 더 유리합니다.",
+        "prompt": "한 공장의 제품군에서 두 모델이 서로 부품을 85 % 이상 공유하는 소프트 다양성 관계라면, 중생산 구간에서는 셀생산보다 공정별배치 기반 배치생산이 셋업 손실을 줄이는 데 더 유리합니다.",
+        "answer": "X",
+        "targetAxis": "중생산 구간의 하드 대 소프트 다양성 분기",
+        "explanation": "중생산 구간에서 공통 부품이 많은 소프트 다양성에는 비슷한 부품군을 한 묶음 기계로 처리하는 셀생산(셀배치)이 배치생산보다 셋업 손실과 이동을 크게 줄입니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "중생산 구간에서는 부품 간 공통성과 무관하게 기능별 기계 배치인 배치생산이 항상 가장 유연하고 효율적이라고 생각하기 쉽습니다.",
+        "refutation": "공통 부품 비율이 높은 소프트 다양성 부품군을 중생산할 때는 공정별배치로 길게 이동시키는 배치생산보다 유사 부품을 전담 처리하는 셀생산과 셀배치가 셋업 손실을 크게 줄입니다."
+      },
+      {
+        "id": "ch02-ox-05",
+        "type": "ox",
+        "claim": "부품의 상당 비율을 외부에서 구매해 조립만 하는 공장에 전량 사내 제작을 가정한 평균값 간편식을 그대로 대입하면, 사내 가공 부품 수와 필요 작업자 수가 실제보다 과대 추정됩니다.",
+        "prompt": "부품의 상당 비율을 외부에서 구매해 조립만 하는 공장에 전량 사내 제작을 가정한 평균값 간편식을 그대로 대입하면, 사내 가공 부품 수와 필요 작업자 수가 실제보다 과대 추정됩니다.",
+        "answer": "O",
+        "targetAxis": "평균값 간편식의 전량 사내 제조 전제와 외주 보정",
+        "explanation": "평균값 간편식 \\(n_{pf} = P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}}\\)은 모든 부품을 사내 제작한다는 전제이므로, 외주 구매 몫을 빼지 않으면 사내 가공 부하와 인력이 과대 계산됩니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "완제품에 들어가는 총 부품 수를 알면 외주 구매 여부와 상관없이 사내 가공 부하와 필요 인력을 바로 정확히 산정할 수 있다고 오해하기 쉽습니다.",
+        "refutation": "평균값 간편식은 모든 부품을 사내에서 제작한다는 전제 위에 세워지므로, 외부 구매 비율을 차감하지 않으면 사내 가공 부품 수와 작업자 수가 실제보다 크게 과대 추정됩니다."
+      },
+      {
+        "id": "ch02-ox-06",
+        "type": "ox",
+        "claim": "집중공장은 설비 가동률을 극대화하기 위해 기존 공정이나 크레인 중량 한계를 벗어난 주문이라도 최대한 폭넓게 수주해 다품종을 한 공장에 모으는 전략입니다.",
+        "prompt": "집중공장은 설비 가동률을 극대화하기 위해 기존 공정이나 크레인 중량 한계를 벗어난 주문이라도 최대한 폭넓게 수주해 다품종을 한 공장에 모으는 전략입니다.",
+        "answer": "X",
+        "targetAxis": "집중공장의 능력 범위 제한 원리",
+        "explanation": "집중공장은 기술적 가공능력, 물리적 크기·무게, 생산능력의 범위를 의도적으로 좁혀 약 500명 이하 규모로 핵심 제품과 공정에 특화하는 전략입니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "집중공장 전략을 설비 가동률을 높이기 위해 다양한 규격과 중량의 주문을 가리지 않고 한 공장에 모으는 방식이라고 정반대로 해석하기 쉽습니다.",
+        "refutation": "집중공장은 기술적 공정 범위와 물리적 크기 및 중량 한계, 생산능력 범위를 의도적으로 좁혀 핵심 제품군에 전문화함으로써 복잡도 비용을 낮추는 운영 전략입니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch02-bogi-01",
+        "type": "bogi",
+        "stem": "연간 생산량 3,000대 규모의 자전거 부품 공장이 두 제품 스타일 A(2,000대, 대당 부품 40개, 사내 제작 50 %)와 B(1,000대, 대당 부품 80개, 사내 제작 80 %)를 운영하고 있습니다. 이 공장에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "제품 A와 B의 사내 제작 부품 수를 정확히 합산하면 A가 40,000개, B가 64,000개로 총 104,000개이며, 전량 사내 평균 간편식을 그대로 쓰면 실제 사내 제작량보다 과대 추정됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "프레스나 단조로 금속의 응력 상태가 항복 조건에 이르도록 하중을 가해 부품을 성형하는 공정은 여분의 칩을 깎아 내는 재료제거가공에 해당합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "만약 이 공장이 닮은 부품들을 한 셀에 묶어 이동과 대기를 줄이려 한다면, Merchant 관찰상 체류 시간의 95 %를 차지하는 비가공 시간 비중을 직접 공략하는 셈입니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "공장 내 자재 취급과 검사·시험은 정보를 다루는 활동이므로 물리적 설비 활동인 가공·조립과 달리 제조지원시스템에만 속합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄷ",
+          "ㄱ, ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 2,
+        "explanation": "ㄱ은 참입니다: A 사내 2000×40×0.5=40,000, B 사내 1000×80×0.8=64,000, 합계 104,000개이며, 외주분까지 포함한 전체는 2000×40+1000×80=160,000개입니다. 두 평균을 곱한 간편식 2×1500×60=180,000개는 근삿값입니다. ㄴ은 거짓입니다: 항복 후 소성변형으로 칩 없이 형상을 바꾸면 변형가공입니다. ㄷ은 참입니다: 배치 공장 체류 시간의 약 95 %가 이동과 대기이므로 셀 배치로 이동·대기를 줄이는 것이 핵심 병목을 겨냥합니다. ㄹ은 거짓입니다: 자재 취급과 검사·시험은 제품에 직접 닿는 물리적 설비 활동이며, 정보 활동은 조정·통제입니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "소성변형 가공을 절삭과 같은 재료제거가공으로 보거나, 자재 취급과 검사를 물리적 설비가 아닌 제조지원시스템 정보 활동으로 혼동하기 쉽습니다.",
+        "refutation": "칩 없이 응력으로 형상을 바꾸는 공정은 변형가공이고 자재 취급과 검사는 제품에 직접 닿는 물리적 설비 활동이며, 외주 비율이 섞인 공장은 사내 제작 비율을 곱해 정확히 합산해야 합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch02-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "한 중견 기계부품 공장의 개선안 보고서에 다음 세 항목이 포함되었습니다. ① 연간 2,500개 규모로 공통 부품 비율이 85 %인 유사 샤프트 6종을 생산하는데, 중생산이므로 공정별배치 기반 배치생산으로만 운용해야 한다는 항목, ② 모델별 생산량과 부품 수, 외주 비율 및 공정별 표준 인시가 크게 다른 제품군에 전량 사내 평균값 간편식을 그대로 적용해 필요 작업자 수를 산정한 항목, ③ 공장 전체 리드타임을 절반으로 줄이기 위해 이동·대기 구조는 둔 채 고속 절삭 공구만 도입하겠다는 항목입니다. ① 생산량·다양성 기준에 따른 항목 ①의 설비·배치 교정, ② 평균 간편식의 두 전제 위반에 근거한 항목 ②의 오차 원인과 직접 작업자 수 계산 절차, ③ Merchant 체류 시간 분포에 근거한 항목 ③의 한계와 대안을 각각 서술하시오.",
+        "modelAnswer": "첫째, 연간 2,500개는 중생산 구간(100~10,000개)이며 공통 부품 비율 85 %는 소프트 다양성에 해당합니다. 중생산에서 하드 다양성이면 배치생산(공정별배치)을 쓰지만, 소프트 다양성에서는 비슷한 부품군을 한 묶음 기계로 처리하는 셀생산(셀배치)이 셋업 전환 손실과 이동 시간을 크게 줄여 훨씬 유리합니다. 둘째, 평균값 간편식 \\(n_{pf} = P Q_{\\mathrm{avg}} n_{p,\\mathrm{avg}}\\)은 모든 부품을 사내 제작하고 모델 간 편차가 작다는 두 전제 위에 서 있습니다. 구매 부품까지 포함하면 사내 물량이 부풀지만, 생산량과 부품 수의 산술평균을 곱한 값은 두 변수의 공분산이 양수이면 실제 곱의 평균보다 작고 음수이면 큽니다. 모델별 연간 생산량과 제품 한 개당 사내 제작 부품 수로 부품별 사내 생산량을 구합니다. 각 부품의 사내 생산량에 공정별 표준 직접 인시를 곱해 모두 더한 다음, 연간 총인시를 작업자 한 명의 연간 가용시간으로 나누고 정수 인원이 필요하면 올림합니다. 셋째, 배치생산 기계공장에서 이동·대기는 전체 체류 시간의 약 95 %이고 실제 절삭은 1.5 %(기계 위 5 % 중 30 %)에 불과합니다. 따라서 절삭 속도만 높여서는 리드타임 개선 폭이 극히 작으며, 셀 배치 전환과 자재 취급·대기 시간 축소를 우선 추진해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [중생산 소프트 다양성 설비·배치 교정] 연 2,500개(중생산) + 공통 부품 85 %(소프트 다양성) 판정 → 공정별 배치생산이 아니라 그룹테크놀로지 기반 셀생산(셀배치)으로 전환해야 셋업·이동 손실이 줄어듦을 밝힙니다.",
+          "[1점] [간편식 오차 원인·정확 합산 교정] 외주 물량 혼입과 평균끼리의 곱이 만드는 오차를 구별함 → 모델별 사내 제작 수량에 공정별 표준 직접 인시를 곱해 합산하고 한 명의 연간 가용시간으로 나눠 필요 인원을 산정합니다.",
+          "[1점] [Merchant 95 % 병목 진단·대안] 체류 시간의 95 %가 이동·대기이고 실제 절삭은 1.5 %뿐임 → 절삭 고속화만으로는 리드타임 단축 효과가 미미하므로 자재 취급과 대기·로딩 시간을 줄이는 대안을 제시합니다."
+        ],
+        "acceptedEquivalents": [
+          "1번 항목에서 '하드 다양성은 배치생산, 소프트 다양성은 셀생산으로 분기' 비교 서술 인정",
+          "모델·부품별로 구매분을 제외한 연간 사내 물량에 부품당 표준 직접 인시의 합을 곱해 더한 후 1인당 연간 가용시간으로 나누는 동치식 인정",
+          "3번 항목에서 '절삭 시간을 절반으로 줄여도 전체 시간 감소는 약 0.75 %p 수준' 수치 근거 인정"
+        ],
+        "negativeConstraints": [
+          "공통 부품 85 %를 하드 다양성으로 분류하거나 중생산이므로 무조건 배치생산·고정위치배치가 맞다고 쓰면 1번 항목 0점 처리",
+          "외주 부품이 섞여도 평균값 간편식을 그대로 쓰면 사내 작업자 수가 정확히 나온다고 쓰면 2번 항목 0점 처리",
+          "실제 절삭 시간이 전체 체류 시간의 대부분을 차지하므로 고속 절삭만으로 리드타임이 절반 가까이 준다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "소프트 다양성",
+          "셀생산",
+          "표준 직접 인시 합산",
+          "외주 비율",
+          "이동과 대기 95 %",
+          "실제 절삭 1.5 %"
+        ],
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1290 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A2-conservation-balance",
+  "stageLayout": "twin-chalkboard",
+  "semesterLabel": "3학년 1학기",
+  "promptLanguage": "ko",
+  "subject": "열전달",
+  "chapterNumber": 8,
+  "chapterTitle": "내부유동 (Internal Flow)",
+  "chapterIntro": {
+    "summary": "[[ch06:sec-6-1|6장]]과 [[ch07:sec-7-2|7장]]은 물체 바깥을 유체가 지나가는 외부유동을 다뤘습니다. 이 장은 관이나 덕트처럼 벽으로 완전히 둘러싸인 통로 안쪽을 흐르는 내부유동을 다룹니다. 자유흐름이 사라지는 순간부터 평균속도와 평균온도, 열적 완전발달, 등열유속·등온 에너지수지를 새로 정립합니다.",
+    "misconception": "열적으로 완전발달했다고 유체 온도가 일정하게 멈추는 것은 아닙니다. 완전발달은 단면 무차원 온도 분포 모양이 안 바뀐다는 뜻이고, 평균온도 \\(T_m\\)은 열을 주고받는 한 하류로 가며 계속 변합니다.",
+    "question": "외부유동에서는 대류계수가 하류로 갈수록 계속 작아지는데, 내부유동의 완전발달 구간에서는 왜 대류계수가 위치에 무관한 상수가 되나요?",
+    "prerequisite": "[[ch06:sec-6-4|6장]]의 대류계수·무차원수 개념과 [[ch03:sec-3-1|3장]]의 검사체적 에너지수지를 압니다.",
+    "nextLink": "[[ch09:sec-9-1|9장]](자연대류)으로 이어집니다. 7장과 8장은 외부 동력으로 유동이 생기는 강제대류만 다뤘고, 9장은 부력만으로 유동이 생기는 자연대류를 다룹니다."
+  },
+  "keywords": [
+    "평균속도",
+    "완전발달 유동",
+    "임계 Reynolds 수",
+    "평균온도",
+    "열적 완전발달",
+    "등열유속 경계조건",
+    "등온 경계조건",
+    "층류 Nusselt 수"
+  ],
+  "learningObjectives": [
+    {
+      "id": "ch08-lo1",
+      "statement": "관유동의 평균속도와 완전발달 조건을 정의하고, 임계 Reynolds 수로 층류와 난류를 구분할 수 있습니다.",
+      "relatedSections": [
+        "sec-8-1"
+      ],
+      "relatedFormulas": [],
+      "text": "관유동의 평균속도와 완전발달 조건을 정의하고, 임계 Reynolds 수로 층류와 난류를 구분할 수 있습니다."
+    },
+    {
+      "id": "ch08-lo2",
+      "statement": "평균온도를 정의하고, 내부유동에서 Newton의 냉각법칙이 자유흐름 온도 대신 평균온도를 쓰는 이유를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-8-2"
+      ],
+      "relatedFormulas": [],
+      "text": "평균온도를 정의하고, 내부유동에서 Newton의 냉각법칙이 자유흐름 온도 대신 평균온도를 쓰는 이유를 설명할 수 있습니다."
+    },
+    {
+      "id": "ch08-lo3",
+      "statement": "등열유속과 등온 표면조건 각각에서 평균온도가 축방향으로 어떻게 변하는지 에너지수지로 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-8-3"
+      ],
+      "relatedFormulas": [],
+      "text": "등열유속과 등온 표면조건 각각에서 평균온도가 축방향으로 어떻게 변하는지 에너지수지로 구할 수 있습니다."
+    },
+    {
+      "id": "ch08-lo4",
+      "statement": "층류, 완전발달, 원형관 조건에서 등열유속과 등온 표면의 Nusselt 수가 각각 상수로 정해진다는 것을 압니다.",
+      "relatedSections": [
+        "sec-8-4"
+      ],
+      "relatedFormulas": [],
+      "text": "층류, 완전발달, 원형관 조건에서 등열유속과 등온 표면의 Nusselt 수가 각각 상수로 정해진다는 것을 압니다."
+    }
+  ],
+  "summary": "관 내부유동은 평균속도 \\(u_m\\)과 평균온도 \\(T_m\\)을 대표량으로 쓰고 \\(Re_{D,c} \\approx 2300\\)으로 층류·난류를 가릅니다. 열적 완전발달 구간에서는 무차원 온도 분포 모양이 불변이어서 국소 대류계수가 상수가 되며, 등열유속 벽은 \\(T_m(x)\\)가 선형(층류 \\(Nu_D = 4.36\\)), 등온 벽은 지수 수렴(층류 \\(Nu_D = 3.66\\), NTU 및 \\(\\Delta T_{lm}\\)), 완전발달 난류는 Dittus-Boelter 상관식을 적용합니다.",
+  "referenceVault": {
+    "title": "8장 내부유동 에너지수지와 완전발달 상관식 핵심 참조표",
+    "headers": [
+      "구분",
+      "핵심 식",
+      "물리·경계조건",
+      "적용 주의점"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식",
+      "물리·경계조건",
+      "적용 주의점"
+    ],
+    "rows": [
+      [
+        "관 전체 에너지수지",
+        "\\(q_{\\mathrm{conv}} = \\dot{m}c_p(T_{m,o} - T_{m,i})\\)",
+        "모든 표면 조건 보편 성립",
+        "물성은 구간 평균온도 \\(\\bar{T}_m\\) 기준"
+      ],
+      [
+        "등온 벽 NTU 직산식",
+        "\\(\\frac{T_s - T_{m,o}}{T_s - T_{m,i}} = \\exp\\left(-\\frac{\\pi D L \\bar{h}}{\\dot{m}c_p}\\right)\\)",
+        "등온 벽 \\(T_s\\) 일정",
+        "\\(\\Delta T_{lm}\\) 에너지수지와 정확 동치"
+      ],
+      [
+        "층류 완전발달 원관",
+        "\\(Nu_D = 4.36\\ (q_s''\\ \\text{일정}),\\quad 3.66\\ (T_s\\ \\text{일정})\\)",
+        "\\(Re_D < 2300\\), 완전발달",
+        "열적 입구 구간에는 상수보다 큼"
+      ],
+      [
+        "Dittus-Boelter 난류",
+        "\\(Nu_D = 0.023Re_D^{\\frac{4}{5}}Pr^n\\)",
+        "\\(Re_D \\ge 10000\\), \\(0.6 \\le Pr \\le 160\\), \\(\\frac{L}{D} \\ge 10\\), 매끄러운 관",
+        "유체 가열 \\(n=0.4\\), 냉각 \\(n=0.3\\); 작거나 중간 수준의 온도차"
+      ]
+    ]
+  },
+  "stageAssets": {
+    "causal-ch08-internal": {
+      "id": "causal-ch08-internal",
+      "targetSection": "sec-8-1",
+      "driver": "causal-board",
+      "tabLabel": "내부유동 해석 결정 보드",
+      "title": "관내 평균속도·Re 판정에서 열적 완전발달, 등열유속/등온 에너지수지, 상수·난류 Nu 선택까지",
+      "states": [
+        {
+          "btn": "1. 평균속도와 천이",
+          "chain": "자유흐름 부재 → 단면 질량유량 대표 평균속도 \\(u_m = \\frac{\\dot{m}}{\\rho A_c}\\) → 원관 임계 \\(Re_{D,c} \\approx 2300\\)으로 층류·난류 분기",
+          "chunks": [
+            "Re_D = \\frac{\\rho u_m D}{\\mu} = \\frac{4\\dot{m}}{\\pi D \\mu},\\quad x_{fd,h} \\approx 0.05Re_D D"
+          ],
+          "note": "비원형 덕트는 수력지름 \\(D_h = \\frac{4A_c}{P}\\)을 특성길이로 사용합니다."
+        },
+        {
+          "btn": "2. 평균온도와 상수 h",
+          "chain": "단면 에너지 이류 대표 평균온도 \\(T_m\\) → 열적 완전발달 시 무차원 온도 분포 모양 불변 → 국소 대류계수 \\(h\\) 상수 고정",
+          "chunks": [
+            "q_s'' = h(T_s - T_m),\\quad \\frac{\\partial}{\\partial x}\\!\\left(\\frac{T_s - T}{T_s - T_m}\\right) = 0"
+          ],
+          "note": "평균온도 \\(T_m\\)은 하류로 가며 계속 변하지만 벽면 구배와의 비율이 일정해 \\(h\\)가 상수로 남습니다."
+        },
+        {
+          "btn": "3. 경계조건별 에너지수지",
+          "chain": "등열유속(\\(q_s''\\) 일정) → \\(T_m(x)\\) 직선 선형 상승 / 등온 벽(\\(T_s\\) 일정) → \\(T_m(x)\\) 지수 수렴(NTU 또는 \\(\\Delta T_{lm}\\))",
+          "chunks": [
+            "q = \\dot{m}c_p(T_{m,o} - T_{m,i}),\\quad \\frac{T_s - T_{m,o}}{T_s - T_{m,i}} = \\exp(-\\mathrm{NTU})"
+          ],
+          "note": "관 전체 에너지수지 \\(q = \\dot{m}c_p(T_{m,o} - T_{m,i})\\)는 표면 경계조건과 무관하게 항상 성립합니다."
+        },
+        {
+          "btn": "4. 완전발달 \\(Nu_D\\)",
+          "chain": "원관 층류 완전발달: 등열유속 4.36 대 등온 벽 3.66 / 난류(\\(Re_D > 10^4\\)): Dittus-Boelter(가열 0.4, 냉각 0.3)",
+          "chunks": [
+            "Nu_D = 4.36\\ \\text{or}\\ 3.66,\\quad Nu_D = 0.023Re_D^{\\frac{4}{5}}Pr^n"
+          ],
+          "note": "내부유동 물성은 입·출구 평균온도의 산술평균 \\(\\bar{T}_m = \\frac{T_{m,i}+T_{m,o}}{2}\\)에서 평가합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-8-1",
+        "num": "8.1절",
+        "heading": "유체역학적 고려사항 — 평균속도와 완전발달",
+        "topicTag": "평균속도와 관내 Re",
+        "legacyAnchors": [
+          "sec-8-1"
+        ],
+        "defaultAsset": "fig-ch08-velocity-development",
+        "assets": [
+          "fig-ch08-velocity-development",
+          "fig-ch08-annulus-force",
+          "causal-ch08-internal"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch08-velocity-development",
+            "kind": "conceptual",
+            "title": "관유동의 속도 발달",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 21.7 640 279.5' role='img' data-gen='svg_tbfig' aria-label='관유동의 속도 발달. 입구에서 균일 속도 u_m 으로 들어온 유체는 벽면에서 위로 볼록한 곡률로 자라는 속도 경계층이 수력 입구길이 x_fd,h 에서 중심축에 합쳐지며 포물선 완전발달 분포가 된다'><line x1='84.0' y1='66.0' x2='588.0' y2='66.0' stroke='#3a4252' stroke-width='3.0'/><line x1='84.0' y1='214.0' x2='588.0' y2='214.0' stroke='#3a4252' stroke-width='3.0'/><line class='guide' x1='84.0' y1='140.0' x2='588.0' y2='140.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='10 3 2 3'/><text x='552.0' y='126.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>중심축</text><polyline class='guide' points='84.0,66.0 87.8,74.8 91.7,78.5 95.5,81.3 99.3,83.7 103.1,85.8 107.0,87.7 110.8,89.4 114.6,91.0 118.5,92.5 122.3,94.0 126.1,95.3 129.9,96.6 133.8,97.9 137.6,99.1 141.4,100.3 145.3,101.4 149.1,102.5 152.9,103.5 156.7,104.6 160.6,105.6 164.4,106.5 168.2,107.5 172.1,108.4 175.9,109.3 179.7,110.2 183.5,111.1 187.4,112.0 191.2,112.8 195.0,113.6 198.9,114.4 202.7,115.2 206.5,116.0 210.3,116.8 214.2,117.6 218.0,118.3 221.8,119.1 225.7,119.8 229.5,120.5 233.3,121.2 237.1,121.9 241.0,122.6 244.8,123.3 248.6,124.0 252.5,124.7 256.3,125.3 260.1,126.0 263.9,126.6 267.8,127.3 271.6,127.9 275.4,128.5 279.3,129.2 283.1,129.8 286.9,130.4 290.7,131.0 294.6,131.6 298.4,132.2 302.2,132.8 306.1,133.4 309.9,133.9 313.7,134.5 317.5,135.1 321.4,135.6 325.2,136.2 329.0,136.8 332.9,137.3 336.7,137.9 340.5,138.4 344.3,138.9 348.2,139.5 352.0,140.0' fill='none' stroke='#0072B2' stroke-width='2.0' stroke-linejoin='round' stroke-dasharray='8 4'/><polyline class='guide' points='84.0,214.0 87.8,205.2 91.7,201.5 95.5,198.7 99.3,196.3 103.1,194.2 107.0,192.3 110.8,190.6 114.6,189.0 118.5,187.5 122.3,186.0 126.1,184.7 129.9,183.4 133.8,182.1 137.6,180.9 141.4,179.7 145.3,178.6 149.1,177.5 152.9,176.5 156.7,175.4 160.6,174.4 164.4,173.5 168.2,172.5 172.1,171.6 175.9,170.7 179.7,169.8 183.5,168.9 187.4,168.0 191.2,167.2 195.0,166.4 198.9,165.6 202.7,164.8 206.5,164.0 210.3,163.2 214.2,162.4 218.0,161.7 221.8,160.9 225.7,160.2 229.5,159.5 233.3,158.8 237.1,158.1 241.0,157.4 244.8,156.7 248.6,156.0 252.5,155.3 256.3,154.7 260.1,154.0 263.9,153.4 267.8,152.7 271.6,152.1 275.4,151.5 279.3,150.8 283.1,150.2 286.9,149.6 290.7,149.0 294.6,148.4 298.4,147.8 302.2,147.2 306.1,146.6 309.9,146.1 313.7,145.5 317.5,144.9 321.4,144.4 325.2,143.8 329.0,143.2 332.9,142.7 336.7,142.1 340.5,141.6 344.3,141.1 348.2,140.5 352.0,140.0' fill='none' stroke='#0072B2' stroke-width='2.0' stroke-linejoin='round' stroke-dasharray='8 4'/><line x1='102.0' y1='66.0' x2='102.0' y2='214.0' stroke='#8b929c' stroke-width='1.0'/><line x1='102.0' y1='90.0' x2='127.0' y2='90.0' stroke='#0072B2' stroke-width='1.7'/><path d='M136.00 90.00 L127.00 94.50 L127.00 85.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='102.0' y1='118.0' x2='127.0' y2='118.0' stroke='#0072B2' stroke-width='1.7'/><path d='M136.00 118.00 L127.00 122.50 L127.00 113.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='102.0' y1='162.0' x2='127.0' y2='162.0' stroke='#0072B2' stroke-width='1.7'/><path d='M136.00 162.00 L127.00 166.50 L127.00 157.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='102.0' y1='190.0' x2='127.0' y2='190.0' stroke='#0072B2' stroke-width='1.7'/><path d='M136.00 190.00 L127.00 194.50 L127.00 185.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='126.0' y='44.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>균일 속도 u<tspan dy='2.5' font-size='84%'>m</tspan></text><line x1='446.0' y1='66.0' x2='446.0' y2='214.0' stroke='#8b929c' stroke-width='1.0'/><polyline points='446.0,66.0 453.2,69.7 460.1,73.4 466.5,77.1 472.6,80.8 478.4,84.5 483.7,88.2 488.7,91.9 493.4,95.6 497.6,99.3 501.5,103.0 505.0,106.7 508.2,110.4 510.9,114.1 513.3,117.8 515.4,121.5 517.0,125.2 518.3,128.9 519.3,132.6 519.8,136.3 520.0,140.0 519.8,143.7 519.3,147.4 518.3,151.1 517.0,154.8 515.4,158.5 513.3,162.2 510.9,165.9 508.2,169.6 505.0,173.3 501.5,177.0 497.6,180.7 493.4,184.4 488.7,188.1 483.7,191.8 478.4,195.5 472.6,199.2 466.5,202.9 460.1,206.6 453.2,210.3 446.0,214.0' fill='none' stroke='#0072B2' stroke-width='2.2' stroke-linejoin='round'/><line x1='446.0' y1='92.0' x2='479.9' y2='92.0' stroke='#0072B2' stroke-width='1.7'/><path d='M488.86 92.00 L479.86 96.50 L479.86 87.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='446.0' y1='120.0' x2='505.6' y2='120.0' stroke='#0072B2' stroke-width='1.7'/><path d='M514.59 120.00 L505.59 124.50 L505.59 115.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='446.0' y1='160.0' x2='505.6' y2='160.0' stroke='#0072B2' stroke-width='1.7'/><path d='M514.59 160.00 L505.59 164.50 L505.59 155.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='446.0' y1='188.0' x2='479.9' y2='188.0' stroke='#0072B2' stroke-width='1.7'/><path d='M488.86 188.00 L479.86 192.50 L479.86 183.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='488.0' y='44.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>완전발달 (포물선)</text><line class='guide' x1='352.0' y1='50.0' x2='352.0' y2='214.0' stroke='#3a4252' stroke-width='1.2' stroke-dasharray='4 3'/><g class='dim'>\n  <line x1='84.00' y1='226.55' x2='84.00' y2='258.46' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='352.00' y1='226.55' x2='352.00' y2='258.46' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='100.21' y1='248.00' x2='335.79' y2='248.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M84.00 248.00 L100.21 243.62 L100.21 252.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M352.00 248.00 L335.79 252.38 L335.79 243.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='218.00' y='242.33' font-size='15.8' fill='#2c3a44' text-anchor='middle'>x<tspan dy='2.5' font-size='84%'>fd,h</tspan></text>\n</g><g class='dim'>\n  <line x1='71.45' y1='66.00' x2='43.54' y2='66.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='71.45' y1='214.00' x2='43.54' y2='214.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='54.00' y1='82.21' x2='54.00' y2='197.79' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M54.00 66.00 L58.38 82.21 L49.62 82.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M54.00 214.00 L49.62 197.79 L58.38 197.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='48.33' y='140.00' font-size='15.8' fill='#2c3a44' text-anchor='middle' transform='rotate(-90 48.33 140.00)'>D</text>\n</g><text x='320.0' y='288.0' font-size='13.40' fill='#5b6470' text-anchor='middle'>입구에서 자란 속도 경계층이 수력 입구길이에서 중심에 합쳐지면 속도 분포가 일정해집니다</text></svg>",
+            "rationale": "'속도 분포가 완전발달한다'는 말만으로는 그 모양이 어떻게 바뀌는지 알 수 없다. 입구의 균일한 속도 분포와 하류의 포물선 분포를 나란히 그리면 두 상태의 차이가 눈으로 확인된다.",
+            "afterParagraph": 2,
+            "groundClass": "process"
+          },
+          {
+            "id": "fig-ch08-annulus-force",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "고리 요소의 힘 평형 — 압력과 전단",
+            "anchorText": "**2. 유체역학적 완전발달**",
+            "svg": "<svg data-gen='열전달/tbh6-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 50.0 640 252.4' role='img' aria-label='완전발달 관유동의 고리 요소 힘 평형. 반지름 r ~ r + dr, 길이 dx 인 고리에 왼쪽 면 압력 p, 오른쪽 면 p + (dp/dx)dx 가 넓이 2πr dr 에 걸리고, 안쪽 면 r 과 바깥쪽 면 r + dr 에 전단응력 τ 가 걸린다. 두 힘의 평형에서 속도 분포가 나온다'><line x1='60.0' y1='60.0' x2='580.0' y2='60.0' stroke='#3a4252' stroke-width='3.0'/><line class='guide' x1='60.0' y1='260.0' x2='380.0' y2='260.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='10 3 2 3'/><line class='guide' x1='428.0' y1='260.0' x2='580.0' y2='260.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='10 3 2 3'/><rect data-group=\"body\" x='260.0' y='140.0' width='120.0' height='60.0' fill='#dbe6f1' stroke='#3a4252' stroke-width='1.8'/><line x1='190.0' y1='156.0' x2='244.0' y2='156.0' stroke='#D55E00' stroke-width='2.4'/><path d='M256.00 156.00 L244.00 162.00 L244.00 150.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='450.0' y1='156.0' x2='396.0' y2='156.0' stroke='#D55E00' stroke-width='2.4'/><path d='M384.00 156.00 L396.00 150.00 L396.00 162.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><g class='frac'><text x='483.69' y='162' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='end' fill='#D55E00'>p +</text><g class='frac'><text x='507.23' y='152.11' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#D55E00'>dp</text><line x1='494.95' y1='158.19' x2='519.52' y2='158.19' stroke='#D55E00' stroke-width='1.02' stroke-linecap='butt'/><text x='507.23' y='175.45' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#D55E00'>dx</text></g><text x='530.78' y='162' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='start' fill='#D55E00'>dx</text></g><line x1='310.0' y1='132.0' x2='280.0' y2='132.0' stroke='#0072B2' stroke-width='1.8'/><path d='M270.00 132.00 L280.00 127.00 L280.00 137.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='270.0' y1='208.0' x2='300.0' y2='208.0' stroke='#0072B2' stroke-width='1.8'/><path d='M310.00 208.00 L300.00 213.00 L300.00 203.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='370.0' y1='132.0' x2='340.0' y2='132.0' stroke='#0072B2' stroke-width='1.8'/><path d='M330.00 132.00 L340.00 127.00 L340.00 137.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='330.0' y1='208.0' x2='360.0' y2='208.0' stroke='#0072B2' stroke-width='1.8'/><path d='M370.00 208.00 L360.00 213.00 L360.00 203.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='114.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>τ (r + dr 면)</text><text x='320.0' y='232.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>τ (r 면)</text><g data-group=\"dim\" class='dim'>\n  <line x1='392.19' y1='200' x2='420.16' y2='200' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='392.19' y1='260' x2='420.16' y2='260' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='410.00' y1='183.79' x2='410.00' y2='276.21' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='410.00' y1='183.79' x2='410.00' y2='167.58' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='410.00' y1='276.21' x2='410.00' y2='292.42' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M410.00 200.00 L405.62 183.79 L414.38 183.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M410.00 260.00 L414.38 276.21 L405.62 276.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='398.00' y='235' font-size='15.8' fill='#2c3a44' text-anchor='end'>r</text>\n</g><g data-group=\"dim\" class='dim'>\n  <line x1='247.81' y1='140' x2='223.84' y2='140' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='247.81' y1='200' x2='223.84' y2='200' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='234.00' y1='123.79' x2='234.00' y2='216.21' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='234.00' y1='123.79' x2='234.00' y2='107.58' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='234.00' y1='216.21' x2='234.00' y2='232.42' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M234.00 140.00 L229.62 123.79 L238.38 123.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M234.00 200.00 L238.38 216.21 L229.62 216.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='222.00' y='183' font-size='15.8' fill='#2c3a44' text-anchor='end'>dr</text>\n</g><g data-group=\"dim\" class='dim'>\n  <line x1='260' y1='127.81' x2='260' y2='71.84' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='380' y1='127.81' x2='380' y2='71.84' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='276.21' y1='82.00' x2='363.79' y2='82.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M260.00 82.00 L276.21 77.62 L276.21 86.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M380.00 82.00 L363.79 86.38 L363.79 77.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='320.00' y='76.33' font-size='15.8' fill='#2c3a44' text-anchor='middle'>dx</text>\n</g><text x='179.3' y='160.3' font-size='15.8' fill='#D55E00' text-anchor='middle'>p</text><text x='500.0' y='247.2' font-size='15.8' fill='#5b6470' text-anchor='middle'>중심축</text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 8.2 의 생각을 우리 그림으로 다시 그림(fa_tbH6). 완전발달 속도 분포를 낳는 힘 평형을 관 반쪽 단면의 고리 요소로 그렸다.",
+            "afterParagraph": 3
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-8-1-b1",
+            "anchor": "관 내부유동에는 자유흐름이 없으므로 질량유량과 일치하는 평균속도 \\(u_m\\)을 정의하며, 속도 경계층이 관 중심에서 합쳐지면 포물선 완전발달 분포에 도달합니다.",
+            "prose": "관이나 덕트 안에서는 벽면에서 자란 속도 경계층이 관 중심에서 만나 외부 자유흐름(\\(u_\\infty\\)) 자체가 사라집니다. 따라서 단면 전체의 질량유량을 대표하는 **평균속도** \\(u_m\\)을 정의합니다.\n\n\\(\\dot{m} = \\rho u_m A_c \\Rightarrow u_m = \\frac{\\dot{m}}{\\rho A_c}\\)\n\n입구에서 경계층이 중심에 합쳐져 축방향 속도 분포 모양이 더 이상 변하지 않는 구간이 **유체역학적 완전발달 영역**이며, 층류 원형관에서는 고리 요소의 압력-전단 힘 평형으로부터 포물선 속도 분포가 도출됩니다.",
+            "stageState": {
+              "assetId": "fig-ch08-velocity-development"
+            }
+          },
+          {
+            "id": "sec-8-1-b2",
+            "anchor": "원형관 천이는 \\(Re_D = \\frac{\\rho u_m D}{\\mu} \\approx 2300\\)에서 시작되며, 층류 수력 입구길이는 \\(x_{fd,h} \\approx 0.05Re_D D\\)로 \\(Re_D\\)에 비례합니다.",
+            "prose": "유체의 점성(흐름에 저항하는 끈적임)과 관성력의 비인 관내 Reynolds 수는 안지름 \\(D\\)를 특성길이로 삼습니다.\n\n\\(Re_D = \\frac{\\rho u_m D}{\\mu} = \\frac{4\\dot{m}}{\\pi D \\mu}\\)\n\n원형관에서는 \\(Re_{D,c} \\approx 2300\\) 부근에서 층류에서 난류로 천이가 시작되고, 층류 수력 입구길이는 \\(x_{fd,h} \\approx 0.05Re_D D\\)로 \\(Re_D\\)에 비례해 길어집니다.",
+            "stageState": {
+              "assetId": "fig-ch08-annulus-force"
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch08-s1-01",
+            "title": "원형관 오일 유동의 층류 판정",
+            "prompt": "오일(\\(\\rho = 850\\,\\mathrm{kg/m^3}\\), \\(\\mu = 0.01\\,\\mathrm{N\\cdot s/m^2}\\))이 지름 \\(0.025\\,\\mathrm{m}\\) 관을 \\(u_m = 0.4\\,\\mathrm{m/s}\\)로 흐를 때 층류인가요?",
+            "answer": "\\(Re_D = \\frac{850 \\times 0.4 \\times 0.025}{0.01} = 850 < 2300\\)이므로 층류입니다."
+          },
+          {
+            "id": "wu-ch08-s1-02",
+            "title": "층류 유량 2배 증가 시 수력 입구길이",
+            "prompt": "같은 관과 유체에서 층류가 유지되는 범위 안에서 유량을 2배로 늘리면 유체역학적 입구길이는 몇 배가 되나요?",
+            "answer": "2배가 됩니다. 평균속도와 \\(Re_D\\)가 2배가 되고 층류 입구길이는 \\(Re_D\\)에 비례하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "원형관 유동 영역 판정과 특성길이 선택",
+          "prompt": "질량유량 \\(\\dot{m}\\)이 주어진 원형관 내부유동에서 (1) \\(Re_D\\)를 가장 빠르게 구하는 식과 (2) 층류·난류 경계 기준값을 고르시오.",
+          "slot1Label": "① 질량유량 \\(\\dot{m}\\), 지름 \\(D\\), 점성계수 \\(\\mu\\)로 \\(Re_D\\) 산정",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "관 길이 \\(L\\)을 곱한 \\(Re_L = \\frac{\\rho u_m L}{\\mu}\\)로 계산"
+            },
+            {
+              "id": "b",
+              "label": "\\(Re_D = \\frac{4\\dot{m}}{\\pi D \\mu}\\)로 바로 계산"
+            },
+            {
+              "id": "c",
+              "label": "단면적과 같은 반지름 제곱 \\(r^2\\)을 분자에 넣어 계산"
+            }
+          ],
+          "slot2Label": "② 원형관 내부유동의 대표 임계 Reynolds 수",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "\\(Re_{D,c} \\approx 5 \\times 10^5\\)"
+            },
+            {
+              "id": "y",
+              "label": "\\(Re_{D,c} \\approx 2300\\)"
+            },
+            {
+              "id": "z",
+              "label": "\\(Re_{D,c} \\approx 10^9\\)"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "y",
+          "okMsg": "원형관에서는 \\(\\dot{m} = \\rho u_m\\left(\\frac{\\pi D^2}{4}\\right)\\) 대입으로 밀도가 소거되어 \\(Re_D = \\frac{4\\dot{m}}{\\pi D\\mu}\\)가 되고 임계값은 2300입니다.",
+          "errMsg": "5×10⁵은 외부 평판, 10⁹은 수직판 자연대류 \\(Ra_L\\) 기준이며, 원형관 내부유동은 2300이 기준입니다."
+        }
+      },
+      {
+        "id": "sec-8-2",
+        "num": "8.2절",
+        "heading": "열적 고려사항 — 평균온도와 열적 완전발달",
+        "topicTag": "평균온도와 상수 대류계수",
+        "legacyAnchors": [
+          "sec-8-2"
+        ],
+        "defaultAsset": "fig-ch08-thermal-entry",
+        "assets": [
+          "fig-ch08-thermal-entry",
+          "causal-ch08-internal"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch08-thermal-entry",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "열 경계층과 열적 완전발달",
+            "anchorText": "**3. 일정한 국소 대류계수**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 12.0 640 372.0' role='img' data-gen='svg_tbfig' aria-label='등온 가열 관(T_s 일정) 입구의 열 경계층. x_fd,t 이후 열적 완전발달 구간에서도 유체 온도 T(r)와 중심 온도는 T_s 쪽으로 계속 상승하고, 무차원 온도 분포 (T_s - T)/(T_s - T_m)의 모양만 유지된다'><rect x='60.0' y='50.0' width='540.0' height='10.0' fill='#f3c9b5' stroke='#3a4252' stroke-width='1.4'/><rect x='60.0' y='260.0' width='540.0' height='10.0' fill='#f3c9b5' stroke='#3a4252' stroke-width='1.4'/><polyline class='guide' points='60.0,60.0 64.5,71.9 69.0,76.8 73.5,80.5 78.0,83.7 82.5,86.5 87.0,89.0 91.5,91.4 96.0,93.5 100.5,95.6 105.0,97.5 109.5,99.3 114.0,101.1 118.5,102.8 123.0,104.4 127.5,105.9 132.0,107.4 136.5,108.9 141.0,110.3 145.5,111.7 150.0,113.0 154.5,114.3 159.0,115.6 163.5,116.9 168.0,118.1 172.5,119.3 177.0,120.5 181.5,121.6 186.0,122.7 190.5,123.9 195.0,125.0 199.5,126.0 204.0,127.1 208.5,128.1 213.0,129.1 217.5,130.2 222.0,131.2 226.5,132.1 231.0,133.1 235.5,134.1 240.0,135.0 244.5,135.9 249.0,136.9 253.5,137.8 258.0,138.7 262.5,139.5 267.0,140.4 271.5,141.3 276.0,142.2 280.5,143.0 285.0,143.9 289.5,144.7 294.0,145.5 298.5,146.3 303.0,147.1 307.5,147.9 312.0,148.7 316.5,149.5 321.0,150.3 325.5,151.1 330.0,151.9 334.5,152.6 339.0,153.4 343.5,154.1 348.0,154.9 352.5,155.6 357.0,156.3 361.5,157.1 366.0,157.8 370.5,158.5 375.0,159.2 379.5,159.9 384.0,160.0 388.5,160.0 393.0,160.0 397.5,160.0 402.0,160.0 406.5,160.0 411.0,160.0 415.5,160.0 420.0,160.0 424.5,160.0 429.0,160.0 433.5,160.0 438.0,160.0 442.5,160.0 447.0,160.0 451.5,160.0 456.0,160.0 460.5,160.0 465.0,160.0 469.5,160.0 474.0,160.0 478.5,160.0 483.0,160.0 487.5,160.0 492.0,160.0 496.5,160.0 501.0,160.0 505.5,160.0 510.0,160.0 514.5,160.0 519.0,160.0 523.5,160.0 528.0,160.0 532.5,160.0 537.0,160.0 541.5,160.0 546.0,160.0 550.5,160.0 555.0,160.0 559.5,160.0 564.0,160.0 568.5,160.0 573.0,160.0 577.5,160.0 582.0,160.0 586.5,160.0 591.0,160.0 595.5,160.0 600.0,160.0' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-linejoin='round' stroke-dasharray='8 4'/><polyline class='guide' points='60.0,260.0 64.5,248.1 69.0,243.2 73.5,239.5 78.0,236.3 82.5,233.5 87.0,231.0 91.5,228.6 96.0,226.5 100.5,224.4 105.0,222.5 109.5,220.7 114.0,218.9 118.5,217.2 123.0,215.6 127.5,214.1 132.0,212.6 136.5,211.1 141.0,209.7 145.5,208.3 150.0,207.0 154.5,205.7 159.0,204.4 163.5,203.1 168.0,201.9 172.5,200.7 177.0,199.5 181.5,198.4 186.0,197.3 190.5,196.1 195.0,195.0 199.5,194.0 204.0,192.9 208.5,191.9 213.0,190.9 217.5,189.8 222.0,188.8 226.5,187.9 231.0,186.9 235.5,185.9 240.0,185.0 244.5,184.1 249.0,183.1 253.5,182.2 258.0,181.3 262.5,180.5 267.0,179.6 271.5,178.7 276.0,177.8 280.5,177.0 285.0,176.1 289.5,175.3 294.0,174.5 298.5,173.7 303.0,172.9 307.5,172.1 312.0,171.3 316.5,170.5 321.0,169.7 325.5,168.9 330.0,168.1 334.5,167.4 339.0,166.6 343.5,165.9 348.0,165.1 352.5,164.4 357.0,163.7 361.5,162.9 366.0,162.2 370.5,161.5 375.0,160.8 379.5,160.1 384.0,160.0 388.5,160.0 393.0,160.0 397.5,160.0 402.0,160.0 406.5,160.0 411.0,160.0 415.5,160.0 420.0,160.0 424.5,160.0 429.0,160.0 433.5,160.0 438.0,160.0 442.5,160.0 447.0,160.0 451.5,160.0 456.0,160.0 460.5,160.0 465.0,160.0 469.5,160.0 474.0,160.0 478.5,160.0 483.0,160.0 487.5,160.0 492.0,160.0 496.5,160.0 501.0,160.0 505.5,160.0 510.0,160.0 514.5,160.0 519.0,160.0 523.5,160.0 528.0,160.0 532.5,160.0 537.0,160.0 541.5,160.0 546.0,160.0 550.5,160.0 555.0,160.0 559.5,160.0 564.0,160.0 568.5,160.0 573.0,160.0 577.5,160.0 582.0,160.0 586.5,160.0 591.0,160.0 595.5,160.0 600.0,160.0' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-linejoin='round' stroke-dasharray='8 4'/><line x1='80.0' y1='60.0' x2='80.0' y2='260.0' stroke='#8b929c' stroke-width='1.0'/><polyline points='114.0,60.0 101.8,65.0 92.2,70.0 85.4,75.0 81.4,80.0 80.0,85.0 80.0,90.0 80.0,95.0 80.0,100.0 80.0,105.0 80.0,110.0 80.0,115.0 80.0,120.0 80.0,125.0 80.0,130.0 80.0,135.0 80.0,140.0 80.0,145.0 80.0,150.0 80.0,155.0 80.0,160.0 80.0,165.0 80.0,170.0 80.0,175.0 80.0,180.0 80.0,185.0 80.0,190.0 80.0,195.0 80.0,200.0 80.0,205.0 80.0,210.0 80.0,215.0 80.0,220.0 80.0,225.0 80.0,230.0 80.0,235.0 81.4,240.0 85.4,245.0 92.2,250.0 101.8,255.0 114.0,260.0' fill='none' stroke='#0072B2' stroke-width='2.0' stroke-linejoin='round'/><line x1='200.0' y1='60.0' x2='200.0' y2='260.0' stroke='#8b929c' stroke-width='1.0'/><polyline points='234.0,60.0 229.1,65.0 224.5,70.0 220.3,75.0 216.5,80.0 213.2,85.0 210.2,90.0 207.5,95.0 205.3,100.0 203.5,105.0 202.0,110.0 201.0,115.0 200.3,120.0 200.0,125.0 200.0,130.0 200.0,135.0 200.0,140.0 200.0,145.0 200.0,150.0 200.0,155.0 200.0,160.0 200.0,165.0 200.0,170.0 200.0,175.0 200.0,180.0 200.0,185.0 200.0,190.0 200.0,195.0 200.3,200.0 201.0,205.0 202.0,210.0 203.5,215.0 205.3,220.0 207.5,225.0 210.2,230.0 213.2,235.0 216.5,240.0 220.3,245.0 224.5,250.0 229.1,255.0 234.0,260.0' fill='none' stroke='#0072B2' stroke-width='2.0' stroke-linejoin='round'/><line x1='300.0' y1='60.0' x2='300.0' y2='260.0' stroke='#8b929c' stroke-width='1.0'/><polyline points='334.0,60.0 330.2,65.0 326.6,70.0 323.2,75.0 320.1,80.0 317.2,85.0 314.5,90.0 312.1,95.0 309.8,100.0 307.8,105.0 306.1,110.0 304.5,115.0 303.2,120.0 302.1,125.0 301.2,130.0 300.6,135.0 300.2,140.0 300.0,145.0 300.0,150.0 300.0,155.0 300.0,160.0 300.0,165.0 300.0,170.0 300.0,175.0 300.2,180.0 300.6,185.0 301.2,190.0 302.1,195.0 303.2,200.0 304.5,205.0 306.1,210.0 307.8,215.0 309.8,220.0 312.1,225.0 314.5,230.0 317.2,235.0 320.1,240.0 323.2,245.0 326.6,250.0 330.2,255.0 334.0,260.0' fill='none' stroke='#0072B2' stroke-width='2.0' stroke-linejoin='round'/><line x1='460.0' y1='60.0' x2='460.0' y2='260.0' stroke='#8b929c' stroke-width='1.0'/><polyline points='494.0,60.0 491.8,65.0 489.6,70.0 487.6,75.0 485.7,80.0 483.9,85.0 482.3,90.0 480.7,95.0 479.3,100.0 478.0,105.0 476.8,110.0 475.7,115.0 474.7,120.0 473.8,125.0 473.1,130.0 472.4,135.0 471.9,140.0 471.5,145.0 471.2,150.0 471.1,155.0 471.0,160.0 471.1,165.0 471.2,170.0 471.5,175.0 471.9,180.0 472.4,185.0 473.1,190.0 473.8,195.0 474.7,200.0 475.7,205.0 476.8,210.0 478.0,215.0 479.3,220.0 480.7,225.0 482.3,230.0 483.9,235.0 485.7,240.0 487.6,245.0 489.6,250.0 491.8,255.0 494.0,260.0' fill='none' stroke='#0072B2' stroke-width='2.0' stroke-linejoin='round'/><line x1='560.0' y1='60.0' x2='560.0' y2='260.0' stroke='#8b929c' stroke-width='1.0'/><polyline points='594.0,60.0 592.6,65.0 591.3,70.0 590.1,75.0 589.0,80.0 587.9,85.0 586.9,90.0 585.9,95.0 585.0,100.0 584.2,105.0 583.5,110.0 582.8,115.0 582.2,120.0 581.7,125.0 581.3,130.0 580.9,135.0 580.6,140.0 580.3,145.0 580.1,150.0 580.0,155.0 580.0,160.0 580.0,165.0 580.1,170.0 580.3,175.0 580.6,180.0 580.9,185.0 581.3,190.0 581.7,195.0 582.2,200.0 582.8,205.0 583.5,210.0 584.2,215.0 585.0,220.0 585.9,225.0 586.9,230.0 587.9,235.0 589.0,240.0 590.1,245.0 591.3,250.0 592.6,255.0 594.0,260.0' fill='none' stroke='#0072B2' stroke-width='2.0' stroke-linejoin='round'/><text x='504.0' y='124.0' font-size='15.75' fill='#0072B2' text-anchor='start'>T(r)</text><line class='guide' x1='380.0' y1='30.0' x2='380.0' y2='290.0' stroke='#3a4252' stroke-width='1.2' stroke-dasharray='4 3'/><text x='220.0' y='30.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>열적 입구 구간</text><text x='490.0' y='30.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>열적 완전발달</text><text x='320.0' y='330.0' font-size='15.75' fill='#5b6470' text-anchor='middle'>등온 가열 벽(T<tspan dy='2.5' font-size='13.20'>s</tspan><tspan dy='-2.5'> 일정): T(r)·중심 온도는 T</tspan><tspan dy='2.5' font-size='13.20'>s</tspan><tspan dy='-2.5'>로 상승</tspan></text><text x='279.64' y='362.0' font-size='15.75' fill='#5b6470' text-anchor='end'>무차원 모양</text><g class='frac'><text x='323.0' y='351.42' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' fill='#5b6470' text-anchor='middle'>T<tspan dy='2.5' font-size='13.20'>s</tspan><tspan dy='-2.5'> − T</tspan></text><line x1='287.64' y1='357.5' x2='358.36' y2='357.5' stroke='#5b6470' stroke-width='1.02' stroke-linecap='butt'/><text x='323.0' y='374.76' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' fill='#5b6470' text-anchor='middle'>T<tspan dy='2.5' font-size='13.20'>s</tspan><tspan dy='-2.5'> − T</tspan><tspan dy='2.5' font-size='13.20'>m</tspan><tspan dy='-2.5'></tspan></text></g><text x='366.36' y='362.0' font-size='15.75' fill='#5b6470' text-anchor='start'>만 일정합니다</text><text x='184.1' y='147.5' font-size='15.8' fill='#D55E00' text-anchor='middle'>δ<tspan dy='3' font-size='85%'>t</tspan></text><text x='380.0' y='306.3' font-size='15.8' fill='#1f2933' text-anchor='middle'>x<tspan dy='3' font-size='84%'>fd,t</tspan></text><text x='120.0' y='37.2' font-size='15.8' fill='#D55E00' text-anchor='middle'>T<tspan dy='3' font-size='85%'>s</tspan></text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 8.4 의 생각을 우리 그림으로 다시 그림(fa_tbH6). 열 경계층이 중심에 닿는 x_fd,t 앞뒤로 온도 분포 꼴이 바뀌다 멈추는 것을 그렸다. 분포 모양은 꼴이다.",
+            "afterParagraph": 6
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-8-2-b1",
+            "anchor": "내부유동은 단면 에너지 이류율을 대표하는 평균온도 \\(T_m\\)을 기준 온도로 쓰며, 열적 완전발달 구간에서는 무차원 온도 분포 모양이 불변이어서 국소 대류계수 \\(h\\)가 상수로 고정됩니다.",
+            "prose": "관 안에는 고정된 자유흐름 온도 \\(T_\\infty\\)가 없으므로 단면의 열에너지 수송을 대표하는 **평균(체적)온도** \\(T_m\\)으로 Newton 냉각법칙을 씁니다.\n\n\\(q_s'' = h(T_s - T_m)\\)\n\n등열유속이나 등온 벽 조건에서 하류로 충분히 내려가면 무차원 온도 \\(\\frac{T_s - T}{T_s - T_m}\\)의 반지름 분포 모양이 축방향으로 바뀌지 않는 **열적 완전발달 상태**에 이릅니다. 이때 유체 평균온도 \\(T_m\\) 자체는 계속 변해도 벽면 온도 구배와 \\((T_s - T_m)\\)이 같은 비율로 변하므로, 그 비로 정의되는 국소 대류계수 \\(h\\)는 위치에 무관한 상수로 유지됩니다.",
+            "stageState": {
+              "assetId": "fig-ch08-thermal-entry",
+              "step": 1
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch08-s2-01",
+            "title": "관 내부유동에서 평균온도 기준을 도입하는 이유",
+            "prompt": "외부유동에서는 자유흐름 온도 \\(T_\\infty\\)를 쓰지만 관 내부유동에서는 질량유량 가중 평균온도 \\(T_m\\)을 기준 온도로 쓰는 물리적 이유를 설명하시오.",
+            "answer": "벽면에서 자란 경계층이 관 중심에서 합쳐져 일정한 자유흐름 영역 자체가 사라지므로 단면을 지나는 에너지 이류율을 대표하는 평균온도 \\(T_m\\)이 필요합니다."
+          },
+          {
+            "id": "wu-ch08-s2-02",
+            "title": "열적 완전발달 구간 하류의 h 값",
+            "prompt": "열적으로 완전발달한 구간의 \\(x = 1\\,\\mathrm{m}\\)에서 \\(h = 400\\,\\mathrm{W/(m^2\\cdot K)}\\)였을 때 같은 구간의 \\(x = 2\\,\\mathrm{m}\\)에서 \\(h\\)는 얼마인가요?",
+            "answer": "완전발달 구간에서는 대류계수가 위치에 무관한 상수이므로 그대로 \\(400\\,\\mathrm{W/(m^2\\cdot K)}\\)입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "열적 완전발달의 물리적 정의와 상수 h 이유",
+          "prompt": "유체의 열전도도와 원관의 지름이 일정합니다. 열적으로 완전발달한 가열 구간에서 축방향으로 변하지 않는 온도 분포의 특성과 평균온도 \\(T_m\\)이 올라가도 \\(h\\)가 일정한 이유를 고르세요.",
+          "slot1Label": "① 열적 완전발달 구간에서 축방향으로 불변인 양",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "유체가 계속 가열되더라도 축방향으로 일정하게 유지되는 평균온도 \\(T_m(x)\\)"
+            },
+            {
+              "id": "b",
+              "label": "벽면의 영향을 받지 않아 축방향 위치와 무관하게 일정한 단면 중심 온도 \\(T(0, x)\\)"
+            },
+            {
+              "id": "c",
+              "label": "무차원 온도 분포 \\(\\frac{T_s - T}{T_s - T_m}\\)의 반지름 모양"
+            }
+          ],
+          "slot2Label": "② \\(T_m\\)이 변해도 국소 대류계수 \\(h\\)가 상수인 까닭",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "열적 완전발달 구간에 들어서면 벽과 유체의 열평형으로 벽면 열전달이 0이 되기 때문"
+            },
+            {
+              "id": "y",
+              "label": "축방향으로 갈수록 관 유동 경계층 두께가 얇아져 열저항 감소와 온도 상승이 상쇄되기 때문"
+            },
+            {
+              "id": "z",
+              "label": "벽면 온도 구배를 벽면과 평균 유체의 온도차로 나눈 비와 유체 열전도도가 모두 일정"
+            }
+          ],
+          "ans1": "c",
+          "ans2": "z",
+          "okMsg": "벽면에서 열유속의 크기는 \\(k\\left|\\frac{\\partial T}{\\partial r}\\right|_s=h|T_s-T_m|\\)입니다. 무차원 온도 분포가 일정하면 벽면 온도 기울기와 온도차의 비도 일정하고, 열전도도 \\(k\\)가 같으면 \\(h\\)도 일정합니다.",
+          "errMsg": "열을 받는 한 \\(T_m\\)은 계속 변하며, 불변인 것은 온도 값 자체가 아니라 무차원 온도 분포의 모양입니다."
+        }
+      },
+      {
+        "id": "sec-8-3",
+        "num": "8.3절",
+        "heading": "에너지수지 — 등열유속과 등온 경계조건",
+        "topicTag": "등열유속 선형 대 등온 지수·NTU",
+        "legacyAnchors": [
+          "sec-8-3"
+        ],
+        "defaultAsset": "fig-ch08-axial-temperature",
+        "assets": [
+          "fig-ch08-axial-temperature",
+          "fig-ch08-tube-energy-cv",
+          "causal-ch08-internal"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch08-axial-temperature",
+            "kind": "comparative",
+            "anchorText": "**2. 미분 검사체적 에너지수지 (축방향 변화)**",
+            "title": "등열유속 vs 등온 온도 변화",
+            "rationale": "교재 그림 8.7 은 가로로 긴 두 칸이라 덧그림 글자 기준(11px)을 못 넘어 직접 그린다. 교재처럼 기호만 단 간격 대신 간격 화살표에 일정, 큼, 작음을 적어 두 경계조건의 차이가 구동력의 거동임을 보인다.",
+            "svg": "<svg viewBox='0 10 640 331.5' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='관을 따라가는 표면 온도와 평균 온도. 등열유속이면 두 온도가 같은 간격으로 나란히 직선으로 오르고, 등온이면 평균 온도가 일정한 표면 온도에 지수 꼴로 다가가 간격이 줄어든다'><rect y='10' width='640' height='331.5' rx='10' fill='#f2f5ee'/><text data-emph='title' x='320' y='28' text-anchor='middle' font-size='17.6' font-weight='700' fill='#2c3a44'>관을 따라가는 표면 온도와 평균 온도</text><text x='180.0' y='74.0' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2c3a44'>등열유속 (q″<tspan dy='2.5' font-size='84%'>s</tspan><tspan dy='-2.5'> 일정)</tspan></text><line x1='70.0' y1='266.0' x2='300.0' y2='266.0' stroke='#2c3a44' stroke-width='1.6'/><path d='M310.0,266.0 L300.0,270.0 L300.0,262.0 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><line x1='70.0' y1='266.0' x2='70.0' y2='110.0' stroke='#2c3a44' stroke-width='1.6'/><path d='M70.0,100.0 L74.0,110.0 L66.0,110.0 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text class='axis-name' x='318.5' y='271.9' font-size='15.75' fill='#2c3a44'>x</text><text class='axis-name' x='70' y='88.7' text-anchor='middle' font-size='15.75' fill='#2c3a44'>T</text><text x='70.0' y='296.0' text-anchor='middle' font-size='15.75' fill='#2c3a44'>0</text><text x='290.0' y='296.0' text-anchor='middle' font-size='15.75' fill='#2c3a44'>L</text><line x1='70.0' y1='246.0' x2='290.0' y2='196.0' stroke='#2f6f9f' stroke-width='2.4'/><line x1='70.0' y1='176.0' x2='290.0' y2='126.0' stroke='#b5651d' stroke-width='2.4' stroke-dasharray='8 5'/><text x='298.0' y='131.9' font-size='15.75' fill='#b5651d'>T<tspan dy='2.5' font-size='84%'>s</tspan></text><text x='298.0' y='201.9' font-size='15.75' fill='#2f6f9f'>T<tspan dy='2.5' font-size='84%'>m</tspan></text><g data-group=\"dim\" class='dim'><line x1='147.00' y1='172.62' x2='147.00' y2='214.38' stroke='#2c3a44' stroke-width='1.00' stroke-linecap='butt'/><path d='M147.00 158.50 L151.24 172.62 L142.76 172.62 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M147.00 228.50 L142.76 214.38 L151.24 214.38 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='141.56' y='199.45' font-size='15.75' fill='#2c3a44' text-anchor='end'>일정</text>\n</g><text x='476.0' y='74.0' text-anchor='middle' font-size='15.75' font-weight='700' fill='#2c3a44'>등온 표면 (T<tspan dy='2.5' font-size='84%'>s</tspan><tspan dy='-2.5'> 일정)</tspan></text><line x1='366.0' y1='266.0' x2='596.0' y2='266.0' stroke='#2c3a44' stroke-width='1.6'/><path d='M606.0,266.0 L596.0,270.0 L596.0,262.0 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><line x1='366.0' y1='266.0' x2='366.0' y2='110.0' stroke='#2c3a44' stroke-width='1.6'/><path d='M366.0,100.0 L370.0,110.0 L362.0,110.0 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text class='axis-name' x='614.5' y='271.9' font-size='15.75' fill='#2c3a44'>x</text><text class='axis-name' x='366' y='88.7' text-anchor='middle' font-size='15.75' fill='#2c3a44'>T</text><text x='366.0' y='296.0' text-anchor='middle' font-size='15.75' fill='#2c3a44'>0</text><text x='586.0' y='296.0' text-anchor='middle' font-size='15.75' fill='#2c3a44'>L</text><line x1='366.0' y1='112.0' x2='586.0' y2='112.0' stroke='#b5651d' stroke-width='2.4' stroke-dasharray='8 5'/><polyline points='366.0,252.0 369.7,249.5 373.3,247.0 377.0,244.5 380.7,242.1 384.3,239.7 388.0,237.4 391.7,235.1 395.3,232.9 399.0,230.7 402.7,228.5 406.3,226.4 410.0,224.4 413.7,222.3 417.3,220.3 421.0,218.3 424.7,216.4 428.3,214.5 432.0,212.6 435.7,210.8 439.3,209.0 443.0,207.3 446.7,205.5 450.3,203.8 454.0,202.2 457.7,200.5 461.3,198.9 465.0,197.3 468.7,195.8 472.3,194.3 476.0,192.8 479.7,191.3 483.3,189.9 487.0,188.5 490.7,187.1 494.3,185.7 498.0,184.4 501.7,183.0 505.3,181.8 509.0,180.5 512.7,179.2 516.3,178.0 520.0,176.8 523.7,175.6 527.3,174.5 531.0,173.4 534.7,172.2 538.3,171.1 542.0,170.1 545.7,169.0 549.3,168.0 553.0,167.0 556.7,166.0 560.3,165.0 564.0,164.0 567.7,163.1 571.3,162.1 575.0,161.2 578.7,160.3 582.3,159.5 586.0,158.6' fill='none' stroke='#2f6f9f' stroke-width='2.4' stroke-linejoin='round'/><text x='594.0' y='118.0' font-size='15.75' fill='#b5651d'>T<tspan dy='2.5' font-size='84%'>s</tspan></text><text x='594.0' y='164.6' font-size='15.75' fill='#2f6f9f'>T<tspan dy='2.5' font-size='84%'>m</tspan></text><g data-group=\"dim\" class='dim'><line x1='410.00' y1='126.12' x2='410.00' y2='210.23' stroke='#2c3a44' stroke-width='1.00' stroke-linecap='butt'/><path d='M410.00 112.00 L414.24 126.12 L405.76 126.12 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M410.00 224.35 L405.76 210.23 L414.24 210.23 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='404.56' y='174.13' font-size='15.75' fill='#2c3a44' text-anchor='end'>큼</text>\n</g><g data-group=\"dim\" class='dim'><line x1='559.60' y1='97.88' x2='559.60' y2='179.30' stroke='#2c3a44' stroke-width='1.00' stroke-linecap='butt'/><line x1='559.60' y1='97.88' x2='559.60' y2='83.76' stroke='#2c3a44' stroke-width='1.00' stroke-linecap='butt'/><line x1='559.60' y1='179.30' x2='559.60' y2='193.41' stroke='#2c3a44' stroke-width='1.00' stroke-linecap='butt'/><path d='M559.60 112.00 L555.36 97.88 L563.84 97.88 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><path d='M559.60 165.18 L563.84 179.30 L555.36 179.30 Z' fill='#2c3a44' stroke='#2c3a44' stroke-width='0.75' stroke-linejoin='round'/><text x='554.16' y='144.54' font-size='15.75' fill='#2c3a44' text-anchor='end'>작음</text>\n</g><text x='320' y='334.0' text-anchor='middle' font-size='13.4' fill='#2c3a44'>화살표가 구동력(표면 온도 − 평균 온도) — 등열유속은 그대로, 등온은 하류로 갈수록 줄어듭니다</text><line x1='344.0' y1='56.0' x2='344.0' y2='304.0' stroke='#cbd5e1' stroke-width='1.2'/></svg>",
+            "afterParagraph": 4,
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch08-tube-energy-cv",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "관유동 미분 검사체적의 에너지수지",
+            "anchorText": "**2. 미분 검사체적 에너지수지 (축방향 변화)**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 15.7 640 348.1' role='img' data-gen='svg_tbfig' aria-label='관유동의 미분 검사체적 에너지수지. 길이 dx 인 관 조각에 질량유량 ṁ 의 유체가 ṁc_pT_m 을 싣고 들어와 ṁc_p(T_m + dT_m) 을 싣고 나가고, 그 차이는 벽에서 들어온 대류열 dq_conv = q″_s P dx 와 같다'><line x1='60.0' y1='90.0' x2='600.0' y2='90.0' stroke='#3a4252' stroke-width='3.0'/><line x1='60.0' y1='230.0' x2='600.0' y2='230.0' stroke='#3a4252' stroke-width='3.0'/><polyline points='250.0,94.0 410.0,94.0 410.0,226.0 250.0,226.0 250.0,94.0' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linejoin='round' stroke-dasharray='6 4' class='guide'/><line x1='140.0' y1='160.0' x2='232.0' y2='160.0' stroke='#D55E00' stroke-width='2.6'/><path d='M244.00 160.00 L232.00 166.00 L232.00 154.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='416.0' y1='160.0' x2='508.0' y2='160.0' stroke='#D55E00' stroke-width='2.6'/><path d='M520.00 160.00 L508.00 166.00 L508.00 154.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='290.0' y1='50.0' x2='290.0' y2='75.0' stroke='#0072B2' stroke-width='2.0'/><path d='M290.00 86.00 L284.50 75.00 L295.50 75.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='290.0' y1='270.0' x2='290.0' y2='245.0' stroke='#0072B2' stroke-width='2.0'/><path d='M290.00 234.00 L295.50 245.00 L284.50 245.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='370.0' y1='50.0' x2='370.0' y2='75.0' stroke='#0072B2' stroke-width='2.0'/><path d='M370.00 86.00 L364.50 75.00 L375.50 75.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='370.0' y1='270.0' x2='370.0' y2='245.0' stroke='#0072B2' stroke-width='2.0'/><path d='M370.00 234.00 L375.50 245.00 L364.50 245.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='330.0' y='38.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>dq<tspan dy='2.5' font-size='84%'>conv</tspan><tspan dy='-2.5'> = </tspan>q<tspan dy='-3.8' font-size='84%'>″</tspan><tspan dx='-5.4' dy='6.6' font-size='84%'>s</tspan><tspan dy='-2.8' dx='1.5'> P dx</tspan></text><g class='dim'>\n  <line x1='250.00' y1='242.55' x2='250.00' y2='304.46' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='410.00' y1='242.55' x2='410.00' y2='304.46' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='266.21' y1='294.00' x2='393.79' y2='294.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M250.00 294.00 L266.21 289.62 L266.21 298.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M410.00 294.00 L393.79 298.38 L393.79 289.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='330.00' y='288.33' font-size='15.8' fill='#2c3a44' text-anchor='middle'>dx</text>\n</g><text x='330.0' y='350.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>ṁc<tspan dy='2.5' font-size='84%'>p</tspan><tspan dy='-2.5'> d</tspan>T<tspan dy='2.5' font-size='84%'>m</tspan><tspan dy='-2.5'> = </tspan>q<tspan dy='-3.8' font-size='84%'>″</tspan><tspan dx='-5.4' dy='6.6' font-size='84%'>s</tspan><tspan dy='-2.8' dx='1.5'> P dx</tspan></text><text x='110.3' y='150.2' font-size='15.8' fill='#D55E00' text-anchor='middle'>ṁcₚTₘ</text><text x='577.0' y='150.2' font-size='15.8' fill='#D55E00' text-anchor='middle'>ṁc<tspan dy='3' font-size='85%'>p</tspan><tspan dy='-3'>(T</tspan><tspan dy='3' font-size='85%'>m</tspan><tspan dy='-3'> + dT</tspan><tspan dy='3' font-size='85%'>m</tspan><tspan dy='-3'>)</tspan></text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 8.6 의 생각을 우리 그림으로 다시 그림(fa_tbH6). 본문 단락의 수지(유입 · 유출 엔탈피와 벽 대류열)를 검사체적 한 칸에 그렸다.",
+            "afterParagraph": 4
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-8-3-b1",
+            "anchor": "관 전체 에너지수지 \\(q_{\\mathrm{conv}} = \\dot{m}c_p(T_{m,o} - T_{m,i})\\)는 경계조건과 무관하게 항상 성립하며, 미분 수지를 적분하면 등열유속은 선형, 등온 벽은 지수 수렴 분포가 나옵니다.",
+            "prose": "표면 조건에 관계없이 관 전체의 에너지수지는 항상 유체의 엔탈피 변화와 같습니다.\n\n\\(q_{\\mathrm{conv}} = \\dot{m}c_p(T_{m,o} - T_{m,i})\\)\n\n길이 \\(dx\\)의 미분 검사체적에 에너지수지 \\(\\dot{m}c_p\\frac{dT_m}{dx} = q_s''P\\)를 세우면 두 대표 벽 조건의 축방향 거동이 갈립니다.\n\n- **등열유속 벽(\\(q_s''\\) 일정):** 우변이 상수이므로 평균온도 \\(T_m(x)\\)가 축방향 \\(x\\)에 대해 직선으로 선형 증감하고, 완전발달 구간에서는 벽 온도 \\(T_s(x)\\)도 같은 간격으로 나란히 직선 변화합니다.\n- **등온 벽(\\(T_s\\) 일정):** 구동력 \\((T_s - T_m)\\)이 하류로 갈수록 줄어 \\(T_m(x)\\)가 벽 온도 \\(T_s\\)에 지수적으로 수렴합니다. 일정한 \\(\\bar{h}, c_p\\)에서는 \\(\\mathrm{NTU} = \\frac{\\pi D L \\bar{h}}{\\dot{m}c_p}\\)를 정의해 \\(\\frac{T_s - T_{m,o}}{T_s - T_{m,i}} = \\exp(-\\mathrm{NTU})\\) 한 줄로 출구 평균온도를 직산할 수 있으며, 이는 대수평균 온도차 \\(\\Delta T_{lm}\\) 에너지수지와 정확히 동치입니다.\n\n\\(q_{\\mathrm{conv}} = \\bar{h}A_s\\Delta T_{lm},\\qquad \\Delta T_{lm} = \\frac{\\Delta T_o - \\Delta T_i}{\\ln(\\Delta T_o) - \\ln(\\Delta T_i)}\\) (여기서 \\(\\Delta T_i = T_s - T_{m,i}\\), \\(\\Delta T_o = T_s - T_{m,o}\\))",
+            "stageState": {
+              "assetId": "fig-ch08-axial-temperature",
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-8-3-b2",
+            "anchor": "미분 검사체적에서 벽면 유입 대류열 \\(q_s''P\\,dx\\)는 축방향 엔탈피 증가 \\(\\dot{m}c_p\\,dT_m\\)와 정확히 균형을 이룹니다.",
+            "prose": "미분 검사체적 에너지수지 \\(\\dot{m}c_p\\,dT_m = q_s''P\\,dx\\)는 축방향 전도를 무시한 정상 비압축성 관유동의 기본 출발식입니다. 등열유속이면 단위 길이당 온도 상승률이 \\(\\frac{dT_m}{dx} = \\frac{q_s''\\pi D}{\\dot{m}c_p}\\)로 상수가 되고, 등온 벽이면 \\(q_s'' = h(T_s - T_m)\\)을 대입해 변수분리 적분함으로써 지수 감쇠식과 \\(\\Delta T_{lm}\\) 공식이 곧바로 유도됩니다.",
+            "stageState": {
+              "assetId": "fig-ch08-tube-energy-cv",
+              "step": 2
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch08-s3-01",
+            "title": "관 전체 에너지수지로 출구 평균온도 산출",
+            "prompt": "\\(15\\,^\\circ\\mathrm{C}\\) 물이 \\(0.1\\,\\mathrm{kg/s}\\)로 들어와 관 벽에서 \\(8\\,\\mathrm{kW}\\)를 받을 때(\\(c_p = 4000\\,\\mathrm{J/(kg\\cdot K)}\\)) 출구 평균온도는 얼마인가요?",
+            "answer": "\\(\\Delta T_m = \\frac{8000}{0.1 \\times 4000} = 20\\,\\mathrm{K}\\)이므로 \\(T_{m,o} = 35\\,^\\circ\\mathrm{C}\\)입니다."
+          },
+          {
+            "id": "wu-ch08-s3-02",
+            "title": "등열유속 관의 단위 길이당 온도 상승률",
+            "prompt": "지름 \\(0.01\\,\\mathrm{m}\\) 관 벽이 \\(q_s'' = 5000\\,\\mathrm{W/m^2}\\)를 공급하고 물이 \\(\\dot{m} = 0.02\\,\\mathrm{kg/s}\\), \\(c_p = 4000\\,\\mathrm{J/(kg\\cdot K)}\\)일 때 1 m당 평균온도 상승은 얼마인가요?",
+            "answer": "\\(\\frac{dT_m}{dx} = \\frac{5000 \\times \\pi \\times 0.01}{0.02 \\times 4000} = 1.96\\,\\mathrm{K/m}\\)입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "등열유속 대 등온 벽의 출구 온도 계산 전략",
+          "prompt": "일정한 벽 온도 \\(T_s\\)로 유지되는 원관에서 입구 평균온도 \\(T_{m,i}\\), 유량 \\(\\dot{m}\\), 평균 대류계수 \\(\\bar{h}\\)를 알 때 (1) 출구 온도 \\(T_{m,o}\\) 직산 공식과 (2) 총 열전달률에 쓰는 정확한 구동 온도차를 고르시오.",
+          "slot1Label": "① 등온 벽 원관 출구 평균온도 \\(T_{m,o}\\) 직산 식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(\\mathrm{NTU} = \\frac{\\pi D L \\bar{h}}{\\dot{m}c_p}\\)를 구해 \\(\\frac{T_s - T_{m,o}}{T_s - T_{m,i}} = \\exp(-\\mathrm{NTU})\\) 적용"
+            },
+            {
+              "id": "b",
+              "label": "벽 온도와 입구 유체 온도의 차이 \\((T_s - T_{m,i})\\)가 관 전체 길이에 일정하게 걸린다고 가정해 \\(q = \\bar{h}A_s(T_s - T_{m,i})\\)로부터 출구 온도 \\(T_{m,o}\\)를 직선 계산"
+            },
+            {
+              "id": "c",
+              "label": "등온 벽 원관이라도 유체 평균온도가 입구에서 출구까지 선형으로 변한다고 근사하여 등열유속 조건의 선형 에너지수지 식으로 출구 온도 \\(T_{m,o}\\)를 산출"
+            }
+          ],
+          "slot2Label": "② 등온 벽 원관의 총 열전달률 \\(q = \\bar{h}A_s\\Delta T\\)에 쓰는 정확한 \\(\\Delta T\\)",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "가장 큰 입구 온도차 \\(T_s - T_{m,i}\\) 단독 사용"
+            },
+            {
+              "id": "y",
+              "label": "입구와 출구 온도차의 대수평균 온도차 \\(\\Delta T_{lm}\\)"
+            },
+            {
+              "id": "z",
+              "label": "가장 작은 출구 온도차 \\(T_s - T_{m,o}\\) 단독 사용"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "y",
+          "okMsg": "등온 벽은 구동력이 지수적으로 줄어드므로 NTU 지수식과 대수평균 온도차 \\(\\Delta T_{lm}\\)이 정확히 동치인 정해입니다.",
+          "errMsg": "입구 온도차나 선형식은 등온 벽에서 구동력이 하류로 가며 줄어드는 지수 거동을 놓칩니다."
+        },
+        "workedExample": {
+          "id": "we-ch08-s3-const-ts-ntu",
+          "title": "등온 벽 원관의 NTU 출구 평균온도와 총 열전달률",
+          "given": "물(\\(\\dot{m} = 0.08\\,\\mathrm{kg/s}\\), \\(c_p = 4180\\,\\mathrm{J/(kg\\cdot K)}\\))이 지름 \\(D = 0.025\\,\\mathrm{m}\\), 길이 \\(L = 4.0\\,\\mathrm{m}\\)인 등온 벽(\\(T_s = 100\\,^\\circ\\mathrm{C}\\)) 원관으로 \\(T_{m,i} = 20\\,^\\circ\\mathrm{C}\\)에 유입되며 평균 대류계수는 \\(\\bar{h} = 800\\,\\mathrm{W/(m^2\\cdot K)}\\)입니다.",
+          "objectives": [
+            "ch08-lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 무차원 열전달 단위수는 \\(\\mathrm{NTU} = \\frac{\\pi D L \\bar{h}}{\\dot{m}c_p} = \\frac{\\pi \\times 0.025 \\times 4.0 \\times 800}{0.08 \\times 4180} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "\\(0.752\\)",
+              "explain": "전열면적 \\(\\pi D L = 0.3142\\,\\mathrm{m^2}\\)와 열용량률 \\(\\dot{m}c_p = 334.4\\,\\mathrm{W/K}\\)에서 \\(\\mathrm{NTU} = 0.7516\\)입니다."
+            },
+            {
+              "text": "2단계: 지수 감쇠식으로 구한 출구 평균온도는 \\(T_{m,o} = 100 - (100 - 20)\\exp(-\\mathrm{NTU}) =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(62.3\\,^\\circ\\mathrm{C}\\)",
+              "explain": "\\(\\exp(-0.7516) = 0.4716\\)이므로 \\(T_{m,o} = 100 - 37.73 = 62.3\\,^\\circ\\mathrm{C}\\)입니다."
+            },
+            {
+              "text": "3단계: 전체 에너지수지로부터 총 열전달률은 \\(q = \\dot{m}c_p(T_{m,o} - T_{m,i}) = 334.4 \\times (T_{m,o} - 20) =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(14.14\\,\\mathrm{kW}\\)",
+              "explain": "대수평균 온도차 \\(\\Delta T_{lm} = 56.25\\,\\mathrm{K}\\)로 \\(\\bar{h}A_s\\Delta T_{lm}\\)을 검산해도 정확히 \\(14.14\\,\\mathrm{kW}\\)로 일치합니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-8-4",
+        "num": "8.4절",
+        "heading": "층류 완전발달 관유동의 Nusselt 수",
+        "topicTag": "층류 상수 Nu와 난류 상관식",
+        "legacyAnchors": [
+          "sec-8-4"
+        ],
+        "defaultAsset": "fig-ch08-laminar-ring-balance",
+        "assets": [
+          "fig-ch08-laminar-ring-balance",
+          "causal-ch08-internal"
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch08-laminar-ring-balance",
+            "kind": "illustrative",
+            "groundClass": "other",
+            "title": "층류 관유동 고리 요소의 열 수지",
+            "anchorText": "**1. 원형관 층류 완전발달 상수 해**",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 46.0 640 307.2' role='img' data-gen='svg_tbfig' aria-label='층류 완전발달 관유동 속 고리 요소의 열에너지 수지. 벽에서 가열하면 열은 벽에서 축 쪽으로 흘러 r + dr 면으로 들어오고 r 면으로 나간다. 반지름 r ~ r + dr, 길이 dx 인 고리에서 그 반지름 방향 전도의 알짜 유입이 축 방향으로 흐르는 유체가 싣고 나가는 엔탈피 증가(ρuc_p 2πr dr · dT)와 같다(축 방향 전도는 무시)'><line x1='60.0' y1='56.0' x2='580.0' y2='56.0' stroke='#3a4252' stroke-width='3.0'/><line class='guide' x1='60.0' y1='266.0' x2='382.0' y2='266.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='10 3 2 3'/><line class='guide' x1='424.0' y1='266.0' x2='580.0' y2='266.0' stroke='#8b929c' stroke-width='1.0' stroke-dasharray='10 3 2 3'/><rect x='260.0' y='146.0' width='120.0' height='60.0' fill='#f6dccb' stroke='#3a4252' stroke-width='1.8'/><line x1='320.0' y1='94.0' x2='320.0' y2='130.0' stroke='#D55E00' stroke-width='2.4'/><path d='M320.00 142.00 L314.00 130.00 L326.00 130.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.0' y1='210.0' x2='320.0' y2='242.0' stroke='#D55E00' stroke-width='2.4'/><path d='M320.00 254.00 L314.00 242.00 L326.00 242.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='332.0' y='112.0' font-size='15.75' fill='#D55E00' text-anchor='start'>q<tspan dy='2.5' font-size='84%'>r+dr</tspan><tspan dy='-2.5'> (들어옴)</tspan></text><text x='308.0' y='244.0' font-size='15.75' fill='#D55E00' text-anchor='end'>q<tspan dy='2.5' font-size='84%'>r</tspan><tspan dy='-2.5'> (나감)</tspan></text><line x1='170.0' y1='162.0' x2='244.0' y2='162.0' stroke='#0072B2' stroke-width='2.4'/><path d='M256.00 162.00 L244.00 168.00 L244.00 156.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='384.0' y1='162.0' x2='458.0' y2='162.0' stroke='#0072B2' stroke-width='2.4'/><path d='M470.00 162.00 L458.00 168.00 L458.00 156.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><g class='dim'>\n  <line x1='392.55' y1='206.00' x2='420.46' y2='206.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='392.55' y1='266.00' x2='420.46' y2='266.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='410.00' y1='189.79' x2='410.00' y2='282.21' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='410.00' y1='189.79' x2='410.00' y2='173.58' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='410.00' y1='282.21' x2='410.00' y2='298.42' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M410.00 206.00 L405.62 189.79 L414.38 189.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M410.00 266.00 L414.38 282.21 L405.62 282.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='404.33' y='236.00' font-size='15.8' fill='#2c3a44' text-anchor='middle' transform='rotate(-90 404.33 236.00)'>r</text>\n</g><g class='dim'>\n  <line x1='247.45' y1='146.00' x2='223.54' y2='146.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='247.45' y1='206.00' x2='223.54' y2='206.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='234.00' y1='129.79' x2='234.00' y2='222.21' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='234.00' y1='129.79' x2='234.00' y2='113.58' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='234.00' y1='222.21' x2='234.00' y2='238.42' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M234.00 146.00 L229.62 129.79 L238.38 129.79 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M234.00 206.00 L238.38 222.21 L229.62 222.21 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='228.33' y='176.00' font-size='15.8' fill='#2c3a44' text-anchor='middle' transform='rotate(-90 228.33 176.00)'>dr</text>\n</g><g class='dim'>\n  <line x1='260.00' y1='278.55' x2='260.00' y2='310.46' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='380.00' y1='278.55' x2='380.00' y2='310.46' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='276.21' y1='300.00' x2='363.79' y2='300.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M260.00 300.00 L276.21 295.62 L276.21 304.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M380.00 300.00 L363.79 304.38 L363.79 295.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='320.00' y='294.33' font-size='15.8' fill='#2c3a44' text-anchor='middle'>dx</text>\n</g><text x='320.0' y='340.0' font-size='13.40' fill='#5b6470' text-anchor='middle'>위로 들어온 열 − 아래로 나간 열 = 축 방향 엔탈피 증가</text><text x='118.0' y='152.2' font-size='15.8' fill='#0072B2' text-anchor='middle'>유체가 싣고 옴</text><text x='542.2' y='152.2' font-size='15.8' fill='#0072B2' text-anchor='middle'>+ dT 만큼 더 싣고 감</text><text x='490.0' y='77.3' font-size='15.8' fill='#1f2933' text-anchor='middle'>벽 (열이 들어옴)</text><text x='520.0' y='253.2' font-size='15.8' fill='#5b6470' text-anchor='middle'>중심축</text></svg>",
+            "rationale": "교재 그림 결손표 2026-12-03(prio H) — 교재 그림 8.9 의 생각을 우리 그림으로 다시 그림(fa_tbH6). Nu = 4.36 · 3.66 을 낳는 미분 수지(반지름 방향 전도 = 축 방향 엔탈피 증가)를 고리 요소로 그렸다. 전도 화살은 벽 가열 때 실제 열 방향(벽 → 축)이다(독립 렌더 검수 지적).",
+            "afterParagraph": 3
+          }
+        ],
+        "beats": [
+          {
+            "id": "sec-8-4-b1",
+            "anchor": "원형관의 층류 완전발달 구간에서는 해석해로부터 등열유속 \\(Nu_D = 4.36\\), 등온 벽 \\(Nu_D = 3.66\\) 두 순수 상수가 도출됩니다.",
+            "prose": "층류 완전발달 원형관에서는 고리 요소의 반지름 전도와 축방향 엔탈피 증가의 열수지를 해석적으로 적분할 수 있습니다. 결과 Nusselt 수는 \\(Re_D\\), \\(Pr\\), 축방향 위치에 모두 무관한 순수 상수입니다.\n\n- **등열유속 벽(\\(q_s''\\) 일정):** \\(Nu_D = 4.36\\)\n- **등온 벽(\\(T_s\\) 일정):** \\(Nu_D = 3.66\\)\n\n두 값이 다른 이유는 경계조건에 따라 반지름 온도 분포 모양이 다르기 때문이며, 대류계수는 \\(h = \\frac{Nu_D k}{D}\\)로 환산합니다. 다만 열적 입구 구간에서는 무차원 온도 분포가 아직 발달 중이므로 이 상수값보다 대류계수가 더 큽니다.",
+            "stageState": {
+              "assetId": "fig-ch08-laminar-ring-balance",
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-8-4-b2",
+            "anchor": "내부유동 물성은 구간 평균온도 \\(\\bar{T}_m\\)에서 읽으며, 완전발달 난류 원관에는 Dittus-Boelter 상관식(가열 \\(n=0.4\\), 냉각 \\(n=0.3\\))을 적용합니다.",
+            "prose": "내부유동의 물성값은 입구와 출구 평균온도의 산술평균 \\(\\bar{T}_m = \\frac{T_{m,i} + T_{m,o}}{2}\\)에서 평가합니다. 매끄러운 원관의 완전발달 난류(\\(Re_D \\ge 10000\\), \\(0.6 \\le Pr \\le 160\\), \\(\\frac{L}{D} \\ge 10\\), 작거나 중간 수준의 온도차)에서는 **Dittus-Boelter 상관식** \\(Nu_D = 0.023Re_D^{\\frac{4}{5}}Pr^n\\)(가열 \\(n = 0.4\\), 냉각 \\(n = 0.3\\))을 쓰며 난류에서는 벽 경계조건에 따른 차이가 작습니다.\n\n| 비교 축 | 등열유속 벽 (\\(q_s''\\) 일정) | 등온 벽 (\\(T_s\\) 일정) | 난류 완전발달 (\\(Re_D > 10000\\)) |\n|---|---|---|---|\n| 평균온도 \\(T_m(x)\\) | 직선 선형 변화 | 지수적 수렴 변화 | 경계조건 차이 작음 |\n| 총 열전달률 식 | \\(q = q_s''(\\pi D L)\\) | 반드시 \\(\\Delta T_{lm}\\) 또는 NTU 사용 | Dittus-Boelter \\(0.023Re_D^{\\frac{4}{5}}Pr^n\\) |\n| 완전발달 \\(Nu_D\\) | 4.36 (층류 상수) | 3.66 (층류 상수) | 가열 \\(n = 0.4\\), 냉각 \\(n = 0.3\\) |\n\n내부유동 실전 풀이는 ① 수력지름 \\(D_h = \\frac{4A_c}{P}\\) 및 \\(Re_D\\) 판정 → ② 입구·완전발달 및 경계조건별 \\(Nu_D\\) 선택 → ③ 에너지수지로 \\(T_{m,o}\\) 계산 후 \\(\\bar{T}_m\\) 물성 재확인 3단 사다리로 진행합니다.",
+            "stageState": {
+              "assetId": "causal-ch08-internal",
+              "step": 3
+            }
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch08-s4-01",
+            "title": "등열유속 대 등온 층류 대류계수 비",
+            "prompt": "같은 관과 유체의 층류 완전발달 구간에서 등열유속일 때의 \\(h\\)는 등온 벽일 때의 몇 배인가요?",
+            "answer": "\\(\\frac{4.36}{3.66} = 1.19\\)배입니다."
+          },
+          {
+            "id": "wu-ch08-s4-02",
+            "title": "층류 완전발달 등열유속 원관의 h 환산",
+            "prompt": "층류 완전발달 원관의 벽 열유속이 일정하고 \\(k = 0.6\\,\\mathrm{W/(m\\cdot K)}\\), \\(D = 20\\,\\mathrm{mm}\\)일 때 대류계수는 얼마인가요?",
+            "answer": "\\(Nu_D = 4.36\\)이므로 \\(h = \\frac{4.36 \\times 0.6}{0.02} = 131\\,\\mathrm{W/(m^2\\cdot K)}\\)입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "관내 완전발달 Nu_D 선택과 난류 지수 분기",
+          "prompt": "매끄러운 원관의 완전발달 유동에서 (1) \\(Re_D = 4\\times10^4\\) 물이 벽에서 가열될 때 적용할 식과 (2) 내부유동 물성을 평가하는 기준 온도를 고르시오.",
+          "slot1Label": "① \\(Re_D = 4\\times10^4\\) 가열 난류 원관의 Nusselt 수 식",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "Dittus-Boelter 식 \\(0.023Re_D^{\\frac{4}{5}}Pr^{0.3}\\) (냉각 \\(n = 0.3\\))"
+            },
+            {
+              "id": "b",
+              "label": "Dittus-Boelter 식 \\(0.023Re_D^{\\frac{4}{5}}Pr^{0.4}\\) (가열 \\(n = 0.4\\))"
+            },
+            {
+              "id": "c",
+              "label": "등열유속 상수 \\(Nu_D = 4.36\\)"
+            }
+          ],
+          "slot2Label": "② 내부유동 상관식의 표준 물성 평가 온도",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "입·출구 평균온도의 산술평균 \\(\\bar{T}_m = \\frac{T_{m,i} + T_{m,o}}{2}\\)"
+            },
+            {
+              "id": "y",
+              "label": "외부유동과 똑같이 벽 온도 \\(T_s\\)와 입구 유체 온도 \\(T_{m,i}\\)의 산술평균인 막온도 \\(T_f\\) 단독"
+            },
+            {
+              "id": "z",
+              "label": "대류 열저항이 집중되는 관 출구 단면의 벽 온도 \\(T_{s,o}\\)나 출구 유체 온도 \\(T_{m,o}\\) 단독"
+            }
+          ],
+          "ans1": "b",
+          "ans2": "x",
+          "okMsg": "완전발달 난류 가열은 Dittus-Boelter \\(n = 0.4\\)를 쓰며, 내부유동 물성은 구간 평균온도 \\(\\bar{T}_m\\)에서 평가합니다.",
+          "errMsg": "가열은 \\(n = 0.4\\), 냉각은 \\(n = 0.3\\)이며, 내부유동 기준 온도는 \\(\\bar{T}_m = \\frac{T_{m,i} + T_{m,o}}{2}\\)입니다."
+        },
+        "workedExample": {
+          "id": "we-ch08-s4-turb-db",
+          "title": "완전발달 난류 원관의 Dittus-Boelter 대류계수 산정",
+          "given": "안지름 \\(D = 0.04\\,\\mathrm{m}\\)인 매끄러운 원관에 물(\\(\\rho = 990\\,\\mathrm{kg/m^3}\\), \\(\\mu = 6.0 \\times 10^{-4}\\,\\mathrm{N\\cdot s/m^2}\\), \\(k = 0.63\\,\\mathrm{W/(m\\cdot K)}\\), \\(Pr = 4.0\\))이 평균속도 \\(u_m = 0.60\\,\\mathrm{m/s}\\)로 흐르며 관 벽으로부터 가열됩니다.",
+          "objectives": [
+            "ch08-lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 관내 Reynolds 수는 \\(Re_D = \\frac{990 \\times 0.60 \\times 0.04}{6.0 \\times 10^{-4}} =\\) ___BLANK_1___ 로 완전 난류입니다.",
+              "blankId": "B1",
+              "ans": "\\(3.96 \\times 10^4\\)",
+              "explain": "\\(Re_D = 3.96\\times10^4 > 10^4\\)이므로 Dittus-Boelter 난류 상관식을 적용합니다."
+            },
+            {
+              "text": "2단계: 가열 조건(\\(n = 0.4\\))의 Dittus-Boelter Nusselt 수는 \\(Nu_D = 0.023Re_D^{\\frac{4}{5}}(4.0)^{0.4} =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "\\(190.9\\)",
+              "explain": "\\(0.023 \\times 4765.9 \\times 1.7411 = 190.9\\)입니다."
+            },
+            {
+              "text": "3단계: 대류계수로 환산하면 \\(h = \\frac{Nu_D k}{D} = \\frac{Nu_D \\times 0.63}{0.04} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "\\(3006\\,\\mathrm{W/(m^2\\cdot K)}\\)",
+              "explain": "안지름 \\(D = 0.04\\,\\mathrm{m}\\)와 물 열전도도 \\(0.63\\)을 대입해 \\(3006\\,\\mathrm{W/(m^2\\cdot K)}\\)를 얻습니다."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "internal-flow-energy-balance-tm",
+        "sectionRef": "sec-8-3",
+        "kind": "derivation",
+        "topic": "평균온도 축방향 분포를 푼다",
+        "name": "관내 유동 에너지수지 — 등열유속·등온 평균온도 분포",
+        "latex": [
+          "T_m(x) = T_{m,i} + \\frac{q_s''P}{\\dot{m}c_p}x",
+          "\\frac{T_s - T_m(x)}{T_s - T_{m,i}} = \\exp\\left(-\\frac{Px}{\\dot{m}c_p}\\bar{h}\\right)",
+          "q_{\\mathrm{conv}} = \\bar{h}A_s\\Delta T_{lm},\\quad \\Delta T_{lm} = \\frac{\\Delta T_o - \\Delta T_i}{\\ln(\\Delta T_o) - \\ln(\\Delta T_i)}"
+        ],
+        "variables": {
+          "T_m(x)": "관 단면 평균(혼합) 온도 (K)",
+          "P": "관 단면 둘레 (원관은 \\(\\pi D\\)) (m)",
+          "\\dot{m}c_p": "열용량률 (W/K)"
+        },
+        "derivationSteps": [
+          {
+            "text": "길이 dx인 미분 관 구간에 에너지수지를 적용해 표면 열유속과 평균온도 상승을 잇습니다.",
+            "equations": [
+              "dq_{conv} = q_s''P\\,dx = \\dot{m}c_p\\,dT_m"
+            ]
+          },
+          {
+            "text": "등열유속 경계조건에서는 우변이 상수이므로 바로 적분해 직선 온도 상승을 얻습니다.",
+            "equations": [
+              "\\frac{dT_m}{dx} = \\frac{q_s''P}{\\dot{m}c_p}",
+              "T_m(x) = T_{m,i} + \\frac{q_s''P}{\\dot{m}c_p}x"
+            ]
+          },
+          {
+            "text": "등온 벽면 조건에서는 뉴턴 냉각법칙을 대입하고 온도차 변수로 치환합니다.",
+            "equations": [
+              "\\dot{m}c_p\\frac{dT_m}{dx} = h_x P(T_s - T_m)",
+              "\\frac{d(\\Delta T)}{\\Delta T} = -\\frac{P}{\\dot{m}c_p}h_x\\,dx,\\quad \\Delta T = T_s - T_m"
+            ]
+          },
+          {
+            "text": "입구에서 출구까지 적분하고 평균 대류계수의 정의를 쓰면 지수 감소식이 완성됩니다.",
+            "equations": [
+              "\\ln\\frac{T_s - T_m(x)}{T_s - T_{m,i}} = -\\frac{Px}{\\dot{m}c_p}\\bar{h}",
+              "\\frac{T_s - T_m(x)}{T_s - T_{m,i}} = \\exp\\left(-\\frac{Px}{\\dot{m}c_p}\\bar{h}\\right)"
+            ]
+          },
+          {
+            "text": "전체 에너지수지 \\(q_{\\mathrm{conv}} = \\dot{m}c_p(\\Delta T_i - \\Delta T_o)\\)와 적분식 \\(\\ln\\left(\\frac{\\Delta T_o}{\\Delta T_i}\\right) = -\\frac{\\bar{h}A_s}{\\dot{m}c_p}\\)를 결합해 대수평균 온도차 \\(\\Delta T_{lm}\\)을 정의합니다.",
+            "equations": [
+              "\\Delta T_{lm} = \\frac{\\Delta T_o - \\Delta T_i}{\\ln(\\Delta T_o) - \\ln(\\Delta T_i)},\\qquad q_{\\mathrm{conv}} = \\bar{h}A_s\\Delta T_{lm}"
+            ]
+          }
+        ],
+        "assumptions": [
+          "정상상태, 비압축성, 일정 비열, 축방향 전도 및 점성 소산 무시 조건입니다."
+        ],
+        "notes": "등온 벽면에서는 총 열전달률을 구할 때 산술평균이 아니라 대수평균온도차를 써야 지수 분포와 정확히 맞습니다."
+      },
+      {
+        "id": "internal-laminar-fd-nu-436",
+        "sectionRef": "sec-8-4",
+        "kind": "derivation",
+        "topic": "층류 완전발달 Nu 수를 구한다",
+        "name": "원관 층류 완전발달 등열유속 조건의 Nu 유도",
+        "latex": [
+          "Nu_D = \\frac{hD}{k} = \\frac{48}{11} \\approx 4.36"
+        ],
+        "variables": {
+          "u_m": "평균 유속 (m/s)",
+          "r_o": "원관 내반경 \\(\\frac{D}{2}\\) (m)",
+          "q_s''": "일정한 벽면 열유속 (\\(\\mathrm{W/m^2}\\))"
+        },
+        "derivationSteps": [
+          {
+            "text": "완전발달 층류의 포물선 속도 분포와 등열유속 조건의 일정한 축방향 온도 기울기를 에너지 방정식에 넣습니다.",
+            "equations": [
+              "u(r) = 2u_m\\left(1 - \\frac{r^2}{r_o^2}\\right)",
+              "\\frac{\\partial T}{\\partial x} = \\frac{dT_m}{dx} = \\frac{2q_s''}{\\rho c_p u_m r_o}"
+            ]
+          },
+          {
+            "text": "원통좌표 에너지 방정식을 r로 두 번 적분해 반경 방향 온도 분포를 구합니다.",
+            "equations": [
+              "\\frac{1}{r}\\frac{\\partial}{\\partial r}\\left(r\\frac{\\partial T}{\\partial r}\\right) = \\frac{4}{\\alpha r_o}\\frac{q_s''}{\\rho c_p}\\left(1 - \\frac{r^2}{r_o^2}\\right)",
+              "T(r,x) = T_s(x) - \\frac{2u_m r_o^2}{\\alpha}\\frac{dT_m}{dx}\\left(\\frac{3}{16} + \\frac{r^4}{16r_o^4} - \\frac{r^2}{4r_o^2}\\right)"
+            ]
+          },
+          {
+            "text": "속도 가중 적분으로 평균온도와 벽면 온도차의 관계를 계산합니다.",
+            "equations": [
+              "T_m = \\frac{2}{u_m r_o^2}\\int_0^{r_o} u(r)T(r,x)r\\,dr",
+              "T_s - T_m = \\frac{11}{48}\\frac{q_s'' D}{k}"
+            ]
+          },
+          {
+            "text": "대류계수 정의를 대입해 무차원 Nusselt 수를 얻습니다.",
+            "equations": [
+              "Nu_D = \\frac{hD}{k} = \\frac{q_s'' D}{k(T_s - T_m)} = \\frac{48}{11} \\approx 4.36"
+            ]
+          }
+        ],
+        "assumptions": [
+          "유체역학적·열적 완전발달 층류 원관 유동이며 균일 벽면 열유속 조건입니다.",
+          "축방향 전도와 물성 온도 의존성을 무시합니다."
+        ],
+        "notes": "벽면이 등온이면 온도 분포의 모양이 달라져 Nu 값이 3.66으로 낮아지므로, 경계조건을 먼저 구분해야 합니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch08-p01",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-h08-p01-water-in-pipe",
+          "kind": "illustrative",
+          "title": "관을 흐르는 물",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 91.5 640 103.5' role='img' aria-label='밀도 1000 kg/m³ 인 물이 단면적 5×10⁻⁴ m² 인 관을 0.05 kg/s 로 흐른다'><rect data-group=\"body\" x='170.0' y='102.0' width='300.0' height='56.0' fill='#eaf3fa' stroke='#2f6690' stroke-width='2.4'/><rect x='170.0' y='96.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><rect x='170.0' y='158.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><line x1='100.0' y1='130.0' x2='152.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M166.00 130.00 L152.00 137.00 L152.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='130.0' x2='526.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M540.00 130.00 L526.00 137.00 L526.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='100.0' y='112.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.05 kg/s</text><text x='320.0' y='135.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>물 1000 kg/m³</text><text x='320.0' y='186.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>관 단면적 5×10⁻⁴ m²</text></svg>"
+        }
+      ],
+      "section": "sec-8-1",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "밀도 1000 \\(\\mathrm{kg/m^3}\\) 인 물이 단면적 5 × 10⁻⁴ m² 인 관을 0.05 \\(\\mathrm{kg/s}\\) 로 흐를 때 평균속도를 구하시오.",
+      "solutionTemplate": "구할 것: u_m\\ [\\mathrm{m/s}] · 조건: \\rho_w = 1000\\,\\mathrm{kg/m^3},\\ A_c = 5\\times 10^{-4}\\,\\mathrm{m^2},\\ \\dot{m} = 0.05\\,\\mathrm{kg/s}\nu_m = \\frac{\\dot{m}}{\\rho A_c} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "분모 1000 × 5 × 10⁻⁴ 는 0.5 입니다",
+          "answer": "\\frac{0.05}{1000 \\times 5\\times10^{-4}} = 0.1\\ \\mathrm{m/s}",
+          "explanation": "분모가 0.5 \\(\\mathrm{kg/m}\\) 라 0.05 를 나누면 0.1 \\(\\mathrm{m/s}\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch08-lo1"
+      ]
+    },
+    {
+      "id": "ch08-p02",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-h08-p02-wall-and-mean-temp",
+          "kind": "illustrative",
+          "title": "벽 온도와 평균온도가 다른 관",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 51.5 640 147.5' role='img' aria-label='대류계수 500 W/m²·K 인 관 안에서 벽 온도가 80 °C, 그 단면의 평균온도가 60 °C 이다'><rect data-group=\"body\" x='170.0' y='102.0' width='300.0' height='56.0' fill='#eaf3fa' stroke='#2f6690' stroke-width='2.4'/><rect x='170.0' y='96.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><rect x='170.0' y='158.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><line x1='100.0' y1='130.0' x2='152.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M166.00 130.00 L152.00 137.00 L152.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='130.0' x2='526.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M540.00 130.00 L526.00 137.00 L526.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='230.0' y1='56.0' x2='230.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M230.00 94.00 L223.00 80.00 L237.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.0' y1='56.0' x2='320.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M320.00 94.00 L313.00 80.00 L327.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='410.0' y1='56.0' x2='410.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M410.00 94.00 L403.00 80.00 L417.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='119.0' y='78.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>벽 온도 80 °C</text><text x='320.0' y='135.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>단면 평균온도 60 °C</text><text x='320.0' y='190.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>대류계수 500 W/m²·K</text></svg>"
+        }
+      ],
+      "section": "sec-8-2",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "대류계수 500 \\(\\mathrm{W/m^2\\cdot K}\\) 인 관 안에서 벽 온도가 80 °C, 그 단면의 평균온도가 60 °C 일 때 표면 열유속을 구하시오.",
+      "solutionTemplate": "구할 것: q_s''\\ [\\mathrm{W/m^2}] · 조건: h = 500\\,\\mathrm{W/(m^2\\cdot K)},\\ T_s = 80\\ °\\mathrm{C},\\ T_m = 60\\ °\\mathrm{C}\n➜ 내부유동의 Newton 냉각법칙은 자유흐름 온도 대신 평균온도를 씁니다\n q_s'' = h(T_s - T_m) = (500)(80 - 60) = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "500 에 20 을 곱합니다",
+          "answer": "10\\,000\\ \\mathrm{W/m^2}",
+          "explanation": "평균온도는 하류로 가며 변하므로, 같은 식이라도 단면마다 구동력이 달라집니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch08-lo2"
+      ]
+    },
+    {
+      "id": "ch08-p03",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-h08-p03-heated-water-tube",
+          "kind": "illustrative",
+          "title": "평균온도가 오르는 관",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 91.5 640 117.5' role='img' aria-label='비열 4 kJ/kg·K 인 물이 0.1 kg/s 로 관을 지나며 평균온도가 20 °C 오른다'><rect data-group=\"body\" x='170.0' y='102.0' width='300.0' height='56.0' fill='#eaf3fa' stroke='#2f6690' stroke-width='2.4'/><rect x='170.0' y='96.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><rect x='170.0' y='158.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><line x1='100.0' y1='130.0' x2='152.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M166.00 130.00 L152.00 137.00 L152.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='130.0' x2='526.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M540.00 130.00 L526.00 137.00 L526.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text x='100.0' y='112.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.1 kg/s</text><text x='320.0' y='135.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>물 4 kJ/kg·K</text><text x='320.0' y='200.9' font-size='15.75' fill='#1f2933' text-anchor='middle'>평균온도 20 °C 상승</text></svg>"
+        }
+      ],
+      "section": "sec-8-3",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "비열 4 \\(\\mathrm{kJ/kg\\cdot K}\\) 인 물이 0.1 \\(\\mathrm{kg/s}\\) 로 관을 지나며 평균온도가 20 °C 오를 때 관 벽에서 받은 열전달률을 구하시오.",
+      "solutionTemplate": "구할 것: q_{\\mathrm{conv}}\\ [\\mathrm{kW}] · 조건: \\dot{m} = 0.1\\,\\mathrm{kg/s},\\ c_p = 4\\,\\mathrm{kJ/(kg\\cdot K)},\\ T_{m,o} - T_{m,i} = 20\\ °\\mathrm{C}\n➜ 관 전체의 에너지수지는 표면 조건과 무관하게 성립합니다\n q_{conv} = \\dot{m}c_p(T_{m,o} - T_{m,i}) = (0.1)(4)(20) = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0.1 × 4 × 20 입니다",
+          "answer": "8 kW",
+          "explanation": "등열유속이든 등온이든 입구·출구 평균온도만 알면 이 값이 나옵니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch08-lo3"
+      ]
+    },
+    {
+      "id": "ch08-p04",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-h08-p04-const-flux-laminar",
+          "kind": "illustrative",
+          "title": "일정 열유속 층류 원형관",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 27.5 640 173.5' role='img' aria-label='표면 열유속이 일정한 원형관의 층류 완전발달 구간에서 열전도도 0.5 W/m·K, 지름 0.02 m 이다'><rect data-group=\"body\" x='170.0' y='102.0' width='300.0' height='56.0' fill='#eaf3fa' stroke='#2f6690' stroke-width='2.4'/><rect x='170.0' y='96.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><rect x='170.0' y='158.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><line x1='100.0' y1='130.0' x2='152.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M166.00 130.00 L152.00 137.00 L152.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='130.0' x2='526.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M540.00 130.00 L526.00 137.00 L526.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='200.0' y1='56.0' x2='200.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M200.00 94.00 L193.00 80.00 L207.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='260.0' y1='56.0' x2='260.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M260.00 94.00 L253.00 80.00 L267.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.0' y1='56.0' x2='320.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M320.00 94.00 L313.00 80.00 L327.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='380.0' y1='56.0' x2='380.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M380.00 94.00 L373.00 80.00 L387.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='440.0' y1='56.0' x2='440.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M440.00 94.00 L433.00 80.00 L447.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='44.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>일정한 표면 열유속</text><g class='callout'><text x='320.4' y='190.7' font-size='15.75' fill='#1f2933' text-anchor='middle'>D = 0.02 m</text><line x1='260.0' y1='164.0' x2='278.9' y2='196.7' stroke='#3a4252' stroke-width='1.0'/><line x1='278.9' y1='196.7' x2='362.0' y2='196.7' stroke='#3a4252' stroke-width='1.0'/></g><text x='320.0' y='135.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>유체 k = 0.5 W/m·K</text></svg>"
+        }
+      ],
+      "lintWaivers": {
+        "calculator-free-first-rung": "4.36 은 해석해에서 나온 상수라 바꿀 수 없는 값이다 — k/D 를 25 로 골라 4 × 25 + 0.36 × 25 = 109 로 암산된다"
+      },
+      "section": "sec-8-4",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "표면 열유속이 일정한 원형관의 층류 완전발달 구간에서 열전도도 0.5 \\(\\mathrm{W/m\\cdot K}\\), 지름 0.02 m 일 때 대류계수를 구하시오.",
+      "solutionTemplate": "구할 것: Nu_D,\\ h\\ [\\mathrm{W/(m^2\\cdot K)}] · 조건: q_s'' = \\text{일정},\\ k = 0.5\\,\\mathrm{W/(m\\cdot K)},\\ D = 0.02\\,\\mathrm{m}\n➜ 이 조건의 Nusselt 수는 상수입니다\n Nu_D = ___BLANK_1___\n➜ Nusselt 수의 정의에서 대류계수를 냅니다\n h = \\frac{Nu_D\\,k}{D} = (___@BLANK_1___)\\left(\\frac{0.5}{0.02}\\right) = ___BLANK_2___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "등열유속일 때의 값입니다",
+          "answer": "4.36",
+          "explanation": "벽 온도가 일정했다면 3.66 입니다 — 두 경계조건에서 반지름 방향 온도 분포의 모양이 다르기 때문입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "BLANK_1에서 구한 Nu_D 값에 25를 곱합니다",
+          "answer": "109\\ \\mathrm{W/(m^2\\cdot K)}",
+          "explanation": "완전발달 구간에서는 이 값이 관을 따라 일정합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "objectives": [
+        "ch08-lo4"
+      ]
+    },
+    {
+      "id": "ch08-p05",
+      "section": "sec-8-4",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "밀도 900 \\(\\mathrm{kg/m^3}\\), 점성계수 0.036 \\(\\mathrm{N\\cdot s/m^2}\\), 열전도도 0.14 \\(\\mathrm{W/m\\cdot K}\\) 인 오일이 지름 0.02 m 인 관을 평균속도 0.5 \\(\\mathrm{m/s}\\) 로 흐르고, 관 표면은 응축 증기로 온도가 일정하게 유지됩니다. 열적으로 완전발달한 구간의 대류계수를 구하시오.",
+      "solutionTemplate": "구할 것: Re_D,\\ \\text{유동 영역 판정},\\ h\\ [\\mathrm{W/(m^2\\cdot K)}] · 조건: \\rho = 900\\,\\mathrm{kg/m^3},\\ \\mu = 0.036\\,\\mathrm{N\\cdot s/m^2},\\ k = 0.14\\,\\mathrm{W/(m\\cdot K)},\\ D = 0.02\\,\\mathrm{m},\\ u_m = 0.5\\,\\mathrm{m/s},\\ T_s = \\text{일정},\\ Re_{D,c} = 2300\n표: 항목 | 기호 | 값 // 유체 물성 | \\(\\rho, \\mu, k\\) | \\(900,\\ 0.036,\\ 0.14\\) // 관 지름 · 속도 | \\(D, u_m\\) | \\(0.02\\,\\mathrm{m},\\ 0.5\\,\\mathrm{m/s}\\) // 경계 조건 | \\(T_s\\) | 일정 온도\n➜ 관유동의 Reynolds 수를 냅니다\n Re_D = \\frac{\\rho u_m D}{\\mu} = \\frac{(900)(0.5)(0.02)}{0.036} = ___BLANK_1___\n➜ 임계 Reynolds 수와 견주어 쓸 수 있는 Nusselt 수를 판정합니다 — ___BLANK_2___\n➜ 이 표면 조건의 Nusselt 수는 상수입니다\n Nu_D = ___BLANK_3___\n➜ Nusselt 수의 정의에서 대류계수를 냅니다\n h = \\frac{Nu_D\\,k}{D} = (___@BLANK_3___)\\left(\\frac{0.14}{0.02}\\right) = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "분자 900 × 0.5 × 0.02 는 9 입니다",
+          "answer": "250",
+          "explanation": "임계 Reynolds 수보다 한참 작은 값입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "층류인지 아닌지에 따라 상수를 쓸 수 있는지가 갈립니다",
+          "answer": "층류이므로 층류 완전발달의 상수 Nusselt 수를 씁니다",
+          "explanation": "임계 Reynolds 수를 넘었다면 상수 대신 난류 상관식을 써야 합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "표면 온도가 일정할 때의 값입니다",
+          "answer": "3.66",
+          "explanation": "표면 열유속이 일정했다면 4.36 입니다 — 두 경계조건의 반지름 방향 온도 분포가 다르기 때문입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "BLANK_3에서 구한 Nu_D 값에 7을 곱합니다",
+          "answer": "25.6\\ \\mathrm{W/(m^2\\cdot K)}",
+          "explanation": "완전발달 구간에서는 이 값이 관을 따라 일정합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "불필요(기준 ⑷) — 영역을 판정하고 상수를 고르는 대입 계산이라 그릴 형상이 없다",
+      "objectives": [
+        "ch08-lo1",
+        "ch08-lo4"
+      ]
+    },
+    {
+      "id": "ch08-p06",
+      "section": "sec-8-3",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "prompt": "비열 4.2 \\(\\mathrm{kJ/kg\\cdot K}\\) 인 물이 0.05 \\(\\mathrm{kg/s}\\) 로 지름 0.02 m, 길이 2 m 인 관을 지나며 벽에서 일정한 열유속 10 \\(\\mathrm{kW/m^2}\\) 를 받습니다. 입구 평균온도가 20 °C 일 때 관을 따라 평균온도가 어떻게 변하는지 판단하고 출구 평균온도를 구하시오.",
+      "solutionTemplate": "구할 것: T_m(x)\\ \\text{변화 모양},\\ T_{m,o}\\ [°\\mathrm{C}] · 조건: \\dot{m} = 0.05\\,\\mathrm{kg/s},\\ c_p = 4.2\\,\\mathrm{kJ/(kg\\cdot K)},\\ D = 0.02\\,\\mathrm{m},\\ L = 2\\,\\mathrm{m},\\ q_s'' = 10\\,\\mathrm{kW/m^2},\\ T_{m,i} = 20\\ °\\mathrm{C}\n➜ 관 표면 전체가 받은 열전달률을 냅니다\n q = q_s''\\,\\pi D L = (10)(\\pi)(0.02)(2) = ___BLANK_1___\n➜ 표면 열유속이 일정하면 관을 따라 평균온도는 ___BLANK_2___\n➜ 관 전체의 에너지수지에서 출구 평균온도를 냅니다\n T_{m,o} = T_{m,i} + \\frac{q}{\\dot{m}c_p} = 20 + \\frac{___@BLANK_1___}{(0.05)(4.2)} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "원통 옆면적 π D L 에 열유속을 곱합니다",
+          "answer": "1.257\\ \\mathrm{kW}",
+          "explanation": "옆면적이 0.126 m² 이고 여기에 10 \\(\\mathrm{kW/m^2}\\) 를 곱한 값입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "열유속이 일정하면 단위 길이마다 받는 열이 같습니다",
+          "answer": "x 에 대해 선형으로 오릅니다",
+          "explanation": "구동력이 줄어드는 등온 조건과 달리, 길이마다 같은 열량이 들어오므로 평균온도 상승도 길이에 비례합니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "BLANK_1에서 구한 열전달률 q를 0.21로 나눠 20에 더합니다",
+          "answer": "26.0\\ \\mathrm{^\\circ C}",
+          "explanation": "상승폭은 약 6 K 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "diagrams": [
+        {
+          "id": "fig-h08-p06-heated-tube",
+          "title": "일정 열유속을 받는 관",
+          "groundClass": "device",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 640 243' role='img' aria-label='지름 0.02 m, 길이 2 m 인 관 안으로 20 °C 물이 0.05 kg/s 로 들어가고 벽에서 일정한 열유속 10 kW/m² 를 받는다'><rect data-group=\"body\" x='170.0' y='102.0' width='300.0' height='56.0' fill='#eaf3fa' stroke='#2f6690' stroke-width='2.4'/><rect x='170.0' y='96.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><rect x='170.0' y='158.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><line x1='100.0' y1='130.0' x2='152.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M166.00 130.00 L152.00 137.00 L152.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='130.0' x2='526.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M540.00 130.00 L526.00 137.00 L526.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='200.0' y1='56.0' x2='200.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M200.00 94.00 L193.00 80.00 L207.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='260.0' y1='56.0' x2='260.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M260.00 94.00 L253.00 80.00 L267.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='320.0' y1='56.0' x2='320.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M320.00 94.00 L313.00 80.00 L327.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='380.0' y1='56.0' x2='380.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M380.00 94.00 L373.00 80.00 L387.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><line x1='440.0' y1='56.0' x2='440.0' y2='80.0' stroke='#b45309' stroke-width='2.0'/><path d='M440.00 94.00 L433.00 80.00 L447.00 80.00 Z' fill='#b45309' stroke='#b45309' stroke-width='0.75' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'>\n  <line x1='170' y1='176.19' x2='170' y2='244.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='470' y1='176.19' x2='470' y2='244.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='186.21' y1='234.00' x2='453.79' y2='234.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M170.00 234.00 L186.21 229.62 L186.21 238.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M470.00 234.00 L453.79 238.38 L453.79 229.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='320.00' y='228.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>L = 2</text>\n</g><text x='320.0' y='44.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>q″ = 10 kW/m²</text><text x='100.0' y='85.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>20 °C, 0.05 kg/s</text><g class='callout'><text x='326.0' y='186.7' font-size='15.75' fill='#1f2933' text-anchor='middle'>D = 0.02</text><line x1='260.0' y1='164.0' x2='274.0' y2='194.0' stroke='#3a4252' stroke-width='1.0'/><line x1='274.0' y1='194.0' x2='378.0' y2='194.0' stroke='#3a4252' stroke-width='1.0'/></g><text x='632.0' y='22.9' font-size='15.75' fill='#8b929c' text-anchor='end'>단위: m</text></svg>",
+          "numericLabels": "intentional"
+        }
+      ],
+      "figureMode": "given",
+      "objectives": [
+        "ch08-lo3"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch08-q01",
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-h08-q01-entry-length",
+          "kind": "illustrative",
+          "title": "층류 원형관의 입구길이",
+          "rationale": "지문이 준 값과 구할 것만 표기한 상황 그림 — 그림 없이도 풀 수 있으나 구도를 한눈에 보이도록 단다.",
+          "groundClass": "device",
+          "numericLabels": "intentional",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 91.5 640 137.5' role='img' aria-label='지름 0.03 m 의 원형관에서 Reynolds 수 1500 인 층류가 들어온다'><rect data-group=\"body\" x='170.0' y='102.0' width='300.0' height='56.0' fill='#eaf3fa' stroke='#2f6690' stroke-width='2.4'/><rect x='170.0' y='96.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><rect x='170.0' y='158.0' width='300.0' height='6.0' fill='#d4d7db' stroke='#3a4252' stroke-width='1.4'/><line x1='100.0' y1='130.0' x2='152.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M166.00 130.00 L152.00 137.00 L152.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><line x1='474.0' y1='130.0' x2='526.0' y2='130.0' stroke='#2f6690' stroke-width='2.4'/><path d='M540.00 130.00 L526.00 137.00 L526.00 123.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><g data-group=\"dim\" class='dim'>\n  <line x1='170' y1='176.19' x2='170' y2='224.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='340' y1='176.19' x2='340' y2='224.16' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <line x1='186.21' y1='214.00' x2='323.79' y2='214.00' stroke='#3a4252' stroke-width='1.00' stroke-linecap='butt'/>\n  <path d='M170.00 214.00 L186.21 209.62 L186.21 218.38 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <path d='M340.00 214.00 L323.79 218.38 L323.79 209.62 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/>\n  <text x='255.00' y='208.06' font-size='15.75' fill='#2c3a44' text-anchor='middle'>수력학적 입구길이</text>\n</g><text x='320.0' y='135.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>D = 0.03 m, Re = 1500</text></svg>"
+        }
+      ],
+      "section": "sec-8-1",
+      "difficulty": "basic",
+      "prompt": "지름 \\(0.03\\,\\mathrm{m}\\)인 원형관에 Reynolds 수 \\(1500\\)의 층류 유동이 흐릅니다. \\(x_{fd,h} = 0.05Re_D D\\)를 사용해 유체역학적 입구길이 \\(x_{fd,h}\\)를 구하시오.",
+      "answer": "x_fd,h는 2.25 m입니다.",
+      "solutionOutline": [
+        {
+          "text": "층류 유체역학적 입구길이 상관식에 값을 대입합니다.",
+          "equations": [
+            "x_{fd,h} = 0.05 \\times 1500 \\times 0.03 = 2.25\\ \\mathrm{m}"
+          ]
+        }
+      ],
+      "ramp": 3,
+      "objectives": [
+        "ch08-lo1"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch08-q02",
+      "section": "sec-8-4",
+      "difficulty": "intermediate",
+      "prompt": "지름 \\(0.015\\,\\mathrm{m}\\) 원형관의 층류 완전발달 구간에 물(\\(k = 0.6\\,\\mathrm{W/(m\\cdot K)}\\))이 흐르며 벽에서 \\(3\\,\\mathrm{kW/m^2}\\)의 일정한 열유속을 받습니다. (a) 대류계수와 (b) 벽 온도와 평균온도의 차 \\(T_s - T_m\\)을 구하시오.",
+      "answer": "(a) 대류계수는 약 174.4 \\(\\mathrm{W/m^2\\cdot K}\\) 입니다.\n\n(b) 벽 온도와 평균온도의 차는 약 17.20 K 입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 등열유속, 층류 완전발달 조건이므로 Nusselt 수는 상수 4.36 입니다.",
+          "equations": [
+            "h = \\frac{Nu_D k}{D} = \\frac{(4.36)(0.6)}{0.015} = 174.4\\ \\mathrm{W/(m^2\\cdot K)}"
+          ]
+        },
+        {
+          "text": "(b) 내부유동의 Newton 냉각법칙을 온도차에 대해 풉니다.",
+          "equations": [
+            "T_s - T_m = \\frac{q_s''}{h} = \\frac{3000}{174.4} = 17.20\\ \\mathrm{K}"
+          ]
+        }
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 상수 하나와 두 식에 값을 넣는 계산이다",
+      "ramp": 4,
+      "objectives": [
+        "ch08-lo2",
+        "ch08-lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch08-cp01",
+      "section": "sec-8-2",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "1~2절",
+        "minutes": 7,
+        "sections": [
+          "sec-8-1",
+          "sec-8-2"
+        ]
+      },
+      "prompt": "수치 계산 없이 답하시오. (a) 내부유동에서 Newton 냉각법칙에 자유흐름 온도 대신 평균(체적)온도를 쓰는 이유를 설명하시오. (b) 수력 완전발달과 열적 완전발달을 구분하고, 열적 완전발달 구간에서 국소 대류계수가 상수가 되는 이유를 밝히시오.",
+      "answer": "(a) 관 내부유동은 벽면에서 자란 경계층이 중심에서 만나 자유흐름 영역 자체가 사라지므로, 단면 에너지 수송을 대표하는 질량유량 가중 평균온도 \\(T_m\\) 을 기준 온도로 씁니다. (b) 수력 완전발달은 속도 분포가 축 방향으로 불변인 상태이고, 열적 완전발달은 무차원 온도 분포가 축 방향으로 불변인 상태입니다. 열적 완전발달 구간에서는 벽면 무차원 온도 구배가 일정해지므로 국소 대류계수 \\(h\\) 가 상수로 고정됩니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 출구 유체를 열손실 없이 완전히 섞은 뒤 온도를 잰다고 생각합니다. 비열이 같다면 같은 면적이라도 더 많은 질량이 통과한 부분이 혼합 온도에 더 크게 기여합니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 가열 중인 관에서는 속도 분포가 완성된 뒤에도 평균온도가 계속 올라갈 수 있습니다. 벽과 평균 사이의 온도차로 나눈 온도 분포가 더 이상 변하지 않으면 벽면 기울기와 그 온도차의 비도 일정합니다.",
+          "equations": []
+        }
+      ],
+      "noDiagramReason": "비계산 개념 구별과 열전달 모델 적용 조건 판별을 문장으로 종합 점검하는 누적 복습 문항이며 도형이나 수치 계산이 없습니다.",
+      "objectives": [
+        "ch08-lo1",
+        "ch08-lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch08-cp02",
+      "section": "sec-8-4",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "3~4절",
+        "minutes": 7,
+        "sections": [
+          "sec-8-3",
+          "sec-8-4"
+        ]
+      },
+      "prompt": "물성이 일정한 원형관 정상 유동에 대해 수치 계산 없이 답하시오. (a) 등열유속 벽과 등온 벽에서 평균온도의 축방향 변화를 비교하고, 대류계수가 일정할 때와 위치에 따라 달라질 때를 구분해, 등온 벽에서 대수평균 온도차가 정확한 구동 온도차가 되는 이유를 설명하시오. (b) 층류 완전발달의 두 상수 Nusselt 수와 난류 Dittus-Boelter 상관식의 거동을 대비하시오.",
+      "answer": "(a) 등열유속이면 평균온도가 직선으로 변합니다. 등온 벽에서 \\(h\\)도 일정하면 벽과의 온도차가 거리에 따라 지수적으로 줄어듭니다. \\(h(x)\\)가 달라지면 그 누적 적분이 지수에 들어갑니다. 총열량에는 길이 평균 대류계수와 대수평균 온도차를 씁니다.\n\n(b) 완전발달 층류의 \\(Nu_D\\)는 등열유속에서 \\(4.36\\), 등온 벽에서 \\(3.66\\)입니다. 난류의 Dittus–Boelter 상관식에서는 두 상수 대신 유동과 물성에 따라 값이 달라집니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 길이 \\(dx\\)인 구간에서 \\(\\dot{m} c_p\\,dT_m=q_s''\\pi D\\,dx\\)입니다. 열유속이 일정하면 같은 길이마다 같은 열량이 들어옵니다. 등온 벽에서는 \\(q_s''=h(T_s-T_m)\\)이므로 대류계수가 일정할 때 온도차가 절반으로 줄면 온도 변화율도 절반이 됩니다. \\(\\Delta T=T_s-T_m\\)로 두면 \\(\\frac{d\\Delta T}{\\Delta T}=-\\frac{h\\pi D}{\\dot{m}c_p}\\,dx\\)입니다. 입구와 출구의 온도차 비를 \\(r=\\frac{\\Delta T_i}{\\Delta T_o}\\)로 둡니다. 길이 \\(L\\)까지 적분하면 \\(\\ln r=\\frac{\\pi D}{\\dot{m}c_p}\\int_0^L h(x)\\,dx\\)입니다. \\(\\bar h=L^{-1}\\int_0^L h(x)\\,dx\\)로 둡니다. 관 전체 열량 \\(\\dot{m}c_p(\\Delta T_i-\\Delta T_o)\\)을 \\(\\bar h\\pi DL\\)로 나누면 \\(\\frac{\\Delta T_i-\\Delta T_o}{\\ln r}\\)가 됩니다.",
+          "equations": []
+        },
+        {
+          "text": "(b) 완전발달 층류에서 벽의 단위 면적당 열공급률을 일정하게 유지하면 벽 온도가 유체의 평균온도와 나란히 변합니다. 이때는 \\(Nu_D=4.36\\)입니다. 벽 온도를 고정하면 유체가 벽 온도에 가까워질수록 열유속의 크기가 줄어듭니다. 이 조건에서는 단면 온도 분포의 모양이 달라져 \\(Nu_D=3.66\\)이며 균일 열유속 조건이 더 큽니다(\\(4.36 > 3.66\\)).\n\n난류에서는 혼합이 활발해 두 경계 조건의 차이가 작습니다. 매끈한 원관의 Dittus–Boelter 상관식 \\(Nu_D = 0.023\\,Re_D^{0.8} Pr^n\\) (가열 \\(n=0.4\\), 냉각 \\(n=0.3\\))은 일정 상수 대신 유속이 커질수록 \\(Re_D\\)와 함께 \\(Nu_D\\)가 증가하고, 가열과 냉각은 \\(Pr\\)의 지수로 구별된다고 예측합니다.",
+          "equations": []
+        }
+      ],
+      "noDiagramReason": "비계산 개념 구별과 열전달 모델 적용 조건 판별을 문장으로 종합 점검하는 누적 복습 문항이며 도형이나 수치 계산이 없습니다.",
+      "objectives": [
+        "ch08-lo3",
+        "ch08-lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch08-q03",
+      "section": "sec-8-4",
+      "difficulty": "advanced",
+      "prompt": "물(\\(\\rho_w = 1000\\,\\mathrm{kg/m^3}\\), \\(\\mu = 8 \\times 10^{-4}\\,\\mathrm{N\\cdot s/m^2}\\), \\(c_p = 4.18\\,\\mathrm{kJ/(kg\\cdot K)}\\), \\(k = 0.6\\,\\mathrm{W/(m\\cdot K)}\\))이 지름 \\(0.02\\,\\mathrm{m}\\), 길이 \\(3\\,\\mathrm{m}\\)인 관으로 \\(25\\,^\\circ\\mathrm{C}\\), \\(0.02\\,\\mathrm{kg/s}\\)로 들어와 벽에서 \\(5\\,\\mathrm{kW/m^2}\\)의 일정한 열유속을 받습니다. 전 구간이 완전발달했다고 볼 때 (a) 층류 여부를 판정한 뒤 출구 평균온도를 구하고 (b) 출구 벽 온도를 구하시오.",
+      "answer": "(a) 출구 평균온도는 약 36.3 °C 이고, Re_D 가 임계 Reynolds 수보다 작아 층류입니다.\n\n(b) 출구 벽 온도는 약 74.5 °C 입니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 평균속도를 거쳐 Reynolds 수를 내고 임계 Reynolds 수 2300 과 견줍니다.",
+          "equations": [
+            "u_m = \\frac{\\dot{m}}{\\rho_{w} A_c} = \\frac{0.02}{(1000)(3.14\\times10^{-4})} = 0.0637\\ \\mathrm{m/s}",
+            "Re_D = \\frac{\\rho_{w} u_m D}{\\mu} = \\frac{(1000)(0.0637)(0.02)}{8\\times10^{-4}} = 1590"
+          ]
+        },
+        {
+          "text": "층류이므로 관 전체의 에너지수지로 출구 평균온도를 냅니다.",
+          "equations": [
+            "q = q_s''\\,\\pi D L = (5)(\\pi)(0.02)(3) = 0.942\\ \\mathrm{kW}",
+            "T_{m,o} = T_{m,i} + \\frac{q}{\\dot{m}c_p} = 25 + \\frac{0.942}{(0.02)(4.18)} = 36.3\\ \\mathrm{^\\circ C}"
+          ]
+        },
+        {
+          "text": "(b) 등열유속, 층류 완전발달의 상수 Nusselt 수로 h 를 얻고, 출구에서 벽과 평균온도의 차를 더합니다.",
+          "equations": [
+            "h = \\frac{Nu_D k}{D} = \\frac{(4.36)(0.6)}{0.02} = 130.8\\ \\mathrm{W/(m^2\\cdot K)}",
+            "T_{s,o} = T_{m,o} + \\frac{q_s''}{h} = 36.3 + \\frac{5000}{130.8} = 74.5\\ \\mathrm{^\\circ C}"
+          ]
+        }
+      ],
+      "noDiagramReason": "불필요(기준 ⑷) — 판정과 식을 잇는 계산이고 온도 변화 그림은 sec-8-3 이 맡는다",
+      "ramp": 4,
+      "objectives": [
+        "ch08-lo1",
+        "ch08-lo2",
+        "ch08-lo3",
+        "ch08-lo4"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch08-ox-02",
+        "type": "ox",
+        "claim": "벽 온도가 일정한 원관에서도 관 벽이 유체에 열을 공급하면 유체 평균온도 \\(T_m(x)\\)는 관 길이를 따라 직선으로 일정하게 증가합니다.",
+        "prompt": "벽 온도가 일정한 원관에서도 관 벽이 유체에 열을 공급하면 유체 평균온도 \\(T_m(x)\\)는 관 길이를 따라 직선으로 일정하게 증가합니다.",
+        "answer": "X",
+        "targetAxis": "등온 벽 원관의 축방향 평균온도 거동",
+        "explanation": "유량과 물성, 대류계수가 일정한 열적 완전발달 구간에서는 \\(T_s-T_m\\)이 거리에 따라 지수적으로 감소합니다. 입구 발달구간처럼 대류계수가 변하면 위치별 \\(h(x)\\)를 반영해 에너지 수지를 적분해야 합니다.",
+        "objectives": [
+          "ch08-lo3"
+        ],
+        "misconception": "관에서 유체가 가열되면 벽 조건에 관계없이 평균온도 \\(T_m(x)\\)가 관 길이를 따라 직선으로 올라간다고 착각하기 쉽습니다.",
+        "refutation": "평균온도 직선 상승은 등열유속 벽 조건에서만 성립하며, 등온 벽에서는 벽과 유체의 온도차가 하류로 갈수록 줄어들어 평균온도가 지수적으로 점근 수렴합니다."
+      },
+      {
+        "id": "ch08-ox-01",
+        "type": "ox",
+        "claim": "열적으로 완전발달한 관유동 구간에서는 유체가 계속 가열되어 평균온도 \\(T_m\\)이 올라가더라도 물성이 일정하면 국소 대류계수 \\(h\\)가 일정합니다.",
+        "prompt": "열적으로 완전발달한 관유동 구간에서는 유체가 계속 가열되어 평균온도 \\(T_m\\)이 올라가더라도 물성이 일정하면 국소 대류계수 \\(h\\)가 일정합니다.",
+        "answer": "O",
+        "targetAxis": "열적 완전발달의 상수 대류계수",
+        "explanation": "무차원 온도 분포의 모양이 축방향으로 불변이므로 벽면 온도 구배와 \\((T_s - T_m)\\)의 비가 상수로 유지됩니다.",
+        "objectives": [
+          "ch08-lo2"
+        ],
+        "misconception": "하류로 가며 유체 평균온도 \\(T_m\\)이 계속 올라가면 대류계수 \\(h\\)도 거리에 따라 변할 것이라고 생각하기 쉽습니다.",
+        "refutation": "열적 완전발달 구간에서는 무차원 온도 형상이 축방향으로 불변이므로 물성이 일정하면 벽 온도 구배 대 \\((T_s - T_m)\\) 비인 국소 대류계수 \\(h\\)가 상수로 유지됩니다."
+      },
+      {
+        "id": "ch08-ox-03",
+        "type": "ox",
+        "claim": "관 전체 에너지수지 \\(q_{\\mathrm{conv}} = \\dot{m}c_p(T_{m,o} - T_{m,i})\\)는 벽 경계조건과 무관하게 성립합니다.",
+        "prompt": "관 전체 에너지수지 \\(q_{\\mathrm{conv}} = \\dot{m}c_p(T_{m,o} - T_{m,i})\\)는 벽 경계조건과 무관하게 성립합니다.",
+        "answer": "O",
+        "targetAxis": "관 전체 에너지수지의 보편성",
+        "explanation": "비압축성 일정 비열 유체의 관 전체 열수지는 표면 경계조건의 형태와 무관하게 성립합니다.",
+        "objectives": [
+          "ch08-lo3"
+        ],
+        "misconception": "전열량 식 \\(q_{\\mathrm{conv}} = \\dot{m}c_p(T_{m,o} - T_{m,i})\\)도 등온 벽이나 등열유속 같은 특정 벽 경계조건에만 성립한다고 오해하기 쉽습니다.",
+        "refutation": "정상 유동 관 전체에 대한 거시적 에너지수지는 벽면 경계조건의 분포 형태와 무관하게 입구와 출구 엔탈피 차이만으로 성립합니다."
+      },
+      {
+        "id": "ch08-ox-04",
+        "type": "ox",
+        "claim": "원형관의 층류 완전발달 구간에서 등온 벽 조건의 Nusselt 수는 4.36이고, 등열유속 조건의 Nusselt 수는 3.66으로 일정하게 고정됩니다.",
+        "prompt": "원형관의 층류 완전발달 구간에서 등온 벽 조건의 Nusselt 수는 4.36이고, 등열유속 조건의 Nusselt 수는 3.66으로 일정하게 고정됩니다.",
+        "answer": "X",
+        "targetAxis": "층류 완전발달 원관의 두 상수 Nusselt 수",
+        "explanation": "두 값이 바뀌었습니다. 등열유속이 \\(Nu_D = 4.36\\), 등온 벽이 \\(Nu_D = 3.66\\)입니다.",
+        "objectives": [
+          "ch08-lo4"
+        ],
+        "misconception": "등온 벽이 구속이 더 강해 보인다는 직관으로 층류 완전발달 Nusselt 수 상수 \\(4.36\\)과 \\(3.66\\)을 서로 바꿔 기억하기 쉽습니다.",
+        "refutation": "원관 층류 완전발달 구간에서는 등열유속 조건이 \\(Nu_D = 4.36\\), 등온 벽 조건이 \\(Nu_D = 3.66\\)으로 등열유속 쪽이 더 큽니다."
+      },
+      {
+        "id": "ch08-ox-05",
+        "type": "ox",
+        "claim": "등온 벽 원관에서 일정한 평균 대류계수를 쓸 때 출구 평균온도는 \\(\\mathrm{NTU} = \\frac{\\pi D L \\bar{h}}{\\dot{m}c_p}\\) 지수 감쇠식으로 바로 구할 수 있습니다.",
+        "prompt": "등온 벽 원관에서 일정한 평균 대류계수를 쓸 때 출구 평균온도는 \\(\\mathrm{NTU} = \\frac{\\pi D L \\bar{h}}{\\dot{m}c_p}\\) 지수 감쇠식으로 바로 구할 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "등온 벽 원관의 NTU 지수 감쇠식",
+        "explanation": "미분 에너지수지를 적분하면 \\(\\frac{T_s - T_{m,o}}{T_s - T_{m,i}} = \\exp(-\\mathrm{NTU})\\)가 대수평균 온도차 식과 동치로 유도됩니다.",
+        "objectives": [
+          "ch08-lo3"
+        ],
+        "misconception": "대수평균 온도차 \\(\\Delta T_{lm}\\) 식과 지수 감쇠 NTU 식은 서로 다른 근사법이어서 다른 출구 온도를 준다고 혼동하기 쉽습니다.",
+        "refutation": "등온 벽 원관의 미분 에너지수지를 입구에서 출구까지 적분하면 \\(\\frac{T_s - T_{m,o}}{T_s - T_{m,i}} = \\exp(-\\mathrm{NTU})\\)가 대수평균 온도차 관계와 정확히 동치로 얻어집니다."
+      },
+      {
+        "id": "ch08-ox-06",
+        "type": "ox",
+        "claim": "등열유속으로 가열되는 층류 원관의 열적 입구 영역에서는 열 경계층이 아직 얇기 때문에, 국소 대류계수 \\(h_x\\)가 완전발달 상수 \\(Nu_D = 4.36\\)에 해당하는 값보다 더 크게 나타납니다.",
+        "prompt": "등열유속으로 가열되는 층류 원관의 열적 입구 영역에서는 열 경계층이 아직 얇기 때문에, 국소 대류계수 \\(h_x\\)가 완전발달 상수 \\(Nu_D = 4.36\\)에 해당하는 값보다 더 크게 나타납니다.",
+        "answer": "O",
+        "targetAxis": "열적 입구 영역과 완전발달 구간의 구분",
+        "explanation": "입구 직후(\\(x \\to 0\\))에는 열 경계층 두께가 0에 가까워 벽면 온도 구배와 국소 Nusselt 수가 매우 크며, 하류로 갈수록 열 경계층이 두꺼워지면서 \\(Nu_D = 4.36\\) 값으로 점근 감소합니다.",
+        "objectives": [
+          "ch08-lo4"
+        ],
+        "misconception": "유동이 완전히 발달해야 열전달이 최대 효율에 도달하므로 입구 영역의 대류계수는 완전발달 구간보다 작을 것이라고 반대로 생각하기 쉽습니다.",
+        "refutation": "열 경계층이 얇을수록 벽면과 중심부 사이의 전도 열저항이 작아지므로, 입구 근처의 국소 \\(h_x\\)는 완전발달 하한값보다 큽니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch08-bogi-01",
+        "type": "bogi",
+        "stem": "원형관 내부유동의 열전달 특성에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "같은 관과 유체에서 층류가 유지되는 범위 안에서 유량을 2배로 늘리면 유체역학적 입구길이는 2배로 길어집니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "물성이 일정한 유체를 균일한 양의 열유속으로 가열하는 관에서 열적 완전발달 구간에서는 벽 온도 \\(T_s(x)\\)와 평균온도 \\(T_m(x)\\)가 같은 기울기로 나란히 직선 상승합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "내부유동의 물성값은 외부유동과 동일하게 입구 유체 온도와 입구 벽 온도의 산술평균인 막온도에서 평가합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "완전발달 난류 원관의 Dittus-Boelter 상관식에서는 유체가 냉각될 때 Prandtl 수 지수로 0.4를 사용합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ"
+        ],
+        "choices": [
+          "ㄱ, ㄴ",
+          "ㄱ",
+          "ㄴ",
+          "ㄷ, ㄹ",
+          "ㄱ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄱ, ㄴ은 참입니다. ㄴ에서 유체에 열이 들어오므로 평균온도가 상승하고, 완전발달 구간에서 벽과 유체의 온도차가 일정해 두 온도의 기울기가 같습니다. ㄷ은 내부유동 물성을 입·출구 평균온도의 산술평균 \\(\\bar{T}_m\\)에서 평가하므로 거짓이고, ㄹ은 냉각 시 지수가 0.3(가열 0.4)이므로 거짓입니다.",
+        "objectives": [
+          "ch08-lo1",
+          "ch08-lo3",
+          "ch08-lo4"
+        ],
+        "misconception": "내부유동 물성 평가 온도를 외부유동의 막온도 \\(T_f\\)와 혼동하거나 Dittus-Boelter 식의 가열과 냉각 지수 \\(0.4\\)와 \\(0.3\\)을 바꿔 쓰기 쉽습니다.",
+        "refutation": "내부유동 상관식은 입구와 출구 평균 유체 온도의 산술평균 \\(\\bar{T}_m\\)에서 물성을 평가하며, Dittus-Boelter 식에서 유체 냉각 시 Prandtl 수 지수는 \\(0.3\\)입니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch08-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "일정한 물성의 유체가 원형관을 층류로 흐릅니다. 축 방향 전도와 점성 소산을 무시할 때 수력 및 열적으로 완전발달한 구간에서 평균온도 \\(T_m\\)이 하류로 가며 계속 변함에도 대류계수 \\(h\\)가 상수로 남는 물리적 이유를 무차원 온도 분포로 설명하고, 등열유속 벽과 등온 벽에서 \\(T_m(x)\\) 축방향 거동과 층류 완전발달 \\(Nu_D\\) 상수가 어떻게 다른지 서술하시오.",
+        "modelAnswer": "열적으로 완전발달하면 \\(\\frac{T_s-T}{T_s-T_m}\\)의 반지름 방향 분포가 축방향으로 변하지 않습니다. 따라서 벽면의 온도 기울기를 \\(T_s-T_m\\)으로 나눈 값이 일정합니다. 반지름 \\(r\\)을 관 중심에서 벽으로 향하게 잡으면 \\(h=\\frac{k}{T_s-T_m}\\left.\\frac{\\partial T}{\\partial r}\\right|_{r=R}\\)입니다. 이 비에 열전도도 \\(k\\)를 곱해야 대류계수가 되며, 물성이 일정하므로 \\(h\\)도 일정합니다.\n\n벽면 열유속이 일정하면 단위 길이당 전달열이 같아 평균온도는 축방향으로 선형 변하고 \\(Nu_D\\approx4.36\\)입니다. 벽면 온도가 일정하면 평균온도는 벽면 온도에 지수적으로 접근하며 \\(Nu_D\\approx3.66\\)입니다.",
+        "atomicCriteria": [
+          "[1점] [무차원 온도 불변] 열적 완전발달은 무차원 온도 \\(\\frac{T_s - T}{T_s - T_m}\\)의 반지름 모양이 축방향으로 불변인 상태임을 밝힙니다.",
+          "[1점] [상수 h 도출] 벽면 온도 기울기와 온도차의 비가 일정하므로 \\(h\\)를 \\(k\\)로 나눈 값이 일정하며, \\(k\\)가 일정할 때 \\(h\\)도 일정함을 설명합니다.",
+          "[1점] [경계조건 대비] 등열유속(선형, \\(Nu_D = 4.36\\))과 등온 벽(지수 수렴, \\(Nu_D = 3.66\\))의 두 차이를 정확히 대비합니다."
+        ],
+        "acceptedEquivalents": [
+          "등온 벽에서 구동력 \\(T_s - T_m\\)이 하류로 가며 지수적으로 감소하고 대수평균 온도차를 쓴다고 보강한 표현 인정"
+        ],
+        "negativeConstraints": [
+          "평균온도가 일정해서 \\(h\\)가 상수라고 쓰거나 4.36과 3.66을 뒤바꾸면 해당 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "무차원 온도 분포",
+          "같은 비율",
+          "상수",
+          "선형",
+          "지수",
+          "4.36",
+          "3.66"
+        ],
+        "objectives": [
+          "ch08-lo2",
+          "ch08-lo3",
+          "ch08-lo4"
+        ]
+      }
+    ]
+  }
+}

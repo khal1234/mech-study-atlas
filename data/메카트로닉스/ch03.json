@@ -1,0 +1,1569 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A4-circuit-signal",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 2학기",
+  "subject": "메카트로닉스",
+  "chapterNumber": 3,
+  "chapterTitle": "반도체 전자공학 — 다이오드·트랜지스터 스위칭 (Semiconductor Electronics)",
+  "summary": "p-n 접합 다이오드 모델과 부하선 교점(Q점) 판별, 전파 브리지 정류기 RC 평활 리플(\\(V_r \\approx \\frac{I_L}{2fC}\\))과 제너 정전압 조정기 최악 조건 설계를 정립합니다. 이어서 NPN BJT 공통 이미터 스위치의 과구동 포화 설계와 유도성 부하 플라이백 보호, 그리고 n채널 증가형 MOSFET의 오믹 영역 스위칭, 도통 손실과 접합 온도 검증, 오픈-컬렉터 게이트 구동을 통합합니다.",
+  "keywords": [
+    "다이오드",
+    "제너 다이오드",
+    "전압 조정기",
+    "BJT",
+    "포화 영역",
+    "플라이백 다이오드",
+    "MOSFET",
+    "오믹 영역",
+    "오픈 컬렉터"
+  ],
+  "chapterIntro": {
+    "summary": "3장은 p-n 접합 다이오드와 트랜지스터(BJT, MOSFET)를 이용해 교류를 직류로 정류하고, 기준 전압을 안정화하며, 디지털 제어기의 미약한 출력으로 대전류 액추에이터를 켜고 끄는 반도체 스위칭 회로를 다룹니다.",
+    "question": "마이크로컨트롤러의 5 V 출력만으로 수 암페어가 흐르는 24 V 솔레노이드나 DC 모터를 어떻게 안전하게 구동하고 역기전력으로부터 보호하나요?",
+    "prerequisite": "[[ch02:sec-passive-kcl-kvl|2장]]의 KCL, KVL 회로 해석과 선수과목 [[전기전자공학기초 및 실험@ch06:sec-diode-models|전기전자공학기초 및 실험 6장]]의 다이오드 정류 모델, [[전기전자공학기초 및 실험@ch07:sec-bjt-switch|전기전자공학기초 및 실험 7장]]의 BJT 스위칭 기초를 전제로 합니다.",
+    "nextLink": "3장에서 다룬 스위칭 소자와 회로가 시간 축에서 얼마나 빠르게 반응하는지, 그리고 왜 사각파나 계단 입력이 왜곡되는지는 [[ch04:sec-freq-bandwidth|4장]](시스템 응답)에서 동적 미분방정식으로 해석합니다.",
+    "misconception": "「MOSFET도 포화 영역이 저손실 ON이다」라고 혼동하기 쉽지만, MOSFET의 저손실 ON은 오믹 영역이며 포화는 고발열 정전류 구간입니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "이상적·실제(0.7 V) 다이오드 모델로 도통 상태를 판별하고, 부하 변동과 전원 변동을 견디는 제너 다이오드 정전압 회로의 직렬 저항과 소비전력을 설계할 수 있습니다.",
+      "text": "이상적·실제(0.7 V) 다이오드 모델로 도통 상태를 판별하고, 부하 변동과 전원 변동을 견디는 제너 다이오드 정전압 회로의 직렬 저항과 소비전력을 설계할 수 있습니다.",
+      "relatedSections": [
+        "sec-diode-zener"
+      ],
+      "relatedFormulas": [
+        "f-mech03-zener-reg",
+        "f-mech03-rectifier-ripple"
+      ]
+    },
+    {
+      "id": "lo2",
+      "statement": "NPN BJT 공통 이미터 스위치의 완전 포화 조건을 세워 최소 입력 전압과 베이스 저항을 계산하고, 유도성 부하용 플라이백 다이오드의 역할을 설명할 수 있습니다.",
+      "text": "NPN BJT 공통 이미터 스위치의 완전 포화 조건을 세워 최소 입력 전압과 베이스 저항을 계산하고, 유도성 부하용 플라이백 다이오드의 역할을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-bjt-switching"
+      ],
+      "relatedFormulas": [
+        "f-mech03-bjt-sat"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "n채널 증가형 MOSFET의 차단, 오믹(활성), 포화 영역을 판별하고 도통 손실과 오픈-컬렉터 풀업 인터페이스를 이용해 전력 MOSFET 스위치를 선정할 수 있습니다.",
+      "text": "n채널 증가형 MOSFET의 차단, 오믹(활성), 포화 영역을 판별하고 도통 손실과 오픈-컬렉터 풀업 인터페이스를 이용해 전력 MOSFET 스위치를 선정할 수 있습니다.",
+      "relatedSections": [
+        "sec-mosfet-switching"
+      ],
+      "relatedFormulas": [
+        "f-mech03-mosfet-loss"
+      ]
+    }
+  ],
+  "referenceVault": {
+    "title": "3장 다이오드 정류, 제너 조정기, BJT와 MOSFET 전력 스위칭 핵심 참조표",
+    "headers": [
+      "영역",
+      "핵심 식·정의",
+      "동작 조건·규모",
+      "설계 경계·주의점"
+    ],
+    "headersPlain": [
+      "영역",
+      "핵심 식·정의",
+      "동작 조건·규모",
+      "설계 경계·주의점"
+    ],
+    "rows": [
+      [
+        "정류기·RC 평활",
+        "\\(V_{p,\\mathrm{out}} = V_{p,\\mathrm{in}} - 2V_D,\\ V_r \\approx \\frac{I_L}{2fC},\\ V_{\\mathrm{dc}} \\approx V_{p,\\mathrm{out}} - \\frac{V_r}{2}\\)",
+        "전파 브리지: 다이오드 2개 직렬 도통, 리플 주파수 \\(2f\\)",
+        "반파(\\(1V_D, f\\), 평활 시 \\(\\mathrm{PIV} \\approx 2V_{p,\\mathrm{in}}\\))와 혼동 금지; 역내압 \\(V_{\\mathrm{RRM}}\\) 1.5~2배 여유"
+      ],
+      [
+        "제너 정전압기",
+        "\\(I_z = \\frac{V_{\\mathrm{in}} - V_z}{R} - \\frac{V_z}{R_L},\\ \\Delta V_{\\mathrm{out}} = \\frac{R_d \\parallel R_L}{(R_d \\parallel R_L) + R}\\Delta V_{\\mathrm{in}}\\) (무부하·\\(R_L \\gg R_d\\) 시 \\(\\frac{R_d}{R_d + R}\\Delta V_{\\mathrm{in}}\\))",
+        "\\(R_{\\min} = \\frac{V_{\\mathrm{in},\\max}-V_z}{I_{z,\\max}+I_{L,\\min}},\\ R_{\\max} = \\frac{V_{\\mathrm{in},\\min}-V_z}{I_{z,\\min}+I_{L,\\max}}\\)",
+        "두 최악 조건(\\(V_{\\max}+I_{L,\\min}\\), \\(V_{\\min}+I_{L,\\max}\\)) 모두 만족 필수"
+      ],
+      [
+        "BJT 스위칭·보호",
+        "\\(I_{C(\\mathrm{sat})} = \\frac{V_s - V_{CE(\\mathrm{sat})}}{R_C},\\ I_{B,\\min} = \\frac{I_{C(\\mathrm{sat})}}{\\beta}\\)",
+        "과구동 2–5배(\\(\\beta_{\\mathrm{forced}} < \\beta_{\\min}\\)), \\(V_{CE(\\mathrm{sat})} \\approx 0.2\\ \\mathrm{V}\\)",
+        "스위칭 시 이미터 접지 직결(\\(R_E\\) 감쇠 회피); 플라이백은 캐소드→\\(V_s\\) 역병렬"
+      ],
+      [
+        "MOSFET·열저항",
+        "\\(I_D = \\frac{V_{dd}}{R_L + R_{\\mathrm{on}}},\\ P_D = I_D^2 R_{\\mathrm{on}},\\ T_J = T_A + P_D R_{\\theta JA}\\)",
+        "오믹 ON: \\(V_{GS} > V_t\\) 및 \\(V_{DS} < V_{GS} - V_t\\); \\(R_{p,\\min} = \\frac{V_{\\mathrm{pull}} - V_{CE(\\mathrm{sat})}}{I_{\\mathrm{OL},\\max}}\\)",
+        "MOSFET 포화는 정전류 고발열; 아날로그 스위치는 \\(V_g > V_{\\mathrm{in},\\max} + V_t\\)"
+      ]
+    ],
+    "footnote": "3장 실전 설계 3단 사다리: 1단 정류·제너 전원단 최악 조건 → 2단 BJT 포화 과구동과 플라이백 보호 → 3단 MOSFET 오믹 검증, 열저항, 게이트 구동."
+  },
+  "stageAssets": {
+    "causal-ch03-semi": {
+      "id": "causal-ch03-semi",
+      "targetSection": "sec-diode-zener",
+      "driver": "causal-board",
+      "tabLabel": "3장 정류, 제너, 스위칭 인과 보드",
+      "title": "다이오드 정류와 제너 조정기에서 BJT 포화 스위칭, MOSFET 오믹 전력 구동까지의 인과 사슬",
+      "states": [
+        {
+          "btn": "1. 다이오드·정류 평활",
+          "chain": "도통·차단 가정 → KVL과 KCL 풀이 → 부등호 검산(\\(I_D>0\\), \\(V_D<0.7\\)) → 전파 브리지(\\(2V_D, 2f\\)) + 커패시터 평활로 직류 생성",
+          "chunks": [
+            "V_{p,\\mathrm{out}} = V_{p,\\mathrm{in}} - 2V_D,\\qquad V_r \\approx \\frac{I_L}{2fC}"
+          ],
+          "note": "전파 브리지는 매 반주기마다 다이오드 2개가 직렬 도통하므로 피크 강하는 1.4 V, 리플 주파수는 2f입니다."
+        },
+        {
+          "btn": "2. 제너 최악 조건 설계",
+          "chain": "전원·부하 변동분 전부를 제너가 KCL로 흡수·보충 → 최대 발열(\\(V_{\\max}, I_{L,\\min}\\))로 \\(R_{\\min}\\), 최소 항복(\\(V_{\\min}, I_{L,\\max}\\))으로 \\(R_{\\max}\\) 확정",
+          "chunks": [
+            "R_{\\min} = \\frac{V_{\\mathrm{in},\\max}-V_z}{I_{z,\\max}+I_{L,\\min}} \\le R \\le \\frac{V_{\\mathrm{in},\\min}-V_z}{I_{z,\\min}+I_{L,\\max}} = R_{\\max}"
+          ],
+          "note": "대전류·고정밀 전원이 필요하면 제너 대신 78XX와 79XX 3단자 선형 레귤레이터를 채택합니다."
+        },
+        {
+          "btn": "3. BJT 포화·플라이백",
+          "chain": "이미터 접지 직결 → 과구동 베이스 전류(\\(2\\)–\\(5\\times I_{B,\\min}\\))로 완전 포화(\\(V_{CE}\\approx 0.2\\ \\mathrm{V}\\)) → 유도성 부하 턴오프 시 역병렬 플라이백 환류",
+          "chunks": [
+            "I_{C(\\mathrm{sat})} = \\frac{V_s - V_{CE(\\mathrm{sat})}}{R_C},\\qquad V_L = -L\\frac{dI}{dt}"
+          ],
+          "note": "플라이백 다이오드를 순병렬로 거꾸로 달면 ON 순간 전원이 단락되어 즉시 파손됩니다."
+        },
+        {
+          "btn": "4. MOSFET 오믹·열 검증",
+          "chain": "전압 제어(\\(I_G \\approx 0\\)) → 오믹 부등식(\\(V_{DS} < V_{GS}-V_t\\)) 검산 → 도통 손실 \\(I_D^2 R_{\\mathrm{on}}\\)과 접합 온도 \\(T_J\\) 검증 + 풀업 \\(R_p\\) 상·하한 설정",
+          "chunks": [
+            "P_D = I_D^2 R_{\\mathrm{on}},\\qquad T_J = T_A + P_D R_{\\theta JA},\\qquad \\tau_g = R_p C_{iss}"
+          ],
+          "note": "MOSFET의 '포화'는 BJT와 반대로 고발열 정전류 구간이므로 스위치 ON은 반드시 오믹 영역을 확인합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-diode-zener",
+        "num": "3.1절",
+        "heading": "다이오드 도통 판별과 제너 전압 조정기",
+        "topicTag": "다이오드 모델, 부하선 Q점, 전파 브리지 평활 리플, 제너 최악 조건 설계, 78XX 레귤레이터",
+        "defaultAsset": "fig-03-diode-iv-loadline",
+        "assets": [
+          "fig-03-diode-iv-loadline",
+          "fig-03-bridge-rectifier-ripple",
+          "fig-03-zener-regulator",
+          "causal-ch03-semi"
+        ],
+        "beats": [
+          {
+            "id": "sec-diode-zener-b1",
+            "anchor": "p-n 접합 다이오드는 공핍층 장벽으로 단방향 전류를 흘리며, 다중 다이오드 회로는 도통·차단 가정 후 KVL, KCL 풀이 결과의 부등호 검산으로 유일한 동작점 Q를 확정합니다.",
+            "prose": "규소(Si) p-n 접합 다이오드는 p형 영역의 정공과 n형 영역의 자유전자가 재결합해 만든 공핍층(depletion layer) 덕분에 한 방향으로만 전류를 흘리는 비선형 소자입니다([[전기전자공학기초 및 실험@ch06:sec-diode-models|전기전자공학기초 및 실험 6장]]). 순방향 바이어스(\\(V_D \\approx 0.7\\ \\mathrm{V}\\))에서는 공핍층 장벽이 낮아져 전류가 급격히 흐르고, 역방향 바이어스에서는 공핍층이 넓어져 차단 상태가 됩니다.\n\n| 다이오드 모델 | 순방향 강하 | 역방향 동작 | 대표 메카트로닉스 응용 |\n|---|---|---|---|\n| **이상적 다이오드** | \\(0\\ \\mathrm{V}\\) (단락) | 개방 (\\(I_D = 0\\)) | 파형 스케치, 1차 도통 판별 |\n| **실제 규소(Si) 다이오드** | \\(0.7\\ \\mathrm{V}\\) | 항복 전압 미만 개방 | 신호 정류, 역극성 보호, 플라이백 |\n| **쇼트키(Schottky) 다이오드** | \\(0.2\\text{–}0.4\\ \\mathrm{V}\\) | 고속 스위칭, 낮은 역내압 | 고효율 전원, 고속 PWM 환류 |\n| **발광 다이오드(LED)** | \\(1.6\\text{–}3.3\\ \\mathrm{V}\\) | 낮은 역내압(약 \\(5\\ \\mathrm{V}\\)) | 상태 표시등, 포토인터럽터 송신단 |\n| **제너(Zener) 다이오드** | \\(0.7\\ \\mathrm{V}\\) | 정전압 \\(V_z\\) 항복 유지 | 기준전압 생성, 저전류 정전압기, 과전압 클램핑 |\n\n다이오드의 비선형 \\(I\\text{–}V\\) 곡선과 외부 직렬 저항 \\(R\\)의 KVL 직선(\\(I_D = \\frac{V_s - V_D}{R}\\))인 **부하선(load line)** 교점이 실제 동작점 **Q점**입니다. 다중 다이오드 회로에서는 도통·차단을 먼저 가정해 푼 뒤 도통 가정은 \\(I_D > 0\\), 차단 가정은 \\(V_D < 0.7\\ \\mathrm{V}\\)(이상 모델은 \\(V_D < 0\\))인지 검산해 모순 없는 유일 해를 확정합니다. 아울러 센서 입력단에서는 클리퍼, 클램퍼, 역극성 보호 회로로 과전압과 오결선을 차단합니다.\n\n| 응용 회로 | 구성 원리 | 출력 특성 | 현장 활용 |\n|---|---|---|---|\n| **클리퍼(Clipper, 리미터)** | 기준 전압원과 다이오드를 병렬 배치 | 입력이 기준(\\(V_H, V_L\\))을 넘으면 잘라냄 | ADC 입력 과전압 보호 |\n| **클램퍼(Clamper)** | 직렬 커패시터와 병렬 다이오드 | 파형 모양은 두고 직류 기준만 이동 | 교류 센서 신호의 양극성 변환 |\n| **역극성 보호 다이오드** | 전원 입력단에 직렬 또는 병렬 퓨즈 결합 | 배터리 반전 연결 시 전류 차단 | 현장 배선 오결선 방지 |",
+            "stageState": {
+              "assetId": "fig-03-diode-iv-loadline",
+              "focusLayers": [
+                "diode-curves",
+                "load-line"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-diode-zener-b2",
+            "anchor": "전파 브리지 정류기는 매 반주기마다 다이오드 2개가 직렬 도통해 출력 피크가 \\(V_{p,\\mathrm{in}} - 2V_D\\)가 되며, 평활 커패시터 연결 시 리플 주파수 \\(2f\\)로 \\(V_r \\approx \\frac{I_L}{2fC}\\)가 성립합니다.",
+            "prose": "직류 전원 장치의 첫 단계인 **정류기(rectifier)**는 교류(AC)를 한 방향 맥동 직류로 바꾼 뒤 병렬 평활 커패시터 \\(C\\)로 리플(ripple)을 줄입니다.\n\n| 정류 방식 | 다이오드 수 | 출력 피크 \\(V_{p,\\mathrm{out}}\\) | 리플 주파수 \\(f_r\\) | 최소 역내압(PIV) |\n|---|---|---|---|---|\n| **반파 정류(Half-wave)** | 1개 | \\(V_{p,\\mathrm{in}} - V_D\\) | \\(f\\) | \\(V_{p,\\mathrm{in}}\\) (저항 부하; 커패시터 평활 시 \\(2V_{p,\\mathrm{in}} - V_D \\approx 2V_{p,\\mathrm{in}}\\)) |\n| **중간탭 전파(Center-tap)** | 2개 | \\(\\frac{V_{p,\\mathrm{in}}}{2} - V_D\\) | \\(2f\\) | \\(V_{p,\\mathrm{in}}\\) |\n| **전파 브리지(Full-wave bridge)** | 4개 (2개 직렬 도통) | \\(V_{p,\\mathrm{in}} - 2V_D\\) | \\(2f\\) | \\(V_{p,\\mathrm{in}} - V_D\\) |\n\n전파 브리지 정류기에 평활 커패시터 \\(C\\)와 부하 전류 \\(I_L\\)이 붙으면 반주기(\\(\\frac{T}{2} = \\frac{1}{2f}\\)) 동안 커패시터가 선형 방전한다고 근사해 피크-투-피크 리플 전압과 평균 직류 전압을 얻습니다.\n\n\\(V_r \\approx \\frac{I_L}{f_r C} = \\frac{I_L}{2fC}, \\qquad V_{\\mathrm{dc}} \\approx V_{p,\\mathrm{out}} - \\frac{V_r}{2}\\)\n\n실무 부품 선정에서는 데이터시트의 네 가지 핵심 정격을 여유 있게 확보해야 합니다.\n\n| 주요 정격 | 기호 | 설계 기준 및 주의 사항 |\n|---|---|---|\n| **최대 역내압** | \\(V_{\\mathrm{RRM}}\\) (PIV) | 실제 피크 역전압의 1.5~2배 이상 확보(과도 서지 여유) |\n| **평균 순방향 전류** | \\(I_{F(\\mathrm{avg})}\\) | 부하 전류에 온도 디레이팅을 반영해 선정 |\n| **서지 전류 내량** | \\(I_{\\mathrm{FSM}}\\) | 평활 커패시터 초기 충전 돌입 전류를 견디는지 확인 |\n| **전력 손실 및 열저항** | \\(P_D, R_{\\theta JA}\\) | 정류기 평균 손실 \\(P_D \\approx I_{\\mathrm{avg}} V_D\\)로 접합 온도 점검 |",
+            "stageState": {
+              "assetId": "fig-03-bridge-rectifier-ripple",
+              "focusLayers": [
+                "rect-raw",
+                "rc-ripple"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-diode-zener-b3",
+            "anchor": "제너 정전압 조정기는 입력과 부하 변동분을 KCL 전류 \\(I_z = \\frac{V_{\\mathrm{in}} - V_z}{R} - \\frac{V_z}{R_L}\\)로 흡수하므로, 최대 발열 조건(\\(R_{\\min}\\))과 최소 항복 조건(\\(R_{\\max}\\))을 동시에 만족해야 합니다.",
+            "prose": "역방향 항복 전압 \\(V_z\\)에서 적절한 전류 범위에서 전압을 거의 일정하게 유지하는 소자가 **제너 다이오드(Zener diode)**입니다. 직렬 저항 \\(R\\)과 병렬 부하 \\(R_L\\)을 연결한 정전압 조정기에서는 입력 전류가 제너 전류와 부하 전류로 분기합니다.\n\n\\(I_z = I_{\\mathrm{in}} - I_L = \\frac{V_{\\mathrm{in}} - V_z}{R} - \\frac{V_z}{R_L}, \\qquad \\Delta V_{\\mathrm{out}} = \\frac{R_d \\parallel R_L}{(R_d \\parallel R_L) + R}\\,\\Delta V_{\\mathrm{in}}\\)\n\n무부하(\\(R_L \\to \\infty\\))이거나 \\(R_L \\gg R_d\\)이면 병렬 등가저항 \\(R_d \\parallel R_L \\approx R_d\\)이므로 입력 변동률 식은 \\(\\Delta V_{\\mathrm{out}} \\approx \\frac{R_d}{R_d + R}\\Delta V_{\\mathrm{in}}\\)로 축약됩니다.\n\n데이터시트의 \\(I_{ZT}\\)는 제너 전압을 규정한 시험 전류이고 \\(I_{ZK}\\)는 무릎 영역에서 특성을 측정하는 전류입니다. 원하는 조정 정확도를 얻는 최소 전류 \\(I_{z,\\min}\\)는 동작 조건에 맞게 정합니다. \\(I_z\\ge I_{z,\\min}\\) 조건과 최대 정격 전력 \\(P_{z,\\max} = V_z I_{z,\\max}\\)를 동시에 지켜야 하므로 두 최악 조건으로 직렬 저항 허용 구간 \\(R_{\\min} \\le R \\le R_{\\max}\\)를 확정합니다.\n\n| 최악 조건 | 조합 | 보호 대상 | 직렬 저항 경계식 |\n|---|---|---|---|\n| **최대 발열** | \\(V_{\\mathrm{in},\\max}\\) 및 \\(I_{L,\\min}\\) | 제너 소손 방지 | \\(R_{\\min} = \\frac{V_{\\mathrm{in},\\max} - V_z}{I_{z,\\max} + I_{L,\\min}}\\) |\n| **최소 항복 유지** | \\(V_{\\mathrm{in},\\min}\\) 및 \\(I_{L,\\max}\\) | 정전압 이탈 방지 | \\(R_{\\max} = \\frac{V_{\\mathrm{in},\\min} - V_z}{I_{zt} + I_{L,\\max}}\\) |\n\n더 높은 정밀도와 대전류 출력이 필요한 전원부에서는 78XX 및 79XX 3단자 선형 레귤레이터를 채택합니다.\n\n| 비교 항목 | 제너 정전압 조정기 | 78XX 및 79XX 3단자 레귤레이터 |\n|---|---|---|\n| **정밀도·리플 억제** | 동적 저항 \\(R_d\\) 분압만큼 잔류 | 내부 오차증폭기로 정밀 안정화 |\n| **최대 출력 전류** | 수 mA~수십 mA (소전류 기준) | 최대 약 \\(1\\ \\mathrm{A}\\) (방열판 조건) |\n| **보호 회로** | 직렬 저항 \\(R\\)로 수동 제한 | 과열·과전류 자동 차단 내장 |\n| **입력 전압 여유** | \\(V_{\\mathrm{in}} > V_z\\) | 드롭아웃 여유 약 \\(2\\text{–}3\\ \\mathrm{V}\\) 필요 |",
+            "stageState": {
+              "assetId": "fig-03-zener-regulator",
+              "focusLayers": [
+                "zener-in",
+                "zener-load"
+              ],
+              "dimOthers": false
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch03-s1-bridge",
+          "title": "전파 브리지 정류기 RC 평활 리플과 평균 직류 전압 해석",
+          "given": "상용 \\(60.0\\ \\mathrm{Hz}\\) 변압기 2차 실효 전압 \\(V_{\\mathrm{rms}} = 12.0\\ \\mathrm{V}\\), 부하 전류 \\(I_L = 0.250\\ \\mathrm{A}\\), 평활 커패시터 \\(C = 2200\\ \\mu\\mathrm{F}\\), 규소 다이오드 \\(V_D = 0.700\\ \\mathrm{V}\\)인 전파 브리지 정류기의 피크 출력, 리플, 평균 직류 전압을 구합니다.",
+          "steps": [
+            {
+              "text": "**1. 브리지 피크 출력 전압:** \\(V_{p,\\mathrm{out}} = 12.0\\sqrt{2} - 2(0.700) = 16.97 - 1.40 = 15.57\\ \\mathrm{V}\\)",
+              "note": "매 반주기마다 다이오드 2개가 직렬 도통하므로 \\(2V_D = 1.40\\ \\mathrm{V}\\)를 뺍니다."
+            },
+            {
+              "text": "**2. 피크-투-피크 리플 전압:** \\(V_r \\approx \\frac{I_L}{2fC} = \\frac{0.250}{120 \\times 2200 \\times 10^{-6}} = 0.947\\ \\mathrm{V}\\)",
+              "note": "전파 정류 리플 주파수는 입력의 2배인 \\(f_r = 120\\ \\mathrm{Hz}\\)입니다."
+            },
+            {
+              "text": "**3. 평균 직류 출력 전압:** \\(V_{\\mathrm{dc}} \\approx V_{p,\\mathrm{out}} - \\frac{V_r}{2} = 15.57 - \\frac{0.947}{2} = 15.10\\ \\mathrm{V}\\)",
+              "note": "삼각파 근사 리플의 절반을 피크 출력에서 빼 평균 직류 전압을 얻습니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-03-diode-iv-loadline",
+            "kind": "concept",
+            "title": "다이오드 I-V 특성 곡선(이상, 실제, 제너)과 부하선 교점 Q",
+            "svg": "<svg viewBox='0 -16 612 232.5' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='이상적 다이오드, 실제 규소 다이오드(0.7 V), 제너 역방향 항복 특성 곡선과 부하선 교점 Q를 함께 나타낸 I-V 그래프'><g data-layer='diode-curves'><text x='306' y='2' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>다이오드 I-V 특성과 부하선, 동작점 Q</text><line x1='322.1' y1='86.5' x2='327.1' y2='86.5' stroke='#1e293b' stroke-width='1.2'/><line data-group=\"dim\" class='dim' x1='88.2' y1='54.0' x2='88.2' y2='212.0' stroke='#94a3b8' stroke-width='1.0' stroke-dasharray='5 3'/><line x1='46.0' y1='133.0' x2='402.0' y2='133.0' stroke='#1e293b' stroke-width='1.4'/><line x1='327.1' y1='54.0' x2='327.1' y2='212.0' stroke='#1e293b' stroke-width='1.4'/><line x1='46.0' y1='129.3' x2='324.2' y2='129.3' stroke='#475569' stroke-width='1.9'/><line x1='324.2' y1='129.3' x2='324.2' y2='61.0' stroke='#475569' stroke-width='1.9'/><polyline fill='none' stroke='#2563eb' stroke-width='2.3' points='88.2,133.0 92.2,133.0 96.2,133.0 100.2,133.0 104.2,133.0 108.3,133.0 112.3,133.0 116.3,133.0 120.3,133.0 124.3,133.0 128.3,133.0 132.4,133.0 136.4,133.0 140.4,133.0 144.4,133.0 148.4,133.0 152.5,133.0 156.5,133.0 160.5,133.0 164.5,133.0 168.5,133.0 172.6,133.0 176.6,133.0 180.6,133.0 184.6,133.0 188.6,133.0 192.6,133.0 196.7,133.0 200.7,133.0 204.7,133.0 208.7,133.0 212.7,133.0 216.8,133.0 220.8,133.0 224.8,133.0 228.8,133.0 232.8,133.0 236.9,133.0 240.9,133.0 244.9,133.0 248.9,133.0 252.9,133.0 257.0,133.0 261.0,133.0 265.0,133.0 269.0,133.0 273.0,133.0 277.0,133.0 281.1,133.0 285.1,133.0 289.1,133.0 293.1,133.0 297.1,133.0 301.2,133.0 305.2,133.0 309.2,133.0 313.2,133.0 317.2,133.0 321.3,133.0 325.3,133.0 329.3,132.9 333.3,132.6 337.3,132.1 341.3,131.0 345.4,128.9 349.4,124.9 353.4,117.1 357.4,102.0 361.4,72.8 365.5,58.6'/><path d='M71.8,205.0 L72.2,203.2 L72.6,201.3 L73.0,199.5 L73.4,197.6 L73.9,195.8 L74.3,193.9 L74.7,192.1 L75.1,190.3 L75.5,188.4 L76.0,186.6 L76.4,184.7 L76.8,182.9 L77.2,181.0 L77.6,179.2 L78.1,177.3 L78.5,175.5 L78.9,173.6 L79.3,171.8 L79.8,169.9 L80.2,168.1 L80.6,166.2 L81.0,164.4 L81.4,162.6 L81.9,160.7 L82.3,158.9 L82.7,157.0 L83.1,155.2 L83.5,153.3 L84.0,151.5 L84.4,149.6 L84.8,147.8 L85.2,145.9 L85.6,144.1 L86.1,142.2 L86.5,140.4 L86.9,138.5 L87.3,136.7 L87.7,134.8 L88.2,133.0' fill='none' stroke='#b45309' stroke-width='2.3' /></g><g data-layer='load-line'><polyline fill='none' stroke='#c62828' stroke-width='2.1' points='327.1,67.9 392.6,133.0'/><line data-group=\"dim\" class='dim' x1='358.0' y1='131.0' x2='358.0' y2='103.2' stroke='#c62828' stroke-width='1.1' stroke-dasharray='4 3'/><line data-group=\"dim\" class='dim' x1='329.1' y1='98.7' x2='353.5' y2='98.7' stroke='#c62828' stroke-width='1.1' stroke-dasharray='4 3'/><circle cx='358.0' cy='98.7' r='4.5' fill='#c62828' stroke='#ffffff' stroke-width='1.3'/><text class='svg-math' x='372.0' y='92.0' text-anchor='start' fill='#c62828' font-size='15.06' font-weight='700'><tspan font-style='italic'>Q</tspan></text><text class='svg-math' x='99.0' y='156.0' text-anchor='start' fill='#b45309' font-size='15.06'>−<tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>z</tspan></text><text class='svg-math' x='354.0' y='154.0' text-anchor='middle' fill='#1e293b' font-size='15.06'>0.7 V</text><text class='svg-math' x='396.0' y='156.0' text-anchor='middle' fill='#c62828' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>s</tspan></text><text class='svg-math' x='300.0' y='62.0' text-anchor='middle' fill='#c62828' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>s</tspan></text><line x1='286.0' y1='75.0' x2='314.0' y2='75.0' stroke='#c62828' stroke-width='1.5'/><text class='svg-math' x='300.0' y='98.0' text-anchor='middle' fill='#c62828' font-size='15.06'><tspan font-style='italic'>R</tspan></text><text class='svg-math' x='408.0' y='138.0' text-anchor='start' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>D</tspan></text><text class='svg-math' x='327.0' y='40.0' text-anchor='middle' fill='#1e293b' font-size='15.06'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>D</tspan></text><line x1='446' y1='80' x2='470' y2='80' stroke='#475569' stroke-width='2.2'/><text x='480' y='85' text-anchor='start' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>이상적 모델</text><line x1='446' y1='114' x2='470' y2='114' stroke='#2563eb' stroke-width='2.5'/><text x='480' y='119' text-anchor='start' fill='#2563eb' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>실제 Si</text><line x1='446' y1='148' x2='470' y2='148' stroke='#b45309' stroke-width='2.5'/><text x='480' y='153' text-anchor='start' fill='#b45309' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>제너 역항복</text><line x1='446' y1='182' x2='470' y2='182' stroke='#c62828' stroke-width='2.3'/><text x='480' y='187' text-anchor='start' fill='#c62828' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>부하선</text></g></svg>",
+            "groundClass": "other",
+            "tabLabel": "다이오드 I-V 특성·부하선 Q점"
+          },
+          {
+            "id": "fig-03-bridge-rectifier-ripple",
+            "kind": "concept",
+            "title": "전파 브리지 정류 출력 파형과 RC 평활 리플 파형",
+            "svg": "<svg viewBox='0 6 612 282' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='전파 브리지 정류기의 맥동 파형과 평활 커패시터를 연결한 리플 파형 비교, 반주기(0.5T)와 리플 전압 Vr 표시'><g data-layer='rect-raw'><text x='306' y='24' text-anchor='middle' data-emph='title' fill='#0f172a' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='17.5' font-weight='700'>전파 브리지 정류 파형과 RC 평활 리플</text><line data-group=\"dim\" class='dim' x1='76.0' y1='121.1' x2='416.0' y2='121.1' stroke='#94a3b8' stroke-width='1.0' stroke-dasharray='5 3'/><line data-group=\"dim\" class='dim' x1='76.0' y1='134.6' x2='416.0' y2='134.6' stroke='#b45309' stroke-width='1.2' stroke-dasharray='6 3'/><line x1='76.0' y1='94.0' x2='76.0' y2='232.0' stroke='#1e293b' stroke-width='1.6'/><path d='M71.5 94.0 L80.5 94.0 L76.0 84.0 Z' fill='#1e293b' stroke='#1e293b' stroke-width='0.75' stroke-linejoin='round'/><line x1='76.0' y1='232.0' x2='432.0' y2='232.0' stroke='#1e293b' stroke-width='1.6'/><path d='M432.0 227.5 L432.0 236.5 L442.0 232.0 Z' fill='#1e293b' stroke='#1e293b' stroke-width='0.75' stroke-linejoin='round'/><polyline fill='none' stroke='#64748b' stroke-width='1.8' stroke-dasharray='5 3' points='76.0,232.0 77.9,224.3 79.8,216.6 81.7,208.9 83.6,201.4 85.4,194.1 87.3,186.9 89.2,179.9 91.1,173.2 93.0,166.8 94.9,160.7 96.8,154.9 98.7,149.6 100.6,144.6 102.4,140.0 104.3,135.9 106.2,132.3 108.1,129.1 110.0,126.5 111.9,124.4 113.8,122.8 115.7,121.7 117.6,121.1 119.4,121.1 121.3,121.7 123.2,122.8 125.1,124.4 127.0,126.5 128.9,129.1 130.8,132.3 132.7,135.9 134.6,140.0 136.4,144.6 138.3,149.6 140.2,154.9 142.1,160.7 144.0,166.8 145.9,173.2 147.8,179.9 149.7,186.9 151.6,194.1 153.4,201.4 155.3,208.9 157.2,216.6 159.1,224.3 161.0,232.0 162.9,224.3 164.8,216.6 166.7,208.9 168.6,201.4 170.4,194.1 172.3,186.9 174.2,179.9 176.1,173.2 178.0,166.8 179.9,160.7 181.8,154.9 183.7,149.6 185.6,144.6 187.4,140.0 189.3,135.9 191.2,132.3 193.1,129.1 195.0,126.5 196.9,124.4 198.8,122.8 200.7,121.7 202.6,121.1 204.4,121.1 206.3,121.7 208.2,122.8 210.1,124.4 212.0,126.5 213.9,129.1 215.8,132.3 217.7,135.9 219.6,140.0 221.4,144.6 223.3,149.6 225.2,154.9 227.1,160.7 229.0,166.8 230.9,173.2 232.8,179.9 234.7,186.9 236.6,194.1 238.4,201.4 240.3,208.9 242.2,216.6 244.1,224.3 246.0,232.0 247.9,224.3 249.8,216.6 251.7,208.9 253.6,201.4 255.4,194.1 257.3,186.9 259.2,179.9 261.1,173.2 263.0,166.8 264.9,160.7 266.8,154.9 268.7,149.6 270.6,144.6 272.4,140.0 274.3,135.9 276.2,132.3 278.1,129.1 280.0,126.5 281.9,124.4 283.8,122.8 285.7,121.7 287.6,121.1 289.4,121.1 291.3,121.7 293.2,122.8 295.1,124.4 297.0,126.5 298.9,129.1 300.8,132.3 302.7,135.9 304.6,140.0 306.4,144.6 308.3,149.6 310.2,154.9 312.1,160.7 314.0,166.8 315.9,173.2 317.8,179.9 319.7,186.9 321.6,194.1 323.4,201.4 325.3,208.9 327.2,216.6 329.1,224.3 331.0,232.0 332.9,224.3 334.8,216.6 336.7,208.9 338.6,201.4 340.4,194.1 342.3,186.9 344.2,179.9 346.1,173.2 348.0,166.8 349.9,160.7 351.8,154.9 353.7,149.6 355.6,144.6 357.4,140.0 359.3,135.9 361.2,132.3 363.1,129.1 365.0,126.5 366.9,124.4 368.8,122.8 370.7,121.7 372.6,121.1 374.4,121.1 376.3,121.7 378.2,122.8 380.1,124.4 382.0,126.5 383.9,129.1 385.8,132.3 387.7,135.9 389.6,140.0 391.4,144.6 393.3,149.6 395.2,154.9 397.1,160.7 399.0,166.8 400.9,173.2 402.8,179.9 404.7,186.9 406.6,194.1 408.4,201.4 410.3,208.9 412.2,216.6 414.1,224.3 416.0,232.0'/></g><g data-layer='rc-ripple'><path d='M76.0,138.3 L77.9,139.0 L79.8,139.6 L81.7,140.2 L83.6,140.8 L85.4,141.4 L87.3,142.0 L89.2,142.7 L91.1,143.3 L93.0,143.8 L94.9,144.4 L96.8,145.0 L98.7,145.6 L100.6,144.6 L102.4,140.0 L104.3,135.9 L106.2,132.3 L108.1,129.1 L110.0,126.5 L111.9,124.4 L113.8,122.8 L115.7,121.7 L117.6,121.1 L119.4,121.1 L121.3,121.7 L123.2,122.4 L125.1,123.2 L127.0,123.9 L128.9,124.6 L130.8,125.3 L132.7,126.0 L134.6,126.8 L136.4,127.5 L138.3,128.2 L140.2,128.9 L142.1,129.6 L144.0,130.2 L145.9,130.9 L147.8,131.6 L149.7,132.3 L151.6,132.9 L153.4,133.6 L155.3,134.3 L157.2,134.9 L159.1,135.6 L161.0,136.2 L162.9,136.9 L164.8,137.5 L166.7,138.1 L168.6,138.8 L170.4,139.4 L172.3,140.0 L174.2,140.6 L176.1,141.2 L178.0,141.9 L179.9,142.5 L181.8,143.1 L183.7,143.7 L185.6,144.3 L187.4,140.0 L189.3,135.9 L191.2,132.3 L193.1,129.1 L195.0,126.5 L196.9,124.4 L198.8,122.8 L200.7,121.7 L202.6,121.1 L204.4,121.1 L206.3,121.7 L208.2,122.4 L210.1,123.2 L212.0,123.9 L213.9,124.6 L215.8,125.3 L217.7,126.0 L219.6,126.8 L221.4,127.5 L223.3,128.2 L225.2,128.9 L227.1,129.6 L229.0,130.2 L230.9,130.9 L232.8,131.6 L234.7,132.3 L236.6,132.9 L238.4,133.6 L240.3,134.3 L242.2,134.9 L244.1,135.6 L246.0,136.2 L247.9,136.9 L249.8,137.5 L251.7,138.1 L253.6,138.8 L255.4,139.4 L257.3,140.0 L259.2,140.6 L261.1,141.2 L263.0,141.9 L264.9,142.5 L266.8,143.1 L268.7,143.7 L270.6,144.3 L272.4,140.0 L274.3,135.9 L276.2,132.3 L278.1,129.1 L280.0,126.5 L281.9,124.4 L283.8,122.8 L285.7,121.7 L287.6,121.1 L289.4,121.1 L291.3,121.7 L293.2,122.4 L295.1,123.2 L297.0,123.9 L298.9,124.6 L300.8,125.3 L302.7,126.0 L304.6,126.8 L306.4,127.5 L308.3,128.2 L310.2,128.9 L312.1,129.6 L314.0,130.2 L315.9,130.9 L317.8,131.6 L319.7,132.3 L321.6,132.9 L323.4,133.6 L325.3,134.3 L327.2,134.9 L329.1,135.6 L331.0,136.2 L332.9,136.9 L334.8,137.5 L336.7,138.1 L338.6,138.8 L340.4,139.4 L342.3,140.0 L344.2,140.6 L346.1,141.2 L348.0,141.9 L349.9,142.5 L351.8,143.1 L353.7,143.7 L355.6,144.3 L357.4,140.0 L359.3,135.9 L361.2,132.3 L363.1,129.1 L365.0,126.5 L366.9,124.4 L368.8,122.8 L370.7,121.7 L372.6,121.1 L374.4,121.1 L376.3,121.7 L378.2,122.4 L380.1,123.2 L382.0,123.9 L383.9,124.6 L385.8,125.3 L387.7,126.0 L389.6,126.8 L391.4,127.5 L393.3,128.2 L395.2,128.9 L397.1,129.6 L399.0,130.2 L400.9,130.9 L402.8,131.6 L404.7,132.3 L406.6,132.9 L408.4,133.6 L410.3,134.3 L412.2,134.9 L414.1,135.6 L416.0,136.2' fill='none' stroke='#2563eb' stroke-width='2.4' /><g data-group=\"dim\" class='dim'><line x1='203.5' y1='77.1' x2='203.5' y2='109.1' stroke='#c62828' stroke-width='1.0'/><line x1='288.5' y1='77.1' x2='288.5' y2='109.1' stroke='#c62828' stroke-width='1.0'/><line x1='214.0' y1='87.1' x2='278.0' y2='87.1' stroke='#c62828' stroke-width='1.0'/><path d='M214.00 83.87 L214.00 90.27 L203.50 87.07 Z' fill='#c62828' stroke='#c62828' stroke-width='0.75' stroke-linejoin='round'/><path d='M278.00 90.27 L278.00 83.87 L288.50 87.07 Z' fill='#c62828' stroke='#c62828' stroke-width='0.75' stroke-linejoin='round'/><text x='246.0' y='77.1' text-anchor='middle' fill='#c62828' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>반주기</text></g><line x1='426.0' y1='121.1' x2='426.0' y2='146.7' stroke='#15803d' stroke-width='1.6'/><line x1='421.0' y1='121.1' x2='431.0' y2='121.1' stroke='#15803d' stroke-width='1.2'/><line x1='421.0' y1='146.7' x2='431.0' y2='146.7' stroke='#15803d' stroke-width='1.2'/><text class='svg-math' x='438.0' y='138.9' text-anchor='start' fill='#15803d' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>r</tspan></text><text x='66.0' y='237.0' text-anchor='end' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><text class='svg-math' x='66.0' y='146.6' text-anchor='end' fill='#b45309' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>dc</tspan></text><text class='svg-math' x='66.0' y='117.1' text-anchor='end' fill='#475569' font-size='15.06'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>p</tspan></text><text x='76' y='74' text-anchor='middle' fill='#1e293b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>출력 전압</text><text x='76.0' y='254.0' text-anchor='middle' fill='#475569' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>0</text><text class='svg-math' x='161.0' y='254.0' text-anchor='middle' fill='#475569' font-size='15.06'>0.5<tspan font-style='italic'>T</tspan></text><text class='svg-math' x='246.0' y='254.0' text-anchor='middle' fill='#475569' font-size='15.06'><tspan font-style='italic'>T</tspan></text><text class='svg-math' x='331.0' y='254.0' text-anchor='middle' fill='#475569' font-size='15.06'>1.5<tspan font-style='italic'>T</tspan></text><text class='svg-math' x='416.0' y='254.0' text-anchor='middle' fill='#475569' font-size='15.06'>2<tspan font-style='italic'>T</tspan></text><text class='svg-math' x='246.0' y='278.0' text-anchor='middle' fill='#1e293b' font-size='15.06'>시간 <tspan font-style='italic'>t</tspan></text><text class='svg-math' x='362.0' y='108.0' text-anchor='middle' fill='#2563eb' font-size='15.06'>리플 주파수 = 2<tspan font-style='italic'>f</tspan></text><line x1='478' y1='130' x2='502' y2='130' stroke='#64748b' stroke-width='2.0' stroke-dasharray='5 3'/><text x='512' y='135' text-anchor='start' fill='#64748b' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>정류 출력</text><line x1='478' y1='164' x2='502' y2='164' stroke='#2563eb' stroke-width='2.5'/><text x='512' y='169' text-anchor='start' fill='#2563eb' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>RC 평활</text><line x1='478' y1='198' x2='502' y2='198' stroke='#b45309' stroke-width='2.0' stroke-dasharray='6 3'/><text x='512' y='203' text-anchor='start' fill='#b45309' font-family='Pretendard,Noto Sans KR,sans-serif' font-size='15.06'>평균 직류</text></g></svg>",
+            "groundClass": "other",
+            "tabLabel": "전파 브리지 정류·RC 평활"
+          },
+          {
+            "id": "fig-03-zener-regulator",
+            "kind": "concept",
+            "title": "부하 저항 RL이 연결된 제너 다이오드 정전압 회로",
+            "svg": "<svg viewBox='0 10 612 246' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='비안정 직류 전원 Vin에서 직렬 저항 R을 거쳐 입력 전류 Iin이 제너 전류 IZ와 부하 전류 IL로 분기하며 출력단 Vout = VZ를 유지하는 제너 조정기 회로'><g data-layer='zener-in'><circle data-group=\"body\" cx='74.00' cy='122.00' r='14.00' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0'/><text x='46.00' y='118.00' font-size='15.06' fill='#c62828' text-anchor='middle'>+</text><text x='46.00' y='138.00' font-size='15.06' fill='#1f5fa8' text-anchor='middle'>−</text><text class='svg-math' x='98.0' y='127.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>in</tspan></text><path d='M160.00 54.00 L172.00 54.00 L174.22 47.00 L178.67 61.00 L183.11 47.00 L187.56 61.00 L192.00 47.00 L196.44 61.00 L200.89 47.00 L205.33 61.00 L209.78 47.00 L212.00 54.00 L224.00 54.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='192.0' y='35.0' font-size='15.06' fill='#1f2933' text-anchor='middle'><tspan font-style='italic'>R</tspan></text><line x1='74.00' y1='108.00' x2='74.00' y2='54.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='74.00' y1='54.00' x2='160.00' y2='54.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><line x1='224.00' y1='54.00' x2='318.00' y2='54.00' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><circle cx='318.00' cy='54.00' r='4.00' fill='#3a4252'/><circle cx='318.00' cy='190.00' r='4.00' fill='#3a4252'/></g><g data-layer='zener-load'><line x1='318.00' y1='154.00' x2='318.00' y2='131.00' stroke='#3a4252' stroke-width='2.0'/><path d='M307.00 131.00 L318.00 131.00 L329.00 131.00 L318.00 113.00 Z' fill='#e4e7ec' stroke='#3a4252' stroke-width='2.0' stroke-linejoin='round'/><path d='M307.00 118.00 L307.00 113.00 L329.00 113.00 L329.00 108.00' fill='none' stroke='#3a4252' stroke-width='3.0' stroke-linecap='round' stroke-linejoin='round'/><line x1='318.00' y1='113.00' x2='318.00' y2='54.00' stroke='#3a4252' stroke-width='2.0'/><line x1='318.00' y1='154.00' x2='318.00' y2='190.00' stroke='#3a4252' stroke-width='2.0'/><line x1='284.00' y1='72.00' x2='284.00' y2='105.00' stroke='#b5651d' stroke-width='1.8'/><path d='M280.00 105.00 L288.00 105.00 L284.00 114.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='272.0' y='98.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='end'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>Z</tspan></text><text class='svg-math' x='338.0' y='127.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>Z</tspan></text><path d='M444.00 90.00 L444.00 102.00 L451.00 104.22 L437.00 108.67 L451.00 113.11 L437.00 117.56 L451.00 122.00 L437.00 126.44 L451.00 130.89 L437.00 135.33 L451.00 139.78 L444.00 142.00 L444.00 154.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='460.0' y='127.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><line x1='318.00' y1='54.00' x2='516.00' y2='54.00' stroke='#3a4252' stroke-width='2.0'/><line x1='444.00' y1='54.00' x2='444.00' y2='90.00' stroke='#3a4252' stroke-width='2.0'/><line x1='444.00' y1='154.00' x2='444.00' y2='190.00' stroke='#3a4252' stroke-width='2.0'/><line x1='516.00' y1='190.00' x2='74.00' y2='190.00' stroke='#3a4252' stroke-width='2.0'/><line x1='74.00' y1='136.00' x2='74.00' y2='190.00' stroke='#3a4252' stroke-width='2.0'/><circle cx='444.00' cy='54.00' r='4.00' fill='#3a4252'/><circle cx='444.00' cy='190.00' r='4.00' fill='#3a4252'/><circle cx='516.00' cy='54.00' r='4.20' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><circle cx='516.00' cy='190.00' r='4.20' fill='#ffffff' stroke='#3a4252' stroke-width='2.0'/><text x='532.0' y='72.0' font-size='15.06' fill='#c62828' font-weight='700' text-anchor='middle'>+</text><text x='532.0' y='182.0' font-size='15.06' fill='#1f5fa8' font-weight='700' text-anchor='middle'>−</text><text class='svg-math' x='544.0' y='127.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='middle'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>out</tspan><tspan dy='-2.5'> = </tspan><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>Z</tspan></text><line x1='252.00' y1='40.00' x2='289.00' y2='40.00' stroke='#2f6690' stroke-width='1.8'/><path d='M289.00 44.00 L289.00 36.00 L298.00 40.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='275.0' y='26.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='middle'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>in</tspan></text><line x1='412.00' y1='72.00' x2='412.00' y2='105.00' stroke='#2f6690' stroke-width='1.8'/><path d='M408.00 105.00 L416.00 105.00 L412.00 114.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='400.0' y='98.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='end'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><rect data-group=\"body\" x='166' y='208' width='280' height='40' rx='6' fill='#eef1f5' stroke='#8b929c' stroke-width='1.3'/><text class='svg-math' x='306' y='233' font-size='15.06' fill='#1f2933' font-weight='700' text-anchor='middle'>KCL: <tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>in</tspan><tspan dy='-2.5'> = </tspan><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>Z</tspan><tspan dy='-2.5'> + </tspan><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text></g></svg>",
+            "groundClass": "device",
+            "tabLabel": "제너 전압 조정기 회로"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech03-zener-worstcase",
+            "note": "정격 입력 전압과 평균 부하만으로 저항을 정하면 두 극단을 놓칩니다. 입력이 가장 높고 부하 전류가 가장 작을 때는 제너 소비전력의 상한을, 반대 조합에서는 최소 조정 전류를 확인합니다. 두 조건을 모두 만족하는 \\(R_{\\min}\\le R\\le R_{\\max}\\) 구간 안에서 저항 공차와 소자별 정격을 검토합니다.",
+            "belief": "「제너 직렬 저항은 정격 입력 전압과 평균 부하 전류 한 쌍만으로 계산하면 전 구간에서 안전하다」",
+            "refute": "최대 입력과 최소 부하에서는 과전력 위험을 확인하고 최소 입력과 최대 부하에서는 정전압 유지 여부를 확인합니다.",
+            "why": "전원·부하 변동분을 제너 다이오드가 KCL로 전부 떠안는다는 극단 조건을 고려하지 않기 때문입니다.",
+            "model": "최대 발열 조건으로 \\(R_{\\min}\\)을, 최소 항복 유지 조건으로 \\(R_{\\max}\\)를 구한 뒤 \\(R_{\\min} \\le R \\le R_{\\max}\\)를 만족하는 저항을 선정합니다."
+          },
+          {
+            "id": "pit-mech03-bridge-drop-ripple",
+            "note": "「전파 브리지 정류기 출력 피크가 반파 정류와 똑같이 \\(V_p - 0.7\\ \\mathrm{V}\\)이고, 리플 주파수도 입력 주파수 \\(f\\)와 같다」고 착각하기 쉽습니다. 실제로는 매 반주기마다 브리지 안의 다이오드 **2개가 직렬로 도통**하므로 피크 출력은 \\(V_p - 1.4\\ \\mathrm{V}\\)가 되고, 음의 반주기가 양으로 뒤집혀 충전 주기가 절반으로 줄므로 리플 주파수는 **\\(2f\\)**가 됩니다. 이렇게 믿기 쉬운 까닭은 다이오드 하나가 담당하는 반파 정류 공식을 브리지 회로에 그대로 옮겨 쓰기 때문입니다. 평활 커패시턴스 설계 시 \\(2f\\)를 빠뜨리면 커패시터를 2배 과대 설계하고 전압 여유를 \\(0.7\\ \\mathrm{V}\\) 과대 추정하게 됩니다.",
+            "belief": "「전파 브리지 정류기의 순방향 강하는 \\(0.7\\ \\mathrm{V}\\)이고 평활 리플 주파수는 상용 전원 \\(60\\ \\mathrm{Hz}\\)와 같다」",
+            "refute": "또 하나 자주 놓치는 점으로, 브리지 전류 경로에는 항상 다이오드 2개가 직렬로 놓여 \\(2V_D \\approx 1.4\\ \\mathrm{V}\\)가 빠지며, 양·음 반주기가 모두 정류되어 리플 주파수는 \\(2f = 120\\ \\mathrm{Hz}\\)가 됩니다.",
+            "why": "반파 정류기의 단일 다이오드 강하와 주기 \\(T\\)를 전파 브리지 구조에 그대로 대입하기 때문입니다.",
+            "model": "전파 브리지에서는 \\(V_{p,\\mathrm{out}} = V_{p,\\mathrm{in}} - 2V_D\\), \\(V_r \\approx \\frac{I_L}{2fC}\\)를 함께 적용합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-s1-01",
+            "title": "제너 정전압 조정기 전류 분배 암산",
+            "prompt": "정전압 \\(V_z = 5.10\\ \\mathrm{V}\\)인 제너 조정기에 \\(V_{\\mathrm{in}} = 12.0\\ \\mathrm{V}\\), 직렬 저항 \\(R = 150\\ \\Omega\\), 부하 저항 \\(R_L = 255\\ \\Omega\\)을 연결했습니다. 제너 전류 \\(I_z\\)는 얼마인가요?",
+            "answer": "\\(I_{\\mathrm{in}} = \\frac{12.0 - 5.10}{150} = 46.0\\ \\mathrm{mA}\\), \\(I_L = \\frac{5.10}{255} = 20.0\\ \\mathrm{mA}\\)이므로 \\(I_z = 46.0 - 20.0 = 26.0\\ \\mathrm{mA}\\)입니다."
+          },
+          {
+            "id": "wu-ch03-s1-02",
+            "title": "제너 동적 저항과 출력 리플 억제의 관계",
+            "prompt": "무부하 제너 조정기에서 입력 전압 변동 \\(\\Delta V_{\\mathrm{in}}\\)이 출력으로 넘어오는 리플 \\(\\Delta V_{\\mathrm{out}}\\)을 줄이려면 제너 동적 저항 \\(R_d\\)와 직렬 저항 \\(R\\)의 크기 비가 어떠해야 하나요?",
+            "answer": "분압식 \\(\\Delta V_{\\mathrm{out}} = \\frac{R_d}{R_d + R}\\Delta V_{\\mathrm{in}}\\)에 따라 동적 저항 \\(R_d\\)가 직렬 저항 \\(R\\)에 비해 매우 작을수록 출력 변동이 줄어들어 정전압 성능이 좋아집니다."
+          }
+        ],
+        "firstMove": {
+          "title": "제너 최악 조건 경계 매칭과 전파 브리지 리플 파라미터 선택",
+          "prompt": "제너 조정기의 입력 전압과 부하 전류가 모두 변합니다. 제너 발열이 가장 큰 경우와, 다이오드당 강하가 0.7 V인 전파 브리지의 특성을 고르시오.",
+          "slot1Label": "① 제너 조정기 직렬 저항 하한 \\(R_{\\min}\\)을 결정하는 최대 발열 조합",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "입력 최대, 부하 전류 최소"
+            },
+            {
+              "id": "b",
+              "label": "입력 최소, 부하 전류 최대"
+            },
+            {
+              "id": "c",
+              "label": "입력 최대, 부하 전류 최대"
+            }
+          ],
+          "slot2Label": "② 상용 60 Hz 규소 전파 브리지 정류기의 순방향 강하와 리플 주파수",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "약 1.4 V, 120 Hz"
+            },
+            {
+              "id": "y",
+              "label": "약 0.7 V, 120 Hz"
+            },
+            {
+              "id": "z",
+              "label": "약 1.4 V, 60 Hz"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "부하가 최소이고 입력이 최대일 때 남는 전류가 제너로 몰려 발열이 최대가 되며, 전파 브리지는 2개 다이오드 직렬 도통과 \\(2f\\) 리플이 핵심입니다.",
+          "errMsg": "최소 입력과 최대 부하에서는 조정에 필요한 전류가 남는지 확인해 \\(R_{\\max}\\)를 구합니다. 브리지 정류에서 도통 경로에는 다이오드 두 개가 직렬로 놓입니다."
+        }
+      },
+      {
+        "id": "sec-bjt-switching",
+        "num": "3.2절",
+        "heading": "BJT 스위칭 회로와 완전 포화 설계",
+        "topicTag": "BJT 차단, 활성, 포화, 과구동 강제 베타, 이미터 감쇠, 플라이백 다이오드, 달링턴·광절연기",
+        "defaultAsset": "fig-03-bjt-switch",
+        "assets": [
+          "fig-03-bjt-switch",
+          "causal-ch03-semi"
+        ],
+        "beats": [
+          {
+            "id": "sec-bjt-switching-b1",
+            "anchor": "디지털 스위치로 쓰는 NPN BJT는 발열을 최소화하기 위해 차단과 포화 두 끝단에서만 운전하며, 포화 보장에는 \\(I_{B,\\min} = \\frac{I_{C(\\mathrm{sat})}}{\\beta}\\)에 2–5배 과구동 계수를 곱합니다.",
+            "prose": "바이폴라 접합 트랜지스터(BJT)는 작은 베이스 전류 \\(I_B\\)로 큰 컬렉터 전류 \\(I_C\\)를 제어하는 전류 제어형 소자입니다([[전기전자공학기초 및 실험@ch07:sec-bjt-switch|전기전자공학기초 및 실험 7장]]). 메카트로닉스 구동단에서 디지털 스위치로 쓸 때는 전력 손실을 줄이기 위해 **차단(cutoff)**과 **포화(saturation)** 양 끝단 영역에서만 구동합니다.\n\n| 동작 영역 | 베이스-이미터 접합 | 컬렉터-이미터 관계 | 전류·전압 특성 | 메카트로닉스 용도 |\n|---|---|---|---|---|\n| **차단 (Cutoff)** | \\(V_{BE} < 0.7\\ \\mathrm{V}\\) | \\(V_{CE} \\approx V_s\\) | \\(I_B = 0,\\ I_C = 0\\) | 스위치 OFF (부하 차단) |\n| **활성 (Active)** | \\(V_{BE} \\approx 0.7\\ \\mathrm{V}\\) | \\(V_{CE} > V_{CE(\\mathrm{sat})}\\) | \\(I_C = \\beta I_B\\) | 아날로그 증폭 (스위칭 시 발열 큼) |\n| **포화 (Saturation)** | \\(V_{BE} \\approx 0.7\\ \\mathrm{V}\\) | \\(V_{CE} \\approx 0.2\\ \\mathrm{V}\\) | \\(I_C < \\beta I_B\\) | 스위치 ON (최소 전압 강하) |\n\n\\(I_{C(\\mathrm{sat})} = \\frac{V_s - V_{CE(\\mathrm{sat})}}{R_C}, \\qquad I_{B,\\min} = \\frac{I_{C(\\mathrm{sat})}}{\\beta}\\)\n\n실무에서는 온도 변화와 소자별 \\(\\beta\\) 편차를 흡수하기 위해 보통 **2–5배의 과구동 계수(overdrive factor)**를 곱한 설계 베이스 전류를 공급해 강제 베타 \\(\\beta_{\\mathrm{forced}} = \\frac{I_{C(\\mathrm{sat})}}{I_B} < \\beta_{\\min}\\)를 확실히 보장합니다.",
+            "stageState": {
+              "assetId": "causal-ch03-semi",
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-bjt-switching-b2",
+            "anchor": "이미터 저항 \\(R_E\\)는 부귀환 감쇠로 포화를 방해하므로 스위칭단에서는 이미터를 접지에 직결하고, 유도성 부하 턴오프 역기전력 스파이크는 역병렬 플라이백 다이오드로 환류시켜 차단합니다.",
+            "prose": "이미터와 접지 사이에 저항 \\(R_E\\)가 끼어 있으면 베이스 루프 KVL이 \\(V_{\\mathrm{in}} = V_{BE} + I_B R_B + (\\beta + 1) I_B R_E\\)로 바뀌어 **이미터 감쇠(emitter degeneration)** 부귀환이 걸립니다. 그 결과 베이스 전류가 \\(I_B = \\frac{V_{\\mathrm{in}} - V_{BE}}{R_B + (\\beta + 1) R_E}\\)로 급감해 완전 포화에 도달하지 못하고 발열이 커지므로, 순수 온·오프 스위칭 회로에서는 이미터를 접지에 직결합니다.\n\n릴레이나 DC 모터 코일처럼 인덕턴스 \\(L\\)이 큰 유도성 부하를 끌 때는 전류 급변에 따른 역기전력 \\(V_L = -L\\frac{dI}{dt}\\) 스파이크(inductive kick)가 스위치를 파손합니다. 이를 막으려면 부하 양단에 **역병렬 플라이백 다이오드(flyback diode)**(캐소드→\\(V_s\\), 애노드→컬렉터)를 달아 턴오프 자기 에너지를 시정수 \\(\\tau = \\frac{L}{R_{\\mathrm{coil}}}\\)로 소진시킵니다. 다이오드 정격은 역내압 \\(V_s\\) 이상, 순간 피크 전류 \\(I_{C(\\mathrm{sat})}\\) 이상으로 선정합니다.",
+            "stageState": {
+              "assetId": "fig-03-bjt-switch",
+              "focusLayers": [
+                "bjt-base",
+                "bjt-flyback"
+              ],
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-bjt-switching-b3",
+            "anchor": "고이득 구동에는 달링턴 쌍(\\(\\beta_D \\approx \\beta_1 \\beta_2\\))을, 제어단과 전력단의 전기적 완전 절연에는 광절연기를 활용하며, 부하 전류에 맞춰 TO-92와 TO-220 패키지를 선택합니다.",
+            "prose": "단일 BJT의 전류이득으로 수 암페어 솔레노이드나 모터를 직접 구동하기 벅찰 때는 두 가지 파생 소자를 활용합니다.\n\n- **달링턴 트랜지스터(Darlington pair):** NPN BJT 2개를 직결해 등가 전류이득 \\(\\beta_D \\approx \\beta_1 \\beta_2\\)(수백~수천)를 얻습니다. 대신 베이스-이미터 접합이 두 번 직렬이라 \\(V_{BE} \\approx 1.4\\ \\mathrm{V}\\), 포화 전압도 \\(V_{CE(\\mathrm{sat})} \\approx 0.7\\text{–}1.0\\ \\mathrm{V}\\)로 상승해 도통 손실 \\(P_D = I_C V_{CE(\\mathrm{sat})}\\)이 단일 BJT보다 커집니다.\n- **포토트랜지스터와 광절연기(Optoisolator):** 내부 LED 빛으로 트랜지스터 베이스를 구동해 제어단(5 V MCU)과 전력단(24 V 산업 라인)을 전기적으로 완전 절연함으로써 접지 노이즈와 서지 역류를 물리적으로 차단합니다.\n\n| 패키지 구분 | 대표 소자 | 연속 \\(I_{C,\\max}\\) | 허용 손실 \\(P_{D,\\max}\\) | 대표 구동 부하 |\n|---|---|---|---|---|\n| **소신호(TO-92)** | 2N3904 계열 | 약 \\(0.2\\ \\mathrm{A}\\) | 약 \\(0.6\\ \\mathrm{W}\\) | LED, 소형 릴레이 코일, 버저 |\n| **전력용(TO-220)** | TIP31, TIP120(달링턴) | \\(3\\text{–}5\\ \\mathrm{A}\\) 이상 | 방열판 부착 시 수십 W | DC 모터, 솔레노이드, 히터 |",
+            "stageState": {
+              "assetId": "causal-ch03-semi",
+              "step": 2
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch03-s2-relay",
+          "title": "24 V 릴레이 코일 구동용 NPN BJT 스위치 3배 과구동 설계",
+          "given": "코일 저항 \\(R_C = 240\\ \\Omega\\), 공급전압 \\(V_s = 24.0\\ \\mathrm{V}\\), \\(V_{CE(\\mathrm{sat})} = 0.200\\ \\mathrm{V}\\), 베이스·이미터 전압 \\(V_{BE}=0.700\\,\\mathrm{V}\\), 최소 전류이득 \\(\\beta_{\\min} = 80.0\\), 제어 입력 \\(V_{\\mathrm{in}} = 5.00\\ \\mathrm{V}\\)에서 과구동 계수 \\(3.0\\)을 적용해 베이스 저항 \\(R_B\\)와 강제 베타를 구합니다. 저항 공차는 무시하고 1.0 kΩ과 1.2 kΩ을 비교합니다.",
+          "steps": [
+            {
+              "text": "**1. 포화 컬렉터 전류** \\(I_C=\\frac{24.0-0.200}{240}\\,\\mathrm{A}\\approx99.2\\,\\mathrm{mA}\\)",
+              "note": "완전 ON 시 컬렉터-이미터 강하 0.200 V를 뺀 전압이 코일에 걸립니다."
+            },
+            {
+              "text": "**2. 최소 전류와 설계 전류** \\(I_{B,\\min}=\\frac{I_C}{80}\\approx1.240\\,\\mathrm{mA}\\), \\(I_{B,\\mathrm{design}}=3 I_{B,\\min}\\approx3.72\\,\\mathrm{mA}\\)",
+              "note": "목표 과구동 계수가 3.0이므로 설계점의 강제 베타는 \\(\\frac{I_C}{I_{B,\\mathrm{design}}}=\\frac{80}{3}\\approx26.7\\)입니다."
+            },
+            {
+              "text": "**3. 베이스 저항의 상한과 선택** \\(R_{B,\\max}=\\frac{5.00-0.700}{I_{B,\\mathrm{design}}}\\approx1.156\\,\\mathrm{k}\\Omega\\)입니다. 1.0 kΩ을 고르면 베이스 전류는 4.30 mA, 강제 베타는 약 23.1, 과구동 계수는 약 3.47입니다.",
+              "note": "1.2 kΩ을 쓰면 강제 베타는 약 27.7입니다. 이 모델의 포화 조건은 만족하지만 과구동 계수는 약 2.89여서 목표인 3.0에 못 미칩니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-03-bjt-switch",
+            "kind": "concept",
+            "title": "NPN 공통 이미터 스위치와 유도성 부하 보호용 플라이백 다이오드",
+            "svg": "<svg viewBox='0 26 612 246' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='입력 전압 Vin이 베이스 저항 RB를 거쳐 NPN 트랜지스터(C, B, E) 베이스에 들어가고 컬렉터에는 유도성 코일 부하(L)와 역병렬 플라이백 다이오드가 연결된 스위칭 회로'><g data-layer='bjt-base'><line x1='260.00' y1='196.00' x2='292.00' y2='196.00' stroke='#3a4252' stroke-width='2.0'/><line x1='292.00' y1='182.00' x2='292.00' y2='210.00' stroke='#3a4252' stroke-width='3.0'/><line x1='292.00' y1='190.00' x2='314.00' y2='172.00' stroke='#3a4252' stroke-width='2.0'/><line x1='314.00' y1='172.00' x2='314.00' y2='128.00' stroke='#3a4252' stroke-width='2.0'/><line x1='292.00' y1='202.00' x2='307.42' y2='214.62' stroke='#3a4252' stroke-width='1.8'/><path d='M305.21 217.33 L309.64 211.91 L314.00 220.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='314.00' y1='220.00' x2='314.00' y2='260.00' stroke='#3a4252' stroke-width='2.0'/><text class='svg-math' x='278.0' y='184.0' font-size='15.06' fill='#475569' font-weight='700' text-anchor='end'>B</text><text class='svg-math' x='328.0' y='170.0' font-size='15.06' fill='#475569' font-weight='700' text-anchor='start'>C</text><text class='svg-math' x='328.0' y='230.0' font-size='15.06' fill='#475569' font-weight='700' text-anchor='start'>E</text><text x='362.0' y='180.0' font-size='15.06' fill='#c62828' font-weight='700' text-anchor='middle'>+</text><text x='362.0' y='228.0' font-size='15.06' fill='#1f5fa8' font-weight='700' text-anchor='middle'>−</text><text class='svg-math' x='376.0' y='204.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>CE</tspan></text><line x1='292.00' y1='134.00' x2='292.00' y2='157.00' stroke='#b5651d' stroke-width='1.8'/><path d='M288.00 157.00 L296.00 157.00 L292.00 166.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='280.0' y='154.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='end'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>C</tspan></text><path d='M142.00 196.00 L154.00 196.00 L156.22 189.00 L160.67 203.00 L165.11 189.00 L169.56 203.00 L174.00 189.00 L178.44 203.00 L182.89 189.00 L187.33 203.00 L191.78 189.00 L194.00 196.00 L206.00 196.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text class='svg-math' x='174.0' y='179.0' font-size='15.06' fill='#1f2933' text-anchor='middle'><tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>B</tspan></text><line x1='206.00' y1='196.00' x2='260.00' y2='196.00' stroke='#3a4252' stroke-width='2.0'/><line x1='96.00' y1='196.00' x2='142.00' y2='196.00' stroke='#3a4252' stroke-width='2.0'/><circle cx='96.00' cy='196.00' r='4.00' fill='#3a4252'/><text class='svg-math' x='83.0' y='201.0' font-size='15.06' fill='#1f2933' text-anchor='end'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>in</tspan></text><line x1='314.00' y1='260.00' x2='96.00' y2='260.00' stroke='#3a4252' stroke-width='2.0'/><circle cx='96.00' cy='260.00' r='4.00' fill='#3a4252'/><text x='83.0' y='264.0' font-size='15.06' fill='#5a6472' text-anchor='end'>0 V</text><line x1='314.00' y1='42.00' x2='314.00' y2='60.00' stroke='#3a4252' stroke-width='2.0'/><path d='M314.00 60.00 A7.00 7.00 0 0 1 314.00 74.00 A7.00 7.00 0 0 1 314.00 88.00 A7.00 7.00 0 0 1 314.00 102.00 A7.00 7.00 0 0 1 314.00 116.00' fill='none' stroke='#2f6690' stroke-width='2.4' stroke-linecap='round'/><line x1='302.00' y1='62.00' x2='302.00' y2='114.00' stroke='#2f6690' stroke-width='1.8'/><line x1='314.00' y1='116.00' x2='314.00' y2='128.00' stroke='#3a4252' stroke-width='2.0'/><text x='290.0' y='84.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='end'>유도성 부하</text><text class='svg-math' x='290.0' y='105.0' font-size='15.06' fill='#2f6690' text-anchor='end'>(<tspan font-style='italic'>L</tspan>, <tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>C</tspan><tspan dy='-2.5'>)</tspan></text><circle cx='314.00' cy='42.00' r='4.00' fill='#3a4252'/><circle cx='314.00' cy='128.00' r='4.00' fill='#3a4252'/><line x1='314.00' y1='42.00' x2='480.00' y2='42.00' stroke='#3a4252' stroke-width='2.0'/><text class='svg-math' x='490.0' y='47.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>s</tspan></text></g><g data-layer='bjt-flyback'><line x1='420.00' y1='128.00' x2='420.00' y2='96.00' stroke='#3a4252' stroke-width='2.0'/><path d='M409.00 96.00 L420.00 96.00 L431.00 96.00 L420.00 78.00 Z' fill='#f6e6d4' stroke='#b5651d' stroke-width='2.0' stroke-linejoin='round'/><line x1='409.00' y1='78.00' x2='431.00' y2='78.00' stroke='#b5651d' stroke-width='3.0'/><line x1='420.00' y1='78.00' x2='420.00' y2='42.00' stroke='#3a4252' stroke-width='2.0'/><line x1='420.00' y1='128.00' x2='314.00' y2='128.00' stroke='#3a4252' stroke-width='2.0'/><text x='444.0' y='88.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='start'>플라이백</text><text x='444.0' y='108.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='start'>다이오드</text><line x1='214.00' y1='214.00' x2='241.00' y2='214.00' stroke='#2f6690' stroke-width='1.8'/><path d='M241.00 218.00 L241.00 210.00 L250.00 214.00 Z' fill='#2f6690' stroke='#2f6690' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='232.0' y='238.0' font-size='15.06' fill='#2f6690' text-anchor='middle'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>B</tspan></text></g></svg>",
+            "groundClass": "device",
+            "tabLabel": "NPN 스위치·플라이백 다이오드"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech03-emitter-degen",
+            "note": "「이미터 단자와 접지 사이에 저항 \\(R_E\\)가 들어가도 입력만 높이면 같은 부하 전류가 흐른다」고 오해하기 쉽습니다. 실제로는 \\(R_E\\)가 귀환 저항으로 작용해 이미터 전위가 뜨면서 베이스 입력 여유를 갉아먹어 큰 출력에 도달하지 못합니다. 이렇게 믿기 쉬운 까닭은 \\(I_C = \\beta I_B\\) 선형 비례만 떠올리고 입력 루프의 KVL 강하를 빼놓기 때문입니다. 전력 개폐 목적이면 이미터를 기준 접지에 직결해 이 감쇠 효과를 없애야 합니다.",
+            "belief": "「이미터 저항이 달린 구조에서도 베이스 입력만 키우면 동일한 최대 부하 전류를 낼 수 있다」",
+            "refute": "이미터 저항 양단의 상승 전압이 입력 측 순방향 구동 여유와 출력 측 가용 전압을 동시에 줄여 전류가 제한됩니다.",
+            "why": "전류 비례 관계만 보고 이미터 저항이 일으키는 KVL 부귀환 강하를 빠뜨리기 때문입니다.",
+            "model": "디지털 온/오프 스위칭단에서는 이미터를 접지에 직결해 부귀환 감쇠를 피합니다."
+          },
+          {
+            "id": "pit-mech03-flyback-polarity",
+            "note": "「플라이백 다이오드를 부하와 병렬로 달기만 하면 방향은 상관없다」고 생각하면 스위치를 켜는 순간 전원이 단락되어 다이오드와 트랜지스터가 즉시 파손됩니다. 플라이백 다이오드는 반드시 **캐소드(띠 표시)가 전원 \\(V_s\\) 쪽, 애노드가 트랜지스터 컬렉터 쪽**을 향하는 **역병렬**로 연결해야 합니다. 이렇게 실수하기 쉬운 까닭은 턴오프 때 전류를 통과시켜야 한다는 점만 떠올리고 정상 ON 구간의 차단 조건을 점검하지 않기 때문입니다. 조립 전 멀티미터 다이오드 모드나 회로도 화살표 방향으로 전원→접지 직통 경로가 없는지 꼭 확인합니다.",
+            "belief": "「유도성 부하에 플라이백 다이오드를 병렬로 붙이기만 하면 순방향·역방향 어느 쪽이든 서지가 보호된다」",
+            "refute": "이와 함께 반드시 챙길 점으로, 순병렬(애노드가 \\(V_s\\) 쪽)로 연결하면 스위치 ON 순간 전원 \\(V_s\\)가 다이오드를 통해 컬렉터로 직통 단락되어 과전류 파손이 일어납니다.",
+            "why": "턴오프 환류 경로만 생각하고 스위치 ON 정상 상태에서 역바이어스 차단되어야 함을 놓치기 때문입니다.",
+            "model": "항상 캐소드→\\(V_s\\), 애노드→컬렉터(드레인)로 연결해 ON 시 차단, OFF 시 \\(V_s + V_D\\) 클램핑 환류를 확인합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-s2-01",
+            "title": "NPN 스위치 포화 최소 베이스 전류 암산",
+            "prompt": "\\(V_s = 12.0\\ \\mathrm{V}\\), \\(R_C = 590\\ \\Omega\\), \\(V_{CE(\\mathrm{sat})} = 0.200\\ \\mathrm{V}\\), \\(\\beta = 100\\)인 NPN 스위치에서 포화에 필요한 최소 베이스 전류 \\(I_{B,\\min}\\)은 얼마인가요?",
+            "answer": "\\(I_{C(\\mathrm{sat})} = \\frac{12.0 - 0.200}{590} = 20.0\\ \\mathrm{mA}\\), \\(I_{B,\\min} = \\frac{20.0\\ \\mathrm{mA}}{100} = 0.200\\ \\mathrm{mA}\\)입니다."
+          },
+          {
+            "id": "wu-ch03-s2-02",
+            "title": "플라이백 다이오드의 ON과 OFF 도통 상태 및 클램핑 원리",
+            "prompt": "릴레이 코일에 역병렬로 연결된 플라이백 다이오드가 스위치 ON 구간과 턴오프 순간에 각각 어떤 상태로 동작해 트랜지스터를 보호하는지 설명해 보세요.",
+            "answer": "ON 구간에서는 캐소드가 \\(V_s\\) 쪽이라 역바이어스 차단되어 부하 전류를 방해하지 않으며, 턴오프 순간 코일 자기 에너지가 컬렉터 전위를 \\(V_s + 0.7\\ \\mathrm{V}\\)까지 끌어올리는 즉시 순방향 도통해 폐루프로 에너지를 안전하게 소진시킵니다."
+          }
+        ],
+        "firstMove": {
+          "title": "플라이백 다이오드 극성과 달링턴·단일 BJT 발열 비교",
+          "prompt": "24 V 솔레노이드를 NPN 저측 스위치로 구동하는 회로에서 플라이백 다이오드의 극성을 판별하시오. 같은 2 A 부하에서 일반적인 실리콘 달링턴 쌍과 단일 BJT의 포화 동작도 비교하시오.",
+          "slot1Label": "① 유도성 부하 보호용 플라이백 다이오드의 올바른 연결 방향",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "코일과 병렬, 캐소드는 전원 쪽"
+            },
+            {
+              "id": "b",
+              "label": "코일과 병렬, 애노드는 전원 쪽"
+            },
+            {
+              "id": "c",
+              "label": "코일과 직렬, 애노드는 전원 쪽"
+            }
+          ],
+          "slot2Label": "② 같은 2 A 부하에서 달링턴 트랜지스터의 이득과 도통 손실 트레이드오프",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "전류이득이 크고 도통 손실도 큼"
+            },
+            {
+              "id": "y",
+              "label": "전류이득이 커져 도통 손실은 작아짐"
+            },
+            {
+              "id": "z",
+              "label": "전류이득이 같고 도통 손실만 증가"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "캐소드→\\(V_s\\) 역병렬이어야 ON 시 전원 단락을 막고, 달링턴은 고이득 대신 \\(V_{CE(\\mathrm{sat})}\\)가 높아 도통 손실 \\(I_C V_{CE(\\mathrm{sat})}\\)을 반드시 점검해야 합니다.",
+          "errMsg": "순병렬 연결은 ON 순간 전원 단락으로 소자가 파손되며, 달링턴은 2단 접합 구조로 인해 \\(V_{BE} \\approx 1.4\\ \\mathrm{V}\\), \\(V_{CE(\\mathrm{sat})} \\approx 0.7\\text{–}1.0\\ \\mathrm{V}\\)로 높아집니다."
+        }
+      },
+      {
+        "id": "sec-mosfet-switching",
+        "num": "3.3절",
+        "heading": "MOSFET 영역 판별과 전력·아날로그 스위치",
+        "topicTag": "n채널 증가형 MOSFET, 오믹·포화 판별, 도통 손실·열저항, 오픈-컬렉터 풀업, 아날로그 스위치",
+        "defaultAsset": "fig-03-mosfet-switch",
+        "assets": [
+          "fig-03-mosfet-switch",
+          "causal-ch03-semi"
+        ],
+        "beats": [
+          {
+            "id": "sec-mosfet-switching-b1",
+            "anchor": "n채널 증가형 MOSFET은 절연 게이트 전압 \\(V_{GS}\\)로 전류를 제어하며, 저손실 스위치 ON 상태는 반드시 오믹 영역(\\(V_{GS} > V_t\\) 및 \\(V_{DS} < V_{GS} - V_t\\))에서 성립합니다.",
+            "prose": "**n채널 증가형 MOSFET**은 게이트와 채널 사이가 얇은 절연막(\\(\\mathrm{SiO_2}\\))으로 막혀 있어 정상상태 게이트 전류가 사실상 \\(0\\)이며, 게이트-소스 전압 \\(V_{GS}\\)만으로 드레인 전류 \\(I_D\\)를 제어하는 전압 제어 스위치입니다.\n\n| 동작 영역 | 전압 조건 | 채널 및 등가 모델 | 스위치 상태 |\n|---|---|---|---|\n| **차단 (Cutoff)** | \\(V_{GS} < V_t\\) | 채널 미형성, \\(I_D \\approx 0\\) | 스위치 OFF |\n| **오믹 / 활성 (Ohmic)** | \\(V_{GS} > V_t,\\ V_{DS} < V_{GS} - V_t\\) | 선형 도통 저항 \\(R_{\\mathrm{on}}\\) (\\(V_{DS} = I_D R_{\\mathrm{on}}\\)) | 스위치 ON (저손실) |\n| **포화 (Saturation)** | \\(V_{GS} > V_t,\\ V_{DS} \\ge V_{GS} - V_t\\) | 핀치오프 정전류원 (\\(V_{DS}\\) 무관) | 발열 과다로 스위칭 부적합 |\n\n| 비교 항목 | NPN 전력 BJT | n채널 전력 MOSFET |\n|---|---|---|\n| **제어 변수** | 전류 제어 (\\(I_B\\)) | 전압 제어 (\\(V_{GS}\\)) |\n| **정상상태 구동 전력** | 큼 (\\(I_B = \\frac{I_C}{\\beta_{\\mathrm{forced}}}\\)) | 매우 작음 (\\(I_G \\approx 0\\), 충전 시만 전류) |\n| **ON 상태 등가 모델** | 정전압 강하 \\(V_{CE(\\mathrm{sat})} \\approx 0.2\\text{–}1.0\\ \\mathrm{V}\\) | 저항 \\(R_{DS(\\mathrm{on})}\\) (수 mΩ~수백 mΩ) |\n| **도통 전력 손실** | \\(P_D = I_C V_{CE(\\mathrm{sat})}\\) (\\(I\\)에 비례) | \\(P_D = I_D^2 R_{\\mathrm{on}}\\) (\\(I^2\\)에 비례) |\n| **스위칭 속도** | 축적 전하로 다소 느림 | 고속 PWM 스위칭 유리 |\n| **게이트와 베이스 보호** | 직렬 저항 \\(R_B\\) 필수 | 입력 풀다운 저항과 ESD 보호 주의 |",
+            "stageState": {
+              "assetId": "causal-ch03-semi",
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-mosfet-switching-b2",
+            "anchor": "전력 MOSFET 선정 시에는 오믹 부등식 \\(V_{DS} = I_D R_{\\mathrm{on}} < V_{GS} - V_t\\) 검산에 이어 도통 손실 \\(P_D = I_D^2 R_{\\mathrm{on}}\\)과 접합 온도 \\(T_J = T_A + P_D R_{\\theta JA}\\)를 반드시 확인해야 합니다.",
+            "prose": "전력 MOSFET을 완전한 스위치 ON으로 쓰려면 \\(V_{GS}\\)를 \\(V_t\\)보다 충분히 높여 오믹 영역에 두고, 드레인 전류와 전압 강하를 계산해 오믹 조건이 모순 없이 성립하는지 검산합니다.\n\n\\(I_D = \\frac{V_{dd}}{R_L + R_{\\mathrm{on}}},\\qquad V_{DS} = I_D R_{\\mathrm{on}} < V_{GS} - V_t\\)\n\n이어서 도통 손실과 패키지 열저항으로 접합 온도 \\(T_J\\)를 계산해 규소 소자 최대 허용 온도(통상 \\(150\\text{–}175\\ {}^{\\circ}\\mathrm{C}\\)) 아래인지 확인합니다.\n\n\\(P_D = I_D^2 R_{\\mathrm{on}},\\qquad T_J = T_A + P_D R_{\\theta JA}\\)\n\n정격 전류와 내압만 보고 \\(R_{\\mathrm{on}}\\)이 큰 소자를 고르면 연속 도통에서 허용 손실이나 접합 온도를 초과해 열파괴가 일어나므로, 방열판을 추가하거나 저-\\(R_{\\mathrm{on}}\\) 소자로 교체해야 합니다.",
+            "stageState": {
+              "assetId": "fig-03-mosfet-switch",
+              "focusLayers": [
+                "mos-gate",
+                "mos-load"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-mosfet-switching-b3",
+            "anchor": "오픈-컬렉터 게이트 구동은 싱크 한계(\\(R_{p,\\min}\\))와 충전 시정수(\\(\\tau_g = R_p C_{iss}\\)) 사이에서 풀업 저항을 정하며, 아날로그 스위치는 소스 전위 추종 때문에 \\(V_g > V_{\\mathrm{in},\\max} + V_t\\)가 필요합니다.",
+            "prose": "마이크로컨트롤러의 **오픈-컬렉터(open-collector)** 출력 핀으로 고전류 MOSFET을 구동할 때는 게이트에 풀업 저항 \\(R_p\\)을 달아 출력 트랜지스터 OFF 시 \\(V_G\\)를 \\(V_{\\mathrm{pull}}\\)로 끌어올립니다. 이때 \\(R_p\\) 하한은 오픈-컬렉터 ON 시 싱크 전류 한계(\\(R_{p,\\min} = \\frac{V_{\\mathrm{pull}} - V_{CE(\\mathrm{sat})}}{I_{\\mathrm{OL},\\max}}\\))가, 상한은 게이트 기생 용량 \\(C_{iss}\\)와의 충전 시정수 \\(\\tau_g = R_p C_{iss}\\)가 결정합니다.\n\n반대로 소스 측에 부하를 달아 아날로그 신호 \\(V_{\\mathrm{in}}\\)을 왜곡 없이 통과시키는 **아날로그 스위치**에서는 출력이 올라갈수록 소스 전위 \\(V_S\\)가 \\(V_{\\mathrm{in}}\\)까지 따라 올라가므로, 최대 입력에서도 채널이 닫히지 않으려면 \\(V_g > V_{\\mathrm{in},\\max} + V_t\\)를 인가해야 합니다. 또한 디지털 CMOS 인버터처럼 상단 p채널과 하단 n채널을 상보 배치하면 정상상태에서 한쪽이 반드시 꺼져 정적 소비전력이 극히 작습니다.\n\n| 현상 | 주요 원인 | 해결 및 점검 대책 |\n|---|---|---|\n| **MOSFET이 뜨겁고 부하 전압이 낮음** | \\(V_{GS}\\) 부족으로 포화 영역 체류 | 로직레벨 MOSFET 교체 또는 게이트 구동 전압 상향 |\n| **부팅 직후 부하가 잠깐 켜짐** | 게이트 플로팅(충전된 기생 용량) | 게이트-소스 사이에 \\(10\\text{–}100\\ \\mathrm{k}\\Omega\\) 풀다운 저항 추가 |\n| **턴오프 순간 소자 파손** | 유도성 역기전력 스파이크 | 부하 양단 역병렬 플라이백 다이오드 및 스너버 점검 |\n| **고주파 PWM에서 발열 급증** | 과도 스위칭 손실 증가(\\(R_p C_{iss}\\) 느림) | 풀업 저항 축소 또는 전용 게이트 드라이버 IC 적용 |",
+            "stageState": {
+              "assetId": "causal-ch03-semi",
+              "step": 3
+            }
+          }
+        ],
+        "workedGuide": {
+          "id": "wg-ch03-s3-thermal",
+          "title": "전력 MOSFET 도통 손실과 무방열판 접합 온도 한계 검증",
+          "given": "\\(V_{dd} = 24.0\\ \\mathrm{V}\\), 부하 \\(R_L = 3.00\\ \\Omega\\), \\(R_{\\mathrm{on}} = 0.0450\\ \\Omega\\), 무방열판 열저항 \\(R_{\\theta JA} = 62.0\\ {}^{\\circ}\\mathrm{C/W}\\), 주변 온도 \\(T_A = 25.0\\ {}^{\\circ}\\mathrm{C}\\)에서 연속 ON 상태의 전류, 손실, 접합 온도를 검증합니다.",
+          "steps": [
+            {
+              "text": "**1. 오믹 도통 드레인 전류:** \\(I_D = \\frac{24.0}{3.00 + 0.0450} = 7.88\\ \\mathrm{A}\\)",
+              "note": "오믹 영역에서 MOSFET은 직렬 저항 \\(R_{\\mathrm{on}}\\)으로 모델링됩니다."
+            },
+            {
+              "text": "**2. 도통 전력 손실:** \\(P_D = I_D^2 R_{\\mathrm{on}} = (7.882)^2 \\times 0.0450 = 2.80\\ \\mathrm{W}\\)",
+              "note": "전류 제곱에 비례해 도통 손실이 발생합니다."
+            },
+            {
+              "text": "**3. 접합 온도 판정:** \\(T_J = 25.0 + 2.80 \\times 62.0 = 198.3\\ {}^{\\circ}\\mathrm{C} > 175\\ {}^{\\circ}\\mathrm{C}\\)",
+              "note": "규소 소자 한계(150–175 °C)를 초과하므로 방열판 부착 또는 더 낮은 \\(R_{\\mathrm{on}}\\) 소자 교체가 필수입니다."
+            }
+          ]
+        },
+        "diagrams": [
+          {
+            "id": "fig-03-mosfet-switch",
+            "kind": "concept",
+            "title": "n채널 증가형 MOSFET 전력 스위치 연결 구조",
+            "svg": "<svg viewBox='0 31 612 232' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='게이트-소스 전압 VGS로 드레인 부하 RL과 공급전압 Vdd의 전류 ID와 드레인-소스 전압 VDS를 제어하는 n채널 증가형 MOSFET 전력 스위치 회로'><g data-layer='mos-gate'><line x1='148.00' y1='186.00' x2='268.00' y2='186.00' stroke='#3a4252' stroke-width='2.0'/><circle cx='148.00' cy='186.00' r='4.00' fill='#3a4252'/><text class='svg-math' x='135.0' y='191.0' font-size='15.06' fill='#1f2933' text-anchor='end'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>g</tspan></text><text x='186.0' y='208.0' font-size='15.06' fill='#c62828' font-weight='700' text-anchor='middle'>+</text><text x='186.0' y='234.0' font-size='15.06' fill='#1f5fa8' font-weight='700' text-anchor='middle'>−</text><text class='svg-math' x='204.0' y='222.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>GS</tspan></text><line x1='268.00' y1='152.00' x2='268.00' y2='196.00' stroke='#3a4252' stroke-width='3.0'/><line x1='278.00' y1='150.00' x2='278.00' y2='160.00' stroke='#3a4252' stroke-width='3.0'/><line x1='278.00' y1='168.00' x2='278.00' y2='178.00' stroke='#3a4252' stroke-width='3.0'/><line x1='278.00' y1='186.00' x2='278.00' y2='196.00' stroke='#3a4252' stroke-width='3.0'/><line x1='278.00' y1='155.00' x2='314.00' y2='155.00' stroke='#3a4252' stroke-width='2.0'/><line x1='314.00' y1='155.00' x2='314.00' y2='120.00' stroke='#3a4252' stroke-width='2.0'/><line x1='278.00' y1='191.00' x2='314.00' y2='191.00' stroke='#3a4252' stroke-width='2.0'/><line x1='314.00' y1='191.00' x2='314.00' y2='248.00' stroke='#3a4252' stroke-width='2.0'/><line x1='314.00' y1='173.00' x2='291.00' y2='173.00' stroke='#3a4252' stroke-width='1.8'/><path d='M291.00 169.00 L291.00 177.00 L282.00 173.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='314.00' y1='173.00' x2='314.00' y2='191.00' stroke='#3a4252' stroke-width='2.0'/><circle cx='314.00' cy='191.00' r='4.00' fill='#3a4252'/><line x1='314.00' y1='248.00' x2='148.00' y2='248.00' stroke='#3a4252' stroke-width='2.0'/><circle cx='148.00' cy='248.00' r='4.00' fill='#3a4252'/><text x='135.0' y='253.0' font-size='15.06' fill='#5a6472' text-anchor='end'>0 V</text></g><g data-layer='mos-load'><path d='M314.00 56.00 L314.00 68.00 L321.00 70.22 L307.00 74.67 L321.00 79.11 L307.00 83.56 L321.00 88.00 L307.00 92.44 L321.00 96.89 L307.00 101.33 L321.00 105.78 L314.00 108.00 L314.00 120.00' fill='none' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/><text x='294.0' y='88.0' font-size='15.06' fill='#1f2933' text-anchor='end'>부하 <tspan font-style='italic'>R</tspan><tspan dy='2.5' font-size='85%'>L</tspan></text><line x1='314.00' y1='56.00' x2='314.00' y2='42.00' stroke='#3a4252' stroke-width='2.0'/><line x1='314.00' y1='42.00' x2='480.00' y2='42.00' stroke='#3a4252' stroke-width='2.0'/><circle cx='314.00' cy='42.00' r='4.00' fill='#3a4252'/><text class='svg-math' x='490.0' y='47.0' font-size='15.06' fill='#1f2933' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>dd</tspan></text><text class='svg-math' x='330.0' y='152.0' font-size='15.06' fill='#5a6472' font-weight='700' text-anchor='start'>D</text><text class='svg-math' x='256.0' y='172.0' font-size='15.06' fill='#5a6472' font-weight='700' text-anchor='end'>G</text><text class='svg-math' x='330.0' y='210.0' font-size='15.06' fill='#5a6472' font-weight='700' text-anchor='start'>S</text><text x='366.0' y='156.0' font-size='15.06' fill='#c62828' font-weight='700' text-anchor='middle'>+</text><text x='366.0' y='208.0' font-size='15.06' fill='#1f5fa8' font-weight='700' text-anchor='middle'>−</text><text class='svg-math' x='380.0' y='182.0' font-size='15.06' fill='#2f6690' font-weight='700' text-anchor='start'><tspan font-style='italic'>V</tspan><tspan dy='2.5' font-size='85%'>DS</tspan></text><line x1='356.00' y1='66.00' x2='356.00' y2='101.00' stroke='#b5651d' stroke-width='1.8'/><path d='M352.00 101.00 L360.00 101.00 L356.00 110.00 Z' fill='#b5651d' stroke='#b5651d' stroke-width='0.75' stroke-linejoin='round'/><text class='svg-math' x='374.0' y='93.0' font-size='15.06' fill='#b5651d' font-weight='700' text-anchor='start'><tspan font-style='italic'>I</tspan><tspan dy='2.5' font-size='85%'>D</tspan></text></g></svg>",
+            "groundClass": "device",
+            "tabLabel": "n채널 MOSFET 스위칭 회로"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-mech03-mosfet-naming",
+            "note": "「BJT에서 포화가 스위치 ON 상태이니 MOSFET에서도 같은 이름의 영역에서 스위칭하면 발열이 최소가 된다」고 착각하기 쉽습니다. 정반대입니다 — MOSFET에서는 핀치오프 정전류 구간을 그렇게 부르며 큰 드레인 전압 강하로 손실이 폭증합니다. 같은 영문 단어가 소자마다 반대 의미를 가지므로 저손실 ON 설계 시에는 \\(V_{DS} = I_D R_{\\mathrm{on}} < V_{GS} - V_t\\) 오믹 부등식으로 반드시 검산합니다.",
+            "belief": "「MOSFET도 BJT처럼 포화(saturation) 영역으로 구동해야 드레인-소스 전압 강하가 가장 작아진다」",
+            "refute": "MOSFET 포화 영역에서는 \\(V_{DS} \\ge V_{GS} - V_t\\)로 큰 전압 강하가 유지되어 \\(P_D = I_D V_{DS}\\) 발열이 급증하며, 저저항 ON 상태는 오믹 영역에서만 성립합니다.",
+            "why": "BJT의 스위치 ON 명칭(saturation)과 MOSFET의 정전류 구간 명칭(saturation)을 같은 뜻으로 혼동하기 때문입니다.",
+            "model": "전력 MOSFET 스위치 ON 조건을 설계한 뒤에는 항상 \\(V_{DS} = I_D R_{\\mathrm{on}} < V_{GS} - V_t\\) 부등식으로 오믹 영역 유지를 검산합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-s3-01",
+            "title": "n채널 증가형 MOSFET 동작 영역 부등식 판별",
+            "prompt": "문턱전압 \\(V_t = 2.50\\ \\mathrm{V}\\)인 n채널 증가형 MOSFET에 \\(V_{GS} = 4.00\\ \\mathrm{V}\\), \\(V_{DS} = 3.00\\ \\mathrm{V}\\)가 걸렸을 때 어느 영역에서 동작하나요?",
+            "answer": "\\(V_{GS} > V_t\\)이고 \\(V_{DS} = 3.00\\ \\mathrm{V} \\ge V_{GS} - V_t = 1.50\\ \\mathrm{V}\\)이므로 **포화(정전류) 영역**입니다."
+          },
+          {
+            "id": "wu-ch03-s3-02",
+            "title": "n채널 MOSFET 아날로그 스위치의 게이트 전압 여유",
+            "prompt": "\\(0\\)–\\(5\\ \\mathrm{V}\\) 아날로그 신호를 통과시키는 n채널 MOSFET 아날로그 스위치(소스 측 부하)에서 게이트 전압을 \\(5\\ \\mathrm{V}\\)로만 주면 출력이 끝까지 따라가지 못하는 까닭은 무엇인가요?",
+            "answer": "출력이 올라 소스 전위가 \\(5 - V_t\\)에 이르면 \\(V_{GS} = V_g - V_S = V_t\\)가 되어 채널이 차단되므로, 완전 통과시키려면 \\(V_g > V_{\\mathrm{in},\\max} + V_t\\) 이상을 인가해야 합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "MOSFET 부팅 오동작 방지와 고주파 PWM 발열 개선 전략",
+          "prompt": "접지 기준 N채널 MOSFET의 제어 핀이 부팅 중 고임피던스가 됩니다. 별도로 오픈 컬렉터 구동 회로에서는 고주파 PWM 전환이 느립니다. 각 문제의 대책을 고르시오.",
+          "slot1Label": "① 부팅 중 게이트 플로팅에 의한 오동작 방지 대책",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "게이트와 소스 사이의 풀다운 저항"
+            },
+            {
+              "id": "b",
+              "label": "제어기와 게이트 사이의 직렬 저항"
+            },
+            {
+              "id": "c",
+              "label": "게이트와 전원 사이의 풀업 저항"
+            }
+          ],
+          "slot2Label": "② 큰 풀업 저항과 게이트 용량 \\(C_{iss}\\)로 스위칭 손실이 클 때의 대책",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "허용 범위에서 풀업을 줄이거나 푸시풀 드라이버 사용"
+            },
+            {
+              "id": "y",
+              "label": "풀업 저항을 키워 게이트 충전 전류를 제한"
+            },
+            {
+              "id": "z",
+              "label": "게이트와 소스 사이에 용량을 추가해 전환을 완만하게 함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "부팅 중 풀다운은 게이트를 소스 전위로 유지합니다. 풀업 구동에서 \\(R_p C_{\\mathrm{iss}}\\)가 크면 충전이 느려지므로 허용 싱크 전류를 지키면서 저항을 낮추거나 전용 드라이버를 씁니다.",
+          "errMsg": "풀업 저항을 키우면 전환 시간이 길어져 과도 손실이 더 커지며, \\(V_{GS}\\)를 낮추면 포화 영역에 머물러 도통 발열이 폭증합니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-mech03-zener-reg",
+        "sectionRef": "sec-diode-zener",
+        "anchorText": "안정 정전압 유지 범위:",
+        "kind": "derivation",
+        "topic": "제너 정전압 조정기",
+        "name": "제너 조정기 전류 분배와 입력 변동률 유도",
+        "latex": "\\Delta V_{\\mathrm{out}} = \\frac{R_d}{R_d + R} \\Delta V_{\\mathrm{in}}",
+        "appliesTo": "직렬 저항과 제너 다이오드로 구성된 정전압기에서 부하 전류를 제외한 제너 전류 여유와 입력 전압 리플 감쇠율을 계산할 때 씁니다.",
+        "assumptions": [
+          "정전압 조정에 쓰는 제너 다이오드는 역방향 항복 영역에서 필요한 최소 조정 전류 이상을 유지합니다.",
+          "미소 전압 변동 구간에서 제너 특성 곡선 기울기를 일정한 동적 저항 R_d로 선형화합니다."
+        ],
+        "variables": {
+          "V_{\\mathrm{in}}": "비안정 입력 직류 전압",
+          "V_z": "제너 정전압",
+          "R": "직렬 전류제한 저항",
+          "R_d": "제너 동적 임피던스"
+        },
+        "derivationSteps": [
+          {
+            "text": "무부하 제너 전류 식에서 입력 전압과 제너 전압의 미소 변화분 관계를 취합니다.",
+            "equations": [
+              "I_z = \\frac{V_{\\mathrm{in}} - V_z}{R} \\to \\Delta I_z = \\frac{1}{R}(\\Delta V_{\\mathrm{in}} - \\Delta V_z)"
+            ]
+          },
+          {
+            "text": "제너 동적 저항 정의 \\(\\Delta I_z = \\frac{\\Delta V_z}{R_d}\\)를 대입합니다.",
+            "equations": [
+              "\\frac{\\Delta V_z}{R_d} = \\frac{1}{R}(\\Delta V_{\\mathrm{in}} - \\Delta V_z)"
+            ]
+          },
+          {
+            "text": "\\(\\Delta V_z\\) 항을 좌변으로 모아 정리하면 분압 꼴의 출력 변동 식을 얻습니다.",
+            "equations": [
+              "\\Delta V_z \\left(\\frac{1}{R_d} + \\frac{1}{R}\\right) = \\frac{\\Delta V_{\\mathrm{in}}}{R}",
+              "\\Delta V_{\\mathrm{out}} = \\Delta V_z = \\frac{R_d}{R_d + R} \\Delta V_{\\mathrm{in}}"
+            ]
+          }
+        ],
+        "notes": "부하 R_L이 병렬로 달리면 최악 조건(V_in 최대 + I_L 최소)에서 R의 하한을, (V_in 최소 + I_L 최대)에서 R의 상한을 각각 구해야 합니다."
+      },
+      {
+        "id": "f-mech03-rectifier-ripple",
+        "sectionRef": "sec-diode-zener",
+        "anchorText": "전파 브리지 정류기 + 평활 커패시터",
+        "kind": "derivation",
+        "topic": "정류기 평활 리플",
+        "name": "전파 브리지 정류기 RC 평활 리플 전압과 평균 직류 전압 유도",
+        "latex": [
+          "V_r \\approx \\frac{I_L}{2fC}",
+          "V_{\\mathrm{dc}} \\approx V_{p,\\mathrm{out}} - \\frac{V_r}{2}"
+        ],
+        "appliesTo": "교류 전원 주파수 f, 부하 전류 I_L, 목표 리플 전압 V_r가 주어졌을 때 전파 브리지 정류기의 평활 커패시턴스 C와 평균 직류 출력 V_dc를 산정할 때 씁니다.",
+        "assumptions": [
+          "리플 전압 V_r가 피크 출력 전압 V_p,out보다 충분히 작아 방전 구간 전류 I_L이 일정합니다.",
+          "커패시터 충전 구간이 매우 짧아 방전 지속 시간을 전파 반주기 \\(\\frac{T}{2} = \\frac{1}{2f}\\)로 근사합니다."
+        ],
+        "variables": {
+          "I_L": "부하 직류 전류",
+          "f": "입력 교류 주파수",
+          "C": "평활 커패시턴스",
+          "V_r": "피크-투-피크 리플 전압",
+          "V_{p,\\mathrm{out}}": "다이오드 강하 차감 후 피크 전압"
+        },
+        "derivationSteps": [
+          {
+            "text": "커패시터 전하 관계 \\(\\Delta Q = C \\Delta V\\)에 방전 시간 \\(\\Delta t \\approx \\frac{T}{2} = \\frac{1}{2f}\\) 동안 빠져나간 전하 \\(\\Delta Q = I_L \\Delta t\\)를 대입합니다.",
+            "equations": [
+              "C V_r \\approx I_L \\frac{T}{2} = \\frac{I_L}{2f}"
+            ]
+          },
+          {
+            "text": "양변을 \\(C\\)로 나누어 피크-투-피크 리플 전압 식을 얻습니다.",
+            "equations": [
+              "V_r \\approx \\frac{I_L}{2fC}"
+            ]
+          },
+          {
+            "text": "삼각파 꼴로 근사한 리플의 상·하한 평균을 취하면 평균 직류 출력 전압을 얻습니다.",
+            "equations": [
+              "V_{p,\\mathrm{out}} = V_{p,\\mathrm{in}} - 2V_D",
+              "V_{\\mathrm{dc}} \\approx V_{p,\\mathrm{out}} - \\frac{V_r}{2}"
+            ]
+          }
+        ],
+        "notes": "반파 정류기라면 방전 주기가 \\(T = \\frac{1}{f}\\)가 되어 같은 C에서 리플이 2배 커지고 피크 강하는 V_D 하나만 빠집니다."
+      },
+      {
+        "id": "f-mech03-bjt-sat",
+        "sectionRef": "sec-bjt-switching",
+        "anchorText": "과구동 계수(overdrive factor):",
+        "kind": "derivation",
+        "topic": "BJT 스위치 포화 조건",
+        "name": "NPN BJT 포화 보장 최소 입력 전압 유도",
+        "latex": "V_{\\mathrm{in},\\min} = V_{BE} + R_B \\frac{V_s - V_{CE(\\mathrm{sat})}}{\\beta R_C}",
+        "appliesTo": "공통 이미터 NPN 스위치가 차단이나 활성 영역에 머물지 않고 완전히 포화 스위칭하도록 최소 입력 전압을 계산할 때 씁니다.",
+        "assumptions": [
+          "이미터는 접지(0 V)에 직접 연결되어 있습니다.",
+          "포화 경계에서 V_BE = 0.7 V, V_CE(sat) = 0.2 V 및 직류 전류이득 beta가 일정합니다."
+        ],
+        "variables": {
+          "V_s": "컬렉터 부하 공급전압",
+          "R_C": "컬렉터 부하 저항",
+          "R_B": "베이스 직렬 저항",
+          "\\beta": "트랜지스터 직류 전류이득"
+        },
+        "derivationSteps": [
+          {
+            "text": "컬렉터-이미터 루프 KVL로 포화 컬렉터 전류를 구합니다.",
+            "equations": [
+              "I_{C(\\mathrm{sat})} = \\frac{V_s - V_{CE(\\mathrm{sat})}}{R_C}"
+            ]
+          },
+          {
+            "text": "포화 진입을 위한 최소 베이스 전류 \\(I_{B,\\min} = \\frac{I_{C(\\mathrm{sat})}}{\\beta}\\)를 베이스 루프 KVL에 대입합니다.",
+            "equations": [
+              "V_{\\mathrm{in},\\min} = V_{BE} + I_{B,\\min} R_B = V_{BE} + R_B \\frac{V_s - V_{CE(\\mathrm{sat})}}{\\beta R_C}"
+            ]
+          }
+        ],
+        "notes": "실제 회로에서는 온도 및 소자 간 beta 편차를 견디기 위해 구한 최소치보다 여유 있는 입력 전압이나 작은 R_B를 씁니다."
+      },
+      {
+        "id": "f-mech03-mosfet-loss",
+        "sectionRef": "sec-mosfet-switching",
+        "anchorText": "- 완전 ON 조건:",
+        "kind": "derivation",
+        "topic": "MOSFET 도통 손실",
+        "name": "전력 MOSFET 오믹 도통 손실과 접합 온도 상승 유도",
+        "latex": [
+          "P_D = I_D^2 R_{\\mathrm{on}} = \\left(\\frac{V_{dd}}{R_L + R_{\\mathrm{on}}}\\right)^2 R_{\\mathrm{on}}",
+          "T_J = T_A + P_D R_{\\theta JA}"
+        ],
+        "appliesTo": "연속 ON 상태의 전력 MOSFET이 오믹 영역에 머무는지 확인하고 방열판 필요 여부를 열저항으로 판정할 때 씁니다.",
+        "assumptions": [
+          "MOSFET이 V_GS > V_t, V_DS < V_GS - V_t인 오믹 영역에서 일정한 도통 저항 R_on으로 동작합니다.",
+          "스위칭 과도 손실(고주파 PWM)은 무시한 정상상태 DC 도통 손실 기준입니다."
+        ],
+        "variables": {
+          "V_{dd}": "부하 공급전압",
+          "R_L": "부하 저항",
+          "R_{\\mathrm{on}}": "드레인-소스 도통 저항",
+          "R_{\\theta JA}": "접합-주변 열저항",
+          "T_A": "주변 온도"
+        },
+        "derivationSteps": [
+          {
+            "text": "오믹 영역에서 MOSFET을 저항 \\(R_{\\mathrm{on}}\\)으로 치환해 직렬 부하 루프 전류를 구합니다.",
+            "equations": [
+              "I_D = \\frac{V_{dd}}{R_L + R_{\\mathrm{on}}}, \\qquad V_{DS} = I_D R_{\\mathrm{on}}"
+            ]
+          },
+          {
+            "text": "줄 발열 공식 \\(P_D = I_D V_{DS}\\)에 \\(V_{DS} = I_D R_{\\mathrm{on}}\\)을 대입합니다.",
+            "equations": [
+              "P_D = I_D^2 R_{\\mathrm{on}} = \\left(\\frac{V_{dd}}{R_L + R_{\\mathrm{on}}}\\right)^2 R_{\\mathrm{on}}"
+            ]
+          },
+          {
+            "text": "열저항 등가 관계 \\(\\Delta T = P_D R_{\\theta JA}\\)로 정상상태 접합 온도를 계산해 허용 한계와 비교합니다.",
+            "equations": [
+              "T_J = T_A + P_D R_{\\theta JA}"
+            ]
+          }
+        ],
+        "notes": "전류가 2배 늘어나면 BJT 도통 손실은 2배지만 MOSFET 도통 손실은 \\(I^2\\)에 비례해 4배 커집니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch03-p01",
+      "section": "sec-diode-zener",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "\\(V_{\\mathrm{in}} = 18.0\\ \\mathrm{V}\\), 직렬 저항 \\(R = 240\\ \\Omega\\), \\(V_z = 6.00\\ \\mathrm{V}\\) 제너 다이오드에 병렬 부하 저항 \\(R_L = 300\\ \\Omega\\)을 연결했습니다. (a) 직렬 저항을 흐르는 입력 전류 \\(I_{\\mathrm{in}}\\) (mA), (b) 제너 전류 \\(I_z\\) (mA), (c) 제너 소비전력 \\(P_z\\) (mW)을 구하시오.",
+      "solutionTemplate": "조건: \\(V_{\\mathrm{in}} = 18.0\\ \\mathrm{V}\\), \\(V_z = 6.00\\ \\mathrm{V}\\), \\(R = 240\\ \\Omega\\), \\(R_L = 300\\ \\Omega\\)\n(a) 입력 전류: \\(I_{\\mathrm{in}} = \\frac{V_{\\mathrm{in}} - V_z}{R} = ___BLANK_1___\\ \\mathrm{mA}\\)\n부하 전류: \\(I_L = \\frac{V_z}{R_L} = 20.0\\ \\mathrm{mA}\\)\n(b) 제너 전류: \\(I_z = I_{\\mathrm{in}} - I_L = ___BLANK_2___\\ \\mathrm{mA}\\)\n(c) 제너 소비전력: \\(P_z = V_z I_z = ___BLANK_3___\\ \\mathrm{mW}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{18.0 - 6.00}{240} \\times 1000\\)",
+          "answer": "50.0",
+          "explanation": "\\(I_{\\mathrm{in}} = \\frac{12.0\\ \\mathrm{V}}{240\\ \\Omega} = 0.0500\\ \\mathrm{A} = 50.0\\ \\mathrm{mA}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(50.0 - 20.0\\)",
+          "answer": "30.0",
+          "explanation": "KCL에 의해 \\(I_z = 50.0 - 20.0 = 30.0\\ \\mathrm{mA}\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(6.00 \\times 30.0\\)",
+          "answer": "180.0",
+          "explanation": "\\(P_z = 6.00\\ \\mathrm{V} \\times 30.0\\ \\mathrm{mA} = 180.0\\ \\mathrm{mW}\\)입니다."
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-zener-reg"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "noDiagramReason": "제너 정전압 회로(fig-03-zener-regulator)가 이론 1절에 이미 있어 중복 그림을 생략합니다."
+    },
+    {
+      "id": "ch03-p02",
+      "section": "sec-bjt-switching",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "\\(V_s = 12.0\\ \\mathrm{V}\\), 부하 저항 \\(R_C = 150\\ \\Omega\\), 베이스 저항 \\(R_B = 10.0\\ \\mathrm{k}\\Omega\\)인 NPN 스위치(\\(V_{CE(\\mathrm{sat})} = 0.200\\ \\mathrm{V}\\), \\(V_{BE} = 0.700\\ \\mathrm{V}\\), \\(\\beta = 100\\))를 완전히 포화시키려 합니다. (a) 포화 컬렉터 전류 \\(I_{C(\\mathrm{sat})}\\) (mA), (b) 최소 베이스 전류 \\(I_{B,\\min}\\) (mA), (c) 최소 입력 전압 \\(V_{\\mathrm{in},\\min}\\) (V)을 구하시오.",
+      "solutionTemplate": "조건: \\(V_s = 12.0\\ \\mathrm{V}\\), \\(R_C = 150\\ \\Omega\\), \\(R_B = 10.0\\ \\mathrm{k}\\Omega\\), \\(\\beta = 100\\)\n(a) 포화 컬렉터 전류: \\(I_{C(\\mathrm{sat})} = \\frac{V_s - V_{CE(\\mathrm{sat})}}{R_C} = ___BLANK_1___\\ \\mathrm{mA}\\)\n(b) 최소 베이스 전류: \\(I_{B,\\min} = \\frac{I_{C(\\mathrm{sat})}}{\\beta} = ___BLANK_2___\\ \\mathrm{mA}\\)\n(c) 최소 입력 전압: \\(V_{\\mathrm{in},\\min} = V_{BE} + I_{B,\\min} R_B = ___BLANK_3___\\ \\mathrm{V}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{12.0 - 0.200}{150} \\times 1000\\)",
+          "answer": "78.7",
+          "explanation": "\\(I_{C(\\mathrm{sat})} = \\frac{11.80}{150} = 0.07867\\ \\mathrm{A} = 78.7\\ \\mathrm{mA}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{78.67}{100}\\)",
+          "answer": "0.787",
+          "explanation": "\\(I_{B,\\min} = \\frac{78.67\\ \\mathrm{mA}}{100} = 0.787\\ \\mathrm{mA}\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(0.700 + 0.7867 \\times 10.0\\)",
+          "answer": "8.57",
+          "explanation": "\\(V_{\\mathrm{in},\\min} = 0.700 + 7.867 = 8.57\\ \\mathrm{V}\\)입니다."
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-bjt-sat"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "noDiagramReason": "NPN 공통 이미터 스위치 회로(fig-03-bjt-switch)가 이론 2절에 이미 있어 중복 그림을 생략합니다."
+    },
+    {
+      "id": "ch03-p03",
+      "section": "sec-mosfet-switching",
+      "ramp": 1,
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "\\(V_{dd} = 24.0\\ \\mathrm{V}\\), 부하 저항 \\(R_L = 2.00\\ \\Omega\\)에 도통 저항 \\(R_{\\mathrm{on}} = 0.0800\\ \\Omega\\), 문턱전압 \\(V_t = 3.00\\ \\mathrm{V}\\)인 n채널 전력 MOSFET을 연결하고 \\(V_{GS} = 10.0\\ \\mathrm{V}\\)를 인가했습니다. (a) 드레인 전류 \\(I_D\\) (A), (b) 드레인-소스 전압 \\(V_{DS}\\) (V), (c) MOSFET 도통 손실 \\(P_D\\) (W)을 구하시오.",
+      "solutionTemplate": "조건: \\(V_{dd} = 24.0\\ \\mathrm{V}\\), \\(R_L = 2.00\\ \\Omega\\), \\(R_{\\mathrm{on}} = 0.0800\\ \\Omega\\), \\(V_{GS} = 10.0\\ \\mathrm{V}\\)\n(a) 드레인 전류: \\(I_D = \\frac{V_{dd}}{R_L + R_{\\mathrm{on}}} = ___BLANK_1___\\ \\mathrm{A}\\)\n(b) 드레인-소스 전압: \\(V_{DS} = I_D R_{\\mathrm{on}} = ___BLANK_2___\\ \\mathrm{V}\\)\n(c) 도통 손실: \\(P_D = I_D^2 R_{\\mathrm{on}} = ___BLANK_3___\\ \\mathrm{W}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(\\frac{24.0}{2.08}\\)",
+          "answer": "11.54",
+          "explanation": "\\(I_D = \\frac{24.0}{2.00 + 0.0800} = 11.54\\ \\mathrm{A}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(11.538 \\times 0.0800\\)",
+          "answer": "0.923",
+          "explanation": "\\(V_{DS} = 11.538 \\times 0.0800 = 0.923\\ \\mathrm{V} < V_{GS} - V_t = 7.00\\ \\mathrm{V}\\)이므로 오믹 영역에 머뭅니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(11.538^2 \\times 0.0800\\)",
+          "answer": "10.65",
+          "explanation": "\\(P_D = (11.538)^2 \\times 0.0800 = 10.65\\ \\mathrm{W}\\)입니다."
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo3"
+      ],
+      "noDiagramReason": "MOSFET 전력 스위치 회로(fig-03-mosfet-switch)가 이론 3절에 이미 있어 중복 그림을 생략합니다."
+    },
+    {
+      "id": "ch03-p04",
+      "section": "sec-diode-zener",
+      "ramp": 2,
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "상용 \\(60.0\\ \\mathrm{Hz}\\) 변압기 2차 피크 전압이 \\(V_{p,\\mathrm{in}} = 15.0\\ \\mathrm{V}\\)인 전파 브리지 정류기(규소 다이오드 \\(V_D = 0.700\\ \\mathrm{V}\\))로 부하 전류 \\(I_L = 0.120\\ \\mathrm{A}\\)를 공급하며, 피크-투-피크 리플 전압을 \\(V_r = 0.500\\ \\mathrm{V}\\) 이하로 유지하려 합니다. (a) 브리지 출력 피크 \\(V_{p,\\mathrm{out}}\\) (V), (b) 최소 평활 커패시턴스 \\(C_{\\min}\\) (\\(\\mu\\mathrm{F}\\)), (c) 이때 평균 직류 출력 \\(V_{\\mathrm{dc}}\\) (V)을 구하시오.",
+      "solutionTemplate": "조건: \\(V_{p,\\mathrm{in}} = 15.0\\ \\mathrm{V}\\), \\(I_L = 0.120\\ \\mathrm{A}\\), \\(f_r = 2f = 120.0\\ \\mathrm{Hz}\\), \\(V_r = 0.500\\ \\mathrm{V}\\)\n(a) 출력 피크: \\(V_{p,\\mathrm{out}} = V_{p,\\mathrm{in}} - 2V_D = ___BLANK_1___\\ \\mathrm{V}\\)\n(b) 최소 커패시턴스: \\(C_{\\min} = \\frac{I_L}{2 f V_r} = ___BLANK_2___\\ \\mu\\mathrm{F}\\)\n(c) 평균 직류 출력: \\(V_{\\mathrm{dc}} = V_{p,\\mathrm{out}} - \\frac{V_r}{2} = ___BLANK_3___\\ \\mathrm{V}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(15.0 - 2(0.700)\\)",
+          "answer": "13.60",
+          "explanation": "전파 브리지는 매 반주기 다이오드 2개가 직렬 도통하므로 \\(V_{p,\\mathrm{out}} = 15.0 - 1.40 = 13.60\\ \\mathrm{V}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{0.120}{120.0 \\times 0.500} \\times 10^6\\)",
+          "answer": "2000",
+          "explanation": "\\(C_{\\min} = \\frac{0.120}{60.0} = 2.00 \\times 10^{-3}\\ \\mathrm{F} = 2000\\ \\mu\\mathrm{F}\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(13.60 - \\frac{0.500}{2}\\)",
+          "answer": "13.35",
+          "explanation": "리플 전압 절반을 피크에서 빼면 \\(V_{\\mathrm{dc}} = 13.60 - 0.250 = 13.35\\ \\mathrm{V}\\)입니다."
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-rectifier-ripple"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "noDiagramReason": "이론 1절의 전파 브리지 평활 파형(fig-03-bridge-rectifier-ripple)에서 리플 주기와 전압 강하 관계를 바로 읽어 계산합니다."
+    },
+    {
+      "id": "ch03-p05",
+      "section": "sec-mosfet-switching",
+      "ramp": 2,
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "풀업 저항 \\(R_p = 1.50\\ \\mathrm{k}\\Omega\\)으로 \\(C_{iss} = 2000\\ \\mathrm{pF}\\) MOSFET(\\(R_{\\mathrm{on}} = 0.0600\\ \\Omega\\), \\(R_{\\theta JA} = 40.0\\ {}^{\\circ}\\mathrm{C/W}\\))을 구동해 \\(24.0\\ \\mathrm{V}\\), \\(4.00\\ \\Omega\\) 부하를 켭니다. (a) 게이트 시정수 \\(\\tau_g\\) (\\(\\mu\\mathrm{s}\\)), (b) \\(I_D\\) (A)와 손실 \\(P_D\\) (W), (c) 온도 상승 \\(\\Delta T_J\\) (\\(^{\\circ}\\mathrm{C}\\))를 구하시오.",
+      "solutionTemplate": "조건: \\(R_p = 1500\\ \\Omega\\), \\(C_{iss} = 2.00 \\times 10^{-9}\\ \\mathrm{F}\\), \\(V_{dd} = 24.0\\ \\mathrm{V}\\), \\(R_L = 4.00\\ \\Omega\\), \\(R_{\\mathrm{on}} = 0.0600\\ \\Omega\\)\n(a) 게이트 시정수: \\(\\tau_g = R_p C_{iss} = ___BLANK_1___\\ \\mu\\mathrm{s}\\)\n(b) 전류: \\(I_D = \\frac{V_{dd}}{R_L + R_{\\mathrm{on}}} = ___BLANK_2___\\ \\mathrm{A}\\)\n도통 손실: \\(P_D = I_D^2 R_{\\mathrm{on}} = ___BLANK_3___\\ \\mathrm{W}\\)\n(c) 온도 상승: \\(\\Delta T_J = P_D R_{\\theta JA} = ___BLANK_4___\\ {}^{\\circ}\\mathrm{C}\\)",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(1500 \\times 2000 \\times 10^{-12} \\times 10^6\\)",
+          "answer": "3.00",
+          "explanation": "\\(\\tau_g = 1500 \\times 2.00 \\times 10^{-9} = 3.00 \\times 10^{-6}\\ \\mathrm{s} = 3.00\\ \\mu\\mathrm{s}\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(\\frac{24.0}{4.06}\\)",
+          "answer": "5.91",
+          "explanation": "\\(I_D = \\frac{24.0}{4.00 + 0.0600} = 5.911\\ \\mathrm{A} \\approx 5.91\\ \\mathrm{A}\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "\\(5.911^2 \\times 0.0600\\)",
+          "answer": "2.10",
+          "explanation": "\\(P_D = (5.911)^2 \\times 0.0600 = 2.097\\ \\mathrm{W} \\approx 2.10\\ \\mathrm{W}\\)입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "\\(2.097 \\times 40.0\\)",
+          "answer": "83.9",
+          "explanation": "\\(\\Delta T_J = 2.097 \\times 40.0 = 83.9\\ {}^{\\circ}\\mathrm{C}\\)입니다."
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-mosfet-loss"
+      ],
+      "objectives": [
+        "lo3"
+      ],
+      "noDiagramReason": "이론 3절 전력 MOSFET 스위치(fig-03-mosfet-switch)의 게이트 RC 충전 지연과 열저항 상승을 이어 푸는 병목 연습입니다."
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch03-q01",
+      "level": 3,
+      "ramp": 1,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "\\(V_s = 10.0\\ \\mathrm{V}\\) 직류 전원에서 저항 \\(R_1 = 1.00\\ \\mathrm{k}\\Omega\\)을 거친 마디 A와 접지 사이에 저항 \\(R_2 = 1.00\\ \\mathrm{k}\\Omega\\)과 실제 규소 다이오드(\\(V_D = 0.700\\ \\mathrm{V}\\))가 병렬(애노드가 마디 A, 캐소드가 접지)로 연결되어 있습니다. (a) 다이오드 도통 여부와 마디 전압 \\(V_A\\) (V), (b) 다이오드에 흐르는 전류 \\(I_D\\) (mA)를 구하시오.",
+      "answer": "(a) 순방향 도통, \\(V_A = 0.700\\ \\mathrm{V}\\), (b) \\(I_D = 8.60\\ \\mathrm{mA}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 다이오드를 떼었을 때 개방전압이 \\(5.00\\ \\mathrm{V} > 0.700\\ \\mathrm{V}\\)이므로 순방향 도통이 일어나 마디 전압이 클램핑됩니다.",
+          "equations": [
+            "V_{A,\\mathrm{open}} = \\frac{1.00}{1.00 + 1.00} \\times 10.0 = 5.00\\ \\mathrm{V} > 0.700\\ \\mathrm{V}",
+            "V_A = V_D = 0.700\\ \\mathrm{V}"
+          ]
+        },
+        {
+          "text": "(b) \\(R_1\\) 전류에서 \\(R_2\\) 전류를 빼어 다이오드 전류 \\(I_D\\)를 구하고 양수(\\(>0\\))임을 검산합니다.",
+          "equations": [
+            "I_1 = \\frac{10.0 - 0.700}{1.00 \\times 10^3} = 9.30\\ \\mathrm{mA}, \\qquad I_2 = \\frac{0.700}{1.00 \\times 10^3} = 0.700\\ \\mathrm{mA}",
+            "I_D = I_1 - I_2 = 9.30 - 0.700 = 8.60\\ \\mathrm{mA} > 0"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-diode-zener",
+      "parTimeSec": 180,
+      "noDiagramReason": "전원, 직렬 저항, 병렬 저항, 규소 다이오드의 단순 2-가지 회로라 지문만으로 접속이 명확합니다."
+    },
+    {
+      "id": "ch03-q02",
+      "level": 4,
+      "ramp": 1,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "공칭 항복전압 \\(V_z = 9.00\\ \\mathrm{V}\\), 동적 저항 \\(R_d = 10.0\\ \\Omega\\)인 제너 다이오드와 직렬 저항 \\(R = 190\\ \\Omega\\)으로 무부하 정전압 회로를 만들었습니다. 입력 전압 \\(V_{\\mathrm{in}}\\)이 \\(15.0\\ \\mathrm{V}\\)에서 \\(21.0\\ \\mathrm{V}\\)까지 변할 때 (a) 출력 전압 변동폭 \\(\\Delta V_{\\mathrm{out}}\\) (V)과 변동률(\\(\\%\\)), (b) 최대 제너 소비전력 \\(P_{z,\\max}\\) (W)을 구하시오. (a)는 동적 저항을 사용하고 변동률의 기준은 공칭 전압으로 둡니다. (b)는 출력이 9.00 V로 유지되는 정전압 근사를 사용합니다.",
+      "answer": "(a) \\(\\Delta V_{\\mathrm{out}} = 0.300\\ \\mathrm{V}\\) (\\(3.33\\ \\%\\)), (b) \\(P_{z,\\max} = 0.568\\ \\mathrm{W}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 입력 변동폭 \\(\\Delta V_{\\mathrm{in}} = 6.00\\ \\mathrm{V}\\)에 동적 저항 분압 식을 적용합니다.",
+          "equations": [
+            "\\Delta V_{\\mathrm{out}} = \\frac{R_d}{R_d + R} \\Delta V_{\\mathrm{in}} = \\frac{10.0}{10.0 + 190} \\times (21.0 - 15.0) = 0.300\\ \\mathrm{V}",
+            "\\frac{\\Delta V_{\\mathrm{out}}}{V_z} \\times 100\\ \\% = \\frac{0.300}{9.00} \\times 100\\ \\% = 3.33\\ \\%"
+          ]
+        },
+        {
+          "text": "(b) 직류 전력에는 정전압 근사를 적용합니다. 입력이 21.0 V일 때 제너 전류와 소비 전력이 최대가 됩니다.",
+          "equations": [
+            "I_{z,\\max}=\\frac{21.0-9.00}{190}\\,\\mathrm{A}\\approx63.2\\,\\mathrm{mA}",
+            "P_{z,\\max}=9.00\\times\\frac{12.0}{190}\\,\\mathrm{W}\\approx0.568\\,\\mathrm{W}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-zener-reg"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-diode-zener",
+      "parTimeSec": 240,
+      "noDiagramReason": "무부하 제너 조정기의 전원 리플 전달 계산이라 별도 도형을 생략합니다."
+    },
+    {
+      "id": "ch03-q03",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "\\(V_s = 5.00\\ \\mathrm{V}\\) 전원과 NPN 트랜지스터(\\(V_{BE} = 0.700\\ \\mathrm{V}\\), \\(V_{CE(\\mathrm{sat})} = 0.200\\ \\mathrm{V}\\), \\(\\beta = 80.0\\)) 컬렉터 사이에 순방향 전압 \\(V_{\\mathrm{LED}} = 1.800\\ \\mathrm{V}\\)인 LED와 \\(R_C = 300\\ \\Omega\\) 저항이 직렬로 연결되고, 베이스 저항은 \\(R_B = 2.00\\ \\mathrm{k}\\Omega\\)입니다. (a) 포화 컬렉터 전류 \\(I_{C(\\mathrm{sat})}\\) (mA), (b) 트랜지스터를 완전히 포화시키는 최소 입력 전압 \\(V_{\\mathrm{in},\\min}\\) (V)을 구하시오.",
+      "answer": "(a) \\(I_{C(\\mathrm{sat})} = 10.00\\ \\mathrm{mA}\\), (b) \\(V_{\\mathrm{in},\\min} = 0.950\\ \\mathrm{V}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 컬렉터 루프에서 전원 전압으로부터 LED와 포화 \\(V_{CE}\\) 강하를 모두 뺀 뒤 \\(R_C\\)로 나눕니다.",
+          "equations": [
+            "I_{C(\\mathrm{sat})} = \\frac{V_s - V_{\\mathrm{LED}} - V_{CE(\\mathrm{sat})}}{R_C} = \\frac{5.00 - 1.800 - 0.200}{300} = 10.00\\ \\mathrm{mA}"
+          ]
+        },
+        {
+          "text": "(b) 최소 베이스 전류를 구하고 베이스 루프 KVL로 \\(V_{\\mathrm{in},\\min}\\)을 계산합니다.",
+          "equations": [
+            "I_{B,\\min} = \\frac{10.00\\ \\mathrm{mA}}{80.0} = 0.1250\\ \\mathrm{mA}",
+            "V_{\\mathrm{in},\\min} = V_{BE} + I_{B,\\min} R_B = 0.700 + (0.1250 \\times 10^{-3})(2.00 \\times 10^3) = 0.950\\ \\mathrm{V}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-bjt-sat"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-bjt-switching",
+      "parTimeSec": 300,
+      "noDiagramReason": "표준 NPN 스위치 컬렉터에 LED와 저항이 직렬 연결된 회로라 지문으로 구조가 확정됩니다."
+    },
+    {
+      "id": "ch03-q04",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "입력 전압이 \\(18.0\\ \\mathrm{V}\\)에서 \\(24.0\\ \\mathrm{V}\\)까지 변하고 부하 전류 \\(I_L\\)이 \\(10.0\\ \\mathrm{mA}\\)에서 \\(40.0\\ \\mathrm{mA}\\)까지 변하는 센서 모듈에 \\(V_z = 12.00\\ \\mathrm{V}\\), 필요한 최소 조정 전류 \\(I_{z,\\min} = 5.00\\ \\mathrm{mA}\\), 최대 정격 전력 \\(P_{z,\\max} = 2.00\\ \\mathrm{W}\\)인 제너 다이오드로 정전압을 공급합니다. (a) 소자 소손을 막는 최소 직렬 저항 \\(R_{\\min}\\) (\\(\\Omega\\)), (b) 정전압 유지를 보장하는 최대 직렬 저항 \\(R_{\\max}\\) (\\(\\Omega\\))을 구하시오.",
+      "answer": "(a) \\(R_{\\min} = 67.9\\ \\Omega\\), (b) \\(R_{\\max} = 133.3\\ \\Omega\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 최대 입력(\\(24.0\\ \\mathrm{V}\\))과 최소 부하(\\(10.0\\ \\mathrm{mA}\\))일 때 제너 전류가 최대 정격 \\(I_{z,\\max}\\)에 도달하므로 여기서 \\(R_{\\min}\\)이 정해집니다.",
+          "equations": [
+            "I_{z,\\max} = \\frac{P_{z,\\max}}{V_z} = \\frac{2.00\\ \\mathrm{W}}{12.00\\ \\mathrm{V}} = 166.7\\ \\mathrm{mA}",
+            "I_{\\mathrm{in},\\max} = I_{z,\\max} + I_{L,\\min} = 166.7 + 10.0 = 176.7\\ \\mathrm{mA}",
+            "R_{\\min} = \\frac{24.0 - 12.00}{0.1767} = 67.9\\ \\Omega"
+          ]
+        },
+        {
+          "text": "(b) 최소 입력(\\(18.0\\ \\mathrm{V}\\))과 최대 부하(\\(40.0\\ \\mathrm{mA}\\))일 때 제너 전류가 최소한 \\(I_{z,\\min}\\) 이상이어야 하므로 여기서 \\(R_{\\max}\\)가 정해집니다.",
+          "equations": [
+            "I_{\\mathrm{in},\\min} = I_{z,\\min} + I_{L,\\max} = 5.00 + 40.0 = 45.0\\ \\mathrm{mA}",
+            "R_{\\max} = \\frac{18.0 - 12.00}{0.0450} = 133.3\\ \\Omega"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-zener-reg"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-diode-zener",
+      "parTimeSec": 360,
+      "noDiagramReason": "이론 1절의 제너 전압 조정기 회로(fig-03-zener-regulator)와 동일한 구조에서 최악 조건을 따지는 설계 문제입니다."
+    },
+    {
+      "id": "ch03-q05",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "\\(V_s = 12.0\\ \\mathrm{V}\\), \\(R_C = 236\\ \\Omega\\)인 NPN 스위치(\\(V_{BE} = 0.700\\ \\mathrm{V}\\), \\(V_{CE(\\mathrm{sat})} = 0.200\\ \\mathrm{V}\\), \\(\\beta = 100\\))의 베이스 마디에 입력 저항 \\(R_1 = 2.00\\ \\mathrm{k}\\Omega\\)(입력 \\(V_{\\mathrm{in}}\\) 쪽)과 풀다운 저항 \\(R_2 = 2.00\\ \\mathrm{k}\\Omega\\)(접지 쪽)이 연결되어 있습니다. (a) 포화에 필요한 최소 베이스 전류 \\(I_{B,\\min}\\) (mA)과 풀다운 저항 전류 \\(I_{R2}\\) (mA), (b) 트랜지스터를 포화시키는 최소 입력 전압 \\(V_{\\mathrm{in},\\min}\\) (V)을 구하시오.",
+      "answer": "(a) \\(I_{B,\\min} = 0.500\\ \\mathrm{mA}\\), \\(I_{R2} = 0.350\\ \\mathrm{mA}\\), (b) \\(V_{\\mathrm{in},\\min} = 2.40\\ \\mathrm{V}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 컬렉터 포화 전류에서 최소 베이스 전류를 구하고, 베이스 마디 전압 \\(V_B = 0.700\\ \\mathrm{V}\\)에서 풀다운 전류 \\(I_{R2}\\)를 구합니다.",
+          "equations": [
+            "I_{C(\\mathrm{sat})} = \\frac{12.0 - 0.200}{236} = 50.0\\ \\mathrm{mA}, \\qquad I_{B,\\min} = \\frac{50.0\\ \\mathrm{mA}}{100} = 0.500\\ \\mathrm{mA}",
+            "I_{R2} = \\frac{V_{BE}}{R_2} = \\frac{0.700\\ \\mathrm{V}}{2.00 \\times 10^3\\ \\Omega} = 0.350\\ \\mathrm{mA}"
+          ]
+        },
+        {
+          "text": "(b) 베이스 마디 KCL로 \\(R_1\\) 전류를 합산해 최소 입력 전압 \\(V_{\\mathrm{in},\\min}\\)을 구합니다.",
+          "equations": [
+            "I_{R1} = I_{B,\\min} + I_{R2} = 0.500 + 0.350 = 0.850\\ \\mathrm{mA}",
+            "V_{\\mathrm{in},\\min} = V_{BE} + I_{R1} R_1 = 0.700 + (0.850 \\times 10^{-3})(2.00 \\times 10^3) = 2.40\\ \\mathrm{V}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-bjt-sat"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-bjt-switching",
+      "parTimeSec": 360,
+      "noDiagramReason": "입력 전압과 베이스 사이에 풀다운 분압 저항이 추가된 NPN 스위치입니다."
+    },
+    {
+      "id": "ch03-q06",
+      "level": 7,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "\\(V_{dd} = 24.0\\ \\mathrm{V}\\), 부하 저항 \\(R_L = 4.00\\ \\Omega\\)인 솔레노이드를 게이트 전압 \\(V_{GS} = 5.00\\ \\mathrm{V}\\)로 구동하려 하며, 두 n채널 MOSFET 후보 모두 \\(V_t = 2.50\\ \\mathrm{V}\\)입니다. 소자 A는 \\(R_{\\mathrm{on}} = 0.800\\ \\Omega\\), 소자 B는 \\(R_{\\mathrm{on}} = 0.0500\\ \\Omega\\)일 때, (a) 두 소자에 오믹 공식을 시험 적용해 \\(V_{DS}\\) (V)와 \\(V_{GS} - V_t\\)를 비교하고 오믹 영역 유지 여부를 판정하시오. (b) 적합한 소자의 실제 전류 \\(I_D\\) (A)와 도통 손실 \\(P_D\\) (W)을 구하시오.",
+      "answer": "(a) 소자 A는 \\(V_{DS} = 4.00\\ \\mathrm{V} > 2.50\\ \\mathrm{V}\\)로 오믹 가정 모순(포화 진입), 소자 B는 \\(V_{DS} = 0.296\\ \\mathrm{V} < 2.50\\ \\mathrm{V}\\)로 오믹 영역 유지, (b) \\(I_D = 5.93\\ \\mathrm{A}\\), \\(P_D = 1.756\\ \\mathrm{W}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 오믹 가정 \\(I_D = \\frac{V_{dd}}{R_L + R_{\\mathrm{on}}}\\)으로 \\(V_{DS}\\)를 계산해 \\(V_{GS} - V_t = 2.50\\ \\mathrm{V}\\)와 대조합니다.",
+          "equations": [
+            "V_{DS,A} = \\frac{24.0}{4.00 + 0.800} \\times 0.800 = 4.00\\ \\mathrm{V} > 2.50\\ \\mathrm{V}",
+            "V_{DS,B} = \\frac{24.0}{4.00 + 0.0500} \\times 0.0500 = 0.296\\ \\mathrm{V} < 2.50\\ \\mathrm{V}"
+          ]
+        },
+        {
+          "text": "(b) 오믹 스위치 조건을 만족하는 소자 B의 드레인 전류와 도통 손실을 계산합니다.",
+          "equations": [
+            "I_{D,B} = \\frac{24.0}{4.05} = 5.93\\ \\mathrm{A}",
+            "P_{D,B} = (5.926)^2 \\times 0.0500 = 1.756\\ \\mathrm{W}"
+          ]
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo3"
+      ],
+      "section": "sec-mosfet-switching",
+      "parTimeSec": 420,
+      "noDiagramReason": "이론 3절의 MOSFET 전력 스위치 회로(fig-03-mosfet-switch)에서 두 후보 소자의 오믹 영역 유지 여부와 손실을 비교합니다."
+    },
+    {
+      "id": "ch03-q07",
+      "level": 8,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "싱크 한계 \\(10.00\\ \\mathrm{mA}\\), \\(V_{CE(\\mathrm{sat})} = 0.200\\ \\mathrm{V}\\)인 오픈-컬렉터에 \\(12.0\\ \\mathrm{V}\\) 풀업 \\(R_p\\)를 달아 MOSFET(\\(V_t = 3.00\\ \\mathrm{V}\\), \\(R_{\\mathrm{on}} = 0.0400\\ \\Omega\\))으로 \\(24.0\\ \\mathrm{V}\\), \\(6.00\\ \\Omega\\) 코일을 구동합니다. (a) \\(R_{p,\\min}\\) (\\(\\mathrm{k}\\Omega\\)), (b) ON 시 \\(I_D\\) (A)와 손실 \\(P_D\\) (W), (c) 플라이백 다이오드 최소 역내압(V)과 순간 전류(A)를 구하시오.",
+      "answer": "(a) \\(R_{p,\\min} = 1.180\\ \\mathrm{k}\\Omega\\), (b) \\(I_D = 3.97\\ \\mathrm{A}\\), \\(P_D = 0.632\\ \\mathrm{W}\\), (c) 역내압 \\(24.0\\ \\mathrm{V}\\) 이상, 순간 전류 \\(3.97\\ \\mathrm{A}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 오픈-컬렉터가 ON이면 출력이 \\(0.200\\ \\mathrm{V} < V_t\\)가 되어 MOSFET은 OFF이고, \\(R_p\\)에 걸린 전압 \\(12.0 - 0.200\\ \\mathrm{V}\\)의 전류가 모두 싱크됩니다.",
+          "equations": [
+            "R_{p,\\min} = \\frac{V_{\\mathrm{pull}} - V_{CE(\\mathrm{sat})}}{I_{\\mathrm{OL},\\max}} = \\frac{12.0 - 0.200}{0.01000} = 1180\\ \\Omega = 1.180\\ \\mathrm{k}\\Omega"
+          ]
+        },
+        {
+          "text": "(b) 오픈-컬렉터가 OFF이면 게이트가 \\(12.0\\ \\mathrm{V}\\)로 올라가 MOSFET이 오믹 ON 상태가 됩니다.",
+          "equations": [
+            "I_D = \\frac{24.0}{6.00 + 0.0400} = 3.97\\ \\mathrm{A}",
+            "P_D = (3.974)^2 \\times 0.0400 = 0.632\\ \\mathrm{W}"
+          ]
+        },
+        {
+          "text": "(c) 코일이 꺼지는 순간 코일 전류 \\(3.97\\ \\mathrm{A}\\)가 플라이백 다이오드로 환류하며, ON 상태에서는 공급전압 \\(24.0\\ \\mathrm{V}\\)를 역방향으로 견뎌야 합니다.",
+          "equations": []
+        }
+      ],
+      "relatedFormulas": [],
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "section": "sec-mosfet-switching",
+      "parTimeSec": 480,
+      "noDiagramReason": "오픈-컬렉터 디지털 출력, 풀업 저항, 전력 MOSFET, 유도성 부하 플라이백 다이오드로 이어지는 2단 구동 인터페이스 문제입니다."
+    },
+    {
+      "id": "ch03-q08",
+      "level": 3,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "주파수 \\(60.0\\ \\mathrm{Hz}\\), 피크 전압 \\(V_{p,\\mathrm{in}} = 10.0\\ \\mathrm{V}\\)인 정현파 교류를 규소 다이오드(\\(V_D = 0.700\\ \\mathrm{V}\\))로 정류합니다. (a) 반파 정류기의 출력 피크 전압(V)과 리플 주파수(Hz), (b) 전파 브리지 정류기의 출력 피크 전압(V)과 리플 주파수(Hz)를 구하시오.",
+      "answer": "(a) 피크 \\(9.30\\ \\mathrm{V}\\), 리플 주파수 \\(60.0\\ \\mathrm{Hz}\\), (b) 피크 \\(8.60\\ \\mathrm{V}\\), 리플 주파수 \\(120.0\\ \\mathrm{Hz}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 반파 정류기는 다이오드 1개만 도통하고 입력 한 주기마다 한 번 충전됩니다.",
+          "equations": [
+            "V_{p,\\mathrm{hw}} = V_{p,\\mathrm{in}} - V_D = 10.0 - 0.700 = 9.30\\ \\mathrm{V}",
+            "f_{r,\\mathrm{hw}} = f = 60.0\\ \\mathrm{Hz}"
+          ]
+        },
+        {
+          "text": "(b) 전파 브리지 정류기는 매 반주기 다이오드 2개가 직렬 도통하며 음의 반주기도 양으로 뒤집혀 리플 주파수가 2배가 됩니다.",
+          "equations": [
+            "V_{p,\\mathrm{fw}} = V_{p,\\mathrm{in}} - 2V_D = 10.0 - 2(0.700) = 8.60\\ \\mathrm{V}",
+            "f_{r,\\mathrm{fw}} = 2f = 120.0\\ \\mathrm{Hz}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-rectifier-ripple"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-diode-zener",
+      "parTimeSec": 180,
+      "noDiagramReason": "반파 정류와 전파 브리지 정류의 다이오드 강하 및 리플 주파수 차이를 비교하는 기초 문제입니다."
+    },
+    {
+      "id": "ch03-q09",
+      "level": 4,
+      "ramp": 2,
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "\\(60.0\\ \\mathrm{Hz}\\) 변압기 2차 실효 전압이 \\(V_{\\mathrm{rms}} = 16.0\\ \\mathrm{V}\\)인 전파 브리지 정류기(규소 다이오드 \\(V_D = 0.700\\ \\mathrm{V}\\))로 \\(I_L = 0.400\\ \\mathrm{A}\\) 직류 부하를 구동합니다. 허용 피크-투-피크 리플을 \\(V_{r,\\max} = 1.000\\ \\mathrm{V}\\)로 제한할 때 (a) 브리지 출력 피크 \\(V_{p,\\mathrm{out}}\\) (V), (b) 최소 평활 커패시턴스 \\(C_{\\min}\\) (\\(\\mu\\mathrm{F}\\)), (c) 평균 직류 출력 전압 \\(V_{\\mathrm{dc}}\\) (V)을 구하시오. (b)는 리플 근사식에서 얻은 경계를 유효숫자 세 자리로 표시합니다. (c)는 리플이 허용 한계에 도달했을 때의 값입니다.",
+      "answer": "(a) \\(V_{p,\\mathrm{out}} = 21.2\\ \\mathrm{V}\\), (b) \\(C_{\\min}\\approx3330\\ \\mu\\mathrm{F}\\), (c) \\(V_{\\mathrm{dc}} = 20.7\\ \\mathrm{V}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 실효 전압을 피크로 바꾼 뒤 브리지 다이오드 2개의 순방향 강하를 뺍니다.",
+          "equations": [
+            "V_{p,\\mathrm{out}}=(16.0\\sqrt{2}-2\\times0.700)\\,\\mathrm{V}\\approx21.2\\,\\mathrm{V}"
+          ]
+        },
+        {
+          "text": "(b) 리플 근사식 \\(V_r\\approx \\frac{I_L}{2fC}\\)에서 용량의 하한을 구합니다. 3330 μF는 경계의 반올림 표기입니다. 이 값을 그대로 대입하면 약 1.001 V입니다. 공차 없이 정수 μF로 고르면 3334 μF부터 제한을 만족합니다.",
+          "equations": [
+            "C\\ge\\frac{0.400}{2(60.0)(1.000)}\\,\\mathrm{F}=\\frac{10000}{3}\\,\\mu\\mathrm{F}",
+            "C_{\\min}\\approx3.33\\times10^3\\,\\mu\\mathrm{F}"
+          ]
+        },
+        {
+          "text": "(c) 피크 출력에서 리플 전압의 절반을 빼어 평균 직류 전압을 얻습니다.",
+          "equations": [
+            "V_{\\mathrm{dc}}\\approx V_{p,\\mathrm{out}}-\\frac{1.000\\,\\mathrm{V}}{2}\\approx20.7\\,\\mathrm{V}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-rectifier-ripple"
+      ],
+      "objectives": [
+        "lo1"
+      ],
+      "section": "sec-diode-zener",
+      "parTimeSec": 240,
+      "noDiagramReason": "이론 1절의 전파 브리지 RC 평활 파형(fig-03-bridge-rectifier-ripple)과 동일한 구조에서 커패시턴스를 역산합니다."
+    },
+    {
+      "id": "ch03-q10",
+      "level": 5,
+      "ramp": 2,
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "\\(V_s = 12.0\\ \\mathrm{V}\\), \\(R_C = 200\\ \\Omega\\), \\(R_E = 100\\ \\Omega\\), \\(R_B = 5.00\\ \\mathrm{k}\\Omega\\)인 NPN 회로(\\(V_{BE} = 0.700\\ \\mathrm{V}\\), \\(V_{CE(\\mathrm{sat})} = 0.200\\ \\mathrm{V}\\), \\(\\beta = 100\\))에 \\(V_{\\mathrm{in}} = 5.00\\ \\mathrm{V}\\)를 줍니다. (a) 포화 한계 \\(I_{C(\\mathrm{sat})}\\) (mA), (b) 활성 가정 \\(I_B, I_C\\) (mA), (c) \\(V_{CE}\\) (V)와 동작 영역을 구하시오.",
+      "answer": "(a) \\(I_{C(\\mathrm{sat})} = 39.3\\ \\mathrm{mA}\\), (b) \\(I_B = 0.285\\ \\mathrm{mA}\\), \\(I_C = 28.5\\ \\mathrm{mA}\\), (c) \\(V_{CE} = 3.43\\ \\mathrm{V}\\) (활성 영역)",
+      "solutionOutline": [
+        {
+          "text": "(a) 포화 상태(\\(I_E \\approx I_C\\))에서 컬렉터-이미터 루프 KVL로 최대 포화 한계를 구합니다.",
+          "equations": [
+            "I_{C(\\mathrm{sat})} \\approx \\frac{V_s - V_{CE(\\mathrm{sat})}}{R_C + R_E} = \\frac{12.0 - 0.200}{200 + 100} = 39.3\\ \\mathrm{mA}"
+          ]
+        },
+        {
+          "text": "(b) 이미터 감쇠가 반영된 베이스 루프 KVL로 \\(I_B\\)와 \\(I_C\\)를 계산합니다.",
+          "equations": [
+            "I_B = \\frac{V_{\\mathrm{in}} - V_{BE}}{R_B + (\\beta + 1) R_E} = \\frac{5.00 - 0.700}{5000 + 101(100)} = 0.285\\ \\mathrm{mA}",
+            "I_C = \\beta I_B = 100 \\times 0.2848 = 28.5\\ \\mathrm{mA}"
+          ]
+        },
+        {
+          "text": "(c) \\(I_C < I_{C(\\mathrm{sat})}\\)이므로 포화에 도달하지 못했습니다. 실제 \\(V_{CE}\\)를 계산해 활성 영역임을 확정합니다.",
+          "equations": [
+            "V_{CE} = V_s - I_C R_C - (I_C + I_B) R_E = 12.0 - 5.70 - 2.88 = 3.43\\ \\mathrm{V} > 0.200\\ \\mathrm{V}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-bjt-sat"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-bjt-switching",
+      "parTimeSec": 300,
+      "noDiagramReason": "이미터 저항이 추가된 NPN 공통 이미터 회로의 동작 영역을 KVL로 판별하는 문제입니다."
+    },
+    {
+      "id": "ch03-q11",
+      "level": 6,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "\\(24.0\\ \\mathrm{V}\\), \\(11.55\\ \\Omega\\), \\(46.2\\ \\mathrm{mH}\\) 코일을 달링턴(\\(V_{BE} = 1.400\\ \\mathrm{V}\\), \\(V_{CE(\\mathrm{sat})} = 0.900\\ \\mathrm{V}\\), \\(\\beta_D = 1000\\))과 \\(V_{\\mathrm{in}} = 5.00\\ \\mathrm{V}\\)(과구동 \\(2.0\\))로 켭니다. (a) \\(I_{C(\\mathrm{sat})}\\) (A)와 \\(I_{B,\\mathrm{design}}\\) (mA), (b) \\(R_{B,\\max}\\) (\\(\\Omega\\)), (c) 손실 \\(P_D\\) (W)와 환류 시정수 \\(\\tau\\) (ms)를 구하시오.",
+      "answer": "(a) \\(I_{C(\\mathrm{sat})} = 2.00\\ \\mathrm{A}\\), \\(I_{B,\\mathrm{design}} = 4.00\\ \\mathrm{mA}\\), (b) \\(R_{B,\\max} = 900\\ \\Omega\\), (c) \\(P_D = 1.800\\ \\mathrm{W}\\), \\(\\tau = 4.00\\ \\mathrm{ms}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 달링턴 포화 전압 강하(\\(0.900\\ \\mathrm{V}\\))를 차감해 포화 전류를 구하고 과구동 계수 2를 곱합니다.",
+          "equations": [
+            "I_{C(\\mathrm{sat})} = \\frac{24.0 - 0.900}{11.55} = 2.00\\ \\mathrm{A}",
+            "I_{B,\\mathrm{design}} = 2.0 \\times \\frac{2.00}{1000} = 4.00\\ \\mathrm{mA}"
+          ]
+        },
+        {
+          "text": "(b) 달링턴 베이스-이미터 접합 2개 강하(\\(1.400\\ \\mathrm{V}\\))를 빼어 베이스 저항 상한을 구합니다.",
+          "equations": [
+            "R_{B,\\max} = \\frac{5.00 - 1.400}{4.00 \\times 10^{-3}} = 900\\ \\Omega"
+          ]
+        },
+        {
+          "text": "(c) 도통 손실은 \\(I_C V_{CE(\\mathrm{sat})}\\)이고, 플라이백 다이오드가 닫힌 코일 폐루프의 방전 시정수는 \\(\\frac{L}{R_{\\mathrm{coil}}}\\)입니다.",
+          "equations": [
+            "P_D = 2.00 \\times 0.900 = 1.800\\ \\mathrm{W}, \\qquad \\tau = \\frac{0.0462}{11.55} = 4.00\\ \\mathrm{ms}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-bjt-sat"
+      ],
+      "objectives": [
+        "lo2"
+      ],
+      "section": "sec-bjt-switching",
+      "parTimeSec": 360,
+      "noDiagramReason": "24 V 유도성 솔레노이드를 달링턴 트랜지스터와 플라이백 다이오드로 구동하는 설계 문제입니다."
+    },
+    {
+      "id": "ch03-q12",
+      "level": 8,
+      "ramp": 2,
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "\\(60\\ \\mathrm{Hz}, 18\\ \\mathrm{V}_{\\mathrm{rms}}\\) 브리지(\\(C=2000\\ \\mu\\mathrm{F}, I_L=0.2\\ \\mathrm{A}\\)) 출력을 \\(200\\ \\Omega, 12\\ \\mathrm{V}\\) 제너(\\(I_{L,z}=25\\ \\mathrm{mA}\\))에 연결합니다. (a) \\(V_{p,\\mathrm{out}}, V_r, V_{\\mathrm{dc}}\\) (b) \\(I_z, P_z\\) (c) MOSFET(\\(R_{\\mathrm{on}}=0.05\\ \\Omega, R_{\\theta JA}=15\\ {}^{\\circ}\\mathrm{C/W}, T_A=30\\ {}^{\\circ}\\mathrm{C}\\))의 \\(24\\ \\mathrm{V}, 2.5\\ \\Omega\\) 부하 \\(I_D, P_D, T_J\\)를 구하시오.",
+      "answer": "(a) \\(V_{p,\\mathrm{out}} = 24.1\\ \\mathrm{V}\\), \\(V_r = 0.833\\ \\mathrm{V}\\), \\(V_{\\mathrm{dc}} = 23.6\\ \\mathrm{V}\\), (b) \\(I_z = 33.2\\ \\mathrm{mA}\\), \\(P_z = 0.398\\ \\mathrm{W}\\), (c) \\(I_D = 9.41\\ \\mathrm{A}\\), \\(P_D = 4.43\\ \\mathrm{W}\\), \\(T_J = 96.4\\ {}^{\\circ}\\mathrm{C}\\)",
+      "solutionOutline": [
+        {
+          "text": "(a) 전파 브리지 피크 전압, 리플 전압, 평균 직류 전압을 차례로 계산합니다.",
+          "equations": [
+            "V_{p,\\mathrm{out}} = 18.0\\sqrt{2} - 2(0.700) = 24.06\\ \\mathrm{V}",
+            "V_r = \\frac{0.200}{120.0 \\times 2000 \\times 10^{-6}} = 0.833\\ \\mathrm{V}",
+            "V_{\\mathrm{dc}} = 24.06 - \\frac{0.833}{2} = 23.64\\ \\mathrm{V}"
+          ]
+        },
+        {
+          "text": "(b) 정류기 평균 직류를 제너 조정기 입력으로 넣어 제너 전류와 소비전력을 구합니다.",
+          "equations": [
+            "I_{\\mathrm{in}} = \\frac{23.64 - 12.00}{200} = 58.2\\ \\mathrm{mA}, \\qquad I_z = 58.2 - 25.0 = 33.2\\ \\mathrm{mA}",
+            "P_z = 12.00 \\times 0.0332 = 0.398\\ \\mathrm{W}"
+          ]
+        },
+        {
+          "text": "(c) 제너 정전압 12 V로 게이트를 충분히 켜면 MOSFET이 오믹 영역에서 도통하므로 손실과 접합 온도를 계산합니다.",
+          "equations": [
+            "I_D = \\frac{24.0}{2.50 + 0.0500} = 9.41\\ \\mathrm{A}, \\qquad P_D = (9.412)^2 \\times 0.0500 = 4.43\\ \\mathrm{W}",
+            "T_J = 30.0 + 4.429 \\times 15.0 = 96.4\\ ^{\\circ}\\mathrm{C}"
+          ]
+        }
+      ],
+      "relatedFormulas": [
+        "f-mech03-rectifier-ripple",
+        "f-mech03-zener-reg",
+        "f-mech03-mosfet-loss"
+      ],
+      "objectives": [
+        "lo1",
+        "lo3"
+      ],
+      "section": "sec-mosfet-switching",
+      "parTimeSec": 480,
+      "noDiagramReason": "전파 브리지 정류기, 제너 정전압단, 전력 MOSFET 열검증이 순차적으로 이어지는 종합 전원·구동 문제입니다."
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch03-ox-02",
+        "type": "ox",
+        "claim": "입력 전압과 부하 전류가 함께 변동하는 제너 정전압 조정기에서 제너 다이오드의 소비전력이 최대가 되는 최악 조건은, 입력 전압이 최소이고 부하 전류가 최대일 때입니다.",
+        "prompt": "입력 전압과 부하 전류가 함께 변동하는 제너 정전압 조정기에서 제너 다이오드의 소비전력이 최대가 되는 최악 조건은, 입력 전압이 최소이고 부하 전류가 최대일 때입니다.",
+        "answer": "X",
+        "targetAxis": "제너 최대 발열 조건과 최소 항복 조건의 구별",
+        "explanation": "정전압 모델에서는 \\(I_z=\\frac{V_{\\mathrm{in}}-V_z}{R}-I_L\\)이므로 최대 입력과 최소 부하에서 발열이 가장 큽니다. 최소 입력과 최대 부하에서는 \\(I_z\\)가 조정에 필요한 최소 전류 이상인지 검사합니다. 그 조합에서도 충분한 전류가 남을 수 있습니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "입력 전압이 최소이고 부하 전류가 최대일 때가 제너 조정기 설계에서 가장 가혹하므로 제너 발열도 그때 최대라고 혼동하기 쉽습니다.",
+        "refutation": "최소 입력과 최대 부하는 제너 다이오드가 꺼지지 않는지 검증하는 최소 전류 조건이며, 제너 소비전력 최댓값은 반대로 입력이 최대이고 부하 전류가 최소일 때 나타납니다."
+      },
+      {
+        "id": "ch03-ox-01",
+        "type": "ox",
+        "claim": "상용 \\(60\\ \\mathrm{Hz}\\) 교류를 규소 다이오드 4개로 구성된 전파 브리지 정류기와 평활 커패시터로 정류하면, 출력 피크는 \\(V_{p,\\mathrm{in}} - 1.4\\ \\mathrm{V}\\)이고 리플 주파수는 \\(120\\ \\mathrm{Hz}\\)가 됩니다.",
+        "prompt": "상용 \\(60\\ \\mathrm{Hz}\\) 교류를 규소 다이오드 4개로 구성된 전파 브리지 정류기와 평활 커패시터로 정류하면, 출력 피크는 \\(V_{p,\\mathrm{in}} - 1.4\\ \\mathrm{V}\\)이고 리플 주파수는 \\(120\\ \\mathrm{Hz}\\)가 됩니다.",
+        "answer": "O",
+        "targetAxis": "전파 브리지의 2다이오드 직렬 강하와 2f 리플 주파수",
+        "explanation": "전파 브리지는 매 반주기마다 다이오드 2개가 직렬로 도통해 \\(2V_D \\approx 1.4\\ \\mathrm{V}\\)가 빠지고, 양·음 반주기가 모두 정류되어 리플 주파수가 \\(2f = 120\\ \\mathrm{Hz}\\)가 됩니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "전파 정류기라도 입력이 \\(60\\ \\mathrm{Hz}\\)이면 출력 리플 주파수 역시 \\(60\\ \\mathrm{Hz}\\)이고 다이오드 전압 강하는 1개분인 \\(0.7\\ \\mathrm{V}\\)만 빠진다고 착각하기 쉽습니다.",
+        "refutation": "브리지 정류기는 양과 음의 반주기를 모두 꺾어 올려 리플 주기가 절반(\\(120\\ \\mathrm{Hz}\\))이 되고, 매 경로마다 다이오드 2개가 직렬로 도통해 \\(1.4\\ \\mathrm{V}\\)가 감소합니다."
+      },
+      {
+        "id": "ch03-ox-03",
+        "type": "ox",
+        "claim": "NPN BJT 디지털 스위칭 회로에서 이미터와 접지 사이에 충분히 큰 저항 \\(R_E\\)를 삽입하면, 이미터 전위 상승에 따른 부귀환 때문에 같은 입력 전압에서 베이스 전류가 크게 줄어 완전 포화가 어려워질 수 있습니다.",
+        "prompt": "NPN BJT 디지털 스위칭 회로에서 이미터와 접지 사이에 충분히 큰 저항 \\(R_E\\)를 삽입하면, 이미터 전위 상승에 따른 부귀환 때문에 같은 입력 전압에서 베이스 전류가 크게 줄어 완전 포화가 어려워질 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "이미터 저항 감쇠 효과와 포화 실패 인과",
+        "explanation": "베이스에 구동 저항 \\(R_B\\)가 있고 능동영역인 동안 \\(I_B\\approx\\frac{V_{\\mathrm{in}}-V_{BE}}{R_B+(\\beta+1)R_E}\\)입니다. \\((\\beta+1)R_E\\)가 \\(R_B\\)에 비해 작으면 영향이 작습니다. 포화에 들어가면 이 식을 그대로 적용할 수 없으므로 컬렉터 부하와 이미터 전압을 함께 확인합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "이미터 저항 \\(R_E\\)는 작은 안정화 소자이므로 디지털 스위칭 회로의 베이스 전류나 포화 여부에 거의 영향을 주지 않는다고 넘겨짚기 쉽습니다.",
+        "refutation": "이미터 전류 \\((\\beta+1)I_B\\)가 \\(R_E\\)를 통과해 이미터 전위를 끌어올리므로, 입력 루프에서 \\(R_E\\)는 실효적으로 \\((\\beta+1)\\)배 증폭된 저항처럼 작용해 포화를 방해합니다."
+      },
+      {
+        "id": "ch03-ox-04",
+        "type": "ox",
+        "claim": "유도성 릴레이 코일을 보호하는 플라이백 다이오드는 턴오프 때 전류를 빨리 빼내기 위해, 애노드를 전원 \\(V_s\\) 쪽에 두고 캐소드를 트랜지스터 컬렉터 쪽에 연결해야 합니다.",
+        "prompt": "유도성 릴레이 코일을 보호하는 플라이백 다이오드는 턴오프 때 전류를 빨리 빼내기 위해, 애노드를 전원 \\(V_s\\) 쪽에 두고 캐소드를 트랜지스터 컬렉터 쪽에 연결해야 합니다.",
+        "answer": "X",
+        "targetAxis": "플라이백 다이오드 역병렬 극성 방향",
+        "explanation": "애노드를 \\(V_s\\) 쪽에 두면 스위치 ON 순간 전원이 다이오드를 거쳐 컬렉터로 직통 단락되어 파손되므로, 반드시 캐소드→\\(V_s\\), 애노드→컬렉터의 역병렬로 연결합니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "트랜지스터가 켜질 때 코일과 함께 다이오드도 도통해 전류를 도와주어야 한다는 직관으로 애노드를 전원 쪽에 연결하기 쉽습니다.",
+        "refutation": "플라이백 다이오드는 스위치 ON 동안 역바이어스로 차단되어 있어야 전원 단락을 막을 수 있으므로 반드시 캐소드를 전원 \\(V_s\\) 쪽에 두는 역병렬로 접속합니다."
+      },
+      {
+        "id": "ch03-ox-05",
+        "type": "ox",
+        "claim": "n채널 증가형 MOSFET을 저손실 전력 스위치 ON으로 운전하려면, 게이트-소스 전압을 충분히 높여 드레인-소스 전압이 \\(V_{DS} < V_{GS} - V_t\\)인 오믹 영역에 머물도록 검산해야 합니다.",
+        "prompt": "n채널 증가형 MOSFET을 저손실 전력 스위치 ON으로 운전하려면, 게이트-소스 전압을 충분히 높여 드레인-소스 전압이 \\(V_{DS} < V_{GS} - V_t\\)인 오믹 영역에 머물도록 검산해야 합니다.",
+        "answer": "O",
+        "targetAxis": "MOSFET 저손실 스위칭의 오믹 영역 조건",
+        "explanation": "MOSFET은 오믹 영역(\\(V_{DS} < V_{GS} - V_t\\))에서 작은 선형 저항 \\(R_{\\mathrm{on}}\\)으로 동작해 발열이 최소화되며, 포화 영역은 오히려 큰 전압 강하로 손실이 폭증합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "BJT의 포화 영역과 용어가 같다는 이유로 전력 MOSFET 스위치도 포화 영역에 들어가야 손실이 가장 작다고 혼동하기 쉽습니다.",
+        "refutation": "MOSFET의 포화 영역은 정전류원 영역으로 \\(V_{DS}\\)가 커서 발열이 폭증하며, 저손실 스위치 ON은 드레인-소스 전압이 작은 오믹(선형) 영역에서 이루어집니다."
+      },
+      {
+        "id": "ch03-ox-06",
+        "type": "ox",
+        "claim": "오픈-컬렉터 출력과 풀업 저항 \\(R_p\\)로 전력 MOSFET 게이트를 구동할 때, 스위칭 속도를 빠르게 하려고 \\(R_p\\)를 무한정 작게 줄여도 출력 트랜지스터에는 아무런 전류 제한 문제가 생기지 않습니다.",
+        "prompt": "오픈-컬렉터 출력과 풀업 저항 \\(R_p\\)로 전력 MOSFET 게이트를 구동할 때, 스위칭 속도를 빠르게 하려고 \\(R_p\\)를 무한정 작게 줄여도 출력 트랜지스터에는 아무런 전류 제한 문제가 생기지 않습니다.",
+        "answer": "X",
+        "targetAxis": "오픈-컬렉터 풀업 저항의 싱크 전류 하한 제약",
+        "explanation": "오픈-컬렉터가 ON으로 게이트를 Low로 내릴 때 풀업 저항 전류 \\(\\frac{V_{\\mathrm{pull}} - V_{CE(\\mathrm{sat})}}{R_p}\\)를 모두 흡수해야 하므로 \\(R_p \\ge R_{p,\\min} = \\frac{V_{\\mathrm{pull}} - V_{CE(\\mathrm{sat})}}{I_{\\mathrm{OL},\\max}}\\) 하한을 지켜야 합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "풀업 저항 \\(R_p\\)을 작게 할수록 상승 시간이 빨라져 디지털 구동 성능만 좋아지고 소자 안전에는 영향이 없다고 여기기 쉽습니다.",
+        "refutation": "오픈-컬렉터가 출력을 Low로 내릴 때 풀업 저항을 통해 흐르는 전류 \\(\\frac{V_{\\mathrm{pull}} - V_{CE(\\mathrm{sat})}}{R_p}\\)를 모두 흡수해야 하므로 \\(I_{\\mathrm{OL},\\max}\\)가 허용하는 최소 저항 하한을 넘기면 안 됩니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch03-bogi-01",
+        "type": "bogi",
+        "stem": "마이크로컨트롤러(\\(5.0\\ \\mathrm{V}\\) 로직)로 \\(24.0\\ \\mathrm{V}\\) 유도성 솔레노이드(\\(R_L = 4.0\\ \\Omega\\))를 구동하는 반도체 스위칭 회로에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "NPN BJT 스위치를 고효율 ON으로 쓰려면 포화 영역보다 \\(I_C = \\beta I_B\\)가 정확히 성립하는 활성 영역 중앙에 동작점을 고정하는 편이 \\(V_{CE}\\) 손실을 줄이는 데 유리합니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "n채널 전력 MOSFET 후보 소자가 정격 전류 \\(10\\ \\mathrm{A}\\), 내압 \\(100\\ \\mathrm{V}\\)를 만족하더라도, \\(R_{\\mathrm{on}}\\)이 커서 도통 손실 \\(P_D = I_D^2 R_{\\mathrm{on}}\\)에 따른 접합 온도가 허용 한계를 넘으면 연속 구동에 사용할 수 없습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "달링턴 트랜지스터는 두 BJT를 직결해 전류이득을 크게 높이는 동시에 포화 전압 \\(V_{CE(\\mathrm{sat})}\\)도 단일 BJT(\\(0.2\\ \\mathrm{V}\\))의 절반인 \\(0.1\\ \\mathrm{V}\\)로 낮추어 도통 발열을 줄입니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "턴오프 순간 솔레노이드 코일의 역기전력 스파이크를 막으려면 코일 양단에 역병렬 플라이백 다이오드를 연결하며, 다이오드의 역내압은 최소 \\(24.0\\ \\mathrm{V}\\) 이상이고 순간 피크 전류는 부하 전류 이상이어야 합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄴ, ㄹ",
+          "ㄴ",
+          "ㄹ",
+          "ㄱ, ㄷ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 0,
+        "explanation": "ㄱ은 거짓입니다: BJT 활성 영역은 \\(V_{CE}\\)가 커서 발열이 크므로 스위칭 ON은 반드시 포화 영역(\\(V_{CE} \\approx 0.2\\ \\mathrm{V}\\))에서 운전합니다. ㄴ은 참입니다: 정격 전류·내압을 충족해도 \\(I_D^2 R_{\\mathrm{on}}\\) 도통 손실과 열저항에 따른 접합 온도 \\(T_J\\)를 반드시 검증해야 합니다. ㄷ은 거짓입니다: 달링턴은 접합 2단 구조 때문에 \\(V_{CE(\\mathrm{sat})} \\approx 0.7\\text{–}1.0\\ \\mathrm{V}\\)로 단일 BJT보다 높아 발열이 더 큽니다. ㄹ은 참입니다: 역병렬 플라이백 다이오드는 ON 시 \\(V_s\\) 역내압을, OFF 시 부하 피크 전류를 견뎌야 합니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "BJT 활성 영역에서 선형 비례가 성립하니 스위칭에 유리하다거나, 달링턴 구조가 이득과 함께 포화 전압까지 낮춰 준다고 오해하기 쉽습니다.",
+        "refutation": "스위칭 손실은 도통 시 양단 전압 강하가 결정하므로 BJT는 포화 영역에서 써야 하며, 달링턴은 베이스-이미터 접합 직렬 연결 때문에 포화 전압이 오히려 더 큽니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch03-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "산업용 24 V 솔레노이드 구동 보드의 시제품 시험에서 다음 세 가지 이상이 발생했습니다: ① 24 V 전원·부하(4.0 Ω)를 \\(V_t = 3.0\\ \\mathrm{V}\\), \\(R_{\\mathrm{on}} = 0.80\\ \\Omega\\) n채널 MOSFET에 \\(V_{GS} = 5.0\\ \\mathrm{V}\\)로 켜자 MOSFET이 심하게 뜨거워지고 부하 전압이 기대보다 낮게 떨어진 현상, ② 24 V 릴레이용 NPN 스위치에 이미터 저항 \\(100\\ \\Omega\\)을 넣었더니 접지 기준 이미터 전압이 1.0 V, 베이스 전압이 1.7 V, 컬렉터 전압이 3.4 V로 측정된 현상, ③ 60 Hz 전파 브리지 정류기 평활 설계에서 반파 공식(\\(V_p - 0.7\\ \\mathrm{V}\\), \\(f_r = 60\\ \\mathrm{Hz}\\))을 그대로 적용해 부품 여유를 잘못 산정한 오류입니다. ① 오믹 부등식 검산에 근거한 현상 ①의 영역 판정 및 두 가지 개선안, ② 이미터 감쇠 KVL에 근거한 현상 ②의 원인과 교정 결선, ③ 전파 브리지 정류기의 출력 피크 및 리플 커패시턴스 설계식 교정을 각각 서술하시오.",
+        "modelAnswer": "첫째, 현상 ①에서 오믹 영역을 가정하면 드레인 전류는 \\(I_D = \\frac{24.0}{4.0 + 0.80} = 5.0\\ \\mathrm{A}\\), 시험 드레인-소스 전압은 \\(V_{DS} = 5.0 \\times 0.80 = 4.0\\ \\mathrm{V}\\)입니다. 이는 과구동 여유 \\(V_{GS} - V_t = 5.0 - 3.0 = 2.0\\ \\mathrm{V}\\)를 초과하므로 오믹 가정이 모순이며 MOSFET이 고발열 포화 영역에 갇혀 있습니다. 이를 해결하려면 게이트 구동 전압 \\(V_{GS}\\)를 소자 정격 안에서 충분히 높이는 방법과 5 V 구동에서 낮은 \\(R_{\\mathrm{on}}\\)이 보장되는 로직레벨 소자로 교체하는 방법이 있습니다. 둘째, 현상 ②에서는 \\(V_{BE}=0.7\\,\\mathrm{V}\\)이고 컬렉터 전압이 베이스보다 1.7 V 높습니다. 베이스와 이미터 사이가 순방향, 베이스와 컬렉터 사이가 역방향이므로 순방향 활성 영역입니다. 이미터 저항 \\(R_E\\)가 입력 루프 KVL에 \\((\\beta + 1)I_B R_E\\)로 작용해 이미터 전위를 끌어올려 베이스 전류를 급감시키는 이미터 감쇠 부귀환을 일으켰습니다. 온·오프 스위칭단에서는 \\(R_E\\)를 제거하고 이미터를 접지에 직결하며 부하 전류와 허용 구동 전류, 데이터시트의 포화 조건에 맞게 \\(R_B\\)를 다시 선정합니다. 셋째, 전파 브리지 정류기는 매 반주기마다 다이오드 2개가 직렬 도통하므로 피크 출력은 \\(V_{p,\\mathrm{out}} = V_{p,\\mathrm{in}} - 2V_D = V_{p,\\mathrm{in}} - 1.4\\ \\mathrm{V}\\)이며, 리플 주파수가 \\(2f = 120\\ \\mathrm{Hz}\\)이므로 평활 리플 식은 \\(V_r \\approx \\frac{I_L}{2fC}\\)를 써야 합니다(반파 공식 적용 시 전압 여유는 0.7 V 과대추정, 필요 커패시턴스는 2배 과대추정됩니다).",
+        "atomicCriteria": [
+          "[1점] [MOSFET 오믹 모순·개선] 시험 \\(V_{DS} = 4.0\\ \\mathrm{V} > V_{GS} - V_t = 2.0\\ \\mathrm{V}\\)로 오믹 가정 모순(포화 영역 고발열 진입) 판정 → 정격 내 \\(V_{GS}\\) 상향과 5 V 구동에서 낮은 \\(R_{\\mathrm{on}}\\)이 보장되는 소자로의 교체 등 서로 다른 두 개선안을 제시합니다.",
+          "[1점] [이미터 감쇠 원인·접지 직결] 접합 전압으로 활성 영역을 확인하고 이미터 저항 \\(R_E\\)의 \\((\\beta + 1)I_B R_E\\) 부귀환이 베이스 전류를 억제해 활성 영역에 머묾 → \\(R_E\\) 제거·이미터 접지 직결 및 과구동 \\(R_B\\) 설계를 제시합니다.",
+          "[1점] [전파 브리지 2VD·2f 교정] 매 반주기 다이오드 2개 직렬 도통으로 \\(V_{p,\\mathrm{out}} = V_{p,\\mathrm{in}} - 2V_D\\) 및 리플 주파수 \\(2f = 120\\ \\mathrm{Hz}\\)에 따른 \\(V_r \\approx \\frac{I_L}{2fC}\\) 적용을 명시합니다."
+        ],
+        "acceptedEquivalents": [
+          "서로 다른 두 개선안 중 하나로 전류 분담을 고려한 병렬 구성이나 정격 내 게이트 구동 전압을 확보하는 전용 드라이버를 제시해도 인정합니다.",
+          "현상 ②에서 이미터 전위 상승 \\(V_E = I_E R_E\\)로 인해 베이스 구동 여유가 줄어든다는 등가 설명 인정",
+          "현상 ③에서 평균 직류 전압 \\(V_{\\mathrm{dc}} \\approx V_{p,\\mathrm{out}} - \\frac{V_r}{2}\\)까지 함께 보정한 서술 인정"
+        ],
+        "negativeConstraints": [
+          "MOSFET이 포화 영역에 진입해야 저손실 ON 상태라고 반대로 서술하면 1번 항목 0점 처리",
+          "이미터 저항 \\(R_E\\)를 더 키워야 포화가 안정된다고 쓰면 2번 항목 0점 처리",
+          "전파 브리지의 순방향 강하를 0.7 V 또는 2.8 V로 쓰거나 리플 주파수를 60 Hz로 유지하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "오믹 부등식",
+          "포화 영역 고발열",
+          "로직레벨 MOSFET",
+          "이미터 감쇠",
+          "2VD 강하",
+          "리플 주파수 2f"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ]
+      }
+    ]
+  }
+}

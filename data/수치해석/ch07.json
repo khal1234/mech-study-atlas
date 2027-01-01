@@ -1,0 +1,1447 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A5-numerical-algorithm",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "subject": "수치해석",
+  "chapterNumber": 7,
+  "chapterTitle": "최적화 (Optimization)",
+  "summary": "함수의 극값 탐색을 1계 도함수 영점과 2계 도함수 부호 판정으로 연결하고 다봉 함수에서 지역·전역 최적값을 구분하는 기준을 정립합니다. 이어서 황금비 역수 \\(0.618\\)로 기존 내부점을 재사용하는 골든섹션 탐색과 3점 곡률을 반영하는 포물선 보간, 그리고 등고선·그래디언트 기반의 다차원 최적화 확장을 통합합니다.",
+  "keywords": [
+    "전역 최적값과 지역 최적값",
+    "1계 도함수와 2계 도함수",
+    "황금비",
+    "골든섹션 탐색",
+    "포물선 보간",
+    "다차원 최적화"
+  ],
+  "chapterIntro": {
+    "summary": "이 장은 방정식의 근이 아니라 함수의 최댓값과 최솟값을 찾는 문제를 다룹니다. 근 구하기와 최적화가 어떻게 서로 연결되는지 확인한 뒤, 황금비를 이용한 골든섹션 탐색과 포물선 보간이라는 두 가지 1차원 최적화 방법을 배우고 다차원 최적화로 시야를 넓힙니다.",
+    "question": "함수의 그래프가 가장 높거나 가장 낮은 지점을, 근을 찾을 때처럼 반복 계산으로 찾을 수 있을까요?",
+    "prerequisite": "[[ch05:sec-bracketing-incremental|5장]]과 [[ch06:sec-fixed-point|6장]]의 구간법과 개방법의 구분, 근사오차, 반복 계산 구조를 기억하고 있어야 합니다.",
+    "nextLink": "[[ch08:sec-intro|8장]]부터는 미지수가 하나가 아니라 여럿인 연립 선형방정식을 다룹니다. 문제 유형은 달라지지만 공학 시스템을 체계적 수치 절차로 푸는 흐름은 그대로 이어집니다.",
+    "misconception": "「최솟값은 도함수가 0인 점이니 최적화는 근 구하기와 따로 배울 것이 없다」고 생각하기 쉽습니다. 도함수가 0인 점은 최대, 최소, 변곡점 모두일 수 있고, 도함수를 못 구하는 함수에는 골든섹션처럼 함숫값만 쓰는 탐색이 필요합니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "최적화와 근 구하기의 관계를 설명하고, 1계·2계 도함수로 극값의 종류를 판정할 수 있습니다.",
+      "text": "최적화와 근 구하기의 관계를 설명하고, 1계·2계 도함수로 극값의 종류를 판정할 수 있습니다.",
+      "relatedSections": [
+        "sec-optima-vs-roots"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "황금비를 정의하고 유도할 수 있습니다.",
+      "text": "황금비를 정의하고 유도할 수 있습니다.",
+      "relatedSections": [
+        "sec-golden-ratio"
+      ],
+      "relatedFormulas": [
+        "f-numeth-golden-ratio"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "골든섹션 탐색으로 1차원 함수의 최솟값을 구할 수 있습니다.",
+      "text": "골든섹션 탐색으로 1차원 함수의 최솟값을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-golden-section-search"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "포물선 보간의 원리를 설명하고 골든섹션 탐색과 비교할 수 있습니다.",
+      "text": "포물선 보간의 원리를 설명하고 골든섹션 탐색과 비교할 수 있습니다.",
+      "relatedSections": [
+        "sec-parabolic"
+      ],
+      "relatedFormulas": [
+        "f-numeth-parabolic-interp"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "다차원 최적화 문제를 시각화하는 방법을 설명할 수 있습니다.",
+      "text": "다차원 최적화 문제를 시각화하는 방법을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-multidim-overview"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "7장 최적화 핵심 공식 및 탐색 기법 참조표",
+    "headers": [
+      "개념·방법",
+      "핵심 식",
+      "수렴·비용 특성",
+      "적용 조건·주의점"
+    ],
+    "headersPlain": [
+      "개념·방법",
+      "핵심 식",
+      "수렴·비용 특성",
+      "적용 조건·주의점"
+    ],
+    "rows": [
+      [
+        "극값·임계점 판정",
+        "\\(f'(x^*)=0\\), \\(f''(x^*)>0\\)(극소) / \\(<0\\)(극대)",
+        "도함수 영점 탐색으로 환원",
+        "\\(f''=0\\) 경계 추가 판정; 다봉 함수는 끝점·지역 극값 비교 필수"
+      ],
+      [
+        "황금비",
+        "\\(\\phi = \\frac{1+\\sqrt{5}}{2}\\approx 1.61803\\), \\(R = \\phi - 1 \\approx 0.61803\\)",
+        "\\(R^2 = 1 - R\\) 자기유사 비율",
+        "축소 후 옛 내부점 1개가 새 내부점 자리에 정확히 겹침"
+      ],
+      [
+        "골든섹션 탐색",
+        "\\(d = R(x_u - x_l)\\), \\(x_1 = x_l + d\\), \\(x_2 = x_u - d\\)",
+        "매 회 폭 \\(0.618\\)배 축소, \\(n\\)회 축소에 \\(n+1\\)회 평가",
+        "구간 내 단봉성 필수; 잔여 폭 \\(R^n \\Delta x_0\\)"
+      ],
+      [
+        "포물선 보간",
+        "\\(x_3 = \\frac{f(x_0)(x_1^2-x_2^2)+f(x_1)(x_2^2-x_0^2)+f(x_2)(x_0^2-x_1^2)}{2[f(x_0)(x_1-x_2)+f(x_1)(x_2-x_0)+f(x_2)(x_0-x_1)]}\\)",
+        "3점 2차 곡률 반영 고속 수렴",
+        "세 점 일직선(분모 0) 발산 위험 → 골든섹션 하이브리드 권장"
+      ],
+      [
+        "다차원 최적화",
+        "\\(\\nabla f(\\mathbf{x}^*) = \\mathbf{0}\\), 헤시안(Hessian) 곡률",
+        "2변수 등고선·곡면 시각화",
+        "3변수 이상 시각화 불가; SciPy `minimize` 등 전용 해법 사용"
+      ]
+    ],
+    "footnote": "7장 실전 3단 사다리: 1단 단봉성·임계점 후보 및 끝점 확인 → 2단 도함수 없을 때 골든섹션(폭 \\(R^n\\), 평가 \\(n+1\\)회)과 포물선 보간(3점 꼭짓점) 비교 → 3단 다봉 구간 분할 및 다차원 그래디언트 확장."
+  },
+  "stageAssets": {
+    "causal-ch07-opt": {
+      "id": "causal-ch07-opt",
+      "targetSection": "sec-optima-vs-roots",
+      "driver": "causal-board",
+      "tabLabel": "7장 최적화 탐색 설계 보드",
+      "title": "도함수 임계점 판정에서 황금비 내부점 재사용, 포물선 곡률 보간, 다차원 확장까지 이어지는 최적화 사슬",
+      "states": [
+        {
+          "btn": "1. 근 구하기 ↔ 최적화",
+          "chain": "원함수 \\(f(x)\\)의 극값(기울기 0) → 도함수 \\(f'(x) = 0\\)의 근 탐색으로 변환 → \\(f''(x) > 0\\) 극소, \\(f''(x) < 0\\) 극대 판별 및 전역·지역 최적값 구분",
+          "chunks": [
+            "f'(x^*) = 0,\\qquad f''(x^*) > 0 \\;(\\text{극소}),\\quad f''(x^*) < 0 \\;(\\text{극대})"
+          ],
+          "note": "\\(f'(x^*)=0\\)은 극값의 후보(임계점)일 뿐이며, \\(f''(x^*)=0\\)이면 변곡점이나 고계 판정이 필요한 경계입니다."
+        },
+        {
+          "btn": "2. 황금비와 골든섹션 탐색",
+          "chain": "단봉 구간에 황금비(\\(\\phi \\approx 1.61803\\), \\(R = \\phi - 1 \\approx 0.61803\\))로 두 내부점 배치 → 불리한 바깥 구간 폐기 → 기존 내부점 1개 자동 재사용(매 반복 평가 1회만 추가)",
+          "chunks": [
+            "d = (\\phi - 1)(x_u - x_l),\\qquad x_1 = x_l + d,\\quad x_2 = x_u - d,\\quad \\Delta x_n = R^n\\Delta x_0"
+          ],
+          "note": "황금비 성질 \\(R^2 = 1 - R\\) 덕분에 구간을 \\(0.618\\)배로 줄여도 옛 내부점이 새 구간의 내부점 자리에 정확히 겹칩니다."
+        },
+        {
+          "btn": "3. 3점 포물선 보간과 하이브리드",
+          "chain": "세 점 \\(x_0, x_1, x_2\\)를 지나는 유일 포물선 구성 → 미분 없이 대칭축 꼭짓점 \\(x_3\\) 산출 → 매끄러운 극값 부근 고속 수렴, 세 점 일직선·구간 이탈 시 골든섹션 복귀",
+          "chunks": [
+            "x_3 = \\frac{f(x_0)(x_1^2 - x_2^2) + f(x_1)(x_2^2 - x_0^2) + f(x_2)(x_0^2 - x_1^2)}{2[f(x_0)(x_1 - x_2) + f(x_1)(x_2 - x_0) + f(x_2)(x_0 - x_1)]}"
+          ],
+          "note": "SciPy minimize_scalar는 빠른 포물선 보간과 안정적인 골든섹션 탐색을 결합한 하이브리드 전략을 씁니다."
+        },
+        {
+          "btn": "4. 다차원 최적화 개관",
+          "chain": "2변수는 등고선도·3차원 곡면 시각화 가능 → 3변수 이상 시각화 불가 → 한 변수씩 1차원 탐색을 번갈아 하거나 그래디언트·헤시안 기반 다변수 알고리즘으로 확장",
+          "chunks": [
+            "\\nabla f(\\mathbf{x}^*) = \\mathbf{0}"
+          ],
+          "note": "다차원 최적화에서도 1차 미분 0 조건이 그래디언트 영벡터로, 2차 곡률 판정이 헤시안 행렬로 그대로 확장됩니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-optima-vs-roots",
+        "num": "7.1절",
+        "heading": "최적화와 근 구하기의 관계",
+        "topicTag": "최적화, 극값, 임계점, 2계 도함수 판정, 전역 최적값과 지역 최적값",
+        "defaultAsset": "fig-07-optima-vs-deriv",
+        "assets": [
+          "fig-07-optima-vs-deriv",
+          "causal-ch07-opt"
+        ],
+        "beats": [
+          {
+            "id": "sec-optima-vs-roots-b1",
+            "anchor": "근 구하기는 함수가 0이 되는 가로축 교점을 찾고, 최적화는 접선 기울기가 0이 되는 극값을 찾으므로 도함수의 근 구하기로 연결됩니다.",
+            "prose": "[[ch05:sec-bisection|5장]]과 [[ch06:sec-fixed-point|6장]]이 함수가 0이 되는 자리(근)를 찾았다면, 이 장은 함수가 가장 크거나 가장 작은 값을 갖는 **극값(최적값)**을 찾습니다.\n\n도판 위쪽처럼 극값에서는 그래프의 접선이 평평해져 기울기가 0이 됩니다. 따라서 매끄러운 함수의 최적화 문제는 원함수 대신 그 **1계 도함수 \\(f'(x)\\)의 근을 찾는 문제**로 바꿀 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-07-optima-vs-deriv",
+              "focusLayers": [
+                "func-curve"
+              ],
+              "dimOthers": false,
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-optima-vs-roots-b2",
+            "anchor": "\\(f'(x) = 0\\)인 임계점은 극값의 후보일 뿐이며, 2계 도함수 \\(f''(x)\\)의 부호로 극대·극소와 변곡 경계를 가릅니다.",
+            "prose": "\\(f'(x) = 0\\)을 만족하는 지점을 **임계점**이라 부릅니다. 기울기가 0이라는 사실만으로는 최댓값인지, 최솟값인지, 아니면 둘 다 아닌 변곡점인지 알 수 없으므로 **2계 도함수**의 부호로 판정합니다.\n\n| \\(f''(x)\\)의 부호 | 판정 |\n|---|---|\n| \\(f''(x) < 0\\) | 그 지점은 극댓값(최댓값 후보)입니다 |\n| \\(f''(x) > 0\\) | 그 지점은 극솟값(최솟값 후보)입니다 |\n| \\(f''(x) = 0\\) | 변곡점이거나 고계 도함수·부호 변화 추가 확인 필요 |\n\n예를 들어 \\(f(x) = x^3 - 3x\\)는 \\(f'(x) = 3x^2 - 3 = 0\\)에서 \\(x = \\pm 1\\)이 임계점이고, \\(f''(x) = 6x\\)이므로 \\(x = -1\\)은 극대(\\(2\\)), \\(x = 1\\)은 극소(\\(-2\\))입니다.",
+            "stageState": {
+              "assetId": "fig-07-optima-vs-deriv",
+              "focusLayers": [
+                "deriv-curve"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-optima-vs-roots-b3",
+            "anchor": "여러 봉우리를 가진 다봉 함수에서는 탐색이 수렴한 지역 최적값이 전체 구간의 전역 최적값과 다를 수 있으므로 구간 끝점과 다른 봉우리를 함께 비교해야 합니다.",
+            "prose": "함수 전체 범위에서 가장 크거나 작은 값을 **전역 최적값**, 특정 부분 구간 안에서만 가장 크거나 작은 값을 **지역 최적값**이라 합니다.\n\n앞의 \\(f(x) = x^3 - 3x\\)를 닫힌 구간 \\([-3, 3]\\)에서 살펴보면 \\(x = 1\\)의 극솟값 \\(-2\\)는 주변보다 작지만, 왼쪽 끝점 \\(f(-3) = -18\\)이 훨씬 작으므로 \\(-2\\)는 지역 최솟값일 뿐 전역 최솟값이 아닙니다. 다봉 함수에서는 수렴한 점을 곧바로 전역 최적값으로 단정하지 않아야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch07-opt",
+              "step": 0
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-07-optima-vs-deriv",
+            "kind": "illustrative",
+            "title": "함수 f(x)의 극값과 도함수 f'(x)의 영점 대응",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 7 640 313.5' role='img' aria-label='상단 f(x)=x^3-3x의 극대점 x=-1, 변곡점 x=0, 극소점 x=+1이 하단 도함수 f prime(x)=3x^2-3의 영점과 세로로 대응되는 2단 도식'><g data-layer='func-curve'><rect x='0' y='7' width='640' height='313.5' fill='#faf8f3' rx='8'/><text x='320' y='24' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='middle'>함수 f(x)의 극값과 도함수 f'(x)의 영점 대응</text><line x1='220' y1='92' x2='220' y2='244' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='5 4' class='guide'/><line x1='320' y1='134' x2='320' y2='282' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='5 4' class='guide'/><line x1='420' y1='176' x2='420' y2='244' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='5 4' class='guide'/><line x1='90' y1='128' x2='550' y2='128' stroke='#3a4252' stroke-width='1.5'/><text x='74' y='133' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='end'>f(x)</text><path d='M145 166 Q185 86 220 86 Q270 86 320 128 Q370 170 420 170 Q455 170 495 90' fill='none' stroke='#0072B2' stroke-width='2.6'/><circle cx='220' cy='86' r='5.5' fill='#D55E00'/><circle cx='320' cy='128' r='5' fill='#6b7280'/><circle cx='420' cy='170' r='5.5' fill='#0072B2'/><text x='220' y='68' font-size='15.75' font-weight='700' fill='#D55E00' text-anchor='middle'>극대 (f'' &lt; 0)</text><text x='320' y='96' font-size='15.75' fill='#6b7280' text-anchor='middle'>변곡점</text><text x='504' y='174' font-size='15.75' font-weight='700' fill='#0072B2' text-anchor='start'>극소 (f'' &gt; 0)</text></g><g data-layer='deriv-curve'><line x1='90' y1='250' x2='550' y2='250' stroke='#3a4252' stroke-width='1.5'/><text x='74' y='255' font-size='15.75' font-weight='700' fill='#1f2933' text-anchor='end'>f'(x)</text><path d='M170 206 Q245 286 320 286 Q395 286 470 206' fill='none' stroke='#D55E00' stroke-width='2.4'/><circle cx='220' cy='250' r='5.5' fill='#D55E00'/><circle cx='420' cy='250' r='5.5' fill='#0072B2'/><text x='158' y='272' font-size='15.75' fill='#D55E00' text-anchor='end'>f'=0</text><text x='482' y='272' font-size='15.75' fill='#0072B2' text-anchor='start'>f'=0</text><text x='220' y='312' font-size='15.75' fill='#1f2933' text-anchor='middle'>x = -1</text><text x='320' y='312' font-size='15.75' fill='#1f2933' text-anchor='middle'>x = 0</text><text x='420' y='312' font-size='15.75' fill='#1f2933' text-anchor='middle'>x = +1</text></g></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n7-local-global",
+            "note": "「탐색이 수렴한 점이 그 함수의 최적값이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 그것은 지역 최적값 가운데 하나일 수 있습니다. 이렇게 믿기 쉬운 까닭은 봉우리가 하나인 함수 그림에 익숙해 수렴한 곳이 곧 꼭대기로 느껴지기 때문입니다. 바르게 보면 **다봉 함수에는 지역 최적값이 여러 개** 있어서, 탐색이 그중 하나에 수렴했다고 전역 최적값이라는 보장은 없습니다.",
+            "belief": "「탐색이 수렴한 점이 그 함수의 최적값이다」",
+            "refute": "그것은 지역 최적값 가운데 하나일 수 있습니다.",
+            "why": "봉우리가 하나인 함수 그림에 익숙해 수렴한 곳이 곧 꼭대기로 느껴지기 때문입니다.",
+            "model": "**다봉 함수에는 지역 최적값이 여러 개** 있어서, 탐색이 그중 하나에 수렴했다고 전역 최적값이라는 보장은 없습니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-sec-optima-01",
+            "title": "임계점을 극값의 후보라 부르는 까닭",
+            "prompt": "\\(f'(x^*) = 0\\)을 만족하는 임계점을 곧바로 극값이라 부르지 않고 「후보」라 부르는 이유와, 이를 가르는 판정 도구는 무엇인가요?",
+            "answer": "기울기가 0이라는 조건만으로는 극대인지 극소인지, 혹은 변곡점처럼 극값이 아닌지 알 수 없기 때문이며, 2계 도함수 \\(f''(x^*)\\)의 부호(0이면 부호 변화)로 판별합니다."
+          },
+          {
+            "id": "wu-sec-optima-02",
+            "title": "최적화 문제를 근 구하기로 바꾸는 절차",
+            "prompt": "매끄러운 탄성 위치에너지 함수 \\(U(x)\\)의 내부 극솟값을 5·6장의 근 구하기 알고리즘으로 찾으려면 어떤 방정식을 세워야 하나요?",
+            "answer": "먼저 \\(U'(x)=0\\)을 풉니다. 그 점에서 \\(U''(x)>0\\)이면 극소입니다. 0이면 판정을 유보하고 도함수가 음에서 양으로 바뀌는지 등을 확인합니다. 예를 들어 \\(U=x^4\\)의 원점도 극소입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "내부 극값의 근 구하기 변환 및 전역·지역 구분",
+          "prompt": "닫힌 구간 \\([a, b]\\)에서 정의된 매끄러운 다봉 함수의 전역 최솟값을 찾으려 할 때, 내부 극소 후보의 수학적 조건과 전역 최솟값 확정 절차를 고르시오.",
+          "slot1Label": "① 내부 극솟값 후보의 도함수 조건",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(f'(x)=0\\)인 점을 모읍니다. \\(f''(x)=0\\)인 점도 남겨 추가 판정합니다."
+            },
+            {
+              "id": "b",
+              "label": "원함수 \\(f(x) = 0\\)의 근을 먼저 찾은 뒤 그 점에서 기울기 \\(f'(x) > 0\\)인지 확인"
+            },
+            {
+              "id": "c",
+              "label": "2계 도함수 \\(f''(x) = 0\\)을 만족하는 변곡점 후보만 따로 모아 극솟값으로 판정"
+            }
+          ],
+          "slot2Label": "② 다봉 함수에서 전역 최솟값을 확정하는 절차",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "구간 안의 모든 극소 후보와 양 끝점 f(a), f(b)의 함숫값을 함께 비교"
+            },
+            {
+              "id": "y",
+              "label": "수치 탐색이 가장 먼저 수렴한 극소점 하나를 즉시 전역 최솟값으로 확정"
+            },
+            {
+              "id": "z",
+              "label": "\\(f''(x)\\) 값이 가장 큰 임계점이 전역 최솟값이 되므로 다른 후보 없이 그 점만 채택"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "매끄러운 함수의 내부 극소에서는 \\(f'=0\\)입니다. \\(f''>0\\)이면 극소이지만 \\(f''=0\\)인 경우도 있습니다. \\(x^4\\)의 원점처럼 평평한 극소를 빠뜨리지 말고 양 끝값과 함께 비교합니다.",
+          "errMsg": "극솟값은 원함수가 아니라 도함수의 영점에서 나타나며, 단일 수렴점은 지역 최적값일 수 있어 전체 후보와 끝점을 비교해야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch07-critical",
+          "title": "3차 함수의 임계점 판정과 닫힌 구간 전역 최솟값 대조",
+          "given": "닫힌 구간 \\([-5, 4]\\)에서 정의된 함수 \\(f(x) = x^3 - 12x + 5\\)의 임계점을 구하고, 극소점이 전역 최솟값인지 판정합니다.",
+          "objectives": [
+            "lo1"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 1계 도함수 \\(f'(x) = 3x^2 - 12 = 0\\)을 풀면 두 임계점은 \\(x =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "-2, 2",
+              "explain": "\\(3(x^2 - 4) = 0\\)에서 \\(x = -2\\)와 \\(x = 2\\)가 극값 후보입니다."
+            },
+            {
+              "text": "2단계: \\(f''(x) = 6x\\)이므로 \\(x = 2\\)에서 \\(f''(2) = 12 > 0\\)인 극소점이며, 이때 함숫값은 \\(f(2) = 2^3 - 12(2) + 5 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "-11",
+              "explain": "\\(8 - 24 + 5 = -11\\)이 극솟값입니다(\\(x = -2\\)에서는 \\(f''(-2) = -12 < 0\\)으로 극댓값 \\(21\\))."
+            },
+            {
+              "text": "3단계: 왼쪽 끝점 \\(f(-5) = (-5)^3 - 12(-5) + 5 = -60\\)이 \\(-11\\)보다 훨씬 작으므로, \\(f(2) = -11\\)은 전역이 아니라 ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "지역 최솟값",
+              "explain": "닫힌 구간 \\([-5, 4]\\)의 전역 최솟값은 끝점 \\(x = -5\\)에서의 \\(-60\\)이고, \\(x = 2\\)는 지역 최솟값입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-golden-ratio",
+        "num": "7.2절",
+        "heading": "황금비",
+        "topicTag": "황금비, 유클리드 분할 비례식, 황금비 역수 0.618, 내부점 자기유사 재사용",
+        "defaultAsset": "fig-07-golden-ratio",
+        "assets": [
+          "fig-07-golden-ratio",
+          "causal-ch07-opt"
+        ],
+        "beats": [
+          {
+            "id": "sec-golden-ratio-b1",
+            "anchor": "황금비는 선분을 큰 부분과 작은 부분으로 나눌 때 전체 대 큰 부분의 비가 큰 부분 대 작은 부분의 비와 같아지는 분할 비율입니다.",
+            "prose": "도함수 없이 구간을 줄여 최적값을 찾는 골든섹션 탐색의 핵심 바탕은 **황금비**입니다. 유클리드 정의에 따라 전체 선분을 큰 부분 \\(\\ell_1\\)과 작은 부분 \\(\\ell_2\\)로 나누었을 때 다음 비례식이 성립합니다.\n\n\\(\\frac{\\ell_1 + \\ell_2}{\\ell_1} = \\frac{\\ell_1}{\\ell_2} = \\phi\\)\n\n이 비례식을 이차방정식 \\(\\phi^2 - \\phi - 1 = 0\\)으로 정리해 양의 근을 구하면 황금비의 정확한 값과 역수를 얻습니다.\n\n\\(\\phi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.61803, \\qquad R = \\frac{1}{\\phi} = \\phi - 1 = \\frac{\\sqrt{5} - 1}{2} \\approx 0.61803\\)",
+            "stageState": {
+              "assetId": "fig-07-golden-ratio",
+              "focusLayers": [
+                "gr-initial"
+              ],
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-golden-ratio-b2",
+            "anchor": "황금비 역수 \\(R\\)은 \\(R^2 = 1 - R\\)을 만족하므로, 구간을 \\(0.618\\)배로 줄였을 때 기존 내부점 하나가 새 구간의 내부점 자리에 그대로 겹칩니다.",
+            "prose": "최적화에서 하필 황금비를 고르는 이유는 단순한 미적 비례가 아니라 **계산량 절약** 때문입니다. 도판 위 줄처럼 구간 \\([0, 1]\\)의 양 끝에서 \\(0.618\\)배 들어온 두 내부점 \\(0.382\\)와 \\(0.618\\)을 잡았다고 합시다.\n\n오른쪽 조각을 버리고 \\([0, 0.618]\\)만 남겼을 때(아래 줄), 새 구간의 오른쪽 내부점은 \\(0.618 \\times 0.618 = 0.382\\)가 되어 **이전 단계의 내부점 \\(0.382\\)가 정확히 같은 자리에 다시 섭니다**. 따라서 새 점 \\(0.236\\) 하나만 새로 계산하면 됩니다.",
+            "stageState": {
+              "assetId": "fig-07-golden-ratio",
+              "focusLayers": [
+                "gr-reuse"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-golden-ratio-b3",
+            "anchor": "황금비 분할은 구간 축소 비율과 내부점 재사용 조건을 동시에 만족하는 유일한 양의 비율입니다.",
+            "prose": "구간을 절반씩 줄이는 이분법과 달리 1차원 최적화에서는 함숫값의 대소를 비교하려면 구간 안에 두 내부점이 필요합니다. 임의의 비율로 두 점을 잡으면 매 반복 두 점의 함숫값을 모두 새로 계산해야 하지만, 황금비 역수 \\(R \\approx 0.61803\\)을 쓰면 항등식 \\(R^2 = 1 - R\\) 덕분에 매 단계 기존 함수 평가 1회를 그대로 재사용할 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch07-opt",
+              "step": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-07-golden-ratio",
+            "kind": "illustrative",
+            "title": "황금비 분할에 의한 내부점 재사용 원리",
+            "svg": "<svg data-gen='수치해석/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 41 640 277.5' role='img' aria-label='위 줄은 길이 1 인 구간의 0.382 와 0.618 에 두 점(파랑)이 있다. 아래 줄은 오른쪽 조각을 버린 구간 0 에서 0.618 인데, 같은 비율로 두 점을 다시 놓으면 0.382 는 옛 점이 그대로 쓰이고(파랑, 파선으로 이어짐) 0.236 하나만 새로 계산한다(주황)'><g data-layer='gr-initial'><line x1='90.0' y1='110.0' x2='550.0' y2='110.0' stroke='#3a4252' stroke-width='3.0'/><line x1='90.0' y1='100.0' x2='90.0' y2='120.0' stroke='#3a4252' stroke-width='1.6'/><line x1='550.0' y1='100.0' x2='550.0' y2='120.0' stroke='#3a4252' stroke-width='1.6'/><text x='90.0' y='144.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><text x='550.0' y='144.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><circle data-group=\"body\" cx='265.7' cy='110.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle data-group=\"body\" cx='374.3' cy='110.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='265.7' y='139.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>0.382</text><text x='374.3' y='139.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>0.618</text><text x='90.0' y='58.0' font-size='15.75' fill='#1f2933' text-anchor='start'>구간 [0, 1] 안의 두 점 — 양 끝에서 각각 0.618 배</text></g><g data-layer='gr-reuse'><line x1='90.0' y1='240.0' x2='374.3' y2='240.0' stroke='#3a4252' stroke-width='3.0'/><line x1='374.3' y1='240.0' x2='550.0' y2='240.0' stroke='#cfd4da' stroke-width='3.0'/><line x1='90.0' y1='230.0' x2='90.0' y2='250.0' stroke='#3a4252' stroke-width='1.6'/><line x1='374.3' y1='230.0' x2='374.3' y2='250.0' stroke='#3a4252' stroke-width='1.6'/><text x='90.0' y='274.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><text x='378.3' y='274.0' font-size='15.75' fill='#1f2933' text-anchor='start'>0.618</text><text x='462.1' y='224.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>버린 쪽</text><circle data-group=\"body\" cx='198.6' cy='240.0' r='6' fill='#D55E00' stroke='#D55E00' stroke-width='1.8'/><circle data-group=\"body\" cx='265.7' cy='240.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='198.6' y='269.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>0.236 새로</text><text x='265.7' y='224.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>0.382 다시 씀</text><line class='guide' x1='265.7' y1='156.0' x2='265.7' y2='206.0' stroke='#0072B2' stroke-width='1.4' stroke-dasharray='7 4'/><text x='90.0' y='310.0' font-size='15.75' fill='#1f2933' text-anchor='start'>작은 쪽을 버린 [0, 0.618] — 비가 같아 옛 점이 새 자리에 그대로 섬</text></g></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-sec-golden-ratio-01",
+            "title": "유클리드 황금비 비례식과 역수의 관계",
+            "prompt": "황금비 \\(\\phi\\)의 유클리드 정의 비례식과, \\(\\phi\\)와 그 역수 \\(\\frac{1}{\\phi}\\) 사이에 성립하는 독특한 뺄셈 관계는 무엇인가요?",
+            "answer": "전체 대 큰 부분의 비가 큰 부분 대 작은 부분의 비와 같으며(\\(\\frac{\\ell_1 + \\ell_2}{\\ell_1} = \\frac{\\ell_1}{\\ell_2} = \\phi\\)), 역수는 \\(\\frac{1}{\\phi} = \\phi - 1 \\approx 0.61803\\)으로 자기 자신에서 정확히 1을 뺀 값과 같습니다."
+          },
+          {
+            "id": "wu-sec-golden-ratio-02",
+            "title": "황금비가 함수 평가 횟수를 절반으로 줄이는 항등식",
+            "prompt": "구간 \\([0, 1]\\)을 \\([0, R]\\)로 줄였을 때 옛 내부점 \\(1 - R\\)이 새 구간의 내부점 \\(R^2\\)과 정확히 일치하게 만드는 대수 항등식은 무엇인가요?",
+            "answer": "\\(R^2 = 1 - R\\)입니다. 이 항등식 덕분에 이전 단계 내부점의 함숫값을 버리지 않고 다음 반복에 그대로 재사용할 수 있습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "황금비 분할 설계 조건과 비율 근거 연결",
+          "prompt": "단봉 구간에 대칭인 두 내부점을 놓습니다. 매 단계 같은 비율로 구간을 줄이면서 한 점을 재사용하고 함수값을 한 번만 새로 구하려면 어떻게 배치해야 하나요?",
+          "slot1Label": "① 계산량 절감을 위한 기하학적 설계 조건",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "구간을 줄인 뒤에도 기존 내부점 하나가 새 구간의 내부점 자리에 그대로 겹치도록 배치"
+            },
+            {
+              "id": "b",
+              "label": "구간 양 끝점의 함숫값 평균이 매 단계 0에 가까워지도록 두 내부점을 대칭으로 배치"
+            },
+            {
+              "id": "c",
+              "label": "매 반복마다 탐색 구간을 정확히 절반(0.5배)으로 나누어 중앙점 하나만 새로 평가해 진행"
+            }
+          ],
+          "slot2Label": "② 이를 만족하는 선분 분할 비율의 근거",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "큰 부분을 전체로 나눈 비와 작은 부분을 큰 부분으로 나눈 비가 모두 약 0.618입니다."
+            },
+            {
+              "id": "y",
+              "label": "큰 부분과 작은 부분이 1:1이 되도록 중앙으로 가르는 대칭 이등분 분할 비율 (0.500)"
+            },
+            {
+              "id": "z",
+              "label": "구간을 세 등분해 양쪽 바깥 구간을 매 단계 함께 잘라내는 균등 삼등분 분할 비율 (0.333)"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "큰 부분을 전체로 나눈 비를 R이라고 하면 자기 유사 조건이 R² = 1 − R이 되어 약 0.618입니다. 전체를 큰 부분으로 나누면 그 역수인 약 1.618입니다.",
+          "errMsg": "전체와 큰 부분 중 어느 길이를 분모에 두었는지 확인하세요. 줄인 구간에서도 같은 상대 위치에 한 점이 남아야 합니다."
+        }
+      },
+      {
+        "id": "sec-golden-section-search",
+        "num": "7.3절",
+        "heading": "골든섹션 탐색",
+        "topicTag": "골든섹션 탐색, 단봉성 전제, 내부점 비교 교체, 0.618배 구간 축소, 위치 오차 상한",
+        "defaultAsset": "fig-07-golden-shrink",
+        "assets": [
+          "fig-07-golden-shrink",
+          "causal-ch07-opt"
+        ],
+        "beats": [
+          {
+            "id": "sec-golden-section-search-b1",
+            "anchor": "골든섹션 탐색은 구간 내 극값이 하나뿐인 단봉 함수에서 황금비로 정한 두 내부점 \\(x_1, x_2\\)의 함숫값을 비교해 바깥 구간을 버립니다.",
+            "prose": "**골든섹션 탐색**은 [[ch05:sec-bisection|5장]]의 이분법과 비슷하지만 중점 하나 대신 황금비로 정한 **두 내부점**을 사용합니다.\n\n\\(d = (\\phi - 1)(x_u - x_l), \\qquad x_1 = x_l + d, \\qquad x_2 = x_u - d\\)\n\n이 방법은 탐색 구간 안에 목적함수가 봉우리나 골을 딱 하나만 이루는 **단봉(unimodal)** 가정을 전제합니다. 만약 봉우리가 여러 개라면 비교한 두 점 바깥에 더 좋은 극값이 숨어 있어도 버려질 수 있으므로, 사전에 단봉성을 확인하고 서로 다른 초기 구간 출발 결과를 교차 검증해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch07-opt",
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-golden-section-search-b2",
+            "anchor": "최솟값 탐색에서 \\(f(x_1) < f(x_2)\\)이면 왼쪽 바깥 구간을 버리고, 기존 내부점 \\(x_1\\)을 새 구간의 왼쪽 내부점으로 재사용해 매 반복 1회만 새로 평가합니다.",
+            "prose": "단봉 구간 \\([x_l, x_u]\\)에서 왼쪽 내부점을 \\(x_2\\), 오른쪽 내부점을 \\(x_1\\)이라 합시다. 최솟값을 찾을 때 \\(f(x_1) < f(x_2)\\)이면 오른쪽으로 갈수록 낮아지므로 최솟값은 \\(x_2\\) 왼쪽에 있을 수 없습니다. 따라서 \\([x_l, x_2]\\)를 버리고 새 구간 \\([x_2, x_u]\\)를 남깁니다.\n\n황금비 대칭성 덕분에 기존 \\(x_1\\)이 새 구간의 왼쪽 내부점 자리로 자동 일치하므로 새 오른쪽 내부점 1곳만 추가 계산하면 됩니다. 반대로 \\(f(x_2) < f(x_1)\\)이면 오른쪽 구간 \\([x_1, x_u]\\)를 버리고 \\([x_l, x_1]\\)을 남깁니다. \\(f(x) = x^2 - 4x + 1\\)을 \\([0, 5]\\)에서 2회 수행한 결과는 다음과 같습니다.\n\n| 반복 | 구간 | \\(x_1\\) | \\(f(x_1)\\) | \\(x_2\\) | \\(f(x_2)\\) | 남기는 구간 |\n|---|---|---|---|---|---|---|\n| 1 | [0, 5.00] | 3.09 | -1.81 | 1.91 | -2.99 | [0, 3.09] |\n| 2 | [0, 3.09] | 1.91 | -2.99 | 1.18 | -2.33 | [1.18, 3.09] |",
+            "stageState": {
+              "assetId": "fig-07-golden-shrink",
+              "focusLayers": [
+                "shrink-early"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-golden-section-search-b3",
+            "anchor": "골든섹션 탐색은 매 반복 구간 폭을 \\(R \\approx 0.61803\\)배로 줄이며, \\(n\\)번 축소하는 동안 총 \\(n + 1\\)회 함수 평가로 잔여 폭 \\(R^n \\Delta x_0\\)을 달성합니다.",
+            "prose": "도판처럼 반복할 때마다 구간 폭은 황금비 역수 \\(R = \\frac{\\sqrt{5} - 1}{2} \\approx 0.61803\\)배로 일정하게 줄어듭니다. 10회 반복하면 처음 폭의 약 \\(0.8\\,\\%\\), 20회 반복하면 약 15,000분의 1까지 좁혀집니다.\n\n- 첫 비교에서 두 점을 평가하고 이후에는 1점씩만 추가하므로 \\(n\\)번 구간을 줄이는 총 함수 평가 횟수는 \\(n + 1\\)회입니다.\n- \\(n\\)번째 비교 직전 폭은 \\(R^{n-1}\\Delta x_0\\), 직후 잔여 폭은 \\(\\Delta x_n = R^n\\Delta x_0\\)입니다.\n- 선택된 최적 내부점의 최대 위치 오차 상한은 그 점에서 더 먼 끝까지의 거리인 \\((1 - R)R^{n-1}\\Delta x_0\\)입니다.",
+            "stageState": {
+              "assetId": "fig-07-golden-shrink",
+              "focusLayers": [
+                "shrink-late"
+              ],
+              "dimOthers": false
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-07-golden-shrink",
+            "kind": "illustrative",
+            "title": "골든섹션 탐색의 반복별 구간 폭 축소",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 29 640 301.5' role='img' aria-label='골든섹션 탐색 k=0부터 3까지 구간 폭이 Δx₀에서 0.618Δx₀, 0.382Δx₀, 0.236Δx₀로 줄어드는 동안 기존 내분점 x₂가 다음 단계의 x₁으로 수직 정렬되어 재사용되는 구조'><text x='312.0' y='46.0' font-size='15.75' font-weight='700' fill='#1f2937' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>매 단계 기존 내분점 1개 재사용 (R ≈ 0.618)</text><circle cx='168' cy='72' r='4.8' fill='#15803d' stroke='#ffffff' stroke-width='1.3'/><text x='180.0' y='77.0' font-size='15.75' font-weight='600' fill='#15803d' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>재사용 내분점</text><circle cx='336' cy='72' r='4.8' fill='#ffffff' stroke='#1f2937' stroke-width='1.8'/><text x='348.0' y='77.0' font-size='15.75' font-weight='600' fill='#3a4252' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>신규 평가 내분점</text><g data-layer='shrink-early'><rect data-group='body' x='92.0' y='122.0' width='420.0' height='24.0' rx='3' fill='#dbeafe' stroke='#2563eb' stroke-width='1.8'/><text x='78.0' y='140.0' font-size='15.75' font-weight='600' fill='#1f2937' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>k = 0</text><text x='526.0' y='140.0' font-size='15.75' font-weight='600' fill='#1f2937' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>1.000 Δx₀</text><circle cx='252.4' cy='134.0' r='5.0' fill='#15803d' stroke='#ffffff' stroke-width='1.4'/><circle cx='351.6' cy='134.0' r='4.6' fill='#ffffff' stroke='#1f2937' stroke-width='1.8'/><text x='252.4' y='110.0' font-size='15.75' font-weight='700' fill='#15803d' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>x₂</text><text x='351.6' y='110.0' font-size='15.75' font-weight='600' fill='#3a4252' text-anchor='middle' font-family='Pretendard,Malgun Gothic,sans-serif'>x₁</text><line class='guide' x1='252.4' y1='146.0' x2='252.4' y2='182.0' stroke='#15803d' stroke-width='1.7' stroke-dasharray='4 3'/><rect data-group='body' x='92.0' y='182.0' width='259.6' height='24.0' rx='3' fill='#ffedd5' stroke='#ea580c' stroke-width='1.8'/><text x='78.0' y='200.0' font-size='15.75' font-weight='600' fill='#1f2937' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>k = 1</text><text x='365.6' y='200.0' font-size='15.75' font-weight='600' fill='#1f2937' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>0.618 Δx₀</text><circle cx='252.4' cy='194.0' r='5.0' fill='#15803d' stroke='#ffffff' stroke-width='1.4'/><circle cx='191.1' cy='194.0' r='4.6' fill='#ffffff' stroke='#1f2937' stroke-width='1.8'/><text x='266.4' y='170.0' font-size='15.75' font-weight='600' fill='#15803d' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>재사용</text></g><g data-layer='shrink-late'><line class='guide' x1='191.1' y1='206.0' x2='191.1' y2='242.0' stroke='#15803d' stroke-width='1.7' stroke-dasharray='4 3'/><rect data-group='body' x='92.0' y='242.0' width='160.4' height='24.0' rx='3' fill='#dbeafe' stroke='#2563eb' stroke-width='1.8'/><text x='78.0' y='260.0' font-size='15.75' font-weight='600' fill='#1f2937' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>k = 2</text><text x='266.4' y='260.0' font-size='15.75' font-weight='600' fill='#1f2937' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>0.382 Δx₀</text><circle cx='191.1' cy='254.0' r='5.0' fill='#15803d' stroke='#ffffff' stroke-width='1.4'/><circle cx='153.3' cy='254.0' r='4.6' fill='#ffffff' stroke='#1f2937' stroke-width='1.8'/><line class='guide' x1='153.3' y1='266.0' x2='153.3' y2='302.0' stroke='#15803d' stroke-width='1.7' stroke-dasharray='4 3'/><rect data-group='body' x='92.0' y='302.0' width='99.1' height='24.0' rx='3' fill='#ffedd5' stroke='#ea580c' stroke-width='1.8'/><text x='78.0' y='320.0' font-size='15.75' font-weight='600' fill='#1f2937' text-anchor='end' font-family='Pretendard,Malgun Gothic,sans-serif'>k = 3</text><text x='205.1' y='320.0' font-size='15.75' font-weight='600' fill='#1f2937' text-anchor='start' font-family='Pretendard,Malgun Gothic,sans-serif'>0.236 Δx₀</text><circle cx='153.3' cy='314.0' r='5.0' fill='#15803d' stroke='#ffffff' stroke-width='1.4'/><circle cx='129.9' cy='314.0' r='4.6' fill='#ffffff' stroke='#1f2937' stroke-width='1.8'/></g></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n7-golden-unimodal-reuse",
+            "belief": "골든섹션 탐색은 구간 안에 봉우리가 여러 개 있어도 전역 최적점을 찾아 주며 매 반복마다 내부점 두 개를 새로 계산한다고 여깁니다.",
+            "refute": "구간 안에 극값이 하나뿐인 단봉(unimodal) 가정 위에서만 수렴이 보장되며, 황금비 대칭성 덕분에 기존 내부점 하나가 새 내부점으로 그대로 옮겨 매 반복 함수 평가는 딱 1회만 추가됩니다.",
+            "why": "다봉 구간에서는 비교한 두 내부점 사이에 더 큰 봉우리가 있어도 잘려 나갈 수 있고, 황금비 \\(R^2 = 1 - R\\) 성질이 새 분할점 위치를 이전 내부점과 일치시키기 때문입니다.",
+            "model": "골든섹션 탐색 전에 그래프로 단봉 구간을 확인하고, 구현 시 이전 내부점의 함숫값을 재사용해 계산량을 절반으로 줄입니다.",
+            "note": "다봉 구간에서는 봉우리가 잘려 나갈 수 있어 단봉성 확인이 먼저입니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-sec-golden-search-01",
+            "title": "골든섹션 탐색의 1회 반복 구간 축소 배율",
+            "prompt": "골든섹션 탐색을 한 번 반복해 한쪽 구간을 버리면 남는 구간의 폭은 직전 구간 폭의 약 몇 배가 되나요? (0.5배, 0.618배, 0.382배 중 판별)",
+            "answer": "약 \\(0.618\\)배입니다. \\(0.382\\)배는 버리는 쪽의 비율이고, \\(0.5\\)배는 이분법의 축소 비율입니다."
+          },
+          {
+            "id": "wu-sec-golden-search-02",
+            "title": "단봉성 위배 구간에서의 누락 위험",
+            "prompt": "최댓값을 찾는 탐색에서 오른쪽 내부점 \\(x_1\\)의 함숫값이 왼쪽 내부점 \\(x_2\\)보다 높게 나와 왼쪽 구간을 버렸습니다. 만약 왼쪽 끝 근처에 숨겨진 더 높은 봉우리가 있었다면 어떤 문제가 생기나요?",
+            "answer": "전역 최댓값이 들어 있는 왼쪽 봉우리가 통째로 잘려 나갑니다. 단봉성이 깨지면 내부 두 점 비교만으로 전역 최적값을 보존할 수 없습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "단봉 최솟값 탐색의 내부점 비교 및 구간 폐기 판정",
+          "prompt": "단봉 함수의 최솟값을 골든섹션 탐색으로 찾을 때, 왼쪽 시험점 \\(x_2\\)와 오른쪽 시험점 \\(x_1\\)의 함숫값 비교 결과에 따른 올바른 구간 폐기 규칙을 고르시오.",
+          "slot1Label": "① 왼쪽 시험점 값이 더 작을 때 (f(x_2) < f(x_1))",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "최솟값이 \\(x_1\\) 오른쪽에 있을 수 없으므로 오른쪽 바깥 구간을 버림"
+            },
+            {
+              "id": "b",
+              "label": "최솟값이 \\(x_2\\) 왼쪽에 있을 수 없으므로 왼쪽 바깥 구간을 버리고 오른쪽을 남김"
+            },
+            {
+              "id": "c",
+              "label": "두 시험점 사이에 놓인 가운데 구간 \\([x_2, x_1]\\)을 버리고 바깥 두 구간을 합침"
+            }
+          ],
+          "slot2Label": "② 다음 반복에서 새로 계산해야 하는 함수 평가 횟수",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "남은 내부점 x_2가 새 오른쪽 내부점이 되므로 새 왼쪽 내부점 1곳만 평가"
+            },
+            {
+              "id": "y",
+              "label": "새 구간의 양 끝점과 두 내부점을 모두 합쳐 매 반복 4곳의 함숫값을 전부 새로 평가"
+            },
+            {
+              "id": "z",
+              "label": "구간 경계가 바뀔 때마다 새 구간 내부의 두 시험점을 매번 모두 새로 계산해 대입"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "최솟값 탐색에서는 함숫값이 더 큰 시험점 바깥쪽을 버리며, 남은 시험점이 다음 구간의 내부점으로 재사용되어 매 반복 1회만 새로 평가합니다.",
+          "errMsg": "단봉 곡선의 최솟값은 더 높은 시험점 너머 구간에 놓일 수 없으며, 황금비 덕분에 기존 내부점 하나를 재사용해 평가가 1회만 추가됩니다."
+        },
+        "workedExample": {
+          "id": "we-ch07-golden",
+          "title": "골든섹션 탐색 1회 반복의 내부점 계산과 구간 선택",
+          "given": "단봉 함수 \\(f(x) = (x - 3)^2 + 2\\)의 최솟값을 구간 \\([0, 8]\\)에서 황금비 역수 \\(R = \\phi - 1 \\approx 0.61803\\)로 1회 탐색합니다.",
+          "objectives": [
+            "lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 이동 거리는 \\(d = 0.61803(8 - 0) \\approx 4.944\\)이므로 오른쪽 내부점은 \\(x_1 = 0 + 4.944 = 4.944\\), 왼쪽 내부점은 \\(x_2 = 8 - 4.944 =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "3.056",
+              "explain": "\\(x_2 = x_u - d = 8 - 4.944 = 3.056\\)입니다."
+            },
+            {
+              "text": "2단계: \\(f(x_1) = (4.944 - 3)^2 + 2 \\approx 5.780\\), \\(f(x_2) = (3.056 - 3)^2 + 2 \\approx 2.003\\)으로 \\(f(x_2) < f(x_1)\\)이므로 남기는 새 구간은 ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "[0, 4.944]",
+              "explain": "왼쪽 내부점 \\(x_2\\)의 값이 더 작으므로 오른쪽 바깥 \\([4.944, 8]\\)을 버리고 \\([0, 4.944]\\)를 유지합니다."
+            },
+            {
+              "text": "3단계: 둘째 반복에서는 기존 \\(x_2 = 3.056\\)이 새 구간의 오른쪽 내부점(\\(0 + 0.61803 \\times 4.944 = 3.056\\))으로 그대로 재사용되므로, 새로 추가되는 함수 평가는 ___BLANK_3___ 뿐입니다.",
+              "blankId": "B3",
+              "ans": "1회",
+              "explain": "황금비 대칭성으로 기존 내부점이 재사용되므로 새 왼쪽 내부점 1곳만 추가 평가합니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-parabolic",
+        "num": "7.4절",
+        "heading": "포물선 보간",
+        "topicTag": "포물선 보간, 3점 2차 다항식, 꼭짓점 공식, 곡률 활용, 하이브리드 최적화",
+        "defaultAsset": "fig-07-parabolic",
+        "assets": [
+          "fig-07-parabolic",
+          "causal-ch07-opt"
+        ],
+        "beats": [
+          {
+            "id": "sec-parabolic-b1",
+            "anchor": "포물선 보간은 서로 다른 세 점을 지나는 유일한 2차 다항식을 세워 도함수 없이 곡률을 반영한 꼭짓점을 다음 극값 추정으로 삼습니다.",
+            "prose": "골든섹션 탐색은 항상 안정적으로 수렴하지만 함수의 곡률 정보를 전혀 쓰지 않습니다. 반면 매끄러운 극값 부근에서는 함수가 2차 테일러 다항식인 포물선에 아주 가깝습니다.\n\n도판처럼 서로 다른 세 점 \\((x_0, f(x_0)), (x_1, f(x_1)), (x_2, f(x_2))\\)을 지나는 포물선 \\(f(x) \\approx ax^2 + bx + c\\)는 유일하게 결정되며, 그 대칭축 꼭짓점 \\(x_3\\)을 미분 없이 세 점 좌표만의 대수 공식으로 바로 얻습니다.\n\n\\(x_3 = \\frac{f(x_0)(x_1^2 - x_2^2) + f(x_1)(x_2^2 - x_0^2) + f(x_2)(x_0^2 - x_1^2)}{2[f(x_0)(x_1 - x_2) + f(x_1)(x_2 - x_0) + f(x_2)(x_0 - x_1)]}\\)",
+            "stageState": {
+              "assetId": "fig-07-parabolic",
+              "focusLayers": [
+                "sample-points"
+              ],
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-parabolic-b2",
+            "anchor": "새 꼭짓점 \\(x_3\\)과 기존 세 점 중 가장 불리한 바깥 점 하나를 버리며 갱신하면 골든섹션보다 훨씬 빠르게 수렴하지만, 세 점이 일직선에 가까우면 발산할 수 있습니다.",
+            "prose": "새 꼭짓점 추정치 \\(x_3\\)와 함숫값 \\(f(x_3)\\)을 구한 뒤에는 네 후보 가운데 극값에서 가장 멀거나 불리한 바깥 점 하나를 제거하고 세 기준점을 갱신합니다. \\(f(x) = x^2 - 4x + 1\\)처럼 극값 부근이 포물선에 가까우면 골든섹션 탐색보다 훨씬 적은 반복으로 참값 \\(x = 2\\)에 도달합니다.\n\n다만 함수가 국소적으로 포물선과 크게 다르거나 세 점이 거의 일직선에 놓이면 2차 항 계수가 0에 가까워져 꼭짓점이 멀리 날아가 버릴 위험이 있습니다.",
+            "stageState": {
+              "assetId": "fig-07-parabolic",
+              "focusLayers": [
+                "parabola-vertex"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-parabolic-b3",
+            "anchor": "실전 1차원 최적화 라이브러리는 포물선 보간의 속도와 골든섹션 탐색의 구간 보장을 결합해 위태로울 때 자동 복귀하는 하이브리드 전략을 채택합니다.",
+            "prose": "1차원 최적화 대표 방법 세 가지를 비교하면 각 기법의 장단점이 뚜렷하게 드러납니다.\n\n| 방법 | 도함수 필요 | 수렴 특성 | 핵심 장점과 주의점 |\n|---|---|---|---|\n| 골든섹션 탐색 | 불필요 | 매 회 \\(0.618\\)배 축소 | 단봉이면 무조건 수렴, 단계당 평가 1회 |\n| 포물선 보간 | 불필요 | 2차 근사 고속 수렴 | 매끄러운 극값 부근 빠름, 일직선·구간 이탈 시 발산 |\n| 뉴턴 최적화 | \\(f', f''\\) 필수 | 이차 수렴 | 매우 빠름, 극대·극소 판별은 \\(f''\\) 부호 확인 |\n\nPython SciPy의 `minimize_scalar`는 [[ch06:sec-brent-poly|6장]]의 Brent 방법과 같은 발상으로, 기본은 빠른 포물선 보간을 시도하되 구간을 벗어나거나 정체하면 골든섹션 탐색으로 자동 복귀합니다.",
+            "stageState": {
+              "assetId": "causal-ch07-opt",
+              "step": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-07-parabolic",
+            "kind": "illustrative",
+            "title": "세 점 포물선 보간과 꼭짓점 탐색 원리",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 18 640 276.5' role='img' aria-label='원래 곡선 f(x) 위의 세 점 x₀, x₁, x₂ 를 지나는 유일한 보간 포물선을 세우고, 그 꼭짓점 x₃ 을 다음 최솟값 추정으로 삼는 3점 포물선 보간 원리'><g data-layer='sample-points'><line x1='96.0' y1='258.0' x2='542.0' y2='258.0' stroke='#3a4252' stroke-width='1.6'/><path d='M553.00 258.00 L542.00 263.50 L542.00 252.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='105.0' y1='266.0' x2='105.0' y2='40.0' stroke='#3a4252' stroke-width='1.6'/><path d='M105.00 29.00 L110.50 40.00 L99.50 40.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='564.0' y='264.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='119.0' y='35.0' font-size='15.75' fill='#1f2933' text-anchor='start'>f(x)</text><path d='M124.5 137.8 L131.0 141.5 L137.4 145.3 L143.8 149.0 L150.3 152.7 L156.7 156.4 L163.1 160.1 L169.6 163.7 L176.0 167.2 L182.4 170.6 L188.9 174.0 L195.3 177.3 L201.7 180.5 L208.2 183.6 L214.6 186.5 L221.0 189.4 L227.5 192.1 L233.9 194.6 L240.3 197.0 L246.7 199.3 L253.2 201.3 L259.6 203.2 L266.0 204.9 L272.5 206.4 L278.9 207.7 L285.3 208.7 L291.8 209.6 L298.2 210.2 L304.6 210.5 L311.1 210.6 L317.5 210.4 L323.9 210.0 L330.4 209.3 L336.8 208.2 L343.2 206.9 L349.7 205.3 L356.1 203.3 L362.5 201.0 L369.0 198.4 L375.4 195.4 L381.8 192.1 L388.2 188.4 L394.7 184.3 L401.1 179.8 L407.5 175.0 L414.0 169.7 L420.4 164.0 L426.8 157.9 L433.3 151.4 L439.7 144.4 L446.1 137.0 L452.6 129.1 L459.0 120.8 L465.4 111.9 L471.9 102.6 L478.3 92.8 L484.7 82.5 L491.2 71.6 L497.6 60.3 L504.0 48.4 L510.5 35.9' fill='none' stroke='#64748b' stroke-width='2.0' stroke-dasharray='6 4'/><text x='158.7' y='135.6' font-size='15.75' fill='#475569' text-anchor='start'>원함수 f(x)</text><circle cx='144.1' cy='149.2' r='5.0' fill='#0072B2' stroke='#0072B2' stroke-width='1.6'/><text x='132.1' y='171.2' font-size='15.75' fill='#0072B2' text-anchor='end'>x<tspan dy='2.5' font-size='70%'>0</tspan></text><circle cx='280.9' cy='208.0' r='5.0' fill='#0072B2' stroke='#0072B2' stroke-width='1.6'/><text x='268.9' y='234.0' font-size='15.75' fill='#0072B2' text-anchor='end'>x<tspan dy='2.5' font-size='70%'>1</tspan></text><circle cx='476.3' cy='96.0' r='5.0' fill='#0072B2' stroke='#0072B2' stroke-width='1.6'/><text x='492.3' y='112.0' font-size='15.75' fill='#0072B2' text-anchor='start'>x<tspan dy='2.5' font-size='70%'>2</tspan></text></g><g data-layer='parabola-vertex'><path d='M124.5 131.5 L131.0 137.6 L137.4 143.4 L143.8 149.0 L150.3 154.3 L156.7 159.3 L163.1 164.1 L169.6 168.7 L176.0 173.0 L182.4 177.1 L188.9 180.9 L195.3 184.4 L201.7 187.8 L208.2 190.8 L214.6 193.6 L221.0 196.2 L227.5 198.5 L233.9 200.6 L240.3 202.4 L246.7 203.9 L253.2 205.2 L259.6 206.3 L266.0 207.1 L272.5 207.7 L278.9 208.0 L285.3 208.0 L291.8 207.8 L298.2 207.4 L304.6 206.7 L311.1 205.8 L317.5 204.6 L323.9 203.1 L330.4 201.4 L336.8 199.5 L343.2 197.3 L349.7 194.9 L356.1 192.2 L362.5 189.2 L369.0 186.1 L375.4 182.6 L381.8 178.9 L388.2 175.0 L394.7 170.8 L401.1 166.4 L407.5 161.7 L414.0 156.7 L420.4 151.5 L426.8 146.1 L433.3 140.4 L439.7 134.5 L446.1 128.3 L452.6 121.8 L459.0 115.1 L465.4 108.2 L471.9 101.0 L478.3 93.6 L484.7 85.9 L491.2 77.9 L497.6 69.8 L504.0 61.3 L510.5 52.6' fill='none' stroke='#D55E00' stroke-width='2.4'/><text x='412.8' y='143.7' font-size='15.75' fill='#D55E00' text-anchor='end'>보간 포물선</text><line class='guide' x1='283.7' y1='208.0' x2='283.7' y2='258.0' stroke='#D55E00' stroke-width='1.4' stroke-dasharray='5 4'/><circle data-group='body' cx='283.7' cy='208.0' r='6.0' fill='#D55E00' stroke='#ffffff' stroke-width='1.8'/><text x='283.7' y='286.0' font-size='15.75' font-weight='600' fill='#D55E00' text-anchor='middle'>새 추정 꼭짓점 x<tspan dy='2.5' font-size='70%'>3</tspan></text></g></svg>",
+            "numericLabels": "intentional",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n7-parabolic-collinear",
+            "belief": "포물선 보간은 황금분할보다 빠르므로 언제나 단독으로 써도 안전하다고 생각합니다.",
+            "refute": "세 점 함숫값이 일직선에 가까우면 2차 항 계수가 0 에 수렴해 꼭짓점이 무한대로 날아갑니다.",
+            "why": "초수렴 속도만 보고 곡률 소멸 경계를 고려하지 않기 때문입니다.",
+            "model": "세 점의 구간을 지키는 확인 단계를 두고, 벗어나면 황금분할 한 단계로 대체하는 혼합(Brent) 전략을 씁니다.",
+            "note": "포물선 보간은 구간 이탈 시 황금분할 단계로 되돌리는 보호 조건이 필요합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-sec-parabolic-01",
+            "title": "포물선 보간과 골든섹션 탐색의 속도·안정성 대비",
+            "prompt": "포물선 보간이 골든섹션 탐색보다 빠르게 수렴하는 근거와, 단독으로 쓸 때 감수해야 하는 위험은 무엇인가요?",
+            "answer": "세 점의 함숫값으로 함수의 2차 곡률을 반영하므로 극값 근처에서 훨씬 빠르지만, 세 점이 일직선에 가깝거나 국소적으로 포물선과 다르면 꼭짓점이 멀리 튀어 발산할 수 있습니다."
+          },
+          {
+            "id": "wu-sec-parabolic-02",
+            "title": "2차 함수에 포물선 보간을 적용했을 때의 특징",
+            "prompt": "목적함수 \\(f(x)\\) 자체가 2차 다항식일 때, 임의의 서로 다른 세 점으로 포물선 보간을 한 번 수행하면 어떤 결과가 나오나요?",
+            "answer": "세 점을 지나는 포물선이 원함수 \\(f(x)\\)와 완전히 일치하므로, 단 한 번의 계산만으로 근사치가 아닌 정확한 참 극값 꼭짓점을 얻습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "포물선 보간 갱신 절차와 발산 경계 보호 전략",
+          "prompt": "도함수 없이 세 점의 함숫값으로 포물선 보간을 수행할 때, 꼭짓점 산출 원리와 세 점이 일직선에 가까울 때의 안전 대책을 고르시오.",
+          "slot1Label": "① 세 시험점으로 다음 후보를 얻는 원리",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "세 점을 지나는 유일한 2차 포물선을 세우고 그 꼭짓점을 새 후보로 채택"
+            },
+            {
+              "id": "b",
+              "label": "세 점 가운데 두 점만 이어 만든 할선 직선의 가로축 절편을 새 후보점으로 채택"
+            },
+            {
+              "id": "c",
+              "label": "세 시험점의 x좌표를 단순 산술평균한 중간 위치를 매 반복 새 후보점으로 채택"
+            }
+          ],
+          "slot2Label": "② 세 점이 거의 일직선이거나 꼭짓점이 구간 밖으로 튈 때의 조치",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "분모가 작아 불안정하거나 후보가 구간 밖이면 황금분할 단계로 돌아갑니다."
+            },
+            {
+              "id": "y",
+              "label": "꼭짓점 추정값을 그대로 받아들여 탐색 구간을 무한히 확장"
+            },
+            {
+              "id": "z",
+              "label": "세 점의 x좌표만 그대로 두고 함숫값 부호를 모두 반전"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "세 점이 거의 일직선이면 작은 오차에도 추정한 꼭짓점이 크게 움직일 수 있습니다. 구간 밖 후보는 곡률이 충분한 경우에도 생기므로 위치도 따로 검사합니다.",
+          "errMsg": "평평한 포물선이라도 축이 고정되어 있을 수 있습니다. 보간식의 수치 안정성과 후보의 위치를 모두 보세요."
+        },
+        "workedExample": {
+          "id": "we-ch07-parabolic",
+          "title": "3점 포물선 보간 꼭짓점 공식의 단계별 대입 계산",
+          "given": "세 점 \\((0, 5)\\), \\((2, 3)\\), \\((4, 9)\\)를 지나는 포물선의 꼭짓점 \\(x_3\\)을 포물선 보간 공식으로 구합니다.",
+          "objectives": [
+            "lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 공식 분자 \\(f(x_0)(x_1^2 - x_2^2) + f(x_1)(x_2^2 - x_0^2) + f(x_2)(x_0^2 - x_1^2)\\)에 대입하면 \\(5(4 - 16) + 3(16 - 0) + 9(0 - 4) = -60 + 48 - 36 =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "-48",
+              "explain": "세 항의 합 \\(-60 + 48 - 36 = -48\\)이 분자입니다."
+            },
+            {
+              "text": "2단계: 공식 분모 \\(2[f(x_0)(x_1 - x_2) + f(x_1)(x_2 - x_0) + f(x_2)(x_0 - x_1)]\\)에 대입하면 \\(2[5(-2) + 3(4) + 9(-2)] = 2(-16) =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "-32",
+              "explain": "괄호 안은 \\(-10 + 12 - 18 = -16\\)이므로 2를 곱하면 \\(-32\\)입니다."
+            },
+            {
+              "text": "3단계: 분자를 분모로 나누면 다음 꼭짓점 추정값은 \\(x_3 = \\frac{-48}{-32} =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "1.50",
+              "explain": "세 점을 지나는 포물선은 \\(f(x) = x^2 - 3x + 5\\)이며 꼭짓점은 정확히 \\(x = 1.50\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-multidim-overview",
+        "num": "7.5절",
+        "heading": "다차원 최적화 — 개관",
+        "topicTag": "다차원 최적화, 등고선도, 3차원 곡면, 좌표축 교대 탐색, 그래디언트와 헤시안",
+        "defaultAsset": "fig-07-multidim",
+        "assets": [
+          "fig-07-multidim",
+          "causal-ch07-opt"
+        ],
+        "beats": [
+          {
+            "id": "sec-multidim-overview-b1",
+            "anchor": "2변수 목적함수는 등고선도나 3차원 곡면으로 최솟값 위치를 눈으로 가늠할 수 있지만, 변수가 셋 이상이면 직접 시각화가 불가능해집니다.",
+            "prose": "실제 공학 설계 문제는 설계 변수가 하나가 아니라 온도, 압력, 치수 등 여럿인 **다차원 최적화**가 대부분입니다. 변수가 둘(\\(x, y\\))이면 지형도의 산과 계곡처럼 **등고선도(contour plot)**나 3차원 곡면(와이어프레임)으로 그려 최솟값이 놓인 골짜기를 눈으로 어림할 수 있습니다.\n\n예를 들어 \\(f(x, y) = (x - 1)^2 + 2(y + 2)^2\\)의 등고선은 두 제곱항이 모두 0이 되는 \\((1, -2)\\)를 중심으로 타원 모양으로 모이며 최솟값은 \\(0\\)입니다. 그러나 변수가 셋 이상으로 늘어나면 그래프 시각화가 더 이상 불가능하므로 수치 알고리즘에 의존해야 합니다.",
+            "stageState": {
+              "assetId": "fig-07-multidim",
+              "focusLayers": [
+                "contours"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-multidim-overview-b2",
+            "anchor": "다차원 최적화의 가장 직관적인 출발점은 나머지 변수를 고정하고 한 변수씩 1차원 탐색을 번갈아 수행하는 것이며, 실전에서는 그래디언트·헤시안 기반 전용 해법을 씁니다.",
+            "prose": "도판처럼 2변수 등고선 위에서 \\(y\\)를 고정한 채 \\(x\\) 방향으로 1차원 최소화를 수행하고, 이어서 \\(x\\)를 고정한 채 \\(y\\) 방향으로 1차원 최소화를 번갈아 수행하면 지그재그 경로를 따라 최소점 \\((2, 1)\\)로 다가갑니다.\n\n더 나아가 다변수 함수에서는 1계 도함수 조건 \\(f'=0\\)이 **그래디언트 영벡터**(\\(\\nabla f = \\mathbf{0}\\))로, 2계 도함수 곡률 판정이 **헤시안(Hessian) 행렬**로 확장됩니다. 실전에서는 Python SciPy의 다차원 최적화 함수(`minimize`)로 여러 변수를 동시에 다루는 전용 알고리즘을 호출합니다.",
+            "stageState": {
+              "assetId": "fig-07-multidim",
+              "focusLayers": [
+                "search-path"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-multidim-overview-b3",
+            "anchor": "다변수 탐색에서도 최급강하 방향(1차 기울기)과 다변수 뉴턴 방향(2차 곡률 반영)은 1차원 최적화의 발상을 그대로 확장한 구조입니다.",
+            "prose": "다변수 최적화 알고리즘은 크게 기울기만 쓰는 방법과 곡률까지 반영하는 방법으로 갈립니다. **최급강하 방향**은 현재 지점에서 가장 가파르게 내려가는 음의 그래디언트(\\(-\\nabla f\\)) 방향으로 전진하고, **다변수 뉴턴 방향**은 헤시안 행렬의 2차 곡률 정보까지 반영해 극값으로 성큼 도약합니다. 이처럼 다차원 최적화는 1차원 탐색과 도함수 판정의 원리를 여러 변수 공간으로 확장한 자연스러운 연장선입니다.",
+            "stageState": {
+              "assetId": "causal-ch07-opt",
+              "step": 3
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-07-multidim",
+            "kind": "illustrative",
+            "title": "등고선 위에서 한 변수씩 번갈아 수행하는 다차원 탐색",
+            "svg": "<svg data-gen='수치해석/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 17 640 331.5' role='img' aria-label='등고선(타원)이 점 (2, 1) 을 둘러싼 2변수 함수에서, 출발점 (0, 3) 에서 y 를 고정하고 x 로만 1차원 탐색(파랑 가로 화살표)한 뒤 x 를 고정하고 y 로 탐색(주황 세로 화살표)하기를 번갈아 하면 지그재그로 최소점에 다가간다'><g data-layer='contours'><line x1='64.0' y1='310.0' x2='341.0' y2='310.0' stroke='#3a4252' stroke-width='1.6'/><path d='M352.00 310.00 L341.00 315.50 L341.00 304.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='70.0' y1='316.0' x2='70.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M70.00 28.00 L75.50 39.00 L64.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='107.1' y1='310.0' x2='107.1' y2='316.0' stroke='#3a4252' stroke-width='1.4'/><text x='107.1' y='340.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><line x1='231.0' y1='310.0' x2='231.0' y2='316.0' stroke='#3a4252' stroke-width='1.4'/><text x='231.0' y='340.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>2</text><line x1='64.0' y1='211.0' x2='70.0' y2='211.0' stroke='#3a4252' stroke-width='1.4'/><text x='54.0' y='217.0' font-size='15.75' fill='#1f2933' text-anchor='end'>1</text><line x1='64.0' y1='87.1' x2='70.0' y2='87.1' stroke='#3a4252' stroke-width='1.4'/><text x='54.0' y='93.1' font-size='15.75' fill='#1f2933' text-anchor='end'>3</text><text x='362.0' y='316.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='84.0' y='34.0' font-size='15.75' fill='#1f2933' text-anchor='start'>y</text><path d='M248.8 193.1 L250.4 194.7 L252.0 196.4 L253.4 198.1 L254.9 199.9 L256.2 201.7 L257.5 203.5 L258.7 205.4 L259.9 207.2 L260.9 209.1 L261.9 211.0 L262.8 212.8 L263.6 214.7 L264.3 216.5 L264.9 218.4 L265.5 220.2 L265.9 222.0 L266.3 223.8 L266.5 225.5 L266.6 227.2 L266.7 228.8 L266.6 230.4 L266.5 232.0 L266.3 233.4 L265.9 234.9 L265.5 236.2 L264.9 237.5 L264.3 238.7 L263.6 239.9 L262.8 240.9 L261.9 241.9 L260.9 242.8 L259.9 243.6 L258.7 244.3 L257.5 244.9 L256.2 245.5 L254.9 245.9 L253.4 246.3 L252.0 246.5 L250.4 246.6 L248.8 246.7 L247.2 246.6 L245.5 246.5 L243.8 246.3 L242.0 245.9 L240.2 245.5 L238.4 244.9 L236.5 244.3 L234.7 243.6 L232.8 242.8 L231.0 241.9 L229.1 240.9 L227.2 239.9 L225.4 238.7 L223.5 237.5 L221.7 236.2 L219.9 234.9 L218.1 233.4 L216.4 232.0 L214.7 230.4 L213.1 228.8 L211.5 227.2 L209.9 225.5 L208.5 223.8 L207.0 222.0 L205.7 220.2 L204.4 218.4 L203.2 216.5 L202.0 214.7 L201.0 212.8 L200.0 211.0 L199.1 209.1 L198.3 207.2 L197.6 205.4 L197.0 203.5 L196.4 201.7 L196.0 199.9 L195.7 198.1 L195.4 196.4 L195.3 194.7 L195.2 193.1 L195.3 191.5 L195.4 189.9 L195.7 188.5 L196.0 187.0 L196.4 185.7 L197.0 184.4 L197.6 183.2 L198.3 182.0 L199.1 181.0 L200.0 180.0 L201.0 179.1 L202.0 178.3 L203.2 177.6 L204.4 177.0 L205.7 176.4 L207.0 176.0 L208.5 175.7 L209.9 175.4 L211.5 175.3 L213.1 175.2 L214.7 175.3 L216.4 175.4 L218.1 175.7 L219.9 176.0 L221.7 176.4 L223.5 177.0 L225.4 177.6 L227.2 178.3 L229.1 179.1 L231.0 180.0 L232.8 181.0 L234.7 182.0 L236.5 183.2 L238.4 184.4 L240.2 185.7 L242.0 187.0 L243.8 188.5 L245.5 189.9 L247.2 191.5 L248.8 193.1' fill='none' stroke='#8b929c' stroke-width='1.4'/><path d='M266.7 175.2 L269.9 178.5 L273.0 181.9 L275.9 185.3 L278.8 188.9 L281.5 192.5 L284.1 196.1 L286.5 199.8 L288.8 203.5 L290.9 207.2 L292.9 211.0 L294.6 214.7 L296.3 218.4 L297.7 222.1 L298.9 225.8 L300.0 229.5 L300.9 233.0 L301.6 236.6 L302.0 240.0 L302.3 243.4 L302.4 246.7 L302.3 249.9 L302.0 253.0 L301.6 255.9 L300.9 258.8 L300.0 261.5 L298.9 264.1 L297.7 266.5 L296.3 268.8 L294.6 270.9 L292.9 272.9 L290.9 274.6 L288.8 276.3 L286.5 277.7 L284.1 278.9 L281.5 280.0 L278.8 280.9 L275.9 281.6 L273.0 282.0 L269.9 282.3 L266.7 282.4 L263.4 282.3 L260.0 282.0 L256.6 281.6 L253.0 280.9 L249.5 280.0 L245.8 278.9 L242.1 277.7 L238.4 276.3 L234.7 274.6 L231.0 272.9 L227.2 270.9 L223.5 268.8 L219.8 266.5 L216.1 264.1 L212.5 261.5 L208.9 258.8 L205.3 255.9 L201.9 253.0 L198.5 249.9 L195.2 246.7 L192.0 243.4 L188.9 240.0 L186.0 236.6 L183.1 233.0 L180.4 229.5 L177.8 225.8 L175.4 222.1 L173.1 218.4 L171.0 214.7 L169.0 211.0 L167.3 207.2 L165.7 203.5 L164.2 199.8 L163.0 196.1 L161.9 192.5 L161.0 188.9 L160.4 185.3 L159.9 181.9 L159.6 178.5 L159.5 175.2 L159.6 172.0 L159.9 168.9 L160.4 166.0 L161.0 163.1 L161.9 160.4 L163.0 157.8 L164.2 155.4 L165.7 153.1 L167.3 151.0 L169.0 149.0 L171.0 147.3 L173.1 145.7 L175.4 144.2 L177.8 143.0 L180.4 141.9 L183.1 141.0 L186.0 140.4 L188.9 139.9 L192.0 139.6 L195.2 139.5 L198.5 139.6 L201.9 139.9 L205.3 140.4 L208.9 141.0 L212.5 141.9 L216.1 143.0 L219.8 144.2 L223.5 145.7 L227.2 147.3 L231.0 149.0 L234.7 151.0 L238.4 153.1 L242.1 155.4 L245.8 157.8 L249.5 160.4 L253.0 163.1 L256.6 166.0 L260.0 168.9 L263.4 172.0 L266.7 175.2' fill='none' stroke='#cfd4da' stroke-width='1.4'/><path d='M284.6 157.3 L289.3 162.3 L294.0 167.3 L298.4 172.5 L302.7 177.8 L306.8 183.2 L310.6 188.7 L314.3 194.2 L317.7 199.7 L320.9 205.3 L323.8 211.0 L326.5 216.6 L328.9 222.2 L331.1 227.7 L332.9 233.2 L334.5 238.7 L335.8 244.1 L336.9 249.4 L337.6 254.6 L338.0 259.6 L338.2 264.6 L338.0 269.3 L337.6 274.0 L336.9 278.4 L335.8 282.7 L334.5 286.8 L332.9 290.6 L331.1 294.3 L328.9 297.7 L326.5 300.9 L323.8 303.8 L320.9 306.5 L317.7 308.9 L314.3 311.1 L310.6 312.9 L306.8 314.5 L302.7 315.8 L298.4 316.9 L294.0 317.6 L289.3 318.0 L284.6 318.2 L279.6 318.0 L274.6 317.6 L269.4 316.9 L264.1 315.8 L258.7 314.5 L253.2 312.9 L247.7 311.1 L242.2 308.9 L236.6 306.5 L231.0 303.8 L225.3 300.9 L219.7 297.7 L214.2 294.3 L208.7 290.6 L203.2 286.8 L197.8 282.7 L192.5 278.4 L187.3 274.0 L182.3 269.3 L177.3 264.6 L172.6 259.6 L167.9 254.6 L163.5 249.4 L159.2 244.1 L155.1 238.7 L151.3 233.2 L147.6 227.7 L144.2 222.2 L141.0 216.6 L138.1 211.0 L135.4 205.3 L133.0 199.7 L130.9 194.2 L129.0 188.7 L127.4 183.2 L126.1 177.8 L125.1 172.5 L124.3 167.3 L123.9 162.3 L123.7 157.3 L123.9 152.6 L124.3 147.9 L125.1 143.5 L126.1 139.2 L127.4 135.1 L129.0 131.3 L130.9 127.6 L133.0 124.2 L135.4 121.0 L138.1 118.1 L141.0 115.4 L144.2 113.0 L147.6 110.9 L151.3 109.0 L155.1 107.4 L159.2 106.1 L163.5 105.1 L167.9 104.3 L172.6 103.9 L177.3 103.7 L182.3 103.9 L187.3 104.3 L192.5 105.1 L197.8 106.1 L203.2 107.4 L208.7 109.0 L214.2 110.9 L219.7 113.0 L225.3 115.4 L231.0 118.1 L236.6 121.0 L242.2 124.2 L247.7 127.6 L253.2 131.3 L258.7 135.1 L264.1 139.2 L269.4 143.5 L274.6 147.9 L279.6 152.6 L284.6 157.3' fill='none' stroke='#cfd4da' stroke-width='1.4'/></g><g data-layer='search-path'><line x1='107.1' y1='87.1' x2='159.0' y2='87.1' stroke='#0072B2' stroke-width='2.0'/><path d='M169.05 87.14 L159.05 92.14 L159.05 82.14 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='169.0' y1='87.1' x2='169.0' y2='170.0' stroke='#D55E00' stroke-width='2.0'/><path d='M169.05 180.00 L164.05 170.00 L174.05 170.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><line x1='169.0' y1='180.0' x2='205.5' y2='180.0' stroke='#0072B2' stroke-width='2.0'/><path d='M215.48 180.00 L205.48 185.00 L205.48 175.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><path d='M215.5 179.0 L215.5 204.2' fill='none' stroke='#D55E00' stroke-width='2'/><path d='M214.5 203.2 L228.1 203.2' fill='none' stroke='#0072B2' stroke-width='2'/><path d='M227.1 202.2 L227.1 210.0' fill='none' stroke='#D55E00' stroke-width='2'/><circle cx='107.1' cy='87.1' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='231.0' cy='211.0' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='390.0' y='150.0' font-size='15.75' fill='#0072B2' text-anchor='start'>가로 화살표: x 탐색 (y 고정)</text><text x='390.0' y='178.0' font-size='15.75' fill='#D55E00' text-anchor='start'>세로 화살표: y 탐색 (x 고정)</text><text x='107.1' y='73.2' font-size='15.75' fill='#3a4252' text-anchor='middle'>출발</text><text x='330.0' y='146.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>최소 (2, 1)</text></g></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-sec-multidim-01",
+            "title": "2변수 시각화 방법과 3변수 이상의 한계",
+            "prompt": "2변수 목적함수의 최솟값 영역을 눈으로 가늠할 때 쓰는 대표적인 시각화 도구 두 가지는 무엇이며, 변수가 3개 이상일 때는 어떤 제약이 생기나요?",
+            "answer": "등고선도(contour plot)와 3차원 곡면(와이어프레임)을 쓰며, 변수가 3개 이상이면 4차원 이상이 되어 직접 시각화가 불가능합니다."
+          },
+          {
+            "id": "wu-sec-multidim-02",
+            "title": "1차원 임계점 조건의 다차원 일반화",
+            "prompt": "1차원 최적화의 \\(f'(x) = 0\\)과 \\(f''(x)\\) 곡률 판정은 다변수 함수 \\(f(x_1, \\cdots, x_n)\\)에서 각각 무엇으로 일반화되나요?",
+            "answer": "1계 도함수 조건은 모든 편미분이 0인 그래디언트 조건 \\(\\nabla f = \\mathbf{0}\\)으로, 2계 도함수 곡률 판정은 2계 편미분을 모은 헤시안(Hessian) 행렬로 일반화됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "다변수 포텐셜 표면의 탐색 방향 특성 판별",
+          "prompt": "매끄러운 2변수 목적함수 등고선 위에서 최급강하 방향과 다변수 뉴턴 방향의 이동 원리를 올바르게 연결하시오.",
+          "slot1Label": "① 최급강하(steepest descent) 방향의 이동 원리",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "현재 위치에서 가장 가파른 내리막인 음의 그래디언트(−∇f) 방향으로 전진"
+            },
+            {
+              "id": "b",
+              "label": "현재 점의 등고선에 접하는 방향을 따라 높이가 같은 등고선 위를 계속 순환하며 이동"
+            },
+            {
+              "id": "c",
+              "label": "좌표축과 45도 대각선 방향으로만 고정 보폭을 유지하며 경사 방향 계산 없이 전진"
+            }
+          ],
+          "slot2Label": "② 다변수 뉴턴 방향이 추가로 활용하는 정보",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "2계 편미분으로 구성된 헤시안(Hessian) 행렬의 곡률 정보를 반영해 도약"
+            },
+            {
+              "id": "y",
+              "label": "각 좌표축 방향의 함숫값 부호 변화만 확인해 탐색 영역을 절반씩 이등분하며 축소"
+            },
+            {
+              "id": "z",
+              "label": "도함수나 곡률 행렬 없이 주위 세 점의 함숫값 평균 위치를 계산해 그 지점으로 이동"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "최급강하는 1차 기울기(음의 그래디언트) 방향을, 다변수 뉴턴법은 2차 곡률(헤시안 행렬)까지 함께 반영해 극값으로 접근합니다.",
+          "errMsg": "등고선 접선 방향은 함수값이 변하지 않는 방향이므로 최급강하는 등고선에 수직인 음의 그래디언트 방향이며, 뉴턴법은 헤시안 곡률을 활용합니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-numeth-golden-ratio",
+        "sectionRef": "sec-golden-ratio",
+        "kind": "derivation",
+        "topic": "황금비",
+        "name": "유클리드의 정의에서 황금비의 값을 얻는다",
+        "latex": "\\phi = \\frac{1 + \\sqrt{5}}{2}",
+        "appliesTo": "선분을 큰 부분과 작은 부분으로 나눌 때, 전체 대 큰 부분의 비가 큰 부분 대 작은 부분의 비와 같아지는 값입니다.",
+        "assumptions": [
+          "두 부분의 길이가 모두 양수입니다"
+        ],
+        "variables": {
+          "\\ell_1": "나눈 두 부분 중 큰 부분의 길이",
+          "\\ell_2": "나눈 두 부분 중 작은 부분의 길이",
+          "\\phi": "황금비"
+        },
+        "derivationSteps": [
+          {
+            "text": "유클리드의 정의를 식으로 씁니다.",
+            "equations": [
+              "\\frac{\\ell_1 + \\ell_2}{\\ell_1} = \\frac{\\ell_1}{\\ell_2} = \\phi"
+            ]
+          },
+          {
+            "text": "\\(\\frac{\\ell_1 + \\ell_2}{\\ell_1}\\)을 두 항으로 나눕니다.",
+            "equations": [
+              "\\frac{\\ell_1}{\\ell_1} + \\frac{\\ell_2}{\\ell_1} = 1 + \\frac{\\ell_2}{\\ell_1} = \\phi"
+            ]
+          },
+          {
+            "text": "둘째 등식 \\(\\frac{\\ell_1}{\\ell_2} = \\phi\\)에서 \\(\\frac{\\ell_2}{\\ell_1} = \\frac{1}{\\phi}\\)이므로, 이것을 대입합니다.",
+            "equations": [
+              "1 + \\frac{1}{\\phi} = \\phi"
+            ]
+          },
+          {
+            "text": "양변에 \\(\\phi\\)를 곱해 분수를 없앱니다.",
+            "equations": [
+              "\\phi + 1 = \\phi^2",
+              "\\phi^2 - \\phi - 1 = 0"
+            ]
+          },
+          {
+            "text": "이차방정식의 근의 공식을 적용합니다. 길이의 비이므로 양의 근만 취합니다.",
+            "equations": [
+              "\\phi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.61803"
+            ]
+          }
+        ],
+        "notes": "이 값의 역수 \\(\\frac{1}{\\phi}\\)는 약 0.61803으로, 골든섹션 탐색에서 구간을 줄이는 비율이 바로 이 값입니다."
+      },
+      {
+        "id": "f-numeth-parabolic-interp",
+        "sectionRef": "sec-parabolic",
+        "kind": "derivation",
+        "topic": "포물선 보간",
+        "name": "세 점을 지나는 포물선의 꼭짓점에서 다음 추정을 얻는다",
+        "latex": "f(x) \\approx ax^2 + bx + c",
+        "appliesTo": "세 초기 추정과 그 함숫값으로 포물선을 세우고, 그 포물선의 극값을 다음 추정으로 삼는 절차입니다.",
+        "assumptions": [
+          "세 점이 서로 다른 x값을 가집니다",
+          "그 구간에서 함수가 대체로 포물선 모양을 띱니다"
+        ],
+        "variables": {
+          "x_1, x_2, x_3": "세 초기 추정",
+          "a, b, c": "포물선의 계수",
+          "x_4": "포물선의 꼭짓점(다음 추정)"
+        },
+        "derivationSteps": [
+          {
+            "text": "세 점 \\((x_1, f(x_1))\\), \\((x_2, f(x_2))\\), \\((x_3, f(x_3))\\)을 모두 지나는 2차 다항식을 가정합니다.",
+            "equations": [
+              "f(x) \\approx ax^2 + bx + c"
+            ]
+          },
+          {
+            "text": "세 점의 좌표를 대입하면 a, b, c에 대한 세 개의 방정식이 나오고, 이를 풀면 세 계수가 세 점의 좌표만으로 결정됩니다.",
+            "equations": [
+              "f(x_1) = ax_1^2 + bx_1 + c",
+              "f(x_2) = ax_2^2 + bx_2 + c",
+              "f(x_3) = ax_3^2 + bx_3 + c"
+            ]
+          },
+          {
+            "text": "포물선의 극값은 그 도함수가 0이 되는 지점입니다.",
+            "equations": [
+              "\\frac{d}{dx}(ax^2 + bx + c) = 2ax + b = 0"
+            ]
+          },
+          {
+            "text": "x에 대해 정리합니다.",
+            "equations": [
+              "x_4 = -\\frac{b}{2a}"
+            ]
+          },
+          {
+            "text": "a, b 가 세 점 좌표로 정해지므로 다음 추정도 세 점만으로 계산됩니다.",
+            "equations": []
+          }
+        ],
+        "notes": "실제로는 a, b 를 따로 구하지 않고 세 점 좌표를 바로 넣는 정리된 공식을 씁니다."
+      },
+      {
+        "id": "f-numeth07-summary",
+        "kind": "summary",
+        "topic": "최적화",
+        "name": "황금비 탐색과 포물선 보간의 식",
+        "appliesTo": "황금분할 탐색의 내부 점을 잡거나 포물선 보간으로 극값 근처를 추정할 때",
+        "latex": [
+          "\\frac{\\ell_1 + \\ell_2}{\\ell_1} = \\frac{\\ell_1}{\\ell_2} = \\phi",
+          "\\phi = \\frac{1 + \\sqrt{5}}{2}",
+          "x_1 = x_l + d, \\quad x_2 = x_u - d, \\quad d = (\\phi - 1)(x_u - x_l)",
+          "f(x) \\approx ax^2 + bx + c"
+        ],
+        "variables": {
+          "\\ell_1": "나눈 두 부분 중 큰 부분의 길이",
+          "\\ell_2": "나눈 두 부분 중 작은 부분의 길이",
+          "\\phi": "황금비",
+          "x_l, x_u": "탐색 구간의 아래끝과 위끝",
+          "x_1, x_2": "구간 안의 두 내부 점",
+          "d": "끝에서 내부 점까지의 거리",
+          "a, b, c": "세 점을 지나는 포물선의 계수"
+        },
+        "derivationSteps": [
+          "전체 대 큰 부분의 비가 큰 부분 대 작은 부분의 비와 같게 하는 값이 황금비입니다.",
+          "이 비로 두 내부 점을 잡으면 구간을 줄일 때 한 점을 다시 쓸 수 있습니다.",
+          "포물선 보간은 세 점을 지나는 이차식의 꼭짓점을 다음 추정으로 삼습니다."
+        ],
+        "notes": "황금비 탐색은 한 점을 다음 반복에 다시 쓰므로 반복마다 함수 평가가 한 번 듭니다.",
+        "assumptions": [
+          "구간 안에 극값이 하나(단봉)라고 전제"
+        ]
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch07-p01",
+      "section": "sec-optima-vs-roots",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "함수 \\(f(x) = x^2 - 4x + 1\\) 에 대해 \\(f'(x)\\) 와 \\(f''(x)\\) 를 구하고, 임계점(\\(f'(x) = 0\\) 인 점)이 최솟값인지 최댓값인지 판정하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: 임계점 \\(x^*\\), 극값 종류 판정\n조건: \\(f(x) = x^2 - 4x + 1\\)\n기호: \\(x^*\\): \\(f'(x^*) = 0\\)을 만족하는 정류점\n➜ 1계 도함수를 구합니다\n f'(x) = ___BLANK_1___\n➜ f'(x)=0을 풀어 임계점을 구합니다\n x = \\frac{4}{2} = ___BLANK_2___\n➜ 2계 도함수의 부호로 판정합니다\n f''(x) = ___BLANK_3___, 판정 = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(x^2\\)의 도함수는 \\(2x\\)이고, \\(-4x\\)의 도함수는 -4입니다",
+          "answer": "2x - 4",
+          "explanation": "\\(f'(x) = 2x - 4\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "2x-4=0을 풉니다",
+          "answer": "2.00",
+          "explanation": "\\(2x - 4 = 0\\)에서 \\(x = 2.00\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "2x-4을 한 번 더 미분합니다",
+          "answer": "2",
+          "explanation": "\\(f''(x) = 2\\)이고, x에 무관하게 항상 양수입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "2계 도함수가 양수이면 최솟값입니다",
+          "answer": "최솟값",
+          "explanation": "\\(f''(x) > 0\\)이므로 이 임계점은 최솟값입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "기준 ⑷ — 도함수를 구하고 부호를 판정하는 계산이라 그림이 값을 만들지 않는다.",
+      "ramp": 1,
+      "objectives": [
+        "lo1"
+      ]
+    },
+    {
+      "id": "ch07-p02",
+      "section": "sec-golden-ratio",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 영문 문항이다 — 10 − 6.18 뺄셈 하나의 손셈이고 3.82 는 주어진 값 자릿수를 따른 것이다"
+      },
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "유클리드의 황금비 정의에 따라 전체 선분의 길이가 10 이고 큰 부분의 길이가 6.18 일 때, 작은 부분의 길이를 같은 정밀도로 구하시오.",
+      "diagrams": [
+        {
+          "id": "fig-ch07-p02",
+          "kind": "illustrative",
+          "title": "전체 10, 큰 부분 6.18 인 선분",
+          "rationale": "황금비 정의(전체 : 큰 부분 = 큰 부분 : 작은 부분)가 선분 나누기라는 것을 지문의 두 길이로 보인다. 작은 부분은 물음표.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 73 640 201.5' role='img' aria-label='길이 10 인 선분을 큰 부분 6.18(파랑)과 작은 부분(주황, 물음표)으로 나눈 그림. 황금비 정의는 전체 대 큰 부분이 큰 부분 대 작은 부분과 같다는 것이다'><line x1='90.0' y1='150.0' x2='374.3' y2='150.0' stroke='#0072B2' stroke-width='5'/><line x1='374.3' y1='150.0' x2='550.0' y2='150.0' stroke='#D55E00' stroke-width='5'/><circle cx='90.0' cy='150.0' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='374.3' cy='150.0' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='550.0' cy='150.0' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><path d='M90.0 110.0 L90.0 102.0 L550.0 102.0 L550.0 110.0' fill='none' stroke='#3a4252' stroke-width='1.6'/><text x='320.0' y='90.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>전체 10</text><path d='M90.0 190.0 L90.0 198.0 L374.3 198.0 L374.3 190.0' fill='none' stroke='#0072B2' stroke-width='1.6'/><text x='232.1' y='224.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>큰 부분 6.18</text><path d='M374.3 190.0 L374.3 198.0 L550.0 198.0 L550.0 190.0' fill='none' stroke='#D55E00' stroke-width='1.6'/><text x='462.1' y='224.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>작은 부분 <tspan id='fig-ch07-p02-slot'>?</tspan></text><text x='320.0' y='266.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>전체 : 큰 부분 = 큰 부분 : 작은 부분</text></svg>"
+        }
+      ],
+      "solutionTemplate": "구할 것: 작은 구간 길이 \\(\\ell_2\\)\n조건: \\(L = 10\\), \\(\\ell_1 = 6.18\\)\n기호: \\(L\\): 전체 선분 길이 · \\(\\ell_1\\): 큰 구간 · \\(\\ell_2\\): 작은 구간\n➜ 전체에서 큰 부분을 뺍니다\n 작은 부분 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "figureSlot": "fig-ch07-p02-slot",
+          "hint": "10에서 6.18을 뺍니다",
+          "answer": "3.82",
+          "explanation": "\\(10 - 6.18 = 3.82\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "ramp": 1,
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch07-p-gs-basic",
+      "section": "sec-golden-section-search",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "구간 \\([x_l, x_u] = [1, 4]\\) 에서 황금비 역수 \\(\\phi - 1 \\approx 0.6180\\) 를 쓸 때 골든섹션 탐색의 첫 이동 거리 \\(d = (\\phi - 1)(x_u - x_l)\\) 을 유효숫자 4자리로 구하시오.",
+      "solutionTemplate": "구할 것: 이동 거리 \\(d\\)\n\\(d = (\\phi - 1)(x_u - x_l) = 0.6180(4 - 1) =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "구간 폭 3에 황금비 역수 0.6180을 곱합니다.",
+          "answer": "1.854",
+          "explanation": "\\(0.61803 \\times 3 = 1.8541 \\approx 1.854\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 황금비 구간 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch07-p-parab-basic",
+      "section": "sec-parabolic",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "세 점 \\((0, 3)\\), \\((1, 1)\\), \\((2, 2)\\) 를 지나는 포물선의 꼭짓점 \\(x_3\\) 좌표를 유효숫자 4자리로 구하시오.",
+      "solutionTemplate": "구할 것: 꼭짓점 \\(x_3\\)\n\\(f(x) = 1.5x^2 - 3.5x + 3\\) → \\(x_3 = -\\frac{b}{2a} = \\frac{3.5}{3} =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "\\(a = 1.5\\), \\(b = -3.5\\) 를 꼭짓점 공식에 넣습니다.",
+          "answer": "1.167",
+          "explanation": "\\(\\frac{3.5}{3} \\approx 1.167\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 세 점 포물선 꼭짓점 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo4"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch07-q01",
+      "difficulty": "basic",
+      "prompt": "함수 \\(f(x) = x^2 - 4x + 1\\)과 구간 \\([0, 5]\\)에 골든섹션 탐색을 한 번 수행하여 두 내부점 \\(x_1, x_2\\)와 각 함숫값을 구하고, 어느 부분 구간이 남는지 판정하시오.",
+      "answer": "남는 구간: [0, 3.09] (f(x_2)가 더 작음)\n\nx_1은 3.09, f(x_1)은 -1.81입니다\n\nx_2는 1.910, f(x_2)는 -2.99입니다",
+      "solutionOutline": [
+        "조건은 \\(f(x)=x^2-4x+1\\), 구간 [0, 5.00]이고, 구할 것은 골든섹션 탐색의 첫 반복입니다.",
+        {
+          "text": "d를 구합니다.",
+          "equations": [
+            "d = 0.61803(5.00 - 0) = 3.09"
+          ]
+        },
+        {
+          "text": "두 내부점을 구합니다.",
+          "equations": [
+            "x_1 = 0 + 3.09 = 3.09",
+            "x_2 = 5.00 - 3.09 = 1.910"
+          ]
+        },
+        {
+          "text": "두 점에서의 함숫값을 구합니다.",
+          "equations": [
+            "f(3.09) = 3.09^2 - 4(3.09) + 1 = -1.81",
+            "f(1.910) = 1.910^2 - 4(1.910) + 1 = -2.99"
+          ]
+        },
+        "확인 — f(x_2) < f(x_1) 이라 최솟값은 [0, 3.09] 에 있고, 참값 x=2 가 실제로 그 안에 있습니다."
+      ],
+      "relatedFormulas": [
+        "f-numeth-golden-ratio"
+      ],
+      "figureMode": "given",
+      "figureSlots": [
+        {
+          "slot": "fig-ch07-q01-slot",
+          "value": "3.09"
+        },
+        {
+          "slot": "fig-ch07-q01-slot2",
+          "value": "1.910"
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-ch07-q01",
+          "kind": "illustrative",
+          "title": "구간 [0, 5] 위의 x₁ = x_l + d, x₂ = x_u − d",
+          "rationale": "황금분할 탐색의 두 내부점이 양 끝에서 같은 거리 d 만큼 들어온 자리라는 것을 수직선으로 보인다. 함수 곡선을 안 그려 어느 쪽 구간이 남는지(답)는 그림에서 안 보인다.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 31 640 203.5' role='img' aria-label='구간 [0, 5] 의 수직선. 왼끝에서 오른쪽으로 d 만큼 간 자리가 x₁(파랑), 오른끝에서 왼쪽으로 d 만큼 간 자리가 x₂(주황)이다. d 는 구간 길이의 (φ − 1) 배이고 두 점의 값과 함숫값은 문항이 묻는다'><line x1='100.0' y1='150.0' x2='540.0' y2='150.0' stroke='#3a4252' stroke-width='2.4'/><circle cx='100.0' cy='150.0' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='540.0' cy='150.0' r='5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='408.0' cy='150.0' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='232.0' cy='150.0' r='5.5' fill='#D55E00' stroke='#D55E00' stroke-width='1.8'/><text x='100.0' y='182.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>x<tspan dy='2.5' font-size='84%'>l</tspan><tspan dy='-2.5'> = 0</tspan></text><text x='540.0' y='182.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>x<tspan dy='2.5' font-size='84%'>u</tspan><tspan dy='-2.5'> = 5</tspan></text><text x='408.0' y='182.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>x<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5'> = </tspan><tspan id='fig-ch07-q01-slot'>?</tspan></text><text x='232.0' y='182.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>x<tspan dy='2.5' font-size='70%'>2</tspan><tspan dy='-2.5'> = </tspan><tspan id='fig-ch07-q01-slot2'>?</tspan></text><line x1='100.0' y1='100.0' x2='397.0' y2='100.0' stroke='#0072B2' stroke-width='1.8'/><path d='M408.00 100.00 L397.00 105.50 L397.00 94.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='254.0' y='88.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>d</text><line x1='540.0' y1='60.0' x2='243.0' y2='60.0' stroke='#D55E00' stroke-width='1.8'/><path d='M232.00 60.00 L243.00 54.50 L243.00 65.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='386.0' y='48.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>d</text><text x='320.0' y='226.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>d 는 구간 길이의 (φ − 1) 배</text></svg>"
+        }
+      ],
+      "ramp": 3,
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch07-q02",
+      "difficulty": "intermediate",
+      "prompt": "함수 \\(f(x) = x^2 - 4x + 1\\)에 세 초기 추정값 \\(x_1 = 0,\\ x_2 = 1,\\ x_3 = 5\\)(\\(f(0) = 1,\\ f(1) = -2,\\ f(5) = 6\\))로 포물선 보간을 적용합니다. 참 최솟값 \\(x = 2\\)가 임계점 조건 \\(f'(x) = 0\\)을 만족함을 확인한 뒤, 보간 공식을 직접 계산하지 않고도 이 세 점을 지나는 포물선이 왜 정확히 그 최솟값에 도달하는지 설명하시오.",
+      "answer": "임계점 확인: \\(f'(x)=2x-4\\), \\(f'(2)=0\\)\n\n까닭: f(x) 자체가 이차함수라 세 점을 지나는 포물선이 f(x)와 완전히 일치합니다\n\n결론: 포물선의 꼭짓점은 근사가 아니라 정확히 참값 x=2",
+      "solutionOutline": [
+        "조건은 \\(f(x)=x^2-4x+1\\)과 세 초기 추정 0, 1, 5이고, 구할 것은 참값이 임계점 조건을 만족하는지의 확인과 포물선 보간이 정확한 이유입니다.",
+        {
+          "text": "도함수를 구하고 x=2를 대입합니다.",
+          "equations": [
+            "f'(x) = 2x - 4",
+            "f'(2) = 2(2) - 4 = 0"
+          ]
+        },
+        "그래서 x=2가 임계점입니다.",
+        "f(x) 자체가 이차함수라, 어떤 세 점을 지나는 포물선도 f(x) 자신과 같습니다.",
+        "확인 — 일반 함수에서는 근사지만 이차함수에서는 정확하고, 매끄러운 함수가 극값 근처에서 이차함수로 잘 근사되는 까닭도 이것입니다."
+      ],
+      "relatedFormulas": [
+        "f-numeth-parabolic-interp"
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-ch07-q02",
+          "kind": "illustrative",
+          "title": "포물선 보간의 세 시작점과 참 최솟값 x = 2",
+          "rationale": "지문의 세 점과 참 최솟값 자리만 찍는다. 세 점을 지나는 포물선을 그리면 f 와 겹친다는 답이 드러나 그리지 않았다.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 7 640 283.5' role='img' aria-label='포물선 보간의 세 시작점 (0, 1), (1, −2), (5, 6)(파랑)과 참 최솟값 자리 x = 2(주황 파선). 세 점을 지나는 포물선이 어디에 놓이는지는 문항이 묻는다'><line x1='104.0' y1='203.6' x2='521.0' y2='203.6' stroke='#3a4252' stroke-width='1.6'/><path d='M532.00 203.64 L521.00 209.14 L521.00 198.14 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='110.0' y1='286.0' x2='110.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 18.00 L115.50 29.00 L104.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='542.0' y='209.6' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='124.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='start'>f(x)</text><line class='guide' x1='268.7' y1='277.8' x2='268.7' y2='81.5' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><text x='276.7' y='71.1' font-size='15.75' fill='#D55E00' text-anchor='start'>참 최솟값 x = 2</text><circle cx='141.7' cy='181.8' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='205.2' cy='247.3' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='459.2' cy='72.7' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='191.2' y='253.3' font-size='15.75' fill='#0072B2' text-anchor='end'>(1, −2)</text><text x='445.2' y='78.7' font-size='15.75' fill='#0072B2' text-anchor='end'>(5, 6)</text><text x='173.1' y='167.9' font-size='15.75' fill='#0072B2' text-anchor='middle'>(0, 1)</text></svg>"
+        }
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch07-cp01",
+      "section": "sec-multidim-overview",
+      "checkpoint": {
+        "range": "1~5절",
+        "minutes": 10,
+        "sections": [
+          "sec-optima-vs-roots",
+          "sec-golden-ratio",
+          "sec-golden-section-search",
+          "sec-parabolic",
+          "sec-multidim-overview"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "prompt": "단봉 구간 \\([0, 5]\\)에서 함수 \\(f(x) = x^2 - 6x + 10\\)의 최솟값을 찾습니다. (a) \\(R \\approx 0.61803\\)(\\(R^2 = 1 - R\\))을 써서 골든섹션 탐색 3회 반복 후의 잔여 구간 폭 \\(\\Delta x_3\\)과 총 함수 평가 횟수를 구하시오. (b) 세 점 \\(x = 0, 2, 5\\)(\\(f = 10, 2, 5\\))로부터 포물선 보간 꼭짓점 \\(x_3\\)을 직접 계산하시오. (c) 단봉성 가정이 필요한 까닭과, 다차원 최적화에서 \\(f' = 0\\) 조건이 어떻게 확장되는지 설명하시오.",
+      "answer": "(a) 3회 반복 후 잔여 구간 폭은 \\(\\Delta x_3 = R^3\\Delta x_0 \\approx 1.180\\)이며, 내부점 1회 재사용 덕분에 총 함수 평가는 4회(\\(n + 1\\))입니다. (b) 포물선 보간 꼭짓점은 \\(x_3 = 3.00\\)이며 \\(f''(3) = 2 > 0\\)이므로 극소점입니다. (c) 다봉 구간에서는 내부점 비교가 전역 극값을 포함한 쪽을 잘라 버릴 수 있으며, 다차원 최적화에서는 \\(\\nabla f = \\mathbf{0}\\) 조건과 헤시안(Hessian) 행렬로 확장합니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 황금비 항등식 R² = 1 - R로부터 R³ = R(1 - R) = 2R - 1을 얻어 3회 반복 후 잔여 폭을 계산합니다.",
+          "equations": [
+            "\\Delta x_3 = R^3\\Delta x_0 = (2R - 1)(5) = (2 \\times 0.618034 - 1)(5) = 0.236068(5) \\approx 1.180"
+          ]
+        },
+        "(a) 첫 반복에 내부점 2개를 계산하고 이후 매 반복마다 1개만 새로 계산하므로 총 \\(3 + 1 = 4\\)회 평가합니다.",
+        {
+          "text": "(b) 세 점 (0,10), (2,2), (5,5)의 포물선 보간 꼭짓점과 2계 도함수를 확인합니다.",
+          "equations": [
+            "x_3 = \\frac{10(4-25) + 2(25-0) + 5(0-4)}{2[10(2-5) + 2(5-0) + 5(0-2)]} = \\frac{-210 + 50 - 20}{2(-30 + 10 - 10)} = \\frac{-180}{-60} = 3.00",
+            "f'(3) = 2(3) - 6 = 0,\\quad f''(3) = 2 > 0\\ (\\text{극소})"
+          ]
+        },
+        "(종합) 원래 함수가 2차 포물선이므로 3점 포물선 보간이 단 1회에 정확한 극소점 3.00을 찾았습니다."
+      ],
+      "noDiagramReason": "골든섹션 잔여 폭 계산과 3점 포물선 보간 꼭짓점 산출 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "objectives": [
+        "lo1",
+        "lo3",
+        "lo4",
+        "lo5"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch07-q03",
+      "difficulty": "advanced",
+      "prompt": "닫힌 구간에서 연속인 함수가 구간 내부에 두 곳의 극소점을 갖습니다. 전체 구간에 골든섹션 탐색이나 포물선 보간을 곧바로 적용하면 전역 최솟값을 놓칠 수 있는 이유를 설명하고, 전역 최솟값을 찾는 데 이 방법들을 활용하는 전략을 서술하시오.",
+      "answer": "두 골짜기 중 한 곳만 찾으면 더 낮은 후보를 놓칠 수 있습니다. 각 극소점을 포함하는 단봉 구간을 확인해 따로 탐색하고, 두 극솟값과 원래 구간 양 끝의 함숫값까지 비교합니다.",
+      "solutionOutline": [
+        "두 골짜기가 함께 있으면 한쪽을 좁혀 가는 과정에서 더 깊은 골짜기를 버릴 수 있습니다.",
+        "그래프나 증분 탐색으로 두 골짜기의 대략적인 위치를 찾습니다. 표본만으로 좁은 골짜기가 없다고 단정할 수 없습니다.",
+        "도함수의 부호 등으로 각 극소점 앞에서 감소하고 뒤에서 증가하는 구간을 확인합니다. 각 구간에서 골든섹션 탐색을 하거나, 안쪽 점이 양옆보다 낮은 세 점으로 포물선 보간을 시작합니다.",
+        "연속함수는 닫힌 구간에서 최솟값을 갖습니다. 두 내부 극소점과 원래 구간의 양 끝을 모두 비교합니다. 근삿값 차이가 오차 범위 안이면 탐색을 더 정밀하게 해야 합니다."
+      ],
+      "relatedFormulas": [],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-ch07-q03",
+          "kind": "illustrative",
+          "title": "극소가 둘인 탐색 구간",
+          "rationale": "「극값이 둘」이라는 지문 조건을 곡선 하나로 보여 단봉 가정이 깨지는 자리를 짚게 한다. 구간을 나누는 전략(답)은 그리지 않았다.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 7 640 345.5' role='img' aria-label='탐색 구간 전체(주황 괄호) 안에 극소가 두 개(파랑 점) 있는 곡선. 단봉 방법을 이 구간에 그대로 쓰면 어떤 위험이 있는지는 문항이 묻는다'><line x1='94.0' y1='270.0' x2='531.0' y2='270.0' stroke='#3a4252' stroke-width='1.6'/><path d='M542.00 270.00 L531.00 275.50 L531.00 264.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='100.0' y1='276.0' x2='100.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M100.00 18.00 L105.50 29.00 L94.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='552.0' y='276.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='114.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='start'>f(x)</text><path d='M113.1 69.7 L116.4 89.7 L119.6 108.3 L122.9 125.4 L126.1 141.2 L129.3 155.7 L132.6 168.9 L135.8 181.0 L139.1 191.9 L142.3 201.8 L145.6 210.6 L148.8 218.4 L152.1 225.3 L155.3 231.3 L158.6 236.4 L161.8 240.7 L165.0 244.3 L168.3 247.2 L171.5 249.3 L174.8 250.9 L178.0 251.8 L181.3 252.2 L184.5 252.1 L187.8 251.5 L191.0 250.5 L194.2 249.0 L197.5 247.2 L200.7 245.0 L204.0 242.5 L207.2 239.8 L210.5 236.8 L213.7 233.6 L217.0 230.2 L220.2 226.6 L223.4 222.9 L226.7 219.1 L229.9 215.2 L233.2 211.3 L236.4 207.3 L239.7 203.3 L242.9 199.3 L246.2 195.3 L249.4 191.4 L252.7 187.6 L255.9 183.8 L259.1 180.1 L262.4 176.6 L265.6 173.2 L268.9 169.9 L272.1 166.7 L275.4 163.8 L278.6 161.0 L281.9 158.4 L285.1 155.9 L288.3 153.7 L291.6 151.7 L294.8 149.9 L298.1 148.4 L301.3 147.0 L304.6 145.9 L307.8 145.0 L311.1 144.4 L314.3 143.9 L317.5 143.7 L320.8 143.7 L324.0 144.0 L327.3 144.5 L330.5 145.2 L333.8 146.1 L337.0 147.2 L340.3 148.5 L343.5 150.0 L346.8 151.6 L350.0 153.5 L353.2 155.5 L356.5 157.6 L359.7 159.9 L363.0 162.3 L366.2 164.8 L369.5 167.3 L372.7 170.0 L376.0 172.7 L379.2 175.4 L382.4 178.2 L385.7 180.9 L388.9 183.7 L392.2 186.3 L395.4 188.9 L398.7 191.4 L401.9 193.8 L405.2 196.0 L408.4 198.1 L411.6 199.9 L414.9 201.5 L418.1 202.8 L421.4 203.9 L424.6 204.6 L427.9 204.9 L431.1 204.9 L434.4 204.4 L437.6 203.5 L440.8 202.0 L444.1 200.0 L447.3 197.4 L450.6 194.2 L453.8 190.4 L457.1 185.8 L460.3 180.5 L463.6 174.4 L466.8 167.5 L470.1 159.7 L473.3 151.0 L476.5 141.3 L479.8 130.6 L483.0 118.8 L486.3 105.9 L489.5 91.8 L492.8 76.5 L496.0 59.9 L499.3 42.0 L502.5 22.7' fill='none' stroke='#3a4252' stroke-width='2.4'/><circle cx='182.1' cy='252.2' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='429.1' cy='205.0' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><path d='M113.1 304.0 L113.1 312.0 L502.5 312.0 L502.5 304.0' fill='none' stroke='#D55E00' stroke-width='1.6'/><text x='310.0' y='344.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>탐색 구간 전체</text><text x='310.0' y='69.3' font-size='15.75' fill='#0072B2' text-anchor='middle'>파랑 점 = 극소 두 개</text></svg>"
+        }
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo1",
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch07-ox-01",
+        "type": "ox",
+        "claim": "닫힌 구간 \\([a, b]\\)에서 매끄러운 함수가 내부점 \\(x^*\\)에서 \\(f'(x^*) = 0\\)과 \\(f''(x^*) > 0\\)을 만족하더라도, 구간 양 끝점의 함숫값 \\(f(a), f(b)\\)나 다른 극소점의 값을 함께 비교하지 않으면 \\(x^*\\)를 전역 최솟값으로 확정할 수 없습니다.",
+        "prompt": "닫힌 구간 \\([a, b]\\)에서 매끄러운 함수가 내부점 \\(x^*\\)에서 \\(f'(x^*) = 0\\)과 \\(f''(x^*) > 0\\)을 만족하더라도, 구간 양 끝점의 함숫값 \\(f(a), f(b)\\)나 다른 극소점의 값을 함께 비교하지 않으면 \\(x^*\\)를 전역 최솟값으로 확정할 수 없습니다.",
+        "answer": "O",
+        "targetAxis": "지역 극소와 전역 최솟값(끝점·다봉 비교)의 구분",
+        "explanation": "\\(f'(x^*)=0,\\ f''(x^*)>0\\)은 지역 극솟값의 충분조건일 뿐이므로, 다봉 함수의 다른 극소점이나 닫힌 구간의 양 끝점 \\(a, b\\)에서 더 작은 함숫값이 나올 수 있어 전체 후보를 비교해야 전역 최솟값을 확정합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "미분 조건 \\(f'(x^*)=0\\)과 \\(f''(x^*)>0\\)을 모두 만족하면 그 점이 곧 구간의 전역 최솟값으로 확정된다고 혼동하기 쉽습니다.",
+        "refutation": "1계와 2계 도함수 판정은 점 근방의 지역 극소만 보장하므로, 닫힌 구간 전체의 전역 최솟값을 가리려면 다른 임계점과 양 끝점 값을 빠짐없이 비교해야 합니다."
+      },
+      {
+        "id": "ch07-ox-02",
+        "type": "ox",
+        "claim": "골든섹션 탐색이 구간 폭을 \\(0.5\\)배가 아니라 약 \\(0.618\\)배씩 줄이는 까닭은, 축소 뒤에도 기존 내부점 하나의 함숫값을 재사용해 매 반복 함수 평가를 1회만 추가하기 위해서입니다.",
+        "prompt": "골든섹션 탐색이 구간 폭을 \\(0.5\\)배가 아니라 약 \\(0.618\\)배씩 줄이는 까닭은, 축소 뒤에도 기존 내부점 하나의 함숫값을 재사용해 매 반복 함수 평가를 1회만 추가하기 위해서입니다.",
+        "answer": "O",
+        "targetAxis": "황금비 0.618 축소율의 내부점 1회 재사용 목적",
+        "explanation": "황금비 역수 \\(R \\approx 0.61803\\)은 \\(R^2 = 1 - R\\)을 만족하므로 매 반복 기존 내부점 하나가 새 구간의 내부점에 그대로 겹쳐 함수 평가 비용을 절반으로 줄입니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "이분법처럼 구간 폭을 0.5배씩 줄이는 것이 가장 빠를 텐데 골든섹션이 굳이 약 0.618배를 쓰는 이유를 단순 경험적 관행으로 넘기기 쉽습니다.",
+        "refutation": "황금비 역수 \\(R\\)은 \\(R^2 = 1 - R\\)을 만족해 축소된 새 구간에서도 이전 내부점 하나가 정확히 재사용되므로, 매 반복 함수 평가를 1회로 절약하면서도 일정 축소율을 유지합니다."
+      },
+      {
+        "id": "ch07-ox-03",
+        "type": "ox",
+        "claim": "단봉 구간에서 골든섹션 탐색을 \\(n\\)번 반복해 구간을 \\(n\\)번 축소할 때, 첫 두 내부점 평가를 포함해 필요한 총 함수 평가 횟수는 \\(n + 1\\)회입니다.",
+        "prompt": "단봉 구간에서 골든섹션 탐색을 \\(n\\)번 반복해 구간을 \\(n\\)번 축소할 때, 첫 두 내부점 평가를 포함해 필요한 총 함수 평가 횟수는 \\(n + 1\\)회입니다.",
+        "answer": "O",
+        "targetAxis": "골든섹션 탐색의 총 함수 평가 횟수 n+1",
+        "explanation": "첫 비교에서 내부점 2곳을 평가하고, 이후 매 축소 단계마다 기존 내부점 1곳을 재사용해 새 점 1곳만 계산하므로 \\(n\\)번 축소에 총 \\(n + 1\\)회 평가합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "내부점 두 개를 비교하므로 \\(n\\)번 구간을 축소하려면 매번 2곳씩 총 \\(2n\\)회 함수 평가를 해야 한다고 계산하기 쉽습니다.",
+        "refutation": "첫 단계에만 내부점 2곳을 평가하고 이후 매 축소마다 기존 점 1곳을 재사용해 새 점 1곳만 추가 계산하므로 \\(n\\)회 축소 시 총 평가 수는 \\(n + 1\\)회입니다."
+      },
+      {
+        "id": "ch07-ox-04",
+        "type": "ox",
+        "claim": "포물선 보간은 서로 다른 세 점의 함숫값만으로 함수의 2차 곡률을 반영하므로, 세 점이 거의 일직선에 놓이더라도 항상 골든섹션 탐색보다 안전하게 극값으로 수렴합니다.",
+        "prompt": "포물선 보간은 서로 다른 세 점의 함숫값만으로 함수의 2차 곡률을 반영하므로, 세 점이 거의 일직선에 놓이더라도 항상 골든섹션 탐색보다 안전하게 극값으로 수렴합니다.",
+        "answer": "X",
+        "targetAxis": "포물선 보간의 일직선 배열 시 분모 0 발산 위험",
+        "explanation": "세 점이 거의 일직선이면 2차 항 계수가 0에 가까워지고 보간 공식의 분모가 0으로 수렴해 꼭짓점이 무한대로 날아갈 수 있으므로 보호 조건이 필요합니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "포물선 보간은 2차 곡률을 반영해 수렴 차수가 빠르므로 어떤 세 점이 주어져도 골든섹션보다 더 안정적일 것이라 과신하기 쉽습니다.",
+        "refutation": "세 점이 거의 일직선에 놓이면 2차 항 계수(분모)가 0에 가까워져 꼭짓점 추정치가 발산하거나 구간 밖으로 튈 수 있으므로 황금분할 복귀 보호가 필요합니다."
+      },
+      {
+        "id": "ch07-ox-05",
+        "type": "ox",
+        "claim": "목적함수 \\(f(x)\\)가 원래 2차 다항식일 때 서로 다른 세 점으로 포물선 보간을 적용하면, 세 점을 지나는 포물선이 원함수와 일치해 단 한 번의 계산으로 참 꼭짓점에 도달합니다.",
+        "prompt": "목적함수 \\(f(x)\\)가 원래 2차 다항식일 때 서로 다른 세 점으로 포물선 보간을 적용하면, 세 점을 지나는 포물선이 원함수와 일치해 단 한 번의 계산으로 참 꼭짓점에 도달합니다.",
+        "answer": "O",
+        "targetAxis": "2차 다항식에서 포물선 보간의 1회 정확 수렴",
+        "explanation": "서로 다른 세 점을 지나는 2차 다항식은 유일하므로, 원함수 자체가 이차함수이면 보간 포물선이 원함수와 동일해 1회 만에 정확한 극값을 찾습니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "수치 최적화 기법은 모두 반복 계산으로 근사치에 다가갈 뿐이므로 2차 함수라도 여러 번 반복해야 할 것이라 생각하기 쉽습니다.",
+        "refutation": "서로 다른 세 점을 지나는 2차 다항식은 유일하므로, 원함수가 2차 다항식이면 보간 포물선이 원함수와 항등적으로 일치해 1회 만에 정확한 꼭짓점을 찾습니다."
+      },
+      {
+        "id": "ch07-ox-06",
+        "type": "ox",
+        "claim": "변수가 세 개인 목적함수 \\(f(x, y, z)\\)는 등고선도와 3차원 와이어프레임 곡면으로 함수 전체의 지형을 직접 그려 전역 최솟값 위치를 눈으로 판독할 수 있습니다.",
+        "prompt": "변수가 세 개인 목적함수 \\(f(x, y, z)\\)는 등고선도와 3차원 와이어프레임 곡면으로 함수 전체의 지형을 직접 그려 전역 최솟값 위치를 눈으로 판독할 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "3변수 이상 다차원 최적화의 시각화 한계",
+        "explanation": "등고선도와 3차원 곡면은 독립변수가 2개인 함수(\\(f(x, y)\\))까지 유효하며, 독립변수가 3개 이상이면 4차원 이상이 되어 직접 시각화가 불가능합니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "3차원 공간 그래프를 그릴 수 있으므로 독립변수 3개인 함수 \\(f(x, y, z)\\)도 그대로 지형을 그려 전역 최솟값을 눈으로 읽을 수 있다고 혼동하기 쉽습니다.",
+        "refutation": "3차원 곡면은 독립변수 2개(\\(x, y\\))와 함숫값 1축(\\(z\\))을 합쳐 3차원을 모두 쓰므로, 3변수 함수 \\(f(x, y, z)\\)는 4차원 그래프가 되어 직접 시각화가 불가능합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch07-bogi-01",
+        "type": "bogi",
+        "stem": "단봉 연속함수 \\(f(x)\\)의 최솟값을 구간 \\([x_l, x_u]\\)에서 1차원 수치 최적화 기법으로 찾을 때의 성질로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "골든섹션 탐색에서 \\(x_1 = x_l + d\\)(오른쪽 내부점)와 \\(x_2 = x_u - d\\)(왼쪽 내부점)를 비교해 \\(f(x_1) < f(x_2)\\)이면, 최솟값은 \\(x_2\\) 왼쪽에 있을 수 없으므로 새 구간 \\([x_2, x_u]\\)를 남깁니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "초기 구간 폭이 \\(\\Delta x_0\\)일 때 골든섹션 탐색을 \\(n\\)번 축소하면 잔여 구간 폭은 \\(R^n \\Delta x_0\\)(\\(R = \\frac{\\sqrt{5}-1}{2}\\))로 줄어듭니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "포물선 보간은 매 반복마다 1계 도함수 \\(f'(x)\\)와 2계 도함수 \\(f''(x)\\)를 모두 해석적으로 계산해야 하므로, 도함수 식을 모를 때는 적용할 수 없습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "구간 안에 지역 최솟값이 두 개 있는 다봉 함수에서는 그래프나 증분 탐색으로 각 극값이 하나씩 들도록 구간을 먼저 나눈 뒤 골든섹션 탐색을 따로 적용해 함숫값을 비교해야 안전합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄷ",
+          "ㄱ, ㄹ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ은 참입니다: 최솟값 탐색에서 오른쪽 내부점 \\(x_1\\)의 함숫값이 더 작으면 단봉성 때문에 \\(x_2\\) 왼쪽 구간 \\([x_l, x_2]\\)을 버리고 \\([x_2, x_u]\\)를 유지합니다. ㄴ은 참입니다: 매 축소마다 폭이 황금비 역수 \\(R \\approx 0.61803\\)배가 되므로 \\(n\\)회 후 \\(R^n \\Delta x_0\\)입니다. ㄷ은 거짓입니다: 포물선 보간은 세 점의 함숫값만으로 꼭짓점을 구하므로 도함수가 전혀 필요하지 않습니다(도함수 둘이 모두 필요한 것은 뉴턴 최적화입니다). ㄹ은 참입니다: 단봉 전제를 회복하도록 구간을 먼저 분할해 각각 최적화한 뒤 결과를 비교해야 전역 최솟값을 확보합니다.",
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "포물선 보간이 뉴턴 최적화처럼 1계·2계 도함수를 모두 요구한다거나, 골든섹션 비교에서 \\(f(x_1) < f(x_2)\\)일 때 버려야 할 구간 방향을 반대로 고르기 쉽습니다.",
+        "refutation": "포물선 보간은 도함수 없이 세 점의 함숫값만으로 꼭짓점을 구하며, 단봉 최솟값 탐색에서 \\(f(x_1) < f(x_2)\\)이면 최솟값이 \\(x_2\\) 오른쪽에 놓이므로 왼쪽 구간 \\([x_l, x_2]\\)를 버리고 \\([x_2, x_u]\\)를 남깁니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch07-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "공정 엔지니어가 반응기 온도 구간 \\([300, 500]\\)에서 비용 함수 \\(C(T)\\)의 전역 최솟값을 찾으려 합니다. 비용 함수는 시뮬레이터로만 평가되어 도함수 식이 없고, 예비 그래프에서 구간 안에 골짜기(지역 최솟값)가 두 개 관측되었습니다. 공정의 물리적 특성상 연속인 비용 함수를 두 골짜기 사이의 알려진 경계에서 나누면 양쪽이 각각 단봉이고 두 구간이 전체 범위를 덮습니다. ① 전체 구간 \\([300, 500]\\)에 골든섹션 탐색을 바로 적용할 때 발생하는 위험과 사전 구간 분할 전략, ② 분할된 각 단봉 구간에서 골든섹션 탐색이 매 반복 함수 평가를 1회만 추가하면서 구간 폭을 \\(0.618\\)배로 줄이는 수학적 근거(\\(R^2 = 1 - R\\)), ③ 수렴을 가속하기 위해 포물선 보간을 결합할 때의 장점과 일직선·구간 이탈 시 안전 복귀 전략을 각각 2문장 이내로 서술하시오.",
+        "modelAnswer": "첫째, 골든섹션 탐색은 구간 안에 극값이 하나뿐인 단봉성을 전제하므로 골짜기가 둘인 전체 구간 \\([300, 500]\\)에 바로 적용하면 전역 최솟값이 든 골짜기가 잘려 나가 지역 최솟값에 갇힐 수 있습니다. 따라서 주어진 경계에서 두 단봉 구간으로 나누어 각각 탐색하고, 두 후보와 각 구간 끝점의 비용을 모두 비교합니다. 둘째, 황금비 역수 \\(R = \\frac{\\sqrt{5}-1}{2} \\approx 0.61803\\)은 항등식 \\(R^2 = 1 - R\\)을 만족하므로, 구간을 \\(R\\)배로 줄여도 이전 내부점 하나가 새 구간의 내부점 자리에 정확히 겹쳐 매 반복 새 내부점 1곳의 시뮬레이션 평가만 추가하면 됩니다. 셋째, 포물선 보간은 세 점의 시뮬레이션 값만으로 2차 곡률을 반영해 극값 부근에서 골든섹션보다 빠르게 수렴할 수 있습니다. 다만 세 점이 일직선에 가까워 분모가 0으로 수렴하거나 꼭짓점이 현재 구간 밖으로 튀어 나가면 발산할 수 있으므로, 위태로운 단계에서는 자동으로 골든섹션 탐색으로 복귀하는 하이브리드 전략을 써야 합니다.",
+        "atomicCriteria": [
+          "[1점] [다봉 위험 진단 및 구간 분할] 골든섹션 탐색은 단봉 구간을 전제함 → 두 골짜기가 있는 전체 구간에 바로 쓰면 전역 최솟값이 버려질 수 있으므로, 전체를 덮는 두 단봉 구간을 각각 탐색하고 두 후보와 각 구간 끝점을 비교해야 함을 밝힙니다.",
+          "[1점] [황금비 재사용 근거] 황금비 역수 \\(R \\approx 0.61803\\)이 \\(R^2 = 1 - R\\)을 만족함 → 구간을 \\(0.618\\)배로 줄였을 때 기존 내부점 하나가 새 내부점 위치와 일치하므로 매 반복 함수 평가를 1회만 추가해도 됨을 설명합니다.",
+          "[1점] [포물선 보간 결합·복귀 전략] 포물선 보간은 도함수 없이 3점 곡률로 수렴을 가속할 수 있음 → 세 점 일직선(분모 0) 또는 구간 이탈 발산 위험이 있으므로 위태 시 골든섹션으로 자동 복귀하는 하이브리드(SciPy `minimize_scalar`·Brent 방식)가 필요함을 밝힙니다."
+        ],
+        "acceptedEquivalents": [
+          "두 단봉 구간의 탐색 결과를 분할 경계 및 원래 양 끝점과 대조해 최소 비용을 고르는 설명 인정",
+          "황금비 근거로 '전체:큰부분 = 큰부분:작은부분 비례식에서 나온 자기유사성' 언급 인정",
+          "포물선 보간 위험 표현으로 '곡률 소멸로 2차 항 계수가 0에 가까워져 꼭짓점이 멀리 이탈' 서술 인정"
+        ],
+        "negativeConstraints": [
+          "골든섹션 탐색은 구간법이므로 다봉 함수에서도 항상 전역 최솟값을 보장한다고 쓰면 1번 항목 0점 처리",
+          "골든섹션 탐색이 매 반복 구간을 절반(0.5배)씩 줄이거나 내부점 2개를 매번 새로 평가한다고 쓰면 2번 항목 0점 처리",
+          "포물선 보간이 도함수 식을 요구한다거나 일직선 배열에서도 무조건 수렴한다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "단봉성",
+          "구간 분할",
+          "황금비",
+          "내부점 재사용",
+          "포물선 보간",
+          "일직선 발산",
+          "하이브리드"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3",
+          "lo4"
+        ]
+      }
+    ]
+  }
+}

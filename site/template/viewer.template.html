@@ -1,0 +1,287 @@
+<!--@shell 조립본: `/*@include src/<파일>[#구간]*/` 한 줄을 tools/buildlib/viewer_src.assemble() 이 파일 내용으로 갈아끼운다(이 주석 줄은 조립 결과에 안 남는다) -->
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>{{PAGE_TITLE}}</title>
+<style>
+/*@include src/style.css*/
+</style>
+
+<div class="app-layout">
+  <aside class="course-pane" id="coursePane" aria-label="과목과 챕터">
+    <a class="course-home" href="../index.html" id="courseHomeLink">← 전공 정리 홈</a>
+    <nav class="course-tree" id="courseTree" aria-label="과목과 챕터"></nav>
+  </aside>
+  <div class="shell">
+  <div class="cover">
+    <div class="cover-topline">
+      <div class="eyebrow"><a class="home-link" href="../index.html">전공정리</a> · {{SUBJECT}} 학습 데이터</div>
+      <div class="cover-actions">
+        {{STEAM_LINK}}
+      </div>
+    </div>
+    <div class="cover-title-row">
+      <div class="chnum">{{CH_NUM2}}</div>
+      <div class="chtitle">{{CH_TITLE}}</div>
+    </div>
+    <p class="cover-sub">{{COVER_SUB}}</p>
+    <div class="kw-row" id="kwRow"></div>
+    <div class="review-legend" aria-label="변경 규모 범례">
+      <b>변경 규모</b>
+      <span class="rl-chip"><span class="rl-dot rl-major">전면 수정</span>신규·문장 교체</span>
+      <span class="rl-chip"><span class="rl-dot rl-minor">일부 수정</span>내용 일부</span>
+    </div>
+  </div>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tabbtn" data-tab="lo">학습목표</button>
+    <!-- ★ 탭 이름에서 번호를 뺐다 (2026-09-18, 사용자: «01이론 이거 01 빼자 딱히 필요없잖아
+         다른 애들도»). 탭은 가로로 나란히 있어 순서가 이미 보이고, 번호는 폭만 먹는다. -->
+    <button class="tabbtn" data-tab="theory">이론</button>
+    <!-- ★ 예제·유도 탭은 없앴다 (2026-11-20, 사용자 「제안대로 예제·유도만 합쳐」 — 같은 절이 이론, 유도, 예제
+         탭으로 흩어져 탭 전환이 「벽」이 됐다). 유도 카드와 `difficulty: basic` 예제는 이론 탭의 그 절 끝
+         `.sec-flow` 블록으로 펼쳐진다(절 하나 = 이론 → 유도 → 예제). 옛 이름으로 오는 이동은 showPage 가 이론으로 돌린다. -->
+    <!-- ★ 공식 탭 (신설 2026-09-19, 사용자 「유도 1번이랑 5번이랑 뭐가 달라? … 유도 다음 탭에 공식 이거 왜 안만들어?」
+         → 「합치고 공식 만들어 진행해」). `kind: "summary"` 카드(결과식 모음)를 유도 탭에서 빼 여기 목록으로 둔다.
+         ★ 공식 탭은 걷었다(2026-11-24, 사용자 「공식이 뭔가 애매하네 · 이거 빼고 요약으로 넣고 공식정도로 공식 모아야할건 요약에 다 나오게 해」).
+         같은 목록이 요약 탭 「공식 모음」(#formulaCollection)에 선다. 옛 이름(#formula · 저장 위치)으로 오는 이동은 showPage 가 요약으로 돌린다. -->
+    <!-- «문풀» → «연습» (2026-09-13, 사용자 판정 — «문풀과 문제가 컨셉이 겹친다 … 03 문풀은
+         변경이 필요» 물음에 제안한 이름). 이름만 바뀐다 — data-tab="practice"·데이터 키
+         `practice[]`·pracIndex/pracDeck/pracCard 등 내부 이름은 그대로다. -->
+    <button class="tabbtn" data-tab="practice">연습</button>
+    <!-- 「문제」 → 「응용」 (2026-11-20, 사용자 「문제를 응용으로 바꾸고 … 심화로 기말 대비하는용」). data-tab·데이터 키 `problems` 는 그대로.
+         ★ 교재 문제 탭은 없앴다(같은 날, 사용자 「절별로 이론 ~ 문제 한 사이클」) — 교재 문제(`textbookProblems`·미리 푼
+         `presolvedTextbook`)는 이론 탭의 그 절 흐름 끝 `.sec-flow-textbook` 으로 간다. 옛 이름 이동은 showPage 가 이론으로 돌린다. -->
+    <button class="tabbtn" data-tab="problems">응용</button>
+    <!-- ★ 장별 요약은 **연습문제와 자가점검 사이**에 선다 (신설 2026-08-26, 사용자 판정:
+         *"자가점검이랑 대치하고 싶은데 얘는 얘대로 의미있다 해서 **연습문제랑 자가점검
+         사이에** 넣기로 했고"*). 요약은 «다 배운 뒤 한 장으로 되짚는 자리» 라 문제를 푼 다음이고,
+         자가점검(스스로 묻고 답하기)보다는 앞이다. -->
+    <button class="tabbtn" data-tab="summary">요약</button>
+    <button class="tabbtn" data-tab="recap">자가점검</button>
+    <!-- `data-tut-host` — 「설명 다시 보기」 버튼이 붙을 자리를 **이 화면이 선언한다**.
+         튜토리얼 층(공유 조각)이 화면마다 다른 선택자를 알면 그 파일이 두 화면의 사정을 알게 된다. -->
+    <div class="view-tools" aria-label="보기 배율" data-tut-host>
+      <button class="view-tool" id="zoomOut" type="button" aria-label="축소" data-setting-keys="readerScale">−</button>
+      <span class="view-scale" id="zoomLabel" aria-live="polite">100%</span>
+      <button class="view-tool" id="zoomIn" type="button" aria-label="확대" data-setting-keys="readerScale">+</button>
+      <!-- 너비맞춤·초기화 단추는 2026-09-13 에 뺐다(사용자: «너비맞춤이랑 초기화를 쓸 일이 없네»).
+           초기화 아이콘(굵기 2.8·화살촉)은 변경점 이동의 #reviewHome 에 그대로 산다 —
+           회귀 test_stepper_dot_hit_area_and_reset_icon 이 그쪽을 잰다. -->
+    </div>
+    <!-- ★ 종이색·강조색 미리보기 버튼은 **골랐으므로 지웠다** (2026-08-13).
+         고른 값은 위 `:root` 의 `--paper`·`--copper` 옆에 근거와 함께 적혀 있고,
+         삽화 쪽은 `tools/recolor_figures.py` 로 박았다(종이 279곳 · 강조 816곳). -->
+    <div class="review-tools" id="reviewTools" hidden>
+      <button class="tool-toggle review-toggle" id="reviewToggle" data-setting-keys="reviewHighlights">변경점 표시: 꺼짐</button>
+      <!-- ★ '표기만 숨김' 토글은 2026-08-13 에 없앴다 — 판정을 「볼 것 / 안 볼 것」 이진으로
+           되돌렸으므로 사람이 한 단계 더 거칠 것이 없다(buildlib/review.py 주석이 정본). -->
+      <!-- 문풀·연습문제를 검수 대상에서 통째로 뺀다 (2026-08-06 사용자 요청) — 아래 선언 주석이 정본.
+           라벨에 숨긴 건수를 박아 둔다 — 접은 사실이 화면에서 사라지면 '다 봤다'가 거짓이 된다. -->
+      <button class="tool-toggle review-toggle" id="reviewDrill" type="button" hidden
+              data-setting-keys="reviewHideDrill">연습·문제 숨김</button>
+      <span class="review-summary" id="reviewSummary"></span>
+      <div class="review-nav" id="reviewNav" hidden aria-label="변경점 이동">
+        <button class="review-nav-btn" id="reviewPrev" type="button" aria-label="이전 변경점">◀</button>
+        <span class="review-nav-count" id="reviewNavCount">0 / 0</span>
+        <button class="review-nav-btn" id="reviewNext" type="button" aria-label="다음 변경점">▶</button>
+        <!-- ★ 변경점 이동 초기화 (열린 날 2026-08-13, 사용자: *"이거 변경점 표시 위치 초기화
+             아이콘도 하나 넣어줘. 우측으로 가기 옆에 초기화마냥 동글이 하나 만들면 될 것 같은데."*)
+             ★ **첫 변경점으로 되돌아간다 — 카운터는 `1 / N` 이고 화면도 그리로 옮긴다**
+               (사용자 정정: *"숫자만 초기화 되는 게 아니라 1/45 로 하고 1의 위치로 화면도
+               옮기게 해줘"*). ▶ 와 겹치지 않는다 — ▶ 는 *다음*, 이건 *맨 처음*이다(⏮ 자리).
+             ★ 아이콘은 옛 읽기 도구 #zoomReset(2026-09-13 폐지) 것을 **그대로** 가져왔다 — 지금은 여기가 정본. 굵기 2.8 과 화살촉 좌표의
+               근거는 그 버튼 위 주석이 정본이다(곡선은 안티에일리어싱으로 흐려 보여 굵기로
+               *보이는 무게*를 맞춘 값이다) — 여기서 다시 계산하면 두 아이콘이 갈린다. -->
+        <button class="review-nav-btn review-nav-home" id="reviewHome" type="button" aria-label="변경점 이동 초기화"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><g transform="rotate(90 12 12)"><path d="M16.95 7.05 A7 7 0 1 1 7.05 7.05"/><path d="M11.02 3.09 L9.58 9.58 L4.52 4.52 Z" fill="currentColor" stroke="none"/></g></svg></button>
+      </div>
+    </div>
+  </nav>
+  <!-- 진도 자 · 종류 단추 · 교재 문제 검색 칸은 걷었다(2026-11-23, 사용자 「진도줄 빼자 의미가 없어보여」 · 「얘도 … 의미가 없어보여」).
+       남은 것은 판이 있는 모의고사 장의 판 단추(#kfSets)뿐이고, 그 장에서만 줄이 보인다. -->
+  <div class="sticky-tools" id="stickyTools">
+  <div class="kind-filter" id="kindFilter" role="group" aria-label="종류만 모아 보기" hidden>
+    <!-- 판이 있는 모의고사 장은 응용 · 심화 자리에 1판 · 2판 (2026-11-22, 사용자 「이거 응용 심화 말고 1판 2판 넣으라고」) -->
+    <span class="kf-sets" id="kfSets"></span>
+  </div>
+  </div>
+
+  <!-- ★★ 뷰어(화면 자체)가 기준선 이후 바뀐 것을 알리는 배너 (신설 2026-08-23, 사용자 지적:
+       *"근데 닷 수정했는데 왜 변경점 표시가 안뜨냐 수정했으면 떠야지;"*).
+       ★ **절 단위 마크가 아니라 배너인 이유**: 뷰어 변경이 어느 절에 영향을 주는지는 데이터로
+         알 수 없다. 알 수 있는 것은 «화면 판본이 바뀌었다» 와 «무엇을 바꿨다고 적었나» 둘뿐이고,
+         그 둘을 아는 자리는 챕터 머리다. 지어내서 절에 붙이면 그건 사유를 복사하는 것과 같다.
+       ★ `본문변경` 카운터·◀▶ 동선에는 **안 넣는다** — 그 수는 «데이터가 바뀐 건수» 이고,
+         뷰어를 섞으면 그 뜻이 사라진다(판정을 이진으로 되돌린 2026-08-13 과 같은 이유). -->
+  <div class="viewer-changes" id="viewerChanges" hidden>
+    <div class="vc-head"><b>공통 화면 변경 안내</b> — 본문 변경점과 별도로, 뷰어 기능을 고쳤습니다.</div>
+    <ul class="vc-list" id="viewerChangesList"></ul>
+    <button class="vc-ok" id="viewerChangesOk" type="button">확인했습니다</button>
+  </div>
+
+  <main class="reading-content" id="readingContent">
+    <section class="page" data-page="lo">
+      <div class="page-tools"><button class="course-menu floating" data-course-menu aria-expanded="false">챕터</button></div>
+      <div class="ch-intro" id="chIntro" hidden></div>
+      <ol class="lo-list" id="loList"></ol>
+      <details class="question-log" id="questionLog" hidden><summary>내 질문 · 오답 기록 <span id="questionLogCount"></span></summary><ul class="ql-list" id="questionLogList"></ul></details>
+      <div class="bottom-next">
+        <button class="navbtn primary" id="loNextBtn">다음: 이론 →</button>
+      </div>
+    </section>
+
+    <section class="page" data-page="theory">
+      <div class="theory-page-tools"><button class="course-menu floating" data-course-menu aria-expanded="false">챕터</button><button class="toc-trigger" id="tocTrigger" aria-expanded="false">목차</button></div>
+      <!-- 문제 먼저 복습(2026-12-04 SYS-20261201-PROBLEM-FIRST-REVIEW) — 켜면 이론을 접고 문제만, △·X 를 모아 그 절의 이론으로 보낸다. 기본 꺼짐. -->
+      <div class="prob-tools pf-tools" id="pfTools" hidden>
+        <button type="button" class="tool-toggle" id="pfToggleBtn" data-setting-keys="problemFirst" aria-pressed="false">문제 먼저: 꺼짐</button>
+      </div>
+      <div class="prob-tools detail-tools" id="detailTools" hidden>
+        <button type="button" class="detail-all-btn" id="detailToggleBtn" aria-pressed="false">자세한 설명: 꺼짐</button>
+      </div>
+      <div class="pf-panel" id="pfPanel" hidden></div>
+      <div class="prob-tools redo-tools" id="redoTools" hidden>
+        <button type="button" class="redo-btn" id="redoOnlyBtn" data-redo-btn aria-pressed="false">다시 볼 것</button>
+      </div>
+      <div class="prob-tools cp-tools" id="theoryCpTools" hidden>
+        <button type="button" class="cp-only-btn" id="theoryCpOnlyBtn" aria-pressed="false">복습 체크포인트만 보기: 꺼짐</button>
+      </div>
+      <div id="reviewCutlineSlot" class="review-cutline" hidden></div>
+      <div id="theoryList"></div>
+      <div id="reviewSetBox" class="recap-item" hidden></div>
+      <!-- 기말 대비 — 기말 모의고사 장에만 선다(CH.finalPrep, renderFinalPrep). 범위 장들의 눈금 6~8 을 섞은 고득점 세트. -->
+      <section class="final-prep" id="finalPrepBox" hidden>
+        <div class="final-prep-head"><h2 class="final-prep-title">기말 대비 — 고득점 세트</h2>
+          <span class="final-prep-meta" id="finalPrepMeta"></span>
+          <button type="button" class="kf-btn" id="finalPrepShuffle">다시 섞기</button></div>
+        <div id="finalPrepList"></div>
+      </section>
+      <div class="prob-tools redo-tools redo-tools-bottom" id="redoToolsBottom" hidden>
+        <button type="button" class="redo-btn" id="redoOnlyBtnBottom" data-redo-btn aria-pressed="false">다시 볼 것</button>
+      </div>
+      <div class="bottom-next">
+        <button class="navbtn primary" id="theoryNextBtn">다음 →</button>
+      </div>
+    </section>
+
+
+    <!-- ★ 연습(빈칸 풀이)은 문제 탭 머리로 합쳤다 (2026-09-19, 사용자 「연습이라는 칸이 의미는 없으려나 문제랑
+         합치는게 나으려나」 → 「합치고」). 장마다 2~3장이라 따로 탭을 두면 진도에 따라 보였다 숨었다 했다.
+         `data-page="practice"` 섹션은 비워 둔다 — 옛 이름으로 오는 이동은 showPage 가 문제 탭으로 돌린다. -->
+    <section class="page" data-page="practice"></section>
+
+    <section class="page" data-page="problems">
+      <div class="page-tools"><button class="course-menu floating" data-course-menu aria-expanded="false">챕터</button></div>
+      <div class="prac-block" id="pracBlock">
+        <div class="prac-block-head">빈칸 풀이</div>
+        <div class="stepper-bar">
+          <div>
+            <span class="stepper-counter" id="pracCounter"></span>
+            <div class="stepper-dots" id="pracDots"></div>
+          </div>
+        </div>
+        <div id="pracCard"></div>
+        <div class="bottom-next stepper-actions">
+          <button class="navbtn" id="pracPrevBtn">← 이전</button>
+          <button class="navbtn primary" id="pracNextBtn">다음 →</button>
+        </div>
+      </div>
+      <div class="prob-tools">
+        <button class="tool-toggle" id="shuffleBtn" data-setting-keys="shuffleProblems">섞기: 꺼짐</button>
+        <button class="tool-toggle" id="wrongOnlyBtn" data-setting-keys="wrongOnlyProblems">△·X만 보기: 꺼짐</button>
+        <button type="button" class="cp-only-btn" id="cpOnlyBtn" aria-pressed="false" hidden>복습 체크포인트만 보기: 꺼짐</button>
+      </div>
+      <div id="probList"></div>
+      <div class="bottom-next">
+        <button class="navbtn primary" id="probNextBtn">다음: 요약 →</button>
+      </div>
+    </section>
+
+    <!-- 교재 문제는 이론 절 흐름으로 옮겼다(2026-11-20) — 섹션은 비워 둔다(옛 이름 이동은 showPage 가 이론으로).
+         반복용 교재 문항(`reviewSet`)은 이론 탭 끝 #reviewSetBox 로. -->
+    <section class="page" data-page="textbook"></section>
+
+    <!-- ★★ 장별 요약 — **데이터는 이론 절로 두고 화면만 이 탭으로 보낸다** (신설 2026-08-26).
+         새 최상위 컬렉션을 만들면 밀도, 말투, 용어, 변경점 검사가 통째로 그 컬렉션을 안 보고
+         그 결과가 「0건 통과」와 겉모습이 같다(AGENTS 「새 컬렉션을 만들면」). 그래서 절은
+         `theory.sections` 에 그대로 있고 `chapterSummary: true` 한 줄이 자리를 선언한다 —
+         판단은 데이터가 하고 공통 뷰어는 읽기만 한다.
+         ★ 그 절은 **이론 절의 맨 마지막**이어야 한다(빌드 C50 이 막는다). 절 번호는 순서에서
+         나오므로, 중간에 끼면 뷰어의 번호와 `theory_link_number_issues` 의 번호가 갈린다. -->
+    <section class="page" data-page="summary">
+      <div class="page-tools"><button class="course-menu floating" data-course-menu aria-expanded="false">챕터</button></div>
+      <div id="summaryList"></div>
+      <!-- 공식 모음 — 옛 공식 탭 목록(renderFormulaList). 요약 절(「이 장의 식」 표 포함) 다음에 선다: 표 → 공식 모음. -->
+      <section class="formula-collection" id="formulaCollection">
+        <h2 class="formula-collection-head">공식 모음</h2>
+        <div id="formulaList"></div>
+      </section>
+      <div class="bottom-next">
+        <button class="navbtn primary" id="summaryNextBtn">다음: 자가점검 →</button>
+      </div>
+    </section>
+
+    <section class="page" data-page="recap">
+      <div class="page-tools"><button class="course-menu floating" data-course-menu aria-expanded="false">챕터</button></div>
+      <div id="blankRecall" hidden></div>
+      <div id="recapStatus"></div>
+      <div id="recapList"></div>
+      <div id="recapDone"></div>
+    </section>
+  </main>
+</div>
+  <aside class="theory-toc" id="theoryToc" aria-label="이론 소주제">
+    <div class="theory-toc-title">이론 소주제</div>
+    <nav class="theory-toc-list" id="theoryTocList" aria-label="이론 소주제 목록"></nav>
+  </aside>
+</div>
+<div class="course-scrim" id="courseScrim"></div>
+<div class="course-scrim toc-scrim" id="tocScrim"></div>
+
+<button id="jumpBack" hidden>← 돌아가기</button>
+<button id="toTop" type="button" aria-label="맨 위로" hidden>↑ 맨 위</button>
+
+<div id="lecfigZoom" class="lecfig-zoom" hidden role="dialog" aria-modal="true" aria-label="그림 확대 보기">
+  <div class="lecfig-zoom-inner">
+    <button type="button" class="lecfig-zoom-close" id="lecfigZoomClose" aria-label="확대 닫기">닫기</button>
+    <img id="lecfigZoomImg" src="" alt="">
+    <div id="lecfigZoomCap" class="lecfig-zoom-cap"></div>
+  </div>
+</div>
+
+<script>
+var CH = {{CHAPTER_JSON}};
+var SUBJECT_NAV = {{CHAPTER_NAV_JSON}};
+var COURSE_TREE = {{COURSE_TREE_JSON}};
+var CURRENT_SUBJECT = {{SUBJECT_JSON}};
+// 앞 장들에서 이미 보여 준 «같은 부류» 건수. 빌드가 전 챕터를 알고 있으므로 거기서 센다 —
+// 챕터 HTML 은 서로 독립이라 화면에는 전역 상태가 없다(`reviewFoldPlan` 주석이 정본).
+var REVIEW_NOTE_SEEN = {{REVIEW_NOTE_SEEN_JSON}};
+// ★★ **뷰어(화면 자체)가 기준선 이후 바뀐 것** — 데이터 변경점과 다른 층이다.
+//   빌드가 «수락 당시 판본 ≠ 지금 판본» 일 때만 채운다(`review.viewer_changes_for` 가 정본).
+//   빈 배열이면 배너를 아예 안 만든다.
+var VIEWER_CHANGES = {{VIEWER_CHANGES_JSON}};
+</script>
+
+<!-- ★★ 여기서부터 아래는 **전 과목이 공유하는 자산**으로 뽑혀 나간다 (2026-08-15).
+     판정선은 하나다 — **자리표(`{{…}}`)가 든 블록은 페이지에 남고, 없는 블록은 자산이다**
+     (`render.split_viewer_assets`). 그래서 이 경계는 «어디를 자르라»는 표시가 아니라
+     **위 블록이 데이터를 받는 유일한 자리**라는 사실에서 저절로 따라온다 — 표시를 따로
+     두면 그 표시와 실제 자리가 갈라진다(이 리포가 반복해 겪은 부류).
+     ★ 그러니 **자리표를 새로 쓸 일이 생기면 위 블록에 넣는다.** 아래에 넣으면 그 블록이
+     통째로 페이지로 되돌아와 143KB 가 장마다 다시 실린다(그게 이 분리가 없앤 것이다). -->
+<script>
+
+/*@include src/math.js#esc*/
+/*@include src/ui.js#a*/
+/*@include src/math.js#core*/
+/*@include src/ui.js#b*/
+/*@include src/widgets.js*/
+/*@include src/ui.js#c*/
+/*@include src/math.js#eq1*/
+/*@include src/ui.js#d*/
+/*@include src/math.js#eq2*/
+/*@include src/cards.js*/
+</script>
+<!--@part tutorial-->

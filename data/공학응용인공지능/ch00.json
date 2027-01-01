@@ -1,0 +1,99 @@
+{
+  "subject": "공학응용인공지능",
+  "chapterNumber": 0,
+  "noTheoryDiagramReason": "과목 개요 장입니다. 여덟 본문 장의 학습 흐름만 `sec-map`에 도식으로 배치하고, 나머지 세 절(`sec-what`, `sec-prereq`, `sec-scope`)은 과목 질문, 선수 과목 연결, 주차·교재 범위 대조표여서 별도 그림을 두지 않습니다.",
+  "chapterTitle": "과목 개요",
+  "chapterIntro": {
+    "summary": "기계공학 현장의 진동 신호, 열화상 이미지, 공정 센서 로그에는 물리 방정식만으로 일일이 적기 어려운 패턴이 담겨 있습니다. 공학응용인공지능은 데이터로부터 예측 규칙과 결정 경계를 스스로 학습하는 수학적 원리를 세우는 과목입니다. k-최근접 이웃과 선형·규제 회귀에서 출발해 확률적 베이즈 분류, 다변량 분포, 차원축소와 군집화를 거쳐 경사하강법, 로지스틱 회귀, 다층 퍼셉트론, 현대 딥러닝 아키텍처까지 여덟 장으로 쌓아 올립니다.",
+    "question": "명시적인 물리 수식을 직접 세우기 어려운 센서·공정 데이터로부터, 어떻게 손실함수를 정의하고 최적화하여 예측과 분류 모델을 학습시키나요?",
+    "prerequisite": "선형대수(행렬 곱, 역행렬, 고유값 분해), 다변수 미적분(편미분, 기울기 벡터, 연쇄법칙), 그리고 최소제곱 직선 회귀와 수치 최적화 감각이 바탕입니다.",
+    "nextLink": "1장부터 시작합니다. 기계학습의 학습 유형(지도, 비지도, 강화)을 가르고, 훈련, 검증, 시험 오차의 차이와 함께 거리 기반 k-NN과 정규화(릿지, 라쏘) 회귀를 세웁니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "ch00-lo1",
+      "statement": "고전 물리·수치 모형과 데이터 기반 기계학습 모형의 출발점 차이와 일반화(generalization) 목표를 구분할 수 있습니다.",
+      "relatedSections": [
+        "sec-what"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "ch00-lo2",
+      "statement": "본문 여덟 장이 지도·확률 모형(1~3장), 비지도 표현과 최적화(4~5장), 신경망과 딥러닝(6~8장)의 세 덩어리로 이어지는 흐름을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-map"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "ch00-lo3",
+      "statement": "행렬 대수, 다변수 미적분, 수치 최소제곱·고유값 계산이 각각 본 과목의 어느 장과 알고리즘에 직결되는지 연결할 수 있습니다.",
+      "relatedSections": [
+        "sec-prereq"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "ch00-lo4",
+      "statement": "16주 강의 진도표 기준의 중간·기말 다루는 범위와 본 공개판 정본의 제외 범위를 확인할 수 있습니다.",
+      "relatedSections": [
+        "sec-scope"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "keywords": [
+    "기계학습",
+    "지도학습",
+    "비지도학습",
+    "편향-분산 절충",
+    "베이즈 결정이론",
+    "최대우도추정",
+    "주성분분석",
+    "경사하강법",
+    "다층 퍼셉트론",
+    "역전파",
+    "합성곱 신경망"
+  ],
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-what",
+        "heading": "공학응용인공지능은 무엇을 다루는가",
+        "content": "고체역학이나 열유체역학에서는 뉴턴 법칙이나 열전도 방정식처럼 물리 법칙을 먼저 적고 결과를 계산합니다. 그런데 공구 마모 상태 진단, 베어링 진동 이상 탐지, 다품종 용접부 결함 판별처럼 변수가 수십 개 얽히고 경계 조건이 매번 달라지는 문제에서는 처음부터 닫힌 물리식을 세우기 어렵습니다.\n\n**기계학습(machine learning)**은 사람이 규칙을 일일이 코딩하는 대신, 관측된 입력과 출력 데이터로부터 성능 지표(손실함수)를 최적화하는 모형의 매개변수를 자동으로 찾아내는 방법입니다.\n\n| 구분 | 고전 물리·수치 모형 | 데이터 기반 기계학습 모형 |\n|---|---|---|\n| **모형 출처** | 지배 방정식과 물리 상수 | 훈련 데이터의 손실함수 최소화 |\n| **핵심 과제** | 이산화 오차와 수치 안정성 | **일반화(generalization)** — 보지 못한 시험 데이터에서의 성능 |\n| **공학 활용** | 설계 해석, 거동 시뮬레이션 | 센서 기반 예지보전, 비전 결함 검사, 공정 대리모형 |"
+      },
+      {
+        "id": "sec-map",
+        "heading": "여덟 장의 지도 — 회귀와 베이즈에서 딥러닝까지",
+        "content": "본문 여덟 장은 **세 덩어리**로 순서대로 이어집니다.\n\n- **지도학습과 확률 모형(1~3장)**: 1장에서 지도, 비지도, 강화학습의 틀과 훈련·시험 오차 개념을 세운 뒤 k-NN과 선형, 릿지, 라쏘 회귀를 배웁니다. 2장에서는 베이즈 결정이론으로 최소 위험 분류 규칙을 유도하고 최대우도추정(MLE)과 편향-분산 절충을 다룹니다. 3장에서는 다변량 정규분포, 공분산 행렬, 마할라노비스 거리, 결측치 추정으로 차원을 넓힙니다.\n- **비지도 표현과 최적화(4~5장)**: 4장에서는 고유값 분해 기반의 주성분분석(PCA)과 요인분석으로 고차원 센서 데이터를 압축하고, k-평균과 계층적 군집화로 레이블 없는 데이터를 묶습니다. 5장에서는 해석적 닫힌 해가 없는 비선형 손실함수를 풀기 위한 경사하강법(배치, 미니배치, 확률적 경사하강법, 모멘텀)을 다룹니다.\n- **신경망과 딥러닝(6~8장)**: 6장에서는 선형 판별, 로지스틱 회귀(교차 엔트로피 손실), 단층 퍼셉트론과 활성화 함수를 배웁니다. 7장에서는 은닉층을 쌓은 다층 퍼셉트론(MLP)과 연쇄법칙 기반 역전파(backpropagation)를 유도합니다. 8장에서는 공간 특징을 뽑는 CNN, 시계열을 다루는 RNN과 LSTM, 보상 신호로 행동을 학습하는 강화학습(RL), 생성 모형 GAN까지 현대 딥러닝 아키텍처를 조망합니다.",
+        "diagrams": [
+          {
+            "id": "fig-00-ai-map",
+            "title": "공학응용인공지능 8개 장 학습 지도",
+            "kind": "comparative",
+            "groundClass": "other",
+            "anchorText": "본문 여덟 장은 **세 덩어리**로 순서대로",
+            "rationale": "과목 전체 8개 장의 선수·후속 의존 흐름과 3개 대단원 구분을 한눈에 보여줍니다.",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 4.3 640 376.4' role='img' aria-label='공학응용인공지능 여덟 개 본문 장의 학습 흐름도. 1장 개론과 회귀, 2장 베이즈와 MLE, 3장 다변량 방법에서 4장 차원축소와 군집, 5장 경사하강 최적화로 이어지고, 6장 로지스틱 회귀와 퍼셉트론, 7장 다층 퍼셉트론과 역전파, 8장 딥러닝 아키텍처로 완성됩니다.'><text x='320.0' y='24.0' font-size='17.5' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>공학응용인공지능 8개 장 학습 지도</text><rect data-group=\"body\" x='22.0' y='48.0' width='176.0' height='56.0' fill='#dce8f5' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round' rx='6'/><text x='110.0' y='70.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>1장 개론, 회귀</text><text x='110.0' y='92.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>k-NN, OLS, 릿지, 라쏘</text><rect data-group=\"body\" x='234.0' y='48.0' width='172.0' height='56.0' fill='#dce8f5' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round' rx='6'/><text x='320.0' y='70.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>2장 베이즈, MLE</text><text x='320.0' y='92.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>사후확률, 위험, 모수</text><rect data-group=\"body\" x='442.0' y='48.0' width='176.0' height='56.0' fill='#dce8f5' stroke='#2f6690' stroke-width='1.8' stroke-linejoin='round' rx='6'/><text x='530.0' y='70.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>3장 다변량, 결측치</text><text x='530.0' y='92.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>공분산, 마할라노비스</text><line x1='198.0' y1='76.0' x2='223.0' y2='76.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><path d='M234.00 76.00 L223.00 80.80 L223.00 71.20 Z' fill='#5a6472' stroke='#5a6472' stroke-width='0.75' stroke-linejoin='round'/><line x1='406.0' y1='76.0' x2='431.0' y2='76.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><path d='M442.00 76.00 L431.00 80.80 L431.00 71.20 Z' fill='#5a6472' stroke='#5a6472' stroke-width='0.75' stroke-linejoin='round'/><line x1='530.0' y1='104.0' x2='530.0' y2='126.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><line x1='200.0' y1='126.0' x2='530.0' y2='126.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><line x1='200.0' y1='126.0' x2='200.0' y2='151.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><path d='M200.00 162.00 L195.20 151.00 L204.80 151.00 Z' fill='#5a6472' stroke='#5a6472' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='100.0' y='162.0' width='200.0' height='56.0' fill='#f6e6d4' stroke='#b5651d' stroke-width='1.8' stroke-linejoin='round' rx='6'/><text x='200.0' y='184.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>4장 차원축소, 군집</text><text x='200.0' y='206.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>PCA, FA, k-평균, 계층</text><rect data-group=\"body\" x='340.0' y='162.0' width='200.0' height='56.0' fill='#f6e6d4' stroke='#b5651d' stroke-width='1.8' stroke-linejoin='round' rx='6'/><text x='440.0' y='184.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>5장 최적화, 경사하강</text><text x='440.0' y='206.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>배치, 미니배치, 모멘텀</text><line x1='300.0' y1='190.0' x2='329.0' y2='190.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><path d='M340.00 190.00 L329.00 194.80 L329.00 185.20 Z' fill='#5a6472' stroke='#5a6472' stroke-width='0.75' stroke-linejoin='round'/><line x1='440.0' y1='218.0' x2='440.0' y2='240.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><line x1='110.0' y1='240.0' x2='440.0' y2='240.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><line x1='110.0' y1='240.0' x2='110.0' y2='265.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><path d='M110.00 276.00 L105.20 265.00 L114.80 265.00 Z' fill='#5a6472' stroke='#5a6472' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='22.0' y='276.0' width='176.0' height='56.0' fill='#e6e9ee' stroke='#6f7681' stroke-width='1.8' stroke-linejoin='round' rx='6'/><text x='110.0' y='298.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>6장 로지스틱, 퍼셉트론</text><text x='110.0' y='320.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>시그모이드, 결정경계</text><rect data-group=\"body\" x='234.0' y='276.0' width='172.0' height='56.0' fill='#e6e9ee' stroke='#6f7681' stroke-width='1.8' stroke-linejoin='round' rx='6'/><text x='320.0' y='298.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>7장 MLP와 역전파</text><text x='320.0' y='320.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>은닉층, 연쇄법칙 기울기</text><rect data-group=\"body\" x='442.0' y='276.0' width='176.0' height='56.0' fill='#e6e9ee' stroke='#6f7681' stroke-width='1.8' stroke-linejoin='round' rx='6'/><text x='530.0' y='298.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>8장 딥러닝 아키텍처</text><text x='530.0' y='320.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>CNN, RNN, RL, GAN</text><line x1='198.0' y1='304.0' x2='223.0' y2='304.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><path d='M234.00 304.00 L223.00 308.80 L223.00 299.20 Z' fill='#5a6472' stroke='#5a6472' stroke-width='0.75' stroke-linejoin='round'/><line x1='406.0' y1='304.0' x2='431.0' y2='304.0' stroke='#5a6472' stroke-width='1.8' stroke-linecap='butt'/><path d='M442.00 304.00 L431.00 308.80 L431.00 299.20 Z' fill='#5a6472' stroke='#5a6472' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='62.0' y='358.0' width='14.0' height='14.0' fill='#dce8f5' stroke='#2f6690' stroke-width='1.5' stroke-linejoin='round' rx='3'/><text x='88.0' y='371.0' font-size='15.75' fill='#1f2933' text-anchor='start'>지도, 확률 기반 모형</text><rect data-group=\"body\" x='250.0' y='358.0' width='14.0' height='14.0' fill='#f6e6d4' stroke='#b5651d' stroke-width='1.5' stroke-linejoin='round' rx='3'/><text x='276.0' y='371.0' font-size='15.75' fill='#1f2933' text-anchor='start'>비지도, 수치 최적화</text><rect data-group=\"body\" x='442.0' y='358.0' width='14.0' height='14.0' fill='#e6e9ee' stroke='#6f7681' stroke-width='1.5' stroke-linejoin='round' rx='3'/><text x='468.0' y='371.0' font-size='15.75' fill='#1f2933' text-anchor='start'>신경망, 딥러닝 확장</text></svg>"
+          }
+        ]
+      },
+      {
+        "id": "sec-prereq",
+        "heading": "선수 과목과의 연결 — 행렬, 미적분, 최소제곱",
+        "content": "기계학습의 수식은 앞 학기 공학수학과 수치해석에서 익힌 세 가지 도구를 그대로 이어받습니다.\n\n- **[[공학수학 2@ch08:sec-why-matrix|공학수학 2 8장]]**: 선형회귀의 정규방정식, 다변량 공분산 행렬의 역행렬·행렬식, 그리고 4장 PCA의 대칭행렬 고유값·고유벡터 대각화가 전부 행렬 대수 위에 서 있습니다.\n- **[[공학수학 2@ch09:sec-gradient|공학수학 2 9장]]**: 다변수 함수의 편미분과 기울기 벡터(\\(\\nabla f\\))가 5장 경사하강법의 이동 방향을 정하고, 연쇄법칙이 7장 역전파 기울기 전달의 핵심입니다.\n- **[[수치해석@ch07:sec-optima-vs-roots|수치해석 7장]]·[[수치해석@ch13:sec-eigen-basics|수치해석 13장]]·[[수치해석@ch14:sec-criteria|수치해석 14장]]**: 최소제곱 직선 회귀의 잔차 제곱합 기준(\\(SS_E\\))과 정규방정식은 1장 선형·릿지 회귀로 확장되며, 고유값 수치 계산과 다차원 최적화 개념이 PCA와 경사하강법으로 이어집니다."
+      },
+      {
+        "id": "sec-scope",
+        "heading": "강의 진도와 범위 — 다루는 주제와 제외 범위",
+        "content": "이 자료는 학부 기계공학 16주 표준 진도에 맞춰 여덟 장의 독자 공개판 정본으로 편성했습니다. 수업에서는 Google Colab 기반 Python 실습을 병행하며, 파이썬 기초 문법은 [[수치해석@ch02:sec-env|수치해석 2장]]과 연결합니다.\n\n| 본 자료 장 | 핵심 주제 | 주요 수리 도구 | 강의계획서 주차 |\n|---|---|---|---|\n| 1장 | 머신러닝 개론, k-NN, 선형, 릿지, 라쏘 회귀 | 거리 노름, 정규방정식, 규제항 | 2–4주 |\n| 2장 | 베이즈 결정이론, MLE, 편향-분산 절충 | 베이즈 정리, 로그우도, 기대 위험 | 5–6주 |\n| 3장 | 다변량 정규분포, 마할라노비스 거리, 결측치 | 공분산 행렬, 역행렬, 조건부 회귀 | 7주 |\n| 4장 | PCA, 요인분석, k-평균·계층적 군집화 | 대칭행렬 고유값 분해, 거리 행렬 | 9주 |\n| 5장 | 최적화와 경사하강법(배치, 미니배치, 모멘텀) | 기울기 벡터, 헤시안 조건수, 적응 학습률 | 11주 |\n| 6장 | 로지스틱 회귀, 퍼셉트론, 활성화 함수 | 시그모이드, 교차엔트로피, 소프트맥스 | 12주 |\n| 7장 | 다층 퍼셉트론(MLP)과 역전파 | 다변수 연쇄법칙, 계산 그래프, 정규화 | 13주 |\n| 8장 | CNN, RNN/LSTM, 강화학습, GAN 개관 | 합성곱, BPTT 게이트, 벨만 방정식, 미니맥스 | 14–15주 |\n\n시험은 8주차 중간고사(1–3장)와 16주차 기말고사(4–8장)로 구성됩니다. 결정트리, 커널 머신·SVM, 그래픽 모델·HMM, 앙상블, 통계적 가설검정 실험 설계 주제는 강의계획서 주차표 범위 밖이므로 이 자료에서 제외합니다."
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [],
+  "problems": []
+}

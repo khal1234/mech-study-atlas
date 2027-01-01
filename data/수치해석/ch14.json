@@ -1,0 +1,1580 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A5-numerical-algorithm",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "subject": "수치해석",
+  "chapterNumber": 14,
+  "chapterTitle": "직선 회귀 (Straight-Line Linear Regression)",
+  "summary": "산포가 있는 측정 데이터에서 부호 상쇄와 해의 비유일성 문제를 피하는 최소제곱 기준(\\(SS_E\\) 최소화)을 정립하고, 편미분으로 얻는 정규방정식에서 기울기와 절편을 산출합니다. 나아가 결정계수 \\(R^2\\)와 추정의 표준오차 \\(s_e\\), 앤스컴 4중주 잔차 진단, 지수, 거듭제곱, 포화성장 모델의 선형화 변환 및 원척도 검산, 그리고 `strlinregr`·`np.polyfit` 구현까지 통합합니다.",
+  "keywords": [
+    "최소제곱 기준",
+    "정규방정식",
+    "결정계수 R²",
+    "추정의 표준오차",
+    "비선형관계의 선형화",
+    "strlinregr와 np.polyfit"
+  ],
+  "chapterIntro": {
+    "summary": "지금까지는 주어진 방정식을 풀었습니다. 이 장부터는 방향이 바뀌어 산포가 있는 측정 데이터 자체로부터 가장 잘 맞는 직선을 구하는 최소제곱 회귀를 다룹니다. 적합의 적정성을 정량화하고 잔차로 진단하는 법, 그리고 비선형 관계(지수, 거듭제곱, 포화성장)를 좌표 변환으로 직선화해 같은 도구로 적합하는 법까지 이어집니다.",
+    "question": "산포가 있는 측정 데이터에 '이 직선이 최선이다'라고 말하는 기준은 무엇이며, 그 직선의 기울기·절편과 적합도를 어떻게 구하고 검증할까요?",
+    "prerequisite": "[[ch08:sec-linear-system-form|8장]]과 [[ch09:sec-small-systems|9장]]의 연립방정식(정규방정식이 \\(2\\times 2\\) 선형계입니다) 및 [[ch04:sec-roundoff|4장]]의 반올림오차 개념을 알고 있으면 됩니다.",
+    "nextLink": "다음 [[ch16:sec-sinusoid-fit|16장]]에서 직선 대신 사인·코사인 기저함수로 최소제곱 회귀를 확장하는 발상이 이어집니다.",
+    "misconception": "「회귀직선은 모든 데이터 점을 지나야 한다」고 생각하기 쉽지만, 모든 점을 통과하는 것은 보간이고 회귀는 잡음이 있는 데이터에서 잔차 제곱합이 가장 작은 추세선을 찾습니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "직선을 데이터에 맞추는 여러 기준(잔차합, 절댓값합, 미니맥스, 제곱합)을 비교하고, 왜 제곱합 최소화가 유일한 직선을 주는 기준으로 채택되는지 설명할 수 있습니다.",
+      "text": "직선을 데이터에 맞추는 여러 기준(잔차합, 절댓값합, 미니맥스, 제곱합)을 비교하고, 왜 제곱합 최소화가 유일한 직선을 주는 기준으로 채택되는지 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-criteria"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "제곱합을 편미분해 정규방정식을 유도하고, 그 해로 기울기와 절편을 구할 수 있습니다.",
+      "text": "제곱합을 편미분해 정규방정식을 유도하고, 그 해로 기울기와 절편을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-normal-equations"
+      ],
+      "relatedFormulas": [
+        "f-numeth14-normal-eq"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "결정계수와 추정의 표준오차로 회귀의 적정성을 판정하고, 결정계수가 높다고 해서 반드시 좋은 모델은 아니라는 것을 예를 들어 설명할 수 있습니다.",
+      "text": "결정계수와 추정의 표준오차로 회귀의 적정성을 판정하고, 결정계수가 높다고 해서 반드시 좋은 모델은 아니라는 것을 예를 들어 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-goodness-of-fit"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "지수, 거듭제곱, 포화성장 모델을 로그 또는 역수 변환으로 직선 형태로 바꿔, 최소제곱법을 그대로 적용할 수 있습니다.",
+      "text": "지수, 거듭제곱, 포화성장 모델을 로그 또는 역수 변환으로 직선 형태로 바꿔, 최소제곱법을 그대로 적용할 수 있습니다.",
+      "relatedSections": [
+        "sec-linearization"
+      ],
+      "relatedFormulas": [
+        "f-numeth14-power-linearize"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "strlinregr, np.polyfit, np.polyval의 쓰임을 설명할 수 있습니다.",
+      "text": "strlinregr, np.polyfit, np.polyval의 쓰임을 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-python"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "14장 직선 회귀 핵심 공식 및 선형화 변환 참조표",
+    "headers": [
+      "구분",
+      "핵심 식·변환",
+      "판정 기준·되변환",
+      "주의점·진단"
+    ],
+    "headersPlain": [
+      "구분",
+      "핵심 식·변환",
+      "판정 기준·되변환",
+      "주의점·진단"
+    ],
+    "rows": [
+      [
+        "최소제곱·정규방정식",
+        "\\(SS_E=\\sum(y_i-a_0-a_1x_i)^2,\\ a_1=\\frac{n\\sum x_iy_i-\\sum x_i\\sum y_i}{n\\sum x_i^2-(\\sum x_i)^2}\\)",
+        "\\(a_0 = y_m - a_1 x_m\\) (평균점 \\((x_m, y_m)\\) 필수 통과)",
+        "이상치의 제곱 레버리지 주의; 근거 없는 점 제거 금지"
+      ],
+      [
+        "적합도 지표",
+        "\\(SS_T = SS_R + SS_E,\\ R^2 = 1 - \\frac{SS_E}{SS_T},\\ s_e = \\sqrt{\\frac{SS_E}{n-2}}\\)",
+        "자유도 \\(n-2\\)(절편·기울기 2모수 추정)",
+        "앤스컴 4중주 경고: 높은 \\(R^2\\) 단독 신뢰 금지, 잔차도 필수 확인"
+      ],
+      [
+        "지수·거듭제곱 선형화",
+        "지수: \\(\\ln y = \\ln\\alpha_1 + \\beta_1 x\\) / 거듭제곱: \\(\\log_{10}y = \\log_{10}\\alpha_2 + \\beta_2\\log_{10}x\\)",
+        "지수 \\(\\alpha_1 = e^{a_0}\\), 거듭제곱 \\(\\alpha_2 = 10^{a_0}\\)",
+        "변환 공간 잔차 최소화이므로 원척도 그래프와 잔차 검산 필수"
+      ],
+      [
+        "포화성장·Python",
+        "포화성장: \\(\\frac{1}{y} = \\frac{1}{\\alpha_3} + \\frac{\\beta_3}{\\alpha_3}\\frac{1}{x}\\), `p = np.polyfit(x, y, 1)`",
+        "\\(\\alpha_3 = \\frac{1}{a_0},\\ \\beta_3 = a_1\\alpha_3\\); `p = [기울기, 절편]`",
+        "`polyfit`은 높은 차수 계수부터 반환(손 공식 \\(a_0, a_1\\)과 순서 반대)"
+      ]
+    ],
+    "footnote": "14장 실전 3단 사다리: 1단 정규방정식 기울기·절편 산출 → 2단 R²·표준오차 및 잔차도 시각 점검 → 3단 비선형 좌표 변환과 원척도 되변환 검산."
+  },
+  "stageAssets": {
+    "causal-ch14-concepts": {
+      "id": "causal-ch14-concepts",
+      "targetSection": "sec-criteria",
+      "driver": "causal-board",
+      "tabLabel": "14장 직선 회귀 해석 인과 보드",
+      "title": "최소제곱 기준 선택에서 정규방정식, 적합도·잔차 진단, 비선형 선형화, Python 구현까지 이어지는 회귀 사슬",
+      "states": [
+        {
+          "btn": "1. 최소제곱 기준 채택",
+          "chain": "산포 데이터에 직선 적합 → 잔차합(부호 상쇄), 절댓값합(비유일), 미니맥스(이상치 종속) 한계 → 잔차 제곱합 \\(SS_E\\) 최소화로 유일 직선 확정",
+          "chunks": [
+            "SS_{E} \\equiv \\sum e_{i}^{2} = \\sum (y_{i} - a_{0} - a_{1}x_{i})^{2}"
+          ],
+          "note": "제곱합은 부호 상쇄를 없애고 미분 가능한 유일해를 주지만, 큰 잔차의 제곱 레버리지 때문에 이상치 점검이 필요합니다."
+        },
+        {
+          "btn": "2. 정규방정식과 해",
+          "chain": "\\(SS_E\\)를 \\(a_0, a_1\\)로 편미분해 0 설정 → \\(2\\times 2\\) 선형 연립방정식(정규방정식) → 기울기 \\(a_1\\)과 평균점 통과 절편 \\(a_0 = y_m - a_1 x_m\\) 산출",
+          "chunks": [
+            "a_{1} = \\frac{n\\sum x_{i}y_{i} - \\sum x_{i}\\sum y_{i}}{n\\sum x_{i}^{2} - (\\sum x_{i})^{2}},\\qquad a_{0} = y_{m} - a_{1}x_{m}"
+          ],
+          "note": "기울기는 큰 두 수의 차로 계산되고 절편은 \\(y_m - a_1 x_m\\)이므로 중간 반올림을 줄여야 오차가 커지지 않습니다."
+        },
+        {
+          "btn": "3. 적합도와 잔차 진단",
+          "chain": "총변동 분할 \\(SS_T = SS_R + SS_E\\) → 설명 비율 \\(R^2\\)과 자유도 \\(n-2\\) 표준오차 \\(s_e\\) 산출 → 앤스컴 경고에 따라 잔차 대 \\(x\\) 그래프로 곡률, 이상치, 이분산성 확인",
+          "chunks": [
+            "R^{2} = 1 - \\frac{SS_{E}}{SS_{T}},\\qquad s_{e} = \\sqrt{\\frac{SS_{E}}{n - 2}}"
+          ],
+          "note": "서로 다른 척도에서 잰 \\(R^2\\)는 직접 비교할 수 없으며, 높은 \\(R^2\\)라도 잔차에 곡률이 남으면 직선 모델이 부적절합니다."
+        },
+        {
+          "btn": "4. 비선형 모델 선형화",
+          "chain": "지수(\\(\\ln y\\)), 거듭제곱(\\(\\log_{10}y\\) 대 \\(\\log_{10}x\\)), 포화성장(\\(y^{-1}\\) 대 \\(x^{-1}\\)) 좌표 변환 → 직선 최소제곱 적용 → 원모수 되변환 및 원척도 잔차 검산",
+          "chunks": [
+            "\\log_{10}(y) = \\log_{10}(\\alpha_{2}) + \\beta_{2}\\log_{10}(x)"
+          ],
+          "note": "로그·역수 변환은 오차 가중치를 바꾸므로 변환 공간 \\(R^2\\)만으로 판단하지 말고 원척도 예측곡선과 잔차를 함께 점검합니다."
+        },
+        {
+          "btn": "5. Python 회귀 구현",
+          "chain": "직접 구현 `strlinregr`로 절편, 기울기, \\(R^2\\), 표준오차 산출 → `np.polyfit(x, y, 1)`(고차항 우선 반환) 및 `np.polyval(p, x)`와 결과 일치 검산",
+          "chunks": [
+            "p = \\text{np.polyfit}(x, y, 1) = [a_{1},\\ a_{0}]"
+          ],
+          "note": "`np.polyfit`의 반환 순서 `[기울기, 절편]`은 손 공식의 \\((a_0, a_1)\\)과 반대이므로 인덱싱에 주의합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-criteria",
+        "num": "14.1절",
+        "heading": "\"최선의\" 직선을 가르는 기준",
+        "topicTag": "잔차 정의, 대안 기준 한계, 최소제곱 기준, 이상치 레버리지",
+        "defaultAsset": "fig-14-residuals",
+        "assets": [
+          "fig-14-residuals",
+          "causal-ch14-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-criteria-b1",
+            "anchor": "산포가 있는 데이터에 직선 \\(y_p = a_0 + a_1 x\\)를 맞출 때 실제값과 예측값의 세로 차이 \\(e_i = y_i - y_{p,i}\\)를 잔차라 합니다.",
+            "prose": "측정 잡음이나 산포가 있는 데이터 쌍 \\((x_1,y_1), (x_2,y_2), \\ldots, (x_n,y_n)\\)에 직선 \\(y_p = a_0 + a_1 x\\)를 적합하려 합니다. 여기서 \\(y_p\\)는 직선이 예측한 값이고, 각 점에서 실제 측정값과 직선 예측값 사이의 세로 차이를 **잔차(residual)** \\(e_i = y_i - y_{p,i}\\)라 부릅니다.\n\n모든 점을 억지로 지나게 만드는 보간과 달리, 회귀는 전체 잔차를 가장 작게 만드는 \"최선의 직선\"을 정량적 기준 하나로 정의하는 데서 출발합니다.",
+            "stageState": {
+              "assetId": "fig-14-residuals",
+              "focusLayers": [
+                "ls-fit"
+              ],
+              "dimOthers": false,
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-criteria-b2",
+            "anchor": "잔차 합은 부호 상쇄로 무수한 직선이 0이 되고, 절댓값 합은 비유일하며, 미니맥스는 단일 이상치에 종속되는 한계가 있습니다.",
+            "prose": "직관적으로 떠올리기 쉬운 세 가지 대안 기준은 각각 치명적인 결함을 안고 있습니다.\n\n- **잔차 합 최소화:** 데이터 중점을 지나는 비수직선이면 양의 잔차와 음의 잔차가 서로 상쇄되어 합이 항상 0이 되므로, 엉터리 수평선까지 포함해 무수히 많은 직선이 같은 최솟값을 주어 유일한 답을 정하지 못합니다.\n- **잔차 절댓값 합 최소화:** 특정 기울기 구간 안의 여러 직선이 똑같은 최솟값을 낼 수 있어 유일해를 보장하지 못합니다.\n- **미니맥스(최대 개별 잔차 최소화):** 다른 점들과 동떨어진 이상치 하나에 직선 전체가 극단적으로 끌려갑니다.",
+            "stageState": {
+              "assetId": "fig-14-residuals",
+              "focusLayers": [
+                "zero-sum-bad"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-criteria-b3",
+            "anchor": "잔차의 제곱합 \\(SS_E = \\sum(y_i - a_0 - a_1 x_i)^2\\)을 최소화하는 최소제곱 기준은 부호 상쇄를 없애고 유일한 직선을 결정합니다.",
+            "prose": "앞선 세 기준의 결함을 피하기 위해 채택하는 표준이 **잔차의 제곱합 최소화**, 곧 **최소제곱(least squares)** 기준입니다.\n\n\\(SS_E \\equiv \\sum e_i^2 = \\sum (y_i - a_0 - a_1 x_i)^2\\)\n\n잔차를 제곱하면 양·음 부호가 사라져 상쇄가 일어나지 않고, 큰 잔차에 더 큰 불이익을 주면서 미분으로 유일한 해를 얻을 수 있습니다. 다만 제곱 가중치 때문에 이상치가 직선을 끌어당기는 영향(레버리지)은 남으므로, 이상치는 장비 오류 같은 명확한 근거가 있을 때만 기록을 남기고 제외해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch14-concepts",
+              "step": 0
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-14-residuals",
+            "title": "최소제곱 직선과 잔차 합 0 인 수평선 비교",
+            "verticalPadding": "compact",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 58 640 253' role='img' aria-label='두 칸에 같은 점 일곱 개가 찍혀 있다. 왼쪽은 점들을 따라 오르는 최소제곱 직선, 오른쪽은 평균 높이의 수평선이고, 두 칸 모두 점에서 직선까지의 세로 거리가 잔차로 표시되어 있다'><g data-layer='ls-fit'><g><path d='M28.00 300.00 L285.00 300.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M296.00 300.00 L285.00 304.95 L285.00 295.05 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g><path d='M34.00 306.00 L34.00 109.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M34.00 98.00 L38.95 109.00 L29.05 109.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text data-emph='title' x='164.00' y='76.00' font-size='17' fill='#1f2933' text-anchor='middle' font-weight='700'>최소제곱 직선</text><path d='M46.00 265.60 L262.00 140.11' fill='none' stroke='#2f6690' stroke-width='2.2' stroke-linejoin='round'/><path d='M64.00 260.00 L64.00 255.14' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='64.00' cy='260.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M94.00 234.00 L94.00 237.71' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='94.00' cy='234.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M124.00 206.00 L124.00 220.29' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='124.00' cy='206.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M154.00 224.00 L154.00 202.86' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='154.00' cy='224.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M184.00 166.00 L184.00 185.43' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='184.00' cy='166.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M214.00 190.00 L214.00 168.00' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='214.00' cy='190.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M244.00 140.00 L244.00 150.57' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='244.00' cy='140.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><text x='226.00' y='193.00' font-size='15.75' fill='#6b7280' text-anchor='start'>잔차 e</text><text x='272.00' y='145.00' font-size='15.75' fill='#2f6690' text-anchor='start'>직선</text></g><g data-layer='zero-sum-bad'><g><path d='M334.00 300.00 L591.00 300.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M602.00 300.00 L591.00 304.95 L591.00 295.05 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><g><path d='M340.00 306.00 L340.00 109.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M340.00 98.00 L344.95 109.00 L335.05 109.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/></g><text data-emph='title' x='470.00' y='76.00' font-size='17' fill='#1f2933' text-anchor='middle' font-weight='700'>잔차 합 0 인 수평선</text><path d='M352.00 202.86 L568.00 202.86' fill='none' stroke='#b5651d' stroke-width='2.2' stroke-linejoin='round'/><path d='M370.00 260.00 L370.00 202.86' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='370.00' cy='260.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M400.00 234.00 L400.00 202.86' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='400.00' cy='234.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M430.00 206.00 L430.00 202.86' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='430.00' cy='206.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M460.00 224.00 L460.00 202.86' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='460.00' cy='224.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M490.00 166.00 L490.00 202.86' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='490.00' cy='166.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M520.00 190.00 L520.00 202.86' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='520.00' cy='190.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><path d='M550.00 140.00 L550.00 202.86' fill='none' stroke='#8b929c' stroke-width='1.4' stroke-linecap='butt' stroke-dasharray='7 6' class='guide'/><circle cx='550.00' cy='140.00' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.6'/><text x='561.00' y='176.00' font-size='15.75' fill='#6b7280' text-anchor='start'>잔차 e</text><text x='576.00' y='208.00' font-size='15.75' fill='#b5651d' text-anchor='start'>합 = 0</text></g></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n14-outlier-leverage",
+            "note": "「이상치는 그림을 망치는 점이니 지워도 된다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 근거 없이 지워서는 안 됩니다. 이렇게 믿기 쉬운 까닭은 그 한 점이 직선을 끌어당겨 그림이 지저분해 보이기 때문입니다. 바르게 보면 이상치(다른 값들과 동떨어진 데이터 한 점)는 잔차가 커서 그 제곱이 SS_E를 크게 부풀리고 최소제곱이 직선 전체를 그쪽으로 끌어당기지만(강한 레버리지), **지우는 것은 측정 장비 오류 같은 명확한 근거가 있을 때만**이고 지웠다면 그 사실과 이유를 반드시 기록합니다.",
+            "belief": "「이상치는 그림을 망치는 점이니 지워도 된다」",
+            "refute": "근거 없이 지워서는 안 됩니다.",
+            "why": "그 한 점이 직선을 끌어당겨 그림이 지저분해 보이기 때문입니다.",
+            "model": "이상치(다른 값들과 동떨어진 데이터 한 점)는 잔차가 커서 그 제곱이 SS_E를 크게 부풀리고 최소제곱이 직선 전체를 그쪽으로 끌어당기지만(강한 레버리지), **지우는 것은 측정 장비 오류 같은 명확한 근거가 있을 때만**이고 지웠다면 그 사실과 이유를 반드시 기록합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch14-crit-01",
+            "title": "잔차 합 최소화 기준이 유일해를 못 주는 이유",
+            "prompt": "잔차의 합 \\(\\sum e_i\\)를 최소화하는 기준이 왜 '최선의 직선' 하나를 정해 주지 못하나요?",
+            "answer": "양의 잔차와 음의 잔차가 서로 상쇄되어 데이터 중점을 지나는 무수히 많은 직선이 모두 합 0을 주기 때문입니다."
+          },
+          {
+            "id": "wu-ch14-crit-02",
+            "title": "두 점의 수평선 잔차 상쇄 확인",
+            "prompt": "두 점 \\((0, 0)\\)과 \\((2, 4)\\)에 수평선 \\(y_p = 2\\)를 그었을 때 각 점의 잔차와 잔차 합은 어떻게 되나요?",
+            "answer": "두 점의 잔차는 각각 \\(-2\\)와 \\(+2\\)여서 잔차 합은 \\(0\\)이 됩니다(중점 \\((1, 2)\\)를 지나는 어떤 비수직선도 합이 0입니다)."
+          }
+        ],
+        "firstMove": {
+          "title": "적합 기준 비교와 이상치 처리 판단",
+          "prompt": "산포가 있는 실험 데이터에 직선을 맞출 때 최소제곱을 채택하는 이유와 이상치 한 점이 섞였을 때의 올바른 대응을 고르시오.",
+          "slot1Label": "① 잔차 합 대신 잔차 제곱합을 최소화하는 핵심 이유",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "제곱으로 부호 상쇄를 없애고 미분 가능한 유일 직선 확보"
+            },
+            {
+              "id": "b",
+              "label": "모든 측정 오차가 0이 되도록 직선이 각 점을 정확히 통과하게 제약"
+            },
+            {
+              "id": "c",
+              "label": "잔차 절댓값을 가중치로 두어 이상치의 영향을 0에 가깝게 소거"
+            }
+          ],
+          "slot2Label": "② 산점도에서 동떨어진 이상치 한 점이 발견됐을 때의 원칙",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "제곱합 레버리지 확인 뒤 측정 오류 등 명확한 근거와 기록하에서만 제외"
+            },
+            {
+              "id": "y",
+              "label": "산점도 그림이 깔끔해지고 결정계수 R²가 오르므로 원인 조사 없이 즉시 삭제"
+            },
+            {
+              "id": "z",
+              "label": "이상치는 제곱합 최소화 기준에 영향을 주지 않으므로 별도 점검 없이 진행"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "최소제곱은 부호 상쇄를 막고 유일한 직선을 주며, 이상치는 큰 제곱 레버리지를 가지므로 명확한 근거와 기록 없이 임의 삭제해서는 안 됩니다.",
+          "errMsg": "회귀는 모든 점을 통과하지 않으며, 최소제곱은 큰 잔차를 제곱하므로 이상치에 민감해 근거 기반 검토가 필수입니다."
+        }
+      },
+      {
+        "id": "sec-normal-equations",
+        "num": "14.2절",
+        "heading": "정규방정식의 유도와 예제",
+        "topicTag": "편미분 정규방정식, 기울기와 절편 공식, 평균점 통과, 교량 케이블 예제",
+        "defaultAsset": "fig-14-normal",
+        "assets": [
+          "fig-14-normal",
+          "causal-ch14-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-normal-equations-b1",
+            "anchor": "잔차 제곱합 \\(SS_E\\)를 절편 \\(a_0\\)와 기울기 \\(a_1\\)로 편미분해 0으로 두면 두 미지수에 대한 선형 정규방정식을 얻습니다.",
+            "prose": "\\(SS_E(a_0, a_1) = \\sum (y_i - a_0 - a_1 x_i)^2\\)은 \\(a_0, a_1\\)에 대해 아래로 볼록한 이차 곡면입니다. 바닥점을 찾으려면 \\(a_0\\)와 \\(a_1\\) 각각에 대해 편미분해 0으로 두면 되며, 그 결과로 얻는 \\(2\\times 2\\) 선형 연립방정식을 **정규방정식(normal equations)**이라 부릅니다([[ch08:sec-linear-system-form|8장]]·[[ch09:sec-small-systems|9장]] 선형계와 같은 형태입니다).\n\n\\(a_1 = \\frac{n\\sum x_i y_i - \\sum x_i\\sum y_i}{n\\sum x_i^2 - (\\sum x_i)^2},\\qquad a_0 = y_m - a_1 x_m\\)\n\n절편 식 \\(a_0 = y_m - a_1 x_m\\)은 최소제곱 직선이 항상 데이터의 표본 평균점 \\((x_m, y_m)\\)을 지남을 뜻합니다.",
+            "stageState": {
+              "assetId": "fig-14-normal",
+              "focusLayers": [
+                "sse-parabola"
+              ],
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-normal-equations-b2",
+            "anchor": "교량 케이블 변형률과 하중 6쌍에 정규방정식을 적용하면 \\(y = 0.180 + 0.2498x\\)를 얻어 물리적으로 타당한 직선 관계를 확인합니다.",
+            "prose": "교량 케이블에 스트레인 게이지를 붙여 변형률(\\(x,\\,\\mathrm{\\mu m/m}\\))과 케이블 하중(\\(y,\\,\\mathrm{kN}\\))을 동시에 측정한 6쌍 자료로 정규방정식을 검산해 보겠습니다.\n\n| 변형률 \\(x\\) (\\(\\mathrm{\\mu m/m}\\)) | 50 | 100 | 150 | 200 | 250 | 300 |\n|---|---|---|---|---|---|---|\n| 하중 \\(y\\) (kN) | 12.4 | 24.6 | 38.9 | 49.5 | 63.8 | 74.2 |\n\n표본 평균은 \\(x_m = 175\\), \\(y_m = 43.9\\)이며, 정규방정식 공식에 대입하면 기울기 \\(a_1 \\approx 0.2498\\), 절편 \\(a_0 \\approx 0.180\\)을 얻습니다.\n\n\\(y = 0.180 + 0.2498x\\)\n\n변형률 \\(1\\,\\mathrm{\\mu m/m}\\)당 하중이 약 \\(0.2498\\,\\mathrm{kN}\\) 늘어나고 절편 \\(0.180\\,\\mathrm{kN}\\)이 0에 가까워 무변형 시 무하중이라는 물리 조건과도 잘 맞습니다.",
+            "stageState": {
+              "assetId": "fig-14-normal",
+              "focusLayers": [
+                "cable-line"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-normal-equations-b3",
+            "anchor": "정규방정식은 식이 미리 주어지는 선형계 풀이와 달리 측정 데이터로부터 모델 방정식의 계수 자체를 끌어냅니다.",
+            "prose": "[[ch08:sec-linear-system-form|8장]]의 저수지 평형 선형계에서는 물리 법칙으로 계수행렬이 미리 주어졌지만, 회귀에서는 측정 데이터 \\((x_i, y_i)\\)의 합계로부터 직선의 기울기와 절편 방정식 자체가 만들어집니다.\n\n또한 기울기 \\(a_1\\)과 절편 \\(a_0 = y_m - a_1 x_m\\)은 큰 두 수의 뺄셈이 포함되므로([[ch04:sec-roundoff|4장]] 자릿수 소실 주의), 중간 단계에서 기울기를 지나치게 반올림해 절편에 대입하면 절편 오차가 눈에 띄게 커질 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch14-concepts",
+              "step": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-14-normal",
+            "title": "정규방정식과 잔차 제곱합 포물선의 바닥",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 16.6 640 353.8' role='img' aria-label='왼쪽 판은 교량 케이블 자료 여섯 점과 최소제곱 직선 y = 0.180 + 0.2498x(파랑), 주황 세로선은 잔차. 오른쪽 판은 절편을 0.180 에 두고 기울기만 바꿀 때의 잔차 제곱합으로 포물선이며, 바닥 a₁ = 0.2498 에서 접선이 수평(편미분 0)이다'><g data-layer='cable-line'><line x1='64.0' y1='270.0' x2='281.0' y2='270.0' stroke='#3a4252' stroke-width='1.6'/><path d='M292.00 270.00 L281.00 275.50 L281.00 264.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='70.0' y1='276.0' x2='70.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M70.00 28.00 L75.50 39.00 L64.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='251.8' y1='270.0' x2='251.8' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='251.8' y='300.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>300</text><line x1='64.0' y1='50.0' x2='70.0' y2='50.0' stroke='#3a4252' stroke-width='1.4'/><text x='54.0' y='56.0' font-size='15.75' fill='#1f2933' text-anchor='end'>80</text><text x='302.0' y='276.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='84.0' y='34.0' font-size='15.75' fill='#1f2933' text-anchor='start'>y</text><path d='M70.0 269.5 L263.9 49.7' fill='none' stroke='#0072B2' stroke-width='2.2'/><line x1='100.3' y1='235.9' x2='100.3' y2='235.2' stroke='#D55E00' stroke-width='1.6'/><circle cx='100.3' cy='235.9' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='130.6' y1='202.3' x2='130.6' y2='200.8' stroke='#D55E00' stroke-width='1.6'/><circle cx='130.6' cy='202.3' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='160.9' y1='163.0' x2='160.9' y2='166.5' stroke='#D55E00' stroke-width='1.6'/><circle cx='160.9' cy='163.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='191.2' y1='133.9' x2='191.2' y2='132.1' stroke='#D55E00' stroke-width='1.6'/><circle cx='191.2' cy='133.9' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='221.5' y1='94.6' x2='221.5' y2='97.7' stroke='#D55E00' stroke-width='1.6'/><circle cx='221.5' cy='94.6' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='251.8' y1='65.9' x2='251.8' y2='63.4' stroke='#D55E00' stroke-width='1.6'/><circle cx='251.8' cy='65.9' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='170.0' y='334.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>케이블 자료와 최소제곱 직선</text></g><g data-layer='sse-parabola'><line x1='374.0' y1='270.0' x2='581.0' y2='270.0' stroke='#3a4252' stroke-width='1.6'/><path d='M592.00 270.00 L581.00 275.50 L581.00 264.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='380.0' y1='276.0' x2='380.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M380.00 28.00 L385.50 39.00 L374.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='411.7' y1='270.0' x2='411.7' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='411.7' y='300.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.24</text><line x1='538.3' y1='270.0' x2='538.3' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='538.3' y='300.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0.26</text><text x='602.0' y='276.0' font-size='15.75' fill='#1f2933' text-anchor='start'>a₁</text><text x='394.0' y='34.0' font-size='15.75' fill='#1f2933' text-anchor='start'>SSE</text><path d='M389.5 160.0 L390.9 163.3 L392.4 166.6 L393.8 169.8 L395.2 172.9 L396.6 176.0 L398.0 179.0 L399.5 182.0 L400.9 184.9 L402.3 187.8 L403.8 190.6 L405.2 193.3 L406.6 196.0 L408.0 198.6 L409.5 201.2 L410.9 203.7 L412.3 206.2 L413.7 208.6 L415.1 210.9 L416.6 213.2 L418.0 215.5 L419.4 217.7 L420.9 219.8 L422.3 221.8 L423.7 223.9 L425.1 225.8 L426.5 227.7 L428.0 229.6 L429.4 231.3 L430.8 233.1 L432.2 234.8 L433.7 236.4 L435.1 237.9 L436.5 239.4 L438.0 240.9 L439.4 242.3 L440.8 243.6 L442.2 244.9 L443.6 246.1 L445.1 247.3 L446.5 248.4 L447.9 249.5 L449.4 250.5 L450.8 251.4 L452.2 252.3 L453.6 253.1 L455.0 253.9 L456.5 254.6 L457.9 255.3 L459.3 255.9 L460.8 256.4 L462.2 256.9 L463.6 257.3 L465.0 257.7 L466.5 258.0 L467.9 258.3 L469.3 258.5 L470.7 258.7 L472.1 258.8 L473.6 258.8 L475.0 258.8 L476.4 258.7 L477.9 258.6 L479.3 258.4 L480.7 258.2 L482.1 257.9 L483.6 257.5 L485.0 257.1 L486.4 256.7 L487.8 256.1 L489.2 255.6 L490.7 254.9 L492.1 254.2 L493.5 253.5 L494.9 252.7 L496.4 251.8 L497.8 250.9 L499.2 249.9 L500.6 248.9 L502.1 247.8 L503.5 246.7 L504.9 245.5 L506.4 244.2 L507.8 242.9 L509.2 241.6 L510.6 240.1 L512.1 238.7 L513.5 237.1 L514.9 235.5 L516.3 233.9 L517.8 232.2 L519.2 230.4 L520.6 228.6 L522.0 226.7 L523.4 224.8 L524.9 222.8 L526.3 220.8 L527.7 218.7 L529.1 216.5 L530.6 214.3 L532.0 212.0 L533.4 209.7 L534.9 207.3 L536.3 204.9 L537.7 202.4 L539.1 199.9 L540.6 197.3 L542.0 194.6 L543.4 191.9 L544.8 189.1 L546.2 186.3 L547.7 183.4 L549.1 180.4 L550.5 177.4 L551.9 174.4 L553.4 171.3 L554.8 168.1 L556.2 164.9 L557.6 161.6 L559.1 158.3 L560.5 154.9' fill='none' stroke='#3a4252' stroke-width='2.2'/><path d='M423.2 258.8 L524.6 258.8' fill='none' stroke='#0072B2' stroke-width='2' stroke-dasharray='7 4' class='guide'/><circle cx='473.9' cy='258.8' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='475.0' y='334.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>편미분 0 = 접선이 수평</text><text x='475.0' y='362.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>바닥 a₁ = 0.2498</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch14-norm-01",
+            "title": "정규방정식 도출 원리",
+            "prompt": "최소제곱 직선의 기울기와 절편을 주는 정규방정식은 어떤 미분 조건에서 유도되나요?",
+            "answer": "잔차 제곱합 \\(SS_E\\)를 절편 \\(a_0\\)와 기울기 \\(a_1\\) 각각에 대해 편미분한 값을 모두 0으로 두어 얻습니다."
+          },
+          {
+            "id": "wu-ch14-norm-02",
+            "title": "최소제곱 직선이 반드시 지나는 기준점",
+            "prompt": "최소제곱 직선 \\(y = a_0 + a_1 x\\)는 데이터의 어떤 특수한 점을 항상 지나며, 이는 어떤 식에서 바로 알 수 있나요?",
+            "answer": "표본 평균점 \\((x_m, y_m)\\)을 항상 지납니다. 첫 번째 정규방정식을 \\(n\\)으로 나눈 식 \\(a_0 + a_1 x_m = y_m\\)에서 곧바로 확인됩니다."
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch14-normal-eq",
+          "title": "4개 자료쌍의 정규방정식 최소제곱 직선과 잔차 제곱합 산출",
+          "given": "네 자료쌍 \\((1, 5), (3, 9), (5, 14), (7, 20)\\)에 최소제곱 직선 \\(y = a_0 + a_1 x\\)를 적합하고 잔차 제곱합 \\(SS_E\\)를 구합니다.",
+          "objectives": [
+            "lo2"
+          ],
+          "steps": [
+            {
+              "text": "1단계: \\(n=4\\), \\(\\sum x = 16\\), \\(\\sum y = 48\\), \\(\\sum x^2 = 84\\), \\(\\sum xy = 242\\)를 기울기 공식에 대입하면 \\(a_1 = \\frac{4(242) - 16(48)}{4(84) - 16^2} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "2.50",
+              "explain": "분자 \\(968 - 768 = 200\\), 분모 \\(336 - 256 = 80\\)이므로 \\(a_1 = \\frac{200}{80} = 2.50\\)입니다."
+            },
+            {
+              "text": "2단계: 표본 평균 \\(x_m = 4\\), \\(y_m = 12\\)를 이용해 절편을 구하면 \\(a_0 = 12 - 2.50(4) =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "2.00",
+              "explain": "직선이 평균점 \\((4, 12)\\)를 지나므로 \\(a_0 = 12 - 10 = 2.00\\)이며 직선은 \\(y = 2.00 + 2.50x\\)입니다."
+            },
+            {
+              "text": "3단계: 네 점의 예측값은 \\(4.5, 9.5, 14.5, 19.5\\)이므로 잔차는 \\(+0.5, -0.5, -0.5, +0.5\\)이고, 잔차 제곱합은 \\(SS_E =\\) ___BLANK_3___ 입니다.",
+              "blankId": "B3",
+              "ans": "1.00",
+              "explain": "\\(0.25 + 0.25 + 0.25 + 0.25 = 1.00\\)이며 잔차 합은 \\(0\\)으로 검산됩니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-goodness-of-fit",
+        "num": "14.3절",
+        "heading": "회귀가 얼마나 잘 맞았는지 재기",
+        "topicTag": "제곱합 분할, 결정계수 R², 추정의 표준오차, 앤스컴 4중주, 계수 불확실성",
+        "defaultAsset": "fig-14-anscombe",
+        "assets": [
+          "fig-14-anscombe",
+          "causal-ch14-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-goodness-of-fit-b1",
+            "anchor": "총수정제곱합 \\(SS_T\\)는 모델이 설명하는 \\(SS_R\\)과 잔여 변동 \\(SS_E\\)로 분할되며, 그 설명 비율이 결정계수 \\(R^2\\)입니다.",
+            "prose": "직선을 구한 뒤에는 그 직선이 데이터의 변동을 얼마나 잘 설명하는지 정량화해야 합니다. 평균만 썼을 때의 총변동 \\(SS_T = \\sum(y_i - y_m)^2\\)은 회귀가 설명하는 변동 \\(SS_R = \\sum(y_{p,i} - y_m)^2\\)과 미설명 오차제곱합 \\(SS_E\\)의 합으로 나뉩니다.\n\n\\(SS_T = SS_R + SS_E,\\qquad R^2 = \\frac{SS_R}{SS_T} = 1 - \\frac{SS_E}{SS_T}\\)\n\n**결정계수** \\(R^2\\)는 0에서 1 사이의 값이며 1에 가까울수록 설명력이 높습니다. 교량 케이블 예제에서는 \\(SS_T \\approx 2735.2\\), \\(SS_E \\approx 4.574\\), \\(SS_R \\approx 2730.6\\)이므로 \\(R^2 \\approx 0.998\\)(하중 변동의 99.8 % 설명)을 얻습니다.",
+            "stageState": {
+              "assetId": "causal-ch14-concepts",
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-goodness-of-fit-b2",
+            "anchor": "추정의 표준오차 \\(s_e = \\sqrt{\\frac{SS_E}{n-2}}\\)는 절편과 기울기 2개 모수 추정에 자유도 2를 소모하므로 \\(n-2\\)로 나눕니다.",
+            "prose": "직선 주위로 데이터가 실제 물리 단위에서 얼마나 흩어져 있는지 재는 지표가 **추정의 표준오차**입니다.\n\n\\(s_e = \\sqrt{\\frac{SS_E}{n-2}}\\)\n\n분모가 \\(n\\)이 아니라 \\(n-2\\)인 까닭은 절편과 기울기 두 파라미터를 데이터로부터 추정하는 데 자유도 2를 이미 썼기 때문입니다(점이 2개뿐이면 직선이 두 점을 완벽히 지나 잔차가 항상 0이라 산포를 잴 수 없습니다). 교량 케이블 예제에서는 \\(s_e \\approx 1.069\\,\\mathrm{kN}\\)을 얻습니다.",
+            "stageState": {
+              "assetId": "fig-14-anscombe",
+              "focusLayers": [
+                "anscombe-top"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-goodness-of-fit-b3",
+            "anchor": "앤스컴 4중주처럼 서로 전혀 다른 네 자료도 같은 회귀직선과 같은 \\(R^2\\)를 줄 수 있으므로 반드시 산점도와 잔차도를 시각 점검해야 합니다.",
+            "prose": "통계학자 앤스컴이 만든 네 데이터셋(앤스컴 4중주)은 겉모양이 완전히 다른데도 모두 똑같은 최소제곱 직선 \\(y = 3 + 0.5x\\)와 똑같은 \\(R^2 \\approx 0.67\\)을 줍니다. 실제로는 뚜렷한 곡선이거나 단일 이상치가 직선을 왜곡하는 경우에도 숫자만 보면 구별되지 않습니다.\n\n또한 잔차 그림에서 평균 추세를 놓친 **곡선형 잔차**와, 평균은 0에 머물되 상하 퍼짐 폭만 넓어지는 **부채꼴형(이분산성)**은 구별해야 합니다. 이분산성 자체가 회귀 계수 편향을 반드시 일으키지는 않으므로, 잔차 평균선의 휨 여부와 퍼짐 폭 변화를 나누어 살핍니다.",
+            "stageState": {
+              "assetId": "fig-14-anscombe",
+              "focusLayers": [
+                "anscombe-bot"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-goodness-of-fit-b4",
+            "anchor": "기울기와 절편 추정치에도 \\(S_{xx}\\)와 \\(s_e\\)로 정해지는 불확실성이 따르며, 높은 \\(R^2\\)가 관측 범위 밖 외삽을 보장하지 않습니다.",
+            "prose": "구한 직선 계수 자체의 불확실성은 \\(S_{xx} = \\sum(x_i - x_m)^2\\)를 이용해 기울기 분산 \\(s_{a_1}^2 = \\frac{s_e^2}{S_{xx}}\\), 절편 분산 \\(s_{a_0}^2 = s_e^2\\left(\\frac{1}{n} + \\frac{x_m^2}{S_{xx}}\\right)\\)로 계산합니다. 교량 케이블 자료(\\(S_{xx} = 43750\\))에서는 \\(s_{a_1} \\approx 0.0051\\), \\(s_{a_0} \\approx 0.995\\)를 얻어 ±3 표준오차 신뢰 구간이 기울기 약 \\(0.234\\)~\\(0.265\\), 절편 약 \\(-2.8\\)~\\(3.2\\)로 잡힙니다.\n\n아울러 \\(R^2 > 0.99\\)로 잘 맞은 직선이라도 측정 구간 바깥에서는 물리 거동이 비선형으로 꺾일 수 있으므로 외삽은 반드시 별도로 검증해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch14-concepts",
+              "step": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-14-anscombe",
+            "title": "앤스컴 네 자료의 동일 직선과 서로 다른 분포",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply3-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 13.5 640 436.0' role='img' aria-label='앤스컴의 네 자료를 같은 축에 그렸다. 넷 모두 최소제곱 직선이 y = 3 + 0.5x(파랑)이고 R² 도 약 0.67 로 같다. Ⅰ 은 직선 둘레에 고르게 흩어지고, Ⅱ 는 점들이 매끄러운 곡선을 그리며, Ⅲ 은 한 직선 위의 점들에 이상치 하나가 끼고, Ⅳ 는 x = 8 에 몰린 점들과 x = 19 의 점 하나가 기울기를 정한다'><g data-layer='anscombe-top'><line x1='74.0' y1='160.0' x2='311.0' y2='160.0' stroke='#3a4252' stroke-width='1.6'/><path d='M322.00 160.00 L311.00 165.50 L311.00 154.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='80.0' y1='166.0' x2='80.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M80.00 18.00 L85.50 29.00 L74.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M92.2 135.0 L293.9 52.5' fill='none' stroke='#0072B2' stroke-width='2'/><circle cx='177.8' cy='99.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='153.3' cy='110.5' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='214.4' cy='104.2' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='165.6' cy='91.9' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='190.0' cy='96.7' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='226.7' cy='80.4' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='128.9' cy='107.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='104.4' cy='137.4' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='202.2' cy='71.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='141.1' cy='131.8' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='116.7' cy='123.2' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='190.0' y='187.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>Ⅰ 흩어진 직선</text><line x1='374.0' y1='160.0' x2='611.0' y2='160.0' stroke='#3a4252' stroke-width='1.6'/><path d='M622.00 160.00 L611.00 165.50 L611.00 154.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='380.0' y1='166.0' x2='380.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M380.00 18.00 L385.50 29.00 L374.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M392.2 135.0 L593.9 52.5' fill='none' stroke='#0072B2' stroke-width='2'/><circle cx='477.8' cy='88.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='98.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='514.4' cy='92.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='465.6' cy='92.3' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='490.0' cy='87.4' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='526.7' cy='99.0' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='428.9' cy='118.7' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='404.4' cy='149.0' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='502.2' cy='88.7' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='441.1' cy='107.4' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='416.7' cy='132.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='490.0' y='187.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>Ⅱ 실은 곡선</text></g><g data-layer='anscombe-bot'><line x1='74.0' y1='360.0' x2='311.0' y2='360.0' stroke='#3a4252' stroke-width='1.6'/><path d='M322.00 360.00 L311.00 365.50 L311.00 354.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='80.0' y1='366.0' x2='80.0' y2='229.0' stroke='#3a4252' stroke-width='1.6'/><path d='M80.00 218.00 L85.50 229.00 L74.50 229.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M92.2 335.0 L293.9 252.5' fill='none' stroke='#0072B2' stroke-width='2'/><circle cx='177.8' cy='305.4' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='153.3' cy='312.3' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='214.4' cy='252.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='165.6' cy='308.9' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='190.0' cy='301.9' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='226.7' cy='291.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='128.9' cy='319.2' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='104.4' cy='326.1' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='202.2' cy='298.5' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='141.1' cy='315.8' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='116.7' cy='322.7' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='190.0' y='387.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>Ⅲ 이상치 하나</text><line x1='374.0' y1='360.0' x2='611.0' y2='360.0' stroke='#3a4252' stroke-width='1.6'/><path d='M622.00 360.00 L611.00 365.50 L611.00 354.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='380.0' y1='366.0' x2='380.0' y2='229.0' stroke='#3a4252' stroke-width='1.6'/><path d='M380.00 218.00 L385.50 229.00 L374.50 229.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M392.2 335.0 L593.9 252.5' fill='none' stroke='#0072B2' stroke-width='2'/><circle cx='453.3' cy='314.2' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='322.4' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='302.9' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='291.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='295.3' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='309.6' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='327.5' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='587.8' cy='255.0' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='324.4' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='300.9' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='453.3' cy='311.1' r='3.6' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='490.0' y='387.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>Ⅳ 점 하나가 기울기</text><text x='380.0' y='436.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>넷 모두 y = 3 + 0.5x, R² ≈ 0.67</text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n14-rsq-overconfidence",
+            "note": "또 하나, 「결정계수가 1에 가까우면 그 모델이 물리적으로 옳다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 실제 관계가 곡선인데도 높은 R²를 얻을 수 있습니다. 이렇게 믿기 쉬운 까닭은 R²가 1이면 데이터를 모두 설명한 것처럼 읽히기 때문입니다. 바르게 보면 **좁은 구간에서는 곡선도 직선으로 근사해 높은 R²가 나오므로**, 잔차를 x(또는 예측값)에 대해 그려 체계적인 패턴이 남아 있는지 반드시 눈으로 확인합니다.",
+            "belief": "「결정계수가 1에 가까우면 그 모델이 물리적으로 옳다」",
+            "refute": "실제 관계가 곡선인데도 높은 R²를 얻을 수 있습니다.",
+            "why": "R²가 1이면 데이터를 모두 설명한 것처럼 읽히기 때문입니다.",
+            "model": "**좁은 구간에서는 곡선도 직선으로 근사해 높은 R²가 나오므로**, 잔차를 x(또는 예측값)에 대해 그려 체계적인 패턴이 남아 있는지 반드시 눈으로 확인합니다."
+          },
+          {
+            "id": "pf-n14-extrapolation-risk",
+            "belief": "\\(R^2 > 0.99\\) 로 잘 맞은 회귀 직선은 측정 범위 바깥에서도 똑같이 정확하다고 생각합니다.",
+            "refute": "측정 범위 밖에서는 물리 거동이 비선형으로 꺾일 수 있어 높은 \\(R^2\\) 가 외삽 정확도를 보장하지 않습니다.",
+            "why": "적합도 통계량과 물리 모델의 타당성 범위를 혼동하기 때문입니다.",
+            "model": "예측은 관측 구간 안쪽(내삽)으로 제한하고, 외삽이 필요하면 물리 기반 식과 오차 막대를 함께 제시합니다.",
+            "note": "높은 \\(R^2\\) 가 자료 범위 밖 외삽의 신뢰성을 보장하지는 않습니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch14-gof-01",
+            "title": "앤스컴 4중주가 주는 진단 원칙",
+            "prompt": "서로 다른 데이터셋이 똑같은 회귀직선과 똑같은 \\(R^2\\)를 주는 앤스컴 4중주가 알려 주는 실무 교훈은 무엇인가요?",
+            "answer": "결정계수 같은 요약 숫자 하나만 믿지 말고, 반드시 산점도와 잔차도를 눈으로 확인해 곡률이나 이상치 왜곡을 점검해야 합니다."
+          },
+          {
+            "id": "wu-ch14-gof-02",
+            "title": "가운데 구간에서 줄곧 음수인 잔차의 해석",
+            "prompt": "측정값에서 직선 예측값을 뺀 잔차가 가운데 구간에서만 줄곧 음수로 나타난다면, 이 구간에서 직선 예측값은 실제보다 어떻게 치우치나요?",
+            "answer": "실제보다 크게 과대 예측합니다. 측정값이 직선 아래에 계속 놓였다는 뜻이므로 직선 모형 자체가 곡률을 놓치고 있는지 검토해야 합니다."
+          }
+        ],
+        "firstMove": {
+          "title": "잔차도 패턴 진단과 외삽 한계 판별",
+          "prompt": "회귀 직선에서 \\(R^2 = 0.95\\)를 얻은 뒤 잔차 그림을 확인했을 때, 모델 결함 진단과 예측 허용 범위를 고르시오.",
+          "slot1Label": "① 잔차 대 \\(x\\) 그림에서 체계적인 U자 곡률이 관찰될 때의 판정",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "직선 모델의 비선형 추세 누락으로 보고 선형화나 곡선 모델 재검토"
+            },
+            {
+              "id": "b",
+              "label": "\\(R^2 = 0.95\\)가 충분히 높으므로 잔차 패턴과 무관하게 직선 모델 확정"
+            },
+            {
+              "id": "c",
+              "label": "부채꼴 이분산성만 나타나도 기울기 계수가 편향되므로 데이터 폐기"
+            }
+          ],
+          "slot2Label": "② 적합이 잘된 회귀 직선을 측정 범위 밖 구간에 적용할 때의 원칙",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "높은 \\(R^2\\)가 외삽을 보장하지 않으므로 내삽 위주 사용 및 물리식 외삽 검증"
+            },
+            {
+              "id": "y",
+              "label": "R² > 0.99에 도달하면 관측 범위의 3배 바깥 구간에서도 동일한 표준오차 예측을 보장"
+            },
+            {
+              "id": "z",
+              "label": "측정 표본 개수 n만 충분히 늘리면 관측 범위 바깥에 숨은 비선형 꺾임 현상이 자동 소멸"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "잔차도의 체계적 곡률은 직선 모형 부적합 신호이며, 높은 \\(R^2\\)라도 관측 구간 밖 외삽 정확도를 보장하지 않습니다.",
+          "errMsg": "숫자 \\(R^2\\)보다 잔차도의 곡률 확인이 우선이며, 내삽과 외삽의 신뢰 구간은 엄격히 구분해야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch14-gof-metrics",
+          "title": "총제곱합과 오차제곱합으로부터 결정계수와 표준오차 계산",
+          "given": "실험 데이터 \\(n = 11\\)쌍의 직선 회귀에서 \\(SS_T = 200\\), \\(SS_E = 18.0\\)을 얻었을 때 결정계수 \\(R^2\\)와 추정의 표준오차 \\(s_e\\)를 구합니다.",
+          "objectives": [
+            "lo3"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 회귀 설명 비율인 결정계수는 \\(R^2 = 1 - \\frac{18.0}{200} =\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "0.910",
+              "explain": "\\(1 - 0.09 = 0.910\\)이므로 전체 변동의 91.0 %를 직선이 설명합니다."
+            },
+            {
+              "text": "2단계: 직선 회귀는 절편과 기울기 2개 모수를 추정하므로 표준오차 분모의 자유도는 \\(n - 2 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "9",
+              "explain": "\\(11 - 2 = 9\\)가 잔차의 유효 자유도입니다."
+            },
+            {
+              "text": "3단계: 추정의 표준오차는 \\(s_e = \\sqrt{\\frac{18.0}{9}} = \\sqrt{2} \\approx\\) ___BLANK_3___ 입니다(유효숫자 4자리).",
+              "blankId": "B3",
+              "ans": "1.414",
+              "explain": "\\(\\sqrt{2} \\approx 1.4142\\)이므로 선두 숫자 1에 맞춰 유효숫자 4자리 1.414로 적습니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-linearization",
+        "num": "14.4절",
+        "heading": "비선형관계를 직선으로 바꾸기",
+        "topicTag": "지수모델, 거듭제곱모델, 포화성장모델, 선형화 변환, 변환 공간 잔차 왜곡",
+        "defaultAsset": "fig-14-three-models",
+        "assets": [
+          "fig-14-three-models",
+          "fig-14-linearize",
+          "causal-ch14-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-linearization-b1",
+            "anchor": "지수, 거듭제곱, 포화성장 세 비선형 모델은 로그 또는 역수 좌표 변환으로 직선 회귀 문제로 환원할 수 있습니다.",
+            "prose": "실제 공학 데이터는 직선이 아닌 곡선을 따르는 경우가 많습니다. 그중 대표적인 세 비선형 모델은 간단한 변수 변환으로 직선 형태가 되므로, 변환 좌표에 [[ch14:sec-normal-equations|14.2절]]의 직선 최소제곱을 그대로 적용한 뒤 원래 모수로 되돌릴 수 있습니다.\n\n| 모델 | 원래 형태 | 변환 좌표 (세로 대 가로) | 직선 형태 및 되변환 |\n|---|---|---|---|\n| 지수모델 | \\(y=\\alpha_1 e^{\\beta_1 x}\\) | \\(\\ln y\\) 대 \\(x\\) | \\(\\ln y = \\ln\\alpha_1 + \\beta_1 x\\) (\\(\\alpha_1 = e^{a_0},\\ \\beta_1 = a_1\\)) |\n| 거듭제곱모델 | \\(y=\\alpha_2 x^{\\beta_2}\\) | \\(\\log_{10} y\\) 대 \\(\\log_{10} x\\) | \\(\\log_{10} y = \\log_{10}\\alpha_2 + \\beta_2\\log_{10} x\\) (\\(\\alpha_2 = 10^{a_0},\\ \\beta_2 = a_1\\)) |\n| 포화성장모델 | \\(y=\\frac{\\alpha_3 x}{\\beta_3 + x}\\) | \\(\\frac{1}{y}\\) 대 \\(\\frac{1}{x}\\) | \\(\\frac{1}{y} = \\frac{1}{\\alpha_3} + \\frac{\\beta_3}{\\alpha_3}\\frac{1}{x}\\) (\\(\\alpha_3 = \\frac{1}{a_0},\\ \\beta_3 = a_1\\alpha_3\\)) |",
+            "stageState": {
+              "assetId": "fig-14-three-models",
+              "focusLayers": [
+                "nonlinear-curves"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-linearization-b2",
+            "anchor": "변환 직선의 기울기와 절편을 원모수로 되돌린 뒤에는 로그·역수 변환이 오차 구조를 바꾼다는 점을 고려해 원척도에서 검산해야 합니다.",
+            "prose": "선형화 회귀는 원래 \\(y\\) 공간이 아니라 변환된 \\(\\ln y\\)나 \\(\\frac{1}{y}\\) 공간의 잔차 제곱합을 최소화합니다. 예를 들어 로그 함수의 기울기 \\(\\frac{1}{y}\\)는 작은 \\(y\\)에서 훨씬 크므로, 동일한 원척도 오차라도 작은 \\(y\\) 값의 상대 편차에 큰 가중치가 실립니다.\n\n따라서 측정 잡음 자체의 정밀 모델링이 필요할 때는 비선형회귀를 직접 적용하는 편이 정확하며, 선형화 변환을 썼을 때는 반드시 원척도에서 예측곡선과 측정점을 겹쳐 그려 잔차 편향이 없는지 확인해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch14-concepts",
+              "step": 3,
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-linearization-b3",
+            "anchor": "알루미늄 방열판의 표면적-발열량 자료를 양변 상용로그로 선형화하면 \\(y \\approx 0.183\\,x^{0.847}\\)의 거듭제곱 관계를 얻습니다.",
+            "prose": "알루미늄 방열판의 표면적(\\(x,\\,\\mathrm{cm}^2\\)) 증가에 따른 정상상태 발열량(\\(y,\\,\\mathrm{W}\\))을 측정한 자료에 거듭제곱모델을 적용해 보겠습니다.\n\n| 표면적 \\(x\\) (cm²) | 20 | 40 | 60 | 80 | 100 | 120 | 150 |\n|---|---|---|---|---|---|---|---|\n| 발열량 \\(y\\) (W) | 2.32 | 4.11 | 5.89 | 7.44 | 9.06 | 10.48 | 12.76 |\n\n\\(\\log_{10}(x)\\)와 \\(\\log_{10}(y)\\)로 변환해 최소제곱 직선을 구하면 기울기 \\(\\beta_2 \\approx 0.847\\), 절편 역변환 \\(\\alpha_2 = 10^{-0.738} \\approx 0.183\\)을 얻어 \\(y \\approx 0.183\\,x^{0.847}\\)이 됩니다(변환 회귀 \\(R^2 = 0.9999\\)). 지수가 1보다 작다는 것은 면적이 커질수록 발열량은 늘지만 증가율이 완만해지는 방열판 가장자리 효과와 부합합니다.",
+            "stageState": {
+              "assetId": "fig-14-linearize",
+              "focusLayers": [
+                "raw-curve",
+                "log-line"
+              ],
+              "dimOthers": false
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-14-three-models",
+            "title": "비선형 세 모델과 좌표 변환 뒤의 직선",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply3-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 12.6 640 357.9' role='img' aria-label='위 줄은 세 비선형 모델의 모양이다. 지수모델은 갈수록 가파르게 오르고, 거듭제곱모델은 원점에서 오르며 완만해지고, 포화성장모델은 한 값에 다가가며 눕는다. 아래 줄은 각각 ln y 대 x, log y 대 log x, 1/y 대 1/x 로 바꾼 뒤의 직선(파랑)으로, 기울기가 β₁, β₂, β₃/α₃ 이다(세로축 절편은 차례로 ln α₁, log α₂, 1/α₃)'><g data-layer='nonlinear-curves'><line x1='99.0' y1='150.0' x2='226.0' y2='150.0' stroke='#3a4252' stroke-width='1.6'/><path d='M237.00 150.00 L226.00 155.50 L226.00 144.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='105.0' y1='156.0' x2='105.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M105.00 28.00 L110.50 39.00 L99.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M105.9 138.9 L106.8 138.7 L107.7 138.5 L108.5 138.3 L109.4 138.1 L110.3 137.9 L111.1 137.7 L112.0 137.5 L112.9 137.3 L113.8 137.0 L114.6 136.8 L115.5 136.6 L116.4 136.4 L117.2 136.1 L118.1 135.9 L119.0 135.6 L119.8 135.4 L120.7 135.1 L121.6 134.9 L122.5 134.6 L123.3 134.4 L124.2 134.1 L125.1 133.8 L125.9 133.5 L126.8 133.3 L127.7 133.0 L128.6 132.7 L129.4 132.4 L130.3 132.1 L131.2 131.8 L132.0 131.4 L132.9 131.1 L133.8 130.8 L134.7 130.5 L135.5 130.1 L136.4 129.8 L137.3 129.4 L138.1 129.1 L139.0 128.7 L139.9 128.4 L140.8 128.0 L141.6 127.6 L142.5 127.2 L143.4 126.8 L144.2 126.4 L145.1 126.0 L146.0 125.6 L146.8 125.2 L147.7 124.8 L148.6 124.3 L149.5 123.9 L150.3 123.4 L151.2 123.0 L152.1 122.5 L152.9 122.0 L153.8 121.6 L154.7 121.1 L155.6 120.6 L156.4 120.1 L157.3 119.5 L158.2 119.0 L159.0 118.5 L159.9 117.9 L160.8 117.4 L161.7 116.8 L162.5 116.2 L163.4 115.7 L164.3 115.1 L165.1 114.5 L166.0 113.9 L166.9 113.2 L167.7 112.6 L168.6 112.0 L169.5 111.3 L170.4 110.6 L171.2 110.0 L172.1 109.3 L173.0 108.6 L173.8 107.8 L174.7 107.1 L175.6 106.4 L176.5 105.6 L177.3 104.9 L178.2 104.1 L179.1 103.3 L179.9 102.5 L180.8 101.7 L181.7 100.8 L182.6 100.0 L183.4 99.1 L184.3 98.2 L185.2 97.3 L186.0 96.4 L186.9 95.5 L187.8 94.6 L188.6 93.6 L189.5 92.6 L190.4 91.7 L191.3 90.7 L192.1 89.6 L193.0 88.6 L193.9 87.5 L194.7 86.5 L195.6 85.4 L196.5 84.2 L197.4 83.1 L198.2 82.0 L199.1 80.8 L200.0 79.6 L200.8 78.4 L201.7 77.1 L202.6 75.9 L203.4 74.6 L204.3 73.3 L205.2 72.0 L206.1 70.6 L206.9 69.3 L207.8 67.9 L208.7 66.5 L209.5 65.0 L210.4 63.5' fill='none' stroke='#3a4252' stroke-width='2.2'/><text x='160.0' y='30.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>지수</text><line x1='299.0' y1='150.0' x2='426.0' y2='150.0' stroke='#3a4252' stroke-width='1.6'/><path d='M437.00 150.00 L426.00 155.50 L426.00 144.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='305.0' y1='156.0' x2='305.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M305.00 28.00 L310.50 39.00 L299.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M305.9 144.8 L306.8 142.2 L307.7 140.1 L308.5 138.3 L309.4 136.6 L310.3 135.1 L311.1 133.7 L312.0 132.3 L312.9 131.0 L313.8 129.8 L314.6 128.6 L315.5 127.5 L316.4 126.4 L317.2 125.3 L318.1 124.3 L319.0 123.2 L319.9 122.3 L320.7 121.3 L321.6 120.4 L322.5 119.4 L323.3 118.5 L324.2 117.6 L325.1 116.8 L325.9 115.9 L326.8 115.1 L327.7 114.2 L328.6 113.4 L329.4 112.6 L330.3 111.8 L331.2 111.0 L332.0 110.3 L332.9 109.5 L333.8 108.7 L334.7 108.0 L335.5 107.3 L336.4 106.5 L337.3 105.8 L338.1 105.1 L339.0 104.4 L339.9 103.7 L340.8 103.0 L341.6 102.3 L342.5 101.6 L343.4 101.0 L344.2 100.3 L345.1 99.7 L346.0 99.0 L346.8 98.4 L347.7 97.7 L348.6 97.1 L349.5 96.4 L350.3 95.8 L351.2 95.2 L352.1 94.6 L352.9 94.0 L353.8 93.4 L354.7 92.7 L355.6 92.1 L356.4 91.6 L357.3 91.0 L358.2 90.4 L359.0 89.8 L359.9 89.2 L360.8 88.6 L361.6 88.1 L362.5 87.5 L363.4 86.9 L364.3 86.4 L365.1 85.8 L366.0 85.2 L366.9 84.7 L367.7 84.1 L368.6 83.6 L369.5 83.1 L370.4 82.5 L371.2 82.0 L372.1 81.4 L373.0 80.9 L373.8 80.4 L374.7 79.8 L375.6 79.3 L376.5 78.8 L377.3 78.3 L378.2 77.8 L379.1 77.3 L379.9 76.7 L380.8 76.2 L381.7 75.7 L382.6 75.2 L383.4 74.7 L384.3 74.2 L385.2 73.7 L386.0 73.2 L386.9 72.7 L387.8 72.2 L388.6 71.7 L389.5 71.3 L390.4 70.8 L391.3 70.3 L392.1 69.8 L393.0 69.3 L393.9 68.8 L394.7 68.4 L395.6 67.9 L396.5 67.4 L397.4 67.0 L398.2 66.5 L399.1 66.0 L400.0 65.6 L400.8 65.1 L401.7 64.6 L402.6 64.2 L403.4 63.7 L404.3 63.2 L405.2 62.8 L406.1 62.3 L406.9 61.9 L407.8 61.4 L408.7 61.0 L409.5 60.5 L410.4 60.1' fill='none' stroke='#3a4252' stroke-width='2.2'/><text x='360.0' y='30.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>거듭제곱</text><line x1='499.0' y1='150.0' x2='626.0' y2='150.0' stroke='#3a4252' stroke-width='1.6'/><path d='M637.00 150.00 L626.00 155.50 L626.00 144.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='505.0' y1='156.0' x2='505.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M505.00 28.00 L510.50 39.00 L499.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M505.9 146.9 L506.8 144.2 L507.7 141.6 L508.5 139.2 L509.4 136.9 L510.3 134.7 L511.1 132.6 L512.0 130.6 L512.9 128.8 L513.8 127.0 L514.6 125.3 L515.5 123.7 L516.4 122.1 L517.2 120.7 L518.1 119.3 L519.0 117.9 L519.9 116.6 L520.7 115.4 L521.6 114.2 L522.5 113.0 L523.3 111.9 L524.2 110.8 L525.1 109.8 L525.9 108.8 L526.8 107.9 L527.7 106.9 L528.6 106.1 L529.4 105.2 L530.3 104.4 L531.2 103.6 L532.0 102.8 L532.9 102.0 L533.8 101.3 L534.7 100.6 L535.5 99.9 L536.4 99.2 L537.3 98.6 L538.1 98.0 L539.0 97.3 L539.9 96.7 L540.8 96.2 L541.6 95.6 L542.5 95.1 L543.4 94.5 L544.2 94.0 L545.1 93.5 L546.0 93.0 L546.8 92.5 L547.7 92.1 L548.6 91.6 L549.5 91.2 L550.3 90.7 L551.2 90.3 L552.1 89.9 L552.9 89.5 L553.8 89.1 L554.7 88.7 L555.6 88.3 L556.4 87.9 L557.3 87.6 L558.2 87.2 L559.0 86.9 L559.9 86.5 L560.8 86.2 L561.6 85.9 L562.5 85.6 L563.4 85.3 L564.3 84.9 L565.1 84.6 L566.0 84.4 L566.9 84.1 L567.7 83.8 L568.6 83.5 L569.5 83.2 L570.4 83.0 L571.2 82.7 L572.1 82.4 L573.0 82.2 L573.8 81.9 L574.7 81.7 L575.6 81.5 L576.5 81.2 L577.3 81.0 L578.2 80.8 L579.1 80.5 L579.9 80.3 L580.8 80.1 L581.7 79.9 L582.5 79.7 L583.4 79.5 L584.3 79.3 L585.2 79.1 L586.0 78.9 L586.9 78.7 L587.8 78.5 L588.6 78.3 L589.5 78.1 L590.4 78.0 L591.3 77.8 L592.1 77.6 L593.0 77.4 L593.9 77.3 L594.7 77.1 L595.6 76.9 L596.5 76.8 L597.4 76.6 L598.2 76.5 L599.1 76.3 L600.0 76.1 L600.8 76.0 L601.7 75.8 L602.6 75.7 L603.5 75.6 L604.3 75.4 L605.2 75.3 L606.1 75.1 L606.9 75.0 L607.8 74.9 L608.7 74.7 L609.5 74.6 L610.4 74.5' fill='none' stroke='#3a4252' stroke-width='2.2'/><text x='560.0' y='30.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>포화성장</text></g><g data-layer='linearized-lines'><line x1='99.0' y1='360.0' x2='226.0' y2='360.0' stroke='#3a4252' stroke-width='1.6'/><path d='M237.00 360.00 L226.00 365.50 L226.00 354.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='105.0' y1='366.0' x2='105.0' y2='239.0' stroke='#3a4252' stroke-width='1.6'/><path d='M105.00 228.00 L110.50 239.00 L99.50 239.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='119.0' y='240.0' font-size='15.75' fill='#1f2933' text-anchor='start'>ln y 대 x</text><path d='M105.0 332.5 L209.5 266.5' fill='none' stroke='#0072B2' stroke-width='2.4'/><text x='170.0' y='319.0' font-size='15.75' fill='#0072B2' text-anchor='start'>β₁</text><line x1='193.0' y1='166.0' x2='193.0' y2='191.0' stroke='#8b929c' stroke-width='1.6'/><path d='M193.00 200.00 L188.50 191.00 L197.50 191.00 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><line x1='299.0' y1='360.0' x2='426.0' y2='360.0' stroke='#3a4252' stroke-width='1.6'/><path d='M437.00 360.00 L426.00 365.50 L426.00 354.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='305.0' y1='366.0' x2='305.0' y2='239.0' stroke='#3a4252' stroke-width='1.6'/><path d='M305.00 228.00 L310.50 239.00 L299.50 239.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='319.0' y='240.0' font-size='15.75' fill='#1f2933' text-anchor='start'>log y 대 log x</text><path d='M305.0 332.5 L409.5 266.5' fill='none' stroke='#0072B2' stroke-width='2.4'/><text x='370.0' y='319.0' font-size='15.75' fill='#0072B2' text-anchor='start'>β₂</text><line x1='393.0' y1='166.0' x2='393.0' y2='191.0' stroke='#8b929c' stroke-width='1.6'/><path d='M393.00 200.00 L388.50 191.00 L397.50 191.00 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><line x1='499.0' y1='360.0' x2='626.0' y2='360.0' stroke='#3a4252' stroke-width='1.6'/><path d='M637.00 360.00 L626.00 365.50 L626.00 354.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='505.0' y1='366.0' x2='505.0' y2='239.0' stroke='#3a4252' stroke-width='1.6'/><path d='M505.00 228.00 L510.50 239.00 L499.50 239.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='519.0' y='240.0' font-size='15.75' fill='#1f2933' text-anchor='start'>y⁻¹ 대 x⁻¹</text><path d='M505.0 332.5 L609.5 266.5' fill='none' stroke='#0072B2' stroke-width='2.4'/><g class='frac'><g class='frac'><text x='587.52' y='323.71' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#0072B2'>β₃</text><line x1='575.23' y1='329.79' x2='599.8' y2='329.79' stroke='#0072B2' stroke-width='1.02' stroke-linecap='butt'/><text x='587.52' y='347.05' font-family='ui-monospace,\"SF Mono\",\"Cascadia Code\",Consolas,\"Liberation Mono\",monospace' font-size='15.75' text-anchor='middle' fill='#0072B2'>α₃</text></g></g><line x1='593.0' y1='166.0' x2='593.0' y2='191.0' stroke='#8b929c' stroke-width='1.6'/><path d='M593.00 200.00 L588.50 191.00 L597.50 191.00 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/></g></svg>"
+          },
+          {
+            "id": "fig-14-linearize",
+            "title": "거듭제곱 자료의 원척도 곡선과 로그 좌표 직선",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 16.6 640 325.8' role='img' aria-label='왼쪽 판은 방열판 표면적과 발열량 일곱 점으로, 위로 볼록하게 휘어 오르는 거듭제곱 곡선 y = 0.183 x 의 0.847 승(파랑)을 따른다. 오른쪽 판은 두 축을 상용로그로 바꾼 같은 점들로, 기울기 0.847 인 직선 위에 선다'><g data-layer='raw-curve'><line x1='64.0' y1='270.0' x2='281.0' y2='270.0' stroke='#3a4252' stroke-width='1.6'/><path d='M292.00 270.00 L281.00 275.50 L281.00 264.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='70.0' y1='276.0' x2='70.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M70.00 28.00 L75.50 39.00 L64.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='195.0' y1='270.0' x2='195.0' y2='276.0' stroke='#3a4252' stroke-width='1.4'/><text x='195.0' y='300.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>100</text><line x1='64.0' y1='112.9' x2='70.0' y2='112.9' stroke='#3a4252' stroke-width='1.4'/><text x='54.0' y='118.9' font-size='15.75' fill='#1f2933' text-anchor='end'>10</text><text x='302.0' y='276.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='84.0' y='34.0' font-size='15.75' fill='#1f2933' text-anchor='start'>y</text><path d='M76.2 258.8 L77.8 256.4 L79.4 254.1 L81.0 251.9 L82.6 249.7 L84.2 247.5 L85.8 245.4 L87.4 243.3 L89.0 241.2 L90.6 239.2 L92.2 237.2 L93.8 235.2 L95.4 233.3 L97.0 231.3 L98.6 229.4 L100.2 227.5 L101.8 225.6 L103.3 223.7 L104.9 221.8 L106.5 220.0 L108.1 218.1 L109.7 216.3 L111.3 214.5 L112.9 212.7 L114.5 210.9 L116.1 209.1 L117.7 207.3 L119.3 205.5 L120.9 203.8 L122.5 202.0 L124.1 200.3 L125.7 198.5 L127.2 196.8 L128.8 195.1 L130.4 193.4 L132.0 191.7 L133.6 190.0 L135.2 188.3 L136.8 186.6 L138.4 184.9 L140.0 183.2 L141.6 181.6 L143.2 179.9 L144.8 178.2 L146.4 176.6 L148.0 174.9 L149.6 173.3 L151.2 171.7 L152.8 170.0 L154.3 168.4 L155.9 166.8 L157.5 165.2 L159.1 163.5 L160.7 161.9 L162.3 160.3 L163.9 158.7 L165.5 157.1 L167.1 155.5 L168.7 153.9 L170.3 152.4 L171.9 150.8 L173.5 149.2 L175.1 147.6 L176.7 146.1 L178.2 144.5 L179.8 142.9 L181.4 141.4 L183.0 139.8 L184.6 138.3 L186.2 136.7 L187.8 135.2 L189.4 133.6 L191.0 132.1 L192.6 130.5 L194.2 129.0 L195.8 127.5 L197.4 126.0 L199.0 124.4 L200.6 122.9 L202.2 121.4 L203.8 119.9 L205.3 118.4 L206.9 116.9 L208.5 115.3 L210.1 113.8 L211.7 112.3 L213.3 110.8 L214.9 109.3 L216.5 107.8 L218.1 106.4 L219.7 104.9 L221.3 103.4 L222.9 101.9 L224.5 100.4 L226.1 98.9 L227.7 97.4 L229.2 96.0 L230.8 94.5 L232.4 93.0 L234.0 91.6 L235.6 90.1 L237.2 88.6 L238.8 87.2 L240.4 85.7 L242.0 84.2 L243.6 82.8 L245.2 81.3 L246.8 79.9 L248.4 78.4 L250.0 77.0 L251.6 75.5 L253.2 74.1 L254.8 72.6 L256.3 71.2 L257.9 69.8 L259.5 68.3 L261.1 66.9 L262.7 65.5 L264.3 64.0 L265.9 62.6 L267.5 61.2' fill='none' stroke='#0072B2' stroke-width='2.2'/><circle cx='95.0' cy='233.5' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='120.0' cy='205.4' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='145.0' cy='177.4' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='170.0' cy='153.1' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='195.0' cy='127.6' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='220.0' cy='105.3' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='257.5' cy='69.5' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='170.0' y='334.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>원 자료(cm², W) — 기울기가 조금씩 줄어듦</text><text x='80.0' y='68.9' font-size='15.75' fill='#0072B2' text-anchor='start'>y = 0.183 x⁰·⁸⁴⁷</text></g><g data-layer='log-line'><line x1='364.0' y1='270.0' x2='561.0' y2='270.0' stroke='#3a4252' stroke-width='1.6'/><path d='M572.00 270.00 L561.00 275.50 L561.00 264.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='370.0' y1='276.0' x2='370.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M370.00 28.00 L375.50 39.00 L364.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='582.0' y='276.0' font-size='15.75' fill='#1f2933' text-anchor='start'>log x</text><text x='384.0' y='34.0' font-size='15.75' fill='#1f2933' text-anchor='start'>log y</text><path d='M373.4 271.3 L544.9 64.3' fill='none' stroke='#0072B2' stroke-width='2.2'/><circle cx='387.3' cy='254.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='438.9' cy='193.3' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='469.1' cy='155.1' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='490.5' cy='130.3' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='507.1' cy='109.4' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='520.7' cy='93.9' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><circle cx='537.3' cy='73.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='460.0' y='334.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>양변 상용로그 — 직선</text><text x='378.6' y='69.6' font-size='15.75' fill='#0072B2' text-anchor='start'>기울기 0.847</text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n14-transformed-residuals",
+            "belief": "지수·거듭제곱 모델을 로그 변환(\\(\\ln y\\))해 직선 최소제곱으로 구한 계수는 원래 \\(y\\) 공간의 잔차 제곱합도 똑같이 최소화한다고 여깁니다.",
+            "refute": "선형화 회귀는 변환된 \\(\\ln y\\) 공간의 잔차 제곱합을 최소화하므로 작은 \\(y_i\\) 값의 상대 편차에 큰 가중치가 실리며, 원래 공간 최적해와는 계수와 \\(R^2\\) 기준이 다릅니다.",
+            "why": "로그 함수의 기울기 \\(\\frac{1}{y}\\)가 작은 \\(y\\)에서 훨씬 커져 동일한 원척도 오차라도 변환 공간에서는 크게 증폭되기 때문입니다.",
+            "model": "선형화 변환 뒤에는 반드시 원래 척도에서 예측곡선과 측정점을 겹쳐 그려 잔차 편향이 없는지 검산합니다.",
+            "note": "로그 변환 회귀는 변환 공간의 잔차를 최소화하므로 원척도 잔차 검산이 필요합니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch14-lin-01",
+            "title": "지수모델과 거듭제곱모델의 로그 변환 축 구분",
+            "prompt": "지수모델 \\(y = \\alpha_1 e^{\\beta_1 x}\\)과 거듭제곱모델 \\(y = \\alpha_2 x^{\\beta_2}\\)을 각각 직선으로 펴려면 어느 변수에 로그를 취해야 하나요?",
+            "answer": "지수모델은 종속변수 \\(y\\)에만 자연로그(\\(\\ln y\\) 대 \\(x\\))를 취하고, 거듭제곱모델은 양쪽 변수 모두에 로그(\\(\\log_{10} y\\) 대 \\(\\log_{10} x\\))를 취합니다."
+          },
+          {
+            "id": "wu-ch14-lin-02",
+            "title": "변환 공간 회귀와 원척도 회귀의 오차 구조 차이",
+            "prompt": "로그 변환 후 구한 최소제곱 계수가 원래 \\(y\\) 공간에서의 잔차 제곱합도 똑같이 최소화하지 못하는 이유는 무엇인가요?",
+            "answer": "로그 변환이 작은 \\(y\\) 값의 편차를 크게 증폭시켜 변환 공간의 잔차 제곱합과 원척도의 잔차 제곱합 가중치가 달라지기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "비선형 모델별 좌표 변환 선택과 적합도 비교 원칙",
+          "prompt": "비선형 경향을 보이는 양수 실험 데이터에 선형화 회귀를 적용할 때 좌표 축 선택과 모델 비교 기준을 고르시오.",
+          "slot1Label": "① 포화성장모델 \\(y = \\frac{\\alpha_3 x}{\\beta_3 + x}\\)을 직선으로 펴는 변환과 되변환",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "\\(\\frac{1}{y}\\) 대 \\(\\frac{1}{x}\\) 선형 회귀 뒤 절편 역수로 \\(\\alpha_3\\), 기울기와 \\(\\alpha_3\\) 곱으로 \\(\\beta_3\\) 산출"
+            },
+            {
+              "id": "b",
+              "label": "\\(\\ln y\\) 대 \\(x\\) 회귀 뒤 절편 지수 변환으로 \\(\\alpha_3\\) 산출"
+            },
+            {
+              "id": "c",
+              "label": "\\(y\\) 대 \\(\\frac{1}{x}\\) 회귀 기울기를 그대로 \\(\\beta_3\\)으로 판독"
+            }
+          ],
+          "slot2Label": "② 로그 선형화 모델과 원자료 직선 모델의 우열을 가리는 공정한 비교 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "두 모델 예측값을 원래 \\(y\\) 단위로 되돌려 동일 척도에서 잔차도와 예측오차 비교"
+            },
+            {
+              "id": "y",
+              "label": "로그 변환 공간에서 구한 R²와 원자료 직선 회귀의 R² 숫자 크기를 직접 비교해 선정"
+            },
+            {
+              "id": "z",
+              "label": "선형화 변환을 거친 모델은 오차 분산이 작아지므로 잔차 검산 없이 변환 모델로 확정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "포화성장모델은 양변 역수 변환으로 직선화되며, 서로 다른 응답 척도의 R²는 직접 비교할 수 없으므로 반드시 원척도에서 비교해야 합니다.",
+          "errMsg": "로그 변환 R²와 원척도 R²는 분모 척도가 다르므로 직접 비교하면 안 되며, 예측값을 원래 단위로 되돌려 잔차 패턴을 견주어야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch14-exp-linearize",
+          "title": "지수모델 선형화 계수의 원척도 되변환과 예측값 계산",
+          "given": "감쇠 실험 자료를 \\(\\ln y = a_0 + a_1 x\\)로 선형 회귀해 절편 \\(a_0 = 1.6094\\) (\\(\\approx \\ln 5\\)), 기울기 \\(a_1 = -0.250\\)을 얻었을 때 원모델 \\(y = \\alpha_1 e^{\\beta_1 x}\\)과 \\(y(4)\\)를 구합니다.",
+          "objectives": [
+            "lo4"
+          ],
+          "steps": [
+            {
+              "text": "1단계: 절편 \\(a_0 = \\ln \\alpha_1 = 1.6094\\)를 지수함수로 되돌리면 \\(\\alpha_1 = e^{1.6094} \\approx\\) ___BLANK_1___ 입니다.",
+              "blankId": "B1",
+              "ans": "5.00",
+              "explain": "\\(e^{1.6094} \\approx 4.9998 \\approx 5.00\\)입니다."
+            },
+            {
+              "text": "2단계: 변환 직선의 기울기가 그대로 지수 계수이므로 \\(\\beta_1 =\\) ___BLANK_2___ 입니다.",
+              "blankId": "B2",
+              "ans": "-0.250",
+              "explain": "\\(\\ln y = \\ln\\alpha_1 + \\beta_1 x\\)에서 기울기 \\(a_1\\)이 곧 \\(\\beta_1 = -0.250\\)입니다."
+            },
+            {
+              "text": "3단계: 되변환한 식 \\(y = 5.00 e^{-0.250x}\\)에 \\(x = 4\\)를 대입하면 \\(y(4) = 5.00 e^{-1} \\approx\\) ___BLANK_3___ 입니다(유효숫자 4자리).",
+              "blankId": "B3",
+              "ans": "1.839",
+              "explain": "\\(5.00 \\times 0.36788 \\approx 1.8394\\)이므로 유효숫자 4자리 1.839입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-python",
+        "num": "14.5절",
+        "heading": "Python으로 구현하기",
+        "topicTag": "strlinregr 직접 구현, np.polyfit 반환 순서, np.polyval 예측",
+        "defaultAsset": "fig-14-polyfit",
+        "assets": [
+          "fig-14-polyfit",
+          "causal-ch14-concepts"
+        ],
+        "beats": [
+          {
+            "id": "sec-python-b1",
+            "anchor": "정규방정식과 적합도 공식을 그대로 옮긴 `strlinregr` 함수는 절편, 기울기, 결정계수, 표준오차 네 값을 반환합니다.",
+            "prose": "이 장에서 유도한 공식을 그대로 코드로 구현한 함수 `strlinregr(x, y)`는 입력 배열로부터 \\(\\sum x_i\\), \\(\\sum y_i\\), \\(\\sum x_i^2\\), \\(\\sum x_i y_i\\)를 구해 기울기와 절편을 계산한 뒤, 잔차로부터 \\(SS_T\\), \\(SS_E\\)를 산출해 \\(R^2\\)와 추정의 표준오차까지 함께 돌려줍니다.\n\n교량 케이블 데이터를 입력하면 손 계산과 정확히 일치하는 절편(\\(\\approx 0.180\\)), 기울기(\\(\\approx 0.2498\\)), \\(R^2(\\approx 0.998)\\)를 얻고, 로그 변환한 방열판 데이터를 넣으면 거듭제곱모델의 회귀 계수도 동일하게 구할 수 있습니다.",
+            "stageState": {
+              "assetId": "causal-ch14-concepts",
+              "step": 4
+            }
+          },
+          {
+            "id": "sec-python-b2",
+            "anchor": "`np.polyfit(x, y, 1)`은 높은 차수 계수부터 `[기울기, 절편]` 순서로 배열을 반환하며 `np.polyval(p, x)`로 예측값을 계산합니다.",
+            "prose": "NumPy의 `np.polyfit(x, y, n)`은 \\(n\\)차 다항식을 최소제곱으로 적합해 계수 배열을 반환합니다. 직선 회귀는 차수 1을 넣어 `p = np.polyfit(x, y, 1)`로 호출하며, **높은 차수부터** `[기울기, 절편]` 순서로 반환된다는 점이 손 공식(\\(a_0, a_1\\))과 반대입니다.\n\n교량 케이블 자료에서 `np.polyfit(x, y, 1)`은 `[0.2498, 0.180]`을 돌려주며, 예측값은 `np.polyval(p, x)`로 바로 계산합니다.",
+            "stageState": {
+              "assetId": "fig-14-polyfit",
+              "focusLayers": [
+                "coef-order"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-python-b3",
+            "anchor": "실무에서는 `np.polyfit`을 주로 쓰되 내부 정규방정식과 잔차 원리를 알아야 이상 결과의 원인을 진단할 수 있습니다.",
+            "prose": "실무에서는 대부분 `np.polyfit`이나 `scipy.stats.linregress`를 사용하지만, [[ch13:sec-numpy-eig|13장]]에서 `np.linalg.eig` 이전에 멱승법을 손으로 익힌 것과 같은 이유로 `strlinregr`의 내부 흐름을 이해해야 합니다.\n\n라이브러리 출력에서 \\(R^2\\)가 갑자기 떨어지거나 절편 부호가 예상과 다를 때, 이상치 레버리지인지 비선형 곡률인지 계수 순서 혼동인지를 스스로 진단할 수 있기 때문입니다.",
+            "stageState": {
+              "assetId": "fig-14-polyfit",
+              "focusLayers": [
+                "polyval-eval"
+              ],
+              "dimOthers": false
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-14-polyfit",
+            "title": "np.polyfit 계수 반환 순서와 예측 계산",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 22.6 640 311.8' role='img' aria-label='np.polyfit(x, y, 1) 이 돌려주는 배열 두 칸 p[0] = 0.2498(x¹ 계수 · 기울기, 파랑), p[1] = 0.180(x⁰ 계수 · 절편, 주황). 아래 줄은 손 공식의 a₀(절편, 주황), a₁(기울기, 파랑)이고, p[0] 에서 a₁ 으로, p[1] 에서 a₀ 로 가는 두 화살표가 가운데서 엇갈려 높은 차수부터라 순서가 반대임을 보인다. np.polyval(p, 200) 은 0.2498 × 200 + 0.180 ≈ 50.1 kN'><g data-layer='coef-order'><text x='40.0' y='40.0' font-size='15.75' fill='#1f2933' text-anchor='start'>p = np.polyfit(x, y, 1)</text><text x='115.0' y='74.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>x¹ 계수</text><text x='285.0' y='74.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>x⁰ 계수</text><rect data-group=\"body\" x='40.0' y='86.0' width='150.0' height='44.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='115.0' y='114.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>p[0] = 0.2498</text><rect data-group=\"body\" x='210.0' y='86.0' width='150.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='285.0' y='114.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>p[1] = 0.180</text><line x1='115.0' y1='132.0' x2='272.1' y2='198.5' stroke='#0072B2' stroke-width='2.2'/><path d='M285.00 204.00 L269.38 204.99 L274.84 192.09 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='285.0' y1='132.0' x2='127.9' y2='198.5' stroke='#D55E00' stroke-width='2.2'/><path d='M115.00 204.00 L125.16 192.09 L130.62 204.99 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='40.0' y='206.0' width='150.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='115.0' y='234.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>a₀ 절편</text><rect data-group=\"body\" x='210.0' y='206.0' width='150.0' height='44.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='285.0' y='234.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>a₁ 기울기</text><text x='380.0' y='114.0' font-size='15.75' fill='#8b929c' text-anchor='start'>높은 차수부터</text><text x='380.0' y='234.0' font-size='15.75' fill='#8b929c' text-anchor='start'>손 공식은 낮은 차수부터</text></g><g data-layer='polyval-eval'><text x='40.0' y='296.0' font-size='15.75' fill='#1f2933' text-anchor='start'>np.polyval(p, 200) = p[0] × 200 + p[1]</text><text x='40.0' y='326.0' font-size='15.75' fill='#0072B2' text-anchor='start'>= 0.2498 × 200 + 0.180 ≈ 50.1 kN</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch14-py-01",
+            "title": "np.polyfit(x, y, 1)의 반환 순서 확인",
+            "prompt": "`np.polyfit(x, y, 1)`이 돌려주는 길이 2 배열에서 첫째 원소와 둘째 원소는 각각 무엇을 뜻하나요?",
+            "answer": "높은 차수 계수부터 반환되므로 첫째 원소 `p[0]`이 기울기(\\(x^1\\) 계수), 둘째 원소 `p[1]`이 절편(\\(x^0\\) 계수)입니다."
+          },
+          {
+            "id": "wu-ch14-py-02",
+            "title": "strlinregr과 np.polyfit의 역할 차이",
+            "prompt": "직접 구현한 `strlinregr`과 NumPy의 `np.polyfit(x, y, 1)`은 반환 정보 면에서 어떤 차이가 있나요?",
+            "answer": "`np.polyfit(x, y, 1)`은 다항식 계수 `[기울기, 절편]`만 반환하는 반면, `strlinregr`은 절편·기울기 외에 결정계수 \\(R^2\\)와 추정의 표준오차까지 함께 계산해 반환합니다."
+          }
+        ]
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-numeth14-normal-eq",
+        "sectionRef": "sec-normal-equations",
+        "kind": "derivation",
+        "topic": "정규방정식의 유도",
+        "name": "잔차 제곱합을 편미분해 기울기·절편의 공식을 얻는다",
+        "latex": "a_1=\\frac{n\\sum x_i y_i-\\sum x_i\\sum y_i}{n\\sum x_i^2-(\\sum x_i)^2},\\quad a_0=y_m-a_1x_m",
+        "appliesTo": "n개의 데이터쌍 (x_i,y_i)에 직선 \\(y=a_0+a_1x\\)를 최소제곱으로 맞출 때, 기울기 \\(a_1\\)과 절편 \\(a_0\\)을 구하는 절차입니다.",
+        "assumptions": [
+          "데이터쌍의 개수 n이 2 이상입니다",
+          "x값이 전부 같지는 않습니다(그렇지 않으면 분모가 0이 됩니다)"
+        ],
+        "variables": {
+          "a_0, a_1": "구하려는 절편과 기울기",
+          "x_i, y_i": "i번째 데이터쌍",
+          "x_m, y_m": "x, y의 표본평균"
+        },
+        "derivationSteps": [
+          {
+            "text": "잔차 제곱합을 정의합니다.",
+            "equations": [
+              "SS_E = \\sum(y_i-a_0-a_1x_i)^2"
+            ]
+          },
+          {
+            "text": "\\(SS_E\\)를 \\(a_0\\)에 대해 편미분해 0으로 둡니다.",
+            "equations": [
+              "\\frac{\\partial SS_E}{\\partial a_0} = -2\\sum(y_i-a_0-a_1x_i) = 0"
+            ]
+          },
+          {
+            "text": "\\(SS_E\\)를 \\(a_1\\)에 대해 편미분해 0으로 둡니다.",
+            "equations": [
+              "\\frac{\\partial SS_E}{\\partial a_1} = -2\\sum(y_i-a_0-a_1x_i)x_i = 0"
+            ]
+          },
+          {
+            "text": "\\(a_0\\) 을 n 번 더한 합이 \\(na_0\\) 임을 써서 두 식을 정리하면 연립 선형방정식(정규방정식)이 됩니다.",
+            "equations": [
+              "n a_0 + a_1\\sum x_i = \\sum y_i",
+              "a_0\\sum x_i + a_1\\sum x_i^2 = \\sum x_i y_i"
+            ]
+          },
+          {
+            "text": "이 2×2 연립방정식을 풀어 \\(a_1\\)을 먼저 구합니다(크래머 공식과 같은 형태입니다).",
+            "equations": [
+              "a_1 = \\frac{n\\sum x_i y_i-\\sum x_i\\sum y_i}{n\\sum x_i^2-(\\sum x_i)^2}"
+            ]
+          },
+          {
+            "text": "첫 번째 정규방정식(n으로 나눈 형태)에 \\(a_1\\)을 대입하고 \\(a_1x_m\\)을 우변으로 옮겨 \\(a_0\\)을 구합니다.",
+            "equations": [
+              "a_0 + a_1x_m = y_m",
+              "a_0 = y_m-a_1x_m"
+            ]
+          },
+          {
+            "text": "확인 — 얻은 \\(a_0\\), \\(a_1\\) 을 정규방정식에 다시 넣어 등식이 성립하면 맞게 푼 것입니다(교량 케이블 예제에서 성립).",
+            "equations": []
+          }
+        ],
+        "notes": "미지수 두 개의 선형 연립방정식이라 8~9장 풀이법으로도 풀리지만, 2×2 라 닫힌형 공식이 더 간편합니다."
+      },
+      {
+        "id": "f-numeth14-power-linearize",
+        "sectionRef": "sec-linearization",
+        "kind": "derivation",
+        "topic": "거듭제곱모델의 선형화",
+        "name": "양변에 상용로그를 취해 거듭제곱모델을 직선 형태로 바꾼다",
+        "latex": "\\log_{10}(y) = \\log_{10}(\\alpha_2) + \\beta_2\\log_{10}(x)",
+        "appliesTo": "y=α x^β 형태(거듭제곱모델)의 관계를, log10(x)-log10(y) 좌표에서 직선 관계로 바꾸는 절차입니다.",
+        "assumptions": [
+          "x, y가 모두 양수입니다(로그를 취할 수 있어야 합니다)"
+        ],
+        "variables": {
+          "\\alpha_2, \\beta_2": "거듭제곱모델의 계수(계수·지수)",
+          "x, y": "원래 변수"
+        },
+        "derivationSteps": [
+          {
+            "text": "원래 모델에서 시작합니다.",
+            "equations": [
+              "y = \\alpha_2 x^{\\beta_2}"
+            ]
+          },
+          {
+            "text": "양변에 상용로그를 취합니다.",
+            "equations": [
+              "\\log_{10}(y) = \\log_{10}(\\alpha_2 x^{\\beta_2})"
+            ]
+          },
+          {
+            "text": "로그의 곱셈·거듭제곱 법칙을 적용해 우변을 전개합니다.",
+            "equations": [
+              "\\log_{10}(y) = \\log_{10}(\\alpha_2) + \\beta_2\\log_{10}(x)"
+            ]
+          },
+          {
+            "text": "확인 — 아래처럼 치환하면 직선이라 f-numeth14-normal-eq 로 푼 뒤 \\(\\alpha_2=10^{A_0}\\), \\(\\beta_2=A_1\\) 로 되돌립니다.",
+            "equations": [
+              "X=\\log_{10}(x),\\ Y=\\log_{10}(y)",
+              "A_0=\\log_{10}(\\alpha_2),\\quad A_1=\\beta_2",
+              "Y=A_0+A_1X"
+            ]
+          }
+        ],
+        "notes": "지수모델(자연로그)과 포화성장모델(역수)도 변환 → 직선 최소제곱 → 역변환의 같은 절차를 따릅니다."
+      },
+      {
+        "id": "f-numeth14-summary",
+        "kind": "summary",
+        "topic": "직선 회귀",
+        "name": "최소제곱 직선의 공식과 적합도",
+        "appliesTo": "데이터에 직선을 맞추고, 그 적합이 얼마나 좋은지 재고, 거듭제곱모델을 직선으로 바꿀 때",
+        "latex": [
+          "SS_E \\equiv \\sum e_i^2 = \\sum(y_i-a_0-a_1x_i)^2",
+          "a_1=\\frac{n\\sum x_i y_i-\\sum x_i\\sum y_i}{n\\sum x_i^2-(\\sum x_i)^2},\\quad a_0=y_m-a_1x_m",
+          "SS_T = SS_R + SS_E",
+          "R^2 = \\frac{SS_R}{SS_T} = 1-\\frac{SS_E}{SS_T}",
+          "s_e = \\sqrt{\\frac{SS_E}{n-2}}",
+          "\\log_{10}(y) = \\log_{10}(\\alpha_2) + \\beta_2\\log_{10}(x)"
+        ],
+        "variables": {
+          "SS_E": "잔차 제곱합",
+          "SS_T": "전체 제곱합",
+          "SS_R": "회귀로 설명되는 제곱합",
+          "e_i": "i번째 잔차",
+          "a_0, a_1": "구하려는 절편과 기울기",
+          "x_i, y_i": "i번째 데이터쌍",
+          "x_m, y_m": "x, y의 표본평균",
+          "n": "데이터 개수",
+          "R^2": "결정계수",
+          "s_e": "추정의 표준오차",
+          "\\alpha_2, \\beta_2": "거듭제곱모델의 계수와 지수"
+        },
+        "derivationSteps": [
+          "잔차 제곱합을 \\(a_0, a_1\\) 로 편미분해 0 으로 놓으면 기울기와 절편의 공식이 나옵니다.",
+          "전체 제곱합은 설명되는 몫과 남는 몫의 합이라 \\(R^2\\) 는 설명되는 비율입니다.",
+          "표준오차는 자유도 \\(n-2\\) 로 나눈 잔차 제곱합의 제곱근입니다.",
+          "거듭제곱모델은 양변에 상용로그를 취하면 직선 꼴이 됩니다."
+        ],
+        "notes": "\\(R^2\\) 가 1 에 가까울수록 직선이 데이터를 잘 설명합니다.",
+        "assumptions": [
+          "잔차가 독립이고 분산이 일정하다고 전제한 최소제곱"
+        ]
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "ch14-p-crit-basic",
+      "section": "sec-criteria",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "적합 직선 \\(y_p = 1 + 2x\\) 와 관측점 \\((2, 7)\\) 사이의 잔차 \\(e = y - y_p\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: 잔차 \\(e\\)\n\\(y_p = 1 + 2(2) = 5 \\Rightarrow e = 7 - 5 =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "실제값 7에서 직선 예측값 5를 뺍니다.",
+          "answer": "2",
+          "explanation": "\\(e = 7 - 5 = 2\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 잔차 뺄셈 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo1"
+      ]
+    },
+    {
+      "id": "ch14-p02",
+      "section": "sec-normal-equations",
+      "lintWaivers": {
+        "calculator-free-first-rung": "램프 칸 없는 영문 문항이다 — 본문 예제의 다섯 자리 기울기를 받아 쓰는 대입이라 계산기를 전제로 둔다(난도 눈금만 basic)"
+      },
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "기울기 \\(a_1 = 0.24983\\), 평균 \\(\\bar{x} = 175\\), \\(\\bar{y} = 43.9\\) 인 교량 케이블 회귀선의 절편 \\(a_0\\) 를 구하시오.",
+      "diagrams": [
+        {
+          "id": "fig-ch14-p02",
+          "kind": "illustrative",
+          "title": "평균점 (175, 43.9) 을 지나는 기울기 0.24983 의 직선",
+          "rationale": "a₀ = ȳ − a₁x̄ 가 「평균점에서 x̄ 만큼 거슬러 세로축에 닿는 자리」라는 뜻을 보인다. 세로 눈금이 없어 절편은 물음표.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 6.6 640 307.8' role='img' aria-label='최소제곱 직선은 평균점 (x̄, ȳ) = (175, 43.9) 를 지나고 기울기가 0.24983 이다(파랑). 평균점에서 가로축으로 내린 회색 파선이 x̄ = 175 를 짚고, 그 점에서 직선을 따라 x̄ 만큼 거슬러 세로축에 닿는 자리의 절편 a₀ 은 물음표로 두었다'><line x1='104.0' y1='280.0' x2='521.0' y2='280.0' stroke='#3a4252' stroke-width='1.6'/><path d='M532.00 280.00 L521.00 285.50 L521.00 274.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='110.0' y1='286.0' x2='110.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 18.00 L115.50 29.00 L104.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='542.0' y='286.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='124.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='start'>y (kN)</text><path d='M160.0 249.5 L497.5 47.1' fill='none' stroke='#0072B2' stroke-width='2.2'/><circle data-group=\"body\" cx='328.8' cy='148.3' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><line class='guide' x1='328.8' y1='148.3' x2='328.8' y2='280.0' stroke='#8b929c' stroke-width='1.4' stroke-dasharray='7 4'/><text x='328.8' y='306.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>x̄ = 175</text><circle cx='110.0' cy='279.5' r='5.5' fill='#ffffff' stroke='#D55E00' stroke-width='1.8'/><text x='98.0' y='257.5' font-size='15.75' fill='#D55E00' text-anchor='end'>a₀ = <tspan id='fig-ch14-p02-slot'>?</tspan></text><text x='418.0' y='171.2' font-size='15.75' fill='#0072B2' text-anchor='middle'>(x̄, ȳ) = (175, 43.9)</text><text x='390.1' y='51.1' font-size='15.75' fill='#0072B2' text-anchor='middle'>기울기 a₁ = 0.24983</text></svg>"
+        }
+      ],
+      "solutionTemplate": "구할 것: 회귀 절편 \\(a_0\\)\n조건: \\(a_1 = 0.24983\\), \\(\\bar{x} = 175\\), \\(\\bar{y} = 43.9\\)\n기호: \\(a_0\\): 직선 절편 · \\(a_1\\): 직선 기울기 · \\(\\bar{x},\\ \\bar{y}\\): 표본 평균\n➜ 절편 공식 대입\n a_0 = 43.9-0.24983(175) = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "figureSlot": "fig-ch14-p02-slot",
+          "hint": "0.24983에 175를 곱한 값을 43.9에서 뺍니다",
+          "answer": "0.180",
+          "explanation": "\\(43.9-0.24983(175) = 43.9-43.720 = 0.180\\)입니다. 기울기를 네 자리 0.2498로 줄여 넣으면 0.185가 나옵니다 — 절편은 큰 두 수의 차라 기울기의 반올림에 민감합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "ramp": 1,
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch14-p-gof-basic",
+      "section": "sec-goodness-of-fit",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "어떤 선형 회귀에서 \\(SS_T = 100\\), \\(SS_E = 15\\) 일 때 결정계수 \\(R^2 = 1 - \\frac{SS_E}{SS_T}\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: 결정계수 \\(R^2\\)\n\\(R^2 = 1 - \\frac{15}{100} =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "1에서 잔차 제곱합 비율 0.15를 뺍니다.",
+          "answer": "0.85",
+          "explanation": "\\(1 - 0.15 = 0.85\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 결정계수 대입 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch14-p-lin-basic",
+      "section": "sec-linearization",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "포화성장모델 \\(y = \\frac{\\alpha_3 x}{\\beta_3 + x}\\) 을 역수 선형화한 회귀 절편이 \\(a_0 = \\frac{1}{\\alpha_3} = 0.25\\) 일 때 원모수 \\(\\alpha_3\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: 원모수 \\(\\alpha_3\\)\n\\(\\alpha_3 = \\frac{1}{a_0} = \\frac{1}{0.25} =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "절편 0.25의 역수를 취합니다.",
+          "answer": "4",
+          "explanation": "\\(\\frac{1}{0.25} = 4\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 역수 변환 대입 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch14-p-py-basic",
+      "section": "sec-python",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "`np.polyfit(x, y, 1)` 이 `[1.5, 0.3]` 을 반환했을 때 `np.polyval(p, 4)` 의 예측값을 구하시오.",
+      "solutionTemplate": "구할 것: 예측값 `np.polyval(p, 4)`\n\\(y_p = 1.5(4) + 0.3 =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "첫 원소가 기울기 1.5, 둘째 원소가 절편 0.3입니다.",
+          "answer": "6.3",
+          "explanation": "\\(1.5 \\times 4 + 0.3 = 6.3\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 일차식 대입 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo5"
+      ]
+    },
+    {
+      "id": "ch14-p04",
+      "section": "sec-normal-equations",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "x 가 0, 2, 4, 6, 9, 11, 12, 15, 17, 19 일 때 y 는 각각 5, 6, 7, 6, 9, 8, 8, 10, 12, 12 입니다. 최소제곱으로 직선을 맞추고, 기울기와 절편 외에 추정의 표준오차 \\(s_e\\) 와 결정계수 \\(R^2\\) 를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: \\(a_1\\), \\(a_0\\), \\(S_r\\), \\(s_{y/x}\\), \\(R^2\\)\n조건: 측정 자료 \\(n = 10\\)쌍\n표: 자료 요약 합계 (\\(n = 10\\)) | \\(\\sum x\\) | \\(\\sum y\\) | \\(\\sum xy\\) | \\(\\sum x^2\\) | 전체 제곱합 \\(SS_T\\) // 집계 값 | \\(95\\) | \\(83\\) | \\(923\\) | \\(1277\\) | \\(54.1\\)\n기호: \\(S_r\\): 잔차제곱합 · \\(s_{y/x}\\): 추정 표준오차 · \\(R^2\\): 결정계수\n➜ 직선 모형입니다\n y = a_0 + a_1 x + e\n➜ 합을 구합니다\n➜ n = 10 이고 \\sum x = 95, \\sum y = 83, \\sum xy = 923, \\sum x^2 = 1277 입니다\n➜ 정규방정식의 해로 기울기를 구합니다\n a_1 = \\frac{n\\sum xy - \\sum x\\sum y}{n\\sum x^2 - (\\sum x)^2} = \\frac{10(923) - 95(83)}{10(1277) - 95^2} = ___BLANK_1___\n➜ 평균 8.3 과 9.5 로 절편을 구합니다\n a_0 = \\bar{y} - a_1\\bar{x} = 8.3 - (___@BLANK_1___)(9.5) = ___BLANK_2___\n➜ 잔차 제곱합을 구합니다\n SS_E \\equiv \\sum e_i^2 = \\sum(y_i - a_0 - a_1 x_i)^2 = ___BLANK_3___\n➜ 추정의 표준오차를 구합니다\n s_e = \\sqrt{\\frac{SS_E}{n-2}} = \\sqrt{\\frac{5.795}{8}} = 0.851\n➜ 전체 제곱합은 54.1 입니다\n➜ 결정계수를 구합니다\n R^2 = 1 - \\frac{SS_E}{SS_T} = 1 - \\frac{5.795}{54.1} = ___BLANK_4___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "분자 9230 - 7885 를 분모 12770 - 9025 로 나눕니다",
+          "answer": "0.359",
+          "explanation": "\\(\\frac{9230 - 7885}{12770 - 9025} = \\frac{1345}{3745} = 0.3591\\)이고 3 자리로 0.359 입니다(절편 계산에는 반올림 전 값을 씁니다)."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "\\(8.3 - a_1 \\times 9.5\\)",
+          "answer": "4.89",
+          "explanation": "\\(8.3 - 0.3591(9.5) = 4.89\\)입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "각 점의 잔차를 제곱해 더합니다",
+          "answer": "5.79",
+          "explanation": "열 점의 잔차 제곱을 더하면 5.795 이고 3 자리로 쓰면 5.79 입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "1 에서 잔차 제곱합을 전체 제곱합으로 나눈 값을 뺍니다",
+          "answer": "0.893",
+          "explanation": "\\(1 - \\frac{5.795}{54.1} = 0.893\\)입니다. 직선이 변동의 약 89 % 를 설명합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "기준 ⑷ — 합에서 회귀 계수와 오차 지표를 구하는 계산이라 그림이 값을 만들지 않는다.",
+      "ramp": 2,
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch14-p01",
+      "section": "sec-normal-equations",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "promptLanguage": "ko",
+      "prompt": "자료쌍 (x,y) = (2,3), (4,7), (6,11), (8,14) 에 대해 정규방정식에 필요한 합들을 계산하고 기울기를 구하시오.",
+      "diagrams": [
+        {
+          "id": "fig-ch14-p01",
+          "kind": "illustrative",
+          "title": "자료쌍 네 점",
+          "rationale": "정규방정식에 넣을 네 점을 먼저 눈으로 보게 한다. 직선을 그리지 않아 기울기(빈칸 답)는 물음표로 남는다.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 6.6 640 311.8' role='img' aria-label='자료쌍 (2, 3), (4, 7), (6, 11), (8, 14) 네 점(파랑). 이 점들에 맞출 최소제곱 직선의 기울기는 물음표로 두었다'><line x1='104.0' y1='280.0' x2='521.0' y2='280.0' stroke='#3a4252' stroke-width='1.6'/><path d='M532.00 280.00 L521.00 285.50 L521.00 274.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='110.0' y1='286.0' x2='110.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 18.00 L115.50 29.00 L104.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='194.2' y1='280.0' x2='194.2' y2='286.0' stroke='#3a4252' stroke-width='1.4'/><text x='194.2' y='310.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>2</text><line x1='278.4' y1='280.0' x2='278.4' y2='286.0' stroke='#3a4252' stroke-width='1.4'/><text x='278.4' y='310.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>4</text><line x1='362.6' y1='280.0' x2='362.6' y2='286.0' stroke='#3a4252' stroke-width='1.4'/><text x='362.6' y='310.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>6</text><line x1='446.8' y1='280.0' x2='446.8' y2='286.0' stroke='#3a4252' stroke-width='1.4'/><text x='446.8' y='310.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>8</text><line x1='104.0' y1='235.0' x2='110.0' y2='235.0' stroke='#3a4252' stroke-width='1.4'/><text x='94.0' y='241.0' font-size='15.75' fill='#1f2933' text-anchor='end'>3</text><line x1='104.0' y1='175.0' x2='110.0' y2='175.0' stroke='#3a4252' stroke-width='1.4'/><text x='94.0' y='181.0' font-size='15.75' fill='#1f2933' text-anchor='end'>7</text><text x='542.0' y='286.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='124.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='start'>y</text><circle cx='194.2' cy='235.0' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='278.4' cy='175.0' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='362.6' cy='115.0' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='446.8' cy='70.0' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='126.8' y='55.0' font-size='15.75' fill='#D55E00' text-anchor='start'>최소제곱 직선의 기울기 <tspan id='fig-ch14-p01-slot'>?</tspan></text></svg>"
+        }
+      ],
+      "solutionTemplate": "구할 것: 최소제곱 직선 기울기 \\(a_1\\)\n조건: 표본 수 \\(n = 4\\)\n표: 항목 | 1 | 2 | 3 | 4 // \\(x_i\\) | \\(2\\) | \\(4\\) | \\(6\\) | \\(8\\) // \\(y_i\\) | \\(3\\) | \\(7\\) | \\(11\\) | \\(14\\)\n기호: \\(a_1\\): 정규방정식 회귀 기울기 · \\(n\\): 자료쌍 개수\n➜ 필요한 합\n Σx = 20, Σy = 35, Σx² = 120, Σxy = 212\n➜ 기울기 공식 대입\n a_1 = \\frac{4(212)-20(35)}{4(120)-20²} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "figureSlot": "fig-ch14-p01-slot",
+          "hint": "분자 848-700=148, 분모 480-400=80을 나눕니다",
+          "answer": "1.850",
+          "explanation": "\\(\\frac{848-700}{480-400} = \\frac{148}{80} = 1.850\\)입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-numeth14-normal-eq"
+      ],
+      "ramp": 2,
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch14-p03",
+      "section": "sec-goodness-of-fit",
+      "stage": "process_fill",
+      "difficulty": "advanced",
+      "promptLanguage": "ko",
+      "prompt": "교량 케이블 회귀(데이터 6쌍)에서 \\(SS_T = 2735.2\\), \\(SS_E = 4.574\\) 입니다. 결정계수 \\(R^{2}\\) 와 추정의 표준오차 \\(s_e\\) 를 구하시오.",
+      "diagrams": [
+        {
+          "id": "fig-ch14-p03",
+          "kind": "illustrative",
+          "title": "평균선 편차 제곱합과 최소제곱 직선 편차 제곱합",
+          "rationale": "결정계수의 두 제곱합이 같은 점의 세로 편차를 다른 기준선에서 잰 것이라는 차이를 두 판으로 견준다. 케이블 자료로 2735.2 · 4.574 를 다시 계산했고, R² 와 표준오차(답)는 적지 않았다.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 23.5 640 325.0' role='img' aria-label='교량 케이블 자료 여섯 점. 왼쪽 판은 평균선 ȳ(주황 파선)까지의 세로 편차로 제곱합 SSₜ = 2735.2, 오른쪽 판은 최소제곱 직선(파랑)까지의 세로 편차로 SSₑ = 4.574 이다. 두 값으로 구할 R² 와 표준오차는 문항이 묻는다'><line x1='64.0' y1='250.0' x2='281.0' y2='250.0' stroke='#3a4252' stroke-width='1.6'/><path d='M292.00 250.00 L281.00 255.50 L281.00 244.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='70.0' y1='256.0' x2='70.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M70.00 28.00 L75.50 39.00 L64.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M82.1 140.2 L263.9 140.2' fill='none' stroke='#D55E00' stroke-width='2' stroke-dasharray='7 4' class='guide'/><line x1='100.3' y1='219.0' x2='100.3' y2='140.2' stroke='#D55E00' stroke-width='1.6'/><circle cx='100.3' cy='219.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='130.6' y1='188.5' x2='130.6' y2='140.2' stroke='#D55E00' stroke-width='1.6'/><circle cx='130.6' cy='188.5' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='160.9' y1='152.8' x2='160.9' y2='140.2' stroke='#D55E00' stroke-width='1.6'/><circle cx='160.9' cy='152.8' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='191.2' y1='126.2' x2='191.2' y2='140.2' stroke='#D55E00' stroke-width='1.6'/><circle cx='191.2' cy='126.2' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='221.5' y1='90.5' x2='221.5' y2='140.2' stroke='#D55E00' stroke-width='1.6'/><circle cx='221.5' cy='90.5' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='251.8' y1='64.5' x2='251.8' y2='140.2' stroke='#D55E00' stroke-width='1.6'/><circle cx='251.8' cy='64.5' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='170.0' y='300.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>평균선에서 — SS<tspan dy='2.5' font-size='84%'>T</tspan><tspan dy='-2.5'> = 2735.2</tspan></text><line x1='364.0' y1='250.0' x2='581.0' y2='250.0' stroke='#3a4252' stroke-width='1.6'/><path d='M592.00 250.00 L581.00 255.50 L581.00 244.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='370.0' y1='256.0' x2='370.0' y2='39.0' stroke='#3a4252' stroke-width='1.6'/><path d='M370.00 28.00 L375.50 39.00 L364.50 39.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M382.1 237.1 L563.9 49.7' fill='none' stroke='#0072B2' stroke-width='2'/><line x1='400.3' y1='219.0' x2='400.3' y2='218.3' stroke='#0072B2' stroke-width='1.6'/><circle cx='400.3' cy='219.0' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='430.6' y1='188.5' x2='430.6' y2='187.1' stroke='#0072B2' stroke-width='1.6'/><circle cx='430.6' cy='188.5' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='460.9' y1='152.8' x2='460.9' y2='155.9' stroke='#0072B2' stroke-width='1.6'/><circle cx='460.9' cy='152.8' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='491.2' y1='126.2' x2='491.2' y2='124.6' stroke='#0072B2' stroke-width='1.6'/><circle cx='491.2' cy='126.2' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='521.5' y1='90.5' x2='521.5' y2='93.4' stroke='#0072B2' stroke-width='1.6'/><circle cx='521.5' cy='90.5' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><line x1='551.8' y1='64.5' x2='551.8' y2='62.2' stroke='#0072B2' stroke-width='1.6'/><circle cx='551.8' cy='64.5' r='4.5' fill='#3a4252' stroke='#3a4252' stroke-width='1.8'/><text x='470.0' y='300.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>최소제곱 직선에서 — SS<tspan dy='2.5' font-size='84%'>E</tspan><tspan dy='-2.5'> = 4.574</tspan></text><text x='320.0' y='340.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>같은 여섯 점, 세로 편차를 재는 기준만 다릅니다</text></svg>"
+        }
+      ],
+      "solutionTemplate": "구할 것: \\(R^2\\), \\(s_e\\)\n조건: \\(n = 6\\), \\(SS_T = 2735.2\\), \\(SS_E = 4.574\\)\n기호: \\(R^2\\): 결정계수 · \\(s_e\\): 추정 표준오차 · \\(SS_T,\\ SS_E\\): 총제곱합·잔차제곱합\n➜ 회귀제곱합\nSS_T = SS_R + SS_E\nSS_R = 2735.2 - 4.574 = 2730.626\n➜ 결정계수\nR^{2} = \\frac{SS_R}{SS_T} = 1 - \\frac{SS_E}{SS_T}\nR^{2} = \\frac{2730.626}{2735.2} = ___BLANK_1___\n➜ 추정의 표준오차 — 직선에서 추정한 모수가 ___BLANK_2___ 이므로 자유도는 n - 2 입니다\ns_e = \\sqrt{\\frac{SS_E}{n - 2}} = \\sqrt{\\frac{4.574}{4}} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "2730.626을 2735.2로 나눕니다",
+          "answer": "0.998",
+          "explanation": "\\(\\frac{2730.626}{2735.2} \\approx 0.998\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "회귀 직선을 정하기 위해 데이터로 추정한 모수를 고릅니다 (평균 하나 · 기울기와 절편 중)",
+          "answer": "기울기와 절편",
+          "explanation": "회귀 직선은 기울기와 절편 두 모수를 데이터로 추정하므로 자유도 둘을 씁니다. 그래서 n 이 아니라 n - 2 로 나눕니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "자유도 n−2 = 4 로 나눈 뒤 제곱근",
+          "answer": "1.069",
+          "explanation": "\\(\\sqrt{\\frac{4.574}{4}} = \\sqrt{1.1435} \\approx 1.069\\)이고 단위는 하중과 같은 kN입니다. 절편과 기울기 두 개를 추정하는 데 자유도 둘을 썼기 때문에 6이 아니라 4로 나눕니다."
+        }
+      ],
+      "expectedOutput": "",
+      "ramp": 2,
+      "objectives": [
+        "lo3"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch14-q01",
+      "difficulty": "basic",
+      "prompt": "자료쌍 \\((x, y) = (1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8), (5, 10.1)\\)에 최소제곱 직선을 적합하고 기울기와 절편을 구하시오.",
+      "answer": "기울기는 약 1.990, 절편은 약 0.05입니다 — 직선은 y ≈ 0.05+1.990x입니다.",
+      "solutionOutline": [
+        "조건은 5개 데이터쌍이고, 구할 것은 기울기·절편입니다.",
+        {
+          "text": "필요한 합을 계산합니다.",
+          "equations": [
+            "\\sum x_i = 15,\\ \\sum y_i = 30.1,\\ \\sum x_i^2 = 55,\\ \\sum x_i y_i = 110.2"
+          ]
+        },
+        {
+          "text": "기울기와 절편 공식(f-numeth14-normal-eq)에 대입합니다.",
+          "equations": [
+            "a_1 = \\frac{5(110.2)-15(30.1)}{5(55)-15^2} = \\frac{99.5}{50} \\approx 1.990",
+            "a_0 = \\frac{30.1}{5}-1.990\\left(\\frac{15}{5}\\right) \\approx 0.05"
+          ]
+        },
+        "확인 — x=3일 때 예측값은 0.05+1.990(3)=6.02로 실제값 6.2와 가깝고, 다섯 점 모두 이 직선 근처에 있어 합리적인 적합입니다."
+      ],
+      "relatedFormulas": [
+        "f-numeth14-normal-eq"
+      ],
+      "figureMode": "given",
+      "figureSlots": [
+        {
+          "slot": "fig-ch14-q01-slot",
+          "value": "a₁ = 1.990, a₀ = 0.05"
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "fig-ch14-q01",
+          "kind": "illustrative",
+          "title": "자료쌍 다섯 점",
+          "rationale": "맞출 다섯 점의 배치를 보인다. 직선을 그리지 않아 계수(답)는 물음표.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 6.6 640 311.8' role='img' aria-label='자료쌍 (1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8), (5, 10.1) 다섯 점(파랑). 맞출 직선의 기울기와 절편은 물음표로 두었다'><line x1='104.0' y1='280.0' x2='521.0' y2='280.0' stroke='#3a4252' stroke-width='1.6'/><path d='M532.00 280.00 L521.00 285.50 L521.00 274.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='110.0' y1='286.0' x2='110.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 18.00 L115.50 29.00 L104.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='179.0' y1='280.0' x2='179.0' y2='286.0' stroke='#3a4252' stroke-width='1.4'/><text x='179.0' y='310.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><line x1='316.9' y1='280.0' x2='316.9' y2='286.0' stroke='#3a4252' stroke-width='1.4'/><text x='316.9' y='310.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>3</text><line x1='454.8' y1='280.0' x2='454.8' y2='286.0' stroke='#3a4252' stroke-width='1.4'/><text x='454.8' y='310.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>5</text><line x1='104.0' y1='238.3' x2='110.0' y2='238.3' stroke='#3a4252' stroke-width='1.4'/><text x='94.0' y='244.3' font-size='15.75' fill='#1f2933' text-anchor='end'>2</text><line x1='104.0' y1='154.8' x2='110.0' y2='154.8' stroke='#3a4252' stroke-width='1.4'/><text x='94.0' y='160.8' font-size='15.75' fill='#1f2933' text-anchor='end'>6</text><text x='542.0' y='286.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='124.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='start'>y</text><circle cx='179.0' cy='236.2' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='247.9' cy='198.6' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='316.9' cy='150.6' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='385.9' cy='117.2' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='454.8' cy='69.2' r='5.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='130.7' y='54.6' font-size='15.75' fill='#D55E00' text-anchor='start'>y = a₀ + a₁x</text><text x='275.5' y='252.9' font-size='15.75' fill='#D55E00' text-anchor='start'>두 계수: <tspan id='fig-ch14-q01-slot'>?</tspan></text></svg>"
+        }
+      ],
+      "ramp": 3,
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch14-q02",
+      "difficulty": "intermediate",
+      "prompt": "한 동료가 뚜렷한 곡률이 있는 자료에 직선을 적합해 \\(R^2 = 0.94\\)를 얻은 뒤, 이 수치가 직선 모델의 적정성을 증명한다고 주장합니다. 앤스컴 네 자료의 교훈을 바탕으로 이 주장의 결함을 설명하고 무엇을 추가로 확인해야 하는지 쓰시오.",
+      "answer": "판정: 결정계수가 높다고 관계가 직선인 것은 아닙니다 — 앤스컴의 예처럼 곡선 관계도 높은 R²를 줄 수 있음\n\n확인할 것: 잔차를 x(또는 예측값)에 대해 그려 곡률·쏠림 같은 체계적 패턴이 남는지\n\n패턴이 보이면: 직선 모델이 부적정",
+      "solutionOutline": [
+        "조건은 곡률이 있는데도 R²=0.94라는 보고이고, 구할 것은 그 논리의 결함과 대안입니다.",
+        "확인 — 앤스컴 예처럼 같은 R² 도 곡선을 포함한 전혀 다른 모양일 수 있어, R² 는 충분조건이 아니고 잔차 대 x 플롯의 체계적 패턴을 함께 봐야 합니다."
+      ],
+      "relatedFormulas": [],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-ch14-q02",
+          "kind": "illustrative",
+          "title": "휜 자료에 맞춘 직선, R² = 0.94",
+          "rationale": "「곡률이 강한데 R² 가 높다」는 지문 상황을 실제로 R² = 0.94 가 되는 휜 자료(y = x², x = 0.5 ~ 9.5, 스크립트 계산)로 보인다. 잔차 그림(답의 확인 수단)은 그리지 않았다.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 6.6 640 283.9' role='img' aria-label='뚜렷이 휘는 자료 열 점(파랑)에 직선(주황)을 맞추어도 결정계수가 0.94 로 높게 나오는 예. 이 높은 값이 직선 모델을 증명하는지는 문항이 묻는다'><line x1='104.0' y1='247.3' x2='521.0' y2='247.3' stroke='#3a4252' stroke-width='1.6'/><path d='M532.00 247.27 L521.00 252.77 L521.00 241.77 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='110.0' y1='286.0' x2='110.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 18.00 L115.50 29.00 L104.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='542.0' y='253.3' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='124.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='start'>y</text><path d='M117.6 279.5 L498.6 61.3' fill='none' stroke='#D55E00' stroke-width='2.2'/><circle cx='129.0' cy='246.7' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='167.1' cy='242.4' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='205.2' cy='233.6' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='243.3' cy='220.5' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='281.4' cy='203.1' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='319.5' cy='181.3' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='357.6' cy='155.1' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='395.7' cy='124.5' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='433.8' cy='89.6' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='471.9' cy='50.4' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='129.0' y='61.8' font-size='15.75' fill='#D55E00' text-anchor='start'>곡선 모양 자료에 맞춘 직선</text><text x='129.0' y='94.5' font-size='15.75' fill='#D55E00' text-anchor='start'>R² = 0.94</text></svg>"
+        }
+      ],
+      "ramp": 3,
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch14-q03",
+      "difficulty": "intermediate",
+      "prompt": "어떤 \\((x, y)\\) 자료가 지수모델 \\(y = \\alpha_1 e^{\\beta_1 x}\\)(\\(\\alpha_1, \\beta_1\\)은 상수)을 따른다고 추정됩니다. 이 모델을 직선 최소제곱법으로 적합하기 위한 변환을 설명하고, 변환된 회귀의 기울기와 절편이 각각 무엇에 대응하는지 밝히시오.",
+      "answer": "y의 자연로그를 취합니다: ln(y) = ln(α1)+β1x. 이렇게 하면 x와 ln(y) 사이에 직선 관계가 성립하고, 이 변환된 데이터에 직선 최소제곱을 적용하면 기울기가 β1과 같고, 절편이 ln(α1)과 같습니다(따라서 α1은 절편을 지수함수로 되돌려 구합니다).",
+      "solutionOutline": [
+        "조건은 지수모델 \\(y=\\alpha_1 e^{\\beta_1 x}\\)이고, 구할 것은 선형화 변환과 회귀 결과의 대응입니다.",
+        {
+          "text": "양변에 자연로그를 취합니다.",
+          "equations": [
+            "\\ln(y) = \\ln(\\alpha_1) + \\beta_1 x"
+          ]
+        },
+        "확인 — 거듭제곱모델(양쪽 로그)과 달리 y 만 로그를 취하고, 변환 회귀의 기울기가 β1, 절편이 ln(α1)에 대응합니다."
+      ],
+      "relatedFormulas": [
+        "f-numeth14-power-linearize"
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-ch14-q03",
+          "kind": "illustrative",
+          "title": "지수 모델을 따르는 자료",
+          "rationale": "지수 곡선 모양의 자료를 보여 「직선으로 펴려면?」을 묻는다. 변환 결과(답)는 그리지 않았다.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 6.6 640 287.8' role='img' aria-label='지수 모델 y = α₁ exp(β₁x) 를 따르는 자료(파랑 점)와 그 곡선(회색 파선). 직선 최소제곱으로 맞추려면 무엇을 변환하는지는 물음표로 두었다'><line x1='104.0' y1='280.0' x2='521.0' y2='280.0' stroke='#3a4252' stroke-width='1.6'/><path d='M532.00 280.00 L521.00 285.50 L521.00 274.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='110.0' y1='286.0' x2='110.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 18.00 L115.50 29.00 L104.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='542.0' y='286.0' font-size='15.75' fill='#1f2933' text-anchor='start'>x</text><text x='124.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='start'>y</text><path d='M110.0 256.0 L113.2 255.5 L116.3 255.0 L119.5 254.6 L122.6 254.1 L125.8 253.5 L128.9 253.0 L132.1 252.5 L135.2 251.9 L138.4 251.4 L141.5 250.8 L144.7 250.3 L147.8 249.7 L151.0 249.1 L154.1 248.5 L157.3 247.8 L160.4 247.2 L163.6 246.6 L166.7 245.9 L169.9 245.2 L173.0 244.6 L176.2 243.9 L179.3 243.1 L182.5 242.4 L185.6 241.7 L188.8 240.9 L191.9 240.2 L195.1 239.4 L198.2 238.6 L201.4 237.8 L204.5 236.9 L207.7 236.1 L210.8 235.2 L214.0 234.3 L217.2 233.4 L220.3 232.5 L223.5 231.6 L226.6 230.6 L229.8 229.6 L232.9 228.7 L236.1 227.6 L239.2 226.6 L242.4 225.6 L245.5 224.5 L248.7 223.4 L251.8 222.3 L255.0 221.1 L258.1 220.0 L261.3 218.8 L264.4 217.6 L267.6 216.4 L270.7 215.1 L273.9 213.8 L277.0 212.5 L280.2 211.2 L283.3 209.9 L286.5 208.5 L289.6 207.1 L292.8 205.6 L295.9 204.2 L299.1 202.7 L302.2 201.1 L305.4 199.6 L308.5 198.0 L311.7 196.4 L314.8 194.8 L318.0 193.1 L321.2 191.4 L324.3 189.6 L327.5 187.8 L330.6 186.0 L333.8 184.2 L336.9 182.3 L340.1 180.4 L343.2 178.4 L346.4 176.4 L349.5 174.4 L352.7 172.3 L355.8 170.2 L359.0 168.0 L362.1 165.8 L365.3 163.5 L368.4 161.2 L371.6 158.9 L374.7 156.5 L377.9 154.1 L381.0 151.6 L384.2 149.1 L387.3 146.5 L390.5 143.9 L393.6 141.2 L396.8 138.5 L399.9 135.7 L403.1 132.8 L406.2 129.9 L409.4 127.0 L412.5 124.0 L415.7 120.9 L418.8 117.8 L422.0 114.6 L425.2 111.3 L428.3 108.0 L431.5 104.6 L434.6 101.1 L437.8 97.6 L440.9 94.0 L444.1 90.4 L447.2 86.6 L450.4 82.8 L453.5 78.9 L456.7 75.0 L459.8 71.0 L463.0 66.8 L466.1 62.6 L469.3 58.4 L472.4 54.0 L475.6 49.5 L478.7 45.0 L481.9 40.4 L485.0 35.7 L488.2 30.9' fill='none' stroke='#8b929c' stroke-width='1.8' stroke-dasharray='7 4' class='guide'/><circle cx='146.4' cy='249.9' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='182.7' cy='242.4' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='219.1' cy='232.9' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='255.5' cy='221.0' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='291.8' cy='206.1' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='328.2' cy='187.4' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='364.5' cy='164.1' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='400.9' cy='134.8' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='437.3' cy='98.2' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle cx='473.6' cy='52.3' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><text x='131.8' y='64.0' font-size='15.75' fill='#0072B2' text-anchor='start'>모델 y = α<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5'> exp(</tspan>β<tspan dy='2.5' font-size='70%'>1</tspan><tspan dy='-2.5'>x)</tspan></text><text x='131.8' y='106.0' font-size='15.75' fill='#D55E00' text-anchor='start'>직선으로 펴려면 무엇을 바꾸나</text></svg>"
+        }
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch14-cp01",
+      "section": "sec-goodness-of-fit",
+      "checkpoint": {
+        "range": "1~3절",
+        "minutes": 9,
+        "sections": [
+          "sec-criteria",
+          "sec-normal-equations",
+          "sec-goodness-of-fit"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "prompt": "네 점 \\((0, 2), (1, 2), (2, 4), (3, 8)\\)에 직선 \\(y = a_0 + a_1 x\\)를 직접 적합하시오. (a) 기울기 \\(a_1\\), 절편 \\(a_0\\), 잔차 제곱합 \\(S_r\\), 총제곱합 \\(S_t\\), 결정계수 \\(R^2\\), 추정의 표준오차 \\(s_{y/x}\\)를 구하시오. (b) 높은 \\(R^2\\) 값만으로 직선 모델의 적합성을 확정할 수 없는 이유를 설명하시오.",
+      "answer": "(a) 기울기 \\(a_1 = 2.00\\), 절편 \\(a_0 = 1.000\\), \\(S_r = 4.00\\), \\(S_t = 24.0\\), \\(R^2 = 0.833\\), 추정 표준오차 \\(s_{y/x} = 1.414\\)입니다. (b) 앤스컴 사중주처럼 뚜렷한 곡선이나 이상치가 있어도 높은 \\(R^2\\)가 나올 수 있으므로 반드시 산점도와 잔차도를 시각적으로 점검해야 합니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 합계를 정리해 정규방정식으로 기울기와 절편을 계산합니다.",
+          "equations": [
+            "\\sum x = 6,\\ \\sum y = 16,\\ \\sum x^2 = 14,\\ \\sum xy = 34",
+            "a_1 = \\frac{4(34) - 6(16)}{4(14) - 36} = \\frac{40}{20} = 2.00,\\quad a_0 = 4.00 - 2.00(1.500) = 1.000"
+          ]
+        },
+        {
+          "text": "(a) 예측값 (1, 3, 5, 7)의 잔차 (+1, -1, -1, +1)로 적합도 지표를 구합니다.",
+          "equations": [
+            "S_r = 1+1+1+1 = 4.00,\\quad S_t = 4+4+0+16 = 24.0",
+            "R^2 = 1 - \\frac{4.00}{24.0} = \\frac{5}{6} \\approx 0.833,\\quad s_{y/x} = \\sqrt{\\frac{4.00}{4-2}} = \\sqrt{2} \\approx 1.414"
+          ]
+        },
+        "(b) 이 데이터 역시 잔차가 (+, -, -, +)로 뚜렷한 U자 곡률을 보이므로 \\(R^2 = 0.833\\)만 믿으면 비선형 추세를 놓치게 됩니다.",
+        "(종합) 잔차합 \\(\\sum e_i = 0\\)과 직교성 \\(\\sum x_i e_i = 0\\)이 모두 0으로 검산이 일치합니다."
+      ],
+      "noDiagramReason": "4점 직선 회귀와 적합도 지표 산출 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch14-cp02",
+      "section": "sec-python",
+      "checkpoint": {
+        "range": "4~5절",
+        "minutes": 9,
+        "sections": [
+          "sec-linearization",
+          "sec-python"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "prompt": "거듭제곱모델 \\(y = \\alpha x^{\\beta}\\)를 \\(\\log_{10} y = \\log_{10}\\alpha + \\beta \\log_{10} x\\)로 선형화해 회귀한 결과 절편 \\(0.3010\\) (\\(\\approx \\log_{10} 2\\))과 기울기 \\(1.500\\)을 얻었습니다. (a) 원척도 모수 \\(\\alpha, \\beta\\)를 되돌리고 \\(y(4)\\)의 예측값을 구하시오. (b) 로그 공간 최소제곱이 원척도 적합과 다른 이유를 설명하고, Python 선형 회귀 함수를 하나 이상 제시하시오.",
+      "answer": "(a) 원척도 매개변수는 \\(\\alpha = 2.00\\), \\(\\beta = 1.500\\)이며 예측값은 \\(y(4) = 16.00\\)입니다. (b) 로그 변환 회귀는 \\(\\log_{10} y\\) 공간의 오차 제곱합을 최소화해 작은 \\(y\\) 값의 상대 오차에 더 큰 가중치를 주므로 원척도 최적해와 다릅니다. Python에서는 `np.polyfit` 또는 `scipy.stats.linregress`로 선형 회귀를 수행합니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 절편을 10의 거듭제곱으로 되변환하고 x = 4를 대입합니다.",
+          "equations": [
+            "\\alpha = 10^{0.3010} = 2.00,\\quad \\beta = 1.500",
+            "y(4) = 2.00 \\times 4^{1.500} = 2.00 \\times 8 = 16.00"
+          ]
+        },
+        "(b) 변환 공간 잔차와 원척도 잔차의 가중치가 다르므로 되변환 뒤 원척도 그래프 검산이 필요하며, `np.polyfit(x, y, 1)`이나 `scipy.stats.linregress`를 활용합니다.",
+        "(종합) \\(\\log_{10}(16.00) = 1.2041 = 0.3010 + 1.500(0.6021)\\)로 변환식 되대입이 일치합니다."
+      ],
+      "noDiagramReason": "거듭제곱 모델 되변환 계산과 잔차 공간 판정 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "objectives": [
+        "lo4",
+        "lo5"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch14-q04",
+      "difficulty": "advanced",
+      "prompt": "방열판 자료(표면적 \\(x\\,[\\mathrm{cm}^2]\\), 발열량 \\(y\\,[\\mathrm{W}]\\))에 거듭제곱모델 \\(y = 0.183\\,x^{0.847}\\)을 로그 변환 적합해 \\(R^2 = 0.9999\\)를 얻었습니다. 다른 엔지니어가 변환 없이 원자료 \\((x, y)\\)에 직접 직선을 맞추어 \\(R^2 = 0.998\\)을 보고했습니다. 직접 직선 적합의 높은 \\(R^2\\) 때문에 거듭제곱모델보다 직선을 택해야 하는지 판정하고 무엇을 확인해야 하는지 설명하시오.",
+      "answer": "판정: 직선 적합의 R²(0.998)가 높다고 물리적으로 더 나은 것은 아닙니다\n\n주의: 0.9999는 로그 발열량에서, 0.998은 원래 발열량에서 계산한 R²라 두 수치를 직접 비교할 수 없습니다\n\n확인할 것: 두 모델의 예측값을 같은 원래 발열량 단위(W)로 되돌려 잔차 대 표면적 플롯과 예측오차를 견줍니다\n\n선택 기준: 직선 잔차에 곡률이 남고 거듭제곱모델의 잔차가 무작위에 가깝다면 후자가 더 적절합니다. 지수 0.847이 시사하는 완만한 증가도 물리적 설명과 대조해야 합니다",
+      "solutionOutline": [
+        "확인 — 두 R²는 서로 다른 응답 척도(로그 발열량·원래 발열량)에서 계산됐으므로 크기만으로 우위를 정하지 않습니다.",
+        "선택 — 두 예측을 원래 단위(W)에서 비교하고 잔차 대 x 플롯의 체계적 곡률과 예측오차를 봅니다. 직선 잔차에 패턴이 남는다면 거듭제곱모델을 택하되, 데이터 밖의 외삽은 따로 검증합니다."
+      ],
+      "relatedFormulas": [
+        "f-numeth14-power-linearize"
+      ],
+      "figureMode": "given",
+      "diagrams": [
+        {
+          "id": "fig-ch14-q04",
+          "kind": "illustrative",
+          "title": "거듭제곱 모델과 원 자료 직선",
+          "rationale": "지문의 두 모델을 같은 원 단위 축에 겹쳐 둔다. 곡선 위 표본에 직선을 맞추면 R² 가 0.998 로 나오는 것을 스크립트로 확인했다. 어느 쪽이 나은지(답)는 적지 않았다.",
+          "groundClass": "other",
+          "numericLabels": "intentional",
+          "svg": "<svg data-gen='수치해석/numfig-1204-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 6.6 640 287.8' role='img' aria-label='발열량 거듭제곱 모델 y = 0.183x^0.847(파랑 실선)과 원 자료에 바로 맞춘 직선(주황 파선). 앞의 R² 0.9999 는 로그 자료에서, 뒤의 0.998 은 원 자료에서 잰 지문의 값이다. 어느 쪽을 골라야 하는지는 문항이 묻는다'><line x1='104.0' y1='280.0' x2='521.0' y2='280.0' stroke='#3a4252' stroke-width='1.6'/><path d='M532.00 280.00 L521.00 285.50 L521.00 274.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='110.0' y1='286.0' x2='110.0' y2='29.0' stroke='#3a4252' stroke-width='1.6'/><path d='M110.00 18.00 L115.50 29.00 L104.50 29.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='542.0' y='286.0' font-size='15.75' fill='#1f2933' text-anchor='start'>표면적 x</text><text x='124.0' y='24.0' font-size='15.75' fill='#1f2933' text-anchor='start'>발열량 y (W)</text><path d='M119.3 270.5 L122.5 267.8 L125.7 265.2 L128.8 262.7 L132.0 260.2 L135.2 257.8 L138.4 255.5 L141.6 253.2 L144.7 250.9 L147.9 248.7 L151.1 246.4 L154.3 244.3 L157.4 242.1 L160.6 240.0 L163.8 237.8 L167.0 235.7 L170.2 233.6 L173.3 231.6 L176.5 229.5 L179.7 227.5 L182.9 225.5 L186.0 223.5 L189.2 221.5 L192.4 219.5 L195.6 217.5 L198.8 215.6 L201.9 213.6 L205.1 211.7 L208.3 209.7 L211.5 207.8 L214.7 205.9 L217.8 204.0 L221.0 202.1 L224.2 200.2 L227.4 198.4 L230.5 196.5 L233.7 194.6 L236.9 192.8 L240.1 190.9 L243.3 189.1 L246.4 187.3 L249.6 185.4 L252.8 183.6 L256.0 181.8 L259.1 180.0 L262.3 178.2 L265.5 176.4 L268.7 174.6 L271.9 172.8 L275.0 171.0 L278.2 169.3 L281.4 167.5 L284.6 165.7 L287.8 164.0 L290.9 162.2 L294.1 160.5 L297.3 158.7 L300.5 157.0 L303.6 155.2 L306.8 153.5 L310.0 151.8 L313.2 150.0 L316.4 148.3 L319.5 146.6 L322.7 144.9 L325.9 143.2 L329.1 141.5 L332.2 139.8 L335.4 138.1 L338.6 136.4 L341.8 134.7 L345.0 133.0 L348.1 131.3 L351.3 129.7 L354.5 128.0 L357.7 126.3 L360.9 124.6 L364.0 123.0 L367.2 121.3 L370.4 119.7 L373.6 118.0 L376.7 116.3 L379.9 114.7 L383.1 113.1 L386.3 111.4 L389.5 109.8 L392.6 108.1 L395.8 106.5 L399.0 104.9 L402.2 103.2 L405.3 101.6 L408.5 100.0 L411.7 98.4 L414.9 96.7 L418.1 95.1 L421.2 93.5 L424.4 91.9 L427.6 90.3 L430.8 88.7 L434.0 87.1 L437.1 85.5 L440.3 83.9 L443.5 82.3 L446.7 80.7 L449.8 79.1 L453.0 77.5 L456.2 75.9 L459.4 74.3 L462.6 72.7 L465.7 71.2 L468.9 69.6 L472.1 68.0 L475.3 66.4 L478.4 64.8 L481.6 63.3 L484.8 61.7 L488.0 60.1 L491.2 58.6 L494.3 57.0 L497.5 55.5 L500.7 53.9' fill='none' stroke='#0072B2' stroke-width='2.4'/><path d='M128.6 254.4 L500.7 49.3' fill='none' stroke='#D55E00' stroke-width='2' stroke-dasharray='7 4' class='guide'/><text x='119.3' y='60.0' font-size='15.75' fill='#0072B2' text-anchor='start'>거듭제곱 y = 0.183x<tspan dy='-7' font-size='84%'>0.847</tspan><tspan dy='7'></tspan> (로그로 잰 R² 0.9999)</text><text x='119.3' y='100.0' font-size='15.75' fill='#D55E00' text-anchor='start'>직선 (원 자료로 잰 R² 0.998)</text></svg>"
+        }
+      ],
+      "ramp": 4,
+      "objectives": [
+        "lo3",
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch14-ox-01",
+        "type": "ox",
+        "claim": "데이터 점들의 중점을 지나는 직선이라면 기울기를 바꾸더라도 잔차 합 \\(\\sum e_i\\)가 0이 되는 경우가 무수히 많지만, 최소제곱 직선은 잔차 합이 0이 되지 않도록 제약해 유일한 해를 얻습니다.",
+        "prompt": "데이터 점들의 중점을 지나는 직선이라면 기울기를 바꾸더라도 잔차 합 \\(\\sum e_i\\)가 0이 되는 경우가 무수히 많지만, 최소제곱 직선은 잔차 합이 0이 되지 않도록 제약해 유일한 해를 얻습니다.",
+        "answer": "X",
+        "targetAxis": "최소제곱 직선의 잔차 합 0 성질과 유일해 근거",
+        "explanation": "최소제곱 직선 역시 첫 번째 정규방정식 \\(\\sum(y_i - a_0 - a_1 x_i) = 0\\)에 따라 잔차 합이 정확히 0입니다. 유일해는 잔차 합이 0이 아니어서가 아니라 잔차 제곱합 \\(SS_E\\)를 최소화하기 때문에 얻어집니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "최소제곱 직선이 유일하게 정해지는 이유가 잔차 합 \\(\\sum e_i\\)이 0이 되지 않도록 별도 제약을 걸었기 때문이라고 오해하기 쉽습니다.",
+        "refutation": "최소제곱 직선도 첫 번째 정규방정식에 따라 잔차 합이 정확히 0이며, 평균점을 지나는 무수한 직선 중 잔차 제곱합 \\(SS_E\\)를 최소화하기 때문에 유일해가 정해집니다."
+      },
+      {
+        "id": "ch14-ox-02",
+        "type": "ox",
+        "claim": "절편을 포함하는 최소제곱 직선 \\(y = a_0 + a_1 x\\)는 데이터의 분포 모양과 무관하게 항상 표본 평균점 \\((x_m, y_m)\\)을 지납니다.",
+        "prompt": "절편을 포함하는 최소제곱 직선 \\(y = a_0 + a_1 x\\)는 데이터의 분포 모양과 무관하게 항상 표본 평균점 \\((x_m, y_m)\\)을 지납니다.",
+        "answer": "O",
+        "targetAxis": "정규방정식 첫 식에 따른 평균점 통과 불변성",
+        "explanation": "첫 번째 정규방정식 \\(na_0 + a_1\\sum x_i = \\sum y_i\\)의 양변을 \\(n\\)으로 나누면 \\(a_0 + a_1 x_m = y_m\\)이 되어 직선이 항상 \\((x_m, y_m)\\)을 지납니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "데이터가 직선에서 많이 흩어져 있거나 비선형 추세가 섞여 있으면 회귀 직선이 표본 평균점 \\((x_m, y_m)\\)을 지나지 않을 수 있다고 의심하기 쉽습니다.",
+        "refutation": "절편 \\(a_0\\)가 포함된 최소제곱 직선의 첫 정규방정식 \\(na_0 + a_1\\sum x_i = \\sum y_i\\)를 \\(n\\)으로 나누면 \\(a_0 + a_1 x_m = y_m\\)이 되어 데이터 분포와 무관하게 성립합니다."
+      },
+      {
+        "id": "ch14-ox-03",
+        "type": "ox",
+        "claim": "잔차 대 \\(x\\) 그래프에서 잔차의 평균은 0 부근에 머무르면서 \\(x\\)가 커질수록 상하 퍼짐 폭만 넓어지는 부채꼴 모양이 나타나더라도, 이분산성 자체가 곧바로 회귀 계수의 편향을 의미하지는 않습니다.",
+        "prompt": "잔차 대 \\(x\\) 그래프에서 잔차의 평균은 0 부근에 머무르면서 \\(x\\)가 커질수록 상하 퍼짐 폭만 넓어지는 부채꼴 모양이 나타나더라도, 이분산성 자체가 곧바로 회귀 계수의 편향을 의미하지는 않습니다.",
+        "answer": "O",
+        "targetAxis": "곡선형 잔차(모형 편향)와 부채꼴 잔차(이분산성) 구분",
+        "explanation": "평균 추세를 놓친 곡선형 잔차는 모형 편향 신호이지만, 오차 분산만 변하는 이분산성 자체는 회귀 계수의 편향을 필연적으로 유발하지 않으므로 두 패턴을 구분해 진단해야 합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "잔차 그림에 부채꼴 모양의 퍼짐(이분산성)이 보이면 곡선형 잔차와 마찬가지로 회귀 직선의 기울기 추정치 자체가 편향된다고 단정하기 쉽습니다.",
+        "refutation": "기대 잔차가 0이고 퍼짐 폭만 커지는 이분산성은 표준오차와 신뢰구간 추정에는 영향을 주지만, 선형 추세 모형 자체가 맞다면 최소제곱 계수의 불편성을 깨뜨리지는 않습니다."
+      },
+      {
+        "id": "ch14-ox-04",
+        "type": "ox",
+        "claim": "거듭제곱모델을 \\(\\log_{10} y\\) 대 \\(\\log_{10} x\\)로 선형화해 얻은 회귀의 \\(R^2\\)가 0.999이고 원자료에 직접 맞춘 직선의 \\(R^2\\)가 0.997이라면, 두 수치가 같은 결정계수이므로 추가 검산 없이 거듭제곱모델의 원척도 오차가 더 작다고 확정할 수 있습니다.",
+        "prompt": "거듭제곱모델을 \\(\\log_{10} y\\) 대 \\(\\log_{10} x\\)로 선형화해 얻은 회귀의 \\(R^2\\)가 0.999이고 원자료에 직접 맞춘 직선의 \\(R^2\\)가 0.997이라면, 두 수치가 같은 결정계수이므로 추가 검산 없이 거듭제곱모델의 원척도 오차가 더 작다고 확정할 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "변환 척도 R²와 원척도 R²의 비교 불가성",
+        "explanation": "0.999는 로그 변환 척도에서, 0.997은 원래 \\(y\\) 척도에서 계산한 값이므로 분모의 총변동 기준이 달라 직접 비교할 수 없으며, 두 예측을 모두 원척도로 되돌려 잔차와 오차를 비교해야 합니다.",
+        "objectives": [
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "결정계수 \\(R^2\\)는 모두 0과 1 사이의 무차원 지표이므로 로그 변환 회귀의 \\(R^2\\)와 원척도 회귀의 \\(R^2\\)를 숫자로 직접 비교할 수 있다고 착각하기 쉽습니다.",
+        "refutation": "변환 회귀의 \\(R^2\\)는 \\(\\ln y\\)의 총변동을 분모로 삼고 원척도 회귀는 \\(y\\)의 총변동을 분모로 삼으므로, 두 모델 예측값을 원래 \\(y\\) 단위로 되돌려 오차를 비교해야 합니다."
+      },
+      {
+        "id": "ch14-ox-05",
+        "type": "ox",
+        "claim": "추정의 표준오차 \\(s_e = \\sqrt{\\frac{SS_E}{n-2}}\\)에서 분모가 \\(n-2\\)인 까닭은 데이터로부터 절편과 기울기 두 개의 파라미터를 추정하는 데 자유도 2를 이미 소모했기 때문입니다.",
+        "prompt": "추정의 표준오차 \\(s_e = \\sqrt{\\frac{SS_E}{n-2}}\\)에서 분모가 \\(n-2\\)인 까닭은 데이터로부터 절편과 기울기 두 개의 파라미터를 추정하는 데 자유도 2를 이미 소모했기 때문입니다.",
+        "answer": "O",
+        "targetAxis": "추정의 표준오차 자유도 n-2 근거",
+        "explanation": "두 점만 있으면 직선이 항상 두 점을 지나 잔차가 0이 되듯, 직선 회귀는 절편과 기울기 2개 모수를 추정하므로 잔차의 자유도가 \\(n-2\\)가 됩니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "표본 분산 공식과 똑같이 추정의 표준오차 \\(s_e\\) 분모도 \\(n-1\\)일 것이라 혼동하기 쉽습니다.",
+        "refutation": "단순 평균 추정은 자유도 1만 쓰지만 직선 회귀는 절편 \\(a_0\\)와 기울기 \\(a_1\\) 두 파라미터를 데이터에서 추정하므로 잔차의 자유도는 \\(n-2\\)가 됩니다."
+      },
+      {
+        "id": "ch14-ox-06",
+        "type": "ox",
+        "claim": "Python에서 `p = np.polyfit(x, y, 1)`을 실행해 얻은 배열은 손으로 유도한 공식 \\(y = a_0 + a_1 x\\)의 표기 순서와 같게 `p[0]`이 절편이고 `p[1]`이 기울기입니다.",
+        "prompt": "Python에서 `p = np.polyfit(x, y, 1)`을 실행해 얻은 배열은 손으로 유도한 공식 \\(y = a_0 + a_1 x\\)의 표기 순서와 같게 `p[0]`이 절편이고 `p[1]`이 기울기입니다.",
+        "answer": "X",
+        "targetAxis": "np.polyfit의 최고차항 우선 반환 순서",
+        "explanation": "`np.polyfit`은 최고차항 계수부터 내림차순으로 반환하므로 `p[0]`이 기울기(\\(x^1\\) 계수), `p[1]`이 절편(\\(x^0\\) 계수)입니다.",
+        "objectives": [
+          "lo5"
+        ],
+        "misconception": "수식 \\(y = a_0 + a_1 x\\)의 관례대로 `np.polyfit(x, y, 1)` 반환 배열도 상수항 `p[0]`부터 오름차순으로 들어 있을 것이라 착각하기 쉽습니다.",
+        "refutation": "NumPy `polyfit`은 다항식 최고차항 계수부터 내림차순으로 반환하므로 1차 적합에서는 `p[0]`이 기울기이고 `p[1]`이 절편입니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch14-bogi-01",
+        "type": "bogi",
+        "stem": "양수 실험 데이터 \\((x_i, y_i)\\)에 비선형 모델 선형화와 최소제곱 회귀를 적용하는 과정에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "지수모델 \\(y = \\alpha_1 e^{\\beta_1 x}\\)은 양변에 자연로그를 취해 \\(\\ln y\\)를 \\(x\\)에 대해 직선 회귀하면 기울기가 \\(\\beta_1\\), 절편의 지수값 \\(e^{a_0}\\)이 \\(\\alpha_1\\)이 됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "포화성장모델 \\(y = \\frac{\\alpha_3 x}{\\beta_3 + x}\\)을 역수 변환한 \\(\\frac{1}{y} = a_0 + a_1\\frac{1}{x}\\)에서 절편 \\(a_0\\)은 \\(\\frac{\\beta_3}{\\alpha_3}\\), 기울기 \\(a_1\\)은 \\(\\frac{1}{\\alpha_3}\\)에 대응합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "로그 변환 회귀는 \\(\\ln y\\) 공간의 잔차 제곱합을 최소화하므로, 원래 \\(y\\) 척도에서 값이 작은 데이터 점의 오차에 상대적으로 큰 가중치가 실립니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "측정 범위 안에서 \\(R^2 = 0.995\\)를 얻은 선형화 모델은 변환을 거쳤으므로 측정 범위 바깥의 외삽 구간에서도 잔차 분산이 변하지 않고 동일하게 유지됩니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄷ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ은 참입니다: \\(\\ln y = \\ln\\alpha_1 + \\beta_1 x\\)이므로 기울기가 \\(\\beta_1\\), \\(\\alpha_1 = e^{a_0}\\)입니다. ㄴ은 거짓입니다: \\(\\frac{1}{y} = \\frac{1}{\\alpha_3} + \\frac{\\beta_3}{\\alpha_3}\\frac{1}{x}\\)이므로 절편이 \\(\\frac{1}{\\alpha_3}\\), 기울기가 \\(\\frac{\\beta_3}{\\alpha_3}\\)로 서로 뒤바뀌었습니다. ㄷ은 참입니다: \\(\\frac{d(\\ln y)}{dy} = \\frac{1}{y}\\)이므로 작은 \\(y\\)의 원척도 오차가 로그 공간에서 크게 증폭됩니다. ㄹ은 거짓입니다: 높은 \\(R^2\\)나 선형화 여부가 측정 범위 밖 외삽 신뢰성을 보장하지 않습니다.",
+        "objectives": [
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "포화성장모델 역수 변환에서 절편과 기울기의 매개변수 대응을 뒤바꾸거나, 변환 공간에서 \\(R^2\\)가 높으면 외삽 분산도 일정할 것이라 오판하기 쉽습니다.",
+        "refutation": "\\(\\frac{1}{y} = \\frac{1}{\\alpha_3} + \\frac{\\beta_3}{\\alpha_3}\\frac{1}{x}\\)에서 절편이 \\(\\frac{1}{\\alpha_3}\\), 기울기가 \\(\\frac{\\beta_3}{\\alpha_3}\\)이며, 높은 \\(R^2\\)는 관측 범위 내 적합도일 뿐 외삽 신뢰성을 보장하지 않습니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch14-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "열교환기 실험 데이터(\\(10 \\le x \\le 100\\))를 분석한 초안 보고서에 다음 세 가지 문제가 발견되었습니다: ⑴ 이상치 한 점이 직선을 크게 끌어당겨 그림이 지저분해 보이자 장비 점검 기록 없이 그 점을 삭제하고 재적합함, ⑵ 산점도는 뚜렷한 포물선 형태인데도 직선 적합의 \\(R^2 = 0.91\\)만 근거로 직선 모델이 물리적으로 옳다고 결론지음, ⑶ 거듭제곱모델 \\(y = \\alpha_2 x^{\\beta_2}\\)을 \\(\\log_{10} y\\) 대 \\(\\log_{10} x\\)로 선형화해 `p = np.polyfit(logx, logy, 1)`로 `[0.80, -0.30]`을 얻은 뒤 \\(\\alpha_2 = 10^{0.80}\\), \\(\\beta_2 = -0.30\\)으로 보고함. ① 잔차와 레버리지의 구별과 이상치 제거 근거에 따른 ⑴의 오류 교정, ② 앤스컴 4중주 교훈과 잔차도 진단 절차에 따른 ⑵의 오류 교정, ③ `np.polyfit` 반환 순서와 거듭제곱모델 되변환 공식에 따른 ⑶의 오류 교정(올바른 \\(\\alpha_2, \\beta_2\\) 식 포함)을 각각 서술하시오.",
+        "modelAnswer": "첫째, 최소제곱에서는 큰 잔차가 제곱되어 목적함수에 크게 기여합니다. 레버리지는 설명변수 \\(x\\)의 배치로 정해지므로 \\(y\\)가 크게 벗어났다고 높아지는 값은 아닙니다. 한 점이 적합 결과에 미치는 영향은 잔차와 레버리지를 함께 보고 판단합니다. 이상치는 측정 장비 오류나 기록 착오 같은 명확한 근거가 확인될 때만 제외하며, 제외 사실과 사유를 반드시 보고서에 남겨야 합니다. 둘째, 앤스컴 4중주 사례처럼 실제 관계가 뚜렷한 곡선이어도 직선 적합에서 높은 \\(R^2\\)가 나올 수 있으므로 \\(R^2 = 0.91\\)만으로 직선 모델의 물리적 타당성을 입증할 수 없습니다. 반드시 잔차 대 \\(x\\)(또는 예측값) 그래프를 그려 체계적인 곡률이 남는지 확인하고 곡선 모델이나 선형화 변환을 검토해야 합니다. 셋째, `np.polyfit(logx, logy, 1)`은 높은 차수 계수부터 `[기울기, 절편]` 순서로 반환하므로 기울기 \\(\\beta_2 = p[0] = 0.80\\)이고 절편 \\(\\log_{10}\\alpha_2 = p[1] = -0.30\\)입니다. 따라서 올바른 원모수는 \\(\\beta_2 = 0.80\\), \\(\\alpha_2 = 10^{-0.30} \\approx 0.501\\)이며, 되변환 뒤 원척도에서 측정점과 예측곡선의 잔차를 검산해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [이상치 제거 원칙 교정] 최소제곱에서 잔차 제곱의 기여와 \\(x\\)의 위치에 따른 레버리지를 구별함 → 장비 오류 등 명확한 근거 없이는 임의 삭제할 수 없으며 제외 시 근거와 사실을 기록해야 함을 밝힙니다.",
+          "[1점] [R² 과신·잔차도 진단 교정] 앤스컴 사례처럼 곡선 자료에서도 높은 \\(R^2\\)가 나올 수 있음 → 잔차 대 \\(x\\)(또는 예측값) 플롯으로 체계적 곡률을 시각 확인해 직선 부적합을 판정해야 함을 제시합니다.",
+          "[1점] [polyfit 순서·되변환 교정] `np.polyfit`이 `[기울기, 절편]`(고차항 우선)으로 반환함을 지목함 → \\(\\beta_2 = 0.80\\), \\(\\alpha_2 = 10^{-0.30}\\) (\\(\\approx 0.501\\))로 바로잡고 원척도 잔차 검산을 병기합니다."
+        ],
+        "acceptedEquivalents": [
+          "이상치 대응으로 '이상치 포함·제외 두 결과를 함께 보고해 민감도를 제시함' 인정",
+          "잔차 진단으로 '구간별 잔차 부호 쏠림(+, -, + 등) 확인으로 곡률 식별' 인정",
+          "되변환 수치로 '\\(10^{-0.30} \\approx 0.501\\)' 또는 지수 표기 '\\(10^{-0.3}\\)' 인정"
+        ],
+        "negativeConstraints": [
+          "결정계수를 높이기 위해 이상치는 근거 없이 지워도 된다고 서술하면 1번 항목 0점 처리",
+          "R² = 0.91이면 직선 모델이 타당하다고 옹호하면 2번 항목 0점 처리",
+          "p[0]을 절편, p[1]을 기울기로 유지해 \\(\\alpha_2 = 10^{0.80}\\) 또는 \\(\\beta_2 = -0.30\\)으로 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "잔차와 레버리지",
+          "명확한 근거",
+          "잔차도 곡률",
+          "앤스컴",
+          "최고차항 우선",
+          "되변환"
+        ],
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo4",
+          "lo5"
+        ]
+      }
+    ]
+  }
+}

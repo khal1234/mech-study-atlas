@@ -1,0 +1,1862 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A4-signal-measurement",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 1학기",
+  "subject": "스마트생산시스템",
+  "chapterNumber": 6,
+  "chapterTitle": "자동화·공정제어용 하드웨어 (Hardware Components for Automation and Process Control)",
+  "summary": "공정과 컴퓨터를 잇는 네 하드웨어 축(센서, 액추에이터, ADC, DAC 신호 변환기, 이산 데이터 입출력 장치)의 원리와 정량 식을 정립합니다. 센서의 3대 분류와 선형 전달함수(\\(S = C + ms\\)), DC 서보모터 토크-속도 동작점(\\(\\omega = \\frac{K_t V_{\\mathrm{in}}}{K_L R_a + K_t K_v}\\))과 스텝모터, 유압, 공압 실린더 식, ADC 다중화·분해능(\\(R_{\\mathrm{ADC}} = \\frac{L}{2^n - 1}\\))·축차 근사(SAR), DAC 가중 복호화(\\(E_o = E_{\\mathrm{ref}}\\frac{N_{10}}{2^n}\\))·ZOH/FOH, 그리고 접점 입출력 대 펄스 카운터의 차이를 통합합니다.",
+  "keywords": [
+    "센서",
+    "트랜스듀서",
+    "액추에이터",
+    "DC 서보모터",
+    "스텝모터",
+    "아날로그-디지털 변환",
+    "디지털-아날로그 변환",
+    "분해능",
+    "축차 근사법",
+    "접점 입출력 인터페이스",
+    "펄스 카운터"
+  ],
+  "chapterIntro": {
+    "summary": "이 장은 자동화·공정제어 시스템이 실제 하드웨어로 어떻게 구현되는지를 다룹니다. 공정으로부터 데이터를 얻는 센서, 제어 신호를 물리적 움직임으로 바꾸는 액추에이터, 아날로그와 디지털을 오가는 변환 장치, 그리고 접점과 펄스로 이산 데이터를 주고받는 입출력 장치까지 컴퓨터-공정 인터페이스를 이루는 네 부류를 살펴봅니다.",
+    "question": "컴퓨터가 공정과 데이터를 주고받으려면 어떤 하드웨어가 필요하고, 그 하드웨어는 각각 무엇을 변환하나요.",
+    "prerequisite": "[[ch01:sec-system|1장]]의 자동화 시스템 개념과 [[ch04:sec-control|4장]]의 개회로·폐회로 제어 구조를 알고 있으면 이 장의 센서, 액추에이터, 변환기 하드웨어가 제어 루프의 어느 자리에 꽂히는지 바로 연결됩니다.",
+    "nextLink": "다음 [[ch08:sec-joints-links|8장]](산업용 로봇공학)은 이 장에서 다룬 서보모터, 엔코더, 유압·공압 구동기가 다축 로봇 관절과 정밀도 지표로 확장되는 과정을 다룹니다.",
+    "misconception": "「ADC 의 비트 수는 많을수록 무조건 좋다」고 생각하기 쉽습니다. 비트 수를 늘리면 분해능은 좋아지지만 변환 시간이 늘어 처리 속도가 나빠지므로, 정밀도와 속도를 맞바꿔 고릅니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "센서를 자극 종류, 신호 형태, 능동/수동 기준으로 분류하고, 전달함수가 무엇을 뜻하는지 설명할 수 있습니다.",
+      "text": "센서를 자극 종류, 신호 형태, 능동/수동 기준으로 분류하고, 전달함수가 무엇을 뜻하는지 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-sensors"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "전기 액추에이터(DC, AC, 스텝, 선형 모터)의 동작 원리를 설명하고, DC 서보모터의 토크-속도 관계에서 동작점을 구할 수 있습니다.",
+      "text": "전기 액추에이터(DC, AC, 스텝, 선형 모터)의 동작 원리를 설명하고, DC 서보모터의 토크-속도 관계에서 동작점을 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-motors"
+      ],
+      "relatedFormulas": [
+        "f-ch06-motor-operating-point"
+      ]
+    },
+    {
+      "id": "lo3",
+      "statement": "회전운동을 직선운동으로 바꾸는 기구와, 솔레노이드, 릴레이, 유압, 공압 액추에이터의 특성을 비교할 수 있습니다.",
+      "text": "회전운동을 직선운동으로 바꾸는 기구와, 솔레노이드, 릴레이, 유압, 공압 액추에이터의 특성을 비교할 수 있습니다.",
+      "relatedSections": [
+        "sec-mechanisms"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "아날로그-디지털 변환의 다섯 단계를 설명하고, 비트 수로부터 ADC의 분해능과 양자화 오차를 구할 수 있습니다.",
+      "text": "아날로그-디지털 변환의 다섯 단계를 설명하고, 비트 수로부터 ADC의 분해능과 양자화 오차를 구할 수 있습니다.",
+      "relatedSections": [
+        "sec-adc"
+      ],
+      "relatedFormulas": [
+        "f-ch06-adc-resolution"
+      ]
+    },
+    {
+      "id": "lo5",
+      "statement": "디지털-아날로그 변환의 복호화, 신호유지 두 단계를 설명하고, 영차 유지와 1차 유지의 차이를 말할 수 있습니다.",
+      "text": "디지털-아날로그 변환의 복호화, 신호유지 두 단계를 설명하고, 영차 유지와 1차 유지의 차이를 말할 수 있습니다.",
+      "relatedSections": [
+        "sec-dac"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo6",
+      "statement": "접점 입출력 인터페이스와 펄스 카운터·생성기의 쓰임을 구분하고, 상황에 맞는 이산 데이터 장치를 고를 수 있습니다.",
+      "text": "접점 입출력 인터페이스와 펄스 카운터·생성기의 쓰임을 구분하고, 상황에 맞는 이산 데이터 장치를 고를 수 있습니다.",
+      "relatedSections": [
+        "sec-discrete-io"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "6장 센서, 액추에이터, ADC, DAC, 이산 입출력 핵심 참조표",
+    "headers": [
+      "구분·영역",
+      "핵심 수식·정의",
+      "대표 소자·특성",
+      "설계 경계·주의점"
+    ],
+    "headersPlain": [
+      "구분·영역",
+      "핵심 수식·정의",
+      "대표 소자·특성",
+      "설계 경계·주의점"
+    ],
+    "rows": [
+      [
+        "센서 분류·전달함수",
+        "\\(S = C + ms\\) (감도 \\(m\\), 오프셋 \\(C\\))",
+        "능동(열전대, 무전원) 대 수동(서미스터, 외부전원)",
+        "능동 = 자체 신호 생성(외부 전원 불필요); 드리프트 주의"
+      ],
+      [
+        "DC 서보·스텝모터",
+        "\\(\\omega^* = \\frac{K_t V_{\\mathrm{in}}}{K_L R_a + K_t K_v}\\), \\(\\alpha = \\frac{360^\\circ}{n_s}\\), \\(N = \\frac{60 f_p}{n_s}\\)",
+        "서보(폐회로) 대 스텝(개회로 펄스) 대 AC(인버터)",
+        "역기전력 \\(E_b = K_v\\omega\\) 증가로 고속일수록 토크 감소"
+      ],
+      [
+        "기구, 유압, 공압",
+        "\\(v = \\frac{Q}{A}\\), \\(F = pA\\), \\(F_f v_f = F_r v_r = pQ\\)",
+        "유압(~20 MPa, 비압축·고출력) 대 공압(~0.7 MPa, 고속·저가)",
+        "복동 실린더 후진 면적은 로드 제외 \\(A_r = \\frac{\\pi}{4}(D^2 - d^2)\\)"
+      ],
+      [
+        "ADC, SAR, 다중화",
+        "\\(N_q = 2^n\\), \\(R_{\\mathrm{ADC}} = \\frac{L}{2^n - 1}\\), 오차 \\(\\pm\\frac{R_{\\mathrm{ADC}}}{2}\\)",
+        "채널당 속도 = \\(\\frac{\\text{최대 속도}}{M}\\), SAR 이진 탐색",
+        "분모는 간격 수 \\(2^n - 1\\); \\(n\\uparrow\\) 시 정밀도↑·변환시간↑"
+      ],
+      [
+        "DAC·이산 입출력",
+        "\\(E_o = E_{\\mathrm{ref}}\\frac{N_{10}}{2^n}\\), ZOH 대 FOH(\\(E_o + a t\\))",
+        "접점 입출력(주기 스캔) 대 펄스 카운터(플립플롭 누적)",
+        "고주파 엔코더 펄스는 접점 스캔이 누락 → 펄스 카운터 필수"
+      ]
+    ],
+    "footnote": "6장 실전 조작 3단 사다리: 1단 단일 소자 기본식 → 2단 서보 동작점 연립·SAR 비트 추적 → 3단 다중화·최소 비트 역산·DAC 외삽 오차 연쇄 판정."
+  },
+  "stageAssets": {
+    "causal-ch06-hardware": {
+      "id": "causal-ch06-hardware",
+      "targetSection": "sec-sensors",
+      "driver": "causal-board",
+      "tabLabel": "6장 하드웨어 변환·구동 인과 보드",
+      "title": "센서 측정에서 ADC 디지털화, 컴퓨터 제어, DAC 복호화와 유지, 액추에이터 구동까지의 신호 사슬",
+      "states": [
+        {
+          "btn": "1. 센서 측정과 전달함수",
+          "chain": "물리 자극(기계, 열, 화학 등) → 능동/수동 센서 변환 → 선형 전달함수 \\(S = C + ms\\)로 자극 크기 정량화",
+          "chunks": [
+            "S = C + ms,\\qquad s = \\frac{S - C}{m}"
+          ],
+          "note": "외부 전원 없이 스스로 신호를 만들면 능동(열전대), 외부 전원이 필요하면 수동(서미스터)입니다."
+        },
+        {
+          "btn": "2. 모터 동작점과 유체 실린더",
+          "chain": "단자 전압 \\(V_{\\mathrm{in}}\\) → 회전 시 역기전력 \\(E_b = K_v\\omega\\) 증가 → 모터 토크 직선과 부하 토크 \\(T_L = K_L\\omega\\) 교점에서 정상상태 동작점 확정",
+          "chunks": [
+            "\\omega^* = \\frac{K_t V_{\\mathrm{in}}}{K_L R_a + K_t K_v},\\qquad v = \\frac{Q}{A},\\quad F = pA"
+          ],
+          "note": "복동 유압 실린더는 후진 유효 면적이 작아 전진보다 속도는 빠르고 추력은 작지만 동력 \\(Fv = pQ\\)는 같습니다."
+        },
+        {
+          "btn": "3. ADC 다중화와 양자화·SAR",
+          "chain": "센서 → 신호조정 → MUX(채널당 속도 \\(\\frac{1}{M}\\)) → 증폭기 → ADC(샘플링 → 양자화 → 부호화) → SAR로 최상위 비트부터 순차 판정",
+          "chunks": [
+            "R_{\\mathrm{ADC}} = \\frac{L}{2^n - 1},\\qquad \\text{양자화 오차} = \\pm \\frac{R_{\\mathrm{ADC}}}{2}"
+          ],
+          "note": "비트 수 \\(n\\)을 늘리면 분해능은 촘촘해지지만 비교 횟수와 변환 시간이 늘어 처리 속도와 트레이드오프 관계입니다."
+        },
+        {
+          "btn": "4. DAC 유지와 이산 입출력",
+          "chain": "이진 레지스터 가중 복호화 \\(E_o = E_{\\mathrm{ref}}\\frac{N_{10}}{2^n}\\) → ZOH(계단)/FOH(선형 외삽) 유지 / 이산 신호는 접점 스캔 또는 플립플롭 펄스 카운터로 직접 입출력",
+          "chunks": [
+            "E_o = E_{\\mathrm{ref}}\\frac{N_{10}}{2^n},\\qquad v = \\pi D n"
+          ],
+          "note": "빠른 엔코더 펄스는 주기 스캔인 접점 입력이 놓치므로 플립플롭 펄스 카운터를 쓰며, 벨트 선속도는 롤러 둘레 \\(\\pi D\\)를 곱해 환산합니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-sensors",
+        "num": "6.1절",
+        "heading": "센서 – 물리량을 신호로 바꾸는 장치",
+        "topicTag": "센서, 트랜스듀서, 능동·수동 센서, 아날로그, 이진, 디지털, 전달함수, 감도",
+        "defaultAsset": "fig-ch06-sensor-chain",
+        "assets": [
+          "fig-ch06-sensor-chain",
+          "fig-ch06-four-interfaces",
+          "causal-ch06-hardware"
+        ],
+        "beats": [
+          {
+            "id": "sec-sensors-b1",
+            "anchor": "센서는 물리적 자극을 전기 신호로 바꾸는 트랜스듀서이며, 자극 종류 6갈래, 출력 신호 형태(아날로그, 이진, 디지털), 외부 전원 필요성(능동·수동) 세 기준으로 분류합니다.",
+            "prose": "자동화 시스템이 공정을 제어하려면 현재 상태를 숫자로 읽어 들여야 하며, 이 일을 맡는 장치가 **센서(sensor)**입니다. 센서는 물리적 자극을 다루기 쉬운 전기 신호로 바꾸는 트랜스듀서의 일종으로 세 가지 기준에 따라 분류합니다.\n\n- **자극 종류 6갈래:** 기계적(위치, 속도, 힘, 압력), 전기적(전압, 전류, 저항), 열적(온도·열류), 방사선, 자기적, 화학적 자극입니다.\n- **출력 신호 형태:** 연속적으로 변하는 **아날로그 센서**(스트레인 게이지, 전위차계)와 정해진 값만 내는 이산 센서(**이진** on/off 리미트 스위치, **디지털** 펄스 열 엔코더)로 갈립니다.\n- **전원 필요성:** 외부 전원 없이 스스로 신호를 만드는 **능동 센서**(예: 열전대)와, 외부 전류·전압을 걸어 줘야 작동하는 **수동 센서**(예: 서미스터)로 나뉩니다.",
+            "stageState": {
+              "assetId": "fig-ch06-sensor-chain",
+              "focusLayers": [
+                "power"
+              ],
+              "dimOthers": true
+            }
+          },
+          {
+            "id": "sec-sensors-b2",
+            "anchor": "선형 센서의 입출력은 전달함수 \\(S = C + ms\\)(감도 \\(m\\), 영점 오프셋 \\(C\\))로 정량화하며, 응용 목적에 따라 정확도, 응답속도, 드리프트 등 8기준을 저울질해 선정합니다.",
+            "prose": "센서의 입력 자극 \\(s\\)와 출력 신호 \\(S\\)의 관계가 **전달함수(transfer function)**입니다. 가장 기본인 선형 전달함수는 다음과 같습니다.\n\n\\(S = C + ms\\)\n\n여기서 기울기 \\(m\\)이 자극 변화에 대한 출력 민감도인 **감도(sensitivity)**이고, 절편 \\(C\\)는 자극 \\(s = 0\\)일 때의 **영점 오프셋**입니다. 이진 센서는 문턱값을 넘으면 0에서 1로 뛰는 계단형 전달함수를 갖습니다.\n\n실제 센서 선정에서는 정확도, 정밀도, 동작 범위, 응답 속도, 교정 용이성, **드리프트**(시간 경과에 따른 출력 표류), 신뢰성, 비용 8가지 기준 중 응용에 맞는 항목을 우선순위로 택합니다.",
+            "stageState": {
+              "assetId": "fig-ch06-sensor-chain",
+              "focusLayers": [
+                "transfer"
+              ],
+              "dimOthers": true
+            }
+          },
+          {
+            "id": "sec-sensors-b3",
+            "anchor": "센서 측정 단계의 전달함수 선형성과 감도가 정확해야 뒤따르는 신호조정, ADC 디지털화, 액추에이터 구동 사슬 전체의 오차가 억제됩니다.",
+            "prose": "공정 제어 신호 사슬의 출발점이 센서입니다. 전달함수 \\(S = C + ms\\)의 감도와 선형 범위가 측정 대상의 변화폭과 맞지 않으면, 뒤쪽에서 아무리 고해상도 ADC를 써도 원래 물리량을 정밀하게 복원할 수 없습니다.",
+            "stageState": {
+              "assetId": "causal-ch06-hardware",
+              "step": 0
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch06-sensor-chain",
+            "kind": "illustrative",
+            "title": "센서가 물리량을 신호로 바꾸는 순서",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 441.0' role='img' aria-label='왼쪽에 외부 전원 없이 신호를 만드는 능동 센서(열전대)와 외부 전원이 필요한 수동 센서(서미스터)를 대비하고, 오른쪽에 선형 전달함수 S = C + ms(절편 C, 기울기 m) 그래프와 문턱값에서 0과 1로 뛰는 이진 계단형 전달함수 그래프를 병렬로 나타낸다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>능동 · 수동 센서 변환과 선형 · 이진 전달함수</text><g data-layer='power'><rect x='14.0' y='46.0' width='280.0' height='176.0' rx='10' fill='#e5f6f0' stroke='#009E73' stroke-width='1.8'/><text x='154.0' y='72.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>능동 센서 (외부 전원 X)</text><rect x='28.0' y='94.0' width='78.0' height='44.0' rx='6' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><text x='67.0' y='122.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>자극 <tspan font-style='italic' font-family='Georgia, serif'>s</tspan></text><line x1='108.0' y1='116.0' x2='125.2' y2='116.0' stroke='#009E73' stroke-width='1.8' stroke-linecap='butt'/><path d='M134.00 116.00 L125.20 120.00 L125.20 112.00 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><rect x='136.0' y='94.0' width='62.0' height='44.0' rx='6' fill='#c3ebd9' stroke='#009E73' stroke-width='1.6'/><text x='167.0' y='122.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>센서</text><line x1='200.0' y1='116.0' x2='217.2' y2='116.0' stroke='#009E73' stroke-width='1.8' stroke-linecap='butt'/><path d='M226.00 116.00 L217.20 120.00 L217.20 112.00 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><rect x='228.0' y='94.0' width='54.0' height='44.0' rx='6' fill='#ffffff' stroke='#009E73' stroke-width='1.4'/><text x='255.0' y='122.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>S</tspan></text><text x='154.0' y='172.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>자체 기전력 발생 (예: 열전대)</text><text x='154.0' y='200.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>외부 전원 불필요</text><rect x='14.0' y='240.0' width='280.0' height='200.0' rx='10' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.8'/><text x='154.0' y='266.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>수동 센서 (외부 전원 O)</text><rect x='28.0' y='290.0' width='78.0' height='44.0' rx='6' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><text x='67.0' y='318.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>자극 <tspan font-style='italic' font-family='Georgia, serif'>s</tspan></text><line x1='108.0' y1='312.0' x2='125.2' y2='312.0' stroke='#D55E00' stroke-width='1.8' stroke-linecap='butt'/><path d='M134.00 312.00 L125.20 316.00 L125.20 308.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect x='136.0' y='290.0' width='62.0' height='44.0' rx='6' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.6'/><text x='167.0' y='318.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>센서</text><line x1='200.0' y1='312.0' x2='217.2' y2='312.0' stroke='#D55E00' stroke-width='1.8' stroke-linecap='butt'/><path d='M226.00 312.00 L217.20 316.00 L217.20 308.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect x='228.0' y='290.0' width='54.0' height='44.0' rx='6' fill='#ffffff' stroke='#D55E00' stroke-width='1.4'/><text x='255.0' y='318.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>S</tspan></text><line x1='167.0' y1='376.0' x2='167.0' y2='345.0' stroke='#D55E00' stroke-width='2.0' stroke-linecap='butt'/><path d='M167.00 336.00 L171.20 345.00 L162.80 345.00 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='167.0' y='400.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>외부 전원 공급 (예: 서미스터)</text><text x='167.0' y='424.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>저항·정전용량 변화 감지</text></g><g data-layer='transfer'><rect x='312.0' y='46.0' width='314.0' height='188.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='469.0' y='72.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>선형 전달함수</text><line x1='362.0' y1='198.0' x2='362.0' y2='97.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M362.00 88.00 L366.20 97.00 L357.80 97.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='361.4' y1='198.0' x2='585.0' y2='198.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M594.00 198.00 L585.00 202.20 L585.00 193.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='350.0' y='100.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>S</tspan></text><text x='608.0' y='204.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>s</tspan></text><line x1='362.0' y1='174.0' x2='576.0' y2='102.0' stroke='#0072B2' stroke-width='2.6' stroke-linecap='round'/><circle cx='362.0' cy='174.0' r='4.0' fill='#0072B2' stroke='#0072B2' stroke-width='1.0'/><text x='350.0' y='180.0' font-size='15.75' fill='#0072B2' text-anchor='end' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>C</tspan></text><line x1='446.0' y1='146.0' x2='514.0' y2='146.0' stroke='#D55E00' stroke-width='1.4' stroke-linecap='round' stroke-dasharray='4 3' class='guide'/><line x1='514.0' y1='146.0' x2='514.0' y2='123.0' stroke='#D55E00' stroke-width='1.4' stroke-linecap='round' stroke-dasharray='4 3' class='guide'/><text x='552.0' y='152.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>기울기 <tspan font-style='italic' font-family='Georgia, serif'>m</tspan></text><text x='478.0' y='106.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>S</tspan> = <tspan font-style='italic' font-family='Georgia, serif'>C</tspan> + <tspan font-style='italic' font-family='Georgia, serif'>m</tspan><tspan font-style='italic' font-family='Georgia, serif'>s</tspan></text><rect x='312.0' y='250.0' width='314.0' height='190.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='469.0' y='276.0' font-size='15.75' fill='#6d28d9' text-anchor='middle' font-weight='700'>이진(계단형) 전달함수</text><line x1='362.0' y1='404.0' x2='362.0' y2='303.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M362.00 294.00 L366.20 303.00 L357.80 303.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='361.4' y1='404.0' x2='585.0' y2='404.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='butt'/><path d='M594.00 404.00 L585.00 408.20 L585.00 399.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='350.0' y='306.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>S</tspan></text><text x='608.0' y='410.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>s</tspan></text><line x1='362.0' y1='396.0' x2='474.0' y2='396.0' stroke='#6d28d9' stroke-width='2.6' stroke-linecap='round'/><line x1='474.0' y1='396.0' x2='474.0' y2='322.0' stroke='#6d28d9' stroke-width='2.6' stroke-linecap='round'/><line x1='474.0' y1='322.0' x2='578.0' y2='322.0' stroke='#6d28d9' stroke-width='2.6' stroke-linecap='round'/><text x='350.0' y='328.0' font-size='15.75' fill='#6d28d9' text-anchor='end' font-weight='700'>1</text><text x='350.0' y='402.0' font-size='15.75' fill='#5b6472' text-anchor='end'>0</text><text x='474.0' y='428.0' font-size='15.75' fill='#6d28d9' text-anchor='middle' font-weight='700'>문턱값</text></g></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch06-four-interfaces",
+            "kind": "illustrative",
+            "title": "공정과 컴퓨터 사이의 네 인터페이스 경로",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 368.0' role='img' aria-label='공정과 컴퓨터를 잇는 네 인터페이스 경로. 입력은 공정에서 아날로그 센서를 거쳐 ADC(아날로그→디지털, 6.4절)로 들어가는 연속 입력과 이진·디지털 센서에서 접점·카운터(6.6절)로 들어가는 이산 입력 둘이다. 출력은 컴퓨터에서 DAC(디지털→아날로그, 6.5절)를 거쳐 액추에이터로 나가는 연속 출력과 접점·펄스 출력(6.6절)에서 구동 장치로 나가는 이산 출력 둘이다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>공정과 컴퓨터를 잇는 네 인터페이스 경로</text><rect x='14.0' y='46.0' width='80.0' height='320.0' rx='10' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.8'/><text x='54.0' y='212.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>공정</text><rect x='546.0' y='46.0' width='80.0' height='320.0' rx='10' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.8'/><text x='586.0' y='212.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>컴퓨터</text><text x='320.0' y='71.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>연속 입력: 아날로그 센서 → ADC (6.4절)</text><line x1='98.0' y1='88.0' x2='532.0' y2='88.0' stroke='#0072B2' stroke-width='2.2' stroke-linecap='butt'/><path d='M542.00 88.00 L532.00 83.40 L532.00 92.60 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='111.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>연속 물리량 측정 · 아날로그→디지털 변환</text><text x='320.0' y='145.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>이산 입력: 이진·디지털 센서 → 접점·카운터</text><line x1='98.0' y1='162.0' x2='532.0' y2='162.0' stroke='#0072B2' stroke-width='2.2' stroke-linecap='butt'/><path d='M542.00 162.00 L532.00 157.40 L532.00 166.60 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='185.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>켜짐/꺼짐 상태 · 펄스 계수 (6.6절)</text><line x1='114.0' y1='206.0' x2='526.0' y2='206.0' stroke='#cbd5e1' stroke-width='1.4' stroke-dasharray='6 4' class='guide'/><text x='320.0' y='233.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>연속 출력: DAC (6.5절) → 액추에이터</text><line x1='542.0' y1='250.0' x2='108.0' y2='250.0' stroke='#D55E00' stroke-width='2.2' stroke-linecap='butt'/><path d='M98.00 250.00 L108.00 245.40 L108.00 254.60 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='273.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>디지털→아날로그 변환 · 연속 구동 출력</text><text x='320.0' y='307.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>이산 출력: 접점·펄스 출력 → 구동 장치</text><line x1='542.0' y1='324.0' x2='108.0' y2='324.0' stroke='#D55E00' stroke-width='2.2' stroke-linecap='butt'/><path d='M98.00 324.00 L108.00 319.40 L108.00 328.60 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='347.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>켜기/끄기 제어 · 스테퍼 펄스열 (6.6절)</text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ch06-active-passive",
+            "note": "「능동 센서는 전원이 필요한 센서다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 능동 센서는 오히려 외부 전원 없이 스스로 신호를 만드는 쪽이고, 외부 전원이 필요한 쪽은 수동 센서입니다. 이렇게 믿기 쉬운 까닭은 「능동」이라는 낱말이 스스로 힘을 쓰며 일하는 쪽, 곧 전원을 먹는 쪽으로 들리기 때문입니다. 바르게 보면 **신호를 스스로 만들면 능동, 외부 전원이 있어야 신호가 나오면 수동**입니다.",
+            "belief": "「능동 센서는 전원이 필요한 센서다」",
+            "refute": "능동 센서는 오히려 외부 전원 없이 스스로 신호를 만드는 쪽이고, 외부 전원이 필요한 쪽은 수동 센서입니다.",
+            "why": "「능동」이라는 낱말이 스스로 힘을 쓰며 일하는 쪽, 곧 전원을 먹는 쪽으로 들리기 때문입니다.",
+            "model": "**신호를 스스로 만들면 능동, 외부 전원이 있어야 신호가 나오면 수동**입니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-sen-01",
+            "title": "배관 압력과 도금조 pH의 자극 갈래",
+            "prompt": "냉각수 배관의 압력을 재는 센서와 도금조의 pH를 재는 센서는 여섯 가지 자극 분류 중 각각 어디에 속하나요?",
+            "answer": "압력은 기계적 자극, pH는 화학적 자극에 해당합니다."
+          },
+          {
+            "id": "wu-ch06-sen-02",
+            "title": "리미트 스위치와 로터리 엔코더의 이산 신호 구분",
+            "prompt": "부품이 닿으면 접점이 닫히는 리미트 스위치와 축 회전에 따라 펄스 열을 내는 로터리 엔코더는 이산 출력 형태 중 각각 무엇인가요?",
+            "answer": "리미트 스위치는 on/off 상태만 내는 이진(binary) 센서이고, 엔코더는 셀 수 있는 펄스 열을 내는 디지털 센서입니다."
+          },
+          {
+            "id": "wu-ch06-sen-03",
+            "title": "장기 무교정 열처리로에서 중시할 선택 기준",
+            "prompt": "몇 주 동안 재교정 없이 연속 운전하는 열처리로 온도 센서에서 특히 점검해야 할 선택 기준은 무엇이며, 이 특성이 나쁘면 어떤 문제가 생기나요?",
+            "answer": "드리프트(시간이 지나며 같은 자극에 대한 출력이 저절로 어긋나는 정도)를 점검해야 하며, 드리프트가 크면 계통 오차가 계속 누적됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "능동·수동 센서 구분과 선형 전달함수 역산 전략",
+          "prompt": "열전대와 서미스터를 능동·수동으로 가르는 기준과, 선형 전달함수 \\(S = C + ms\\)에서 물리 자극 \\(s\\)를 역산하는 첫 수를 고르시오.",
+          "slot1Label": "① 열전대(능동)와 서미스터(수동)의 결정적 구분 기준",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "외부 전원 없이 자체 전기 신호 생성(능동) 대 외부 전원 인가 필요(수동) 기준"
+            },
+            {
+              "id": "b",
+              "label": "외부 전원 소비 구동(능동) 대 무전원 동작(수동) 기준"
+            },
+            {
+              "id": "c",
+              "label": "디지털 출력(능동) 대 아날로그 출력(수동) 기준"
+            }
+          ],
+          "slot2Label": "② \\(S = C + ms\\)에서 측정 출력 \\(S\\)로부터 자극 \\(s\\)를 구하는 순서",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "측정 출력 \\(S\\)에서 영점 오프셋 \\(C\\)를 먼저 뺀 뒤 감도 \\(m\\)으로 나눔"
+            },
+            {
+              "id": "y",
+              "label": "영점 오프셋 \\(C\\)는 초기 교정 상수이므로 무시하고 측정 출력 \\(S\\)에 감도 \\(m\\)을 바로 곱해 환산"
+            },
+            {
+              "id": "z",
+              "label": "감도 \\(m\\)과 영점 오프셋 \\(C\\)를 더한 합성 계수로 측정 출력 \\(S\\)를 나누어 자극 크기를 구함"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "자체 신호 발생이 능동·외부 전원 필요가 수동이며, 선형 전달함수 역산은 오프셋 차감 후 감도 나눗셈 순서입니다.",
+          "errMsg": "「능동」이 외부 전원을 먹는다는 뜻이 아니라 스스로 신호를 낸다는 뜻임을 주의하고, 역산 시 오프셋 \\(C\\)를 먼저 빼야 합니다."
+        }
+      },
+      {
+        "id": "sec-motors",
+        "num": "6.2절",
+        "heading": "전기 액추에이터 – 모터가 회전과 직선 운동을 만드는 방법",
+        "topicTag": "DC 서보모터, 역기전력, 동작점, 브러시리스 DC, AC 유도·동기모터, 스텝모터, 선형모터",
+        "defaultAsset": "fig-ch06-torque-speed",
+        "assets": [
+          "fig-ch06-torque-speed",
+          "fig-ch06-motor-section",
+          "fig-ch06-motor-signal-chain",
+          "causal-ch06-hardware"
+        ],
+        "beats": [
+          {
+            "id": "sec-motors-b1",
+            "anchor": "전기모터는 고정자 자기장과 회전자 전류의 상호작용으로 토크를 내며, 브러시 DC의 기계식 정류 마모 문제를 반도체 회로로 대체한 것이 브러시리스 DC 모터입니다.",
+            "prose": "**액추에이터(actuator)**는 제어 신호를 물리적 운동으로 바꾸는 장치로 전기식, 유압식, 공압식 세 갈래가 있습니다. 전기모터는 바깥 고리인 **고정자(stator)**와 안쪽 원통인 **회전자(rotor)**로 이루어져 자기장 상호작용으로 축 토크를 만듭니다.\n\n- **브러시 DC 모터:** 접촉식 커뮤테이터와 브러시로 권선 전류 방향을 반전하므로 마모와 아크 정비가 필요합니다.\n- **브러시리스 DC 모터:** 접촉식 정류를 반도체 전자회로로 대체해 무마모 고속 운전이 가능합니다.",
+            "stageState": {
+              "assetId": "fig-ch06-motor-section",
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-motors-b2",
+            "anchor": "영구자석 DC 서보모터는 회전 속도가 오를수록 역기전력 \\(E_b = K_v\\omega\\)가 커져 토크가 직선 감소하며, 부하 토크 \\(T_L = K_L\\omega\\)와 만나는 교점이 정상상태 동작점 \\(\\omega^* = \\frac{K_t V_{\\mathrm{in}}}{K_L R_a + K_t K_v}\\)입니다.",
+            "prose": "영구자석 DC 서보모터의 토크는 전기자 전류에 비례(\\(T = K_t I_a\\))하지만, 회전자가 돌면 역기전력 \\(E_b = K_v\\omega\\)가 생겨 전류 \\(I_a = \\frac{V_{\\mathrm{in}} - E_b}{R_a}\\)를 깎아 냅니다.\n\n\\(T(\\omega) = \\frac{K_t V_{\\mathrm{in}}}{R_a} - \\frac{K_t K_v}{R_a}\\omega\\)\n\n따라서 정지(\\(\\omega = 0\\)) 때 시동 토크 \\(T_s = \\frac{K_t V_{\\mathrm{in}}}{R_a}\\)가 최대이고 속도가 오를수록 토크가 직선으로 줄어 무부하 속도 \\(\\omega_0 = \\frac{V_{\\mathrm{in}}}{K_v}\\)에서 0이 됩니다. 속도에 비례하는 부하 \\(T_L = K_L\\omega\\)와 연립하면 정상상태 **동작점**이 확정됩니다.\n\n\\(\\omega^* = \\frac{K_t V_{\\mathrm{in}}}{K_L R_a + K_t K_v} = \\frac{T_s \\omega_0}{T_s + K_L \\omega_0},\\qquad T^* = K_L \\omega^*\\)",
+            "stageState": {
+              "assetId": "fig-ch06-torque-speed",
+              "dimOthers": false,
+              "step": 1
+            },
+            "rigor": {
+              "title": "DC 서보모터 동작점 검산 불변식",
+              "chunks": [
+                "K_t\\frac{V_{\\mathrm{in}} - K_v\\omega^*}{R_a} = K_L\\omega^*"
+              ],
+              "items": [
+                "부하식으로 낸 동작점 토크 \\(K_L\\omega^*\\)와 모터식으로 낸 토크 \\(K_t\\frac{V_{\\mathrm{in}}-K_v\\omega^*}{R_a}\\)가 일치해야 진짜 동작점입니다.",
+                "SI 단위계라도 문제 조건에 따라 \\(K_t\\)와 \\(K_v\\) 수치가 다를 수 있으므로 임의로 같다고 두지 않습니다."
+              ]
+            }
+          },
+          {
+            "id": "sec-motors-b3",
+            "anchor": "AC 유도전동기는 인버터로 주파수를 바꿔 속도를 제어하고, 스텝모터는 스텝각 \\(\\alpha = \\frac{360^\\circ}{n_s}\\)과 펄스 주파수 \\(f_p\\)로 개회로 위치·속도를 지시하며, 선형모터는 직선운동을 직접 출력합니다.",
+            "prose": "DC 서보모터 외에도 자동화 현장에서는 용도에 맞춰 세 종류의 전기모터를 널리 씁니다.\n\n- **AC 모터:** 회전 자기장과 같은 속도로 도는 **동기전동기**(별도 기동 장치 필요)와, 유도전류로 스스로 시동하는 **유도전동기**(최다 보급)로 나뉘며, 속도 가변에는 공급 주파수를 바꾸는 **가변주파수 구동장치(인버터)**를 씁니다.\n- **스텝모터:** 1회전당 스텝 수 \\(n_s\\), 스텝각 \\(\\alpha = \\frac{360^\\circ}{n_s}\\), 총 회전각 \\(\\theta = n_p\\alpha\\), 회전속도 \\(N = \\frac{60 f_p}{n_s}\\,[\\mathrm{rev/min}]\\)로 펄스 수와 주파수를 곧장 각도·속도로 바꿉니다(저속 고정 스텝 대 고속 슬루잉).\n- **선형모터:** 고정자와 포서(forcer)를 평면으로 펼쳐 직선운동을 직접 만들지만, 정전 시 하중 낙하 위험이 있어 수직축에는 주의가 필요합니다.",
+            "stageState": {
+              "assetId": "fig-ch06-motor-signal-chain",
+              "dimOthers": false,
+              "step": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch06-torque-speed",
+            "kind": "illustrative",
+            "title": "토크-속도 곡선과 동작점",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 392.8' role='img' aria-label='가로축 각속도 오메가, 세로축 토크 T 평면에 시동 토크 T_s와 무부하 속도 오메가_0을 잇는 모터 토크 직선과 원점 (0,0)을 지나는 선형 부하 토크 직선 T_L = K_L 오메가를 그린다. 두 직선의 교점이 동작점 (오메가*, T*)이며 각 축으로 점선 투영된다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>DC 서보모터 토크-속도 직선과 부하 동작점</text><line x1='86.0' y1='336.0' x2='86.0' y2='71.5' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M86.00 62.00 L90.40 71.50 L81.60 71.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='85.3' y1='336.0' x2='584.5' y2='336.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M594.00 336.00 L584.50 340.40 L584.50 331.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='74.0' y='76.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>T</tspan></text><text x='594.0' y='364.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>ω</tspan></text><text x='74.0' y='356.0' font-size='15.75' fill='#5b6472' text-anchor='end'>0</text><line x1='312.4' y1='221.3' x2='312.4' y2='336.0' stroke='#009E73' stroke-width='1.4' stroke-linecap='round' stroke-dasharray='5 4' class='guide'/><line x1='86.0' y1='221.3' x2='312.4' y2='221.3' stroke='#009E73' stroke-width='1.4' stroke-linecap='round' stroke-dasharray='5 4' class='guide'/><line x1='86.0' y1='102.0' x2='530.0' y2='336.0' stroke='#0072B2' stroke-width='2.8' stroke-linecap='round'/><circle cx='86.0' cy='102.0' r='4.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.0'/><circle cx='530.0' cy='336.0' r='4.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.0'/><line x1='86.0' y1='336.0' x2='532.0' y2='110.0' stroke='#D55E00' stroke-width='2.6' stroke-linecap='round'/><circle cx='312.4' cy='221.3' r='6.0' fill='#009E73' stroke='#ffffff' stroke-width='2.0'/><text x='72.0' y='108.0' font-size='15.75' fill='#0072B2' text-anchor='end' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>T</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>s</tspan></text><text x='102.0' y='92.0' font-size='15.75' fill='#0072B2' text-anchor='start' font-weight='700'>시동 토크</text><text x='530.0' y='364.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>ω</tspan><tspan dy='3.0' font-size='11.0' font-style='normal'>0</tspan></text><text x='530.0' y='388.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>무부하 속도</text><text x='72.0' y='227.3' font-size='15.75' fill='#009E73' text-anchor='end' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>T</tspan><tspan dy='-4.0' font-size='13.2' font-style='normal'>*</tspan></text><text x='312.4' y='364.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>ω</tspan><tspan dy='-4.0' font-size='13.2' font-style='normal'>*</tspan></text><text x='458.0' y='250.0' font-size='15.75' fill='#0072B2' text-anchor='start' font-weight='700'>모터 토크 직선</text><text x='462.0' y='92.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>부하 <tspan font-style='italic' font-family='Georgia, serif'>T</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>L</tspan><tspan dy='-3.0'> = </tspan><tspan font-style='italic' font-family='Georgia, serif'>K</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>L</tspan><tspan dy='-3.0'> </tspan><tspan font-style='italic' font-family='Georgia, serif'>ω</tspan></text><text x='352.4' y='229.3' font-size='15.75' fill='#009E73' text-anchor='start' font-weight='700'>동작점 (<tspan font-style='italic' font-family='Georgia, serif'>ω</tspan><tspan dy='-4.0' font-size='13.2' font-style='normal'>*</tspan><tspan dy='4.0'>, </tspan><tspan font-style='italic' font-family='Georgia, serif'>T</tspan><tspan dy='-4.0' font-size='13.2' font-style='normal'>*</tspan><tspan dy='4.0'>)</tspan></text></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch06-motor-section",
+            "kind": "illustrative",
+            "title": "고정자와 회전자",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 380.8' role='img' aria-label='바깥의 정지된 고정자 고리 안쪽에 영구자석 N극과 S극 호가 마주 보고, 가운데 파란 회전자 안에 전기자 권선 4개와 중심 축이 놓인다. 회전 화살표는 바깥 고정자가 아니라 안쪽 회전자 중심 축 둘레에 그려져 회전자만 회전함을 보인다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>고정자(정지)와 회전자(회전) 단면 구조</text><circle cx='200.0' cy='214.0' r='134.0' fill='#d6d9de' stroke='#3a4252' stroke-width='2.0'/><circle cx='200.0' cy='214.0' r='106.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.6'/><path d='M121.23 284.93 A106.0 106.0 0 0 1 121.23 143.07 L137.58 157.79 A84.0 84.0 0 0 0 137.58 270.21 Z' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.5' stroke-linejoin='round'/><path d='M278.77 143.07 A106.0 106.0 0 0 1 278.77 284.93 L262.42 270.21 A84.0 84.0 0 0 0 262.42 157.79 Z' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.5' stroke-linejoin='round'/><text x='80.0' y='96.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>N극 (좌)</text><text x='320.0' y='96.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>S극 (우)</text><circle cx='200.0' cy='214.0' r='74.0' fill='#eaf4fb' stroke='#0072B2' stroke-width='2.2'/><circle cx='236.8' cy='250.8' r='10.5' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.6'/><circle cx='163.2' cy='250.8' r='10.5' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.6'/><circle cx='163.2' cy='177.2' r='10.5' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.6'/><circle cx='236.8' cy='177.2' r='10.5' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.6'/><circle cx='200.0' cy='214.0' r='15.0' fill='#d6d9de' stroke='#1f2933' stroke-width='1.8'/><path d='M177.37 191.37 A32.00 32.00 0 0 1 223.98 192.81' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='butt'/><path d='M230.07 199.70 L220.83 195.59 L227.12 190.03 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><path d='M222.63 236.63 A32.00 32.00 0 0 1 176.02 235.19' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='butt'/><path d='M169.93 228.30 L179.17 232.41 L172.88 237.97 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect x='366.0' y='74.0' width='258.0' height='276.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='495.0' y='102.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>단면 구성 요소</text><rect x='384.0' y='122.0' width='26.0' height='22.0' rx='3' fill='#d6d9de' stroke='#3a4252' stroke-width='1.6'/><text x='422.0' y='139.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>고정자 (바깥 · 정지)</text><rect x='384.0' y='168.0' width='12.0' height='22.0' rx='2' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.4'/><rect x='398.0' y='168.0' width='12.0' height='22.0' rx='2' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.4'/><text x='422.0' y='185.0' font-size='15.75' fill='#3a4252' text-anchor='start' font-weight='700'>N극 · S극 (영구자석)</text><circle cx='397.0' cy='225.0' r='12.0' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.8'/><text x='422.0' y='231.0' font-size='15.75' fill='#0072B2' text-anchor='start' font-weight='700'>회전자 (안쪽 · 회전)</text><circle cx='397.0' cy='271.0' r='10.0' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.6'/><text x='422.0' y='277.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>전기자 권선 (4슬롯)</text><text x='495.0' y='326.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>회전 화살표: 안쪽 회전자만 회전</text><text x='200.0' y='376.0' font-size='15.75' fill='#5b6472' text-anchor='middle' font-weight='700'>바깥 고정자 정지 · 안쪽 회전자 회전</text></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch06-motor-signal-chain",
+            "kind": "illustrative",
+            "title": "전기 액추에이터의 신호 흐름",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 322.8' role='img' aria-label='제어기의 저전력 지령이 전력 증폭기로 들어가고, 위쪽에서 고전력 전원 공급이 별도로 연결된다. 증폭된 단자 전압 V_in과 전기자 전류 I_a가 전기 모터를 구동해 출력 토크 T와 각속도 오메가를 내며, 회전에 따른 역기전력 E_b = K_v 오메가가 전기 입력 쪽으로 되먹임된다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>전력 증폭과 역기전력을 포함한 전기 액추에이터 흐름</text><rect x='198.0' y='46.0' width='172.0' height='46.0' rx='8' fill='#f6d3bf' stroke='#D55E00' stroke-width='1.8'/><text x='284.0' y='75.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>고전력 전원 공급</text><line x1='284.0' y1='94.0' x2='284.0' y2='142.5' stroke='#D55E00' stroke-width='2.4' stroke-linecap='butt'/><path d='M284.00 152.00 L279.60 142.50 L288.40 142.50 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect x='16.0' y='154.0' width='102.0' height='68.0' rx='8' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.8'/><text x='67.0' y='184.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>제어기</text><text x='67.0' y='210.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>저전력</text><line x1='120.0' y1='188.0' x2='202.5' y2='188.0' stroke='#0072B2' stroke-width='2.0' stroke-linecap='butt'/><path d='M212.00 188.00 L202.50 192.40 L202.50 183.60 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='166.0' y='170.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>지령</text><rect x='214.0' y='154.0' width='140.0' height='68.0' rx='8' fill='#fef3c7' stroke='#b45309' stroke-width='1.8'/><text x='284.0' y='184.0' font-size='15.75' fill='#b45309' text-anchor='middle' font-weight='700'>전력 증폭기</text><text x='284.0' y='210.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>전압·전류 증폭</text><line x1='356.0' y1='188.0' x2='424.5' y2='188.0' stroke='#D55E00' stroke-width='2.4' stroke-linecap='butt'/><path d='M434.00 188.00 L424.50 192.40 L424.50 183.60 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='395.0' y='168.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>V</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>in</tspan><tspan dy='-3.0'>, </tspan><tspan font-style='italic' font-family='Georgia, serif'>I</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>a</tspan></text><rect x='436.0' y='154.0' width='114.0' height='68.0' rx='8' fill='#e5f6f0' stroke='#009E73' stroke-width='1.8'/><text x='493.0' y='184.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>전기 모터</text><text x='493.0' y='210.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>전기→기계</text><line x1='552.0' y1='188.0' x2='618.5' y2='188.0' stroke='#009E73' stroke-width='2.4' stroke-linecap='butt'/><path d='M628.00 188.00 L618.50 192.40 L618.50 183.60 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><text x='590.0' y='168.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>T</tspan>, <tspan font-style='italic' font-family='Georgia, serif'>ω</tspan></text><line x1='574.0' y1='192.0' x2='574.0' y2='290.0' stroke='#6d28d9' stroke-width='2.0' stroke-linecap='round' stroke-dasharray='6 4'/><line x1='574.0' y1='290.0' x2='392.0' y2='290.0' stroke='#6d28d9' stroke-width='2.0' stroke-linecap='round' stroke-dasharray='6 4'/><line x1='392.0' y1='290.0' x2='392.0' y2='203.2' stroke='#6d28d9' stroke-width='2.0' stroke-linecap='butt' stroke-dasharray='6 4'/><path d='M392.00 194.00 L396.20 203.20 L387.80 203.20 Z' fill='#6d28d9' stroke='#6d28d9' stroke-width='0.75' stroke-linejoin='round'/><text x='484.0' y='318.0' font-size='15.75' fill='#6d28d9' text-anchor='middle' font-weight='700'>역기전력 <tspan font-style='italic' font-family='Georgia, serif'>E</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>b</tspan><tspan dy='-3.0'> = </tspan><tspan font-style='italic' font-family='Georgia, serif'>K</tspan><tspan dy='3.0' font-size='13.2' font-style='normal'>v</tspan><tspan dy='-3.0'> </tspan><tspan font-style='italic' font-family='Georgia, serif'>ω</tspan> 되먹임</text></svg>",
+            "groundClass": "process"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ch06-stepper-openloop",
+            "note": "「스텝모터는 명령한 스텝만큼 반드시 돈다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 스텝모터가 세는 것은 자신이 받은 펄스 수일 뿐, 실제로 그 스텝만큼 돌았는지를 확인하지는 않습니다. 이렇게 믿기 쉬운 까닭은 펄스 하나에 한 스텝이라는 대응이 정확해 보이기 때문입니다. 바르게 보면 **개회로 제어이므로 부하가 갑자기 커져 스텝을 놓치면(step loss) 컨트롤러는 그 사실을 모른 채 잘못된 위치를 참값으로 여깁니다.**",
+            "belief": "「스텝모터는 명령한 스텝만큼 반드시 돈다」",
+            "refute": "스텝모터가 세는 것은 자신이 받은 펄스 수일 뿐, 실제로 그 스텝만큼 돌았는지를 확인하지는 않습니다.",
+            "why": "펄스 하나에 한 스텝이라는 대응이 정확해 보이기 때문입니다.",
+            "model": "**개회로 제어이므로 부하가 갑자기 커져 스텝을 놓치면(step loss) 컨트롤러는 그 사실을 모른 채 잘못된 위치를 참값으로 여깁니다.**"
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-mot-01",
+            "title": "브러시 DC와 브러시리스 DC의 정류 방식 차이",
+            "prompt": "브러시 DC 모터에서 정비가 잦은 원인은 무엇이며, 브러시리스 DC 모터는 그 정류 기능을 무엇으로 대체하나요?",
+            "answer": "접촉식 커뮤테이터와 브러시의 기계적 마모와 전기 아크가 원인이며, 브러시리스 DC 모터는 이를 반도체 전자회로로 대체합니다."
+          },
+          {
+            "id": "wu-ch06-mot-02",
+            "title": "회전 속도 상승에 따른 역기전력과 토크 변화",
+            "prompt": "일정 단자 전압이 걸린 DC 서보모터의 회전 속도가 올라갈 때 역기전력과 출력 토크는 각각 어떻게 변하나요?",
+            "answer": "역기전력(\\(E_b = K_v\\omega\\))은 속도에 비례해 커지고, 그만큼 전기자 전류가 줄어 모터가 낼 수 있는 토크는 직선으로 감소합니다."
+          },
+          {
+            "id": "wu-ch06-mot-03",
+            "title": "동기전동기와 유도전동기의 자체 시동 차이",
+            "prompt": "고정 주파수의 평형 삼상 전원에 정지 상태에서 직접 연결합니다. 기동 장치가 없는 전형적인 동기전동기와 농형 유도전동기의 기동 토크는 어떻게 다른가요?",
+            "answer": "동기전동기에서는 회전 자계가 정지한 회전자 자극을 지나면서 순간 토크의 방향이 바뀌어 평균 기동 토크가 0입니다. 유도전동기에서는 정지 시에도 상대 운동으로 유도 전류가 흘러 한 방향의 평균 토크가 생깁니다."
+          }
+        ],
+        "firstMove": {
+          "title": "DC 서보 동작점 연립과 스텝모터 개회로 한계 판별",
+          "prompt": "DC 서보모터의 정상상태 동작점을 구하는 연립 조건과, 스텝모터의 부하 급증 시 위험을 고르시오.",
+          "slot1Label": "① DC 서보모터가 비례 부하 \\(T_L = K_L\\omega\\)를 구동할 때 정상상태 동작점 조건",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "모터 토크식 \\(K_t\\frac{V_{\\mathrm{in}} - K_v\\omega}{R_a}\\)과 부하 토크식 \\(K_L\\omega\\)를 같다고 놓고 \\(\\omega^*\\)를 푼 뒤 두 식으로 토크 교차 검산"
+            },
+            {
+              "id": "b",
+              "label": "시동 토크와 무부하 속도를 그대로 곱해 동작점 각속도로 사용"
+            },
+            {
+              "id": "c",
+              "label": "역기전력 \\(E_b\\)를 항상 0으로 두고 전류 \\(\\frac{V_{\\mathrm{in}}}{R_a}\\)만 대입"
+            }
+          ],
+          "slot2Label": "② 개회로 스텝모터에 정격 이상 부하가 걸려 스텝을 놓쳤을 때(탈조)의 결과",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "피드백이 없으므로 컨트롤러는 보낸 펄스 수만 세어 어긋난 실제 위치를 참값으로 오인"
+            },
+            {
+              "id": "y",
+              "label": "스텝모터 내부 권선에서 역기전력이 자동으로 증가해 부족한 토크를 보충하고 놓친 스텝 위치를 복구"
+            },
+            {
+              "id": "z",
+              "label": "스텝모터는 디지털 펄스 구동 방식이므로 부하 토크가 정격을 조금 넘더라도 입력 펄스 하나당 한 스텝씩 회전"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "동작점은 모터 토크와 부하 토크의 평형점이며, 개회로 스텝모터는 탈조 시 오차를 스스로 알지 못합니다.",
+          "errMsg": "회전 중에는 역기전력이 전류를 깎으므로 연립식이 필요하며, 개회로 스텝모터는 탈조를 스스로 감지하지 못합니다."
+        },
+        "workedExample": {
+          "id": "we-ch06-servo-op",
+          "title": "DC 서보모터와 점성 부하의 정상상태 동작점 및 전기자 전류 계산",
+          "given": "토크상수 \\(K_t = 0.16\\ \\mathrm{N\\cdot m/A}\\), 역기전력 상수 \\(K_v = 0.16\\ \\mathrm{V/(rad/s)}\\), 전기자 저항 \\(R_a = 1.6\\ \\Omega\\)인 DC 서보모터에 \\(V_{\\mathrm{in}} = 24.0\\ \\mathrm{V}\\)를 인가하여 점성 부하 \\(T_L = 0.014\\,\\omega\\ \\mathrm{N\\cdot m}\\)을 구동합니다.",
+          "objectives": [
+            "lo2"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 모터 토크와 부하 토크가 같아지는 정상상태 동작점 각속도는 \\(\\omega^* = \\frac{K_t V_{\\mathrm{in}}}{K_L R_a + K_t K_v} = \\frac{0.16 \\times 24.0}{0.014 \\times 1.6 + 0.16 \\times 0.16} =\\) ___BLANK_1___ 입니다.",
+              "ans": "\\(80.0\\ \\mathrm{rad/s}\\)",
+              "explain": "분자는 \\(3.84\\), 분모는 \\(0.0224 + 0.0256 = 0.0480\\)이므로 \\(\\omega^* = \\frac{3.84}{0.0480} = 80.0\\ \\mathrm{rad/s}\\)입니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 동작점에서 전기자 전류는 \\(I_a = \\frac{V_{\\mathrm{in}} - K_v\\omega^*}{R_a} = \\frac{24.0 - 0.16 \\times 80.0}{1.6} =\\) ___BLANK_2___ 입니다.",
+              "ans": "\\(7.00\\ \\mathrm{A}\\)",
+              "explain": "역기전력 \\(E_b = 12.8\\ \\mathrm{V}\\)를 뺀 \\(11.2\\ \\mathrm{V}\\)가 전기자 저항 \\(1.6\\ \\Omega\\)에 걸려 \\(7.00\\ \\mathrm{A}\\)가 흐릅니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 동작점 토크는 모터식 \\(T = K_t I_a\\) 또는 부하식 \\(T_L = K_L\\omega^*\\) 어느 쪽으로 계산해도 ___BLANK_3___ 로 일치합니다.",
+              "ans": "\\(1.120\\ \\mathrm{N\\cdot m}\\)",
+              "explain": "모터식 \\(0.16 \\times 7.00 = 1.120\\ \\mathrm{N\\cdot m}\\)와 부하식 \\(0.014 \\times 80.0 = 1.120\\ \\mathrm{N\\cdot m}\\)가 일치하므로 정확한 동작점입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-mechanisms",
+        "num": "6.3절",
+        "heading": "회전을 직선으로 – 변환 기구와 유압·공압 액추에이터",
+        "topicTag": "리드스크류, 풀리, 랙 앤 피니언, 솔레노이드, 릴레이, 유압·공압 실린더",
+        "defaultAsset": "fig-ch06-rotary-to-linear",
+        "assets": [
+          "fig-ch06-rotary-to-linear",
+          "fig-ch06-fluid-cylinder",
+          "causal-ch06-hardware"
+        ],
+        "beats": [
+          {
+            "id": "sec-mechanisms-b1",
+            "anchor": "회전모터의 운동은 리드스크류, 풀리 시스템, 랙 앤 피니언 세 기구로 직선운동으로 바꾸며, 솔레노이드와 릴레이는 전자석으로 단순 직선 구동과 대전류 스위칭을 수행합니다.",
+            "prose": "자동화 축에서 회전운동을 직선운동으로 바꿀 때는 세 가지 대표 기구를 씁니다.\n\n- **리드스크류(볼스크류):** 나사축 회전을 너트의 정밀 직선 이동으로 변환합니다.\n- **풀리 시스템:** 벨트나 체인이 걸린 바퀴를 돌려 연결부를 직선 견인합니다.\n- **랙 앤 피니언:** 회전 기어(피니언)가 일자 기어(랙)와 맞물려 랙을 직선으로 밉니다.\n\n그 밖의 전기 액추에이터로 코일 전자석으로 플런저를 당겨 밸브를 여닫는 **솔레노이드**(로터리형은 \\(25^\\circ \\sim 90^\\circ\\) 제한 회전)와, 저전류 제어 신호로 고전류·고전압 회로를 안전하게 여닫는 **전자기계식 릴레이**가 있습니다.",
+            "stageState": {
+              "assetId": "fig-ch06-rotary-to-linear",
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-mechanisms-b2",
+            "anchor": "유압(비압축성 오일, 약 20 MPa)은 큰 힘과 정밀 제어, 공압(압축성 공기, 약 0.7 MPa)은 고속·저비용에 유리하며, 실린더는 \\(v = \\frac{Q}{A}\\)와 \\(F = pA\\)를 따릅니다.",
+            "prose": "유체 압력을 쓰는 액추에이터는 작동 매체의 압축성 때문에 성격이 뚜렷이 갈립니다.\n\n| 비교 축 | 전기식(서보·스텝) | 유압식(오일, ~20 MPa) | 공압식(압축공기, ~0.7 MPa) |\n|---|---|---|---|\n| 매체·압축성 | 전력(신호 통합) | 비압축성 오일 | 압축성 공기 |\n| 출력 힘 밀도 | 중간(정밀 유리) | 매우 큼(중하중) | 작음(경하중 고속) |\n| 제어 정밀도 | 최상(엔코더 폐회로) | 양호(서보밸브) | 중간 정지 정밀도 낮음 |\n| 운용·청정도 | 청정·저정비 | 고가·누유 안전 위험 | 저가, 신속, 누기 안전 |\n\n직선 **실린더**의 이론 피스톤 속도와 추력은 유량 \\(Q\\), 압력 \\(p\\), 유효 단면적 \\(A\\)로 \\(v = \\frac{Q}{A}\\), \\(F = pA\\)이며, 회전 유압·공압 모터는 \\(\\omega = KQ\\)를 따릅니다.",
+            "stageState": {
+              "assetId": "fig-ch06-fluid-cylinder",
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-mechanisms-b3",
+            "anchor": "구동부 선정은 모터 동작점 토크-속도 특성과 회전-직선 변환 기구, 유압·공압 실린더의 힘-속도 관계를 하나의 출력 사슬로 묶어 결정합니다.",
+            "prose": "전기모터의 정상상태 동작점 \\((\\omega^*, T^*)\\)은 리드스크류나 벨트 같은 변환 기구를 거쳐 직선 추력과 속도로 전달되며, 큰 힘과 빠른 직선 구동이 필요할 때는 유압·공압 실린더의 단면적과 유량·압력 관계로 구동 성능을 맞춥니다.",
+            "stageState": {
+              "assetId": "causal-ch06-hardware",
+              "step": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch06-rotary-to-linear",
+            "kind": "illustrative",
+            "title": "회전운동을 직선운동으로 바꾸는 세 기구",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 435.0' role='img' aria-label='회전운동을 직선운동으로 바꾸는 세 기구를 나타낸다. 리드스크류는 회전 화살표가 표시된 나사축이 돌면 너트가 직선 이송되고, 랙 앤 피니언은 톱니가 맞물린 피니언 기어가 회전하면 아래 랙이 직선 이동하며, 벨트와 풀리는 구동 풀리가 회전하면 벨트 위 이송체가 직선 이동한다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>회전을 직선으로: 리드스크류, 랙-피니언, 벨트</text><rect x='14.0' y='44.0' width='612.0' height='122.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='34.0' y='74.0' font-size='15.75' fill='#0072B2' text-anchor='start' font-weight='700'>① 리드스크류</text><rect x='168.0' y='104.0' width='132.0' height='18.0' rx='2' fill='#d6d9de' stroke='#3a4252' stroke-width='1.5'/><rect x='376.0' y='104.0' width='112.0' height='18.0' rx='2' fill='#d6d9de' stroke='#3a4252' stroke-width='1.5'/><line x1='180.0' y1='104.0' x2='188.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='196.0' y1='104.0' x2='204.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='212.0' y1='104.0' x2='220.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='228.0' y1='104.0' x2='236.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='244.0' y1='104.0' x2='252.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='260.0' y1='104.0' x2='268.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='276.0' y1='104.0' x2='284.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='384.0' y1='104.0' x2='392.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='400.0' y1='104.0' x2='408.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='416.0' y1='104.0' x2='424.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='432.0' y1='104.0' x2='440.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='448.0' y1='104.0' x2='456.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><line x1='464.0' y1='104.0' x2='472.0' y2='122.0' stroke='#5b6472' stroke-width='1.2' stroke-linecap='round'/><rect x='300.0' y='88.0' width='76.0' height='50.0' rx='5' fill='#cfe3f1' stroke='#0072B2' stroke-width='2.0'/><text x='338.0' y='119.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>너트</text><path d='M190.38 138.11 A14.00 26.00 0 0 0 198.59 88.44' fill='none' stroke='#D55E00' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='butt'/><path d='M191.03 83.56 L196.37 91.88 L200.81 84.99 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='124.0' y='118.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>회전</text><line x1='404.0' y1='78.0' x2='510.5' y2='78.0' stroke='#009E73' stroke-width='2.4' stroke-linecap='butt'/><path d='M520.00 78.00 L510.50 82.40 L510.50 73.60 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><text x='558.0' y='84.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>직선 이송</text><rect x='14.0' y='178.0' width='612.0' height='122.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='34.0' y='208.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>② 랙 앤 피니언</text><path d='M332.22 235.95 L331.56 238.02 L337.53 241.91 L335.33 246.07 L328.75 243.32 L326.26 246.26 L324.66 247.72 L327.89 254.08 L323.90 256.59 L319.57 250.91 L315.95 252.22 L313.84 252.68 L313.45 259.80 L308.74 259.97 L307.84 252.90 L304.05 252.22 L301.98 251.56 L298.09 257.53 L293.93 255.33 L296.68 248.75 L293.74 246.26 L292.28 244.66 L285.92 247.89 L283.41 243.90 L289.09 239.57 L287.78 235.95 L287.32 233.84 L280.20 233.45 L280.03 228.74 L287.10 227.84 L287.78 224.05 L288.44 221.98 L282.47 218.09 L284.67 213.93 L291.25 216.68 L293.74 213.74 L295.34 212.28 L292.11 205.92 L296.10 203.41 L300.43 209.09 L304.05 207.78 L306.16 207.32 L306.55 200.20 L311.26 200.03 L312.16 207.10 L315.95 207.78 L318.02 208.44 L321.91 202.47 L326.07 204.67 L323.32 211.25 L326.26 213.74 L327.72 215.34 L334.08 212.11 L336.59 216.10 L330.91 220.43 L332.22 224.05 L332.68 226.16 L339.80 226.55 L339.97 231.26 L332.90 232.16 Z' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.6' stroke-linejoin='round'/><circle cx='310.0' cy='230.0' r='7.0' fill='#ffffff' stroke='#D55E00' stroke-width='1.6'/><path d='M343.59 206.48 A41.00 41.00 0 0 0 282.19 199.87' fill='none' stroke='#D55E00' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='butt'/><path d='M275.73 205.84 L284.91 202.81 L279.48 196.93 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='212.0' y='222.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>피니언 회전</text><path d='M192.0 278.0 L192.0 261.0 L200.0 261.0 L203.0 254.0 L209.0 254.0 L212.0 261.0 L216.0 261.0 L219.0 254.0 L225.0 254.0 L228.0 261.0 L232.0 261.0 L235.0 254.0 L241.0 254.0 L244.0 261.0 L248.0 261.0 L251.0 254.0 L257.0 254.0 L260.0 261.0 L264.0 261.0 L267.0 254.0 L273.0 254.0 L276.0 261.0 L280.0 261.0 L283.0 254.0 L289.0 254.0 L292.0 261.0 L296.0 261.0 L299.0 254.0 L305.0 254.0 L308.0 261.0 L312.0 261.0 L315.0 254.0 L321.0 254.0 L324.0 261.0 L328.0 261.0 L331.0 254.0 L337.0 254.0 L340.0 261.0 L344.0 261.0 L347.0 254.0 L353.0 254.0 L356.0 261.0 L360.0 261.0 L363.0 254.0 L369.0 254.0 L372.0 261.0 L376.0 261.0 L379.0 254.0 L385.0 254.0 L388.0 261.0 L392.0 261.0 L395.0 254.0 L401.0 254.0 L404.0 261.0 L408.0 261.0 L411.0 254.0 L417.0 254.0 L420.0 261.0 L428.0 261.0 L428.0 278.0 Z' fill='#d6d9de' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><line x1='444.0' y1='268.0' x2='516.5' y2='268.0' stroke='#009E73' stroke-width='2.4' stroke-linecap='butt'/><path d='M526.00 268.00 L516.50 272.40 L516.50 263.60 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><text x='568.0' y='274.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>랙 직선</text><rect x='14.0' y='312.0' width='612.0' height='122.0' rx='10' fill='#f5f7fa' stroke='#cbd5e1' stroke-width='1.4'/><text x='34.0' y='342.0' font-size='15.75' fill='#009E73' text-anchor='start' font-weight='700'>③ 벨트 · 풀리</text><line x1='218.0' y1='362.0' x2='434.0' y2='362.0' stroke='#3a4252' stroke-width='2.4' stroke-linecap='round'/><line x1='218.0' y1='410.0' x2='434.0' y2='410.0' stroke='#3a4252' stroke-width='2.4' stroke-linecap='round'/><circle cx='218.0' cy='386.0' r='24.0' fill='#cfe3f1' stroke='#0072B2' stroke-width='2.0'/><circle cx='218.0' cy='386.0' r='6.0' fill='#ffffff' stroke='#0072B2' stroke-width='1.6'/><circle cx='434.0' cy='386.0' r='24.0' fill='#d6d9de' stroke='#3a4252' stroke-width='1.8'/><circle cx='434.0' cy='386.0' r='6.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.6'/><path d='M196.15 412.05 A34.00 34.00 0 0 1 190.21 366.42' fill='none' stroke='#D55E00' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='butt'/><path d='M195.28 359.22 L193.48 368.72 L186.94 364.11 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='136.0' y='392.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>풀리 회전</text><rect x='300.0' y='344.0' width='66.0' height='22.0' rx='4' fill='#c3ebd9' stroke='#009E73' stroke-width='1.8'/><line x1='376.0' y1='348.0' x2='482.5' y2='348.0' stroke='#009E73' stroke-width='2.4' stroke-linecap='butt'/><path d='M492.00 348.00 L482.50 352.40 L482.50 343.60 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><text x='556.0' y='354.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>벨트 직선</text></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch06-fluid-cylinder",
+            "kind": "illustrative",
+            "title": "유체 압력이 직선 힘으로 바뀌는 순서",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 339.0' role='img' aria-label='유체 실린더 단면도다. 아래쪽 유입 포트로 유량 Q와 압력 p의 유체가 들어와 왼쪽 챔버를 채우고, 유효 단면적 A인 피스톤 헤드를 밀어 오른쪽 피스톤 로드에서 추력 F = pA와 속도 v = Q/A의 직선 운동을 출력한다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>유체 실린더 단면과 추력 · 속도 변환</text><rect x='116.0' y='118.0' width='148.0' height='104.0' fill='#cfe3f1' stroke='none' stroke-width='0'/><rect x='286.0' y='118.0' width='96.0' height='104.0' fill='#f5f7fa' stroke='none' stroke-width='0'/><rect x='104.0' y='106.0' width='290.0' height='12.0' rx='2' fill='#d6d9de' stroke='#3a4252' stroke-width='1.6'/><rect x='104.0' y='222.0' width='290.0' height='12.0' rx='2' fill='#d6d9de' stroke='#3a4252' stroke-width='1.6'/><rect x='104.0' y='106.0' width='12.0' height='128.0' rx='2' fill='#d6d9de' stroke='#3a4252' stroke-width='1.6'/><rect x='382.0' y='106.0' width='12.0' height='50.0' rx='2' fill='#d6d9de' stroke='#3a4252' stroke-width='1.6'/><rect x='382.0' y='184.0' width='12.0' height='50.0' rx='2' fill='#d6d9de' stroke='#3a4252' stroke-width='1.6'/><rect x='148.0' y='222.0' width='28.0' height='42.0' fill='#cfe3f1' stroke='#0072B2' stroke-width='1.6'/><line x1='162.0' y1='304.0' x2='162.0' y2='245.5' stroke='#0072B2' stroke-width='2.4' stroke-linecap='butt'/><path d='M162.00 236.00 L166.40 245.50 L157.60 245.50 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='162.0' y='326.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>유체 유입: 유량 <tspan font-style='italic' font-family='Georgia, serif'>Q</tspan>, 압력 <tspan font-style='italic' font-family='Georgia, serif'>p</tspan></text><line x1='194.0' y1='142.0' x2='249.2' y2='142.0' stroke='#0072B2' stroke-width='2.0' stroke-linecap='butt'/><path d='M258.00 142.00 L249.20 146.00 L249.20 138.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='194.0' y1='170.0' x2='249.2' y2='170.0' stroke='#0072B2' stroke-width='2.0' stroke-linecap='butt'/><path d='M258.00 170.00 L249.20 174.00 L249.20 166.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='194.0' y1='198.0' x2='249.2' y2='198.0' stroke='#0072B2' stroke-width='2.0' stroke-linecap='butt'/><path d='M258.00 198.00 L249.20 202.00 L249.20 194.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='152.0' y='176.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>압력 <tspan font-style='italic' font-family='Georgia, serif'>p</tspan></text><rect x='264.0' y='118.0' width='24.0' height='104.0' rx='2' fill='#f6d3bf' stroke='#D55E00' stroke-width='2.0'/><rect x='288.0' y='156.0' width='206.0' height='28.0' rx='2' fill='#d6d9de' stroke='#3a4252' stroke-width='1.8'/><line x1='276.0' y1='68.0' x2='276.0' y2='93.8' stroke='#D55E00' stroke-width='2.0' stroke-linecap='butt'/><path d='M276.00 103.00 L271.80 93.80 L280.20 93.80 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='276.0' y='56.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>유효 단면적 <tspan font-style='italic' font-family='Georgia, serif'>A</tspan></text><line x1='498.0' y1='170.0' x2='598.0' y2='170.0' stroke='#D55E00' stroke-width='2.8' stroke-linecap='butt'/><path d='M608.00 170.00 L598.00 174.60 L598.00 165.40 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><text x='554.0' y='148.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>추력 <tspan font-style='italic' font-family='Georgia, serif'>F</tspan> = <tspan font-style='italic' font-family='Georgia, serif'>p</tspan><tspan font-style='italic' font-family='Georgia, serif'>A</tspan></text><text x='536.0' y='224.0' font-size='15.75' fill='#009E73' text-anchor='end' font-weight='700'>속도 <tspan font-style='italic' font-family='Georgia, serif'>v</tspan> =</text><text x='562.0' y='206.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>Q</tspan></text><line x1='546.0' y1='218.0' x2='578.0' y2='218.0' stroke='#009E73' stroke-width='1.6' stroke-linecap='round'/><text x='562.0' y='242.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>A</tspan></text><rect x='368.0' y='282.0' width='256.0' height='56.0' rx='8' fill='#e5f6f0' stroke='#009E73' stroke-width='1.6'/><text x='496.0' y='316.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>동력 보존: <tspan font-style='italic' font-family='Georgia, serif'>p</tspan><tspan font-style='italic' font-family='Georgia, serif'>Q</tspan> = <tspan font-style='italic' font-family='Georgia, serif'>F</tspan><tspan font-style='italic' font-family='Georgia, serif'>v</tspan></text></svg>",
+            "groundClass": "device"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ch06-hydraulic-pneumatic",
+            "note": "「공압이 빠르니 속도도 정확히 맞출 수 있다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 빠른 것과 정확히 맞추는 것은 다릅니다. 이렇게 믿기 쉬운 까닭은 「빠르다」를 곧 「잘 제어된다」로 읽기 쉽기 때문입니다. 바르게 보면 **공압의 장점은 빠른 응답이지 속도를 정확히 맞추는 능력이 아닙니다.**",
+            "belief": "「공압이 빠르니 속도도 정확히 맞출 수 있다」",
+            "refute": "빠른 것과 정확히 맞추는 것은 다릅니다.",
+            "why": "「빠르다」를 곧 「잘 제어된다」로 읽기 쉽기 때문입니다.",
+            "model": "**공압의 장점은 빠른 응답이지 속도를 정확히 맞추는 능력이 아닙니다.**"
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-mec-01",
+            "title": "풀리 벨트와 랙 앤 피니언의 직선 구동 방식 차이",
+            "prompt": "장거리 갠트리 축을 구동할 때 풀리 시스템과 랙 앤 피니언은 회전을 직선운동으로 바꾸는 기구적 원리가 어떻게 다른가요?",
+            "answer": "풀리 시스템은 벨트·체인이 걸린 바퀴를 돌려 연결부를 당기는 방식이고, 랙 앤 피니언은 회전 피니언 기어가 일자 기어(랙)와 직접 맞물려 밀어내는 방식입니다."
+          },
+          {
+            "id": "wu-ch06-mec-02",
+            "title": "저전류 제어기와 대전류 모터 사이에 릴레이를 두는 이유",
+            "prompt": "수십 mA만 내는 컨트롤러 출력과 수십 A가 흐르는 3상 모터 전원 사이에 전자기계식 릴레이를 두면 큰 전류 회로는 어떻게 개폐되나요?",
+            "answer": "컨트롤러의 작은 전류가 릴레이 코일에 자기장을 만들고, 그 자기장이 별도의 고전류 접점을 기계적으로 여닫아 회로를 안전하게 격리·제어합니다."
+          },
+          {
+            "id": "wu-ch06-mec-03",
+            "title": "복동 유압 실린더의 전진 대 후진 성능 비교",
+            "prompt": "같은 공급 압력과 유량으로 복동 유압 실린더를 구동할 때, 피스톤 로드가 차지하는 면적 때문에 후진 행정은 전진 행정보다 속도와 추력이 각각 어떻게 변하나요?",
+            "answer": "후진 유효 단면적 \\(A_r\\)이 전진 면적 \\(A_f\\)보다 작으므로, \\(v = \\frac{Q}{A}\\)에 따라 후진 속도는 빨라지고 \\(F = pA\\)에 따라 후진 추력은 작아집니다(동력 \\(Fv = pQ\\)는 일정)."
+          }
+        ],
+        "firstMove": {
+          "title": "액추에이터 3방식 선정과 복동 실린더 유효 면적 판별",
+          "prompt": "고속 경하중 그리퍼와 중하중 정밀 프레스의 동력원 선택과, 복동 실린더 후진 계산 시 면적 설정을 고르시오.",
+          "slot1Label": "① 중하중 정밀 프레스와 저비용 고속 픽앤플레이스 그리퍼의 올바른 동력원 조합",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "프레스는 비압축성 고압 유압식, 고속 경하중 그리퍼는 저비용·고속 공압식"
+            },
+            {
+              "id": "b",
+              "label": "고속 경하중 그리퍼는 내구성을 위해 유압식을 쓰고, 중하중 정밀 프레스는 응답이 빠른 공압식을 선택"
+            },
+            {
+              "id": "c",
+              "label": "공압 매체는 압축 탱크를 통해 높은 작동 압력을 쉽게 내므로 두 응용 모두 유압보다 공압식이 효율적"
+            }
+          ],
+          "slot2Label": "② 복동 실린더 후진 행정의 속도·추력 계산 시 사용할 유효 단면적",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "실린더 내경 면적에서 피스톤 로드 단면적을 뺀 환형 면적 \\(A_r = \\frac{\\pi}{4}(D^2 - d^2)\\)"
+            },
+            {
+              "id": "y",
+              "label": "피스톤 로드가 유체 부피에 미치는 영향이 작다고 보고 전진 행정과 동일한 전체 원 면적 \\(A_f = \\frac{\\pi}{4} D^2\\)를 적용"
+            },
+            {
+              "id": "z",
+              "label": "실린더 후진 방향 압력이 직접 걸리는 부위가 로드 축이므로 피스톤 로드 단면적 \\(\\frac{\\pi}{4} d^2\\)만을 유효 면적으로 사용"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "유압은 고출력·비압축성 정밀 제어, 공압은 고속·저비용이며, 복동 실린더 후진은 로드 면적을 뺀 환형 면적을 씁니다.",
+          "errMsg": "공압은 압축성 공기라 정밀 중간 정지가 어렵고, 복동 실린더 후진에서는 피스톤 로드 단면적을 반드시 제외해야 합니다."
+        }
+      },
+      {
+        "id": "sec-adc",
+        "num": "6.4절",
+        "heading": "아날로그를 디지털로 – 다섯 부품을 거치고, ADC 안에서 세 단계",
+        "topicTag": "ADC 5단계 하드웨어, 멀티플렉서, 샘플링, 양자화, 부호화, 분해능, 양자화 오차, 축차 근사(SAR)",
+        "defaultAsset": "fig-06-sample-quantize",
+        "assets": [
+          "fig-06-sample-quantize",
+          "fig-ch06-adc-pipeline",
+          "fig-ch06-sar-steps",
+          "causal-ch06-hardware"
+        ],
+        "beats": [
+          {
+            "id": "sec-adc-b1",
+            "anchor": "아날로그 신호가 디지털 값으로 들어가기까지 센서, 신호조정, 멀티플렉서, 증폭기, ADC 다섯 하드웨어를 거치며, M개 채널을 다중화하면 채널당 최대 샘플링 속도는 \\(\\frac{1}{M}\\)로 줄어듭니다.",
+            "prose": "연속 센서 신호를 컴퓨터가 읽으려면 다섯 하드웨어 단계를 순서대로 통과합니다.\n\n**센서 → 신호조정(잡음 필터·형태 변환) → 다중화기(멀티플렉서, MUX) → 증폭기(입력 범위 \\(L\\) 정합) → ADC**\n\n여러 센서 채널 \\(M\\)개가 멀티플렉서를 통해 ADC 하나를 시분할 공유하면 하드웨어 비용은 줄지만, 전환 시간을 무시해도 채널당 유효 최대 샘플링 속도는 **ADC 최대 속도를 채널 수 \\(M\\)으로 나눈 값**으로 줄어듭니다. 따라서 채널 추가는 기존 채널의 샘플링 속도까지 함께 낮춥니다.",
+            "stageState": {
+              "assetId": "fig-ch06-adc-pipeline",
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-adc-b2",
+            "anchor": "ADC 내부는 샘플링, 양자화, 부호화 3단계로 동작하며, n비트 ADC는 레벨 \\(N_q = 2^n\\), 분해능 \\(R_{\\mathrm{ADC}} = \\frac{L}{2^n - 1}\\), 최대 양자화 오차 \\(\\pm \\frac{R_{\\mathrm{ADC}}}{2}\\)를 갖습니다.",
+            "prose": "ADC 내부 변환은 세 단계로 진행됩니다.\n\n1. **샘플링(sampling):** 연속 신호를 일정 시간 간격으로 끊어 읽습니다.\n2. **양자화(quantization):** 읽은 진폭을 유한한 레벨 중 가장 가까운 값으로 반올림합니다.\n3. **부호화(encoding):** 선택된 레벨을 이진 코드로 변환합니다.\n\n풀스케일 폭 \\(L\\) 양끝을 모두 포함하는 \\(n\\)비트 ADC의 양자화 레벨 수는 \\(N_q = 2^n\\)이고 레벨 사이 간격 수는 \\(2^n - 1\\)이므로 분해능과 최대 양자화 오차는 다음과 같습니다.\n\n\\(R_{\\mathrm{ADC}} = \\frac{L}{2^n - 1},\\qquad \\text{최대 양자화 오차} = \\pm \\frac{R_{\\mathrm{ADC}}}{2}\\)\n\n비트 수 \\(n\\)을 늘리면 분해능이 촘촘해지고 오차가 줄지만, 비교 횟수와 변환 시간이 길어져 처리 속도와 맞바꾸게 됩니다.",
+            "stageState": {
+              "assetId": "fig-06-sample-quantize",
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-adc-b3",
+            "anchor": "축차 근사법(SAR)은 최상위 비트(전체 범위의 절반)부터 가중치를 절반씩 줄이며 시험 전압과 입력을 비교해 1과 0을 한 자리씩 확정합니다.",
+            "prose": "실제 ADC에서 이진 코드를 결정하는 대표 절차가 **축차 근사법(successive approximation, SAR)**입니다.\n\n앞의 예는 양끝을 포함한 \\(2^n\\)개 레벨 중 가장 가까운 값을 골랐습니다. 여기서는 입력을 넘지 않는 누적값을 택하고 마지막 비트의 가중치를 \\(\\frac{L}{2^n}\\)으로 둡니다. 따라서 앞의 반올림 오차 한계를 그대로 쓰지 않습니다.\n\n1. 첫 비트(MSB)의 가중치는 전체 범위의 절반(\\(\\frac{L}{2}\\))이며, 다음 자리로 갈 때마다 가중치가 절반으로 줄어 마지막 자리는 \\(\\frac{L}{2^n}\\)이 됩니다.\n2. 이미 채택한 누적 전압에 이번 자리 가중치를 더한 **시험 전압**을 입력 전압과 비교합니다.\n3. 입력이 시험 전압 이상이면 이번 비트를 `1`로 채택하고, 입력이 더 작으면 `0`으로 되돌려 이전 누적 전압을 유지합니다.\n4. 마지막 비트까지 반복하면 입력을 넘지 않는 최댓값의 이진 코드가 완성됩니다.",
+            "stageState": {
+              "assetId": "fig-ch06-sar-steps",
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-adc-b4",
+            "anchor": "신호조정, 멀티플렉서, 증폭기, ADC 양자화와 SAR 부호화가 한 사슬로 연결되어 채널당 샘플링 속도와 진폭 분해능의 트레이드오프를 정합니다.",
+            "prose": "다중화 채널 수 \\(M\\)이 늘면 채널당 샘플링 속도가 \\(\\frac{1}{M}\\)로 줄고, 비트 수 \\(n\\)을 늘리면 양자화 오차 \\(\\frac{L}{2(2^n - 1)}\\)는 줄지만 변환 시간이 늘어납니다. 따라서 계측 대역폭과 정밀도 요구를 함께 맞춰 하드웨어를 선정합니다.",
+            "stageState": {
+              "assetId": "causal-ch06-hardware",
+              "step": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-06-sample-quantize",
+            "kind": "illustrative",
+            "title": "샘플링과 양자화의 시간축, 진폭축 이산화",
+            "svg": "<svg data-gen='스마트생산시스템/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -6.0 640 349.3' role='img' aria-label='위 판은 연속 신호를 같은 시간 간격으로 끊은 표본 점, 아래 판은 그 점을 3비트 여덟 레벨 가운데 가장 가까운 레벨로 옮긴 계단이다. 레벨 간격이 분해능이고 점이 옮겨 간 거리는 그 절반을 넘지 않는다'><text x='320.0' y='18.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>끊고(샘플링), 가장 가까운 레벨로 반올림합니다(양자화)</text><text x='274.0' y='64.0' font-size='15.8' fill='#1f2933' text-anchor='end'>① 샘플링 — 시간을 끊습니다</text><path d='M44.00 98.00 L44.00 274.80' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M44.00 86.00 L49.00 98.00 L39.00 98.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M43.20 274.00 L284.00 274.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M296.00 274.00 L284.00 279.00 L284.00 269.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='280.0' y='303.0' font-size='15.8' fill='#6b7280' text-anchor='end'>시간</text><path d='M44.00 158.53 L45.15 155.79 L46.30 153.08 L47.45 150.42 L48.60 147.82 L49.75 145.27 L50.90 142.80 L52.05 140.40 L53.20 138.09 L54.35 135.87 L55.50 133.74 L56.65 131.73 L57.80 129.83 L58.95 128.04 L60.10 126.37 L61.25 124.83 L62.40 123.43 L63.55 122.15 L64.70 121.01 L65.85 120.01 L67.00 119.14 L68.15 118.42 L69.30 117.83 L70.45 117.38 L71.60 117.07 L72.75 116.89 L73.90 116.85 L75.05 116.93 L76.20 117.15 L77.35 117.48 L78.50 117.93 L79.65 118.49 L80.80 119.16 L81.95 119.93 L83.10 120.80 L84.25 121.75 L85.40 122.79 L86.55 123.90 L87.70 125.08 L88.85 126.32 L90.00 127.61 L91.15 128.95 L92.30 130.33 L93.45 131.75 L94.60 133.19 L95.75 134.65 L96.90 136.12 L98.05 137.61 L99.20 139.09 L100.35 140.58 L101.50 142.05 L102.65 143.51 L103.80 144.96 L104.95 146.38 L106.10 147.78 L107.25 149.16 L108.40 150.51 L109.55 151.82 L110.70 153.11 L111.85 154.37 L113.00 155.59 L114.15 156.78 L115.30 157.95 L116.45 159.08 L117.60 160.18 L118.75 161.27 L119.90 162.32 L121.05 163.36 L122.20 164.38 L123.35 165.39 L124.50 166.39 L125.65 167.39 L126.80 168.38 L127.95 169.38 L129.10 170.38 L130.25 171.40 L131.40 172.43 L132.55 173.49 L133.70 174.57 L134.85 175.68 L136.00 176.82 L137.15 177.99 L138.30 179.21 L139.45 180.47 L140.60 181.78 L141.75 183.13 L142.90 184.54 L144.05 185.99 L145.20 187.50 L146.35 189.06 L147.50 190.67 L148.65 192.34 L149.80 194.06 L150.95 195.83 L152.10 197.64 L153.25 199.50 L154.40 201.41 L155.55 203.35 L156.70 205.33 L157.85 207.33 L159.00 209.37 L160.15 211.42 L161.30 213.48 L162.45 215.55 L163.60 217.62 L164.75 219.69 L165.90 221.74 L167.05 223.77 L168.20 225.77 L169.35 227.74 L170.50 229.66 L171.65 231.52 L172.80 233.33 L173.95 235.07 L175.10 236.74 L176.25 238.32 L177.40 239.81 L178.55 241.21 L179.70 242.50 L180.85 243.68 L182.00 244.75 L183.15 245.69 L184.30 246.51 L185.45 247.20 L186.60 247.75 L187.75 248.16 L188.90 248.43 L190.05 248.56 L191.20 248.54 L192.35 248.38 L193.50 248.07 L194.65 247.61 L195.80 247.01 L196.95 246.27 L198.10 245.38 L199.25 244.35 L200.40 243.19 L201.55 241.90 L202.70 240.48 L203.85 238.94 L205.00 237.29 L206.15 235.52 L207.30 233.66 L208.45 231.69 L209.60 229.64 L210.75 227.51 L211.90 225.30 L213.05 223.03 L214.20 220.70 L215.35 218.33 L216.50 215.91 L217.65 213.46 L218.80 210.99 L219.95 208.50 L221.10 206.01 L222.25 203.52 L223.40 201.03 L224.55 198.57 L225.70 196.13 L226.85 193.71 L228.00 191.34 L229.15 189.01 L230.30 186.73 L231.45 184.50 L232.60 182.33 L233.75 180.22 L234.90 178.18 L236.05 176.20 L237.20 174.30 L238.35 172.47 L239.50 170.72 L240.65 169.04 L241.80 167.44 L242.95 165.91 L244.10 164.46 L245.25 163.08 L246.40 161.77 L247.55 160.53 L248.70 159.35 L249.85 158.24 L251.00 157.19 L252.15 156.20 L253.30 155.26 L254.45 154.37 L255.60 153.52 L256.75 152.71 L257.90 151.93 L259.05 151.18 L260.20 150.46 L261.35 149.76 L262.50 149.08 L263.65 148.41 L264.80 147.74 L265.95 147.08 L267.10 146.42 L268.25 145.75 L269.40 145.08 L270.55 144.40 L271.70 143.71 L272.85 143.00 L274.00 142.27' fill='none' stroke='#8b929c' stroke-width='2.0' stroke-linejoin='round'/><path d='M53.58 274.00 L53.58 137.34' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='53.6' cy='137.3' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M72.75 274.00 L72.75 116.89' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='72.8' cy='116.9' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M91.92 274.00 L91.92 129.87' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='91.9' cy='129.9' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M111.08 274.00 L111.08 153.53' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='111.1' cy='153.5' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M130.25 274.00 L130.25 171.40' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='130.2' cy='171.4' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M149.42 274.00 L149.42 193.48' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='149.4' cy='193.5' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M168.58 274.00 L168.58 226.43' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='168.6' cy='226.4' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M187.75 274.00 L187.75 248.16' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='187.8' cy='248.2' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M206.92 274.00 L206.92 234.29' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='206.9' cy='234.3' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M226.08 274.00 L226.08 195.32' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='226.1' cy='195.3' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M245.25 274.00 L245.25 163.08' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='245.2' cy='163.1' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><path d='M264.42 274.00 L264.42 147.96' fill='none' stroke='#9cc3de' stroke-width='1.2' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><circle cx='264.4' cy='148.0' r='5' fill='#0072B2' stroke='#0072B2' stroke-width='1.2'/><text x='592.0' y='64.0' font-size='15.8' fill='#1f2933' text-anchor='end'>② 양자화 — 값을 레벨에 맞춥니다</text><path d='M362.00 98.00 L362.00 274.80' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M362.00 86.00 L367.00 98.00 L357.00 98.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M361.20 274.00 L596.00 274.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M608.00 274.00 L596.00 279.00 L596.00 269.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='592.0' y='303.0' font-size='15.8' fill='#6b7280' text-anchor='end'>시간</text><path d='M362.00 260.00 L592.00 260.00' fill='none' stroke='#d6d9de' stroke-width='1.0' stroke-linejoin='round'/><text x='614.0' y='265.0' font-size='15.8' fill='#6b7280' text-anchor='start'>0</text><path d='M362.00 238.00 L592.00 238.00' fill='none' stroke='#d6d9de' stroke-width='1.0' stroke-linejoin='round'/><text x='614.0' y='243.0' font-size='15.8' fill='#6b7280' text-anchor='start'>1</text><path d='M362.00 216.00 L592.00 216.00' fill='none' stroke='#d6d9de' stroke-width='1.0' stroke-linejoin='round'/><text x='614.0' y='221.0' font-size='15.8' fill='#6b7280' text-anchor='start'>2</text><path d='M362.00 194.00 L592.00 194.00' fill='none' stroke='#d6d9de' stroke-width='1.0' stroke-linejoin='round'/><text x='614.0' y='199.0' font-size='15.8' fill='#6b7280' text-anchor='start'>3</text><path d='M362.00 172.00 L592.00 172.00' fill='none' stroke='#d6d9de' stroke-width='1.0' stroke-linejoin='round'/><text x='614.0' y='177.0' font-size='15.8' fill='#6b7280' text-anchor='start'>4</text><path d='M362.00 150.00 L592.00 150.00' fill='none' stroke='#d6d9de' stroke-width='1.0' stroke-linejoin='round'/><text x='614.0' y='155.0' font-size='15.8' fill='#6b7280' text-anchor='start'>5</text><path d='M362.00 128.00 L592.00 128.00' fill='none' stroke='#d6d9de' stroke-width='1.0' stroke-linejoin='round'/><text x='614.0' y='133.0' font-size='15.8' fill='#6b7280' text-anchor='start'>6</text><path d='M362.00 106.00 L592.00 106.00' fill='none' stroke='#d6d9de' stroke-width='1.0' stroke-linejoin='round'/><text x='614.0' y='111.0' font-size='15.8' fill='#6b7280' text-anchor='start'>7</text><text x='618.0' y='92.0' font-size='15.8' fill='#6b7280' text-anchor='middle'>레벨</text><path d='M362.00 158.53 L363.15 155.79 L364.30 153.08 L365.45 150.42 L366.60 147.82 L367.75 145.27 L368.90 142.80 L370.05 140.40 L371.20 138.09 L372.35 135.87 L373.50 133.74 L374.65 131.73 L375.80 129.83 L376.95 128.04 L378.10 126.37 L379.25 124.83 L380.40 123.43 L381.55 122.15 L382.70 121.01 L383.85 120.01 L385.00 119.14 L386.15 118.42 L387.30 117.83 L388.45 117.38 L389.60 117.07 L390.75 116.89 L391.90 116.85 L393.05 116.93 L394.20 117.15 L395.35 117.48 L396.50 117.93 L397.65 118.49 L398.80 119.16 L399.95 119.93 L401.10 120.80 L402.25 121.75 L403.40 122.79 L404.55 123.90 L405.70 125.08 L406.85 126.32 L408.00 127.61 L409.15 128.95 L410.30 130.33 L411.45 131.75 L412.60 133.19 L413.75 134.65 L414.90 136.12 L416.05 137.61 L417.20 139.09 L418.35 140.58 L419.50 142.05 L420.65 143.51 L421.80 144.96 L422.95 146.38 L424.10 147.78 L425.25 149.16 L426.40 150.51 L427.55 151.82 L428.70 153.11 L429.85 154.37 L431.00 155.59 L432.15 156.78 L433.30 157.95 L434.45 159.08 L435.60 160.18 L436.75 161.27 L437.90 162.32 L439.05 163.36 L440.20 164.38 L441.35 165.39 L442.50 166.39 L443.65 167.39 L444.80 168.38 L445.95 169.38 L447.10 170.38 L448.25 171.40 L449.40 172.43 L450.55 173.49 L451.70 174.57 L452.85 175.68 L454.00 176.82 L455.15 177.99 L456.30 179.21 L457.45 180.47 L458.60 181.78 L459.75 183.13 L460.90 184.54 L462.05 185.99 L463.20 187.50 L464.35 189.06 L465.50 190.67 L466.65 192.34 L467.80 194.06 L468.95 195.83 L470.10 197.64 L471.25 199.50 L472.40 201.41 L473.55 203.35 L474.70 205.33 L475.85 207.33 L477.00 209.37 L478.15 211.42 L479.30 213.48 L480.45 215.55 L481.60 217.62 L482.75 219.69 L483.90 221.74 L485.05 223.77 L486.20 225.77 L487.35 227.74 L488.50 229.66 L489.65 231.52 L490.80 233.33 L491.95 235.07 L493.10 236.74 L494.25 238.32 L495.40 239.81 L496.55 241.21 L497.70 242.50 L498.85 243.68 L500.00 244.75 L501.15 245.69 L502.30 246.51 L503.45 247.20 L504.60 247.75 L505.75 248.16 L506.90 248.43 L508.05 248.56 L509.20 248.54 L510.35 248.38 L511.50 248.07 L512.65 247.61 L513.80 247.01 L514.95 246.27 L516.10 245.38 L517.25 244.35 L518.40 243.19 L519.55 241.90 L520.70 240.48 L521.85 238.94 L523.00 237.29 L524.15 235.52 L525.30 233.66 L526.45 231.69 L527.60 229.64 L528.75 227.51 L529.90 225.30 L531.05 223.03 L532.20 220.70 L533.35 218.33 L534.50 215.91 L535.65 213.46 L536.80 210.99 L537.95 208.50 L539.10 206.01 L540.25 203.52 L541.40 201.03 L542.55 198.57 L543.70 196.13 L544.85 193.71 L546.00 191.34 L547.15 189.01 L548.30 186.73 L549.45 184.50 L550.60 182.33 L551.75 180.22 L552.90 178.18 L554.05 176.20 L555.20 174.30 L556.35 172.47 L557.50 170.72 L558.65 169.04 L559.80 167.44 L560.95 165.91 L562.10 164.46 L563.25 163.08 L564.40 161.77 L565.55 160.53 L566.70 159.35 L567.85 158.24 L569.00 157.19 L570.15 156.20 L571.30 155.26 L572.45 154.37 L573.60 153.52 L574.75 152.71 L575.90 151.93 L577.05 151.18 L578.20 150.46 L579.35 149.76 L580.50 149.08 L581.65 148.41 L582.80 147.74 L583.95 147.08 L585.10 146.42 L586.25 145.75 L587.40 145.08 L588.55 144.40 L589.70 143.71 L590.85 143.00 L592.00 142.27' fill='none' stroke='#8b929c' stroke-width='2.0' stroke-linejoin='round'/><path d='M362.00 128.00 L381.17 128.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='371.6' cy='137.3' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M381.17 106.00 L400.33 106.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='390.8' cy='116.9' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M400.33 128.00 L419.50 128.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='409.9' cy='129.9' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M419.50 150.00 L438.67 150.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='429.1' cy='153.5' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M438.67 172.00 L457.83 172.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='448.2' cy='171.4' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M457.83 194.00 L477.00 194.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='467.4' cy='193.5' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M477.00 216.00 L496.17 216.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='486.6' cy='226.4' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M496.17 238.00 L515.33 238.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='505.8' cy='248.2' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M515.33 238.00 L534.50 238.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='524.9' cy='234.3' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M534.50 194.00 L553.67 194.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='544.1' cy='195.3' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M553.67 172.00 L572.83 172.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='563.2' cy='163.1' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><path d='M572.83 150.00 L592.00 150.00' fill='none' stroke='#D55E00' stroke-width='3.0' stroke-linejoin='round'/><circle cx='582.4' cy='148.0' r='4' fill='#ffffff' stroke='#0072B2' stroke-width='1.4'/><text x='320.0' y='330.0' font-size='13.4' fill='#6b7280' text-anchor='middle'>3비트 8레벨, 분해능 1 V — 흰 점에서 계단까지(양자화 오차)는 0.5 V 를 넘지 않습니다</text></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch06-adc-pipeline",
+            "kind": "illustrative",
+            "title": "A-D 변환을 이루는 다섯 하드웨어",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 368.0' role='img' aria-label='① 다중 채널 센서(Ch 1, Ch 2, Ch N)의 연속 아날로그 신호가 ② 신호조정, ③ 다중화기(MUX), ④ 증폭기를 거쳐 ⑤ ADC(샘플링, 양자화, 부호화)에서 이산 디지털 코드 01011001로 변환되는 5단계 하드웨어 파이프라인이다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>다중 센서 채널의 A-D 변환 5단계 하드웨어</text><text x='53.0' y='54.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>① 센서</text><text x='166.0' y='54.0' font-size='15.75' fill='#3a4252' text-anchor='middle' font-weight='700'>② 신호조정</text><text x='284.0' y='54.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>③ MUX</text><text x='392.0' y='54.0' font-size='15.75' fill='#b45309' text-anchor='middle' font-weight='700'>④ 증폭기</text><text x='546.0' y='54.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>⑤ ADC</text><rect x='12.0' y='66.0' width='82.0' height='206.0' rx='8' fill='#f4f9fd' stroke='#0072B2' stroke-width='1.5' stroke-dasharray='5 3' class='guide'/><text x='53.0' y='94.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>다중 채널</text><rect x='20.0' y='110.0' width='66.0' height='38.0' rx='6' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.6'/><text x='53.0' y='135.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>Ch 1</text><line x1='88.0' y1='129.0' x2='115.0' y2='129.0' stroke='#0072B2' stroke-width='1.8' stroke-linecap='butt'/><path d='M124.00 129.00 L115.00 124.90 L115.00 133.10 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><rect x='20.0' y='164.0' width='66.0' height='38.0' rx='6' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.6'/><text x='53.0' y='189.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>Ch 2</text><line x1='88.0' y1='183.0' x2='115.0' y2='183.0' stroke='#0072B2' stroke-width='1.8' stroke-linecap='butt'/><path d='M124.00 183.00 L115.00 178.90 L115.00 187.10 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><rect x='20.0' y='218.0' width='66.0' height='38.0' rx='6' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.6'/><text x='53.0' y='243.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>Ch N</text><line x1='88.0' y1='237.0' x2='115.0' y2='237.0' stroke='#0072B2' stroke-width='1.8' stroke-linecap='butt'/><path d='M124.00 237.00 L115.00 232.90 L115.00 241.10 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><rect x='126.0' y='92.0' width='80.0' height='174.0' rx='8' fill='#f5f7fa' stroke='#3a4252' stroke-width='1.6'/><text x='166.0' y='173.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>필터</text><text x='166.0' y='199.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>변환</text><line x1='208.0' y1='129.0' x2='238.8' y2='151.7' stroke='#0072B2' stroke-width='1.8' stroke-linecap='butt'/><path d='M246.00 157.00 L236.26 155.04 L241.25 148.28 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='208.0' y1='183.0' x2='237.0' y2='183.0' stroke='#0072B2' stroke-width='1.8' stroke-linecap='butt'/><path d='M246.00 183.00 L237.00 178.90 L237.00 187.10 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><line x1='208.0' y1='237.0' x2='238.8' y2='214.3' stroke='#0072B2' stroke-width='1.8' stroke-linecap='butt'/><path d='M246.00 209.00 L241.25 217.72 L236.26 210.96 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><path d='M248 122 L320 144 L320 222 L248 244 Z' fill='#fdf0e7' stroke='#D55E00' stroke-width='2.0' stroke-linejoin='round'/><text x='284.0' y='177.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>MUX</text><text x='284.0' y='203.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>다중화</text><line x1='322.0' y1='183.0' x2='342.8' y2='183.0' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><path d='M352.00 183.00 L342.80 178.80 L342.80 187.20 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect x='354.0' y='143.0' width='76.0' height='80.0' rx='8' fill='#fef3c7' stroke='#b45309' stroke-width='1.8'/><text x='392.0' y='189.0' font-size='15.75' fill='#b45309' text-anchor='middle' font-weight='700'>증폭기</text><line x1='432.0' y1='183.0' x2='452.8' y2='183.0' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><path d='M462.00 183.00 L452.80 178.80 L452.80 187.20 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect x='464.0' y='143.0' width='164.0' height='80.0' rx='8' fill='#e5f6f0' stroke='#009E73' stroke-width='2.0'/><text x='546.0' y='175.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>ADC</text><text x='546.0' y='203.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>샘플, 양자화, 부호화</text><rect x='12.0' y='292.0' width='242.0' height='74.0' rx='8' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.5'/><text x='133.0' y='318.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>연속 아날로그 파형</text><path d='M44.00 342.00 L51.50 336.50 L59.00 332.47 L66.50 331.00 L74.00 332.47 L81.50 336.50 L89.00 342.00 L96.50 347.50 L104.00 351.53 L111.50 353.00 L119.00 351.53 L126.50 347.50 L134.00 342.00 L141.50 336.50 L149.00 332.47 L156.50 331.00 L164.00 332.47 L171.50 336.50 L179.00 342.00 L186.50 347.50 L194.00 351.53 L201.50 353.00 L209.00 351.53 L216.50 347.50 L224.00 342.00' fill='none' stroke='#0072B2' stroke-width='2.2' stroke-linejoin='round' class='plot-curve'/><line x1='264.0' y1='329.0' x2='366.5' y2='329.0' stroke='#009E73' stroke-width='2.4' stroke-linecap='butt'/><path d='M376.00 329.00 L366.50 324.60 L366.50 333.40 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><text x='320.0' y='312.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>변환</text><rect x='386.0' y='292.0' width='242.0' height='74.0' rx='8' fill='#e5f6f0' stroke='#009E73' stroke-width='1.5'/><text x='507.0' y='318.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>이산 디지털 코드</text><text x='507.0' y='350.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>01011001 …</text></svg>",
+            "groundClass": "process"
+          },
+          {
+            "id": "fig-ch06-sar-steps",
+            "kind": "illustrative",
+            "title": "축차 근사법 3비트 변환 추적 (2.7 V 예시)",
+            "svg": "<svg data-gen='스마트생산시스템/figapply-tbh2-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 -12.0 640 341.8' role='img' aria-label='축차근사 A-D 변환 예. 범위 0~8 V, 3비트, 입력 2.7 V(주황 점선). 첫 시험 전압 4 V 는 입력보다 커서 첫 비트 0, 둘째 시험 2 V 는 입력보다 작아 둘째 비트 1, 셋째 시험 3 V 는 커서 셋째 비트 0 — 결과는 010 이다. 시험 전압이 반씩 좁혀 가며 입력에 다가간다'><text x='320.0' y='12.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>반씩 좁혀 가며 비트를 하나씩 정합니다 — 2.7 V 는 010</text><path d='M100.00 72.00 L100.00 290.80' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M100.00 60.00 L105.00 72.00 L95.00 72.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><path d='M99.20 290.00 L560.00 290.00' fill='none' stroke='#3a4252' stroke-width='1.6' stroke-linejoin='round'/><path d='M572.00 290.00 L560.00 295.00 L560.00 285.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='86.0' y='295.0' font-size='15.8' fill='#6b7280' text-anchor='end'>0 V</text><text x='86.0' y='191.0' font-size='15.8' fill='#6b7280' text-anchor='end'>4 V</text><text x='86.0' y='87.0' font-size='15.8' fill='#6b7280' text-anchor='end'>8 V</text><path d='M100.00 219.80 L560.00 219.80' fill='none' stroke='#D55E00' stroke-width='1.8' stroke-linejoin='round' stroke-dasharray='7 6' class='guide'/><text x='108.0' y='243.8' font-size='15.8' fill='#D55E00' text-anchor='start'>입력 2.7 V</text><path d='M130.00 186.00 L240.00 186.00' fill='none' stroke='#0072B2' stroke-width='3.0' stroke-linejoin='round'/><text x='185.0' y='174.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>시험 4 V</text><text x='185.0' y='316.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>비트 0</text><path d='M270.00 238.00 L380.00 238.00' fill='none' stroke='#0072B2' stroke-width='3.0' stroke-linejoin='round'/><text x='325.0' y='262.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>시험 2 V</text><text x='325.0' y='316.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>비트 1</text><path d='M410.00 212.00 L520.00 212.00' fill='none' stroke='#0072B2' stroke-width='3.0' stroke-linejoin='round'/><text x='465.0' y='200.0' font-size='15.8' fill='#0072B2' text-anchor='middle'>시험 3 V</text><text x='465.0' y='316.0' font-size='15.8' fill='#3a4252' text-anchor='middle'>비트 0</text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ch06-mux-rate",
+            "note": "「채널을 하나 더 붙이는 것은 센서 하나를 더 다는 것뿐이다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 다중화는 하나뿐인 ADC 를 나눠 쓰는 것이라 채널을 늘릴 때마다 이미 붙어 있던 채널들의 속도까지 함께 떨어집니다. 이렇게 믿기 쉬운 까닭은 센서 하나의 추가가 다른 센서와 상관없는 일처럼 보이기 때문입니다. 바르게 보면 **채널을 하나 더 붙이는 것은 공짜가 아닙니다.** 이를 놓치면 원래 잘 따라가던 신호가 어느 날부터 못 따라가는 까닭을 못 찾습니다.",
+            "belief": "「채널을 하나 더 붙이는 것은 센서 하나를 더 다는 것뿐이다」",
+            "refute": "다중화는 하나뿐인 ADC 를 나눠 쓰는 것이라 채널을 늘릴 때마다 이미 붙어 있던 채널들의 속도까지 함께 떨어집니다.",
+            "why": "센서 하나의 추가가 다른 센서와 상관없는 일처럼 보이기 때문입니다.",
+            "model": "**채널을 하나 더 붙이는 것은 공짜가 아닙니다.** 이를 놓치면 원래 잘 따라가던 신호가 어느 날부터 못 따라가는 까닭을 못 찾습니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-adc-01",
+            "title": "샘플링과 양자화가 자르는 축의 차이",
+            "prompt": "ADC 내부에서 2.347 V를 2.35 V 레벨로 맞추는 양자화 단계는 샘플링 단계와 어느 축을 이산화한다는 점에서 다른가요?",
+            "answer": "샘플링은 시간축을 일정 간격으로 끊어 읽는 단계이고, 양자화는 진폭(크기)축을 유한한 레벨 중 가장 가까운 값으로 반올림하는 단계입니다."
+          },
+          {
+            "id": "wu-ch06-adc-02",
+            "title": "ADC 비트 수 증가의 트레이드오프",
+            "prompt": "ADC의 비트 수 \\(n\\)을 높이면 정밀도 측면과 처리 속도 측면에서 각각 무엇이 좋아지고 무엇이 나빠지나요?",
+            "answer": "양자화 레벨 수가 늘어나 분해능이 좋아지고 양자화 오차가 줄어들지만, 그 대가로 변환 시간이 길어져 샘플링 처리 속도가 낮아집니다."
+          },
+          {
+            "id": "wu-ch06-adc-03",
+            "title": "다중화(MUX) 채널 추가가 기존 채널에 미치는 영향",
+            "prompt": "변환 처리율이 고정된 ADC를 각 채널이 같은 비율로 나누어 쓰고 전환 시간은 무시합니다. 채널 수를 두 배로 늘리면 채널별 최대 샘플링 속도는 어떻게 되나요?",
+            "answer": "하나의 ADC 변환 능력을 모든 채널이 나누어 쓰므로, 기존 채널들의 최대 샘플링 속도도 절반으로 줄어듭니다."
+          }
+        ],
+        "firstMove": {
+          "title": "ADC 분해능 분모 판별과 양방향 범위 폭 설정",
+          "prompt": "입력 범위는 \\(\\pm50\\) V입니다. 양 끝을 대표값으로 포함하는 8비트 변환기의 출력 레벨 간격을 구하고, 별도로 이상적인 축차근사 변환기의 비트 판정 규칙을 고르세요.",
+          "slot1Label": "① 양 끝을 포함해 똑같이 배치한 대표값 사이의 간격",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "전체 폭 \\(L = 50 - (-50) = 100\\,\\mathrm{V}\\)를 간격 수 \\(2^8 - 1 = 255\\)로 나눔"
+            },
+            {
+              "id": "b",
+              "label": "양 끝 대표값 포함 여부와 무관하게 8비트 변환기가 갖는 총 상태 수 \\(2^8 = 256\\)으로 전체 입력 폭 \\(100\\,\\mathrm{V}\\)를 나눔"
+            },
+            {
+              "id": "c",
+              "label": "이진수 자리마다 \\(1\\,\\mathrm{V}\\) 간격이 대응한다고 보아 전체 입력 폭 \\(100\\,\\mathrm{V}\\)를 비트 수 \\(8\\)로 나누어 간격을 계산"
+            }
+          ],
+          "slot2Label": "② 축차 근사(SAR)에서 누적 시험 전압이 입력 전압보다 클 때의 비트 처리",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "이번 비트를 0으로 되돌리고 이전 누적 전압을 유지한 채 다음 하위 비트 가중치로 진행"
+            },
+            {
+              "id": "y",
+              "label": "이번 시험 비트를 1로 확정 유지하고 입력 아날로그 전압에서 현재 시험 전압을 뺀 나머지를 비교"
+            },
+            {
+              "id": "z",
+              "label": "시험 전압이 입력을 초과했으므로 비교 과정을 멈추고 남은 하위 비트를 모두 1로 채워 출력"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "양 끝을 포함한 대표값 256개 사이에는 간격이 255개입니다. 반면 입력을 같은 폭의 256개 구간으로 나누는 경우에는 전체 폭을 256으로 나눕니다. 축차근사에서 시험 전압이 입력보다 크면 그 비트를 지웁니다.",
+          "errMsg": "대표값 사이의 간격 수와 입력 구간 수는 다릅니다. 축차근사에서는 시험 비트를 켠 결과가 입력을 넘는지 확인하세요."
+        },
+        "workedExample": {
+          "id": "we-ch06-adc-mux",
+          "title": "다중화 10비트 ADC의 채널당 샘플링 속도와 분해능 계산",
+          "given": "최대 변환 속도 \\(12{,}000\\ \\mathrm{samples/s}\\)인 10비트 ADC 하나를 12개 센서 채널이 다중화(MUX)하여 공유하고, 전체 입력 전압 범위는 \\(L = 8.00\\ \\mathrm{V}\\)입니다.",
+          "objectives": [
+            "lo4"
+          ],
+          "steps": [
+            {
+              "blankId": "BLANK_1",
+              "text": "1단계 — 12개 채널이 ADC 하나를 시분할 공유하므로 채널당 샘플링 속도는 \\(f_{\\mathrm{ch}} = \\frac{12{,}000}{12} =\\) ___BLANK_1___ 입니다.",
+              "ans": "\\(1{,}000\\ \\mathrm{samples/s}\\)",
+              "explain": "멀티플렉서를 거치면 전체 ADC 속도가 채널 수만큼 나뉩니다."
+            },
+            {
+              "blankId": "BLANK_2",
+              "text": "2단계 — 10비트 ADC의 레벨 수는 \\(2^{10} = 1{,}024\\)개이므로 칸 수 \\(2^{10} - 1 = 1{,}023\\)으로 나눈 분해능은 \\(R_{\\mathrm{ADC}} = \\frac{8000}{1023} =\\) ___BLANK_2___ 입니다.",
+              "ans": "\\(7.82\\ \\mathrm{mV}\\)",
+              "explain": "레벨 수 \\(1{,}024\\)가 아니라 레벨 사이 칸 수 \\(1{,}023\\)으로 나누어야 전체 범위 \\(8.00\\ \\mathrm{V}\\)를 정확히 분할합니다."
+            },
+            {
+              "blankId": "BLANK_3",
+              "text": "3단계 — 입력 전압이 두 인접 레벨의 한가운데 놓일 때 발생하는 최대 양자화 오차 크기는 \\(e_q = \\frac{R_{\\mathrm{ADC}}}{2} =\\) ___BLANK_3___ 입니다.",
+              "ans": "\\(3.91\\ \\mathrm{mV}\\)",
+              "explain": "양자화 오차는 \\(\\pm \\frac{R_{\\mathrm{ADC}}}{2} = \\pm 3.91\\ \\mathrm{mV}\\) 범위 안에 머뭅니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-dac",
+        "num": "6.5절",
+        "heading": "디지털을 아날로그로 – 복호화와 신호 유지",
+        "topicTag": "DAC 복호화, 가중 이진 식, 신호 유지, 영차 유지(ZOH), 1차 유지(FOH)",
+        "defaultAsset": "fig-ch06-zoh-foh",
+        "assets": [
+          "fig-ch06-zoh-foh",
+          "fig-ch06-dac-chain",
+          "causal-ch06-hardware"
+        ],
+        "beats": [
+          {
+            "id": "sec-dac-b1",
+            "anchor": "DAC는 디지털 레지스터를 순간 아날로그 전압으로 바꾸는 복호화(\\(E_o = E_{\\mathrm{ref}}\\frac{N_{10}}{2^n}\\))와 다음 샘플까지 이어 주는 신호 유지 두 단계로 구성됩니다.",
+            "prose": "디지털-아날로그 변환기(DAC)는 컴퓨터의 이진 명령을 아날로그 액추에이터가 구동할 연속 전압으로 바꾸며 **복호화(decoding)**와 **신호 유지(data holding)** 두 단계를 거칩니다.\n\n**복호화**는 각 비트가 기준 전압 \\(E_{\\mathrm{ref}}\\)의 절반씩 줄어드는 가중치를 갖도록 합산하며, 이진 비트열의 십진 정수값 \\(N_{10}\\)을 쓰면 한 줄로 계산됩니다.\n\n\\(E_o = E_{\\mathrm{ref}}\\left(0.5 B_1 + 0.25 B_2 + \\cdots + 2^{-n} B_n\\right) = E_{\\mathrm{ref}}\\frac{N_{10}}{2^n}\\)\n\n예를 들어 \\(E_{\\mathrm{ref}} = 50\\,\\mathrm{V}\\)이고 6비트 레지스터가 `110100`(십진 52)이면 \\(E_o = 50 \\times \\frac{52}{64} = 40.625\\,\\mathrm{V}\\)입니다.",
+            "stageState": {
+              "assetId": "fig-ch06-dac-chain",
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-dac-b2",
+            "anchor": "영차 유지(ZOH)는 직전 샘플을 수평 계단으로 유지해 구현이 단순하고, 1차 유지(FOH)는 직전 두 샘플의 기울기 \\(a = \\frac{E_o - E_o(-\\Delta t)}{\\Delta t}\\)로 선형 외삽해 더 매끄럽게 근사합니다.",
+            "prose": "복호화 직후에는 샘플링 시점의 순간값만 나오므로, 액추에이터를 연속 구동하려면 다음 샘플 시점까지 구간을 메우는 **신호 유지**가 반드시 필요합니다.\n\n- **영차 유지(ZOH):** 직전 복호화 값을 수평으로 유지합니다(\\(E(t) = E_o\\)). 계단형 출력이지만 회로가 간단해 가장 널리 쓰입니다.\n- **1차 유지(FOH):** 직전 두 샘플의 기울기 \\(a = \\frac{E_o - E_o(-\\Delta t)}{\\Delta t}\\)를 연장해 \\(E(t) = E_o + a t\\)로 채웁니다. 계산은 복잡하지만 변화하는 신호를 훨씬 가깝게 따라갑니다.\n\n0.5 s 간격 샘플이 40.00 V, 44.00 V, 47.50 V일 때 다음 시점 직전 출력은 ZOH가 44.00 V(오차 3.50 V), FOH가 기울기 \\(8.00\\,\\mathrm{V/s}\\)를 연장한 48.00 V(오차 0.50 V)로 FOH가 훨씬 정확합니다.",
+            "stageState": {
+              "assetId": "fig-ch06-zoh-foh",
+              "dimOthers": false,
+              "step": 3
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch06-zoh-foh",
+            "kind": "illustrative",
+            "title": "영차 유지와 1차 유지",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 388.8' role='img' aria-label='세로축에 단절 표시와 40, 44, 48 V 눈금을 두고 0 s(40.00 V), 0.5 s(44.00 V), 1.0 s(실제 47.50 V) 샘플을 표시한다. 0~0.5 s 구간은 직전 기울기 a = 8.00 V/s 회색 점선으로, 0.5~1.0 s 구간은 주황색 1차 유지(FOH) 외삽 출력(48.00 V, 오차 0.50 V)과 파란색 영차 유지(ZOH, 44.00 V, 오차 3.50 V)를 대비한다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>영차 유지(계단)와 1차 유지(직전 기울기 외삽)</text><line x1='104.0' y1='356.0' x2='104.0' y2='71.5' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M104.00 62.00 L108.40 71.50 L99.60 71.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='103.3' y1='356.0' x2='584.5' y2='356.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='butt'/><path d='M594.00 356.00 L584.50 360.40 L584.50 351.60 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='92.0' y='76.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>E</tspan> [V]</text><text x='594.0' y='384.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'><tspan font-style='italic' font-family='Georgia, serif'>t</tspan> [s]</text><rect x='98.0' y='320.0' width='12.0' height='16.0' fill='#ffffff' stroke='none' stroke-width='0'/><line x1='96.0' y1='326.0' x2='112.0' y2='318.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='round'/><line x1='96.0' y1='336.0' x2='112.0' y2='328.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='round'/><line x1='99.0' y1='296.0' x2='109.0' y2='296.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='round'/><text x='92.0' y='302.0' font-size='15.75' fill='#5b6472' text-anchor='end'>40</text><line x1='99.0' y1='196.0' x2='109.0' y2='196.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='round'/><text x='92.0' y='202.0' font-size='15.75' fill='#5b6472' text-anchor='end'>44</text><line x1='99.0' y1='96.0' x2='109.0' y2='96.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='round'/><text x='92.0' y='102.0' font-size='15.75' fill='#5b6472' text-anchor='end'>48</text><text x='104.0' y='382.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>0</text><line x1='316.0' y1='351.0' x2='316.0' y2='361.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='round'/><text x='316.0' y='382.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>0.5</text><line x1='528.0' y1='351.0' x2='528.0' y2='361.0' stroke='#3a4252' stroke-width='1.6' stroke-linecap='round'/><text x='528.0' y='382.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>1.0</text><line x1='528.0' y1='88.0' x2='528.0' y2='351.0' stroke='#cbd5e1' stroke-width='1.1' stroke-linecap='round' stroke-dasharray='5 4' class='guide'/><line x1='104.0' y1='296.0' x2='316.0' y2='296.0' stroke='#0072B2' stroke-width='2.8' stroke-linecap='round'/><line x1='316.0' y1='296.0' x2='316.0' y2='196.0' stroke='#0072B2' stroke-width='2.8' stroke-linecap='round'/><line x1='316.0' y1='196.0' x2='528.0' y2='196.0' stroke='#0072B2' stroke-width='2.8' stroke-linecap='round'/><line x1='104.0' y1='296.0' x2='316.0' y2='196.0' stroke='#5b6472' stroke-width='2.0' stroke-linecap='round' stroke-dasharray='6 4'/><line x1='316.0' y1='196.0' x2='528.0' y2='96.0' stroke='#D55E00' stroke-width='3.0' stroke-linecap='round'/><circle cx='104.0' cy='296.0' r='5.5' fill='#1f2933' stroke='#ffffff' stroke-width='1.5'/><circle cx='316.0' cy='196.0' r='5.5' fill='#1f2933' stroke='#ffffff' stroke-width='1.5'/><circle cx='528.0' cy='108.5' r='5.5' fill='#009E73' stroke='#ffffff' stroke-width='1.5'/><circle cx='528.0' cy='96.0' r='5.0' fill='#ffffff' stroke='#D55E00' stroke-width='2.2'/><text x='122.0' y='328.0' font-size='15.75' fill='#1f2933' text-anchor='start' font-weight='700'>40.00 V</text><text x='302.0' y='172.0' font-size='15.75' fill='#1f2933' text-anchor='end' font-weight='700'>44.00 V</text><text x='200.0' y='152.0' font-size='15.75' fill='#5b6472' text-anchor='middle' font-weight='700'>직전 기울기 <tspan font-style='italic' font-family='Georgia, serif'>a</tspan> = 8.00 V/s</text><text x='540.0' y='90.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>FOH 48.00 V</text><text x='540.0' y='132.5' font-size='15.75' fill='#009E73' text-anchor='start' font-weight='700'>실제 47.50 V</text><text x='540.0' y='202.0' font-size='15.75' fill='#0072B2' text-anchor='start' font-weight='700'>ZOH 44.00 V</text><text x='422.0' y='228.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>ZOH 오차 3.50 V</text><text x='386.0' y='86.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>FOH 외삽 (오차 0.50 V)</text></svg>",
+            "groundClass": "other"
+          },
+          {
+            "id": "fig-ch06-dac-chain",
+            "kind": "illustrative",
+            "title": "디지털 값이 구동 신호로 바뀌는 순서",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 276.8' role='img' aria-label='이진 레지스터 값 110100이 복호화기를 거쳐 순간 샘플 펄스열로 바뀌고, 신호 유지(ZOH 또는 FOH)를 거쳐 연속 계단·경사 전압 파형으로 바뀐 뒤 오른쪽 액추에이터 구동 출력으로 전달되는 2단계 DAC 변환 과정이다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>디지털 이진 코드가 복호화 · 유지를 거쳐 구동 파형으로</text><rect x='16.0' y='168.0' width='126.0' height='72.0' rx='8' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.8'/><text x='79.0' y='196.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>이진 레지스터</text><text x='79.0' y='224.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>110100</text><rect x='178.0' y='168.0' width='128.0' height='72.0' rx='8' fill='#f0ebfe' stroke='#6d28d9' stroke-width='1.8'/><text x='242.0' y='196.0' font-size='15.75' fill='#6d28d9' text-anchor='middle' font-weight='700'>① 복호화</text><text x='242.0' y='224.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>가중합 계산</text><rect x='342.0' y='168.0' width='134.0' height='72.0' rx='8' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.8'/><text x='409.0' y='196.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>② 신호 유지</text><text x='409.0' y='224.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>ZOH / FOH</text><rect x='512.0' y='168.0' width='112.0' height='72.0' rx='8' fill='#e5f6f0' stroke='#009E73' stroke-width='1.8'/><text x='568.0' y='196.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>액추에이터</text><text x='568.0' y='224.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>구동 출력</text><line x1='144.0' y1='204.0' x2='167.0' y2='204.0' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><path d='M176.00 204.00 L167.00 208.20 L167.00 199.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='308.0' y1='204.0' x2='331.0' y2='204.0' stroke='#3a4252' stroke-width='2.0' stroke-linecap='butt'/><path d='M340.00 204.00 L331.00 208.20 L331.00 199.80 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='478.0' y1='204.0' x2='500.8' y2='204.0' stroke='#009E73' stroke-width='2.2' stroke-linecap='butt'/><path d='M510.00 204.00 L500.80 208.30 L500.80 199.70 Z' fill='#009E73' stroke='#009E73' stroke-width='0.75' stroke-linejoin='round'/><rect x='16.0' y='52.0' width='126.0' height='86.0' rx='8' fill='#f5f7fa' stroke='#0072B2' stroke-width='1.4'/><text x='79.0' y='78.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>이진 비트열</text><text x='79.0' y='116.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>1 1 0 1 0 0</text><rect x='178.0' y='52.0' width='128.0' height='86.0' rx='8' fill='#f5f7fa' stroke='#6d28d9' stroke-width='1.4'/><text x='242.0' y='76.0' font-size='15.75' fill='#6d28d9' text-anchor='middle' font-weight='700'>순간 샘플 펄스</text><line x1='194.0' y1='126.0' x2='290.0' y2='126.0' stroke='#5b6472' stroke-width='1.4' stroke-linecap='round'/><line x1='208.0' y1='126.0' x2='208.0' y2='110.0' stroke='#6d28d9' stroke-width='2.4' stroke-linecap='round'/><circle cx='208.0' cy='110.0' r='3.2' fill='#6d28d9' stroke='#6d28d9' stroke-width='1.0'/><line x1='232.0' y1='126.0' x2='232.0' y2='100.0' stroke='#6d28d9' stroke-width='2.4' stroke-linecap='round'/><circle cx='232.0' cy='100.0' r='3.2' fill='#6d28d9' stroke='#6d28d9' stroke-width='1.0'/><line x1='256.0' y1='126.0' x2='256.0' y2='96.0' stroke='#6d28d9' stroke-width='2.4' stroke-linecap='round'/><circle cx='256.0' cy='96.0' r='3.2' fill='#6d28d9' stroke='#6d28d9' stroke-width='1.0'/><line x1='280.0' y1='126.0' x2='280.0' y2='104.0' stroke='#6d28d9' stroke-width='2.4' stroke-linecap='round'/><circle cx='280.0' cy='104.0' r='3.2' fill='#6d28d9' stroke='#6d28d9' stroke-width='1.0'/><rect x='342.0' y='52.0' width='134.0' height='86.0' rx='8' fill='#f5f7fa' stroke='#D55E00' stroke-width='1.4'/><text x='409.0' y='76.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>연속 계단 파형</text><line x1='356.0' y1='126.0' x2='462.0' y2='126.0' stroke='#5b6472' stroke-width='1.4' stroke-linecap='round'/><path d='M364 110 L388 110 L388 96 L412 96 L412 86 L436 86 L436 102 L456 102' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-linejoin='round'/><rect x='512.0' y='52.0' width='112.0' height='86.0' rx='8' fill='#f5f7fa' stroke='#009E73' stroke-width='1.4'/><text x='568.0' y='82.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>연속 구동</text><text x='568.0' y='114.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>모터 · 밸브</text><line x1='79.0' y1='140.0' x2='79.0' y2='166.0' stroke='#8b929c' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='4 3' class='guide'/><line x1='242.0' y1='140.0' x2='242.0' y2='166.0' stroke='#8b929c' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='4 3' class='guide'/><line x1='409.0' y1='140.0' x2='409.0' y2='166.0' stroke='#8b929c' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='4 3' class='guide'/><line x1='568.0' y1='140.0' x2='568.0' y2='166.0' stroke='#8b929c' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='4 3' class='guide'/><text x='320.0' y='272.0' font-size='15.75' fill='#5b6472' text-anchor='middle'>복호화가 순간 전압을 만들고, 신호 유지가 다음 샘플까지 연속 파형으로 잇습니다</text></svg>",
+            "groundClass": "other"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ch06-hold-needed",
+            "note": "「디지털 값을 바꾼 뒤 마지막 홀드 단계는 생략해도 된다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 디지털 값을 바꾼 직후의 출력은 각 샘플링 순간의 값 하나뿐이라 그대로 액추에이터에 연결하면 순간적으로 튀는 값만 전달되어 연속적인 구동이 되지 않습니다. 이렇게 믿기 쉬운 까닭은 값이 이미 아날로그로 바뀌었으니 끝났다고 느끼기 때문입니다. 바르게 보면 **그 값을 다음 샘플까지 이어 주는 단계가 있어야** 연속적인 구동이 됩니다.",
+            "belief": "「디지털 값을 바꾼 뒤 마지막 홀드 단계는 생략해도 된다」",
+            "refute": "디지털 값을 바꾼 직후의 출력은 각 샘플링 순간의 값 하나뿐이라 그대로 액추에이터에 연결하면 순간적으로 튀는 값만 전달되어 연속적인 구동이 되지 않습니다.",
+            "why": "값이 이미 아날로그로 바뀌었으니 끝났다고 느끼기 때문입니다.",
+            "model": "**그 값을 다음 샘플까지 이어 주는 단계가 있어야** 연속적인 구동이 됩니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-dac-01",
+            "title": "DAC에서 신호 유지 단계를 생략할 수 없는 이유",
+            "prompt": "디지털 값이 이미 복호화를 거쳐 아날로그 전압으로 바뀌었는데도, 액추에이터에 연결하기 전에 신호 유지(hold) 단계를 반드시 두어야 하는 까닭은 무엇인가요?",
+            "answer": "복호화 직후 출력은 샘플링 시점의 순간값뿐이므로, 다음 샘플 시점까지 전압을 이어 주는 유지 단계가 없으면 액추에이터가 연속적으로 구동되지 않기 때문입니다."
+          },
+          {
+            "id": "wu-ch06-dac-02",
+            "title": "영차 유지(ZOH)와 1차 유지(FOH)의 장단점 대비",
+            "prompt": "영차 유지 대신 직전 두 표본에서 다음 구간을 선형 외삽하는 1차 유지를 쓰면 어떤 계산이 늘고, 항상 더 매끄러운 출력이 보장되나요?",
+            "answer": "두 표본의 기울기를 계산하고 다음 구간을 예측해야 합니다. 예측한 끝값과 새 표본이 다르면 경계에서 출력이 뛰므로 항상 매끄럽지는 않습니다."
+          },
+          {
+            "id": "wu-ch06-dac-03",
+            "title": "ADC 분모(\\(2^n - 1\\))와 DAC 가중 복호화 분모(\\(2^n\\)) 차이",
+            "prompt": "이 장의 가중 이진 DAC 복호화 식에서 모든 비트가 1일 때 출력 전압은 기준 전압 \\(E_{\\mathrm{ref}}\\)과 정확히 같은가요, 아니면 약간 작은가요?",
+            "answer": "분모가 \\(2^n\\)이므로 모든 비트가 1일 때 출력은 \\(E_{\\mathrm{ref}}(1 - 2^{-n})\\)으로 기준 전압보다 최하위 비트 1단위만큼 작습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "DAC 가중 복호화 자리 가중치와 FOH 외삽 방향 판별",
+          "prompt": "이진 레지스터 비트 위치별 전압 몫과, 1차 유지(FOH)가 다음 구간을 예측하는 방법을 고르시오.",
+          "slot1Label": "① 3비트 DAC 레지스터 `110`에서 각 비트가 담당하는 기준 전압 몫",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "순서대로 가중치는 \\(\\frac{1}{2},\\frac{1}{4},\\frac{1}{8}\\)이며 앞 두 비트만 켜져 \\(\\frac{3}{4}\\) 출력"
+            },
+            {
+              "id": "b",
+              "label": "오른쪽 최하위 비트부터 큰 전압 가중치 \\(\\frac{1}{2}, \\frac{1}{4}, \\frac{1}{8}\\)를 차례로 배정해 합산하므로 \\(\\frac{3}{8} E_{\\mathrm{ref}}\\)가 출력됨"
+            },
+            {
+              "id": "c",
+              "label": "이진 레지스터 `110`을 십진 정수 6으로 먼저 환산한 뒤 기준 전압 \\(E_{\\mathrm{ref}}\\)의 크기와 관계없이 그대로 \\(6\\,\\mathrm{V}\\)를 출력함"
+            }
+          ],
+          "slot2Label": "② 직전 두 샘플을 쓰는 외삽형 1차 유지의 다음 구간 계산",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "직전 두 샘플의 기울기 \\(a\\)를 구해 현재 값에서 직선 \\(E_o + a t\\)로 외삽"
+            },
+            {
+              "id": "y",
+              "label": "직전 샘플과의 차이를 반영하지 않고 현재 샘플 전압 값을 다음 주기까지 기울기 0의 수평 계단으로 유지"
+            },
+            {
+              "id": "z",
+              "label": "다음 주기에 실제로 측정될 미래 샘플 값을 미리 읽어 현재 출력과 직선으로 연결하는 내삽을 수행"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "MSB가 \\(\\frac{1}{2}\\)로 가장 큰 몫을 가지며, FOH는 과거 두 샘플의 기울기로 다음 구간을 선형 외삽합니다.",
+          "errMsg": "맨 왼쪽 비트부터 기준 전압의 절반, 그 절반 순으로 줄어듭니다. 비트가 켜진 자리만 더하세요. 외삽형 유지에서는 이미 측정된 값으로 기울기를 구합니다."
+        }
+      },
+      {
+        "id": "sec-discrete-io",
+        "num": "6.6절",
+        "heading": "이산 데이터를 주고받는 장치 – 접점과 펄스",
+        "topicTag": "이산 데이터 3갈래, 접점 입출력, 채터링, 펄스 카운터, 펄스 생성기, 선속도 환산",
+        "defaultAsset": "fig-ch06-contact-io",
+        "assets": [
+          "fig-ch06-contact-io",
+          "causal-ch06-hardware"
+        ],
+        "beats": [
+          {
+            "id": "sec-discrete-io-b1",
+            "anchor": "이산 데이터는 ADC, DAC 없이 컴퓨터와 직접 주고받으며, 주기 스캔 방식의 접점 입출력 인터페이스로 스위치 상태와 on/off 구동기 및 다중 접점 숫자를 처리합니다.",
+            "prose": "이산 데이터는 **이진(binary)**, **다중 접점 비이진 이산값**, **펄스 데이터** 세 갈래로 나뉘며 ADC나 DAC 없이 컴퓨터가 직접 주고받습니다.\n\n- **접점 입력 인터페이스:** 리미트 스위치, 밸브, 푸시버튼의 열림/닫힘 상태를 컴퓨터가 주기적으로 스캔해 메모리를 갱신합니다. 여러 접점을 한 그룹으로 묶으면 닫힌 접점 수로 이진수가 아닌 숫자도 표현할 수 있습니다(예: 접점 4개 묶음 → 0~4의 5가지 값).\n- **접점 출력 인터페이스:** 컴퓨터의 on/off 명령으로 경보, 표시등, 솔레노이드, 정속 모터를 켜고 끕니다.\n\n참고로 기계식 스위치는 접점이 닫히는 순간 미세한 탄성 충돌(**채터링**)으로 여러 번 끊겼다 이어질 수 있으므로 지연 필터나 무접점 센서 적용을 검토합니다.",
+            "stageState": {
+              "assetId": "fig-ch06-contact-io",
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-discrete-io-b2",
+            "anchor": "고속 펄스 열은 플립플롭으로 누적 계수하는 펄스 카운터로 읽어야 누락이 없으며, 회전 엔코더 펄스로 컨베이어 선속도를 구할 때는 롤러 둘레 \\(\\pi D\\)를 곱해 환산합니다.",
+            "prose": "주기 스캔 방식인 접점 입력은 스캔 주기보다 빠른 펄스를 놓칠 수 있으므로, 고속 펄스 신호에는 **펄스 카운터**와 **펄스 생성기**를 씁니다.\n\n- **펄스 카운터:** 기억 소자인 플립플롭으로 펄스 하나하나를 누락 없이 누적해 물체 수를 세거나(계수 응용) 일정 시간 동안의 펄스 수로 회전 속도를 계산합니다(측정 응용).\n- **펄스 생성기:** 컴퓨터가 지정한 개수(회전각)와 주파수(회전속도)로 펄스 열을 출력해 스텝모터 등을 구동합니다.\n\n엔코더가 재는 것은 축의 회전 속도이므로, 컨베이어 벨트의 **선속도**가 필요할 때는 초당 회전수 \\(n\\)에 롤러 둘레를 곱해 \\(v = \\pi D n\\)으로 환산해야 합니다.",
+            "stageState": {
+              "assetId": "causal-ch06-hardware",
+              "step": 3
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-ch06-contact-io",
+            "kind": "illustrative",
+            "title": "이산 입력 두 갈래 — 접점 스캔과 펄스 계수",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 3.5 640 393.0' role='img' aria-label='위쪽 경로는 열림(0)과 닫힘(1) 스위치 접점 4채널을 주기 스캔 클럭으로 읽어 컴퓨터 메모리 비트 레지스터 0 1 1 0에 갱신하는 접점 입력 인터페이스다. 아래쪽 경로는 스캔 주기보다 빠른 고속 펄스 열의 누락을 막기 위해 플립플롭 누적 카운터로 계수해 컴퓨터로 넘기는 펄스 카운터를 대비한다.'><text x='320.0' y='22.0' font-size='18.0' fill='#1f2933' text-anchor='middle' font-weight='700' data-emph='title'>주기 스캔 접점 입력과 고속 펄스 카운터 대비</text><rect x='14.0' y='46.0' width='612.0' height='188.0' rx='10' fill='#eaf4fb' stroke='#0072B2' stroke-width='1.8'/><text x='32.0' y='74.0' font-size='15.75' fill='#0072B2' text-anchor='start' font-weight='700'>① 접점 입력 인터페이스 (저속 스위치 · 주기 스캔)</text><line x1='34.0' y1='104.0' x2='68.0' y2='104.0' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><circle cx='70.0' cy='104.0' r='3.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><circle cx='104.0' cy='104.0' r='3.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><line x1='73.0' y1='102.0' x2='98.0' y2='91.0' stroke='#D55E00' stroke-width='2.2' stroke-linecap='round'/><line x1='107.0' y1='104.0' x2='146.0' y2='104.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='round'/><text x='166.0' y='110.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>0</text><line x1='34.0' y1='136.0' x2='68.0' y2='136.0' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><circle cx='70.0' cy='136.0' r='3.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><circle cx='104.0' cy='136.0' r='3.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><line x1='73.0' y1='136.0' x2='101.0' y2='136.0' stroke='#009E73' stroke-width='2.6' stroke-linecap='round'/><line x1='107.0' y1='136.0' x2='146.0' y2='136.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='round'/><text x='166.0' y='142.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>1</text><line x1='34.0' y1='168.0' x2='68.0' y2='168.0' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><circle cx='70.0' cy='168.0' r='3.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><circle cx='104.0' cy='168.0' r='3.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><line x1='73.0' y1='168.0' x2='101.0' y2='168.0' stroke='#009E73' stroke-width='2.6' stroke-linecap='round'/><line x1='107.0' y1='168.0' x2='146.0' y2='168.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='round'/><text x='166.0' y='174.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>1</text><line x1='34.0' y1='200.0' x2='68.0' y2='200.0' stroke='#3a4252' stroke-width='2.0' stroke-linecap='round'/><circle cx='70.0' cy='200.0' r='3.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><circle cx='104.0' cy='200.0' r='3.0' fill='#ffffff' stroke='#3a4252' stroke-width='1.4'/><line x1='73.0' y1='198.0' x2='98.0' y2='187.0' stroke='#D55E00' stroke-width='2.2' stroke-linecap='round'/><line x1='107.0' y1='200.0' x2='146.0' y2='200.0' stroke='#3a4252' stroke-width='1.8' stroke-linecap='round'/><text x='166.0' y='206.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>0</text><line x1='188.0' y1='152.0' x2='222.8' y2='152.0' stroke='#0072B2' stroke-width='2.0' stroke-linecap='butt'/><path d='M232.00 152.00 L222.80 156.20 L222.80 147.80 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><rect x='234.0' y='114.0' width='140.0' height='76.0' rx='8' fill='#ffffff' stroke='#0072B2' stroke-width='1.8'/><text x='304.0' y='146.0' font-size='15.75' fill='#0072B2' text-anchor='middle' font-weight='700'>접점 입력</text><text x='304.0' y='174.0' font-size='15.75' fill='#3a4252' text-anchor='middle'>버퍼 · 스캔</text><text x='304.0' y='102.0' font-size='15.75' fill='#5b6472' text-anchor='middle' font-weight='700'>주기 스캔 클럭</text><line x1='376.0' y1='152.0' x2='412.8' y2='152.0' stroke='#0072B2' stroke-width='2.0' stroke-linecap='butt'/><path d='M422.00 152.00 L412.80 156.20 L412.80 147.80 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='517.0' y='104.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>메모리 비트 레지스터</text><rect x='424.0' y='120.0' width='186.0' height='64.0' rx='8' fill='#ffffff' stroke='#1f2933' stroke-width='1.8'/><rect x='436.0' y='132.0' width='37.0' height='40.0' rx='5' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.4'/><text x='454.5' y='158.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>0</text><rect x='477.0' y='132.0' width='37.0' height='40.0' rx='5' fill='#e5f6f0' stroke='#009E73' stroke-width='1.4'/><text x='495.5' y='158.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>1</text><rect x='518.0' y='132.0' width='37.0' height='40.0' rx='5' fill='#e5f6f0' stroke='#009E73' stroke-width='1.4'/><text x='536.5' y='158.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>1</text><rect x='559.0' y='132.0' width='37.0' height='40.0' rx='5' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.4'/><text x='577.5' y='158.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>0</text><rect x='14.0' y='252.0' width='612.0' height='140.0' rx='10' fill='#fdf0e7' stroke='#D55E00' stroke-width='1.8'/><text x='32.0' y='280.0' font-size='15.75' fill='#D55E00' text-anchor='start' font-weight='700'>② 플립플롭 펄스 카운터 (고속 엔코더 · 누락 방지)</text><rect x='32.0' y='300.0' width='144.0' height='72.0' rx='6' fill='#ffffff' stroke='#D55E00' stroke-width='1.5'/><text x='104.0' y='324.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>고속 펄스 열</text><path d='M44 358 L54 358 L54 338 L66 338 L66 358 L78 358 L78 338 L90 338 L90 358 L102 358 L102 338 L114 338 L114 358 L126 358 L126 338 L138 338 L138 358 L160 358' fill='none' stroke='#D55E00' stroke-width='2.0' stroke-linejoin='round'/><line x1='178.0' y1='336.0' x2='214.8' y2='336.0' stroke='#D55E00' stroke-width='2.2' stroke-linecap='butt'/><path d='M224.00 336.00 L214.80 340.30 L214.80 331.70 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect x='226.0' y='300.0' width='174.0' height='72.0' rx='8' fill='#ffffff' stroke='#D55E00' stroke-width='1.8'/><text x='313.0' y='329.0' font-size='15.75' fill='#D55E00' text-anchor='middle' font-weight='700'>플립플롭 카운터</text><text x='313.0' y='356.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>실시간 누적 계수</text><line x1='402.0' y1='336.0' x2='436.8' y2='336.0' stroke='#D55E00' stroke-width='2.2' stroke-linecap='butt'/><path d='M446.00 336.00 L436.80 340.30 L436.80 331.70 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect x='448.0' y='300.0' width='162.0' height='72.0' rx='8' fill='#ffffff' stroke='#1f2933' stroke-width='1.8'/><text x='529.0' y='329.0' font-size='15.75' fill='#1f2933' text-anchor='middle' font-weight='700'>컴퓨터 읽기</text><text x='529.0' y='356.0' font-size='15.75' fill='#009E73' text-anchor='middle' font-weight='700'>펄스 누락 0건</text></svg>",
+            "groundClass": "process"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pit-ch06-contact-vs-pulse",
+            "note": "「접점 입력 인터페이스와 펄스 카운터는 같은 일을 하는 장치다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 접점 입력은 정해진 주기로 상태를 스캔하므로 그 주기보다 빠르게 여러 번 바뀌는 신호를 놓칠 수 있습니다. 이렇게 믿기 쉬운 까닭은 둘 다 on/off 신호를 받아들이는 입력 장치라 겉보기에 같기 때문입니다. 바르게 보면 **펄스 카운터는 플립플롭으로 펄스 하나하나를 누적해 세므로 빠른 신호도 놓치지 않습니다.**",
+            "belief": "「접점 입력 인터페이스와 펄스 카운터는 같은 일을 하는 장치다」",
+            "refute": "접점 입력은 정해진 주기로 상태를 스캔하므로 그 주기보다 빠르게 여러 번 바뀌는 신호를 놓칠 수 있습니다.",
+            "why": "둘 다 on/off 신호를 받아들이는 입력 장치라 겉보기에 같기 때문입니다.",
+            "model": "**펄스 카운터는 플립플롭으로 펄스 하나하나를 누적해 세므로 빠른 신호도 놓치지 않습니다.**"
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch06-dio-01",
+            "title": "다중 접점 그룹이 표현하는 이산 상태 수",
+            "prompt": "열림/닫힘 상태만 갖는 접점 넷을 하나의 그룹으로 묶어 닫힌 개수를 읽으면 몇 가지 이산 값을 구별할 수 있나요?",
+            "answer": "0개부터 4개까지 총 5가지 이산 값을 구별할 수 있습니다(접점 하나만 쓰면 2가지뿐입니다)."
+          },
+          {
+            "id": "wu-ch06-dio-02",
+            "title": "스위치 채터링이 고속 입력에서 만드는 오계수",
+            "prompt": "기계식 푸시버튼을 한 번 눌렀는데 고속 입력 단자의 계수값이 여러 번 올라가는 물리적 원인과 대책은 무엇인가요?",
+            "answer": "금속 접점이 닫히는 순간 탄성 충돌로 전류가 수차례 단속되는 채터링 때문이며, 접점 떨림 시간보다 긴 지연 필터나 무접점 센서로 해결합니다."
+          },
+          {
+            "id": "wu-ch06-dio-03",
+            "title": "같은 펄스 수를 더 짧은 시간에 기록한 벨트의 선속력",
+            "prompt": "롤러 지름과 회전당 펄스 수가 같고 미끄럼이 없는 두 컨베이어가 서로 다른 시간 동안 같은 수의 엔코더 펄스를 기록했다면 어느 쪽 평균 선속력이 더 빠른가요?",
+            "answer": "더 짧은 시간에 같은 펄스 수를 기록한 벨트가 더 빠릅니다. 같은 펄스 수는 같은 이동거리를 뜻하기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "고속 엔코더 인터페이스 선택과 회전→선속도 환산",
+          "prompt": "고속 회전 엔코더 신호 입력 장치 선정과, 펄스 계수 결과에서 벨트 선속도를 얻는 순서를 고르시오.",
+          "slot1Label": "① 초당 수백 펄스가 들어오는 고속 로터리 엔코더에 알맞은 이산 입력 장치",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "플립플롭으로 펄스를 하나씩 누적해 스캔 사이 누락을 막는 펄스 카운터"
+            },
+            {
+              "id": "b",
+              "label": "주기적으로 접점 상태만 훑는 일반 접점 입력 인터페이스"
+            },
+            {
+              "id": "c",
+              "label": "연속 전압을 이산화하는 고비트 ADC"
+            }
+          ],
+          "slot2Label": "② 측정 시간 \\(\\Delta t\\) 동안 펄스 수 \\(N_p\\)(회전당 \\(P_r\\)펄스)에서 지름 \\(D\\) 롤러 벨트 선속도를 구하는 순서",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "펄스 주파수 \\(\\frac{N_p}{\\Delta t}\\)를 \\(P_r\\)로 나눠 초당 회전수 \\(n\\)을 구한 뒤 롤러 둘레 \\(\\pi D\\)를 곱함"
+            },
+            {
+              "id": "y",
+              "label": "측정 시간 \\(\\Delta t\\) 동안 계수한 총 펄스 수 \\(N_p\\)를 회전당 펄스 수 \\(P_r\\)로 환산하지 않은 채 롤러 지름 \\(D\\)만 바로 곱해 선속도로 사용"
+            },
+            {
+              "id": "z",
+              "label": "엔코더의 회전당 펄스 수 \\(P_r\\)을 구동 롤러의 둘레 \\(\\pi D\\)로 나눈 뒤 측정 시간 \\(\\Delta t\\)를 그대로 곱해 벨트 선속도로 사용"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "빠른 펄스는 플립플롭 누적형 펄스 카운터로 읽고, 초당 회전수에 롤러 둘레 \\(\\pi D\\)를 곱해 선속도로 환산합니다.",
+          "errMsg": "접점 입력은 주기 스캔이라 빠른 펄스를 놓치며, 엔코더 회전수를 선속도로 바꿀 때는 반드시 둘레 \\(\\pi D\\)를 곱해야 합니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": [
+      {
+        "id": "f-ch06-motor-operating-point",
+        "sectionRef": "sec-motors",
+        "kind": "derivation",
+        "topic": "액추에이터",
+        "name": "DC 서보모터의 토크식과 부하식을 합쳐 동작점을 구한다",
+        "latex": "\\omega = \\frac{K_t V_{in}}{K_L R_a + K_t K_v}",
+        "appliesTo": "DC 서보모터가 각속도에 비례하는 부하(\\(T_L = K_L \\omega\\))를 구동할 때, 정상상태에서 안정되는 회전각속도를 구하는 상황.",
+        "assumptions": [
+          "전기자 저항 \\(R_a\\)와 상수 \\(K_t\\), \\(K_v\\)는 일정합니다",
+          "부하 토크는 각속도에 비례하는 \\(T_L = K_L \\omega\\) 형태입니다"
+        ],
+        "variables": {
+          "Vin": "입력(단자) 전압, V",
+          "Ia": "전기자 전류, A",
+          "Ra": "전기자 저항, Ω",
+          "Kt": "토크상수, \\(\\mathrm{N\\cdot m/A}\\)",
+          "Kv": "전압상수, \\(\\mathrm{V/(rad/s)}\\)",
+          "Eb": "역기전력, V",
+          "T": "모터 토크, \\(\\mathrm{N\\cdot m}\\)",
+          "TL": "부하 토크, \\(\\mathrm{N\\cdot m}\\)",
+          "KL": "부하 비례상수, \\(\\mathrm{N\\cdot m/(rad/s)}\\)",
+          "omega": "회전각속도, \\(\\mathrm{rad/s}\\)"
+        },
+        "derivationSteps": [
+          {
+            "text": "모터 토크는 전기자 전류에 비례합니다.",
+            "equations": [
+              "T = K_t I_a"
+            ]
+          },
+          {
+            "text": "회전자가 돌기 시작하면 회전자 자신이 역기전력을 만들어 내고, 이것이 실제로 흐르는 전류를 깎아 냅니다.",
+            "equations": [
+              "E_b = K_v \\omega",
+              "I_a = \\frac{V_{in} - E_b}{R_a}"
+            ]
+          },
+          {
+            "text": "두 식을 합치면, 각속도가 커질수록 토크가 줄어드는 모터의 토크-속도 관계식이 나옵니다.",
+            "equations": [
+              "T = K_t \\frac{V_{in} - K_v \\omega}{R_a}"
+            ]
+          },
+          {
+            "text": "모터 토크와 부하 토크가 같아지는 지점이 정상상태 동작점입니다.",
+            "equations": [
+              "K_t \\frac{V_{in} - K_v \\omega}{R_a} = K_L \\omega"
+            ]
+          },
+          {
+            "text": "확인 – ω에 대해 정리하면 동작점 각속도가 나오고, 부하(\\(K_L\\))나 저항이 크면 속도가 낮아집니다.",
+            "equations": [
+              "\\omega = \\frac{K_t V_{in}}{K_L R_a + K_t K_v}"
+            ]
+          }
+        ],
+        "notes": "역기전력(\\(K_v \\omega\\))이 클수록 전류와 토크가 줄고, 이 식은 그 균형이 이루어지는 정상상태 각속도입니다."
+      },
+      {
+        "id": "f-ch06-stepper-motor",
+        "sectionRef": "sec-motors",
+        "kind": "derivation",
+        "topic": "스텝모터 펄스 제어",
+        "name": "스텝각에서 필요 펄스 수와 펄스 주파수를 구한다",
+        "latex": [
+          "n_p = \\frac{360^\\circ}{\\alpha} R_{\\mathrm{rev}}",
+          "f_p = \\frac{N n_s}{60}"
+        ],
+        "appliesTo": "스텝각이 정해진 스텝모터를 목표 회전수만큼 돌리거나 목표 회전속도(rev/min)로 구동할 때.",
+        "assumptions": [
+          "부하 토크가 유지 토크·동적 토크 한계 안에 있어 탈조(step loss)가 발생하지 않습니다",
+          "하프스텝·마이크로스텝이 아닌 기본 풀스텝 구동 기준입니다"
+        ],
+        "variables": {
+          "\\alpha": "스텝각, °/step",
+          "n_s": "1회전당 스텝 수, steps/rev",
+          "n_p": "필요 총 펄스 수, pulses",
+          "N": "목표 회전속도, rev/min",
+          "f_p": "펄스 주파수, Hz (pulses/s)"
+        },
+        "derivationSteps": [
+          {
+            "text": "1회전(360°)을 한 번의 펄스로 도는 스텝각으로 나누면 1회전당 필요한 스텝 수가 정해집니다.",
+            "equations": [
+              "n_s = \\frac{360^\\circ}{\\alpha}"
+            ]
+          },
+          {
+            "text": "총 회전각이 R_rev 회전이면 필요한 펄스 수는 1회전당 스텝 수에 회전수를 곱한 값입니다.",
+            "equations": [
+              "n_p = n_s R_{\\mathrm{rev}}"
+            ]
+          },
+          {
+            "text": "회전속도 N(rev/min)을 초당 회전수로 바꾸기 위해 60으로 나눈 뒤 n_s를 곱하면 초당 펄스 수(주파수)가 나옵니다.",
+            "equations": [
+              "f_p = \\frac{N}{60} n_s = \\frac{N n_s}{60}"
+            ]
+          },
+          {
+            "text": "확인 – \\(\\alpha = 1.8^\\circ\\)이면 \\(n_s = 200\\)이고, \\(N = 360\\,\\mathrm{rev/min}\\)일 때 \\(f_p = 1{,}200\\,\\mathrm{Hz}\\)입니다.",
+            "equations": [
+              "\\frac{360 \\times 200}{60} = 1{,}200\\,\\mathrm{Hz}"
+            ]
+          }
+        ],
+        "notes": "리드스크류와 직결된 테이블 이송에서는 1회전당 이송 거리(피치)로 총 거리를 먼저 회전수로 바꾼 뒤 같은 식을 적용합니다."
+      },
+      {
+        "id": "f-ch06-hydraulic-cylinder",
+        "sectionRef": "sec-mechanisms",
+        "kind": "derivation",
+        "topic": "유압·공압 실린더",
+        "name": "전진·후진 유효 단면적으로 실린더 속도와 추력을 구한다",
+        "latex": [
+          "v_f = \\frac{Q}{A_f}, \\quad F_f = p A_f",
+          "v_r = \\frac{Q}{A_r}, \\quad F_r = p A_r"
+        ],
+        "appliesTo": "내경과 로드 지름, 공급 압력·유량이 주어진 복동 유압 실린더의 전진·후진 성능을 비교할 때.",
+        "assumptions": [
+          "작동유는 비압축성 유체로 봅니다(체적 유량 보존)",
+          "실링 마찰과 배관 압력 손실은 무시한 이론 최대값입니다"
+        ],
+        "variables": {
+          "D": "실린더 내경, mm",
+          "d": "피스톤 로드 지름, mm",
+          "p": "공급 압력, MPa (N/mm²)",
+          "Q": "공급 유량, mm³/s",
+          "A_f, A_r": "전진·후진 유효 단면적, mm²"
+        },
+        "derivationSteps": [
+          {
+            "text": "전진 행정에서는 피스톤 전체 면적이 유압을 받습니다.",
+            "equations": [
+              "A_f = \\frac{\\pi}{4} D^2"
+            ]
+          },
+          {
+            "text": "후진 행정에서는 피스톤 로드가 차지하는 면적이 빠지므로 유효 단면적이 더 작아집니다.",
+            "equations": [
+              "A_r = \\frac{\\pi}{4}(D^2 - d^2)"
+            ]
+          },
+          {
+            "text": "연속 방정식과 압력 정의로 각 행정의 이론 최대 속도와 최대 추력을 냅니다.",
+            "equations": [
+              "v = \\frac{Q}{A}, \\qquad F = p A"
+            ]
+          },
+          {
+            "text": "검산 – 두 식을 곱하면 면적이 소거되어 전진·후진 모두 같은 유압 동력이 보존됩니다.",
+            "equations": [
+              "F_f v_f = F_r v_r = p Q"
+            ]
+          }
+        ],
+        "notes": "단위 환산 팁: \\(1\\,\\mathrm{MPa} = 1\\,\\mathrm{N/mm^2}\\)이므로 압력(MPa)과 면적(mm²)을 곱하면 바로 힘(N)이 나옵니다."
+      },
+      {
+        "id": "f-ch06-adc-resolution",
+        "sectionRef": "sec-adc",
+        "kind": "derivation",
+        "topic": "신호 변환",
+        "name": "비트 수에서 ADC의 분해능과 양자화 오차를 구한다",
+        "latex": "R_{ADC} = \\frac{L}{2^n - 1}",
+        "appliesTo": "n비트 ADC가 풀스케일 범위 L을 몇 단계로 나누는지, 그리고 그 양자화가 만드는 최대 오차를 구하는 상황.",
+        "assumptions": [
+          "ADC는 풀스케일 범위 L을 균일한 간격으로 나눕니다",
+          "입력 신호는 그 범위 안에 있습니다"
+        ],
+        "variables": {
+          "n": "비트 수",
+          "Nq": "양자화 레벨 수",
+          "L": "풀스케일 범위, V",
+          "R_{ADC}": "분해능(양자화 간격), V"
+        },
+        "derivationSteps": [
+          {
+            "text": "레벨 수는 n비트 레지스터가 표현할 수 있는 값의 개수입니다.",
+            "equations": [
+              "N_q = 2^n"
+            ]
+          },
+          {
+            "text": "그 단계 수로 전체 범위를 나누면 한 단계의 간격, 즉 분해능이 나옵니다.",
+            "equations": [
+              "R_{ADC} = \\frac{L}{N_q - 1}"
+            ]
+          },
+          {
+            "text": "입력값은 가장 가까운 단계로 반올림되므로, 최악의 경우 실제 값과 그 단계 사이의 차이가 간격의 절반까지 벌어집니다.",
+            "equations": [
+              "\\text{양자화 오차} = \\pm \\frac{R_{ADC}}{2}"
+            ]
+          },
+          {
+            "text": "확인 – n이 늘면 \\(N_q\\)가 커져 \\(R_{ADC}\\)와 오차가 작아지는 대신 변환 시간이 늘어납니다.",
+            "equations": []
+          }
+        ],
+        "notes": "분해능은 비트 수로 정해지지만, 비트 수를 늘리면 변환 시간도 늘어 정밀도와 속도가 서로를 깎아 먹습니다."
+      },
+      {
+        "id": "f-ch06-summary",
+        "kind": "summary",
+        "topic": "액추에이터와 신호 변환 정리",
+        "name": "모터 동작점, 스텝모터, 실린더, ADC 분해능",
+        "appliesTo": "문항이 모터 속도, 스텝 수, 실린더 속도와 힘, ADC 단계 중 무엇을 묻는지부터 보고 식을 고를 때",
+        "latex": [
+          "T = K_t I_a, \\quad E_b = K_v \\omega, \\quad I_a = \\frac{V_{in} - E_b}{R_a}",
+          "\\omega = \\frac{K_t V_{in}}{K_L R_a + K_t K_v}",
+          "\\alpha = \\frac{360}{n_s}, \\quad N = \\frac{60 f_p}{n_s}",
+          "v = \\frac{Q}{A}, \\quad F = pA",
+          "N_q = 2^n, \\quad R_{ADC} = \\frac{L}{N_q - 1}"
+        ],
+        "variables": {
+          "n_s": "한 바퀴의 스텝 수",
+          "f_p": "펄스 주파수, Hz"
+        },
+        "derivationSteps": [
+          "DC 서보모터는 토크식, 역기전력식, 전류식을 부하식과 맞세워 동작점 각속도를 냅니다.",
+          "스텝모터는 스텝각으로 한 바퀴 스텝 수를, 펄스 주파수로 회전 속도를 냅니다.",
+          "실린더는 유량과 단면적으로 속도를, 압력과 단면적으로 힘을 내고, ADC 는 비트 수로 레벨 수와 분해능을 냅니다."
+        ],
+        "assumptions": [
+          "서보모터의 부하 토크는 각속도에 비례합니다",
+          "ADC 는 풀스케일 범위를 균일한 간격으로 나눕니다"
+        ],
+        "notes": "유도는 동작점과 ADC 분해능 두 카드가 맡습니다. 이 카드는 문항이 **무엇을 묻는지부터 보고 어느 식으로 갈지 고르는 자리**입니다."
+      }
+    ]
+  },
+  "practice": [
+    {
+      "id": "prac-ch06-sec-motors",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "section": "sec-motors",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "스텝각이 1.8°인 스텝모터는 한 바퀴에 몇 스텝을 도나요?",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: n_s · 조건: \\alpha = 1.8°\nn_s = \\frac{360°}{\\alpha} = \\frac{360}{1.8} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "스텝각 식을 n_s 에 대해 뒤집습니다",
+          "answer": "200스텝",
+          "explanation": "펄스 200개를 받으면 한 바퀴를 돕니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "나눗셈 한 번이라 그림이 계산을 바꾸지 않는다.",
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "prac-ch06-sec-mechanisms",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "section": "sec-mechanisms",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "단면적 0.01 m² 인 실린더에 유량 0.002 \\(\\mathrm{m^3/s}\\) 를 넣으면 피스톤 속도는 얼마인가요?",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: v · 조건: A = 0.01\\ \\mathrm{m^2},\\ Q = 0.002\\ \\mathrm{m^3/s}\nv = \\frac{Q}{A} = \\frac{0.002}{0.01} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "유량을 단면적으로 나눕니다",
+          "answer": "0.2\\,\\mathrm{m/s}",
+          "explanation": "유량이 두 배면 속도도 두 배입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "나눗셈 한 번이라 그림이 계산을 바꾸지 않는다.",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "prac-ch06-sec-adc",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "section": "sec-adc",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "8비트 ADC 의 양자화 레벨 수 N_q 를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: N_q · 조건: n = 8\\ \\text{비트}\nN_q = 2^n = 2^8 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "2를 여덟 번 곱합니다",
+          "answer": "256",
+          "explanation": "8비트 레지스터가 나타낼 수 있는 값의 개수입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-ch06-adc-resolution"
+      ],
+      "noDiagramReason": "거듭제곱 한 번이라 그림이 계산을 바꾸지 않는다.",
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "prac-ch06-sec-dac",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "section": "sec-dac",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "기준 전압이 8 V 인 DAC 에서 레지스터의 첫 비트만 1이면 복호화된 출력 전압은 얼마인가요?",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: E_o · 조건: E_{ref} = 8\\,\\mathrm{V},\\ B_1 = 1,\\ B_2=\\cdots=B_n=0\nE_o = 8 \\times \\frac{1}{2} = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "첫 비트는 기준 전압의 절반을 맡습니다",
+          "answer": "4 V",
+          "explanation": "나머지 비트가 0이라 더할 몫이 없습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "곱셈 한 번이라 그림이 계산을 바꾸지 않는다.",
+      "objectives": [
+        "lo5"
+      ]
+    },
+    {
+      "id": "prac-ch06-operating-point",
+      "stage": "process_fill",
+      "difficulty": "intermediate",
+      "prompt": "DC 서보모터가 K_t = 0.1 \\(\\mathrm{N\\cdot m/A}\\), K_v = 0.1 \\(\\mathrm{V\\cdot s/rad}\\), R_a = 2 Ω 이고 V_in = 24 V 로 구동됩니다. 부하 토크는 T_L = K_L ω 이고 K_L = 0.02 \\(\\mathrm{N\\cdot m/(rad/s)}\\) 입니다. 정상상태 동작 각속도와 그때의 토크를 구하시오.",
+      "section": "sec-motors",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "diagrams": [],
+      "solutionTemplate": "표:\n| 구분 | 기호 | 값 |\n| 모터 상수 | \\(K_{t},\\,K_{v}\\) | \\(0.10\\,\\mathrm{N\\cdot m/A},\\;0.10\\,\\mathrm{V\\cdot s/rad}\\) |\n| 전기자·입력 | \\(R_{a},\\,V_{\\mathrm{in}}\\) | \\(2.0\\,\\Omega,\\;24\\,\\mathrm{V}\\) |\n| 부하 계수 | \\(K_{L}\\) | \\(0.020\\,\\mathrm{N\\cdot m/(rad/s)}\\) |\n구할 것: \\(\\omega\\;[\\mathrm{rad/s}]\\), \\(T\\;[\\mathrm{N\\cdot m}]\\)\n기호: \\(K_{t}\\): 토크 상수, \\(K_{v}\\): 역기전력 상수, \\(K_{L}\\): 부하 계수\nK_L R_a + K_t K_v = 0.020 \\times 2.0 + 0.10 \\times 0.10 = ___BLANK_1___\n\\omega = \\frac{K_t V_{in}}{K_L R_a + K_t K_v} = \\frac{0.10 \\times 24}{0.050} = ___BLANK_2___\nT = K_L \\omega = 0.020 \\times ___@BLANK_2___ = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "두 곱을 각각 낸 뒤 더합니다",
+          "answer": "0.0500",
+          "explanation": "\\(0.040 + 0.010 = 0.050\\)입니다. 부하 쪽 몫이 모터 쪽 몫의 네 배라, 이 동작점은 부하가 지배합니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "분자는 2.4 입니다",
+          "answer": "48.0\\,\\mathrm{rad/s}",
+          "explanation": "\\(\\frac{2.4}{0.050} = 48.0\\,\\mathrm{rad/s}\\) 입니다. 부하가 무거워지면(K_L 이 커지면) 분모가 커져 속도가 떨어집니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "동작점에서는 모터 토크와 부하 토크가 같습니다",
+          "answer": "0.960\\,\\mathrm{N\\cdot m}",
+          "explanation": "부하식으로 냈지만 모터식 \\(T = K_t\\frac{V_{in} - K_v\\omega}{R_a}\\) 로 내도 같은 값이어야 합니다 — 그것이 동작점의 정의입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-ch06-motor-operating-point"
+      ],
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "prac-ch06-adc-resolution",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "section": "sec-adc",
+      "ramp": 2,
+      "promptLanguage": "ko",
+      "lintWaivers": {
+        "calculator-free-first-rung": "10 을 4095 로 나누는 분해능은 필산으로 나누면 소수 넷째 자리까지 끌려 나온다 — 암산으로 끝나는 레벨 수 대입은 절 예제 prac-ch06-sec-adc 가 맡는다"
+      },
+      "prompt": "12비트 ADC 의 입력 범위가 0~10 V 입니다. 양자화 레벨 수, 분해능, 최악의 양자화 오차를 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "조건: \\(n = 12\\,\\mathrm{bit}\\), \\(L = 10\\,\\mathrm{V}\\)\n구할 것: \\(N_{q}\\), \\(R_{\\mathrm{ADC}}\\;[\\mathrm{mV}]\\), \\(\\pm \\frac{R_{\\mathrm{ADC}}}{2}\\;[\\mathrm{mV}]\\)\n기호: \\(N_{q}\\): 양자화 레벨 수 · \\(R_{\\mathrm{ADC}}\\): ADC 분해능\nN_q = 2^n = 2^{12} = ___BLANK_1___\nR_{ADC} = \\frac{L}{N_q - 1} = \\frac{10}{4095} = ___BLANK_2___\n\\text{양자화 오차} = \\pm\\frac{R_{ADC}}{2} = ___BLANK_3___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "2의 12제곱입니다",
+          "answer": "4096",
+          "explanation": "레지스터가 표현할 수 있는 값의 **개수**입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "분모는 4096이 아닙니다",
+          "answer": "2.44 mV",
+          "explanation": "간격의 개수는 점의 개수보다 하나 적습니다 — 4096이 아니라 4095로 나눕니다. \\(\\frac{10}{4095} = 2.44\\) mV 입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "가장 가까운 단계로 반올림되므로 최악은 간격의 절반입니다",
+          "answer": "±1.221 mV",
+          "explanation": "\\(\\pm\\frac{2.442}{2} = \\pm1.221\\) mV 입니다. 비트를 하나 늘리면 이 값이 절반이 되는 대신 변환 시간이 늘어납니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [
+        "f-ch06-adc-resolution"
+      ],
+      "objectives": [
+        "lo4"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch06-q01",
+      "difficulty": "basic",
+      "prompt": "열처리 라인에서 네 측정 장치를 사용합니다. (a) 로 벽 온도를 감시하는 열전대, (b) 담금질 기름조 온도를 감시하는 서미스터, (c) 팰릿이 하역 정지점에 닿았는지 감지하는 리미트 스위치, (d) 컨베이어 구동축 회전 위치를 보고하는 광학 로터리 엔코더입니다. (a)와 (b)를 능동·수동 센서로, (c)와 (d)를 이진·디지털 이산 센서로 분류하고 각각 한 문장으로 근거를 쓰시오.",
+      "answer": "(a) 열전대는 능동 센서: 로 벽의 온도 차이만으로 외부 전원 없이 스스로 작은 전압을 만들어 냅니다\n\n(b) 서미스터는 수동 센서: 외부에서 전류를 흘려 줘야 저항 변화를 전기 신호로 읽어낼 수 있습니다\n\n(c) 리미트 스위치는 이진(binary) 센서: 접점이 열리거나 닫히는 on/off 신호만 냅니다\n\n(d) 광학 로터리 엔코더는 디지털 센서: 셀 수 있는 펄스 열로 축의 회전 위치를 냅니다",
+      "solutionOutline": [
+        "(a) 열전대는 외부 전원 없이 온도 차로 스스로 기전력을 발생시키므로 능동 센서입니다.",
+        "(b) 서미스터는 외부 전원을 걸어 저항 변화를 읽어야 하므로 수동 센서입니다.",
+        "(c) 리미트 스위치는 열림·닫힘의 on/off 상태만 출력하므로 이진(binary) 이산 센서입니다.",
+        "(d) 광학 로터리 엔코더는 셀 수 있는 펄스 열을 출력하므로 디지털 이산 센서입니다."
+      ],
+      "noDiagramReason": "네 장면 모두 판정에 쓰이는 단서(외부 전원 필요 여부, 신호의 형태)가 문장에 이미 정확히 서술되어 있어, 그림이 새로운 정보를 더하지 않는다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo1"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q02",
+      "difficulty": "basic",
+      "prompt": "공장에서 세 가지 액추에이터 응용을 설계합니다. (1) 정확하게 위치를 잡고 방향을 자주 바꿔야 하는 로봇 관절, (2) 매우 큰 힘을 정밀하게 제어해 가해야 하는 대형 스탬핑 프레스, (3) 분당 수십 회 빠르게 여닫히며 저비용이 중요한 픽앤플레이스 그리퍼입니다. 각 응용에 가장 알맞은 액추에이터 동력 방식(전기식, 유압식, 공압식)을 고르고 이 장의 특성을 들어 근거를 밝히시오.",
+      "answer": "(1) 전기식이 맞음: 방향 전환이 잦고 정밀한 위치 제어가 필요한 응용에 전기 서보모터가 가장 적합합니다\n\n(2) 유압식이 맞음: 압력이 높아 큰 힘을 내고 오일이 비압축성이라 속도와 힘을 정확하게 제어합니다\n\n(3) 공압식이 맞음: 장비가 상대적으로 저렴하고 반응이 빨라 저비용 고속 반복 동작에 유리합니다",
+      "solutionOutline": [
+        "세 응용이 각각 무엇을 우선하는지 먼저 정리합니다 — (1)은 정밀 위치·방향 전환, (2)는 큰 힘의 정밀 제어, (3)은 저비용·고속 반복입니다.",
+        "전기 액추에이터는 정밀한 위치·속도 제어와 잦은 방향 전환에 강하므로 (1)에 맞습니다.",
+        "유압 액추에이터는 압력이 높고 비압축성 유체 덕분에 큰 힘을 정확히 제어할 수 있으므로 (2)에 맞습니다.",
+        "공압 액추에이터는 압력은 낮지만 장비가 싸고 반응이 빠르므로 (3)에 맞습니다.",
+        "확인 — 만약 (2)에 공압을 쓰면 압력이 낮아 원하는 큰 힘을 못 내고, (3)에 유압을 쓰면 장비 비용이 과도하게 커집니다."
+      ],
+      "noDiagramReason": "판정 기준(정밀도, 힘의 크기, 속도, 비용)이 이미 문장으로 명확히 제시되어 있어, 배치나 형상을 보여 줄 필요가 없는 순수 분류 판단 문항이다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo2",
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q03",
+      "difficulty": "intermediate",
+      "prompt": "힘 센서의 아날로그 출력 범위가 0~5 V이며, ADC 분해능이 5 mV 이하가 되도록 디지털화해야 합니다. 필요한 ADC의 최소 비트 수 \\(n\\)을 구하고, 그 비트 수에서의 실제 분해능과 최대 양자화 오차를 제시하시오.",
+      "answer": "최소 비트 수: n = 10입니다\n\n분해능: 약 4.89 mV입니다\n\n최대 양자화 오차: 약 ±2.44 mV입니다",
+      "solutionOutline": [
+        "구할 것: 분해능이 5 mV 이하가 되는 가장 작은 n, 그 n 의 분해능, 최대 양자화 오차입니다.",
+        {
+          "text": "분해능 식을 거꾸로 풀어 n 의 하한을 구하고, 비트 수는 정수이므로 올립니다.",
+          "equations": [
+            "n \\ge \\log_{2}\\!\\left(\\frac{L}{R_{ADC}} + 1\\right) = \\log_{2}\\!\\left(\\frac{5}{0.005} + 1\\right) = 9.97 \\ \\Rightarrow\\ n = 10"
+          ]
+        },
+        {
+          "text": "그 n 으로 분해능과 최대 양자화 오차를 확인합니다. 9비트면 \\(\\frac{5 \\times 10^{3}}{511} = 9.78\\) mV 라 조건을 못 맞춥니다.",
+          "equations": [
+            "R_{ADC} = \\frac{L}{2^{n}-1} = \\frac{5 \\times 10^{3}}{2^{10}-1} = 4.888\\ \\mathrm{mV},\\quad \\pm\\frac{R_{ADC}}{2} = \\pm\\frac{4.888}{2} = \\pm 2.444\\ \\mathrm{mV}"
+          ]
+        }
+      ],
+      "noDiagramReason": "세 값 모두 공식에 수치를 대입하는 계산이라, 그림으로 옮길 배치나 형상이 없다.",
+      "relatedFormulas": [
+        "f-ch06-adc-resolution"
+      ],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q04",
+      "difficulty": "intermediate",
+      "prompt": "조립 셀의 유압 실린더 피스톤 단면적이 \\(0.002\\,\\mathrm{m^2}\\)입니다. 유량 \\(0.0004\\,\\mathrm{m^3/s}\\), 압력 15 MPa로 작동유가 공급될 때 (a) 피스톤 속도(\\(\\mathrm{m/s}\\))와 (b) 실린더가 낼 수 있는 힘(\\(\\mathrm{kN}\\))을 구하시오.",
+      "answer": "(a) 피스톤 속도는 0.200 \\(\\mathrm{m/s}\\)입니다. (b) 실린더가 낼 수 있는 힘은 30.0 kN입니다.",
+      "solutionOutline": [
+        "(a) 구할 것: 피스톤 속도 v, 힘 F",
+        "(a) 원식 \\(v=\\frac{Q}{A}\\) 대입: \\(v=\\frac{0.0004}{0.002}=0.200\\,\\mathrm{m/s}\\)입니다.",
+        "(b) 원식 F=pA 대입: F=15×10⁶×0.002=30.0 kN입니다.",
+        "(종합) 확인 — 단면적이 같은 실린더라도 유량을 올리면 속도가, 압력을 올리면 힘이 각각 비례해서 커진다는 것이 이 두 식의 요점입니다."
+      ],
+      "noDiagramReason": "판정에 필요한 값(단면적, 유량, 압력)이 이미 문장에 정확히 주어져 있어, 그림으로 옮겨도 계산 방법이 달라지지 않는다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q05",
+      "difficulty": "intermediate",
+      "prompt": "소형 치구를 회전시키는 스텝모터의 스텝각이 \\(1.8^\\circ\\)이며 초당 400펄스(400 Hz)를 받습니다. (a) 1회전당 스텝 수, (b) 회전속도(\\(\\mathrm{rev/min}\\)), (c) 각속도(\\(\\mathrm{rad/s}\\))를 구하시오.",
+      "answer": "(a) 한 바퀴는 200스텝입니다. (b) 회전 속도는 120.0 rev/min입니다. (c) 각속도는 약 12.57 rad/sec입니다.",
+      "solutionOutline": [
+        "(a) 구할 것: \\(n_s\\), N, ω",
+        "(a) 원식 \\(\\alpha=\\frac{360}{n_s}\\)를 뒤집어: \\(n_s=\\frac{360}{1.8}=200\\)스텝입니다.",
+        "(b) 원식 \\(N=\\frac{60 f_p}{n_s}\\) 대입: \\(N=\\frac{60\\times 400}{200}=120.0\\) rev/min입니다.",
+        "(c) 원식 \\(\\omega=\\frac{2\\pi f_p}{n_s}\\) 대입: \\(\\omega=\\frac{2\\pi\\times 400}{200}=12.57\\) rad/sec입니다.",
+        "(종합) 확인 — N을 rad/sec로 바꾼 값(\\(N\\times\\frac{2\\pi}{60}=12.57\\))이 (c)의 ω와 일치해 계산이 맞다는 것을 확인할 수 있습니다."
+      ],
+      "noDiagramReason": "세 값 모두 공식에 수치를 대입하는 계산이라, 그림으로 옮길 배치나 형상이 없다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q06",
+      "difficulty": "intermediate",
+      "prompt": "DC 서보모터의 토크상수가 \\(K_t = 0.08\\,\\mathrm{N\\cdot m/A}\\), 전압상수가 \\(K_v = 0.09\\,\\mathrm{V/(rad/s)}\\), 전기자 저항이 \\(R_a = 2\\,\\Omega\\)입니다. 단자 전압 18 V를 걸고 부하 토크가 \\(T_L = 0.006\\omega\\,\\mathrm{N\\cdot m}\\)일 때, (a) 시동 토크, (b) 동작점 각속도(\\(\\mathrm{rad/s}\\)), (c) 동작점에서 전달되는 기계적 동력(\\(\\mathrm{W}\\))을 구하시오.",
+      "answer": "(a) 시동 토크는 0.720 N-m입니다. (b) 동작점의 각속도는 75.0 rad/sec입니다. (c) 그 동작점에서 전달되는 기계적 동력은 33.8 W입니다.",
+      "solutionOutline": [
+        "(a) 모터에 걸린 전압은 전기자 저항의 전압 강하와 역기전력의 합입니다. \\(V_{\\mathrm{in}}=R_a I_a+K_v\\omega\\)에서 전류를 구하면 시동 때와 회전할 때의 토크를 같은 식으로 비교할 수 있습니다.",
+        "(a) 시동 시(ω=0) 역기전력이 없어 \\(I_a=\\frac{V_{in}}{R_a}=\\frac{18}{2.0}=9.00\\)A이고, \\(T_{\\mathrm{start}} = K_t I_a = 0.08 \\times 9 = 0.720\\,\\mathrm{N\\cdot m}\\)입니다.",
+        "(b) 원식(모터 토크 = 부하 토크를 ω로 정리): \\(\\omega=\\frac{K_t V_{in}}{R_a K_L + K_t K_v}\\)",
+        "(b) 대입: \\(\\omega=\\frac{0.08\\times 18}{2.0\\times 0.006+0.08\\times 0.09}=\\frac{1.44}{0.0192}=75.0\\) rad/sec입니다.",
+        "(c) 부하식으로 동작점 토크: \\(T_{op} = K_L \\omega = 0.006 \\times 75.0 = 0.450\\) N-m입니다.",
+        "(c) 동력은 P=T_op×ω=0.450×75.0=33.8 W입니다.",
+        "(종합) 확인 — 시동 토크(0.720 N-m)가 동작점 토크(0.450 N-m)보다 큰 것은 속도와 함께 커진 역기전력이 전류와 토크를 깎아 냈기 때문입니다."
+      ],
+      "noDiagramReason": "판정에 쓰이는 모든 값이 문장에 이미 주어져 있고, 이 문항의 핵심은 두 식(모터 토크식·부하식)을 연립하는 절차이지 형상이 아니다.",
+      "relatedFormulas": [
+        "f-ch06-motor-operating-point"
+      ],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-cp01",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "1~3절",
+        "minutes": 9,
+        "sections": [
+          "sec-sensors",
+          "sec-motors",
+          "sec-mechanisms"
+        ]
+      },
+      "prompt": "두 소문항에 답하시오. (a) 선형 온도 센서의 전달함수가 \\(S = 0.50 + 0.040 s\\)이고 출력이 3.70 V일 때 영점 오프셋, 감도, 측정 온도(\\(^\\circ\\mathrm{C}\\))를 구하시오. (b) DC 서보모터(24 V, \\(2.0\\,\\Omega\\), 토크상수 \\(0.10\\,\\mathrm{N\\cdot m/A}\\), 전압상수 \\(0.10\\,\\mathrm{V\\cdot s/rad}\\))가 비례 부하 \\(T_L = 0.015\\omega\\)와 리드 \\(5.0\\,\\mathrm{mm/rev}\\) 리드스크류를 구동할 때, 정상상태 각속도, 토크, 테이블 직선 이송속도를 구하시오.",
+      "answer": "(a) 영점 오프셋 \\(C = 0.500\\,\\mathrm{V}\\), 감도 \\(m = 0.0400\\,\\mathrm{V/^\\circ C}\\), 측정 온도 \\(s = 80.0\\,{}^\\circ\\mathrm{C}\\)입니다. (b) 동작점 각속도 \\(\\omega^* = 60.0\\,\\mathrm{rad/s}\\), 토크 \\(T^* = 0.900\\,\\mathrm{N\\cdot m}\\), 직선 이송속도 \\(v = 47.7\\,\\mathrm{mm/s}\\)입니다.",
+      "solutionOutline": [
+        "(a) 절편이 오프셋, 기울기가 감도입니다. 오프셋을 먼저 빼면 \\(s=\\frac{3.70-0.50}{0.040}=80.0\\,{}^\\circ\\mathrm{C}\\)입니다.",
+        "(b) 역기전력을 빼고 구한 전류에 토크 상수를 곱해 부하 토크와 맞춥니다. \\(0.10\\frac{24-0.10\\omega}{2.0}=0.015\\omega\\)이므로 \\(1.20=0.020\\omega\\)입니다.",
+        "(b) 토크는 \\(0.015\\times60=0.900\\,\\mathrm{N\\cdot m}\\)입니다. 한 바퀴가 \\(2\\pi\\) rad이므로 이송속도는 \\(\\frac{60}{2\\pi}\\times5.0=47.7\\,\\mathrm{mm/s}\\)입니다."
+      ],
+      "noDiagramReason": "센서 전달함수 역산과 서보모터 동작점·리드스크류 이송속도 대수 계산 문항으로 별도 도형이 필요하지 않습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "section": "sec-mechanisms",
+      "objectives": [
+        "lo1",
+        "lo2",
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-cp02",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "checkpoint": {
+        "range": "4~6절",
+        "minutes": 9,
+        "sections": [
+          "sec-adc",
+          "sec-dac",
+          "sec-discrete-io"
+        ]
+      },
+      "prompt": "두 소문항에 답하시오. (a) 10비트 ADC(총 8,000 samples/s, 입력 범위 10.0 V)가 8개 채널을 다중화할 때 채널당 샘플링율, 양자화 레벨 수, 분해능(\\(\\mathrm{mV}\\)), 최대 양자화 오차를 구하시오. (b) 6비트 DAC(기준 전압 32.0 V)에 이진 입력 `101000`이 들어오고 0.5 s 간격의 직전 두 출력이 20.0 V와 22.0 V였을 때, 복호화 전압과 1.0 s 직전의 ZOH, FOH 출력을 구하고, 접점 스캔 대신 펄스 카운터를 써야 하는 조건을 밝히시오.",
+      "answer": "(a) 채널당 샘플링율 \\(1000\\) samples/s, 양자화 레벨 수 \\(N_q = 1024\\), 분해능 \\(R_{ADC} = 9.78\\,\\mathrm{mV}\\), 최대 양자화 오차 \\(\\pm 4.89\\,\\mathrm{mV}\\)입니다. (b) 복호화 전압 \\(E_o = 20.0\\,\\mathrm{V}\\)이며, 다음 샘플 직전 ZOH 출력은 \\(22.0\\,\\mathrm{V}\\), FOH 예측 출력은 \\(24.0\\,\\mathrm{V}\\)입니다. 스캔 주기보다 빠른 고주파 펄스 열은 접점 스캔이 놓치므로 플립플롭 누적형 펄스 카운터를 써야 합니다.",
+      "solutionOutline": [
+        "(a) 채널당 초당 \\(\\frac{8{,}000}{8}=1{,}000\\)회입니다. 양 끝을 포함하는 \\(2^{10}=1{,}024\\)개 레벨 사이의 간격은 1,023개입니다. 한 간격은 \\(\\frac{10{,}000}{1{,}023}=9.78\\) mV이고 최근접 레벨로 정하면 오차 한계는 그 절반입니다.",
+        "(b) 101000의 값은 \\(32+8=40\\)입니다. DAC 출력은 \\(32.0\\times\\frac{40}{64}=20.0\\) V입니다.",
+        "(b) ZOH는 직전 값 22 V를 유지합니다. FOH는 앞선 0.5초 동안의 증가량을 한 번 더 더해 \\(22+(22-20)=24\\) V를 예측합니다."
+      ],
+      "noDiagramReason": "ADC 다중화·양자화 및 DAC 복호화·유지 수치 계산과 이산 입력 판별 문항으로 별도 도형이 필요하지 않습니다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "section": "sec-discrete-io",
+      "objectives": [
+        "lo4",
+        "lo5",
+        "lo6"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q07",
+      "difficulty": "advanced",
+      "prompt": "풀스케일 범위가 10 V인 5비트 축차 근사(SAR) ADC에 입력 신호 7.3 V가 들어옵니다. 축차 근사 절차를 추적해 5단계 각각의 비트 가중치와 누적 시험 전압, 최상위 비트부터 결정된 비트열, 그리고 최종 인코딩 전압(\\(\\mathrm{V}\\))을 구하시오.",
+      "answer": "5단계의 비트 가중치(V) — 5.0, 2.5, 1.25, 0.625, 0.3125\n\n결정한 비트(최상위부터) — 1, 0, 1, 1, 1\n\n최종 인코딩 값 — 7.1875 V\n\n입력과 직접 비교한 누적 시험 전압(V) — 5.0, 7.5, 6.25, 6.875, 7.1875",
+      "solutionOutline": [
+        "확정한 전압에 이번 비트의 가중치를 더한 값이 시험 전압입니다. 이 값이 입력 7.3 V를 넘으면 이번 비트를 지웁니다.",
+        "첫째 — 5.0 V는 입력보다 낮아 채택합니다. 남은 차이는 2.3 V입니다.",
+        "둘째 — 누적 시험 전압 5.0 + 2.5 = 7.5 V는 입력 7.3 V를 넘습니다. 잔차 비교 전압(가중치) 2.5 V가 남은 차이 2.3 V보다 크다고 판단해도 같습니다. 확정값은 5.0 V입니다.",
+        "셋째 — 5.0 + 1.25 = 6.25 V를 채택하면 1.05 V가 남습니다.",
+        "넷째 — 6.25 + 0.625 = 6.875 V를 채택하면 0.425 V가 남습니다.",
+        "다섯째 — 6.875 + 0.3125 = 7.1875 V도 입력을 넘지 않아 채택합니다.",
+        "비트가 1인 자리의 가중치만 합하면 5.0 + 1.25 + 0.625 + 0.3125 = 7.1875 V입니다.",
+        "확인하면 \\(7.3-7.1875=0.1125\\) V입니다. 이 방식은 입력을 넘지 않는 값까지 더하므로 잔차는 한 단계 \\(\\frac{10}{32}=0.3125\\) V보다 작습니다."
+      ],
+      "lintWaivers": [
+        {
+          "check": "최종답 유효숫자",
+          "reason": "축차 근사(SAR)의 시험 전압 5, 2.5, 1.25, 0.625, 0.3125 V 와 그 합인 인코딩 값 7.1875 V 는 **잰 값이 아니라 2의 거듭제곱으로 정확히 정해지는 값**이다. 유효숫자 규칙은 측정·계산 결과의 자릿수를 재는 자인데, 여기서 반올림하면 «시험 전압을 절반씩 줄인다»는 절차 자체가 안 맞고 합도 어긋난다(0.313+0.625+1.25+5.00 ≠ 7.19). 이 문항의 과제가 그 절차를 직접 따라가는 것이라 값을 흐리면 문항이 죽는다."
+        }
+      ],
+      "noDiagramReason": "5단계의 비교·차감 절차가 문장으로 이미 단계별로 추적 가능하며, 이 문항의 과제 자체가 그 절차를 직접 따라가는 것이라 그림으로 대신하면 답을 미리 보여 주게 된다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch06-q08",
+      "difficulty": "advanced",
+      "prompt": "물류센터 엔지니어가 구동 롤러(지름 0.2 m)에 장착된 로터리 엔코더로 컨베이어 벨트의 선속도를 재려 합니다. 엔코더는 롤러 1회전당 100펄스를 발생시키며, 2 s 동안 펄스 카운터가 340펄스를 계수했습니다. (a) 고속 벨트에서 엔코더 신호를 읽을 때 일반 접점 입력 인터페이스보다 펄스 카운터가 훨씬 알맞은 까닭을 설명하시오. (b) 계수 결과로 롤러의 회전속도(\\(\\mathrm{rev/min}\\))와 벨트의 선속도(\\(\\mathrm{m/s}\\))를 구하시오.",
+      "answer": "(a) 접점 입력 인터페이스의 한계: 정해진 주기로 접점 상태를 스캔하는 방식이라 그보다 빨리 바뀌는 엔코더 펄스를 스캔 사이사이에 놓칠 수 있습니다\n\n(a) 펄스 카운터의 장점: 허용 계수율과 최소 펄스 폭을 만족하면 스캔 사이에 들어온 펄스도 누적합니다.\n\n(b) 롤러의 회전 속도: 102.0 rev/min\n\n(b) 벨트의 선속도: 약 1.068 \\(\\mathrm{m/s}\\)입니다",
+      "solutionOutline": [
+        "(a) 두 장치의 동작 방식: 접점 입력은 주기적 스캔, 펄스 카운터는 순차 논리 소자에 의한 누적 계수입니다.",
+        "(a) 스캔 사이에 펄스가 시작해 끝나면 접점 입력은 그 펄스를 놓칠 수 있습니다. 전용 카운터도 허용 계수율과 최소 펄스 폭 범위에서 사용해야 합니다.",
+        "(b) 구할 것: 롤러 회전 속도 N, 벨트 선속도 v",
+        "(b) 펄스 주파수 \\(\\frac{340}{2.00}=170\\)Hz, 초당 회전수 \\(\\frac{170}{100}=1.700\\)회라 N=1.700×60=102.0 rev/min입니다.",
+        "(b) 선속도 = 초당 회전수 × 둘레: v=1.700×π×0.20=1.068 \\(\\mathrm{m/s}\\)입니다.",
+        "170 Hz라는 사실만으로 누락을 확정할 수 없습니다. 듀티비가 50 %이면 높은 구간과 낮은 구간은 각각 약 2.94 ms입니다. 입력 지연이 없는 이상적인 1 ms 스캔이라면 두 상태를 모두 읽을 수 있습니다."
+      ],
+      "noDiagramReason": "판정 대상이 두 인터페이스의 동작 방식 차이(개념)와 펄스-회전-속도 변환(계산)이라, 배치나 형상을 보여 줄 필요가 없다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "ramp": 4,
+      "objectives": [
+        "lo6"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch06-ox-01",
+        "type": "ox",
+        "claim": "영구자석 DC 서보모터에 일정한 단자 전압을 인가한 상태에서 회전 속도가 올라갈수록, 속도에 비례하는 역기전력이 커져 전기자 전류와 모터 출력 토크는 오히려 감소합니다.",
+        "prompt": "영구자석 DC 서보모터에 일정한 단자 전압을 인가한 상태에서 회전 속도가 올라갈수록, 속도에 비례하는 역기전력이 커져 전기자 전류와 모터 출력 토크는 오히려 감소합니다.",
+        "answer": "O",
+        "targetAxis": "DC 서보모터 역기전력과 토크-속도 관계",
+        "explanation": "속도 \\(\\omega\\)가 증가하면 역기전력 \\(E_b = K_v\\omega\\)가 비례하여 커지므로, 일정 단자 전압 \\(V_{\\mathrm{in}}\\)에서 전기자 전류 \\(I_a = \\frac{V_{\\mathrm{in}} - E_b}{R_a}\\)와 출력 토크 \\(T = K_t I_a\\)는 회전 속도가 오를수록 직선으로 줄어듭니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "모터가 빠르게 회전할수록 출력이 강해지므로 회전 속도가 올라가면 전기자 전류와 발생 토크도 함께 커진다고 직관적으로 오해하기 쉽습니다.",
+        "refutation": "영구자석 DC 서보모터에서는 각속도에 비례해 역기전력이 커지므로, 단자 전압이 일정하면 유효 전압차가 줄어들어 전기자 전류와 출력 토크가 회전 속도에 따라 직선으로 감소합니다."
+      },
+      {
+        "id": "ch06-ox-02",
+        "type": "ox",
+        "claim": "열전대처럼 외부 전원 없이 온도 차이만으로 스스로 작은 기전력을 만들어 내는 장치가 능동 센서이고, 외부에서 전류나 전압을 인가해야 저항 변화를 읽는 서미스터가 수동 센서입니다.",
+        "prompt": "열전대처럼 외부 전원 없이 온도 차이만으로 스스로 작은 기전력을 만들어 내는 장치가 능동 센서이고, 외부에서 전류나 전압을 인가해야 저항 변화를 읽는 서미스터가 수동 센서입니다.",
+        "answer": "O",
+        "targetAxis": "능동 센서와 수동 센서의 외부 전원 기준",
+        "explanation": "능동 센서는 물리 자극만으로 자체 신호를 발생시키므로 외부 전원이 불필요하고, 수동 센서는 외부 전원을 공급해야 출력 신호가 얻어집니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "전기 저항이 변하는 서미스터도 센서 자체의 물성이 반응하므로 외부 전원이 필요 없는 능동 센서라고 착각하기 쉽습니다.",
+        "refutation": "능동과 수동 센서의 구분 기준은 외부 보조 전원 없이 자극만으로 자체 전기 신호를 발생시키는지 여부이므로, 열전대는 능동 센서이고 외부 전류를 흘려야 전압을 읽는 서미스터는 수동 센서입니다."
+      },
+      {
+        "id": "ch06-ox-03",
+        "type": "ox",
+        "claim": "단일 ADC에 멀티플렉서로 연결하는 센서 채널 수를 늘리더라도 각 채널은 자기 차례에 ADC의 최대 샘플링 속도를 온전히 유지하므로 기존 채널의 샘플링 속도는 줄지 않습니다.",
+        "prompt": "단일 ADC에 멀티플렉서로 연결하는 센서 채널 수를 늘리더라도 각 채널은 자기 차례에 ADC의 최대 샘플링 속도를 온전히 유지하므로 기존 채널의 샘플링 속도는 줄지 않습니다.",
+        "answer": "X",
+        "targetAxis": "멀티플렉서 채널 수와 채널당 유효 샘플링 속도",
+        "explanation": "하나의 ADC를 \\(M\\)개 채널이 시분할 공유하므로 채널당 최대 샘플링 속도는 ADC 최대 속도의 \\(\\frac{1}{M}\\)로 줄어듭니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "멀티플렉서로 여러 센서를 연결해도 ADC 본체의 변환 속도 사양은 변하지 않으므로 각 채널의 샘플링 속도 역시 그대로 유지된다고 오해하기 쉽습니다.",
+        "refutation": "하나의 ADC를 여러 채널이 시분할 방식으로 나누어 쓰기 때문에, 연결 채널 수가 늘어날수록 각 채널에 할당되는 최대 샘플링 속도는 채널 수에 반비례해 줄어듭니다."
+      },
+      {
+        "id": "ch06-ox-04",
+        "type": "ox",
+        "claim": "같은 공급 압력과 유량으로 구동되는 복동 유압 실린더에서는 피스톤 로드가 차지하는 단면적 때문에 후진 행정이 전진 행정보다 속도는 빠르고 추력은 작습니다.",
+        "prompt": "같은 공급 압력과 유량으로 구동되는 복동 유압 실린더에서는 피스톤 로드가 차지하는 단면적 때문에 후진 행정이 전진 행정보다 속도는 빠르고 추력은 작습니다.",
+        "answer": "O",
+        "targetAxis": "복동 유압 실린더 전진·후진 유효 단면적 효과",
+        "explanation": "후진 유효 단면적 \\(A_r = \\frac{\\pi}{4}(D^2 - d^2) < A_f\\)이므로 \\(v = \\frac{Q}{A}\\)는 커지고 \\(F = pA\\)는 작아지며 유압 동력 \\(Fv = pQ\\)는 동일합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "전진과 후진 모두 피스톤 지름이 같은 원통 내부에서 움직이므로 유량과 압력이 같으면 속도와 추력도 동일하다고 생각하기 쉽습니다.",
+        "refutation": "후진 행정에서는 유압이 피스톤 로드 단면적을 뺀 환형 유효 면적에만 작용해 면적이 작아지므로, 동일 유량과 압력 조건에서 후진 속도는 빨라지고 추력은 작아집니다."
+      },
+      {
+        "id": "ch06-ox-05",
+        "type": "ox",
+        "claim": "풀스케일 폭이 \\(L\\)인 \\(n\\)비트 ADC의 양자화 레벨 수는 \\(2^n\\)개이지만 양끝 레벨 사이의 간격 수는 \\(2^n - 1\\)개이므로, 분해능은 \\(\\frac{L}{2^n - 1}\\)이고 최대 양자화 오차는 그 절반입니다.",
+        "prompt": "풀스케일 폭이 \\(L\\)인 \\(n\\)비트 ADC의 양자화 레벨 수는 \\(2^n\\)개이지만 양끝 레벨 사이의 간격 수는 \\(2^n - 1\\)개이므로, 분해능은 \\(\\frac{L}{2^n - 1}\\)이고 최대 양자화 오차는 그 절반입니다.",
+        "answer": "O",
+        "targetAxis": "ADC 분해능 간격 수(\\(2^n - 1\\))와 양자화 오차",
+        "explanation": "양끝을 포함하는 \\(2^n\\)개 레벨 사이의 간격은 \\(2^n - 1\\)개이며, 가장 가까운 레벨로 반올림할 때 최악 오차는 간격의 절반인 \\(\\pm\\frac{R_{\\mathrm{ADC}}}{2}\\)입니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "양자화 상태가 2의 n제곱개이므로 분해능도 전체 폭을 간격 수가 아닌 레벨 수 그대로 나누어야 한다고 계산하기 쉽습니다.",
+        "refutation": "양 끝 전압을 대표값으로 포함하는 양자화에서는 레벨 사이의 간격 수가 레벨 수보다 하나 적은 2의 n제곱 빼기 1개이므로, 분해능은 전체 폭을 그 간격 수로 나눈 값입니다."
+      },
+      {
+        "id": "ch06-ox-06",
+        "type": "ox",
+        "claim": "공압 액추에이터는 압축 공기의 응답 속도가 매우 빠르므로, 비압축성 오일을 쓰는 유압 액추에이터보다 실린더 중간 위치와 속도를 정밀하게 제어하는 데 더 유리합니다.",
+        "prompt": "공압 액추에이터는 압축 공기의 응답 속도가 매우 빠르므로, 비압축성 오일을 쓰는 유압 액추에이터보다 실린더 중간 위치와 속도를 정밀하게 제어하는 데 더 유리합니다.",
+        "answer": "X",
+        "targetAxis": "유압(비압축성) 대 공압(압축성) 제어 정밀도",
+        "explanation": "공압의 빠른 응답과 정밀 제어는 별개이며, 공기의 압축성 때문에 중간 위치·속도 정밀 제어에는 비압축성 오일을 쓰는 유압이 훨씬 유리합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "공압 실린더는 작동 응답이 빠르고 배기가 간편하므로 유압 실린더보다 중간 위치와 속도를 정밀하게 제어하는 데 유리하다고 혼동하기 쉽습니다.",
+        "refutation": "공기의 높은 압축성 때문에 부하 변화에 따라 위치가 밀리기 쉬우므로, 행정 중간 위치와 속도를 정밀하게 제어하려면 비압축성 작동유를 쓰는 유압 액추에이터가 유리합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch06-bogi-01",
+        "type": "bogi",
+        "stem": "컴퓨터-공정 인터페이스를 구성하는 ADC, DAC, 이산 입출력 하드웨어의 동작 원리에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "양 끝 전압을 모두 대표값에 포함할 때, 입력 범위가 \\(\\pm 50\\,\\mathrm{V}\\)인 8비트 ADC의 전체 풀스케일 폭은 \\(100\\,\\mathrm{V}\\)이므로 분해능은 \\(\\frac{100}{255} \\approx 0.3922\\,\\mathrm{V}\\)입니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "DAC에서 이진 레지스터 값을 아날로그 순간 전압으로 복호화하고 나면 이미 아날로그 신호이므로, 신호 유지 단계를 생략해도 액추에이터를 매끄럽게 연속 구동할 수 있습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "0이 아닌 변화율이 그대로 이어지는 구간에서 직전 두 샘플의 기울기를 연장해 다음 샘플 전 구간을 선형 외삽하는 1차 유지(FOH)는 영차 유지(ZOH)보다 변화하는 연속 신호를 가깝게 근사하지만 계산이 더 복잡합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "고속 회전축의 광학 엔코더 펄스를 측정할 때는 주기 스캔 방식인 접점 입력 인터페이스가 펄스를 놓칠 수 있으므로 플립플롭 누적 방식의 펄스 카운터를 써야 합니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄴ",
+          "ㄱ, ㄴ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄷ, ㄹ",
+          "ㄷ, ㄹ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ은 참입니다: \\(\\pm 50\\,\\mathrm{V}\\)의 폭 \\(L = 100\\,\\mathrm{V}\\)를 \\(2^8 - 1 = 255\\)로 나눈 값이 분해능입니다. ㄴ은 거짓입니다: 복호화 직후에는 샘플 순간값만 나오므로 다음 샘플까지 이어 주는 신호 유지 단계가 필수입니다. ㄷ은 참입니다: FOH는 직선 변화가 계속되면 기울기를 외삽해 정확히 잇습니다. 변화 방향이 바뀌면 오히려 오차가 커질 수 있습니다. ㄹ은 참입니다: 고속 펄스는 주기 스캔이 누락하므로 플립플롭 펄스 카운터로 누적 계수해야 합니다.",
+        "objectives": [
+          "lo4",
+          "lo5",
+          "lo6"
+        ],
+        "misconception": "DAC에서 이진 코드를 전압으로 복호화하면 곧바로 연속적인 아날로그 출력이 나오므로 별도의 신호 유지 단계는 필요 없다고 생각하기 쉽습니다.",
+        "refutation": "DAC 복호화기 출력은 샘플 시점의 순간 전압 펄스이므로 영차 유지나 1차 유지 같은 홀드 회로로 다음 샘플까지 신호를 이어 주어야 연속적인 액추에이터 구동이 가능합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch06-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "한 자동화 셀 설계안의 세 가지 판단을 검토하시오. ① 양 끝 전압을 최저·최고 코드에 대응시킨 0~5 V 힘 센서의 요구 분해능이 5 mV 이하일 때 9비트 ADC로 충분하다고 봤습니다. ② 기준 전압 10 V인 3비트 이진 DAC는 출력 레지스터가 다음 갱신까지 코드를 유지하고 복호기가 계속 구동됩니다. 이진 코드 110의 출력이 6 V이고 별도 아날로그 유지 회로가 꼭 필요하다고 봤습니다. ③ 지름 \\(D\\)인 롤러의 엔코더가 회전당 100펄스, 현재 초당 170펄스(듀티 50 %)를 냅니다. 입력 지연이 0.1 ms로 일정하고 최대 스캔 간격이 5 ms인 일반 접점 입력으로 모든 상승 에지를 셀 수 있다고 봤습니다. ① 최소 비트 수와 실제 분해능, ② 가중 이진 복호화 출력과 유지 방식, ③ 주기 스캔의 한계와 대안 및 미끄럼 없는 벨트의 선속도 환산을 각각 서술하시오.",
+        "modelAnswer": "첫째, 요구 분해능 5 mV 이하를 만족하려면 \\(\\frac{5{,}000}{2^n - 1} \\le 5\\)에서 \\(2^n \\ge 1{,}001\\), 즉 \\(n \\ge \\log_2(1{,}001) \\approx 9.97\\)이므로 정수로 올림한 최소 10비트 ADC가 필요합니다. 9비트는 \\(\\frac{5{,}000}{511} \\approx 9.78\\,\\mathrm{mV}\\)로 기준을 초과하며, 10비트일 때 분해능은 \\(\\frac{5{,}000}{1{,}023} \\approx 4.89\\,\\mathrm{mV}\\)(최대 양자화 오차 \\(\\pm 2.44\\,\\mathrm{mV}\\))로 조건을 만족합니다. 둘째, 3비트 DAC 가중 이진 복호화는 \\(E_o = E_{\\mathrm{ref}}(0.5 B_1 + 0.25 B_2 + 0.125 B_3) = 10 \\times \\frac{6}{8} = 7.5\\,\\mathrm{V}\\)이므로 6 V는 잘못된 값입니다. 출력 레지스터가 코드를 유지해 다음 갱신까지 같은 전압을 내므로 이 구조에서는 별도 아날로그 유지 회로가 필요하지 않습니다. 셋째, 한 펄스의 높은 구간과 낮은 구간은 각각 약 \\(2.94\\,\\mathrm{ms}\\)입니다. 일정한 입력 지연은 파형을 옮길 뿐이고 최대 스캔 간격이 \\(5\\,\\mathrm{ms}\\)여서 두 스캔 사이에 높은 구간이 통째로 지나갈 수 있습니다. 이 펄스 폭과 주파수를 지원하는 하드웨어 고속 카운터로 상승 에지를 누적하면 초당 \\(\\frac{170}{100}=1.7\\)회전입니다. 지름 \\(D\\)를 미터로 나타내면 벨트 선속도는 초당 \\(1.7\\pi D\\)미터입니다.",
+        "atomicCriteria": [
+          "[1점] [ADC 최소 비트 역산 교정] \\(n \\ge \\log_2(1001) \\approx 9.97\\)에서 올림해 최소 10비트 필요 → 9비트(9.78 mV)는 초과하고 10비트 분해능 4.89 mV로 요구치를 만족함을 보입니다.",
+          "[1점] [DAC 복호화·신호 유지 교정] `110`의 가중 복호화 출력이 \\(10 \\times (0.5 + 0.25) = 7.5\\,\\mathrm{V}\\)임을 바로잡음 → 주어진 출력 레지스터가 코드를 유지하고 복호기가 계속 구동되므로 별도 아날로그 유지 회로가 불필요함을 밝힙니다.",
+          "[1점] [펄스 카운터·선속도 환산 교정] 최대 스캔 간격 5 ms가 신호의 고·저 유지 시간 2.94 ms보다 길어 누락 가능 → 고속 카운터 등으로 측정한 초당 펄스 수를 회전당 100펄스로 나눠 얻은 초당 1.7회전에 롤러 둘레 \\(\\pi D\\)를 곱해 선속도를 구해야 함을 제시합니다."
+        ],
+        "acceptedEquivalents": [
+          "1번 항목에서 '분모는 레벨 수 \\(2^n\\)이 아니라 간격 수 \\(2^n - 1\\)' 및 최대 양자화 오차 \\(\\pm 2.44\\,\\mathrm{mV}\\) 병기 인정",
+          "2번 항목에서 십진 직결식 \\(E_o = E_{\\mathrm{ref}}\\frac{N_{10}}{2^n} = 10 \\times \\frac{6}{8} = 7.5\\,\\mathrm{V}\\) 풀이 인정",
+          "3번 항목에서 입력 지연이 일정하고 고·저 유지 시간보다 짧은 간격으로 항상 읽을 수 있는 고속 스캔으로 변경하는 대안도 인정"
+        ],
+        "negativeConstraints": [
+          "9.97을 9비트로 내림하거나 분모에 \\(2^n\\) 대신 비트 수 \\(n\\)을 그대로 나누면 1번 항목 0점 처리",
+          "DAC 출력을 6 V 또는 3.75 V로 답하거나 주어진 레지스터 유지형 구조에서도 별도 아날로그 유지 회로가 반드시 필요하다고 쓰면 2번 항목 0점 처리",
+          "현재의 최대 5 ms 스캔만으로 엔코더 펄스 계수가 항상 정확하다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "최소 10비트",
+          "4.89 mV",
+          "7.5 V",
+          "신호 유지",
+          "펄스 카운터",
+          "롤러 둘레"
+        ],
+        "objectives": [
+          "lo4",
+          "lo5",
+          "lo6"
+        ]
+      }
+    ]
+  }
+}

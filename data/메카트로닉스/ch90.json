@@ -1,0 +1,697 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A4-circuit-signal",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 2학기",
+  "subject": "메카트로닉스",
+  "chapterNumber": 90,
+  "chapterTitle": "메카트로닉스 2축 총정리 — 장 순서 전개와 통합 원리",
+  "theoryLabel": "2축 총정리",
+  "noTheoryDiagramReason": "이번 통합판 2축 총정리 장의 4대 마스터 벡터 SVG 도판과 인과 보드는 stageAssets 단일 정본에서 렌더링하므로 구판 section.diagrams 에 중복 배치하지 않습니다.",
+  "summary": "메카트로닉스 개론과 계측 사슬(1장)에서 회로 해석(2장), 반도체 스위칭(3장), 시스템 응답(4장), 연산증폭기(5장), 디지털 논리(6장), 센서와 액추에이터(7장)까지 한 학기 전 범위를 장 순서 확장 지도와 통합 원리 지도의 두 축으로 압축한 총정리 장입니다.",
+  "keywords": [
+    "2축 총정리",
+    "계측 시스템 사슬",
+    "테브난 부하 오차",
+    "반도체 스위칭",
+    "과도응답과 주파수응답",
+    "연산증폭기 한계",
+    "디지털 논리와 잡음 여유",
+    "센서와 액추에이터 정합"
+  ],
+  "chapterIntro": {
+    "summary": "일곱 장의 핵심 내용을 두 시야로 꿰어 보는 총정리 장입니다. 첫째 축에서는 [[ch01:sec-mechatronic-arch|1장 메카트로닉스 7대 구성 블록 절]]에서 [[ch07:sec-stepper-fluid-actuators|7장 스텝, 서보, 유압 액추에이터 절]]까지 장이 바뀔 때마다 **어떤 블랙박스가 열리고 어떤 가정이 추가되거나 완화되는지** 순서대로 따라갑니다. 둘째 축에서는 폐루프 신호와 전력 사슬, 등가 정합과 시정수, 선형 대 스위칭 경계, 문제 단서별 의사결정표를 네 장의 벡터 도판으로 통합합니다.",
+    "question": "각 장의 계산 공식은 따로 익혔는데, 센서와 증폭기, 구동 회로, 모터가 한 문제에 엮일 때 어떤 경계 조건과 어느 장의 원리를 먼저 꺼내야 하는지 한눈에 연결되지 않습니다.",
+    "prerequisite": "[[ch01:sec-measurement-chain|1장 계측 시스템 3단계 사슬 절]]부터 [[ch07:sec-dc-motor-drive|7장 DC 모터 구동 절]]까지 각 장의 대표 수식과 동작 영역 판별을 한 번씩 훑은 상태를 기준으로 정리했습니다.",
+    "nextLink": "이 장은 전 범위를 한자리에 모은 참고용 2축 지도입니다. 세부 유도와 연습문제가 필요하면 본문 안의 각 장 링크를 눌러 [[ch01:sec-mechatronic-arch|1장 개론 절]]부터 [[ch07:sec-stepper-fluid-actuators|7장 액추에이터 절]]까지 돌아가 확인합니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "1장 7대 블록 개론에서 7장 실제 센서와 액추에이터까지 각 장이 추가하거나 완화하는 가정과 블랙박스 해제 순서를 연결해 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis1-foundation",
+        "sec-axis1-integration"
+      ],
+      "relatedFormulas": [],
+      "text": "1장 7대 블록 개론에서 7장 실제 센서와 액추에이터까지 각 장이 추가하거나 완화하는 가정과 블랙박스 해제 순서를 연결해 설명할 수 있습니다."
+    },
+    {
+      "id": "lo2",
+      "statement": "부하 임피던스 정합, 시정수와 주파수 대역, 50 % 출력 정합, 선형 연속 대 비선형 스위칭 경계가 전 장에 걸쳐 어떻게 반복되고 갈리는지 구분할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-loop",
+        "sec-axis2-imped-power",
+        "sec-axis2-regimes"
+      ],
+      "relatedFormulas": [],
+      "text": "부하 임피던스 정합, 시정수와 주파수 대역, 50 % 출력 정합, 선형 연속 대 비선형 스위칭 경계가 전 장에 걸쳐 어떻게 반복되고 갈리는지 구분할 수 있습니다."
+    },
+    {
+      "id": "lo3",
+      "statement": "복합 메카트로닉스 문제 지문의 단서를 읽고 적용할 장, 첫 수식, 포화나 오믹이나 탈조 같은 대표 경계 함정을 판별할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-decision"
+      ],
+      "relatedFormulas": [],
+      "text": "복합 메카트로닉스 문제 지문의 단서를 읽고 적용할 장, 첫 수식, 포화나 오믹이나 탈조 같은 대표 경계 함정을 판별할 수 있습니다."
+    }
+  ],
+  "stageAssets": {
+    "causal-mech-progression": {
+      "id": "causal-mech-progression",
+      "targetSection": "sec-axis1-foundation",
+      "driver": "causal-board",
+      "tabLabel": "장 순서 확장 인과 보드",
+      "title": "1장 7대 블록 골격에서 7장 물리 세계 폐루프 결합까지 5단계 전개",
+      "states": [
+        {
+          "btn": "1. 루프 골격 (ch01)",
+          "chain": "7대 블록 전체 지도 → 변환기, 신호처리기, 기록기 3단계 계측 사슬 → PWM 평균 전압과 4체배 엔코더 피드백",
+          "chunks": [
+            "\\Delta x_{\\min} = \\frac{V_{\\mathrm{ref}}}{2^n G S_{\\mathrm{tr}}}, \\qquad V_{\\mathrm{avg}} = D V_s, \\qquad \\Delta\\theta = \\frac{360^\\circ}{4 N_{\\mathrm{line}}}"
+          ],
+          "note": "증폭기와 구동기, 센서 내부는 우선 이상 블록으로 두고 입출력 감도, 듀티 사이클, 분해능으로 전체 루프의 뼈대를 먼저 고정합니다."
+        },
+        {
+          "btn": "2. 선형 회로망 (ch02)",
+          "chain": "블랙박스 내부의 도선과 수동소자 개방 → KCL, KVL과 전류 제한 → 테브난 등가 부하 오차 → 복소 임피던스와 최대 전력 정합",
+          "chunks": [
+            "V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}}, \\qquad P_{\\mathrm{avg}} = V_{\\mathrm{rms}} I_{\\mathrm{rms}} \\cos\\theta, \\qquad R_L = R_S"
+          ],
+          "note": "시간 변화가 없는 직류와 단일 주파수 정현파 정상상태에서 선형 회로망을 테브난 등가와 복소 페이저로 압축하는 단계입니다."
+        },
+        {
+          "btn": "3. 스위칭과 응답 (ch03, 04)",
+          "chain": "선형 가정 해제(다이오드, 제너, BJT 포화, MOSFET 오믹) → 무시간 가정 해제(1차 시정수, 2차 감쇠, 노력-흐름 상사(물리 영역 간 지배 방정식 형태가 같은 대응 관계))",
+          "chunks": [
+            "I_{B,\\min} = \\frac{I_{C(\\mathrm{sat})}}{\\beta}, \\qquad V_{DS} < V_{GS} - V_t, \\qquad \\frac{k X_o}{F_i} = \\frac{1}{\\sqrt{(1-r^2)^2 + (2\\zeta r)^2}}"
+          ],
+          "note": "3장은 소자의 비선형 스위칭 경계를 열고, 4장은 에너지 저장 소자로 인한 과도응답과 주파수 대역, 다물리계 통합 모델을 세웁니다."
+        },
+        {
+          "btn": "4. 능동 정형, 논리 (ch05, 06)",
+          "chain": "고입력 임피던스 Op-Amp, 계측증폭기, 능동 필터 → GBP와 슬루율 실제 한계 → 불 대수, 플립플롭, TTL/CMOS, 슈미트, 555",
+          "chunks": [
+            "A_d = \\frac{R_4}{R_3}\\left(1 + \\frac{2 R_2}{R_1}\\right), \\qquad f_{\\max,\\mathrm{SR}} = \\frac{\\mathrm{SR}}{2\\pi V_p}, \\qquad f = \\frac{1}{\\ln(2)(R_1 + 2R_2)C}"
+          ],
+          "note": "5장이 2장의 부하 오차를 능동 버퍼로 해소하고, 6장이 연속 아날로그 신호를 잡음 여유가 보장된 이산 논리와 타이밍으로 연결합니다."
+        },
+        {
+          "btn": "5. 물리계 결합 (ch07)",
+          "chain": "이상 변환기 교체(엔코더, 브리지, RTD, 열전대, 가속도계) → 이상 구동기 교체(DC 모터, H-브리지, 기어 정합, 스텝, 유공압)",
+          "chunks": [
+            "\\Delta V_{\\mathrm{out,full}} = V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_a, \\qquad P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max}, \\qquad N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}"
+          ],
+          "note": "1장에서 상자로 묶어 두었던 물리계 입출력 끝단이 2~6장의 회로, 스위칭, 응답, 논리 도구를 모두 동원해 닫힌 루프로 완성됩니다."
+        }
+      ]
+    },
+    "svg-mech-closed-loop": {
+      "id": "svg-mech-closed-loop",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "폐루프 신호, 전력 사슬",
+      "title": "7개 장이 조립하는 통합 폐루프 신호와 전력 사슬",
+      "caption": "위쪽 전향 경로는 미약한 제어 명령(mW)을 기계 출력(W)으로 키우고, 아래쪽 피드백 경로는 물리량을 부하 오차 없이 디지털 값으로 되돌립니다.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" rx=\"10\" fill=\"#f7f4ec\" stroke=\"none\"/>\n  <g data-layer=\"title\">\n  <text x=\"320\" y=\"38\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"17.5\" font-weight=\"700\" data-emph=\"title\" fill=\"#1c2430\">7장 통합 폐루프 신호, 전력 사슬</text>\n  </g>\n  <g data-layer=\"forward-path\">\n  <rect x=\"18\" y=\"60\" width=\"182\" height=\"34\" rx=\"6\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <text x=\"109.0\" y=\"81.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">1. 제어 (ch06)</text>\n  <rect x=\"18\" y=\"96\" width=\"182\" height=\"42\" rx=\"6\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/>\n  <text x=\"109.0\" y=\"121.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">논리 명령 (mW)</text>\n  <line x1=\"202\" y1=\"99\" x2=\"218\" y2=\"99\" stroke=\"#2c4a6e\" stroke-width=\"2.0\"/>\n  <path d=\"M 227,99 L 218,94.5 L 218,103.5 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <rect x=\"229\" y=\"60\" width=\"182\" height=\"34\" rx=\"6\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <text x=\"320.0\" y=\"81.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">2. 구동 (ch03)</text>\n  <rect x=\"229\" y=\"96\" width=\"182\" height=\"42\" rx=\"6\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/>\n  <text x=\"320.0\" y=\"121.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">MOS, H-브리지</text>\n  <line x1=\"413\" y1=\"99\" x2=\"429\" y2=\"99\" stroke=\"#9c4a1a\" stroke-width=\"2.0\"/>\n  <path d=\"M 438,99 L 429,94.5 L 429,103.5 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <rect x=\"440\" y=\"60\" width=\"182\" height=\"34\" rx=\"6\" fill=\"#5c4033\" stroke=\"none\"/>\n  <text x=\"531.0\" y=\"81.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">3. 출력 (ch04, 07)</text>\n  <rect x=\"440\" y=\"96\" width=\"182\" height=\"42\" rx=\"6\" fill=\"#ffffff\" stroke=\"#5c4033\" stroke-width=\"1.8\"/>\n  <text x=\"531.0\" y=\"121.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">모터, 유압 (W)</text>\n  </g>\n  <g data-layer=\"boundary-band\">\n  <line x1=\"531\" y1=\"140\" x2=\"531\" y2=\"215\" stroke=\"#5c4033\" stroke-width=\"2.0\"/>\n  <path d=\"M 531,224 L 526.5,215 L 535.5,215 Z\" fill=\"#5c4033\" stroke=\"none\"/>\n  <line x1=\"109\" y1=\"224\" x2=\"109\" y2=\"149\" stroke=\"#2d6a4f\" stroke-width=\"2.0\"/>\n  <path d=\"M 109,140 L 104.5,149 L 113.5,149 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <rect x=\"144\" y=\"163\" width=\"168\" height=\"38\" rx=\"7\" fill=\"#eef4fa\" stroke=\"#2c4a6e\" stroke-width=\"1.5\"/>\n  <text x=\"228\" y=\"186.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#2c4a6e\">임피던스 격리</text>\n  <rect x=\"328\" y=\"163\" width=\"168\" height=\"38\" rx=\"7\" fill=\"#fbf1ea\" stroke=\"#9c4a1a\" stroke-width=\"1.5\"/>\n  <text x=\"412\" y=\"186.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#9c4a1a\">전력 증폭 (mW→W)</text>\n  </g>\n  <g data-layer=\"feedback-path\">\n  <rect x=\"440\" y=\"226\" width=\"182\" height=\"34\" rx=\"6\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <text x=\"531.0\" y=\"247.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">4. 센서 (ch07)</text>\n  <rect x=\"440\" y=\"262\" width=\"182\" height=\"42\" rx=\"6\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/>\n  <text x=\"531.0\" y=\"287.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">브리지, 엔코더</text>\n  <line x1=\"438\" y1=\"265\" x2=\"422\" y2=\"265\" stroke=\"#2d6a4f\" stroke-width=\"2.0\"/>\n  <path d=\"M 413,265 L 422,260.5 L 422,269.5 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <rect x=\"229\" y=\"226\" width=\"182\" height=\"34\" rx=\"6\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <text x=\"320.0\" y=\"247.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">5. 정형 (ch02, 05)</text>\n  <rect x=\"229\" y=\"262\" width=\"182\" height=\"42\" rx=\"6\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/>\n  <text x=\"320.0\" y=\"287.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">부하 1% 미만</text>\n  <line x1=\"227\" y1=\"265\" x2=\"211\" y2=\"265\" stroke=\"#3d4f5f\" stroke-width=\"2.0\"/>\n  <path d=\"M 202,265 L 211,260.5 L 211,269.5 Z\" fill=\"#3d4f5f\" stroke=\"none\"/>\n  <rect x=\"18\" y=\"226\" width=\"182\" height=\"34\" rx=\"6\" fill=\"#3d4f5f\" stroke=\"none\"/>\n  <text x=\"109.0\" y=\"247.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">6. 변환 (ch01, 06)</text>\n  <rect x=\"18\" y=\"262\" width=\"182\" height=\"42\" rx=\"6\" fill=\"#ffffff\" stroke=\"#3d4f5f\" stroke-width=\"1.8\"/>\n  <text x=\"109.0\" y=\"287.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ADC, 4체배</text>\n  </g>\n  <g data-layer=\"summary-bar\">\n  <rect x=\"18\" y=\"314\" width=\"604\" height=\"32\" rx=\"7\" fill=\"#1c2430\" stroke=\"none\"/>\n  <text x=\"320\" y=\"334.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#f7f4ec\">오차 되먹임과 역기전력 보호가 루프를 닫습니다</text>\n  </g>\n</svg>"
+    },
+    "svg-mech-imped-power-matrix": {
+      "id": "svg-mech-imped-power-matrix",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "3대 통합 원리 행렬",
+      "title": "등가 정합, 시정수 대역폭, 선형 대 스위칭 관통 행렬",
+      "caption": "장 번호가 달라져도 임피던스 정합, 시정수와 주파수 비, 동작 영역 경계 판별의 세 기둥이 같은 수리 구조로 반복됩니다.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" rx=\"10\" fill=\"#f7f4ec\" stroke=\"none\"/>\n  <g data-layer=\"title\">\n  <text x=\"320\" y=\"38\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"17.5\" font-weight=\"700\" data-emph=\"title\" fill=\"#1c2430\">3대 통합 원리 관통 행렬</text>\n  </g>\n  <g data-layer=\"imped-pillar\">\n  <rect x=\"18\" y=\"56\" width=\"192\" height=\"38\" rx=\"7\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <text x=\"114\" y=\"79.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">등가와 정합</text>\n  <line x1=\"114\" y1=\"96\" x2=\"114\" y2=\"107\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/>\n  <path d=\"M 114,116 L 109.5,107 L 118.5,107 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <rect x=\"18\" y=\"118\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/>\n  <text x=\"114\" y=\"143.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ch02 오차 1% 미만</text>\n  <line x1=\"114\" y1=\"160\" x2=\"114\" y2=\"171\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/>\n  <path d=\"M 114,180 L 109.5,171 L 118.5,171 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <rect x=\"18\" y=\"182\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/>\n  <text x=\"114\" y=\"207.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ch05 버퍼 격리</text>\n  <line x1=\"114\" y1=\"224\" x2=\"114\" y2=\"235\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/>\n  <path d=\"M 114,244 L 109.5,235 L 118.5,235 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <rect x=\"18\" y=\"246\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/>\n  <text x=\"114\" y=\"271.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ch07 최적 기어</text>\n  </g>\n  <g data-layer=\"tau-pillar\">\n  <rect x=\"224\" y=\"56\" width=\"192\" height=\"38\" rx=\"7\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <text x=\"320\" y=\"79.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">시정수와 대역</text>\n  <line x1=\"320\" y1=\"96\" x2=\"320\" y2=\"107\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/>\n  <path d=\"M 320,116 L 315.5,107 L 324.5,107 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <rect x=\"224\" y=\"118\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/>\n  <text x=\"320\" y=\"143.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ch04 τ, ζ=0.707</text>\n  <line x1=\"320\" y1=\"160\" x2=\"320\" y2=\"171\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/>\n  <path d=\"M 320,180 L 315.5,171 L 324.5,171 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <rect x=\"224\" y=\"182\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/>\n  <text x=\"320\" y=\"207.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ch05 GBP, SR</text>\n  <line x1=\"320\" y1=\"224\" x2=\"320\" y2=\"235\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/>\n  <path d=\"M 320,244 L 315.5,235 L 324.5,235 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <rect x=\"224\" y=\"246\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/>\n  <text x=\"320\" y=\"271.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ch07 555, r≤0.3</text>\n  </g>\n  <g data-layer=\"switch-pillar\">\n  <rect x=\"430\" y=\"56\" width=\"192\" height=\"38\" rx=\"7\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <text x=\"526\" y=\"79.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">선형 대 스위치</text>\n  <line x1=\"526\" y1=\"96\" x2=\"526\" y2=\"107\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/>\n  <path d=\"M 526,116 L 521.5,107 L 530.5,107 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <rect x=\"430\" y=\"118\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/>\n  <text x=\"526\" y=\"143.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ch03 포화, 오믹</text>\n  <line x1=\"526\" y1=\"160\" x2=\"526\" y2=\"171\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/>\n  <path d=\"M 526,180 L 521.5,171 L 530.5,171 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <rect x=\"430\" y=\"182\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/>\n  <text x=\"526\" y=\"207.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ch06 이력, 여유</text>\n  <line x1=\"526\" y1=\"224\" x2=\"526\" y2=\"235\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/>\n  <path d=\"M 526,244 L 521.5,235 L 530.5,235 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <rect x=\"430\" y=\"246\" width=\"192\" height=\"42\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.6\"/>\n  <text x=\"526\" y=\"271.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">ch07 PWM, 탈조</text>\n  </g>\n  <g data-layer=\"synthesis-bar\">\n  <rect x=\"18\" y=\"304\" width=\"604\" height=\"36\" rx=\"8\" fill=\"#1c2430\" stroke=\"none\"/>\n  <text x=\"320\" y=\"326.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#f7f4ec\">보존 법칙과 50 % 정합이 전 영역을 잇습니다</text>\n  </g>\n</svg>"
+    },
+    "svg-mech-regime-map": {
+      "id": "svg-mech-regime-map",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "선형 대 스위칭 경계 지도",
+      "title": "연속 선형 영역과 비선형 이산 스위칭 영역의 경계 판별도",
+      "caption": "중첩과 전달함수가 통하는 선형 영역과 가정-검증 및 여유 확보가 필요한 스위칭 영역을 먼저 가르고, 다물리 정합 층으로 연결합니다.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" rx=\"10\" fill=\"#f7f4ec\" stroke=\"none\"/>\n  <g data-layer=\"title\">\n  <text x=\"320\" y=\"36\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"17.5\" font-weight=\"700\" data-emph=\"title\" fill=\"#1c2430\">선형 연속 대 비선형 스위칭 경계 지도</text>\n  </g>\n  <g data-layer=\"root-gate\">\n  <rect x=\"144\" y=\"52\" width=\"352\" height=\"36\" rx=\"8\" fill=\"#1c2430\" stroke=\"none\"/>\n  <text x=\"320\" y=\"74.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#f7f4ec\">소자가 연속 선형 영역에 있는가?</text>\n  </g>\n  <g data-layer=\"linear-branch\">\n  <path d=\"M 240,88 L 240,106 L 164,106 L 164,117\" fill=\"none\" stroke=\"#2c4a6e\" stroke-width=\"2\"/>\n  <path d=\"M 164,126 L 159.5,117 L 168.5,117 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <text x=\"146\" y=\"113\" text-anchor=\"end\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#2c4a6e\">예 (선형)</text>\n  <rect x=\"20\" y=\"128\" width=\"288\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/>\n  <text x=\"164\" y=\"152\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#2c4a6e\">선형 연속 (ch02, 04, 05)</text>\n  <text x=\"164\" y=\"177\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">중첩, 페이저, 전달함수</text>\n  <line x1=\"164\" y1=\"192\" x2=\"164\" y2=\"199\" stroke=\"#2c4a6e\" stroke-width=\"2.0\"/>\n  <path d=\"M 164,208 L 159.5,199 L 168.5,199 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <rect x=\"20\" y=\"210\" width=\"288\" height=\"62\" rx=\"8\" fill=\"#eef4fa\" stroke=\"#2c4a6e\" stroke-width=\"1.6\"/>\n  <text x=\"164\" y=\"234\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#1c2430\">이중 대역 한계 확인</text>\n  <text x=\"164\" y=\"259\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#5a6577\">GBP, SR, 포화, r≤0.3</text>\n  </g>\n  <g data-layer=\"nonlinear-branch\">\n  <path d=\"M 400,88 L 400,106 L 476,106 L 476,117\" fill=\"none\" stroke=\"#9c4a1a\" stroke-width=\"2\"/>\n  <path d=\"M 476,126 L 471.5,117 L 480.5,117 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <text x=\"494\" y=\"113\" text-anchor=\"start\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#9c4a1a\">아니오 (스위치)</text>\n  <rect x=\"332\" y=\"128\" width=\"288\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/>\n  <text x=\"476\" y=\"152\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#9c4a1a\">비선형 이산 (ch03, 06)</text>\n  <text x=\"476\" y=\"177\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">가정검증, 포화, 오믹</text>\n  <line x1=\"476\" y1=\"192\" x2=\"476\" y2=\"199\" stroke=\"#9c4a1a\" stroke-width=\"2.0\"/>\n  <path d=\"M 476,208 L 471.5,199 L 480.5,199 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <rect x=\"332\" y=\"210\" width=\"288\" height=\"62\" rx=\"8\" fill=\"#fbf1ea\" stroke=\"#9c4a1a\" stroke-width=\"1.6\"/>\n  <text x=\"476\" y=\"234\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#1c2430\">여유, 보호 조건 확인</text>\n  <text x=\"476\" y=\"259\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#5a6577\">과구동, NM, 이력, 풀업</text>\n  </g>\n  <g data-layer=\"bridge-layer\">\n  <rect x=\"20\" y=\"280\" width=\"600\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/>\n  <text x=\"320\" y=\"303\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#2d6a4f\">다물리 영역 통합 (ch04, ch07)</text>\n  <text x=\"320\" y=\"327\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">노력-흐름 상사, 50 % 정합, 최적 기어비</text>\n  </g>\n</svg>"
+    },
+    "svg-mech-decision-flow": {
+      "id": "svg-mech-decision-flow",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "문제 단서 의사결정 지도",
+      "title": "주어진 단서로부터 핵심 원리와 장을 고르는 흐름도",
+      "caption": "시험이나 설계 문제의 키워드를 보고 어느 장의 첫 식과 대표 경계 함정을 먼저 확인해야 하는지 바로 선택합니다.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" rx=\"10\" fill=\"#f7f4ec\" stroke=\"none\"/>\n  <g data-layer=\"title\">\n  <text x=\"320\" y=\"36\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"17.5\" font-weight=\"700\" data-emph=\"title\" fill=\"#1c2430\">문제 단서에서 장으로 가는 지도</text>\n  <text x=\"128\" y=\"70\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#5a6577\">1. 주어진 단서</text>\n  <text x=\"360\" y=\"70\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#5a6577\">2. 꺼낼 원리</text>\n  <text x=\"552\" y=\"70\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#5a6577\">3. 해당 장</text>\n  </g>\n  <g data-layer=\"row-ch01\">\n  <rect x=\"18\" y=\"86\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.7\"/>\n  <text x=\"128\" y=\"110.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#1c2430\">계측, PWM, 엔코더</text>\n  <line x1=\"240\" y1=\"106\" x2=\"255\" y2=\"106\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/>\n  <path d=\"M 264,106 L 255,101.5 L 255,110.5 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <rect x=\"266\" y=\"86\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2c4a6e\" stroke-width=\"1.7\"/>\n  <text x=\"360\" y=\"110.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">분해능, 듀티, 4X</text>\n  <line x1=\"456\" y1=\"106\" x2=\"471\" y2=\"106\" stroke=\"#2c4a6e\" stroke-width=\"1.8\"/>\n  <path d=\"M 480,106 L 471,101.5 L 471,110.5 Z\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <rect x=\"482\" y=\"86\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#2c4a6e\" stroke=\"none\"/>\n  <text x=\"552\" y=\"110.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">ch01, 07</text>\n  </g>\n  <g data-layer=\"row-ch02\">\n  <rect x=\"18\" y=\"138\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.7\"/>\n  <text x=\"128\" y=\"162.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#1c2430\">분압, AC, 역률, 정합</text>\n  <line x1=\"240\" y1=\"158\" x2=\"255\" y2=\"158\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/>\n  <path d=\"M 264,158 L 255,153.5 L 255,162.5 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <rect x=\"266\" y=\"138\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#9c4a1a\" stroke-width=\"1.7\"/>\n  <text x=\"360\" y=\"162.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">테브난, 페이저</text>\n  <line x1=\"456\" y1=\"158\" x2=\"471\" y2=\"158\" stroke=\"#9c4a1a\" stroke-width=\"1.8\"/>\n  <path d=\"M 480,158 L 471,153.5 L 471,162.5 Z\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <rect x=\"482\" y=\"138\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#9c4a1a\" stroke=\"none\"/>\n  <text x=\"552\" y=\"162.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">ch02</text>\n  </g>\n  <g data-layer=\"row-ch03\">\n  <rect x=\"18\" y=\"190\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.7\"/>\n  <text x=\"128\" y=\"214.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#1c2430\">다이오드, BJT, MOS</text>\n  <line x1=\"240\" y1=\"210\" x2=\"255\" y2=\"210\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/>\n  <path d=\"M 264,210 L 255,205.5 L 255,214.5 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <rect x=\"266\" y=\"190\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#2d6a4f\" stroke-width=\"1.7\"/>\n  <text x=\"360\" y=\"214.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">도통, 포화, 오믹</text>\n  <line x1=\"456\" y1=\"210\" x2=\"471\" y2=\"210\" stroke=\"#2d6a4f\" stroke-width=\"1.8\"/>\n  <path d=\"M 480,210 L 471,205.5 L 471,214.5 Z\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <rect x=\"482\" y=\"190\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#2d6a4f\" stroke=\"none\"/>\n  <text x=\"552\" y=\"214.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">ch03</text>\n  </g>\n  <g data-layer=\"row-ch04\">\n  <rect x=\"18\" y=\"242\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#5c4033\" stroke-width=\"1.7\"/>\n  <text x=\"128\" y=\"266.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#1c2430\">과도, 주파수, 상사</text>\n  <line x1=\"240\" y1=\"262\" x2=\"255\" y2=\"262\" stroke=\"#5c4033\" stroke-width=\"1.8\"/>\n  <path d=\"M 264,262 L 255,257.5 L 255,266.5 Z\" fill=\"#5c4033\" stroke=\"none\"/>\n  <rect x=\"266\" y=\"242\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#5c4033\" stroke-width=\"1.7\"/>\n  <text x=\"360\" y=\"266.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">τ, ζ, e-f 상사</text>\n  <line x1=\"456\" y1=\"262\" x2=\"471\" y2=\"262\" stroke=\"#5c4033\" stroke-width=\"1.8\"/>\n  <path d=\"M 480,262 L 471,257.5 L 471,266.5 Z\" fill=\"#5c4033\" stroke=\"none\"/>\n  <rect x=\"482\" y=\"242\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#5c4033\" stroke=\"none\"/>\n  <text x=\"552\" y=\"266.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">ch04, 07</text>\n  </g>\n  <g data-layer=\"row-ch05\">\n  <rect x=\"18\" y=\"294\" width=\"220\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#3d4f5f\" stroke-width=\"1.7\"/>\n  <text x=\"128\" y=\"318.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#1c2430\">Op-Amp, 논리, 555</text>\n  <line x1=\"240\" y1=\"314\" x2=\"255\" y2=\"314\" stroke=\"#3d4f5f\" stroke-width=\"1.8\"/>\n  <path d=\"M 264,314 L 255,309.5 L 255,318.5 Z\" fill=\"#3d4f5f\" stroke=\"none\"/>\n  <rect x=\"266\" y=\"294\" width=\"188\" height=\"40\" rx=\"7\" fill=\"#ffffff\" stroke=\"#3d4f5f\" stroke-width=\"1.7\"/>\n  <text x=\"360\" y=\"318.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" fill=\"#1c2430\">가상단락, K맵</text>\n  <line x1=\"456\" y1=\"314\" x2=\"471\" y2=\"314\" stroke=\"#3d4f5f\" stroke-width=\"1.8\"/>\n  <path d=\"M 480,314 L 471,309.5 L 471,318.5 Z\" fill=\"#3d4f5f\" stroke=\"none\"/>\n  <rect x=\"482\" y=\"294\" width=\"140\" height=\"40\" rx=\"7\" fill=\"#3d4f5f\" stroke=\"none\"/>\n  <text x=\"552\" y=\"318.3\" text-anchor=\"middle\" font-family=\"Pretendard, Malgun Gothic, sans-serif\" font-size=\"15.8\" font-weight=\"700\" fill=\"#ffffff\">ch05, 06</text>\n  </g>\n</svg>"
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-axis1-foundation",
+        "num": 1,
+        "heading": "축 1-1: 개론 골격에서 회로, 스위칭, 시스템 응답까지 (ch01–ch04)",
+        "topicTag": "축 1 · 장 순서 전개",
+        "defaultAsset": "causal-mech-progression",
+        "assets": [
+          "causal-mech-progression"
+        ],
+        "summary": "1장이 그린 7대 블록 블랙박스 안에 2장의 선형 회로망, 3장의 비선형 반도체 스위치, 4장의 시간 및 주파수 동역학이 차례로 채워지는 과정을 추적합니다.",
+        "beats": [
+          {
+            "id": "a1-b1",
+            "anchor": "1장은 센서, 증폭기, 구동기의 내부 회로를 잠시 블랙박스로 묶어 7대 구성 블록과 3단계 계측 사슬, 폐루프 서보의 뼈대를 먼저 고정합니다.",
+            "prose": "출발점인 [[ch01:sec-mechatronic-arch|1장 7대 구성 블록 절]]은 기계와 전자, 제어, 컴퓨터가 결합하는 전체 지형을 일곱 기능 블록으로 정리합니다. 여기서 핵심 관점은 저전력 제어기와 고전력 액추에이터 사이의 큰 전력 격차 때문에 반드시 출력 신호처리(구동) 블록이 끼어야 한다는 점입니다.\n\n이어지는 [[ch01:sec-measurement-chain|1장 계측 시스템 3단계 사슬 절]]은 변환기, 신호처리기, 기록기(ADC)의 직렬 감도 곱과 최소 물리량 분해능 \\(\\Delta x_{\\min} = \\frac{V_{\\mathrm{ref}}}{2^n G S_{\\mathrm{tr}}}\\)를 정의합니다. 이때 이득 \\(G\\)를 키우면 분해능이 세밀해지지만 출력이 기준 전압 \\(V_{\\mathrm{ref}}\\)를 넘는 순간 클리핑 포화가 발생하므로 나이퀴스트 표본화 \\(f_s > 2 f_{\\max}\\)와 함께 입력 범위를 먼저 잠급니다.\n\n[[ch01:sec-control-loops|1장 개루프 대 폐루프 서보 절]]은 출력 되먹임 유무로 개루프와 폐루프를 가른 뒤, PWM 평균 전압 \\(V_{\\mathrm{avg}} = D V_s\\)(반면 저항성 부하 전력은 실효 전압 \\(V_{\\mathrm{rms}} = \\sqrt{D}\\,V_s\\) 기준)과 90° 위상차 A, B 채널 4체배 엔코더 각분해능 \\(\\Delta\\theta = \\frac{360^\\circ}{4 N_{\\mathrm{line}}}\\)을 세웁니다. **1장 시점의 가정**은 각 블록을 이상 선형 상수로 다룬다는 점이며, 2장부터 이 상자 뚜껑을 하나씩 엽니다.",
+            "stageState": {
+              "assetId": "causal-mech-progression",
+              "step": 0
+            }
+          },
+          {
+            "id": "a1-b2",
+            "anchor": "2장은 이상 배선과 신호처리 상자를 열어 KCL, KVL과 테브난 부하 오차, 복소 임피던스, 변압기 임피던스 정합으로 직류와 교류 정상상태를 해석합니다.",
+            "prose": "**1장에서 2장으로 넘어가는 전환**은 기호 블록으로 적었던 단자 연결에 실제 전압, 전류, 저항, 리액턴스 법칙을 채우는 과정입니다. [[ch02:sec-passive-kcl-kvl|2장 수동 소자와 KCL, KVL 절]]은 저항, 커패시터, 인덕터의 직류 및 고주파 극한 거동과 LED 직렬 전류제한 저항 \\(I = \\frac{V_s - V_D}{R}\\), 정격 전력 여유를 다룹니다.\n\n[[ch02:sec-thevenin-loading|2장 테브난 등가회로와 부하 오차 절]]은 1장 신호처리 사슬의 숨은 가정을 처음으로 깨뜨립니다. 계측기를 회로에 연결하면 입력 저항 \\(R_{\\mathrm{in}}\\)이 전단의 테브난 저항 \\(R_{\\mathrm{TH}}\\)와 분압을 일으켜 측정 전압이 \\(V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}} + R_{\\mathrm{in}}} V_{\\mathrm{OC}}\\)로 낮아집니다. 부하 오차를 1 % 이내로 묶으려면 \\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\)가 필요하며, 이 병목이 5장 연산증폭기 버퍼를 불러옵니다.\n\n[[ch02:sec-ac-impedance-power|2장 교류 페이저 임피던스와 실효전력 절]]은 단일 각주파수 \\(\\omega\\) 정현파 정상상태에서 \\(Z_L = j\\omega L\\), \\(Z_C = \\frac{-j}{\\omega C}\\)로 복소 대수를 적용하고 역률 \\(\\cos\\theta\\)와 병렬 커패시터 보정을 계산합니다. 이어 [[ch02:sec-transformer-matching|2장 변압기와 임피던스 정합 절]]은 2차 부하의 반사 저항 \\(R_{\\mathrm{ref}} = \\left(\\frac{N_P}{N_S}\\right)^2 R_L\\)과 최대 전력 전달 조건 \\(R_L = R_S\\)(효율 50 %)을 확립합니다.",
+            "stageState": {
+              "assetId": "causal-mech-progression",
+              "step": 1
+            }
+          },
+          {
+            "id": "a1-b3",
+            "anchor": "3장은 비선형 반도체 스위치 경계를 열어 전력 제어 기반을 만들고, 4장은 시간 저장 요소와 주파수응답으로 다물리 동적 시스템을 단일 방정식에 묶습니다.",
+            "prose": "**2장에서 3장으로 넘어가는 전환**은 선형 소자 가정을 해제하고 단방향 전도 및 전자식 스위칭을 도입하는 단계입니다. [[ch03:sec-diode-zener|3장 다이오드와 제너 조정기 절]]은 도통과 차단 가정 뒤 부등호 검산으로 동작점 Q를 확정하고, 전파 브리지 정류기(반주기당 2개 직렬 도통, 리플 주파수 \\(2f\\))와 제너 전압 조정기의 \\(R_{\\min}\\), \\(R_{\\max}\\) 범위를 구합니다. [[ch03:sec-bjt-switching|3장 BJT 스위칭 절]]은 활성 영역이 아닌 완전 포화 영역을 2~5배 과구동으로 보장하고 유도성 부하 보호용 역병렬 플라이백 다이오드를 배치합니다. [[ch03:sec-mosfet-switching|3장 MOSFET 스위칭 절]]은 저손실 ON 상태가 포화가 아닌 오믹 영역(\\(V_{GS} > V_t\\), \\(V_{DS} < V_{GS} - V_t\\))임을 명확히 구분하고 도통 손실 \\(P_D = I_D^2 R_{\\mathrm{on}}\\)과 접합 온도 \\(T_J\\)를 점검합니다.\n\n**3장에서 4장으로 넘어가는 전환**은 정상상태 가정을 걷어내고 에너지 저장 요소가 만드는 과도응답과 가변 주파수 응답으로 확장하는 것입니다. [[ch04:sec-freq-bandwidth|4장 신호 스펙트럼과 대역폭 절]]은 선형성 아래 푸리에 고조파 분해와 \\(-3\\,\\mathrm{dB}\\) 대역폭 \\(f_{\\mathrm{BW}} = \\frac{1}{2\\pi R C}\\), 무왜곡 위상 선형성을 다룹니다. [[ch04:sec-first-order-response|4장 1차 시스템 절]]은 시정수 \\(\\tau\\)와 대수 선형 회귀 동정식을 세우고, [[ch04:sec-second-order-response|4장 2차 시스템 절]]은 고유진동수 \\(\\omega_n\\)과 감쇠비 \\(\\zeta\\)(공진 피크 경계 \\(\\zeta < 0.707\\), 계측 최적 \\(\\zeta = 0.707\\))를 표준화합니다. 마지막으로 [[ch04:sec-system-analogies|4장 노력-흐름 상사 법칙 절]]은 **상사(물리 영역 간 지배 방정식 형태가 같은 대응 관계)**를 이용해 병진, 회전 기계계와 전기계, 유압계를 동일한 저항, 용량, 관성 모델로 통합합니다.\n\n| 장 전환 | 해제되거나 추가된 가정 | 핵심 도구와 결과 |\n|---|---|---|\n| ch01 → ch02 | 이상 블랙박스 → 선형 R, L, C 회로망 | KCL, KVL, 테브난 부하 오차, 페이저, 임피던스 정합 |\n| ch02 → ch03 | 선형 비례 소자 → 비선형 p-n 접합, 스위치 | 도통 가정검증, BJT 포화 과구동, MOSFET 오믹, \\(T_J\\) |\n| ch03 → ch04 | 정적/고정 주파수 → 시간 저장 과도, 가변 \\(\\omega\\) | 시정수 \\(\\tau\\), \\(\\omega_n\\), \\(\\zeta\\), 노력-흐름 상사 |",
+            "stageState": {
+              "assetId": "causal-mech-progression",
+              "step": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis1-integration",
+        "num": 2,
+        "heading": "축 1-2: 능동 신호처리, 디지털 논리, 센서와 액추에이터 결합 (ch05–ch07)",
+        "topicTag": "축 1 · 장 순서 전개",
+        "defaultAsset": "causal-mech-progression",
+        "assets": [
+          "causal-mech-progression"
+        ],
+        "summary": "5장이 연산증폭기로 2장의 부하 한계를 넘고, 6장이 이산 논리와 타이밍을 세운 뒤, 7장이 실제 물리계 센서와 구동기를 결합해 1장의 7대 블록을 완성합니다.",
+        "beats": [
+          {
+            "id": "a1-b4",
+            "anchor": "5장은 연산증폭기 음의 귀환으로 부하 오차와 동상 잡음을 억제하되 실제 소자 한계를 더하고, 6장은 연속 전압을 잡음 여유가 있는 이산 논리와 타이밍으로 바꿉니다.",
+            "prose": "**4장에서 5장으로 넘어가는 전환**은 수동 RC 필터와 분압기의 감쇠 및 부하 문제를 **외부 전원이 공급되는 능동 증폭 소자**로 해결하는 단계입니다. [[ch05:sec-opamp-ideal-basic|5장 이상적 Op-Amp 규칙 절]]은 음의 귀환 아래 입력 전류 0과 가상 단락(\\(v_- = v_+\\))으로 반전, 비반전 증폭기와 고입력 임피던스 전압 팔로워를 설계합니다. [[ch05:sec-opamp-summer-diff-inst|5장 가산기, 차동, 계측증폭기 절]]은 전단 버퍼 쌍과 단일 이득 저항 \\(R_1\\)을 쓴 3-Op-Amp 계측증폭기로 높은 CMRR과 차동 이득 \\(A_d = \\frac{R_4}{R_3}\\left(1 + \\frac{2 R_2}{R_1}\\right)\\)을 얻습니다.\n\n[[ch05:sec-opamp-dynamic-comp|5장 적분기, 능동 필터, 비교기 절]]은 적분기 직류 오프셋 포화를 션트 저항 \\(R_s\\)로 막고, 귀환 없는 개방루프 비교기(LM339 오픈-컬렉터는 외부 풀업 필수)를 다룹니다. 이어 [[ch05:sec-opamp-real-limits|5장 실제 Op-Amp 한계 절]]은 이상 가정을 다시 걷어내 포화 전압 \\(\\pm V_{\\mathrm{sat}}\\), 단락 전류 한계 \\(I_{\\mathrm{sc}}\\), 소신호 대역폭 \\(f_{\\mathrm{BW}} = \\frac{\\mathrm{GBP}}{A_{\\mathrm{CL}}}\\), 대신호 슬루율 한계 \\(f_{\\max,\\mathrm{SR}} = \\frac{\\mathrm{SR}}{2\\pi V_p}\\) 중 더 엄격한 작은 값을 상한으로 정합니다.\n\n**5장에서 6장으로 넘어가는 전환**은 연속 아날로그 전압 대신 **High/Low 두 이산 상태와 시간 기억**을 도입해 잡음 내성과 제어 논리를 확보하는 과정입니다. [[ch06:sec-digital-boolean-sop|6장 수체계, 불 대수, 카르노 맵 절]]은 2의 보수, 드 모르간 법칙, 그레이 코드 기반 최소화를 정리합니다. [[ch06:sec-sequential-flipflops|6장 순차 논리회로 절]]은 Active-Low NAND SR 래치의 스위치 바운스 제거와 \\(N\\)단 플립플롭 \\(2^N\\) 분주를 다루며, [[ch06:sec-ttl-cmos-levels|6장 TTL, CMOS 규격과 오픈-컬렉터 절]]은 잡음 여유 \\(\\mathrm{NM}_H\\), \\(\\mathrm{NM}_L\\)과 풀업 저항의 양방향 경계(\\(R_{p,\\min} \\le R_p \\le R_{p,\\max}\\))를 계산합니다. 마지막으로 [[ch06:sec-schmitt-555-ic|6장 슈미트 트리거와 555 타이머 절]]은 상승/하강 문턱 분리 히스테리시스와 전원 전압 독립 분압기 기반 타이밍(\\(\\Delta T = R_a C \\ln 3\\), 비안정 발진)을 연결합니다.",
+            "stageState": {
+              "assetId": "causal-mech-progression",
+              "step": 3
+            }
+          },
+          {
+            "id": "a1-b5",
+            "anchor": "7장은 1장에서 개념으로 두었던 변환기와 액추에이터를 실제 물리 센서, 모터, 유공압 장치로 교체하며 2~6장의 모든 도구를 폐루프 하나로 회수합니다.",
+            "prose": "**6장에서 7장으로 넘어가는 전환**은 순수 회로와 논리 세계를 벗어나 **실제 기계적 변위, 힘, 온도, 가속도와 토크, 추력**으로 되돌아가 1장의 7대 블록을 완결하는 단계입니다. [[ch07:sec-position-strain-sensors|7장 위치, 변형률 센서와 브리지 절]]은 1장 4X 증분 엔코더에 그레이 코드 절대 엔코더를 더하고, 스트레인 게이지 미세 저항 변화(\\(\\mathrm{GF} = \\frac{\\Delta R}{R\\varepsilon_a}\\))를 쿼터(1배), 하프(2배), 풀(4배) 휘트스톤 브리지와 더미 게이지 온도 보상으로 읽어 5장 계측증폭기로 넘깁니다.\n\n[[ch07:sec-temp-accel-sensors|7장 온도 센서와 가속도계 절]]은 백금 RTD(3선 또는 4선 보상)와 열전대(냉접점 보상 CJC 필수)를 대조하고, 4장 2차 시스템 주파수응답을 그대로 적용해 \\(r \\le 0.3\\) 가속도계(\\(\\zeta \\approx 0.707\\))와 \\(r \\ge 3\\) 변위 진동계를 구분합니다.\n\n액추에이터 쪽에서는 [[ch07:sec-dc-motor-drive|7장 영구자석 DC 모터, PWM, H-브리지 절]]이 선형 토크-속도 직선, 최대 기계출력 \\(P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max}\\)(효율 50 %), 가청 대역 위 15~25 kHz PWM과 데드타임 H-브리지(3장 스위칭 결합), 감속기 반사 관성 최적 기어비 \\(N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}\\)를 묶습니다. 끝으로 [[ch07:sec-stepper-fluid-actuators|7장 스텝 모터, 서보, 유공압 절]]은 개루프 스텝 모터 탈조 방지(풀인 영역, 가감속 램프), 20 ms RC 서보, 캡 면적과 환형 면적의 비대칭 거동을 갖는 복동 유압 실린더를 비교해 전 범위를 닫습니다.\n\n| 장 전환 | 해제되거나 추가된 가정 | 핵심 도구와 결과 |\n|---|---|---|\n| ch04 → ch05 | 수동 감쇠, 부하 오차 → 능동 귀환 증폭과 실소자 한계 | 가상 단락, 3-Op-Amp IA, CMRR, GBP, SR |\n| ch05 → ch06 | 연속 아날로그 신호 → 이산 논리, 상태 기억, 잡음 내성 | 카르노 맵, SR 디바운싱, 잡음 여유, 555 |\n| ch06 → ch07 | 이상 입출력 블록 → 실제 물리 센서, 모터, 유공압 | 브리지, CJC, 가속도계, H-브리지, \\(N_{\\mathrm{opt}}\\) |",
+            "stageState": {
+              "assetId": "causal-mech-progression",
+              "step": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-loop",
+        "num": 3,
+        "heading": "축 2-1: 통합 원리 1 — 7대 블록 폐루프 신호와 전력 사슬",
+        "topicTag": "축 2 · 통합 원리",
+        "defaultAsset": "svg-mech-closed-loop",
+        "assets": [
+          "svg-mech-closed-loop"
+        ],
+        "summary": "약한 물리 신호(mV)를 디지털 값으로 끌어올리는 피드백 경로와 논리 명령(mW)을 기계 출력(W)으로 증폭하는 전향 경로의 인터페이스 조건을 통합합니다.",
+        "beats": [
+          {
+            "id": "a2-loop-b1",
+            "anchor": "전향 경로는 제어기의 수 mW 논리 명령을 3장 스위칭단과 7장 H-브리지, 플라이백 보호를 거쳐 W급 기계 출력으로 증폭합니다.",
+            "prose": "왼쪽 도판의 위쪽 전향 경로를 따라가면 [[ch06:sec-ttl-cmos-levels|6장 TTL/CMOS 논리 출력 절]]은 고작 수 mA 전류만 흘릴 수 있는 제어 신호입니다. 이 신호를 모터에 직결하면 전압 강하와 소자 파손이 일어나므로, 반드시 [[ch03:sec-bjt-switching|3장 BJT 완전 포화 스위치 절]]이나 [[ch03:sec-mosfet-switching|3장 MOSFET 오믹 스위치 절]]이 중간에서 전력 증폭 단 역할을 맡습니다.\n\n양방향 구동이 필요할 때는 [[ch07:sec-dc-motor-drive|7장 H-브리지 구동 절]]에서 상하 스위치 관통 단락을 막는 데드타임을 두고, 모터 권선의 유도성 역기전력은 역병렬 플라이백 다이오드로 환류시켜 반도체 스위치를 지킵니다. 제어량 조절은 선형 저항 열손실 대신 [[ch01:sec-control-loops|1장 PWM 구동 절]]으로 듀티 사이클을 바꾸어 수행합니다.",
+            "stageState": {
+              "assetId": "svg-mech-closed-loop",
+              "focusLayers": [
+                "forward-path",
+                "boundary-band"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "a2-loop-b2",
+            "anchor": "피드백 경로는 센서에서 나온 mV급 미소 신호를 부하 오차 없이 증폭, 여과, 히스테리시스 정형한 뒤 디지털 카운트나 ADC 코드로 되돌립니다.",
+            "prose": "도판 아래쪽 피드백 경로는 [[ch07:sec-position-strain-sensors|7장 휘트스톤 브리지 절]]이나 [[ch07:sec-temp-accel-sensors|7장 열전대 절]]이 출력하는 수 mV 차동 신호에서 출발합니다. 전단 저항이 큰 센서를 그대로 ADC나 계측기에 물리면 [[ch02:sec-thevenin-loading|2장 부하 오차 절]]이 생기므로, [[ch05:sec-opamp-summer-diff-inst|5장 3-Op-Amp 계측증폭기 절]]의 초고입력 임피던스로 부하를 차단하고 공통 모드 잡음을 CMRR로 제거합니다.\n\n그다음 [[ch05:sec-opamp-dynamic-comp|5장 능동 필터 절]]로 나이퀴스트 한계 위의 고주파 잡음을 거른 뒤, 연속량은 [[ch01:sec-measurement-chain|1장 ADC 부호화 절]]로, 펄스나 문턱 신호는 [[ch06:sec-schmitt-555-ic|6장 슈미트 트리거 절]]과 [[ch06:sec-sequential-flipflops|6장 디바운싱 래치 절]] 및 4체배 카운터로 변환해 제어기로 복귀합니다. 단일 끝 차폐 접지와 디커플링 커패시터는 이 미소 신호 경로가 전향 경로의 PWM 스위칭 잡음에 묻히지 않도록 막아 줍니다.",
+            "stageState": {
+              "assetId": "svg-mech-closed-loop",
+              "focusLayers": [
+                "feedback-path",
+                "summary-bar"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-imped-power",
+        "num": 4,
+        "heading": "축 2-2: 통합 원리 2 — 등가 정합, 시정수 대역폭, 50 % 출력 법칙",
+        "topicTag": "축 2 · 통합 원리",
+        "defaultAsset": "svg-mech-imped-power-matrix",
+        "assets": [
+          "svg-mech-imped-power-matrix"
+        ],
+        "summary": "전기, 전자, 기계, 유압이 서로 다른 기호를 쓰더라도 임피던스 격리, 50 % 최대 출력 정합, 시정수와 주파수 비가 똑같은 수리 꼴로 반복됨을 확인합니다.",
+        "beats": [
+          {
+            "id": "a2-imp-b1",
+            "anchor": "신호 전달에서는 부하를 크게 두어 전압 손실을 1 % 밑으로 막고, 출력 전달에서는 내부와 반사 부하를 같게 맞추는 정반대의 임피던스 전략을 씁니다.",
+            "prose": "전압 신호를 정확히 **읽는 것**과 최대 에너지 출력을 **뽑는 것**은 정반대의 임피던스 비를 요구합니다. [[ch02:sec-thevenin-loading|2장 테브난 부하 오차 절]]에서 계측 오차를 1 % 이하로 유지하려면 \\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\)이어야 하며, 이 원칙이 [[ch05:sec-opamp-ideal-basic|5장 전압 팔로워 절]]의 초고입력 임피던스와 직결됩니다.\n\n반면 **최대 전력이나 최대 가속도**를 전달하는 지점은 내부 손실 항과 부하 항이 대칭으로 같아지는 50 % 지점입니다. [[ch02:sec-transformer-matching|2장 최대 전력 전달 절]]의 \\(R_L = R_S\\)(변압기 반사 정합), [[ch07:sec-dc-motor-drive|7장 DC 모터 최대 기계출력 절]] \\(P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max}\\)(효율 50 %), 그리고 감속기 **최적 관성 정합** \\(N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}\\)(\\(J_r = \\frac{J_L}{N^2}\\))가 모두 같은 최적화 구조를 공유합니다. 반대로 배전 송전선처럼 효율이 중요하면 \\(R_L \\gg R_{\\mathrm{line}}\\) 조건을 택합니다.\n\n| 물리 영역 | 전압/신호 무손실 조건 | 최대 출력/가속도 정합 조건 | 관련 장 |\n|---|---|---|---|\n| 전기 저항망, 변압기 | \\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\) | \\(R_L = R_S\\), \\(P_{\\max} = \\frac{V_S^2}{4 R_S}\\) | [[ch02:sec-transformer-matching|2장 정합 절]] |\n| DC 모터 전기-기계 변환 | 무부하 근처 저전류 운전 | \\(\\omega = \\frac{\\omega_{\\max}}{2}\\), \\(P_{\\max} = \\frac{1}{4}T_s\\omega_{\\max}\\) | [[ch07:sec-dc-motor-drive|7장 모터 절]] |\n| 기어 감속기 관성 결합 | 저감속 고속 구동 | \\(J_r = \\frac{J_L}{N^2}\\), \\(N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}}\\) | [[ch07:sec-dc-motor-drive|7장 기어 절]] |",
+            "stageState": {
+              "assetId": "svg-mech-imped-power-matrix",
+              "focusLayers": [
+                "imped-pillar",
+                "synthesis-bar"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "a2-imp-b2",
+            "anchor": "저장 능력과 저항의 곱인 시정수 τ는 1차 필터 대역폭, MOSFET 게이트 상승 속도, 555 타이머 주기, 2차 가속도계 작동 대역을 한꺼번에 지배합니다.",
+            "prose": "전 과목의 시간 축은 **용량과 저항의 곱 \\(\\tau\\)** 및 **고유진동수 대비 주파수 비 \\(r = \\frac{\\omega}{\\omega_n}\\)**로 압축됩니다. [[ch04:sec-first-order-response|4장 1차 시스템 절]]의 \\(\\tau = RC\\)는 [[ch04:sec-freq-bandwidth|4장 차단 주파수 절]] \\(f_{\\mathrm{BW}} = \\frac{1}{2\\pi R C}\\)와 역수 관계이며, 이 똑같은 식이 [[ch03:sec-mosfet-switching|3장 오픈-컬렉터 게이트 충전 시정수 절]] \\(\\tau_g = R_p C_{iss}\\)와 [[ch05:sec-opamp-dynamic-comp|5장 능동 저역통과 필터 절]] \\(f_c = \\frac{1}{2\\pi R_s C}\\), [[ch06:sec-schmitt-555-ic|6장 555 단안정 절]] \\(\\Delta T = R_a C \\ln 3\\)에서 그대로 되풀이됩니다.\n\n2차계에서는 [[ch04:sec-second-order-response|4장 감쇠비 절]] \\(\\zeta = 0.707\\)이 공진 피크 소멸 경계이자 가장 넓은 평탄 주파수 대역을 주는 최적점이며, 이 원리가 [[ch07:sec-temp-accel-sensors|7장 지진형 가속도계 절]](\\(r \\le 0.3\\))과 진동계(\\(r \\ge 3\\))의 동작 영역을 깔끔하게 나눕니다.",
+            "stageState": {
+              "assetId": "svg-mech-imped-power-matrix",
+              "focusLayers": [
+                "tau-pillar",
+                "switch-pillar"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-regimes",
+        "num": 5,
+        "heading": "축 2-3: 통합 원리 3 — 선형 연속 대 비선형 스위칭 경계와 이중 한계",
+        "topicTag": "축 2 · 통합 원리",
+        "defaultAsset": "svg-mech-regime-map",
+        "assets": [
+          "svg-mech-regime-map"
+        ],
+        "summary": "이상 수식이 무효로 바뀌는 포화, 오믹, 슬루율, 잡음 여유, 탈조 경계 부등호를 한 장의 지도에 모아 시험 오개념을 원천 차단합니다.",
+        "beats": [
+          {
+            "id": "a2-reg-b1",
+            "anchor": "선형 영역의 중첩, 가상 단락, 주파수 응답 식은 포화 전압, 단락 전류, GBP와 슬루율 중 더 엄격한 작은 한계를 넘으면 즉시 깨집니다.",
+            "prose": "왼쪽 도판의 선형 갈래는 [[ch02:sec-ac-impedance-power|2장 페이저 절]], [[ch04:sec-freq-bandwidth|4장 푸리에 고조파 분해 절]], [[ch05:sec-opamp-ideal-basic|5장 이상적 Op-Amp 절]]처럼 다루기 쉬운 대수 및 전달함수 도구를 제공합니다. 하지만 실제 소자에는 항상 이중의 천장이 걸립니다.\n\n첫째 천장은 **진폭과 전류**입니다. [[ch01:sec-measurement-chain|1장 ADC 기준 전압 절]] \\(V_{\\mathrm{ref}}\\)나 [[ch05:sec-opamp-real-limits|5장 Op-Amp 포화 전압 절]] \\(\\pm V_{\\mathrm{sat}}\\)을 넘으면 파형이 잘려 사후 디지털 보정이 불가능합니다. 둘째 천장은 **동적 속도**입니다. 소신호에서는 \\(f_{\\mathrm{BW}} = \\frac{\\mathrm{GBP}}{A_{\\mathrm{CL}}}\\)가, 큰 진폭에서는 \\(f_{\\max,\\mathrm{SR}} = \\frac{\\mathrm{SR}}{2\\pi V_p}\\)가 상한을 잡으므로 실제 무왜곡 주파수는 반드시 **둘 중 작은 값**으로 판정합니다.",
+            "stageState": {
+              "assetId": "svg-mech-regime-map",
+              "focusLayers": [
+                "root-gate",
+                "linear-branch"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "a2-reg-b2",
+            "anchor": "비선형 스위치에서는 BJT 포화와 MOSFET 오믹처럼 저손실 ON 영역 이름이 반대이므로, 부등식 검산과 열, 잡음 여유, 풀업 상하한을 함께 닫아야 합니다.",
+            "prose": "가장 자주 나오는 교차 장 함정은 **BJT와 MOSFET의 영역 이름 혼동**입니다. [[ch03:sec-bjt-switching|3장 NPN BJT 절]]은 **포화(saturation)** 영역이 저손실 ON 스위치이므로 \\(I_B\\)를 \\(\\frac{I_{C(\\mathrm{sat})}}{\\beta}\\)의 2~5배로 과구동합니다. 반대로 [[ch03:sec-mosfet-switching|3장 n채널 MOSFET 절]]은 **오믹(ohmic/triode)** 영역(\\(V_{DS} < V_{GS} - V_t\\))이 저손실 ON 스위치이고, MOSFET의 포화 영역은 큰 손실이 나는 정전류 영역입니다.\n\n비선형 디지털 계층에서도 항상 **상한과 하한이 짝**으로 붙습니다. [[ch03:sec-diode-zener|3장 제너 조정기 절]]은 발열 하한 \\(R_{\\min}\\)과 항복 상한 \\(R_{\\max}\\) 사이에 두어야 하고, [[ch06:sec-ttl-cmos-levels|6장 오픈-컬렉터 풀업 저항 절]]은 Low 싱크 한계 \\(R_{p,\\min}\\)과 High 전압 유지 및 충전 시정수 상한 \\(R_{p,\\max}\\) 사이에 두어야 합니다. [[ch06:sec-schmitt-555-ic|6장 슈미트 트리거 절]]의 이력 폭 \\(\\Delta V_H = V_U - V_L\\)이 잡음 진폭보다 커야 다중 스위칭을 막을 수 있으며, [[ch07:sec-stepper-fluid-actuators|7장 스텝 모터 절]]은 풀인 토크 곡선 안의 가감속 램프가 있어야 탈조를 피할 수 있습니다.",
+            "stageState": {
+              "assetId": "svg-mech-regime-map",
+              "focusLayers": [
+                "nonlinear-branch",
+                "bridge-layer"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-decision",
+        "num": 6,
+        "heading": "축 2-4: 문제 단서별 장 선택 의사결정 지도",
+        "topicTag": "축 2 · 의사결정표",
+        "defaultAsset": "svg-mech-decision-flow",
+        "assets": [
+          "svg-mech-decision-flow"
+        ],
+        "summary": "문제를 읽었을 때 어떤 물리 단서를 보고 어느 장의 첫 수식과 대표 경계 함정을 꺼낼지 12행 표로 한눈에 확정합니다.",
+        "beats": [
+          {
+            "id": "a2-dec-b1",
+            "anchor": "회로와 스위칭 문제(ch01–ch03)는 계측 사슬 감도인지, 등가 부하 오차인지, 반도체 동작 영역 판별인지 세 갈래로 먼저 가릅니다.",
+            "prose": "시험이나 과제 지문을 보면 곧장 식을 대입하지 말고 **신호 사슬, 선형 회로망, 비선형 스위치** 중 어디에 속하는지 먼저 확정합니다. 아래 표는 1장부터 3장까지의 첫 수와 대표 함정을 묶은 것입니다.\n\n| 지문 단서 | 먼저 꺼낼 식과 원리 | 피해야 할 함정 | 이동할 장 |\n|---|---|---|---|\n| 변환기, 이득, n비트 ADC 분해능 | \\(\\Delta x_{\\min} = \\frac{V_{\\mathrm{ref}}}{2^n G S_{\\mathrm{tr}}}\\) | \\(G V_{\\mathrm{tr}} > V_{\\mathrm{ref}}\\) 클리핑 포화 | [[ch01:sec-measurement-chain|1장 계측 사슬 절]] |\n| PWM 듀티 사이클, 평균 전압, 발열 전력 | \\(V_{\\mathrm{avg}} = D V_s\\), \\(V_{\\mathrm{rms}} = \\sqrt{D}\\,V_s\\) | 저항 전력을 \\(D^2\\) 비례로 오산 | [[ch01:sec-control-loops|1장 서보 루프 절]] |\n| 센서 분압기 + DMM/스코프 측정 오차 | \\(V_m = \\frac{R_{\\mathrm{in}}}{R_{\\mathrm{TH}}+R_{\\mathrm{in}}} V_{\\mathrm{OC}}\\) | \\(R_{\\mathrm{in}} < 99 R_{\\mathrm{TH}}\\) 무시 | [[ch02:sec-thevenin-loading|2장 부하 오차 절]] |\n| 정현파 임피던스, 평균 전력, 역률 보정 | \\(P = V_{\\mathrm{rms}}I_{\\mathrm{rms}}\\cos\\theta\\), \\(C\\) 보정 | \\(\\mathrm{atan2}\\) 사분면 착오 | [[ch02:sec-ac-impedance-power|2장 교류 전력 절]] |\n| 변압기 반사 저항, 스피커 최대 전력 | \\(R_{\\mathrm{ref}} = \\left(\\frac{N_P}{N_S}\\right)^2 R_L\\), \\(R_L = R_S\\) | 송전 효율과 최대 전력 혼동 | [[ch02:sec-transformer-matching|2장 임피던스 정합 절]] |\n| 전파 브리지 리플, 제너 \\(R_{\\min}, R_{\\max}\\) | \\(V_r \\approx \\frac{I_L}{2fC}\\), \\(I_z\\) KCL 양끝 검산 | \\(2 V_D\\) 강하와 \\(2f\\) 누락 | [[ch03:sec-diode-zener|3장 다이오드, 제너 절]] |\n| BJT, MOSFET 스위치 저항, 발열, \\(T_J\\) | BJT 과구동 포화, MOSFET 오믹 \\(I_D^2 R_{\\mathrm{on}}\\) | MOSFET 포화를 ON으로 오인 | [[ch03:sec-mosfet-switching|3장 MOSFET 절]] |",
+            "stageState": {
+              "assetId": "svg-mech-decision-flow",
+              "focusLayers": [
+                "row-ch01",
+                "row-ch02",
+                "row-ch03"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "a2-dec-b2",
+            "anchor": "동적 응답, 신호처리, 논리, 센서-구동기 문제(ch04–ch07)는 주파수 비와 소자 한계, 이산 잡음 여유, 물리 영역 변환 순서로 풉니다.",
+            "prose": "4장부터 7장까지의 복합 문제는 대개 앞 장의 회로 식 위에 시간 응답, 능동 소자 한계, 논리 문턱, 기계적 변환비가 겹쳐 나옵니다. 아래 표의 첫 수를 확인하면 풀이가 막히지 않습니다.\n\n| 지문 단서 | 먼저 꺼낼 식과 원리 | 피해야 할 함정 | 이동할 장 |\n|---|---|---|---|\n| 1차 시정수 동정, 2차 \\(M_p\\), \\(t_p\\), 공진 | \\(\\ln\\left(1-\\frac{X_{\\mathrm{out}}}{KA_{\\mathrm{in}}}\\right)=-\\frac{t}{\\tau}\\), \\(\\zeta < 0.707\\) | \\(\\zeta=0.707\\) 이상에서 공진 피크 가정 | [[ch04:sec-second-order-response|4장 2차 응답 절]] |\n| 기계-전기-유압 연립 모델링 | 노력-흐름 **상사** 직렬 루프와 공통 가지 | 힘-전압 대 힘-전류 혼용 | [[ch04:sec-system-analogies|4장 상사 법칙 절]] |\n| 차동 증폭, 브리지 전단, 무왜곡 상한 | \\(A_d\\), CMRR, \\(\\min\\left(\\frac{\\mathrm{GBP}}{A_{\\mathrm{CL}}}, \\frac{\\mathrm{SR}}{2\\pi V_p}\\right)\\) | 소신호 \\(f_{\\mathrm{BW}}\\)만 단독 검사 | [[ch05:sec-opamp-real-limits|5장 Op-Amp 한계 절]] |\n| K맵 SOP/NAND, 디바운싱, TTL/CMOS, 555 | \\(\\mathrm{NM}_H\\), \\(\\mathrm{NM}_L\\), \\(R_{p,\\min} \\le R_p \\le R_{p,\\max}\\), 555 식 | 기본 555로 듀티 50 % 이하 가정 | [[ch06:sec-schmitt-555-ic|6장 슈미트, 555 절]] |\n| 엔코더, 브리지, RTD, 열전대, 가속도계 | 4X 분해능, 쿼터/하프/풀, CJC, \\(r \\le 0.3\\) | 열전대 CJC 누락, \\(r\\) 영역 혼동 | [[ch07:sec-temp-accel-sensors|7장 온도, 가속도계 절]] |\n| DC 모터, 감속기, 스텝, 복동 유압 | \\(P_{\\max}=\\frac{1}{4}T_s\\omega_{\\max}\\), \\(N_{\\mathrm{opt}}=\\sqrt{\\frac{J_L}{J_r}}\\) | RPM 상수 \\(104.72\\) 환산 누락 | [[ch07:sec-dc-motor-drive|7장 DC 모터 절]] |",
+            "stageState": {
+              "assetId": "svg-mech-decision-flow",
+              "focusLayers": [
+                "row-ch04",
+                "row-ch05"
+              ],
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-senior-field-lens",
+        "heading": "시니어 시선 — 힘 줄 핵심 20 %와 현장 경계",
+        "summary": "메카트로닉스 통합 설계에서 끝까지 남는 신호 격리, 전력 스위칭, 관성 정합 원리와 역기전력 서지, 데드타임 단락, 열 디레이팅의 현장 경계를 짚습니다.",
+        "assets": [
+          "svg-mech-decision-flow"
+        ],
+        "defaultAsset": "svg-mech-decision-flow",
+        "beats": [
+          {
+            "id": "b-senior-core20",
+            "anchor": "통합 설계의 핵심 20 %는 미소 신호단의 임피던스 격리, 전력단의 저손실 스위칭 영역 보장, 구동계 관성 정합입니다.",
+            "prose": "센서에서 모터까지 한 보드와 기구로 묶을 때 가장 중요한 뼈대는 \\(\\mathrm{mV}\\)급 차동 계측 경로(고입력 임피던스 버퍼, CMRR, 슬루율 상한)와 \\(\\mathrm{A}\\)급 대전류 PWM 전력 경로(MOSFET 오믹 영역 구동, 플라이백 환류)를 전기적, 열적으로 분리해 정합하는 감각입니다. 모터와 감속기를 고를 때도 정지 토크 하나만 보지 않고 연속 운전 열한계 영역 안에서 부하 반사 관성 \\(\\frac{J_L}{N^2}\\)을 회전자 관성 근처로 맞추어 가속 토크 여유를 확보해야 합니다. 디지털 인터페이스에서는 논리 레벨 호환성, 잡음 여유, 슈미트 히스테리시스와 디바운싱으로 아날로그 전이 구간의 오동작을 잠그는 습관이 평생 쓰입니다.",
+            "stageState": {
+              "assetId": "svg-mech-decision-flow",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-senior-skip80",
+            "anchor": "4변수 이상의 카르노 맵 수기 묶기와 555 내부 비교기 저항비 유도, 복잡한 교류 메시 연립은 설계 툴로 대체합니다.",
+            "prose": "다입력 조합 논리를 손으로 카르노 맵에 그려 최소화하거나 555 타이머 시정수 공식을 매번 처음부터 유도하는 작업은 현업에서 마이크로컨트롤러 타이머 주변장치 설정과 논리 합성기가 대신합니다. 다단 능동 필터의 전달함수 계수 표나 복잡한 수동 회로망의 복소 페이저 연립방정식 역시 SPICE 회로 시뮬레이터와 제조사 필터 설계 툴로 즉시 검증합니다. 대신 데이터시트에서 게이트 전하량, 온저항 \\(R_{\\mathrm{on}}\\), 열저항 \\(R_{\\theta JA}\\), 입출력 레일 한계를 정확히 읽어 경계 부등식을 검산하는 데 힘을 실어야 합니다.",
+            "stageState": {
+              "assetId": "svg-mech-regime-map",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-senior-field-breaks",
+            "anchor": "실물 시제품은 H-브리지 암 단락과 유도성 서지, 전원 레일 강하로 인한 제어기 리셋, 방열 부족 세 곳에서 먼저 죽습니다.",
+            "prose": "첫째, H-브리지 상하 MOSFET의 턴오프 지연 동안 데드타임이 부족하면 전원-접지 관통 전류가 흘러 소자가 순식간에 소손되고, 기생 인덕턴스와 빠른 전류 변화율 \\(\\frac{di}{dt}\\)가 만든 전압 스파이크가 내압을 넘깁니다. 둘째, 모터 기동이나 스텝 급가속 순간의 돌입 전류가 공통 배선과 접지 임피던스를 흔들면 논리 전원 전압이 순간 하강하여 제어기가 리셋되거나 엔코더 인터럽트에 가짜 펄스가 수십 개씩 끼어듭니다. 셋째, 상온 \\(R_{\\mathrm{on}}\\)만 믿고 방열판 없이 PWM 주파수를 높이면 스위칭 천이 손실과 접합 온도 상승으로 온저항이 다시 커지는 열폭주 및 스텝 모터 고속 인덕턴스 전류 지연 탈조가 발생합니다.",
+            "stageState": {
+              "assetId": "svg-mech-decision-flow",
+              "dimOthers": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch90-ox-01",
+        "type": "ox",
+        "claim": "계측 사슬의 증폭 이득을 높이면 ADC 분해능이 세밀해지므로, 출력이 Op-Amp 포화 전압이나 기준 전압을 넘더라도 사후 코드 보정으로 최대 입력 범위의 정밀도를 함께 높일 수 있습니다.",
+        "prompt": "계측 사슬의 증폭 이득을 높이면 ADC 분해능이 세밀해지므로, 출력이 Op-Amp 포화 전압이나 기준 전압을 넘더라도 사후 코드 보정으로 최대 입력 범위의 정밀도를 함께 높일 수 있습니다.",
+        "answer": "X",
+        "targetAxis": "분해능 대 동적 범위 트레이드오프 (ch01, ch05)",
+        "explanation": "증폭 이득 G를 높이면 최소 물리량 분해능은 세밀해지지만, 출력이 기준 전압 또는 Op-Amp 포화 전압을 넘은 구간은 값이 모두 최댓값으로 잘려 정보 자체가 사라집니다. 따라서 사후 디지털 보정으로는 잃어버린 입력 차이를 복원할 수 없으며, 최대 입력이 포화 한계 안에 들도록 이득 상한을 제한해야 합니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "이득을 크게 잡을수록 ADC 코드가 잘게 나뉘니 소프트웨어 보정만 붙이면 전 구간의 정밀도가 무조건 좋아진다고 오해합니다.",
+        "refutation": "포화 클리핑은 단사 대응을 깨뜨려 서로 다른 큰 입력이 모두 같은 최대 코드에 매핑되므로 수학적으로 역변환 보정이 불가능합니다."
+      },
+      {
+        "id": "ch90-ox-02",
+        "type": "ox",
+        "claim": "저항 부하의 최대 전력 전달, 영구자석 DC 모터의 최대 기계출력 운전, 감속기 최적 관성 정합은 서로 다른 물리 영역이지만 모두 내부 항과 부하 항이 같아질 때 전달 출력을 극대화합니다.",
+        "prompt": "저항 부하의 최대 전력 전달, 영구자석 DC 모터의 최대 기계출력 운전, 감속기 최적 관성 정합은 서로 다른 물리 영역이지만 모두 내부 항과 부하 항이 같아질 때 전달 출력을 극대화합니다.",
+        "answer": "O",
+        "targetAxis": "다물리 50 % 출력 정합 상사성 (ch02, ch04, ch07)",
+        "explanation": "전기 저항망에서는 부하 저항이 전원 내부 저항과 같을 때 최대 전력(효율 50 %)이 전달되고, DC 모터에서는 회전속도가 무부하 속도의 절반일 때 내부 전압 강하와 역기전력이 같아져 최대 기계출력이 나오며, 감속기에서는 반사 부하 관성이 회전자 관성과 같을 때 부하 각가속도가 최대가 됩니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "전기 회로 저항 정합 식과 기계 모터의 출력 식, 기어비 식은 영역이 달라 서로 무관한 별개 암기 공식이라고 생각하기 쉽습니다.",
+        "refutation": "세 식 모두 노력-흐름 구조에서 내부 임피던스 항과 외부 부하 항의 곱이 최대가 되는 대칭 극값 문제이므로 동일한 정합 원리에 속합니다."
+      },
+      {
+        "id": "ch90-ox-03",
+        "type": "ox",
+        "claim": "n채널 증가형 MOSFET을 발열이 적은 전력 스위치의 ON 상태로 동작시키려면, 게이트 전압을 올린 상태에서 드레인-소스 전압이 포화 영역 부등식을 만족하도록 설계해야 합니다.",
+        "prompt": "n채널 증가형 MOSFET을 발열이 적은 전력 스위치의 ON 상태로 동작시키려면, 게이트 전압을 올린 상태에서 드레인-소스 전압이 포화 영역 부등식을 만족하도록 설계해야 합니다.",
+        "answer": "X",
+        "targetAxis": "BJT 포화 대 MOSFET 오믹 스위칭 경계 (ch03, ch07)",
+        "explanation": "BJT에서는 포화 영역이 저손실 ON 스위치이지만, MOSFET에서는 오믹 영역(트라이오드 영역)이 저손실 ON 스위치입니다. MOSFET이 포화(핀치오프) 영역에 머물면 큰 드레인-소스 전압이 걸려 도통 손실과 접합 온도가 급증하므로, 반드시 오믹 부등식 충족 여부를 검산해야 합니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "BJT 스위칭에서 배운 '포화 = 완전히 켜짐' 이름을 MOSFET에도 그대로 적용해 포화 영역이 저손실 스위치라고 혼동합니다.",
+        "refutation": "MOSFET의 포화 영역은 정전류 증폭용 영역이며, 저저항 스위치 동작은 채널이 균일하게 열린 오믹 영역에서만 성립합니다."
+      },
+      {
+        "id": "ch90-ox-04",
+        "type": "ox",
+        "claim": "듀티 사이클이 0.25인 PWM 전압을 순수 저항성 히터에 인가하면 평균 전압이 전원 전압의 4분의 1로 줄어들므로, 히터의 평균 소비 전력도 정전압 인가 시의 16분의 1이 됩니다.",
+        "prompt": "듀티 사이클이 0.25인 PWM 전압을 순수 저항성 히터에 인가하면 평균 전압이 전원 전압의 4분의 1로 줄어들므로, 히터의 평균 소비 전력도 정전압 인가 시의 16분의 1이 됩니다.",
+        "answer": "X",
+        "targetAxis": "PWM 평균 전압 대 실효 전력 경계 (ch01, ch02, ch07)",
+        "explanation": "저항성 부하의 평균 소비 전력은 평균 전압 제곱이 아니라 실효 전압 제곱에 비례합니다. 듀티 사이클이 0.25인 구형파의 실효 전압은 전원 전압의 절반이므로, 평균 전력은 16분의 1이 아니라 듀티 사이클에 그대로 비례하는 4분의 1이 됩니다.",
+        "objectives": [
+          "lo1",
+          "lo2"
+        ],
+        "misconception": "전력이 전압의 제곱에 비례하므로 평균 전압을 그대로 제곱해 듀티 사이클의 제곱에 비례한다고 계산합니다.",
+        "refutation": "적분의 제곱과 제곱의 적분은 다르며, 켜짐 시간 동안 전원 전압 제곱이 가해지므로 시간 평균 전력은 듀티 사이클에 1차 비례합니다."
+      },
+      {
+        "id": "ch90-ox-05",
+        "type": "ox",
+        "claim": "2차 지진형 진동 센서의 고유진동수가 측정 주파수보다 충분히 높아 주파수 비가 0.3 이하를 유지하고 감쇠비가 0.707 근처이면, 내부 질량의 상대 변위 진폭은 입력 가속도 진폭에 거의 비례합니다.",
+        "prompt": "2차 지진형 진동 센서의 고유진동수가 측정 주파수보다 충분히 높아 주파수 비가 0.3 이하를 유지하고 감쇠비가 0.707 근처이면, 내부 질량의 상대 변위 진폭은 입력 가속도 진폭에 거의 비례합니다.",
+        "answer": "O",
+        "targetAxis": "2차 주파수응답과 가속도계 동작 영역 (ch04, ch07)",
+        "explanation": "주파수 비가 0.3 이하이면 분모의 주파수 의존 항이 1에 가까워져 상대 변위가 고유진동수 제곱으로 나눈 입력 가속도와 거의 비례합니다. 이때 최적 감쇠비 0.707을 맞추면 공진 피크 없이 넓은 저주파 평탄 대역을 확보할 수 있습니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "고유진동수에 가까워져야 감도가 높아진다고 여기거나 주파수 비 0.3 이하를 변위 진동계 영역으로 착각하기 쉽습니다.",
+        "refutation": "변위를 직접 재는 진동계는 반대로 주파수 비 3 이상인 고주파 영역에서 동작하며, 공진 근처는 진폭 왜곡과 위상 급변 때문에 계측 대역으로 쓰지 않습니다."
+      },
+      {
+        "id": "ch90-ox-06",
+        "type": "ox",
+        "claim": "오픈-컬렉터 출력 비교기나 논리 게이트의 상승 시간을 단축하려고 풀업 저항을 줄일 때는 입력 정전용량 충전 시정수만 고려하면 되므로, 하한 제약 없이 가능한 한 작은 저항을 선택합니다.",
+        "prompt": "오픈-컬렉터 출력 비교기나 논리 게이트의 상승 시간을 단축하려고 풀업 저항을 줄일 때는 입력 정전용량 충전 시정수만 고려하면 되므로, 하한 제약 없이 가능한 한 작은 저항을 선택합니다.",
+        "answer": "X",
+        "targetAxis": "오픈-컬렉터 풀업 저항 상하한 경계 (ch03, ch05, ch06)",
+        "explanation": "풀업 저항을 너무 작게 줄이면 출력이 Low 상태일 때 스위칭 트랜지스터가 감당할 수 있는 최대 싱크 전류 한계를 초과하게 됩니다. 따라서 싱크 전류 하한과 High 전압 유지 상한을 동시에 만족하는 허용 구간 안에서 저항값을 선정해야 합니다.",
+        "objectives": [
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "저항이 작을수록 시정수가 줄어 빠른 사각파가 나오므로 디지털 출력단에서는 저항값이 작을수록 무조건 유리하다고 생각합니다.",
+        "refutation": "Low 레벨에서 전원이 풀업 저항을 통해 출력단으로 직접 흘러들어가므로, 저항이 하한 미만이면 출력 Low 전압이 상승해 잡음 여유가 무너지고 소자가 과열됩니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch90-bogi-01",
+        "type": "bogi",
+        "stem": "센서 계측과 전력 스위칭이 결합된 다음 회로 설명 중 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "이득-대역폭 곱이 \\(1\\,\\mathrm{MHz}\\)이고 슬루율이 \\(0.5\\,\\mathrm{V/\\mu s}\\)인 Op-Amp를 폐루프 이득 \\(10\\)으로 쓸 때, 진폭 \\(10\\,\\mathrm{V}\\) 정현파는 \\(100\\,\\mathrm{kHz}\\)까지 슬루율 왜곡 없이 출력됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "테브난 저항이 \\(100\\,\\mathrm{k\\Omega}\\)인 센서를 입력 저항 \\(1\\,\\mathrm{M\\Omega}\\) 계측기에 직결하면 약 \\(-9.09\\,\\%\\) 부하 오차가 생기지만, 전단에 이상적 전압 팔로워를 두면 이 부하 오차를 거의 없앨 수 있습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "유도성 솔레노이드를 NPN BJT로 구동할 때 완전 포화 보장을 위해 최소 베이스 전류의 2~5배 과구동을 주고, 턴오프 역기전력 스파이크를 막으려 부하 양단에 역병렬 플라이백 다이오드를 연결합니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "주파수 \\(60\\,\\mathrm{Hz}\\) 교류를 전파 브리지 정류기와 평활 커패시터로 정류하면, 매 반주기마다 다이오드 1개 전압 강하만 발생하고 출력 리플 주파수는 \\(60\\,\\mathrm{Hz}\\)가 됩니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄷ"
+        ],
+        "hardBogi": [
+          "ㄴ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄴ",
+          "ㄴ, ㄷ",
+          "ㄷ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 거짓입니다. 소신호 대역폭은 \\(f_{\\mathrm{BW}} = \\frac{1\\,\\mathrm{MHz}}{10} = 100\\,\\mathrm{kHz}\\)이지만, 진폭 \\(10\\,\\mathrm{V}\\) 정현파의 대신호 슬루율 한계는 \\(f_{\\max,\\mathrm{SR}} = \\frac{0.5\\times 10^6}{2\\pi\\times 10} \\approx 7.96\\,\\mathrm{kHz}\\)로 훨씬 엄격합니다. ㄴ은 참입니다. 분압비로 계산한 부하 오차는 \\(\\frac{-100}{100+1000}\\times 100 \\approx -9.09\\,\\%\\)이며 전압 팔로워의 초고입력 임피던스가 부하를 격리합니다. ㄷ은 참입니다. 포화 과구동과 플라이백 다이오드는 BJT 유도성 부하 설계의 핵심 원칙입니다. ㄹ은 거짓입니다. 전파 브리지 정류기는 매 반주기마다 다이오드 2개가 직렬 도통하므로 전압 강하는 \\(2 V_D\\)이고 리플 주파수는 \\(2f = 120\\,\\mathrm{Hz}\\)입니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "Op-Amp의 동적 상한을 소신호 대역폭만으로 판정하거나, 전파 브리지 정류기를 반파 정류기와 같은 전압 강하 및 리플 주파수로 혼동하기 쉽습니다.",
+        "refutation": "큰 출력 진폭에서는 슬루율 한계 \\(f_{\\max,\\mathrm{SR}}\\)가 지배적 병목이 되고, 브리지 정류기는 양과 음 반주기를 모두 뒤집으므로 리플 주파수가 두 배인 \\(120\\,\\mathrm{Hz}\\)가 됩니다."
+      },
+      {
+        "id": "ch90-bogi-02",
+        "type": "bogi",
+        "stem": "시스템 응답, 타이머 IC, 센서와 액추에이터를 통합해 비교한 설명 중 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "2차 시스템의 감쇠비가 \\(\\zeta = 0.707\\)이면 정현파 공진 피크가 사라지며, 슬릿 수 \\(500\\)인 광학 증분 엔코더에 4X 쿼드러처 디코딩을 적용하면 각분해능은 \\(0.180^\\circ\\)가 됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "별도 바이패스 다이오드가 없는 표준 비안정 555 타이머 회로(\\(R_1, R_2, C\\))는 방전 저항과 충전 저항의 차이를 이용해 듀티 사이클 \\(50\\,\\%\\) 이하의 구형파를 자유롭게 생성합니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "쿼터 브리지 스트레인 게이지 출력은 풀 브리지와 똑같은 4배 감도 배수를 가지며, 열전대는 RTD와 마찬가지로 전기 저항 변화를 읽으므로 냉접점 보상이 필요하지 않습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "영구자석 DC 모터의 최대 기계출력은 \\(P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max}\\)에서 나타나며, 복동 유압 실린더는 전진 캡 면적이 후진 환형 면적보다 커서 동일 유압과 유량에서 전진 추력이 크고 속도는 느립니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄹ"
+        ],
+        "hardBogi": [
+          "ㄱ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄹ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄹ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ은 참입니다. 공진 피크는 \\(\\zeta < 0.707\\)에서만 나타나며, 4X 각분해능은 \\(\\frac{360^\\circ}{4\\times 500} = 0.180^\\circ\\)입니다. ㄴ은 거짓입니다. 표준 비안정 555 타이머는 충전 경로가 \\(R_1 + R_2\\)이고 방전 경로가 \\(R_2\\)이므로 항상 \\(50\\,\\%\\)보다 큰 듀티 사이클만 만들어집니다. ㄷ은 거짓입니다. 브리지 감도는 쿼터 1배, 하프 2배, 풀 4배로 다르며, 열전대는 제벡 전압을 계측하므로 기준 접점 온도를 보정하는 냉접점 보상(CJC)이 필수입니다. ㄹ은 참입니다. \\(P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max}\\)와 복동 실린더의 전진/후진 면적 비대칭 특성이 정확합니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ],
+        "misconception": "표준 555 타이머의 충전/방전 경로를 대칭으로 착각하거나, 브리지 배수와 온도 센서 물리 원리(저항형 RTD 대 전압형 열전대)를 섞어 외우기 쉽습니다.",
+        "refutation": "555 충전 저항은 언제나 방전 저항보다 \\(R_1\\)만큼 커서 듀티가 \\(50\\,\\%\\)를 초과하며, 열전대는 두 금속 접합 온도 차에 비례하는 기전력을 내므로 CJC 없이 절대 온도를 구할 수 없습니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch90-essay-01",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "한 학생의 메카트로닉스 설계 노트에 다음 세 가지 판단이 적혀 있습니다. ① \\(R_{\\mathrm{TH}} = 100\\,\\mathrm{k\\Omega}\\)인 센서를 \\(1\\,\\mathrm{M\\Omega}\\) 계측기에 직결하고, \\(\\mathrm{GBP} = 1\\,\\mathrm{MHz}\\), \\(\\mathrm{SR} = 0.5\\,\\mathrm{V/\\mu s}\\), 폐루프 이득 \\(10\\)인 Op-Amp로 \\(10\\,\\mathrm{V}\\) 진폭 정현파를 \\(50\\,\\mathrm{kHz}\\)까지 왜곡 없이 증폭한다는 판단, ② n채널 MOSFET을 포화 영역에 두어 저손실 ON 스위치로 쓰고 오픈-컬렉터 출력의 풀업 저항은 상승 속도만 보고 가능한 한 작게 고른다는 판단, ③ \\(r = 2.0\\)인 진동 센서를 가속도계로 쓰며 PWM 듀티 \\(0.25\\)로 저항성 히터 전력이 \\(16\\)분의 \\(1\\)로 줄어든다고 적은 판단입니다. ① 부하 오차와 Op-Amp 동적 한계, ② MOSFET 스위칭 영역과 풀업 저항 제약, ③ 지진형 센서 동작 영역과 PWM 실효 전력 세 축 각각의 오류를 진단하고 바른 설계 절차로 교정하시오(각 항목 2~3문장).",
+        "modelAnswer": "첫째, \\(100\\,\\mathrm{k\\Omega}\\) 센서를 \\(1\\,\\mathrm{M\\Omega}\\) 입력에 직결하면 \\(-9.09\\,\\%\\) 부하 오차가 생기므로 1 % 이내를 맞추려면 전압 팔로워나 계측증폭기 버퍼를 앞단에 두어야 합니다. 또한 소신호 대역폭은 \\(100\\,\\mathrm{kHz}\\)이지만 \\(10\\,\\mathrm{V}\\) 진폭의 슬루율 한계는 약 \\(7.96\\,\\mathrm{kHz}\\)에 불과하므로 \\(50\\,\\mathrm{kHz}\\)에서는 삼각파 왜곡이 발생하며, 더 낮은 슬루율 한계 안에 들어오도록 소자나 진폭을 조정해야 합니다. 둘째, MOSFET의 저손실 ON 상태는 포화가 아니라 오믹 영역(\\(V_{DS} < V_{GS} - V_t\\))에서 성립하며, 포화 영역은 큰 도통 손실과 발열을 유발합니다. 오픈-컬렉터 풀업 저항도 하한 싱크 전류 제약(\\(R_{p,\\min}\\))과 High 전압 유지 상한(\\(R_{p,\\max}\\)) 사이에서 정해야 과전류와 Low 레벨 상승을 막을 수 있습니다. 셋째, 가속도계는 \\(r \\le 0.3\\)인 저주파 영역(\\(\\zeta \\approx 0.707\\))에서 동작하며 \\(r = 2.0\\)은 공진 이후 천이 구간이므로 변위나 가속도 모두 정확히 비례하지 않습니다. 저항성 히터의 평균 전력은 실효 전압 제곱에 비례해 듀티 사이클에 1차 비례하므로, 듀티 \\(0.25\\)일 때 전력은 \\(16\\)분의 \\(1\\)이 아니라 \\(4\\)분의 \\(1\\)이 됩니다.",
+        "atomicCriteria": [
+          "[1점] [부하 오차와 Op-Amp 이중 한계 교정] 100 kΩ 대 1 MΩ 직결 시 약 -9.09 % 부하 오차 발생 → 고입력 임피던스 버퍼/계측증폭기를 추가하고, 소신호 \\(f_{\\mathrm{BW}}\\)와 슬루율 한계 \\(f_{\\max,\\mathrm{SR}} \\approx 7.96\\,\\mathrm{kHz}\\) 중 작은 값을 상한으로 판정해 50 kHz 불가임을 교정합니다.",
+          "[1점] [MOSFET 영역과 풀업 저항 제약 교정] MOSFET 저손실 ON은 포화가 아니라 오믹 영역(\\(V_{DS} < V_{GS} - V_t\\))임을 바로잡음 → 오픈-컬렉터 풀업 저항은 싱크 전류 하한과 High 유지 상한 사이에서 선정해야 함을 밝힙니다.",
+          "[1점] [지진형 센서 영역과 PWM 실효 전력 교정] 가속도계 동작 대역은 \\(r \\le 0.3\\)이므로 \\(r = 2.0\\)은 부적합함을 진단 → 저항성 부하 평균 전력은 실효 전압 제곱(\\(D V_s^2\\)) 기준이므로 듀티 0.25에서 16분의 1이 아닌 4분의 1로 교정합니다."
+        ],
+        "acceptedEquivalents": [
+          "슬루율 한계 주파수 계산값을 약 7.96 kHz 또는 8.0 kHz로 표기한 답안 인정",
+          "부하 오차 1 % 조건을 \\(R_{\\mathrm{in}} \\ge 99 R_{\\mathrm{TH}}\\)(\\(9.9\\,\\mathrm{M\\Omega}\\) 이상)으로 제시한 답안 인정"
+        ],
+        "negativeConstraints": [
+          "GBP 기반 소신호 대역폭 100 kHz만으로 50 kHz 증폭이 가능하다고 유지하면 1번 항목 0점 처리",
+          "MOSFET 포화 영역을 저손실 스위치 영역으로 유지하거나 풀업 저항에 하한 제한이 없다고 쓰면 2번 항목 0점 처리",
+          "PWM 평균 전압을 제곱해 저항성 히터 전력이 듀티의 제곱(16분의 1)에 비례한다고 유지하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "부하 오차",
+          "슬루율",
+          "오믹 영역",
+          "풀업 저항",
+          "주파수 비",
+          "실효 전압"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ]
+      },
+      {
+        "id": "ch90-essay-02",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "풀 브리지 스트레인 게이지(인가 전압 \\(V_{\\mathrm{ex}} = 5.0\\,\\mathrm{V}\\), 게이지율 \\(\\mathrm{GF} = 2.00\\), 최대 변형률 \\(\\varepsilon_{\\max} = 1000\\,\\mu\\varepsilon\\))의 출력을 3-Op-Amp 계측증폭기(\\(R_3 = 10\\,\\mathrm{k\\Omega}\\), \\(R_4 = 100\\,\\mathrm{k\\Omega}\\), \\(R_2 = 19.5\\,\\mathrm{k\\Omega}\\), \\(R_1 = 1.00\\,\\mathrm{k\\Omega}\\))로 증폭해 기준 전압 \\(V_{\\mathrm{ref}} = 5.0\\,\\mathrm{V}\\)의 10비트 ADC에 넣고, 부하 관성 \\(J_L = 1.28\\times 10^{-3}\\,\\mathrm{kg\\cdot m^2}\\)를 회전자 관성 \\(J_r = 2.00\\times 10^{-5}\\,\\mathrm{kg\\cdot m^2}\\), 정지 토크 \\(T_s = 0.800\\,\\mathrm{N\\cdot m}\\), 무부하 속도 \\(\\omega_{\\max} = 400\\,\\mathrm{rad/s}\\)인 영구자석 DC 모터로 구동합니다. ① 풀 브리지 최대 출력과 계측증폭기 이득, 포화 여부, ② 10비트 ADC의 최소 변형률 분해능, ③ 모터 최대 기계출력과 최대 부하 가속도용 최적 감속비, 전원 \\(V_s = 24.0\\,\\mathrm{V}\\)에서 듀티 \\(0.750\\) PWM의 평균 전압 세 축을 수식과 단위로 판정하고 정당화하시오.",
+        "modelAnswer": "첫째, 풀 브리지 최대 출력은 \\(\\Delta V_{\\mathrm{out,full}} = V_{\\mathrm{ex}}\\,\\mathrm{GF}\\,\\varepsilon_{\\max} = 5.0 \\times 2.00 \\times 1.00\\times 10^{-3} = 10.0\\,\\mathrm{mV}\\)입니다. 계측증폭기 차동 이득은 \\(A_d = \\frac{R_4}{R_3}\\left(1 + \\frac{2 R_2}{R_1}\\right) = 10 \\times \\left(1 + \\frac{39.0}{1.00}\\right) = 400\\)이므로, 최대 증폭 출력은 \\(400 \\times 10.0\\,\\mathrm{mV} = 4.00\\,\\mathrm{V}\\)로 기준 전압 \\(5.0\\,\\mathrm{V}\\) 아래에 있어 포화되지 않습니다. 둘째, 전체 감도가 \\(A_d V_{\\mathrm{ex}}\\,\\mathrm{GF} = 4000\\,\\mathrm{V/\\text{strain}}\\)이고 10비트 ADC 한 칸이 \\(\\frac{5.0}{1024}\\,\\mathrm{V}\\)이므로, 최소 변형률 분해능은 \\(\\Delta\\varepsilon_{\\min} = \\frac{5.0}{1024 \\times 4000} \\approx 1.221\\,\\mu\\varepsilon\\)입니다. 셋째, DC 모터 최대 기계출력은 \\(P_{\\max} = \\frac{1}{4} T_s \\omega_{\\max} = \\frac{1}{4}(0.800)(400) = 80.0\\,\\mathrm{W}\\)이고, 최적 감속비는 \\(N_{\\mathrm{opt}} = \\sqrt{\\frac{J_L}{J_r}} = \\sqrt{\\frac{1.28\\times 10^{-3}}{2.00\\times 10^{-5}}} = 8.00\\)입니다. 또한 듀티 \\(0.750\\)인 \\(24.0\\,\\mathrm{V}\\) PWM의 평균 전압은 \\(V_{\\mathrm{avg}} = D V_s = 18.0\\,\\mathrm{V}\\)입니다.",
+        "atomicCriteria": [
+          "[1점] [풀 브리지 출력과 계측증폭기 포화 판정] \\(\\Delta V_{\\mathrm{out,full}} = 10.0\\,\\mathrm{mV}\\)와 \\(A_d = 400\\)을 산출함 → 최대 출력 \\(4.00\\,\\mathrm{V} < 5.0\\,\\mathrm{V}\\)이므로 비포화 상태임을 판정합니다.",
+          "[1점] [ADC 최소 변형률 분해능 산출] 10비트 칸 크기 \\(\\frac{5.0}{1024}\\,\\mathrm{V}\\)를 전체 감도 \\(4000\\,\\mathrm{V}\\)로 나눔 → \\(\\Delta\\varepsilon_{\\min} \\approx 1.221\\,\\mu\\varepsilon\\)을 단위와 함께 도출합니다.",
+          "[1점] [DC 모터 정합과 PWM 평균 전압] \\(P_{\\max} = 80.0\\,\\mathrm{W}\\)와 최적 감속비 \\(N_{\\mathrm{opt}} = 8.00\\)을 산출함 → 듀티 \\(0.750\\) 평균 전압 \\(V_{\\mathrm{avg}} = 18.0\\,\\mathrm{V}\\)를 제시합니다."
+        ],
+        "acceptedEquivalents": [
+          "최소 변형률 분해능을 \\(1.221 \\times 10^{-6}\\) 또는 \\(1.22\\,\\mu\\varepsilon\\)로 표기한 답안 인정",
+          "최적 기어비를 8:1 또는 8.00으로 표기한 답안 인정"
+        ],
+        "negativeConstraints": [
+          "풀 브리지 식에 쿼터 브리지 계수 \\(\\frac{1}{4}\\)을 잘못 곱해 2.5 mV로 계산하면 1번 항목 0점 처리",
+          "10비트 분해능 분모를 1024(또는 1023) 대신 10으로 계산하거나 이득 400을 누락하면 2번 항목 0점 처리",
+          "최적 감속비에서 제곱근을 빠뜨려 64로 쓰거나 최대 출력 계수 \\(\\frac{1}{4}\\)을 누락하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "풀 브리지",
+          "계측증폭기",
+          "비포화",
+          "분해능",
+          "최대 기계출력",
+          "최적 감속비"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3"
+        ]
+      }
+    ]
+  },
+  "restore": {
+    "title": "시험 직전 2축 백지 복원 단서",
+    "cues": [
+      "축 1(장 순서 전개): ch01(7대 블록, 3단계 계측 사슬, PWM, 4X 엔코더) → ch02(KCL, KVL, 테브난 부하 오차, 페이저, 역률, 변압기 정합) → ch03(다이오드 Q, 브리지 2f, 제너, BJT 포화, MOSFET 오믹) → ch04(1차 시정수, 2차 감쇠비와 고유진동수, 노력-흐름 상사) → ch05(Op-Amp 가상단락, IA, CMRR, GBP, 슬루율) → ch06(불 대수, K맵, 디바운싱, TTL과 CMOS 잡음 여유, 슈미트, 555) → ch07(엔코더, 브리지, RTD와 CJC, 가속도계, DC 모터, H-브리지, 스텝, 유공압)",
+      "축 2(통합 원리): 전향 전력 증폭(mW에서 W로)과 피드백 임피던스 격리(부하 오차 1 % 미만), 50 % 출력 정합(저항, 속도, 반사 관성), 시정수와 주파수 비, 선형 이중 한계 대 비선형 상하한",
+      "단골 교차 함정: BJT 포화(ON) 대 MOSFET 오믹(ON), PWM 평균 전압 대 실효 전력, Op-Amp 소신호 GBP 대 대신호 슬루율, 가속도계(주파수 비 0.3 이하) 대 진동계(주파수 비 3 이상), 표준 555 듀티 50 % 초과"
+    ],
+    "corePropositions": [
+      "계측 사슬 분해능은 이득이 클수록 세밀해지지만, 출력이 ADC 기준 전압이나 Op-Amp 포화 전압을 넘으면 클리핑으로 사후 복원이 불가능합니다.",
+      "신호 무손실 계측은 입력 임피던스를 테브난 저항의 99배 이상으로 크게 두고, 최대 출력 전달은 저항, 모터 속도, 반사 관성에서 내부 항과 부하 항을 대칭으로 맞춥니다.",
+      "BJT 저손실 스위치는 포화 영역(과구동 2~5배), MOSFET 저손실 스위치는 오믹 영역이며 유도성 부하에는 역병렬 플라이백 다이오드가 필수입니다.",
+      "Op-Amp 무왜곡 상한 주파수는 소신호 대역폭 한계와 대신호 슬루율 한계 중 더 작은 값이며, 오픈-컬렉터 풀업 저항은 싱크 하한과 High 유지 상한 사이에 둡니다.",
+      "2차 지진형 센서는 주파수 비 0.3 이하(감쇠비 약 0.707)에서 가속도계, 주파수 비 3 이상에서 변위 진동계로 동작하며, 열전대는 RTD와 달리 냉접점 보상(CJC)이 필수입니다."
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [],
+  "problems": []
+}

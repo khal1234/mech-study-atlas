@@ -1,0 +1,1420 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A5-numerical-algorithm",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "3학년 1학기",
+  "subject": "수치해석",
+  "chapterNumber": 3,
+  "chapterTitle": "Python 프로그래밍 (Programming in Python)",
+  "summary": "스크립트와 함수의 지역·전역 변수 유효범위, 입력 형변환, `if-elif-else` 분기와 논리 연산자 우선순위, 그리고 `for`·`while` 반복 구조를 체계적으로 익힙니다. 이어서 하향식 중첩 설계와 람다·함수-함수 및 가변 인자(`*args`)를 결합하여 임의의 1계 미분방정식에 재사용 가능한 범용 오일러 솔버를 구축합니다.",
+  "keywords": [
+    "스크립트와 함수",
+    "변수 유효범위",
+    "판단 구조",
+    "반복 구조",
+    "중첩 구조",
+    "함수-함수",
+    "람다 함수",
+    "매개변수 전달"
+  ],
+  "chapterIntro": {
+    "summary": "이 장은 2장에서 익힌 개별 도구를 구조화된 수치해석 프로그램으로 조립하는 원리를 다룹니다. 스크립트와 함수의 유효범위를 구분하고, 판단 구조(`if`)와 반복 구조(`for`, `while`)로 알고리즘 흐름을 제어하며, 함수를 다른 함수의 인자로 넘겨 임의의 미분방정식에 재사용할 수 있는 범용 오일러 솔버를 완성합니다.",
+    "question": "1장에서 손으로 반복한 오일러법 계산을 어떤 물리 모델에도 재사용할 수 있는 Python 프로그램으로 어떻게 일반화할 수 있을까요?",
+    "prerequisite": "[[ch02:sec-functions|2장]]의 배열, 함수 정의, 벡터화 규칙과 [[ch01:sec-euler|1장]]의 낙하 모델 및 오일러법 점화식을 바탕으로 이 장의 솔버를 설계합니다.",
+    "nextLink": "[[ch04:sec-error-defs|4장]]은 이 장에서 구현한 반복 프로그램이 계산하는 동안 필연적으로 발생하는 반올림오차와 절단오차, 그리고 정지 기준을 분석합니다.",
+    "misconception": "「논리 연산자는 무조건 왼쪽에서 오른쪽으로 차례대로 계산된다」고 생각하기 쉽습니다. 실제로는 `not` → `and` → `or` 순의 우선순위가 적용되어 괄호가 없으면 `and`가 `or`보다 먼저 묶입니다."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "스크립트와 함수를 만들고, 지역 변수와 전역 변수의 유효범위를 구분할 수 있습니다.",
+      "text": "스크립트와 함수를 만들고, 지역 변수와 전역 변수의 유효범위를 구분할 수 있습니다.",
+      "relatedSections": [
+        "sec-script-scope"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "if 구조와 관계·논리 연산자로 판단을 표현하고, 복합 논리식을 우선순위에 따라 평가할 수 있습니다.",
+      "text": "if 구조와 관계·논리 연산자로 판단을 표현하고, 복합 논리식을 우선순위에 따라 평가할 수 있습니다.",
+      "relatedSections": [
+        "sec-decisions"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "for와 while 루프로 반복을 표현하고, 벡터화가 유리한 경우를 판단할 수 있습니다.",
+      "text": "for와 while 루프로 반복을 표현하고, 벡터화가 유리한 경우를 판단할 수 있습니다.",
+      "relatedSections": [
+        "sec-loops"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "판단과 반복 구조를 중첩해 하향식으로 알고리즘을 설계할 수 있습니다.",
+      "text": "판단과 반복 구조를 중첩해 하향식으로 알고리즘을 설계할 수 있습니다.",
+      "relatedSections": [
+        "sec-nesting"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo5",
+      "statement": "람다 함수와 함수-함수를 만들고, 매개변수를 함수를 거쳐 전달할 수 있습니다.",
+      "text": "람다 함수와 함수-함수를 만들고, 매개변수를 함수를 거쳐 전달할 수 있습니다.",
+      "relatedSections": [
+        "sec-function-functions"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo6",
+      "statement": "특정 문제에 종속된 코드를 일반화해, 임의의 1계 미분방정식에 재사용 가능한 오일러법 솔버로 발전시킬 수 있습니다.",
+      "text": "특정 문제에 종속된 코드를 일반화해, 임의의 1계 미분방정식에 재사용 가능한 오일러법 솔버로 발전시킬 수 있습니다.",
+      "relatedSections": [
+        "sec-case-study"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "3장 Python 프로그래밍 제어 흐름과 함수-함수 핵심 참조표",
+    "headers": [
+      "구조와 개념",
+      "핵심 문법",
+      "실행 규칙",
+      "실수 방지 수칙"
+    ],
+    "headersPlain": [
+      "구조와 개념",
+      "핵심 문법",
+      "실행 규칙",
+      "실수 방지 수칙"
+    ],
+    "rows": [
+      [
+        "유효범위(Scope)",
+        "지역 변수 대 `global`",
+        "함수 안→밖 읽기 가능, 밖→안 접근 불가",
+        "함수 내부 대입은 별도 지역 변수 생성; `global` 남용 금지"
+      ],
+      [
+        "입출력과 형변환",
+        "`float(input())`, `np.loadtxt`",
+        "`input()`은 항상 문자열 반환; `+`는 문자열 결합",
+        "수치 연산 전 `int()`·`float()` 변환 필수"
+      ],
+      [
+        "판단과 논리 우선순위",
+        "`if / elif / else`, `not → and → or`",
+        "처음 참이 된 갈래 하나만 실행; `and`가 `or`보다 우선",
+        "복합 조건식은 산술 → 관계 → 논리 순으로 평가"
+      ],
+      [
+        "반복과 안전 종료",
+        "`for i in range(a, b)`, `while True` + `break`",
+        "`range`는 끝값 `b` 제외; `break` 시 루프 `else` 미실행",
+        "부동소수점 `==` 종료 금지; 허용오차 + 최대 반복 상한 병행"
+      ],
+      [
+        "함수-함수 일반화",
+        "`solver(dydt, dt, t0, tf, y0, *args)`",
+        "도함수 함수 자체를 인자로 받아 솔버 본체와 모델 분리",
+        "비정수 스텝 구간은 `while`로 마지막 스텝 크기 축소"
+      ]
+    ],
+    "footnote": "좋은 수치 프로그램은 계산 절차(솔버)와 물리 모델(도함수 함수)을 분리하고, 허용오차·최대 반복 상한·잔차 검산으로 안전장치를 갖춥니다."
+  },
+  "stageAssets": {
+    "causal-ch03-programming": {
+      "id": "causal-ch03-programming",
+      "targetSection": "sec-script-scope",
+      "driver": "causal-board",
+      "tabLabel": "3장 구조적 프로그래밍과 솔버 일반화 보드",
+      "title": "유효범위 격리에서 조건 분기, 안전 반복, 함수-함수 범용 솔버까지의 설계 흐름",
+      "states": [
+        {
+          "btn": "1. 유효범위·형변환",
+          "chain": "함수 내부 대입 → 지역 변수 생성(호출 종료 시 소멸, 외부 충돌 차단) / `input()` 문자열 수신 → `float()` 변환 후 산술 연산 수행",
+          "chunks": [
+            "\\text{'12'} + \\text{'12'} = \\text{'1212'},\\qquad 12.0 + 12.0 = 24.0"
+          ],
+          "note": "함수 안에서는 바깥 변수를 읽을 수 있지만, 바깥에서는 함수 안 지역 변수에 접근할 수 없습니다."
+        },
+        {
+          "btn": "2. 분기·논리 우선순위",
+          "chain": "변수 대입 → 산술식 계산 → 관계 연산자(`==, !=, >, <=`) 참·거짓 변환 → `not → and → or` 우선순위 평가 → `if-elif-else` 단일 갈래 실행",
+          "chunks": [
+            "\\mathrm{True\\;or\\;False\\;and\\;False} \\Rightarrow \\mathrm{True}"
+          ],
+          "note": "경계값(예: T = 0)이 어느 분기에 속하는지 부등호의 등호 포함 여부를 반드시 확인합니다."
+        },
+        {
+          "btn": "3. 반복·종료 안전장치",
+          "chain": "횟수 확정 시 `for` (`range` 끝값 제외) / 수렴 조건 반복 시 `while` + `break` → 부동소수점 `==` 금지 → 허용오차 + 최대 반복 상한(`maxit`) 병행",
+          "chunks": [
+            "|\\varepsilon_a| \\le \\varepsilon_s \\;\\text{or}\\; \\mathrm{iter} \\ge \\mathrm{maxit}"
+          ],
+          "note": "최대 반복 상한에 걸려 종료된 경우 수렴 성공과 구분해 잔차를 별도로 검산해야 합니다."
+        },
+        {
+          "btn": "4. 하향식·함수-함수 솔버",
+          "chain": "큰 틀 분기 수립 → 세부 조건 중첩 → 미분방정식 우변을 함수/람다 인자 + `*args`로 분리 → `while` 마지막 스텝 축소로 범용 ODE 솔버 완성",
+          "chunks": [
+            "\\Delta t_{\\mathrm{last}} = t_f - t_k,\\qquad y_{k+1} = y_k + f(t_k, y_k, \\text{*args})\\Delta t"
+          ],
+          "note": "알고리즘 본체와 물리 모델을 분리하면 우변 함수만 교체해 전혀 다른 방정식을 즉시 풀 수 있습니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-script-scope",
+        "num": "3.1절",
+        "heading": "스크립트, 함수, 변수 유효범위",
+        "topicTag": "스크립트, 사용자 정의 함수, 다중 반환, 지역 변수, 전역 변수",
+        "defaultAsset": "fig-03-scope",
+        "assets": [
+          "fig-03-scope",
+          "causal-ch03-programming"
+        ],
+        "beats": [
+          {
+            "id": "sec-script-scope-b1",
+            "anchor": "스크립트는 여러 명령을 파일로 묶어 일괄 실행하며, 함수는 입력과 반환값을 명확히 격리한 재사용 단위입니다.",
+            "prose": "**스크립트**는 여러 문장을 파일 하나에 저장해 두고 수정 후 한 번에 재실행하는 구조입니다. 반면 **함수**는 입력 인자, 설명(독스트링), 계산 본문, 반환값을 하나의 독립된 단위로 묶어 둡니다.\n\n함수는 단일 값뿐 아니라 `return x**2, x**3`처럼 여러 값을 튜플로 묶어 한꺼번에 돌려줄 수 있으며, 호출부에서 `a, b = f(3)`처럼 받아 각각 `9`와 `27`로 나누어 담습니다.",
+            "stageState": {
+              "assetId": "fig-03-scope",
+              "focusLayers": [
+                "workspace",
+                "local-func"
+              ],
+              "dimOthers": false,
+              "step": 0
+            }
+          },
+          {
+            "id": "sec-script-scope-b2",
+            "anchor": "Python에서 이름을 찾는 범위는 그 이름이 정의된 위치에 따라 정해집니다. 이름이 보이는 범위와 객체의 수명은 별개입니다.",
+            "prose": "같은 이름도 위치에 따라 가리키는 값이 달라집니다.\n\n| 이름을 둔 곳 | 접근 범위 |\n|---|---|\n| 모듈 최상위 | 해당 모듈에서 전역 이름입니다. 다른 모듈에서는 가져와서 사용합니다. |\n| 함수 안 | 지역 이름입니다. 그 함수나 이름을 가리지 않는 중첩 함수에서 읽을 수 있습니다. |\n\n예를 들어 모듈의 k가 5이면 함수 안에서 지역 k를 만들지 않고 `return k * 2`로 10을 돌려줄 수 있습니다. 반대로 함수 안에서만 만든 m은 함수 밖에서 그 이름으로 찾을 수 없습니다.",
+            "stageState": {
+              "assetId": "fig-03-scope",
+              "focusLayers": [
+                "arrows"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-script-scope-b3",
+            "anchor": "이름을 새 값에 연결하는 일과 이미 있는 객체의 내용을 바꾸는 일은 다릅니다.",
+            "prose": "함수에서 모듈의 이름에 새 값을 대입하려면 `global`로 대상을 지정합니다. 선언 없이 대입하면 보통 그 함수의 지역 이름이 됩니다. 반면 모듈에 있는 리스트에 `append`로 값을 넣는 작업은 이름을 다시 연결하지 않으므로 전역 선언이 필요 없습니다.\n\n중첩 함수의 이름은 바깥 함수 안에서 정의되지만 함수 자체를 반환할 수 있습니다. 반환된 함수는 자신이 참조하는 바깥 함수의 지역 값을 계속 사용할 수 있습니다. 이런 함수를 클로저라고 합니다.",
+            "stageState": {
+              "assetId": "causal-ch03-programming",
+              "step": 0
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-scope",
+            "title": "함수 내부 지역 변수와 외부 작업공간 유효범위 방향",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 35.5 640 245.0' role='img' aria-label='바깥 상자 workspace 에 k = 5 와 print(m) 이 있고 안쪽 상자 함수 g 에 m = 3 과 return k * 2 가 있다. 안의 return k * 2 에서 밖의 k 로 가는 파랑 화살표는 읽힌다, 밖의 print(m) 에서 안쪽 m 으로 가는 주황 파선은 상자 경계에서 막힌다'><g data-layer='workspace'><rect x='40.0' y='40.0' width='560.0' height='236.0' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='1.6'/><text x='60.0' y='72.0' font-size='15.75' fill='#1f2933' text-anchor='start'>함수 밖 — workspace</text><text x='80.0' y='136.0' font-size='15.75' fill='#1f2933' text-anchor='start'>print(m)</text><text x='80.0' y='216.0' font-size='15.75' fill='#1f2933' text-anchor='start'>k = 5</text></g><g data-layer='local-func'><rect data-group=\"body\" x='320.0' y='96.0' width='256.0' height='140.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='338.0' y='126.0' font-size='15.75' fill='#1f2933' text-anchor='start'>함수 g 안 — 지역</text><text x='350.0' y='172.0' font-size='15.75' fill='#1f2933' text-anchor='start'>m = 3</text><text x='350.0' y='216.0' font-size='15.75' fill='#1f2933' text-anchor='start'>return k * 2</text></g><g data-layer='arrows'><line x1='340.0' y1='210.0' x2='164.0' y2='210.0' stroke='#0072B2' stroke-width='2.2'/><path d='M150.00 210.00 L164.00 203.00 L164.00 217.00 Z' fill='#0072B2' stroke='#0072B2' stroke-width='0.75' stroke-linejoin='round'/><text x='250.0' y='196.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>읽힘</text><path d='M164.0 132.0 L308.0 162.0' fill='none' stroke='#D55E00' stroke-width='2.2' stroke-dasharray='7 4' class='guide'/><line x1='306.0' y1='154.0' x2='320.0' y2='170.0' stroke='#D55E00' stroke-width='2.4'/><line x1='306.0' y1='170.0' x2='320.0' y2='154.0' stroke='#D55E00' stroke-width='2.4'/><text x='222.0' y='118.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>안 보임</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch03-scope-01",
+            "title": "함수 호출 뒤의 이름과 객체",
+            "prompt": "함수 안에서만 만든 리스트를 반환했습니다. 바깥에서 그 지역 이름으로 리스트를 읽을 수 있나요? 반환된 리스트는 어떻게 되나요?",
+            "answer": "바깥에서는 그 지역 이름을 찾지 못해 `NameError`가 발생합니다. 반환값을 다른 이름에 저장하면 같은 리스트를 계속 사용할 수 있습니다."
+          },
+          {
+            "id": "wu-ch03-scope-02",
+            "title": "이름의 재대입과 함수 반환",
+            "prompt": "함수 안에서 모듈의 변수에 새 값을 대입할 때 필요한 선언은 무엇인가요? 중첩 함수를 반환한 경우 외부에서 쓸 수 있나요?",
+            "answer": "모듈의 이름에 다시 대입할 때는 `global`을 씁니다. 중첩 함수 자체를 반환받은 쪽에서는 그 반환값을 호출할 수 있습니다."
+          }
+        ],
+        "firstMove": {
+          "title": "함수 유효범위 격리와 다중 결과 반환 설계",
+          "prompt": "수치 시뮬레이션 함수가 중간 계산용 임시 변수를 쓰면서 속도와 가속도 두 값을 함께 반환해야 할 때 올바른 설계를 고르시오.",
+          "slot1Label": "① 중간 임시 변수가 외부 전역 변수와 이름 충돌을 일으키지 않게 하는 방법",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "중간 계산용 이름은 함수 안의 지역 변수로 격리"
+            },
+            {
+              "id": "b",
+              "label": "모든 임시 변수에 global 선언을 붙여 외부 작업 공간과 값을 수시로 동기화"
+            },
+            {
+              "id": "c",
+              "label": "함수 대신 스크립트만 사용해 모든 변수를 전역 공간에 공유"
+            }
+          ],
+          "slot2Label": "② 속도와 가속도 두 결과를 호출부로 안전하게 넘기는 방법",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "return v, a로 튜플 다중 반환하고 호출부에서 v_out, a_out = func(…)로 언패킹"
+            },
+            {
+              "id": "y",
+              "label": "함수 끝부분에 return v 다음 줄을 이어 적어 return a를 한 번 더 차례대로 실행하여 반환"
+            },
+            {
+              "id": "z",
+              "label": "return 문을 생략하고 print(v, a)만 호출해 화면에 출력한 값을 호출부 변수에 자동 저장"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. 지역 변수 격리로 이름 충돌을 막고, 튜플 다중 반환으로 여러 물리량을 깔끔하게 돌려줍니다.",
+          "errMsg": "임시 변수는 지역 변수로 격리해야 안전하며, 여러 값을 반환할 때는 return v, a 한 줄로 튜플 반환합니다."
+        }
+      },
+      {
+        "id": "sec-io",
+        "num": "3.2절",
+        "heading": "입력과 출력, 파일 다루기",
+        "topicTag": "사용자 입력 문자열, 실수 형변환, 텍스트 파일, 이진 배열 저장",
+        "defaultAsset": "fig-03-io",
+        "assets": [
+          "fig-03-io"
+        ],
+        "beats": [
+          {
+            "id": "sec-io-b1",
+            "anchor": "사용자 입력 함수는 숫자를 쳐도 항상 문자열을 돌려주므로, 수치 계산 전 정수나 실수로 형변환해야 합니다.",
+            "prose": "대화형 프로그램에서 사용자에게 값을 입력받는 `input()` 함수는 사용자가 숫자 `12`를 입력하더라도 항상 **문자열 `'12'`**을 반환합니다.\n\n따라서 형변환 없이 `s + s`를 계산하면 덧셈이 아니라 글자 잇기 `'1212'`가 됩니다. 실제 수치 덧셈 `24.0`을 얻으려면 `float(s) + float(s)`처럼 반드시 `int()` 또는 `float()` 변환 함수를 거쳐야 합니다.",
+            "stageState": {
+              "assetId": "fig-03-io",
+              "focusLayers": [
+                "str-concat"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-io-b2",
+            "anchor": "외부 실험 데이터는 NumPy 파일 읽기 함수로 여러 배열에 나누어 불러오고, 계산 결과는 텍스트나 이진 파일로 저장합니다.",
+            "prose": "대량의 실험 측정값은 매번 손으로 입력하지 않고 외부 파일에서 읽어 들입니다. NumPy의 파일 읽기 함수는 공백, 탭, 쉼표(CSV)로 구분된 열 데이터를 한 번에 여러 배열로 나누어 담아 줍니다.\n\n반대로 계산이 끝난 배열을 다른 도구와 공유하려면 텍스트 파일로 내보내고, 정밀도와 읽기 속도를 유지한 채 다른 Python 프로그램에서 그대로 다시 불러오려면 배열 전체를 이진 파일(`.npy`)로 저장합니다. 파일을 직접 열어 기록할 때는 작업이 끝난 뒤 핸들을 닫아야 데이터 누락이 생기지 않습니다.",
+            "stageState": {
+              "assetId": "fig-03-io",
+              "focusLayers": [
+                "float-cast"
+              ],
+              "dimOthers": false
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-io",
+            "title": "문자열 입력의 글자 결합과 실수 형변환 덧셈 비교",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 30.6 640 205.9' role='img' aria-label='위 줄은 문자열 12 에 s + s 를 하면 1212 로 글자가 이어진다. 아래 줄은 float 로 12.0 으로 바꾼 뒤 12.0 을 더해 24.0 이 된다. 문자열은 주황, 숫자는 파랑 상자'><g data-layer='str-concat'><text x='40.0' y='48.0' font-size='15.75' fill='#8b929c' text-anchor='start'>문자열 그대로</text><rect data-group=\"body\" x='40.0' y='68.0' width='100.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='90.0' y='96.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>'12'</text><line x1='144.0' y1='90.0' x2='282.0' y2='90.0' stroke='#3a4252' stroke-width='2.0'/><path d='M296.00 90.00 L282.00 97.00 L282.00 83.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='220.0' y='74.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>s + s</text><rect data-group=\"body\" x='300.0' y='68.0' width='124.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='362.0' y='96.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>'1212'</text><text x='440.0' y='96.0' font-size='15.75' fill='#D55E00' text-anchor='start'>글자 잇기</text></g><g data-layer='float-cast'><text x='40.0' y='168.0' font-size='15.75' fill='#8b929c' text-anchor='start'>숫자로 바꾼 뒤</text><rect data-group=\"body\" x='40.0' y='188.0' width='100.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='90.0' y='216.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>'12'</text><line x1='144.0' y1='210.0' x2='232.0' y2='210.0' stroke='#3a4252' stroke-width='2.0'/><path d='M246.00 210.00 L232.00 217.00 L232.00 203.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='195.0' y='194.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>float( )</text><rect data-group=\"body\" x='250.0' y='188.0' width='96.0' height='44.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='298.0' y='216.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>12.0</text><line x1='350.0' y1='210.0' x2='432.0' y2='210.0' stroke='#3a4252' stroke-width='2.0'/><path d='M446.00 210.00 L432.00 217.00 L432.00 203.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='398.0' y='194.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>+ 12.0</text><rect data-group=\"body\" x='450.0' y='188.0' width='96.0' height='44.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='498.0' y='216.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>24.0</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch03-io-01",
+            "title": "input 반환 문자열과 형변환 덧셈 비교",
+            "prompt": "`s = input()`에서 사용자가 `12`를 입력했을 때 `s + s`와 `float(s) + float(s)`의 결과는 각각 무엇인가요?",
+            "answer": "`s + s`는 문자열을 이어 붙인 `'1212'`이고, `float(s) + float(s)`는 실수로 바꾼 뒤 더한 `24.0`입니다."
+          },
+          {
+            "id": "wu-ch03-io-02",
+            "title": "텍스트 저장과 이진 배열 저장의 구분",
+            "prompt": "수치 계산으로 얻은 대형 NumPy 배열을 사람이 표로 확인하거나 타 소프트웨어에 넘길 때와, 다른 Python 프로그램에서 정밀도 손실 없이 빠르게 다시 불러올 때 각각 어떤 파일 형식이 알맞나요?",
+            "answer": "사람이 열람하거나 외부 도구와 주고받을 때는 텍스트·CSV 파일이 알맞고, Python 프로그램 사이에서 배열 전체를 빠르게 재로드할 때는 NumPy 이진 파일이 알맞습니다."
+          }
+        ]
+      },
+      {
+        "id": "sec-decisions",
+        "num": "3.3절",
+        "heading": "판단 구조 — if, 관계 연산자, 논리 연산자",
+        "topicTag": "if-elif-else 분기, 관계 연산자, 논리 연산자 우선순위, 복합 조건식",
+        "defaultAsset": "fig-03-decisions",
+        "assets": [
+          "fig-03-decisions",
+          "causal-ch03-programming"
+        ],
+        "beats": [
+          {
+            "id": "sec-decisions-b1",
+            "anchor": "`if-elif-else` 구조는 조건을 위에서 아래로 검사해 처음으로 참이 된 단 하나의 갈래만 실행합니다.",
+            "prose": "프로그램이 조건에 따라 서로 다른 계산 경로를 선택하게 하는 것이 **판단(선택) 구조**입니다. 단순 `if`에서 참·거짓 양자택일 `if-else`, 다중 구간 분기 `if-elif-else`까지 확장됩니다.\n\n온도 수직선 도판처럼 `if T > 100` → `elif T > 0` → `else` 순으로 검사하면 `T = 0`은 `0 > 100`과 `0 > 0`이 모두 거짓이므로 최종 `else` 갈래(얼음)로 들어갑니다. 따라서 경계값에 등호(`>=`)가 들어가는지 여부가 분기 정확도를 가릅니다.",
+            "stageState": {
+              "assetId": "fig-03-decisions",
+              "focusLayers": [
+                "branch-if",
+                "branch-elif-else"
+              ],
+              "dimOthers": false,
+              "step": 1
+            }
+          },
+          {
+            "id": "sec-decisions-b2",
+            "anchor": "관계 연산자로 참·거짓을 만들고, 복합 조건식은 `not` → `and` → `or` 우선순위로 평가합니다.",
+            "prose": "조건식은 두 값을 비교하는 **관계 연산자**(`==`, `!=`, `>`, `<`, `>=`, `<=`)로 만듭니다. 여러 조건을 결합하는 **논리 연산자**는 `not`(부정), `and`(모두 참), `or`(하나라도 참) 세 가지이며, 우선순위는 **`not` → `and` → `or`**입니다.\n\n예를 들어 `True or False and False`는 왼쪽부터 묶이지 않고 `and`가 먼저 계산되어 `True or False` → `True`가 됩니다.",
+            "stageState": {
+              "assetId": "fig-03-decisions",
+              "focusLayers": [
+                "branch-elif-else"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-decisions-b3",
+            "anchor": "복합 논리식은 변수 대입, 산술 연산, 관계 판정, 논리 우선순위 적용의 네 단계로 축약해 평가합니다.",
+            "prose": "복잡한 복합 조건식도 다음 네 단계로 쪼개면 실수 없이 판정할 수 있습니다.\n\n1. 변수에 주어진 구체적 값을 대입합니다.\n2. 산술식을 먼저 계산해 숫자로 줄입니다.\n3. 관계 연산식을 각각 참(`True`) 또는 거짓(`False`)으로 바꿉니다.\n4. `not` → `and` → `or` 우선순위(동순위는 왼쪽부터)대로 최종 진릿값을 구합니다.\n\n예로 `x = 4, y = -2`일 때 `not x > 3 or y < 0 and x == 4`는 `not True`(False)와 `True and True`(True)를 먼저 구한 뒤 `False or True`로 참이 됩니다.",
+            "stageState": {
+              "assetId": "causal-ch03-programming",
+              "step": 1
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-decisions",
+            "title": "조건 분기 수직선 구간 분할과 경계 판정",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 34.6 640 189.8' role='img' aria-label='온도 수직선을 0 과 100 에서 세 칸으로 나눈다. 100 초과는 ① if T > 100 증기(주황), 0 초과 100 이하는 ② elif T > 0 물(파랑), 0 이하는 ③ else 얼음(회색). 경계 0 과 100 에서 찬 점은 아래 칸에 속한다'><g data-layer='axes'><line x1='40.0' y1='186.0' x2='579.0' y2='186.0' stroke='#3a4252' stroke-width='1.6'/><path d='M590.00 186.00 L579.00 191.50 L579.00 180.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='600.0' y='192.0' font-size='15.75' fill='#1f2933' text-anchor='start'>T</text><line x1='196.4' y1='186.0' x2='196.4' y2='192.0' stroke='#3a4252' stroke-width='1.4'/><text x='196.4' y='216.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><line x1='423.6' y1='186.0' x2='423.6' y2='192.0' stroke='#3a4252' stroke-width='1.4'/><text x='423.6' y='216.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>100</text><text x='320.0' y='52.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>검사 순서 ① → ② → ③, 먼저 참이 된 갈래 하나만 실행</text></g><g data-layer='branch-if'><rect data-group=\"body\" x='426.6' y='82.0' width='130.4' height='76.0' rx='4' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='491.8' y='110.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>① if T &gt; 100</text><text x='491.8' y='140.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>증기</text><circle cx='432.6' cy='186.0' r='4.5' fill='#ffffff' stroke='#D55E00' stroke-width='1.8'/></g><g data-layer='branch-elif-else'><rect data-group=\"body\" x='63.0' y='82.0' width='130.4' height='76.0' rx='4' fill='#e6e8eb' stroke='#8b929c' stroke-width='1.6'/><text x='128.2' y='110.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>③ else</text><text x='128.2' y='140.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>얼음</text><rect data-group=\"body\" x='199.4' y='82.0' width='221.3' height='76.0' rx='4' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='310.0' y='110.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>② elif T &gt; 0</text><text x='310.0' y='140.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>물</text><circle cx='196.4' cy='186.0' r='4.5' fill='#8b929c' stroke='#8b929c' stroke-width='1.8'/><circle cx='205.4' cy='186.0' r='4.5' fill='#ffffff' stroke='#0072B2' stroke-width='1.8'/><circle cx='423.6' cy='186.0' r='4.5' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch03-dec-01",
+            "title": "if-elif-else 경계값 분기 판정",
+            "prompt": "`if T > 100:` 증기, `elif T > 0:` 물, `else:` 얼음으로 분기할 때 경계값 \\(T = 0\\)은 어느 갈래로 들어가나요?",
+            "answer": "`0 > 100`과 `0 > 0`이 모두 거짓이므로 마지막 `else` 갈래인 얼음으로 들어갑니다."
+          },
+          {
+            "id": "wu-ch03-dec-02",
+            "title": "논리 연산자 and와 or의 우선순위 확인",
+            "prompt": "괄호가 없는 Python 식 `True or False and False`의 평가 결과는 무엇이며, 왜 왼쪽부터 차례대로 계산했을 때와 다른가요?",
+            "answer": "`True`입니다. `and`가 `or`보다 우선순위가 높아 `False and False`(False)가 먼저 묶이고, 이어서 `True or False`가 `True`가 됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "다중 구간 경계 분기 순서와 복합 조건식 평가 전략",
+          "prompt": "물체의 마찰 운동 판정과 온도 구간 분류처럼 경계 조건이 여럿인 분기 구조를 작성할 때 올바른 설계 전략을 고르시오.",
+          "slot1Label": "① 상호 배타적인 여러 구간을 if-elif-else로 나눌 때 검사 순서",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "가장 좁거나 높은 임계 조건부터 단조 순서로 배열하고 경계 등호 포함 여부를 한쪽에 고정"
+            },
+            {
+              "id": "b",
+              "label": "넓은 조건(T > 0)을 좁은 조건(T > 100)보다 위에 두어 두 분기가 차례로 모두 실행되게 구성"
+            },
+            {
+              "id": "c",
+              "label": "모든 구간 조건을 서로 독립된 if 문으로만 나열하고 else 또는 elif 연결 고리를 생략"
+            }
+          ],
+          "slot2Label": "② 괄호 없는 복합 논리식의 가독성과 오판 방지를 위한 최선책",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "not → and → or 우선순위를 알고 있더라도 의도된 묶음을 괄호로 명시해 가독성 확보"
+            },
+            {
+              "id": "y",
+              "label": "논리 연산자는 왼쪽에서 오른쪽으로만 순차 평가되므로 의도 구분용 괄호를 모두 생략"
+            },
+            {
+              "id": "z",
+              "label": "비교 관계 연산자보다 논리 연산자 `and`, `or`가 먼저 계산된다는 가정 아래 식을 작성"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. if-elif-else는 첫 참 갈래만 실행하므로 조건 순서와 경계 등호가 핵심이며, 복합 논리식은 괄호로 의도를 분명히 드러내는 것이 안전합니다.",
+          "errMsg": "넓은 조건을 위에 두면 아래의 좁은 elif 갈래에 절대 도달하지 못하며, 복합 조건식은 not→and→or 우선순위를 따르고 괄호로 묶어 실수를 막습니다."
+        }
+      },
+      {
+        "id": "sec-loops",
+        "num": "3.4절",
+        "heading": "반복 구조 — for, while, 벡터화",
+        "topicTag": "for 루프, range 끝값 제외, while과 break, continue, 최대 반복 상한",
+        "defaultAsset": "fig-03-range",
+        "assets": [
+          "fig-03-range",
+          "fig-03-break",
+          "causal-ch03-programming"
+        ],
+        "beats": [
+          {
+            "id": "sec-loops-b1",
+            "anchor": "`for` 루프는 정해진 횟수를 반복하며 `range(a, b)`는 시작값 `a`부터 끝값 `b` 바로 앞 정수까지만 생성합니다.",
+            "prose": "반복 구조는 횟수가 정해진 **`for` 루프**와 조건이 참인 동안 도는 **`while` 루프**로 나뉩니다. `for` 루프와 함께 쓰는 `range` 함수는 기본 시작값이 `0`이며 **끝값 자체를 포함하지 않고 직전에서 멈춥니다**.\n\n예를 들어 `range(1, 5)`는 `1, 2, 3, 4`의 4개 정수만 생성하고 끝값 `5`는 돌지 않으며, `range(n)`은 `0`부터 `n-1`까지 정확히 `n`번 실행됩니다. 배열을 반복문으로 채울 때는 존재하지 않는 인덱스에 대입하는 오류를 막기 위해 미리 크기를 정해 **사전 할당**해 두어야 하며, 가능하면 반복문 대신 NumPy **벡터화**를 우선합니다.",
+            "stageState": {
+              "assetId": "fig-03-range",
+              "focusLayers": [
+                "included-pts",
+                "excluded-end"
+              ],
+              "dimOthers": false,
+              "step": 2
+            }
+          },
+          {
+            "id": "sec-loops-b2",
+            "anchor": "`while` 루프는 종료 시점을 미리 모를 때 쓰며, `break`는 루프를 즉시 탈출하고 `continue`는 현재 회차만 건너뜁니다.",
+            "prose": "`while` 루프는 조건이 거짓이 될 때까지 반복합니다. 수치해석에서는 무한 루프(`while True:`) 안에서 수렴 조건을 검사하고 참이 되는 순간 **`break`**로 탈출하는 패턴을 자주 씁니다 — 조건 검사를 앞, 중간, 끝 어디에 두어도 동일한 구조입니다.\n\n반면 **`continue`**는 이번 회차의 남은 문장만 건너뛰고 다음 반복을 계속 진행합니다. 또한 `for`와 `while`의 `else` 절은 `break`로 중간 탈출하지 않고 **정상 종료했을 때만** 실행됩니다.",
+            "stageState": {
+              "assetId": "fig-03-break",
+              "focusLayers": [
+                "growth-steps",
+                "break-threshold"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-loops-b3",
+            "anchor": "수치 반복문은 부동소수점 `==` 비교나 갱신 폭 단독 종료를 피하고, 허용오차와 최대 반복 횟수 상한을 함께 걸어야 합니다.",
+            "prose": "근사해를 찾는 반복문에서 이전 값과 현재 값의 차이가 작아졌다고 무조건 정답은 아닙니다. 갱신 폭이 지나치게 작거나 반올림 때문에 제자리걸음을 하면 해에서 멀어도 종료 조건이 만족될 수 있고, 수렴하지 않는 문제에서는 무한 루프에 빠집니다. 또한 이진 부동소수점에서는 `0.1`을 10번 더해도 정확히 `1.0`이 되지 않아 `x == 1.0` 종료 조건이 실패합니다.\n\n| 방식 | 적합한 상황 | 종료 조건과 장점 |\n|---|---|---|\n| `for` 루프 | 반복 횟수가 사전에 정해진 계산 | 인덱스 범위로 자동 종료, 간결함 |\n| `while` + `break` | 근사오차 \\(\\varepsilon_a \\le \\varepsilon_s\\) 수렴 반복 | 수렴 시 즉시 탈출, 최대 반복 상한 병행 필수 |\n| NumPy 벡터화 | 배열 전체의 동일 수식 일괄 평가 | 파이썬 루프 제거로 빠른 실행 속도 |",
+            "stageState": {
+              "assetId": "causal-ch03-programming",
+              "step": 2
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-range",
+            "title": "반복 범위 끝값 제외 규칙",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 46.6 640 123.8' role='img' aria-label='정수 수직선 0 부터 6 에서 range(1, 5) 가 만드는 i 는 1, 2, 3, 4 의 파랑 찬 점이고 끝값 5 는 주황 빈 점이라 돌지 않는다'><line x1='50.0' y1='130.0' x2='569.0' y2='130.0' stroke='#3a4252' stroke-width='1.6'/><path d='M580.00 130.00 L569.00 135.50 L569.00 124.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='590.0' y='136.0' font-size='15.75' fill='#1f2933' text-anchor='start'>i</text><line x1='70.0' y1='130.0' x2='70.0' y2='136.0' stroke='#3a4252' stroke-width='1.4'/><text x='70.0' y='162.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><line x1='148.3' y1='130.0' x2='148.3' y2='136.0' stroke='#3a4252' stroke-width='1.4'/><text x='148.3' y='162.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><line x1='226.7' y1='130.0' x2='226.7' y2='136.0' stroke='#3a4252' stroke-width='1.4'/><text x='226.7' y='162.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>2</text><line x1='305.0' y1='130.0' x2='305.0' y2='136.0' stroke='#3a4252' stroke-width='1.4'/><text x='305.0' y='162.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>3</text><line x1='383.3' y1='130.0' x2='383.3' y2='136.0' stroke='#3a4252' stroke-width='1.4'/><text x='383.3' y='162.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>4</text><line x1='461.7' y1='130.0' x2='461.7' y2='136.0' stroke='#3a4252' stroke-width='1.4'/><text x='461.7' y='162.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>5</text><line x1='540.0' y1='130.0' x2='540.0' y2='136.0' stroke='#3a4252' stroke-width='1.4'/><text x='540.0' y='162.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>6</text><g data-layer='included-pts'><circle data-group=\"body\" cx='148.3' cy='130.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle data-group=\"body\" cx='226.7' cy='130.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle data-group=\"body\" cx='305.0' cy='130.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><circle data-group=\"body\" cx='383.3' cy='130.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/></g><g data-layer='excluded-end'><circle data-group=\"body\" cx='461.7' cy='130.0' r='6' fill='#ffffff' stroke='#D55E00' stroke-width='1.8'/><text x='148.3' y='108.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>시작값 1</text><text x='461.7' y='108.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>끝값 5 는 제외</text><text x='305.0' y='64.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>range(1, 5) → i = 1, 2, 3, 4 · 4번</text></g></svg>"
+          },
+          {
+            "id": "fig-03-break",
+            "title": "조건 반복과 break 탈출 시점",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 52.6 640 171.8' role='img' aria-label='로그 눈금 수직선에 n 이 1, 3, 9, 27, 81 로 세 배씩 뛴다. 50 에 주황 파선이 있고 처음으로 50 을 넘는 81 에서 break 로 멈춘다'><line x1='60.0' y1='150.0' x2='569.0' y2='150.0' stroke='#3a4252' stroke-width='1.6'/><path d='M580.00 150.00 L569.00 155.50 L569.00 144.50 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='590.0' y='156.0' font-size='15.75' fill='#1f2933' text-anchor='start'>n</text><g data-layer='growth-steps'><line x1='122.4' y1='150.0' x2='122.4' y2='156.0' stroke='#3a4252' stroke-width='1.4'/><text x='122.4' y='182.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>1</text><circle data-group=\"body\" cx='122.4' cy='150.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><line x1='213.7' y1='150.0' x2='213.7' y2='156.0' stroke='#3a4252' stroke-width='1.4'/><text x='213.7' y='182.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>3</text><circle data-group=\"body\" cx='213.7' cy='150.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><line x1='304.9' y1='150.0' x2='304.9' y2='156.0' stroke='#3a4252' stroke-width='1.4'/><text x='304.9' y='182.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>9</text><circle data-group=\"body\" cx='304.9' cy='150.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><line x1='396.1' y1='150.0' x2='396.1' y2='156.0' stroke='#3a4252' stroke-width='1.4'/><text x='396.1' y='182.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>27</text><circle data-group=\"body\" cx='396.1' cy='150.0' r='6' fill='#0072B2' stroke='#0072B2' stroke-width='1.8'/><line x1='487.4' y1='150.0' x2='487.4' y2='156.0' stroke='#3a4252' stroke-width='1.4'/><text x='487.4' y='182.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>81</text><circle data-group=\"body\" cx='487.4' cy='150.0' r='6' fill='#D55E00' stroke='#D55E00' stroke-width='1.8'/><line x1='132.4' y1='136.0' x2='193.7' y2='136.0' stroke='#8b929c' stroke-width='1.6'/><path d='M203.66 136.00 L193.66 141.00 L193.66 131.00 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><text x='168.0' y='116.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>× 3</text><line x1='223.7' y1='136.0' x2='284.9' y2='136.0' stroke='#8b929c' stroke-width='1.6'/><path d='M294.89 136.00 L284.89 141.00 L284.89 131.00 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><text x='259.3' y='116.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>× 3</text><line x1='314.9' y1='136.0' x2='376.1' y2='136.0' stroke='#8b929c' stroke-width='1.6'/><path d='M386.13 136.00 L376.13 141.00 L376.13 131.00 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><text x='350.5' y='116.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>× 3</text><line x1='406.1' y1='136.0' x2='467.4' y2='136.0' stroke='#8b929c' stroke-width='1.6'/><path d='M477.36 136.00 L467.36 141.00 L467.36 131.00 Z' fill='#8b929c' stroke='#8b929c' stroke-width='0.75' stroke-linejoin='round'/><text x='441.7' y='116.0' font-size='15.75' fill='#8b929c' text-anchor='middle'>× 3</text></g><g data-layer='break-threshold'><line class='guide' x1='447.3' y1='146.0' x2='447.3' y2='194.0' stroke='#D55E00' stroke-width='1.6' stroke-dasharray='7 4'/><text x='447.3' y='216.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>n > 50 이면 break</text><text x='60.0' y='70.0' font-size='15.75' fill='#1f2933' text-anchor='start'>while True: 안에서 n 을 3 배 하고 조건을 검사(로그 눈금)</text></g></svg>"
+          }
+        ],
+        "pitfalls": [
+          {
+            "id": "pf-n3-range",
+            "note": "「정수 인덱스를 생성하는 반복은 끝값까지 실행한다」라고 생각하기 쉽습니다. 그렇지 않습니다 — 끝값 바로 앞에서 멈춥니다. 이렇게 믿기 쉬운 까닭은 「1부터 10까지 반복」이라는 일상어가 10도 도는 말로 들리기 때문입니다. 바르게 보면 **끝값은 제외**되므로, 원하는 횟수보다 하나 적게 도는 실수를 막으려면 마지막으로 돌릴 값보다 하나 크게 끝값을 적습니다.",
+            "belief": "「정수 인덱스를 생성하는 반복은 끝값까지 실행한다」",
+            "refute": "끝값 바로 앞에서 멈춥니다.",
+            "why": "「1부터 10까지 반복」이라는 일상어가 10도 도는 말로 들리기 때문입니다.",
+            "model": "**끝값은 제외**되므로, 원하는 횟수보다 하나 적게 도는 실수를 막으려면 마지막으로 돌릴 값보다 하나 크게 끝값을 적습니다."
+          },
+          {
+            "id": "pf-n3-float-equality-loop",
+            "belief": "`x = 0.0`부터 `0.1`씩 더해 `x == 1.0`이 되면 반복을 멈춰도 정확히 10번 돈다고 생각합니다.",
+            "refute": "이진 부동소수점에서 `0.1`은 무한소수라 10번 더해도 `0.9999999999999999`가 되어 무한 루프에 빠질 수 있습니다.",
+            "why": "십진수 표기 감각으로 이진수 표현 오차를 무시하기 때문입니다.",
+            "model": "반복 횟수를 정수로 세거나 `abs(x - target) < tol` 같은 오차 허용치 조건과 최대 반복 상한을 함께 둡니다.",
+            "note": "부동소수점 종료 판정에는 `==` 대신 허용오차 비교와 `maxit` 상한을 씁니다."
+          }
+        ],
+        "warmups": [
+          {
+            "id": "wu-ch03-loop-01",
+            "title": "for 루프와 while 루프의 선택 기준",
+            "prompt": "격자 수가 미리 정해진 등간격 계산과, 물체가 바닥에 닿을 때까지 전진하는 계산에는 각각 `for`와 `while` 중 어느 루프가 알맞나요?",
+            "answer": "횟수가 사전에 확정된 격자 계산에는 `for` 루프가 알맞고, 종료 시점을 조건으로만 아는 계산에는 `while` 루프가 알맞습니다."
+          },
+          {
+            "id": "wu-ch03-loop-02",
+            "title": "최대 반복 횟수 도달 종료의 해석 주의",
+            "prompt": "수렴 반복문이 허용오차 조건이 아니라 최대 반복 횟수 상한에 걸려 종료되었다면, 마지막 값을 수렴한 정답으로 기록해도 되나요?",
+            "answer": "안 됩니다. 정상 수렴과 횟수 제한 종료를 구분해 기록하고, 마지막 근사오차가 허용 기준을 만족하는지 및 원래 방정식 잔차를 별도로 확인해야 합니다."
+          },
+          {
+            "id": "wu-ch03-loop-03",
+            "title": "부동소수점 등호 종료 조건의 위험",
+            "prompt": "`x = 0.0`에서 매 반복마다 `0.1`을 더하며 `while x != 1.0:`으로 루프를 돌릴 때 왜 무한 루프가 생길 수 있나요?",
+            "answer": "2진 부동소수점에서 `0.1`을 정확히 표현할 수 없어 10번 더한 값이 `1.0`과 미세하게 어긋나 `x != 1.0`이 계속 참으로 남기 때문입니다."
+          }
+        ],
+        "firstMove": {
+          "title": "반복 수렴 알고리즘의 루프 선택과 종료 안전장치 설계",
+          "prompt": "방정식의 근을 허용오차 이하로 찾을 때까지 반복하는 수치 함수를 설계할 때 루프 구조와 종료 조건을 고르시오.",
+          "slot1Label": "① 수렴까지 몇 회 걸릴지 모르는 반복에 적합한 제어 구조",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "while True 루프 안에서 허용오차 달성과 최대 반복 상한을 함께 검사해 break 탈출"
+            },
+            {
+              "id": "b",
+              "label": "for i in range(10)으로 반복 횟수를 10회로 고정하고 근사 오차 검사는 생략한 채 종료"
+            },
+            {
+              "id": "c",
+              "label": "부동소수점 두 값이 x_new == x_old로 비트 단위까지 같아질 때까지 무한히 대기"
+            }
+          ],
+          "slot2Label": "② 루프가 종료된 직후 해의 신뢰도를 최종 확인하는 절차",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "수렴 여부(오차 < 허용치)와 반복 횟수를 구분해 확인하고 원래 방정식에 대입해 잔차 검산"
+            },
+            {
+              "id": "y",
+              "label": "최대 반복 횟수 상한에 도달해 루프가 종료되면 오차 크기와 무관하게 수렴 성공으로 기록해 반환"
+            },
+            {
+              "id": "z",
+              "label": "이전 값과의 갱신 차이만 허용치보다 작으면 원래 방정식의 잔차 검산 없이 근삿값을 해로 확정"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. 허용오차와 최대 반복 상한을 병행하는 while + break 구조와 종료 직후 잔차 검산이 수치 알고리즘의 표준 안전장치입니다.",
+          "errMsg": "수렴 횟수를 미리 알 수 없으므로 while + break에 최대 반복 상한을 걸고, 종료 후에는 수렴 사유와 원식 잔차를 반드시 점검해야 합니다."
+        },
+        "workedExample": {
+          "id": "we-ch03-loop-trace",
+          "title": "continue 합산 루프와 while True break 탈출 추적",
+          "given": "(a) `total = 0`에서 `for i in range(1, 6)`을 돌며 `i == 3`이면 `continue`, 아니면 `total += i`를 수행합니다. (b) `n = 1`에서 `while True:` 안에서 매 반복 `n *= 3`을 하고 `n > 50`이면 `break`로 탈출합니다.",
+          "objectives": [
+            "lo3"
+          ],
+          "steps": [
+            {
+              "blankId": "B1",
+              "text": "1단계 — `range(1, 6)`은 `1, 2, 3, 4, 5`를 생성하고 `i == 3`만 건너뛰므로 최종 `total = 1 + 2 + 4 + 5 =` ___BLANK_1___ 입니다.",
+              "ans": "12",
+              "explain": "끝값 6은 제외되고 3은 `continue`로 건너뛰므로 합은 12입니다."
+            },
+            {
+              "blankId": "B2",
+              "text": "2단계 — `n`이 3배씩 증가하는 수열은 `1 → 3 → 9 → 27 → 81`이므로 `n > 50`이 처음 참이 되어 `break`로 멈출 때 `n`의 값은 ___BLANK_2___ 입니다.",
+              "ans": "81",
+              "explain": "27은 50 이하라 계속 돌고, 다음 81에서 조건이 처음 참이 되어 탈출합니다."
+            },
+            {
+              "blankId": "B3",
+              "text": "3단계 — `n = 1`에서 `81`에 도달해 탈출하기까지 `n *= 3` 곱셈이 실행된 총 반복 횟수는 ___BLANK_3___ 회입니다.",
+              "ans": "4",
+              "explain": "3, 9, 27, 81까지 정확히 4회 반복했으며, `break`로 탈출했으므로 이 루프에 `else` 절이 있다면 실행되지 않습니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-nesting",
+        "num": "3.5절",
+        "heading": "중첩 구조 — 하향식 설계",
+        "topicTag": "중첩 분기, 하향식 설계, 이차방정식 근 분류, 판별식",
+        "defaultAsset": "fig-03-topdown",
+        "assets": [
+          "fig-03-topdown"
+        ],
+        "beats": [
+          {
+            "id": "sec-nesting-b1",
+            "anchor": "하향식 설계는 복잡한 알고리즘의 큰 틀 분기를 먼저 세우고 세부 판단을 안쪽에 중첩해 채워 나가는 방식입니다.",
+            "prose": "판단 구조와 반복 구조는 서로 안쪽에 들어갈 수 있으며 이를 **중첩(nesting)**이라 합니다. 처음부터 모든 세부 수식을 한꺼번에 코딩하면 예외 처리를 빠뜨리기 쉬우므로, 전체 구조를 먼저 가르는 **하향식 설계(top-down design)**가 효과적입니다.\n\n이차방정식 \\(ax^2 + bx + c = 0\\)의 근을 구하는 함수에서 바깥쪽 첫 판단은 계수 \\(a = 0\\)인지 여부입니다. \\(a = 0\\)이면 근의 공식 분모가 0이 되므로 일차방정식 \\(bx + c = 0\\) 또는 해 없음 특수 분기로 먼저 분리해야 합니다.",
+            "stageState": {
+              "assetId": "fig-03-topdown",
+              "focusLayers": [
+                "outer-branch"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-nesting-b2",
+            "anchor": "바깥 분기에서 \\(a \\ne 0\\)이 확정된 안쪽에서만 판별식 \\(D = b^2 - 4ac\\)의 부호로 실근과 복소근을 가릅니다.",
+            "prose": "큰 틀이 서면 \\(a \\ne 0\\)인 갈래 안쪽에 두 번째 판단을 중첩합니다. 판별식 \\(D = b^2 - 4ac\\)가 \\(D \\ge 0\\)이면 근의 공식 \\(x = \\frac{-b \\pm \\sqrt{D}}{2a}\\)로 실근을 구하고, \\(D < 0\\)이면 실수부 \\(-\\frac{b}{2a}\\)와 허수부 \\(\\frac{\\sqrt{|D|}}{2a}\\)를 따로 계산해 복소근을 반환합니다.\n\n이처럼 하향식으로 중첩 구조를 설계하면 중간 단계에서도 전체 흐름이 한눈에 보이고, \\(a = 0\\)이나 \\(D < 0\\) 같은 경계 사례를 빠뜨리지 않게 됩니다.",
+            "stageState": {
+              "assetId": "fig-03-topdown",
+              "focusLayers": [
+                "inner-branch"
+              ],
+              "dimOthers": false
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-topdown",
+            "title": "하향식 설계와 이차방정식 중첩 판단 나무",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 18 640 376' role='img' aria-label='위에서 아래로 가는 직교 판단 나무. 맨 위 근 구하기에서 a = 0 ? 를 묻고, 예면 특수한 경우 bx + c = 0, 아니오면 판별식 D 로 간다. 판별식 아래에서 D ≥ 0 이면 실근 둘, D &lt; 0 이면 복소근'><g data-layer='outer-branch'><rect data-group=\"body\" x='220.0' y='24.0' width='200.0' height='44.0' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='1.6'/><text x='320.0' y='52.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>근 구하기 (a, b, c)</text><line x1='320.0' y1='68.0' x2='320.0' y2='106.0' stroke='#3a4252' stroke-width='1.6'/><path d='M320.0 116.0 L315.0 106.0 L325.0 106.0 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='240.0' y='118.0' width='160.0' height='44.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='320.0' y='146.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>a = 0 ?</text><line x1='320.0' y1='162.0' x2='320.0' y2='198.0' stroke='#3a4252' stroke-width='1.6'/><line x1='150.0' y1='198.0' x2='470.0' y2='198.0' stroke='#3a4252' stroke-width='1.6'/><line x1='150.0' y1='198.0' x2='150.0' y2='220.0' stroke='#3a4252' stroke-width='1.6'/><path d='M150.0 230.0 L145.0 220.0 L155.0 220.0 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='470.0' y1='198.0' x2='470.0' y2='220.0' stroke='#3a4252' stroke-width='1.6'/><path d='M470.0 230.0 L465.0 220.0 L475.0 220.0 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='195.0' y='184.0' font-size='15.75' fill='#475569' text-anchor='middle'>예</text><text x='435.0' y='184.0' font-size='15.75' fill='#475569' text-anchor='middle'>아니오</text><rect data-group=\"body\" x='40.0' y='230.0' width='220.0' height='44.0' rx='6' fill='#eef1f5' stroke='#3a4252' stroke-width='1.6'/><text x='150.0' y='258.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>특수한 경우 bx + c = 0</text><rect data-group=\"body\" x='365.0' y='230.0' width='210.0' height='44.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='470.0' y='258.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>판별식 D = b² − 4ac</text></g><g data-layer='inner-branch'><line x1='470.0' y1='274.0' x2='470.0' y2='308.0' stroke='#3a4252' stroke-width='1.6'/><line x1='370.0' y1='308.0' x2='566.0' y2='308.0' stroke='#3a4252' stroke-width='1.6'/><line x1='370.0' y1='308.0' x2='370.0' y2='330.0' stroke='#3a4252' stroke-width='1.6'/><path d='M370.0 340.0 L365.0 330.0 L375.0 330.0 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><line x1='566.0' y1='308.0' x2='566.0' y2='330.0' stroke='#3a4252' stroke-width='1.6'/><path d='M566.0 340.0 L561.0 330.0 L571.0 330.0 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='415.0' y='295.0' font-size='15.75' fill='#475569' text-anchor='middle'>D ≥ 0</text><text x='522.0' y='295.0' font-size='15.75' fill='#475569' text-anchor='middle'>D &lt; 0</text><rect data-group=\"body\" x='310.0' y='340.0' width='120.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='370.0' y='368.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>실근 둘</text><rect data-group=\"body\" x='506.0' y='340.0' width='120.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='566.0' y='368.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>복소근</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch03-nest-01",
+            "title": "이차방정식 중첩 판단의 바깥·안쪽 역할",
+            "prompt": "이차방정식 근 함수의 하향식 설계에서 바깥 판단과 안쪽 판단은 각각 무엇을 검사하며, 왜 바깥 판단을 먼저 두어야 하나요?",
+            "answer": "바깥 판단은 이차항 계수 \\(a = 0\\) 여부를 검사해 분모 `2a`의 0 나눗셈을 막고, 안쪽 판단은 \\(a \\ne 0\\)일 때 판별식 \\(D\\)의 부호로 실근과 복소근을 가릅니다."
+          },
+          {
+            "id": "wu-ch03-nest-02",
+            "title": "특수 계수 및 음의 판별식 분기 판정",
+            "prompt": "(a) \\(a = 0, b = 4, c = -8\\)과 (b) \\(a = 1, b = 2, c = 5\\)는 각각 하향식 판단 나무의 어느 말단 갈래로 가나요?",
+            "answer": "(a)는 \\(a = 0\\) 특수 분기(일차방정식 \\(x = 2\\))로 가고, (b)는 \\(a \\ne 0\\) 내부에서 \\(D = 4 - 20 = -16 < 0\\)인 복소근 분기(\\(x = -1 \\pm 2i\\))로 갑니다."
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch03-topdown-quad",
+          "title": "하향식 중첩 분기를 따른 이차방정식 실근 산출",
+          "given": "방정식 \\(2x^2 - 7x + 3 = 0\\)에 하향식 근 구하기 함수(\\(a = 2, b = -7, c = 3\\))를 적용합니다.",
+          "objectives": [
+            "lo4"
+          ],
+          "steps": [
+            {
+              "blankId": "B1",
+              "text": "1단계 — 바깥 판단에서 \\(a = 2 \\ne 0\\)이므로 안쪽 분기로 들어가 판별식 \\(D = (-7)^2 - 4(2)(3) =\\) ___BLANK_1___ 을 계산합니다.",
+              "ans": "25",
+              "explain": "\\(49 - 24 = 25 \\ge 0\\)이므로 서로 다른 두 실근 갈래로 분기합니다."
+            },
+            {
+              "blankId": "B2",
+              "text": "2단계 — 두 실근 중 큰 근 \\(x_1 = \\frac{7 + \\sqrt{25}}{2(2)} = \\frac{12}{4} =\\) ___BLANK_2___ 입니다.",
+              "ans": "3.00",
+              "explain": "분모 \\(2a = 4\\)로 나누어 \\(x_1 = 3.00\\)을 얻습니다."
+            },
+            {
+              "blankId": "B3",
+              "text": "3단계 — 작은 근 \\(x_2 = \\frac{7 - \\sqrt{25}}{4} =\\) ___BLANK_3___ 입니다.",
+              "ans": "0.500",
+              "explain": "\\(\\frac{2}{4} = 0.500\\)이며, 대입 검산 \\(2(0.5)^2 - 7(0.5) + 3 = 0.5 - 3.5 + 3 = 0\\)이 일치합니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-function-functions",
+        "num": "3.6절",
+        "heading": "람다 함수와 함수-함수",
+        "topicTag": "람다 함수, 함수-함수, 모델 4요소, 기본값 인자, 가변 인자 전달",
+        "defaultAsset": "fig-03-function-slot",
+        "assets": [
+          "fig-03-function-slot",
+          "causal-ch03-programming"
+        ],
+        "beats": [
+          {
+            "id": "sec-function-functions-b1",
+            "anchor": "람다 함수는 짧은 수식을 한 줄로 즉석 정의해 이름을 붙이거나 다른 함수의 인자로 바로 넘길 수 있습니다.",
+            "prose": "**람다 함수(`lambda`)**는 `def` 블록을 따로 쓰기엔 간단한 수식을 한 줄로 즉석에서 정의하는 문법입니다. 예를 들어 `f = lambda x: 3*x - 1`은 `x`를 받아 `3x - 1`을 돌려주므로 `f(4) = 11`이 됩니다. 람다 함수 역시 정의된 자리의 workspace 변수를 그대로 읽어 쓸 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-03-function-slot",
+              "focusLayers": [
+                "passed-funcs"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-function-functions-b2",
+            "anchor": "함수-함수는 계산 대상 함수 자체를 인자로 받아, 내부 코드를 고치지 않고도 임의의 함수에 재사용하는 범용 도구입니다.",
+            "prose": "수치해석 라이브러리 설계의 핵심은 **함수-함수(function-function)**입니다. 예를 들어 구간 \\([a, b]\\)에서 함수 평균값을 구하는 `avg(f, a, b, n)`처럼, 특정 수식을 코드 안에 고정하지 않고 함수 이름 `f`를 첫 번째 인자 칸으로 끌어올립니다.\n\n그러면 `lambda x: x**2`, `math.sin`, 사용자 정의 속도 함수 등 어떤 함수든 인자 칸에 갈아 끼워 동일한 알고리즘을 그대로 재사용할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-03-function-slot",
+              "focusLayers": [
+                "caller-box"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-function-functions-b3",
+            "anchor": "수학 모델의 매개변수는 기본값 인자나 가변 인자(`*args`, `**kwargs`)를 거쳐 함수-함수 내부의 대상 함수까지 전달합니다.",
+            "prose": "공학 모델은 종속변수(속도), 독립변수(시간), 매개변수(질량·항력계수), 강제함수(중력) 네 요소로 구성됩니다. `def v(t, m=70, cd=0.25):`처럼 매개변수에 **기본값 인자**를 두면 `v(3, cd=0.3)` 호출 시 `m`은 기본값 `70`을 유지하고 `cd`만 `0.3`으로 바꿀 수 있습니다.\n\n더 나아가 범용 함수-함수가 내부 대상 함수에 넘겨야 할 매개변수 개수를 미리 알 수 없을 때는, 정의 끝부분에 **위치 가변 인자(`*args`)**나 **키워드 가변 인자(`**kwargs`)**를 추가해 여분의 매개변수를 내부 함수까지 투명하게 중계합니다.",
+            "stageState": {
+              "assetId": "causal-ch03-programming",
+              "step": 3
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-function-slot",
+            "title": "함수를 인자로 전달하는 함수-함수 구조",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 25.5 640 241.0' role='img' aria-label='오른쪽 파랑 상자 avg(f, a, b, n) 에 인자 칸 넷이 있고, 첫 칸 f 는 주황이다. 왼쪽의 lambda x: x**2, math.sin, 낙하 속도 함수 v 세 상자가 모두 f 칸으로 화살표를 보낸다. 안쪽 코드는 그대로'><g data-layer='caller-box'><rect x='300.0' y='56.0' width='290.0' height='180.0' rx='6' fill='#dcebf6' stroke='#0072B2' stroke-width='1.6'/><text x='445.0' y='88.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>avg(f, a, b, n)</text><rect data-group=\"body\" x='320.0' y='118.0' width='60.0' height='44.0' rx='6' fill='#ffffff' stroke='#D55E00' stroke-width='1.6'/><text x='350.0' y='146.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>f</text><rect data-group=\"body\" x='392.0' y='118.0' width='56.0' height='44.0' rx='6' fill='#ffffff' stroke='#3a4252' stroke-width='1.6'/><text x='420.0' y='146.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>a</text><rect data-group=\"body\" x='456.0' y='118.0' width='56.0' height='44.0' rx='6' fill='#ffffff' stroke='#3a4252' stroke-width='1.6'/><text x='484.0' y='146.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>b</text><rect data-group=\"body\" x='520.0' y='118.0' width='56.0' height='44.0' rx='6' fill='#ffffff' stroke='#3a4252' stroke-width='1.6'/><text x='548.0' y='146.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>n</text><text x='445.0' y='210.0' font-size='15.75' fill='#0072B2' text-anchor='middle'>안쪽 코드는 그대로</text></g><g data-layer='passed-funcs'><rect data-group=\"body\" x='30.0' y='30.0' width='200.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='130.0' y='58.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>lambda x: x**2</text><line x1='234.0' y1='52.0' x2='305.6' y2='116.5' stroke='#D55E00' stroke-width='1.8'/><path d='M316.00 125.90 L300.91 121.73 L310.29 111.33 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='30.0' y='124.0' width='200.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='130.0' y='152.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>math.sin</text><line x1='234.0' y1='146.0' x2='302.0' y2='141.0' stroke='#D55E00' stroke-width='1.8'/><path d='M316.00 140.00 L302.55 148.00 L301.53 134.04 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/><rect data-group=\"body\" x='30.0' y='218.0' width='200.0' height='44.0' rx='6' fill='#f8e3d6' stroke='#D55E00' stroke-width='1.6'/><text x='130.0' y='246.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>v (낙하 속도 함수)</text><line x1='234.0' y1='240.0' x2='306.3' y2='164.2' stroke='#D55E00' stroke-width='1.8'/><path d='M316.00 154.10 L311.40 169.06 L301.27 159.39 Z' fill='#D55E00' stroke='#D55E00' stroke-width='0.75' stroke-linejoin='round'/></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch03-ff-01",
+            "title": "함수-함수 설계가 재사용성을 높이는 원리",
+            "prompt": "다른 함수의 이름을 인자로 받는 함수-함수는 특정 수식을 코드 안에 직접 써 넣는 방식과 비교해 어떤 설계 이점이 있나요?",
+            "answer": "계산 알고리즘(예: 구간 평균, 근 찾기, 적분)을 특정 수식에서 분리하므로, 인자로 넘기는 함수만 바꾸면 알고리즘 코드를 전혀 고치지 않고 새 문제에 재사용할 수 있습니다."
+          },
+          {
+            "id": "wu-ch03-ff-02",
+            "title": "키워드 인자와 기본값 바인딩 확인",
+            "prompt": "`def v(t, m=70, cd=0.25):`로 정의된 함수를 `v(3, cd=0.3)`으로 호출하면 함수 내부에서 `m`과 `cd`는 각각 어떤 값을 갖나요?",
+            "answer": "`m`은 기본값 `70`이 그대로 쓰이고, 키워드로 지정한 `cd`만 `0.3`으로 바뀝니다."
+          },
+          {
+            "id": "wu-ch03-ff-03",
+            "title": "가변 인자 *args 중계의 목적",
+            "prompt": "범용 솔버 함수의 인자 목록 끝에 `*args`를 두는 까닭은 무엇인가요?",
+            "answer": "솔버가 넘겨받을 물리 모델 함수마다 필요한 매개변수(질량, 항력계수 등)의 개수가 다르므로, 개수를 미리 고정하지 않고 여분 인자를 내부 함수까지 그대로 전달하기 위해서입니다."
+          }
+        ],
+        "workedExample": {
+          "id": "we-ch03-func-avg",
+          "title": "함수-함수 avg에 람다 함수를 전달한 구간 평균 계산",
+          "given": "함수-함수 `avg(f, a, b, n)`은 구간 \\([a, b]\\)를 `n`등분한 `n + 1`개 점에서의 함숫값 평균 \\(\\frac{1}{n+1}\\sum_{k=0}^{n} f(x_k)\\)을 계산합니다. 호출 `avg(lambda x: x**2 + 1, 0, 4, 4)`의 결과를 구합니다.",
+          "objectives": [
+            "lo5"
+          ],
+          "steps": [
+            {
+              "blankId": "B1",
+              "text": "1단계 — 구간 \\([0, 4]\\)를 4등분한 5개 점은 `0, 1, 2, 3, 4`이며, 람다 함수 \\(f(x) = x^2 + 1\\)의 끝점 함숫값 \\(f(4) =\\) ___BLANK_1___ 입니다.",
+              "ans": "17",
+              "explain": "5개 점의 함숫값은 각각 `1, 2, 5, 10, 17`입니다."
+            },
+            {
+              "blankId": "B2",
+              "text": "2단계 — 다섯 표본점의 함숫값 총합 \\(1 + 2 + 5 + 10 + 17 =\\) ___BLANK_2___ 입니다.",
+              "ans": "35",
+              "explain": "각 점의 값을 모두 더하면 35입니다."
+            },
+            {
+              "blankId": "B3",
+              "text": "3단계 — 표본 개수 `n + 1 = 5`로 나눈 구간 평균값 `avg(…)`는 ___BLANK_3___ 입니다.",
+              "ans": "7.00",
+              "explain": "\\(\\frac{35}{5} = 7.00\\)입니다."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sec-case-study",
+        "num": "3.7절",
+        "heading": "케이스 스터디 — 오일러법을 일반화한다",
+        "topicTag": "가변 마지막 스텝, while 오일러 솔버, 함수-함수 일반화, 모델과 솔버 분리",
+        "defaultAsset": "fig-03-while-steps",
+        "assets": [
+          "fig-03-while-steps",
+          "causal-ch03-programming"
+        ],
+        "beats": [
+          {
+            "id": "sec-case-study-b1",
+            "anchor": "고정 횟수 `for` 오일러 루프는 전체 구간이 스텝 크기로 나누어떨어지지 않으면 목표 시각에 정확히 도착하지 못합니다.",
+            "prose": "[[ch01:sec-euler|1장]]의 방향 반영 항력 모델을 오일러법으로 처음 구현할 때는 전체 반복 횟수를 계산해 `for` 루프로 돌릴 수 있습니다. 하지만 구간 길이 \\(t_f - t_0\\)가 스텝 크기 \\(\\Delta t\\)의 정수배가 아니면 문제가 생깁니다.\n\n도판 위 줄처럼 구간 `0 → 10`을 스텝 `4`로 가면 2번으로는 `8`에서 모자라고 3번으로는 `12`로 넘쳐 목표 시각 `10`의 값을 정확히 얻지 못합니다.",
+            "stageState": {
+              "assetId": "fig-03-while-steps",
+              "focusLayers": [
+                "for-overshoot"
+              ],
+              "dimOthers": false,
+              "step": 3
+            }
+          },
+          {
+            "id": "sec-case-study-b2",
+            "anchor": "`while` 루프로 바꾸어 남은 구간이 기본 스텝보다 작을 때 마지막 스텝 크기만 줄이면 어떤 목표 시각에도 정확히 도달합니다.",
+            "prose": "이 한계는 `while` 루프로 간단히 해결됩니다. 매 반복마다 `if t + h > tf: h = tf - t`처럼 남은 길이가 기본 스텝보다 작을 때 마지막 스텝 크기만 줄여 전진합니다.\n\n도판 아래 줄처럼 `0 → 4 → 8` 뒤 마지막 스텝만 `2`로 조정하면 정확히 목표 시각 `10`에 안착할 수 있습니다.",
+            "stageState": {
+              "assetId": "fig-03-while-steps",
+              "focusLayers": [
+                "while-adjust"
+              ],
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "sec-case-study-b3",
+            "anchor": "미분방정식 우변을 함수 인자와 `*args`로 분리하면 오일러 솔버 본체를 고치지 않고 어떤 1계 ODE에도 재사용할 수 있습니다.",
+            "prose": "마지막 단계는 낙하 모델 전용으로 하드코딩된 우변식을 걷어내고 **미분방정식 우변 함수 `dydt`와 매개변수 `*args`를 인자로 받는 함수-함수**로 승격하는 것입니다.\n\n이렇게 완성된 범용 솔버에 `lambda t, y: -2*y`, `y0 = 1`, `h = 0.1`을 넘기면 첫 스텝에서 곧바로 `y1 = 1 + (-2)(1)(0.1) = 0.8`을 계산합니다. **계산 알고리즘(솔버)과 특정 물리 모델의 완전한 분리**가 현대 수치해석 소프트웨어의 표준 설계입니다.",
+            "stageState": {
+              "assetId": "causal-ch03-programming",
+              "step": 3
+            }
+          }
+        ],
+        "diagrams": [
+          {
+            "id": "fig-03-while-steps",
+            "title": "고정 간격 for 반복과 마지막 스텝 조정 while 반복 비교",
+            "groundClass": "other",
+            "svg": "<svg data-gen='수치해석/figapply-figures@1' xmlns='http://www.w3.org/2000/svg' viewBox='0 56.6 640 273.8' role='img' aria-label='구간 0 에서 10 까지를 스텝 4 로 간다. 위 for 줄은 4 와 8 까지 파랑 두 칸 뒤 세 번째 칸이 12 로 넘치는 주황 파선이다. 아래 while 줄은 4, 4 뒤 마지막 칸을 2 로 줄여 정확히 10 에 닿는다'><g data-layer='for-overshoot'><line x1='50.0' y1='120.0' x2='570.0' y2='120.0' stroke='#3a4252' stroke-width='1.4'/><path d='M580.00 120.00 L570.00 125.00 L570.00 115.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='50.0' y='74.0' font-size='15.75' fill='#1f2933' text-anchor='start'>for — 정수 횟수만</text><line x1='70.0' y1='120.0' x2='70.0' y2='126.0' stroke='#3a4252' stroke-width='1.4'/><text x='70.0' y='150.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><line x1='226.7' y1='120.0' x2='226.7' y2='126.0' stroke='#3a4252' stroke-width='1.4'/><text x='226.7' y='150.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>4</text><line x1='383.3' y1='120.0' x2='383.3' y2='126.0' stroke='#3a4252' stroke-width='1.4'/><text x='383.3' y='150.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>8</text><line x1='461.7' y1='120.0' x2='461.7' y2='126.0' stroke='#3a4252' stroke-width='1.4'/><text x='461.7' y='150.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>10</text><line x1='540.0' y1='120.0' x2='540.0' y2='126.0' stroke='#3a4252' stroke-width='1.4'/><text x='540.0' y='150.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>12</text></g><g data-layer='while-adjust'><line x1='50.0' y1='260.0' x2='570.0' y2='260.0' stroke='#3a4252' stroke-width='1.4'/><path d='M580.00 260.00 L570.00 265.00 L570.00 255.00 Z' fill='#3a4252' stroke='#3a4252' stroke-width='0.75' stroke-linejoin='round'/><text x='50.0' y='214.0' font-size='15.75' fill='#1f2933' text-anchor='start'>while — t 가 10 에 닿을 때까지</text><line x1='70.0' y1='260.0' x2='70.0' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='70.0' y='290.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>0</text><line x1='226.7' y1='260.0' x2='226.7' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='226.7' y='290.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>4</text><line x1='383.3' y1='260.0' x2='383.3' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='383.3' y='290.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>8</text><line x1='461.7' y1='260.0' x2='461.7' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='461.7' y='290.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>10</text><line x1='540.0' y1='260.0' x2='540.0' y2='266.0' stroke='#3a4252' stroke-width='1.4'/><text x='540.0' y='290.0' font-size='15.75' fill='#1f2933' text-anchor='middle'>12</text><text x='590.0' y='266.0' font-size='15.75' fill='#1f2933' text-anchor='start'>t</text><path d='M73.0 106.0 L223.7 106.0' fill='none' stroke='#0072B2' stroke-width='4'/><path d='M73.0 246.0 L223.7 246.0' fill='none' stroke='#0072B2' stroke-width='4'/><path d='M229.7 106.0 L380.3 106.0' fill='none' stroke='#0072B2' stroke-width='4'/><path d='M229.7 246.0 L380.3 246.0' fill='none' stroke='#0072B2' stroke-width='4'/><path d='M386.3 106.0 L537.0 106.0' fill='none' stroke='#D55E00' stroke-width='2.4' stroke-dasharray='7 4' class='guide'/><text x='305.0' y='182.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>2번이면 8 에서 끝, 3번이면 12 로 넘침</text><path d='M386.3 246.0 L458.7 246.0' fill='none' stroke='#D55E00' stroke-width='4'/><text x='305.0' y='322.0' font-size='15.75' fill='#D55E00' text-anchor='middle'>마지막 스텝만 2 로 줄임</text></g></svg>"
+          }
+        ],
+        "pitfalls": [],
+        "warmups": [
+          {
+            "id": "wu-ch03-case-01",
+            "title": "비정수 스텝 구간에서 for 루프의 한계와 while 해결책",
+            "prompt": "적분 구간 길이 \\(t_f - t_0\\)가 스텝 크기 \\(\\Delta t\\)로 나누어떨어지지 않을 때 `for` 버전의 문제점과 `while` 버전의 해결 원리는 무엇인가요?",
+            "answer": "`for` 버전은 정수 횟수만 돌아 목표 시각에 못 미치거나 지나쳐 버리지만, `while` 버전은 남은 구간이 스텝보다 작아질 때 마지막 스텝 크기만 `tf - t`로 줄여 정확히 도달합니다."
+          },
+          {
+            "id": "wu-ch03-case-02",
+            "title": "오일러 솔버의 알고리즘과 물리 모델 분리",
+            "prompt": "오일러 솔버를 함수-함수로 일반화하면 낙하 모델 외에 전혀 다른 지수 감쇠 모델 \\(\\frac{dy}{dt} = -2y\\)를 풀 때 솔버 내부 코드를 고쳐야 하나요?",
+            "answer": "고칠 필요가 없습니다. 우변 도함수만 새 함수나 람다 함수로 정의해 인자로 넘기면 솔버 본체는 그대로 재사용됩니다."
+          }
+        ],
+        "firstMove": {
+          "title": "범용 ODE 솔버의 끝점 도달 제어와 모델 분리 설계",
+          "prompt": "낙하 운동용으로 만든 `for` 기반 오일러 코드를 어떤 1계 미분방정식에도 쓸 수 있는 범용 솔버로 개량할 때 올바른 두 가지 설계를 고르시오.",
+          "slot1Label": "① 목표 시각 t_f가 기본 스텝 h의 정수배가 아닐 때 정확한 끝점 도달 처리",
+          "slot1": [
+            {
+              "id": "a",
+              "label": "while 루프에서 다음 시각 t + h가 t_f를 넘으면 그 스텝만 h = t_f - t로 줄여 실행"
+            },
+            {
+              "id": "b",
+              "label": "목표 시각 t_f를 h의 배수로 임의 반올림해 문제 조건을 변경"
+            },
+            {
+              "id": "c",
+              "label": "남은 나머지 구간을 버리고 t_f 직전 스텝 값을 최종 답으로 반환"
+            }
+          ],
+          "slot2Label": "② 솔버 코드를 수정하지 않고 매개변수가 다른 물리 모델을 갈아 끼우는 인터페이스",
+          "slot2": [
+            {
+              "id": "x",
+              "label": "도함수 함수 `dydt`와 위치 가변 인자(`*args`)를 솔버 인자로 받아 내부 모델 함수로 그대로 중계"
+            },
+            {
+              "id": "y",
+              "label": "솔버 함수 안에 if문으로 모든 물리 공식을 미리 하드코딩"
+            },
+            {
+              "id": "z",
+              "label": "매개변수를 모두 전역 변수로만 두고 인자 목록에서 제거"
+            }
+          ],
+          "ans1": "a",
+          "ans2": "x",
+          "okMsg": "정확합니다. while 루프의 마지막 스텝 축소로 끝점 오차를 없애고, dydt + *args 인자 분리로 어떤 1계 ODE에도 재사용 가능한 범용 솔버를 완성합니다.",
+          "errMsg": "목표 시각을 임의로 바꾸지 말고 마지막 스텝 크기만 줄여야 하며, 도함수와 매개변수는 함수 인자와 *args로 전달해 솔버와 모델을 분리합니다."
+        }
+      }
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [
+    {
+      "id": "ch03-p-scope-basic",
+      "section": "sec-script-scope",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "전역 변수 `x = 12` 가 정의된 뒤 `def f(): x = 5; return x` 를 실행했을 때, 함수 호출이 끝난 직후 전역 영역에서 `x` 의 값을 구하시오.",
+      "solutionTemplate": "함수 안의 `x = 5` 는 지역 변수입니다. 호출이 끝난 뒤 전역 변수 `x =` ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "`global` 선언이 없으면 함수 안 대입은 전역 변수를 바꾸지 않습니다.",
+          "answer": "12",
+          "explanation": "지역 변수는 함수가 끝나면 사라지며, 전역 변수 `x` 는 원래 값 12를 그대로 유지합니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 파이썬 변수 유효범위 개념 확인 문항이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo1"
+      ]
+    },
+    {
+      "id": "ch03-p01",
+      "ramp": 1,
+      "section": "sec-decisions",
+      "stage": "process_fill",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "a = -2, b = 3, x = 5, y = 1 일 때, 다음 복합 조건식이 참인지 거짓인지 단계별로 판정하시오: \\(a \\times b\\) 가 0 보다 크고, x 가 y 보다 크거나, y 가 0 보다 큰 것의 부정.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: 복합 논리식 참·거짓 판정 \\(B\\)\n조건: \\(a = -2\\), \\(b = 3\\), \\(x = 5\\), \\(y = 1\\)\n표: 입력 변수 | \\(a\\) | \\(b\\) | \\(x\\) | \\(y\\) // 주어진 값 | \\(-2\\) | \\(3\\) | \\(5\\) | \\(1\\)\n➜ 산술식부터 계산합니다\n a×b = (-2) \\times 3 = ___BLANK_1___\n➜ 각 비교식의 진릿값을 판정합니다\n (a×b > 0) = ___BLANK_2___, (x > y) = ___BLANK_3___, (y > 0) = ___BLANK_4___\n➜ 논리 연산자를 우선순위(not, and, or)대로 적용합니다\n 최종 결과: ___BLANK_5___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "-2에 3을 곱합니다",
+          "answer": "-6",
+          "explanation": "\\(-2 \\times 3 = -6\\)입니다."
+        },
+        {
+          "id": "BLANK_2",
+          "hint": "-6은 0보다 큰가요?",
+          "answer": "거짓",
+          "explanation": "-6은 0보다 크지 않으므로 거짓입니다."
+        },
+        {
+          "id": "BLANK_3",
+          "hint": "5는 1보다 큰가요?",
+          "answer": "참",
+          "explanation": "5는 1보다 크므로 참입니다."
+        },
+        {
+          "id": "BLANK_4",
+          "hint": "1은 0보다 큰가요?",
+          "answer": "참",
+          "explanation": "1은 0보다 크므로 참이고, not을 적용하면 거짓이 됩니다."
+        },
+        {
+          "id": "BLANK_5",
+          "hint": "거짓 and 참 or 거짓 순으로 정리합니다(not이 이미 적용된 뒤)",
+          "answer": "거짓",
+          "explanation": "거짓 and 참은 거짓이고, 거짓 or 거짓은 거짓입니다. and가 or보다 먼저 계산되는 우선순위가 이 결과를 정합니다."
+        }
+      ],
+      "expectedOutput": "최종 결과는 거짓입니다.",
+      "noDiagramReason": "기준 ⑷ — 논리 연산자 우선순위를 적용하는 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo2"
+      ]
+    },
+    {
+      "id": "ch03-p02",
+      "ramp": 1,
+      "section": "sec-loops",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "promptLanguage": "ko",
+      "prompt": "for 반복문이 0 부터 6 직전까지의 인덱스로 실행될 때 반복문 몸체는 몇 번 실행되는지 구하시오.",
+      "diagrams": [],
+      "solutionTemplate": "구할 것: 반복 실행 횟수 \\(N\\)\n조건: \\(\\mathrm{range}(0,\\ 6)\\) (인덱스 \\(0\\)부터 \\(6\\) 직전까지)\n➜ 생성되는 인덱스를 나열해 봅니다\n 0, 1, 2, 3, 4, 5 → 개수 = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "0부터 5까지 몇 개인가요?",
+          "answer": "6",
+          "explanation": "0, 1, 2, 3, 4, 5로 여섯 개의 인덱스가 생성되므로 루프는 6번 실행됩니다. 끝값 6 자체는 포함되지 않습니다."
+        }
+      ],
+      "expectedOutput": "",
+      "noDiagramReason": "기준 ⑷ — 인덱스 생성 규칙을 적용하는 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo3"
+      ]
+    },
+    {
+      "id": "ch03-p-nest-basic",
+      "section": "sec-nesting",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "이차방정식 \\(x^2 - 5x + 6 = 0\\) 의 판별식 \\(D = b^2 - 4ac\\) 를 구하시오.",
+      "solutionTemplate": "구할 것: 판별식 \\(D\\)\n\\(D = b^2 - 4ac = (-5)^2 - 4(1)(6) =\\) ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "계수 \\(a = 1\\), \\(b = -5\\), \\(c = 6\\) 을 대입합니다.",
+          "answer": "1",
+          "explanation": "\\(25 - 24 = 1\\) 이므로 판별식은 1입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 판별식 대입 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo4"
+      ]
+    },
+    {
+      "id": "ch03-p-lam-basic",
+      "section": "sec-function-functions",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "파이썬 람다 함수 `f = lambda x: 3*x - 2` 에 대해 `f(5)` 의 값을 구하시오.",
+      "solutionTemplate": "구할 것: `f(5)`\n`f(5) = 3(5) - 2` = ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "람다 본문 `3*x - 2` 에 `x = 5` 를 넣습니다.",
+          "answer": "13",
+          "explanation": "\\(3(5) - 2 = 15 - 2 = 13\\) 입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 한 줄 함수 평가 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo5"
+      ]
+    },
+    {
+      "id": "ch03-p-case-basic",
+      "section": "sec-case-study",
+      "stage": "single_blank",
+      "difficulty": "basic",
+      "ramp": 1,
+      "promptLanguage": "ko",
+      "prompt": "구간 \\(0 \\le t \\le 10\\,\\mathrm{s}\\) 를 기본 간격 3 s 로 while 오일러 풀이할 때 마지막 간격을 줄여 도착하기까지 필요한 총 스텝 수를 구하시오.",
+      "solutionTemplate": "구할 것: 총 스텝 수\n스텝 진행: 0 → 3 → 6 → 9 → 10 (마지막 간격 1 s) → 총 ___BLANK_1___",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "나머지 1 s 구간도 한 스텝으로 셉니다.",
+          "answer": "4스텝",
+          "explanation": "3 s 씩 3번 이동해 9 s 에 도달한 뒤 남은 1 s 를 한 스텝으로 줄여 이동하므로 총 4스텝입니다."
+        }
+      ],
+      "expectedOutput": "",
+      "relatedFormulas": [],
+      "noDiagramReason": "기준 ⑷ — 구간 분할 스텝 수 계산이라 그림이 값을 만들지 않는다.",
+      "objectives": [
+        "lo6"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "ch03-q01",
+      "ramp": 3,
+      "difficulty": "basic",
+      "prompt": "`p = 4`, `q = -1`, `r = 2`, `s = 0`이 주어졌을 때, Python 연산자 우선순위에 따라 복합 논리식 `(p * q < 0) and (r >= s) or not (s > 0)`이 참(true)인지 거짓(false)인지 단계별로 판정하시오.",
+      "answer": "결과: true(참)\n\nand 쪽: \\(p \\times q = -4\\) 인 첫 관계식 true(참), \\(r \\ge s\\) true(참) → true(참)\n\nnot 쪽: \\(s > 0\\) false(거짓) → true(참)\n\n합: true(참) or true(참) → true(참)",
+      "solutionOutline": [
+        "조건은 p=4, q=-1, r=2, s=0이고, 구할 것은 복합 논리식의 참·거짓입니다.",
+        {
+          "text": "산술식부터 계산합니다.",
+          "equations": [
+            "p \\times q = 4 \\times (-1) = -4"
+          ]
+        },
+        "관계식: \\(-4 < 0\\) 참 · \\(2 \\ge 0\\) 참 · \\(0 > 0\\) 거짓",
+        "논리 연산자는 not → and → or 순: not 거짓 = 참, 참 and 참 = 참, 참 or 참 = 참",
+        "확인 — and 가 or 보다 먼저라는 우선순위가 이 문제의 핵심입니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 논리 연산자 우선순위를 적용하는 판단이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "objectives": [
+        "lo2"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-q02",
+      "ramp": 4,
+      "difficulty": "intermediate",
+      "prompt": "이차항 계수 \\(b\\)가 0일 수도 있는 방정식 \\(ax + bx^2 = c\\)의 해를 구하는 Python 함수를 하향식 설계(큰 틀 먼저, 세부 중첩 판단 나중)로 구성하는 방법을 설명하시오. 바깥 판단과 안쪽 판단의 조건, 그리고 각 분기가 계산하는 내용을 명시하시오.",
+      "answer": "바깥 판단: 이차항 계수가 0 인지 검사합니다\n\n0 이면: 일차방정식 \\(x = \\frac{c}{a}\\) (a 도 0 이면 특수한 경우로 따로 처리)\n\n0 이 아니면: \\(bx^2 + ax - c = 0\\) 의 판별식 부호로 안쪽 판단에서 실근·복소근을 가름",
+      "solutionOutline": [
+        "조건은 이차항 계수가 0일 수도 있는 방정식이고, 구할 것은 중첩 판단 구조의 설계입니다.",
+        "바깥 판단(큰 그림): 이차항 계수가 0인가, 아닌가.",
+        "0인 경우: 일차방정식이 되어 일차항 계수가 0이 아니면 근 하나를 돌려주고, 그 계수마저 0이면 특수한 경우로 따로 처리합니다.",
+        {
+          "text": "0이 아닌 경우: 표준형으로 정리한 뒤 판별식을 계산합니다.",
+          "equations": [
+            "d = a^2 + 4bc"
+          ]
+        },
+        "안쪽 판단은 판별식 부호: 0 이상이면 근의 공식으로 두 실근, 음수이면 실수부·허수부를 따로 계산합니다.",
+        "확인 — 큰 그림(이차항 계수)부터 세우고 세부(판별식 부호)를 채우는 하향식이라, 계수가 모두 0인 경우 같은 특수한 경우를 놓치지 않습니다."
+      ],
+      "noDiagramReason": "기준 ⑷ — 알고리즘의 판단 구조를 설계하는 문항이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "objectives": [
+        "lo4"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-cp01",
+      "section": "sec-loops",
+      "checkpoint": {
+        "range": "1~4절",
+        "minutes": 8,
+        "sections": [
+          "sec-script-scope",
+          "sec-io",
+          "sec-decisions",
+          "sec-loops"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "prompt": "(a) 반복문 `s = 0; n = 1; while n <= 3: s += n if n % 2 == 1 else 2 * n; n += 1`을 손으로 추적하여 종료 직후 `s`와 `n`의 최종 정수 값을 구하시오. (b) `def` 함수 내부에서 대입한 변수의 유효범위가 어떻게 결정되는지 설명하고, 수렴 반복에서 고정 `for` 루프보다 `while`과 `break` 조합이 유리한 이유를 쓰시오.",
+      "answer": "(a) 루프 종료 후 최종값은 `s = 8`, `n = 4`입니다. (b) 함수 내부에서 대입한 변수는 지역(local) 변수로 생성되어 외부 전역 변수를 덮지 않으며, 수렴 반복은 몇 회 만에 \\(\\varepsilon_a \\le \\varepsilon_s\\)에 도달할지 사전에 알 수 없으므로 최대 반복 상한을 둔 `while` + `break` 구조가 적합합니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) n = 1부터 3까지 홀수면 n, 짝수면 2n을 누적합니다.",
+          "equations": [
+            "n=1: s=1,\\quad n=2: s=1+4=5,\\quad n=3: s=5+3=8"
+          ]
+        },
+        "(a) n = 3 실행 뒤 `n += 1`로 `n = 4`가 되어 `n <= 3`이 거짓이 되며 루프가 끝납니다.",
+        "(b) 지역 유효범위는 함수 간 이름 충돌을 막고, `while` + `break`는 허용오차 도달 시 불필요한 반복을 즉시 중단합니다.",
+        "(종합) 합 검산 \\(1 + 4 + 3 = 8\\)과 종료 시점 `n = 4`가 정확히 일치합니다."
+      ],
+      "noDiagramReason": "조건 분기와 while 루프 변수 추적 및 유효범위 판정 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "objectives": [
+        "lo3"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-cp02",
+      "section": "sec-case-study",
+      "checkpoint": {
+        "range": "5~7절",
+        "minutes": 9,
+        "sections": [
+          "sec-nesting",
+          "sec-function-functions",
+          "sec-case-study"
+        ]
+      },
+      "difficulty": "intermediate",
+      "ramp": 4,
+      "prompt": "범용 오일러 솔버가 기본 스텝 \\(\\Delta t = 2.0\\,\\mathrm{s}\\)로 구간 \\(t_0 = 0\\)부터 \\(t_f = 5.0\\,\\mathrm{s}\\)까지 적분합니다. (a) 끝점 \\(t_f\\)에 정확히 도달하기 위한 정상 스텝 횟수와 마지막 나머지 스텝 크기 \\(\\Delta t_{\\mathrm{last}}\\)를 구하시오. (b) 도함수 함수와 `*args`를 인자로 전달하는 설계가 솔버 논리와 특정 물리 모델을 어떻게 분리하는지 설명하시오.",
+      "answer": "(a) 정상 스텝은 2회(\\(t = 2.00, 4.00\\,\\mathrm{s}\\))이고 마지막 나머지 스텝은 \\(\\Delta t_{\\mathrm{last}} = 1.000\\,\\mathrm{s}\\)입니다. (b) 도함수 계산 함수와 매개변수 `*args`를 인자로 넘기면 솔버 본체 코드를 전혀 고치지 않고도 낙하, 열전달, 회로 등 서로 다른 미분방정식에 그대로 재사용할 수 있습니다.",
+      "solutionOutline": [
+        {
+          "text": "(a) 전체 구간 5.0 s를 기본 스텝 2.0 s로 나눈 몫과 나머지를 구합니다.",
+          "equations": [
+            "N_{\\mathrm{full}} = 2,\\quad \\Delta t_{\\mathrm{last}} = 5.00 - 2(2.00) = 1.000\\,\\mathrm{s}"
+          ]
+        },
+        "(b) 함수-함수(function-function)와 `*args`를 쓰면 알고리즘(오일러 루프)과 물리 모델(우변 도함수)이 깔끔하게 분리됩니다.",
+        "(종합) 총 이동 시간 \\(2.00 + 2.00 + 1.000 = 5.00\\,\\mathrm{s}\\)가 목표 끝점과 정확히 일치합니다."
+      ],
+      "noDiagramReason": "범용 솔버의 나머지 스텝 계산과 구조 설계 문항이라 별도 도형이 필요하지 않습니다.",
+      "diagrams": [],
+      "figureSlots": [],
+      "figureMode": "none",
+      "objectives": [
+        "lo6"
+      ],
+      "promptLanguage": "ko"
+    },
+    {
+      "id": "ch03-q03",
+      "ramp": 4,
+      "difficulty": "advanced",
+      "prompt": "도함수(함수 또는 람다 함수), 스텝 크기, 초기 시각, 최종 시각, 초기값을 인자로 받아 최종 시각의 해를 반환하는 범용 오일러 솔버(함수-함수)가 이미 작성되어 있습니다. 이 설계 덕분에 솔버 코드를 수정하지 않고도 전혀 다른 1계 미분방정식에 재사용할 수 있는 이유를 설명하고, \\(\\frac{dy}{dt} = -0.2y\\), \\(y(0) = 50\\), 최종 시각 \\(t = 3\\), 스텝 크기 `0.01` 문제를 풀기 위해 솔버에 무엇을 어떻게 넘겨야 하는지 단계별로 기술하시오(최종 수치 계산은 생략).",
+      "answer": "재사용 방법: 우변을 함수(또는 람다 함수)로 정의해 솔버에 넘깁니다\n\n이 문제: 우변 \\(-0.2y\\), 스텝 크기 0.01, 초기 시각 0, 최종 시각 3, 초기값 50",
+      "solutionOutline": [
+        "조건은 이미 만들어진 제네릭 오일러 솔버와 새 미분방정식이고, 구할 것은 그 솔버를 재사용하는 이유와 구체적인 설정 방법입니다.",
+        "재사용 이유: 솔버는 우변을 하드코딩하지 않고 우변 함수 자체를 인자로 받으므로, 다른 우변 함수만 넘기면 코드를 고치지 않고 다른 문제에 쓸 수 있습니다.",
+        {
+          "text": "새 미분방정식의 우변을 함수(또는 람다 함수)로 정의합니다.",
+          "equations": [
+            "f(y) = -0.2y"
+          ]
+        },
+        "이 함수를 솔버의 첫 번째 인자로 넘기고, 나머지 인자로 스텝 크기 0.01, 초기 시각 0, 최종 시각 3, 초기값 50을 순서대로(또는 이름을 지정해) 넘깁니다.",
+        "확인 — 바뀐 것은 우변 f(y)와 숫자 인자뿐이고 오일러 갱신 로직은 1장 낙하 모델 때와 같습니다(함수-함수 일반화의 이득)."
+      ],
+      "noDiagramReason": "기준 ⑷ — 소프트웨어 설계를 설명하고 설정값을 나열하는 판단이라 그림이 값을 만들지 않는다.",
+      "relatedFormulas": [],
+      "diagrams": [],
+      "objectives": [
+        "lo5",
+        "lo6"
+      ],
+      "promptLanguage": "ko"
+    }
+  ],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch03-ox-02",
+        "type": "ox",
+        "claim": "`while` 루프 뒤에 붙은 `else` 절은 조건 검사 중 내부의 `break` 문으로 루프를 빠져나왔을 때도 정상 종료와 동일하게 반드시 실행됩니다.",
+        "prompt": "`while` 루프 뒤에 붙은 `else` 절은 조건 검사 중 내부의 `break` 문으로 루프를 빠져나왔을 때도 정상 종료와 동일하게 반드시 실행됩니다.",
+        "answer": "X",
+        "targetAxis": "루프 else 절의 실행 조건 (break 탈출 시 미실행)",
+        "explanation": "Python의 `for`/`while` 뒤 `else` 절은 `break`로 중단되지 않고 루프 조건이 자연스럽게 끝났을 때만 실행됩니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "`if-else`의 연상 때문에 루프 뒤 `else` 절을 루프가 어떤 방식으로든 끝나면 실행되는 마무리 블록으로 착각하기 쉽습니다.",
+        "refutation": "Python의 루프 `else`는 `break`로 조기 중단되지 않고 반복 조건이 자연스럽게 소진되어 종료됐을 때만 실행됩니다."
+      },
+      {
+        "id": "ch03-ox-01",
+        "type": "ox",
+        "claim": "별도의 `global` 선언이 없더라도 함수 안에서 같은 이름을 지역 변수로 사용하지 않는 경우 모듈에 정의된 변수의 값을 읽어 계산에 사용할 수 있습니다.",
+        "prompt": "별도의 `global` 선언이 없더라도 함수 안에서 같은 이름을 지역 변수로 사용하지 않는 경우 모듈에 정의된 변수의 값을 읽어 계산에 사용할 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "함수에서 전역 이름을 읽을 때와 새 값을 대입할 때의 차이",
+        "explanation": "Python 함수는 전역 이름을 읽거나 그 이름이 가리키는 리스트에 원소를 추가할 수 있습니다. 함수에서 모듈의 전역 이름에 새 값을 대입할 때는 `global`을 씁니다. 바깥 함수의 지역 이름에 새 값을 대입할 때는 `nonlocal`을 씁니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "`global` 선언이 없으면 함수 안에서 전역 변수의 값을 읽는 것조차 불가능하거나 오류가 난다고 오해하기 쉽습니다.",
+        "refutation": "함수 내부에서 같은 이름에 새 값을 대입하지 않는 한 전역 변수를 읽거나 가변 객체의 메서드를 호출하는 작업은 `global` 없이도 허용됩니다."
+      },
+      {
+        "id": "ch03-ox-03",
+        "type": "ox",
+        "claim": "사용자 입력 함수 `input()`으로 숫자 `25`를 입력받아 변수 `s`에 저장한 뒤 형변환 없이 `s + s`를 실행하면 수치 합 `50`이 아니라 문자열 `'2525'`가 반환됩니다.",
+        "prompt": "사용자 입력 함수 `input()`으로 숫자 `25`를 입력받아 변수 `s`에 저장한 뒤 형변환 없이 `s + s`를 실행하면 수치 합 `50`이 아니라 문자열 `'2525'`가 반환됩니다.",
+        "answer": "O",
+        "targetAxis": "input() 문자열 반환과 + 연산자의 문자열 결합",
+        "explanation": "`input()`은 항상 문자열을 반환하므로, `float()`나 `int()`로 형변환하지 않으면 `+`는 문자열 이어 붙이기로 동작합니다.",
+        "objectives": [
+          "lo1"
+        ],
+        "misconception": "사용자가 키보드로 숫자 `25`를 입력했으므로 `input()`이 자동으로 정수형이나 실수형 값을 반환할 것이라 착각하기 쉽습니다.",
+        "refutation": "`input()`은 입력 내용과 무관하게 문자열(`str`)을 반환하므로 `float()`나 `int()` 변환 없이 `+`를 쓰면 산술 덧셈 대신 문자열 연결이 일어납니다."
+      },
+      {
+        "id": "ch03-ox-04",
+        "type": "ox",
+        "claim": "Python에서 `x = 0.0`부터 매 반복마다 `0.1`씩 더할 때 `while x != 1.0:` 조건을 쓰면, 정확히 10회 반복한 뒤 오차 없이 루프가 종료됩니다.",
+        "prompt": "Python에서 `x = 0.0`부터 매 반복마다 `0.1`씩 더할 때 `while x != 1.0:` 조건을 쓰면, 정확히 10회 반복한 뒤 오차 없이 루프가 종료됩니다.",
+        "answer": "X",
+        "targetAxis": "부동소수점 등호 비교 반복 종료의 무한 루프 위험",
+        "explanation": "이진 부동소수점에서 `0.1`은 무한소수라 10번 더해도 `1.0`과 정확히 같아지지 않아 무한 루프에 빠질 수 있으므로, 정수 횟수나 허용오차 비교를 써야 합니다.",
+        "objectives": [
+          "lo3"
+        ],
+        "misconception": "십진수 `0.1`을 열 번 더하면 수학적으로 `1.0`이 되므로 컴퓨터 부동소수점 비교 `x != 1.0`도 정확히 10회 후 멈출 것이라 믿기 쉽습니다.",
+        "refutation": "`0.1`은 이진 부동소수점에서 무한소수로 근사 저장되어 10회 누적 시 `1.0`과 미세하게 달라 `!=` 종료 조건이 무한 루프를 유발할 수 있습니다."
+      },
+      {
+        "id": "ch03-ox-05",
+        "type": "ox",
+        "claim": "이차방정식 근 함수에서 `a = 0` 특수 검사를 판별식 계산보다 바깥 분기에 배치하는 하향식 설계는, 근의 공식 분모 `2a`에서 0 나눗셈이 일어나는 오류를 원천 차단합니다.",
+        "prompt": "이차방정식 근 함수에서 `a = 0` 특수 검사를 판별식 계산보다 바깥 분기에 배치하는 하향식 설계는, 근의 공식 분모 `2a`에서 0 나눗셈이 일어나는 오류를 원천 차단합니다.",
+        "answer": "O",
+        "targetAxis": "하향식 중첩 분기의 바깥 예외 선차단 원리",
+        "explanation": "바깥 판단에서 `a = 0`을 먼저 걸러 일차방정식 갈래로 보내야 `a != 0`인 안쪽 갈래에서 안전하게 `2a`로 나눌 수 있습니다.",
+        "objectives": [
+          "lo4"
+        ],
+        "misconception": "판별식을 먼저 계산한 뒤 안쪽 분기에서 `a = 0`을 걸러내도 실행 결과나 오류 여부가 같을 것이라 안일하게 생각하기 쉽습니다.",
+        "refutation": "`a = 0`인 일차방정식 경우를 바깥 분기에서 먼저 분리하지 않으면 근의 공식 분모 `2a`에서 0 나눗셈 오류가 발생합니다."
+      },
+      {
+        "id": "ch03-ox-06",
+        "type": "ox",
+        "claim": "범용 오일러 솔버에서 적분 구간이 기본 스텝 크기 \\(h\\)로 나누어떨어지지 않을 때, `while` 루프로 끝점을 감시하더라도 마지막 구간에서 \\(h = t_f - t\\)로 보폭을 줄이는 분기가 없으면 목표 시각 \\(t_f\\)를 정확히 밟지 못하고 지나칩니다.",
+        "prompt": "범용 오일러 솔버에서 적분 구간이 기본 스텝 크기 \\(h\\)로 나누어떨어지지 않을 때, `while` 루프로 끝점을 감시하더라도 마지막 구간에서 \\(h = t_f - t\\)로 보폭을 줄이는 분기가 없으면 목표 시각 \\(t_f\\)를 정확히 밟지 못하고 지나칩니다.",
+        "answer": "O",
+        "targetAxis": "while 오일러 루프의 마지막 스텝 크기 축소 조건 필수성",
+        "explanation": "`while` 루프로 바꾸더라도 남은 구간 \\(t_f - t\\)가 기본 보폭 \\(h\\)보다 작을 때 마지막 스텝 크기를 \\(h = t_f - t\\)로 줄여 주지 않으면 목표 시각 \\(t_f\\)를 지나쳐 계산하게 됩니다.",
+        "objectives": [
+          "lo6"
+        ],
+        "misconception": "`for` 루프를 `while t < tf:` 구조로 바꾸기만 하면 종료 시각 \\(t_f\\)에 맞춰 마지막 보폭이 자동으로 조절될 것이라 착각하기 쉽습니다.",
+        "refutation": "`while` 조건은 반복 여부만 판정할 뿐 보폭을 줄여 주지 않으므로, `if t + h > tf: h = tf - t` 같은 클램핑 분기가 없으면 \\(t_f\\)를 초과합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch03-bogi-01",
+        "type": "bogi",
+        "stem": "Python의 제어 구조, 유효범위, 함수-함수 설계에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "복합 논리식 `not False and False or True`는 `not` → `and` → `or` 순으로 평가되므로 최종 결과는 `True`입니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "모듈에 직접 정의한 함수 안에서 전역 변수와 같은 이름에 값을 대입해도 `global` 선언이 없는 한 독립된 지역 변수가 생성되어 모듈 전역 변수의 값은 변하지 않습니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "반복문 안에서 `continue` 문을 만나면 현재 반복 회차뿐 아니라 루프 전체를 즉시 종료하고 다음 문장으로 빠져나갑니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "오일러 솔버가 도함수 함수 `dydt`와 위치 가변 인자 `*args`를 받도록 설계하면, 매개변수 개수가 다른 물리 모델도 솔버 코드를 고치지 않고 풀 수 있습니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄴ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄷ",
+          "ㄱ, ㄹ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄷ, ㄹ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ은 `(not False) and False` = `False`, 이어서 `False or True` = `True`이므로 참입니다. ㄴ은 `global` 선언 없이 함수 안에서 대입하면 지역 변수가 되어 모듈 전역 변수를 덮지 않으므로 참입니다. 중첩 함수에서 바깥 함수의 이름에 대입하는 `nonlocal` 선언은 별개입니다. ㄷ은 루프 전체를 종료하는 것이 `break`이고 `continue`는 현재 회차만 건너뛰므로 거짓입니다. ㄹ은 함수-함수와 `*args` 중계의 정확한 역할이므로 참입니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3",
+          "lo5",
+          "lo6"
+        ],
+        "misconception": "함수 안에서 전역 변수와 같은 이름에 대입하면 전역 값이 덮어써진다고 보거나, `continue`를 루프 탈출문인 `break`와 혼동하기 쉽습니다.",
+        "refutation": "`global` 선언 없는 대입은 함수 지역 변수를 새로 생성해 전역 변수를 건드리지 않으며, `continue`는 루프를 끝내지 않고 현재 회차의 남은 코드만 건너뜁니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch03-essay-01",
+        "type": "essay",
+        "carryForward": true,
+        "prompt": "한 학생이 1계 미분방정식을 푸는 오일러 솔버를 작성하면서 ① 구간 \\(0 \\le t \\le 10\\,\\mathrm{s}\\)을 기본 스텝 \\(h = 3\\,\\mathrm{s}\\)로 적분할 때 `while t != 10.0:` 조건과 고정 `h = 3.0`만 사용했고, ② 낙하 모델의 `g - (cd/m)*v**2` 수식을 솔버 본체에 직접 하드코딩한 채 `cd`와 `m`을 함수 밖 전역 변수로만 읽도록 짰습니다. ① 고정 스텝과 `!=` 종료 조건이 일으키는 버그 및 `while` 마지막 스텝 수정법, ② 함수-함수와 `*args`를 이용한 솔버 일반화·유효범위 개선 방안을 4문장 이내로 진단·교정하시오.",
+        "modelAnswer": "구간 길이 10은 스텝 크기 3으로 나누어떨어지지 않아 고정 스텝 `3.0`으로 전진하면 `t`가 `9.0`에서 `12.0`으로 목표 시각을 지나쳐 `t != 10.0`이 영원히 참인 무한 루프에 빠지며, 이진 부동소수점 오차에서도 `!=` 비교는 안전하지 않습니다. 이를 고치려면 `while t < tf:`(또는 `while True:` + `t >= tf` 탈출) 구조 안에서 `if t + h > tf: h = tf - t`로 마지막 스텝만 `1.0 s`로 줄여 정확히 `10.0 s`에 도달시키고 최대 반복 상한도 함께 두어야 합니다. 또한 특정 물리 수식을 솔버 본체에서 분리해 도함수 함수 `dydt`와 가변 인자 `*args`를 인자로 전달받도록 함수-함수로 바꾸면, 전역 변수 의존에 따른 부작용을 없애고 솔버 코드를 전혀 고치지 않은 채 임의의 1계 미분방정식에 재사용할 수 있습니다.",
+        "atomicCriteria": [
+          "[1점] [무한 루프·비정수 구간 진단] `10`이 `3`의 배수가 아니어서 `t`가 `9 → 12`로 `10.0`을 건너뛰며 부동소수점 `!=` 비교도 취약함 → 무한 루프 및 끝점 미도달 버그가 발생합니다.",
+          "[1점] [마지막 스텝 축소·안전 종료 교정] `while` 반복에서 `t + h > tf`일 때 `h = tf - t`로 마지막 스텝만 줄여 목표 시각에 정확히 도달 → 부동소수점 `!=` 대신 부등호(`t < tf` 또는 `>=`)와 최대 반복 상한을 병행합니다.",
+          "[1점] [함수-함수·가변 인자 일반화] 우변 수식과 전역 변수 의존을 제거 → 도함수 함수 `dydt`와 매개변수 `*args`를 인자로 전달받아 솔버와 물리 모델을 분리·재사용합니다."
+        ],
+        "acceptedEquivalents": [
+          "`if t + h > tf: h = tf - t` 대신 `h_step = min(h, tf - t)`로 마지막 스텝을 축소하는 동치 표현 인정",
+          "`*args` 대신 `**kwargs` 키워드 가변 인자 또는 기본값 인자를 가진 람다 클로저로 매개변수를 전달하는 설계 인정"
+        ],
+        "negativeConstraints": [
+          "`for i in range(4)`로 바꾸기만 하면 `t = 10`에 정확히 도달한다고 오서술하면(마지막 스텝 축소 누락) 두 번째 항목 0점 처리",
+          "매개변수 전달을 위해 `global m, cd` 선언을 추가하는 것이 일반화 해법이라고 적으면 세 번째 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "비정수 스텝 무한 루프",
+          "마지막 스텝 축소",
+          "함수-함수 일반화",
+          "*args 매개변수 전달"
+        ],
+        "objectives": [
+          "lo1",
+          "lo3",
+          "lo5",
+          "lo6"
+        ]
+      }
+    ]
+  }
+}

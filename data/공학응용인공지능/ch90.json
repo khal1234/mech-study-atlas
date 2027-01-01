@@ -1,0 +1,739 @@
+{
+  "schemaVersion": "2.6",
+  "archetype": "A5-algorithm-ml",
+  "stageLayout": "twin-chalkboard",
+  "promptLanguage": "ko",
+  "semesterLabel": "4학년 1학기",
+  "subject": "공학응용인공지능",
+  "chapterNumber": 90,
+  "chapterTitle": "공학응용인공지능 2축 총정리 — 장 순서 전개와 통합 원리",
+  "theoryLabel": "2축 총정리",
+  "noTheoryDiagramReason": "본 2축 총정리 장의 모든 마스터 벡터 도판은 stageAssets 에 통합 배치되어 좌측 고정 칠판에 절 단위로 연결됩니다.",
+  "summary": "1장부터 8장까지의 기계학습과 딥러닝 체계를 두 축으로 묶어 정리합니다. 제1축에서는 장이 넘어갈 때마다 어떤 가정과 구조 제약이 추가되거나 완화되는지 순서대로 추적하고, 제2축에서는 가능도-손실-규제의 등가성, 편향-분산 용량 레버, 모델링 스펙트럼, 문제 단서별 장 선택 지도를 하나의 그림과 표로 연결합니다.",
+  "keywords": [
+    "2축 총정리",
+    "편향-분산 절충",
+    "가능도 손실 규제 등가성",
+    "생성형과 판별형",
+    "공분산과 차원축소",
+    "역전파와 최적화",
+    "귀납 편향",
+    "장 선택 의사결정"
+  ],
+  "chapterIntro": {
+    "summary": "이 장은 [[ch01:sec-ml-taxonomy|1장 1절 기계학습의 유형]]부터 [[ch08:sec-gan-generative|8장 4절 생성적 적대 신경망]]까지 여덟 장을 새 공식 없이 두 축으로 재조립한 총정리입니다. **제1축(장 순서 전개)**은 각 장이 직전 장의 어떤 한계를 풀며 영역을 확장했는지 짚고, **제2축(통합 원리)**은 전 범위를 관통하는 가능도-손실-규제 대응, 편향-분산 조절 레버, 생성형 대 판별형 대 표현학습 스펙트럼, 문제 단서별 선택 분기를 한눈에 묶습니다.",
+    "question": "각 장의 알고리즘과 유도식은 따로 따라갈 수 있는데, k-NN부터 Q-학습과 GAN까지 전체 과목이 하나의 큰 지도로 이어지지 않고 시험 문제 첫 줄을 읽었을 때 어느 장의 원리를 먼저 꺼내야 할지 헷갈립니다.",
+    "prerequisite": "[[ch01:sec-ml-taxonomy|1장 기계학습의 유형]]부터 [[ch08:sec-deep-train-cnn|8장 심층망과 합성곱 신경망]]까지 여덟 본문 장의 핵심 개념을 한 번씩 학습한 상태를 전제합니다.",
+    "nextLink": "총정리를 마친 뒤에는 [[ch01:sec-eval-split|1장 2절 편향-분산 절충]], [[ch05:sec-conditioning-second-order|5장 4절 조건수와 정규화]], [[ch07:sec-backpropagation|7장 3절 오차 역전파]]처럼 약하다고 느낀 장으로 되돌아가 유도식과 손계산을 다시 점검하세요."
+  },
+  "learningObjectives": [
+    {
+      "id": "lo1",
+      "statement": "1장부터 8장까지 장이 진행될 때마다 어떤 가정이 완화되거나 구조적 귀납 편향이 추가되는지 연결해 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis1-foundations",
+        "sec-axis1-multivar-unsup",
+        "sec-axis1-opt-deep"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo2",
+      "statement": "최대우도추정(MLE), 손실 최소화, 사전확률 기반 규제가 1장, 2장, 3장, 6장, 7장에서 같은 수학 골격으로 대응되는 원리를 설명할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-duality"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo3",
+      "statement": "편향-분산 절충과 생성형 대 판별형 대 표현학습 스펙트럼 위에서 전 과목 알고리즘의 용량 조절 레버와 공분산 기하의 역할을 통합 판별할 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-capacity-control"
+      ],
+      "relatedFormulas": []
+    },
+    {
+      "id": "lo4",
+      "statement": "시험 지문에 주어진 레이블, 비용, 차원, 시간, 제어 단서를 보고 알맞은 장과 첫 지배식을 고르며 인접 장 사이의 경계 혼동을 가려낼 수 있습니다.",
+      "relatedSections": [
+        "sec-axis2-decision-map"
+      ],
+      "relatedFormulas": []
+    }
+  ],
+  "referenceVault": {
+    "title": "공학응용인공지능 1장~8장 핵심 대표 식 일람",
+    "headers": [
+      "장",
+      "핵심 질문",
+      "대표 관계식",
+      "필수 성립 조건"
+    ],
+    "headersPlain": [
+      "장",
+      "핵심 질문",
+      "대표 관계식",
+      "필수 성립 조건"
+    ],
+    "rows": [
+      [
+        "1장",
+        "거리 이웃과 규제 선형회귀는 어떻게 일반화하나요?",
+        "\\(\\mathbf{w}_{\\mathrm{ridge}} = (\\mathbf{X}^{T}\\mathbf{X} + \\lambda\\mathbf{I})^{-1}\\mathbf{X}^{T}\\mathbf{r}\\)",
+        "특성 표준화 및 검증 집합 기반 \\(\\lambda\\) 선택"
+      ],
+      [
+        "2장",
+        "사전확률과 비대칭 비용 아래 최적 결정은 무엇인가요?",
+        "\\(P(C_i|\\mathbf{x}) = \\frac{p(\\mathbf{x}|C_i)P(C_i)}{p(\\mathbf{x})}\\), \\(R(\\alpha_i|\\mathbf{x}) = \\sum_k \\lambda_{ik} P(C_k|\\mathbf{x})\\)",
+        "클래스 조건부 밀도 모형과 손실행렬 정의"
+      ],
+      [
+        "3장",
+        "상관된 다변량 센서와 결측을 어떻게 다루나요?",
+        "\\(D_M^{2} = (\\mathbf{x}-\\boldsymbol{\\mu})^{T}\\boldsymbol{\\Sigma}^{-1}(\\mathbf{x}-\\boldsymbol{\\mu})\\)",
+        "정칙 공분산행렬과 결측 메커니즘 구분"
+      ],
+      [
+        "4장",
+        "레이블 없이 축소하고 묶는 기준은 무엇인가요?",
+        "\\(\\boldsymbol{\\Sigma}\\mathbf{w}_1 = \\lambda_1\\mathbf{w}_1\\), \\(\\boldsymbol{\\Sigma} = \\mathbf{V}\\mathbf{V}^{T} + \\boldsymbol{\\Psi}\\)",
+        "평균 중심화 및 단위 척도 정렬"
+      ],
+      [
+        "5장",
+        "닫힌 해가 없는 비선형 손실을 어떻게 낮추나요?",
+        "\\(\\mathbf{w}^{(t+1)} = \\mathbf{w}^{(t)} - \\eta\\nabla E\\), \\(0 < \\eta < \\frac{2}{\\lambda_{\\max}}\\)",
+        "미분 가능 손실과 헤시안 조건수 완화"
+      ],
+      [
+        "6장",
+        "밀도 가정 없이 선형 확률 경계를 어떻게 배우나요?",
+        "\\(\\frac{\\partial E}{\\partial \\mathbf{w}} = -\\sum_{t}(r^{t}-y^{t})\\mathbf{x}^{t}\\)",
+        "시그모이드, 소프트맥스와 교차엔트로피 결합"
+      ],
+      [
+        "7장",
+        "은닉층 가중치는 출력 오차로 어떻게 갱신하나요?",
+        "\\(\\Delta w_{hj} = \\eta\\sum_t \\left[\\sum_i (r_i^{t}-y_i^{t})v_{ih}\\right]\\phi'(a_h^{t})x_j^{t}\\)",
+        "비선형 은닉 활성화와 포화 방지 초기화"
+      ],
+      [
+        "8장",
+        "공간, 시계열, 제어, 생성은 어떤 구조를 쓰나요?",
+        "\\(Q(s_t,a_t) \\leftarrow Q + \\eta[r_{t+1} + \\gamma\\max_a Q' - Q]\\)",
+        "귀납 편향 선택 및 물리 안전 후단 검증"
+      ]
+    ],
+    "footnote": "각 장의 전체 유도 과정과 수치 검산 예제는 해당 본문 장에서 확인합니다."
+  },
+  "stageAssets": {
+    "svg-ch90-modeling-spectrum": {
+      "id": "svg-ch90-modeling-spectrum",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "모델링 스펙트럼",
+      "title": "공학응용인공지능 4대 모델링 패러다임 스펙트럼",
+      "caption": "비모수 거리형, 생성 밀도형, 판별 선형형, 심층 표현형의 네 갈래와 순차 제어(RL) 및 암묵 생성(GAN) 확장을 데이터 요구 축 위에 배열한 도판입니다.",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360' font-family='Pretendard, Malgun Gothic, sans-serif' role='img' aria-label='비모수 거리형, 생성 밀도형, 판별 선형형, 심층 표현형의 네 가지 모델링 패러다임과 강화학습, 적대 생성 확장 스펙트럼'>\n<rect x='0' y='0' width='640' height='360' fill='#f7f4ec' rx='10'/>\n<text x='320' y='31' font-size='17' font-weight='700' data-emph='title' fill='#1c2430' text-anchor='middle'>공학응용인공지능 4대 모델링 패러다임 스펙트럼</text>\n<line x1='24' y1='47' x2='616' y2='47' stroke='#d5d0c3' stroke-width='1.2'/>\n<rect x='18' y='62' width='142' height='134' rx='8' fill='#f1efe8' stroke='#5a6577' stroke-width='1.8'/>\n<text x='89' y='91' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>비모수 거리</text>\n<line x1='34' y1='106' x2='144' y2='106' stroke='#5a6577' stroke-width='1.0' opacity='0.5'/>\n<text x='89' y='131' font-size='15.75' fill='#1c2430' text-anchor='middle'>1장 k-NN</text>\n<text x='89' y='157' font-size='15.75' fill='#1c2430' text-anchor='middle'>4장 군집화</text>\n<text x='89' y='182' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>가정 최소</text>\n<rect x='172' y='62' width='142' height='134' rx='8' fill='#eef3f8' stroke='#2c4a6e' stroke-width='1.8'/>\n<text x='243' y='91' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>생성 밀도형</text>\n<line x1='188' y1='106' x2='298' y2='106' stroke='#2c4a6e' stroke-width='1.0' opacity='0.5'/>\n<text x='243' y='131' font-size='15.75' fill='#1c2430' text-anchor='middle'>2장 MLE, 분포</text>\n<text x='243' y='157' font-size='15.75' fill='#1c2430' text-anchor='middle'>3장 QDA, LDA</text>\n<text x='243' y='182' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>밀도 추정</text>\n<rect x='326' y='62' width='142' height='134' rx='8' fill='#fdf2ea' stroke='#9c4a1a' stroke-width='1.8'/>\n<text x='397' y='91' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>판별 선형형</text>\n<line x1='342' y1='106' x2='452' y2='106' stroke='#9c4a1a' stroke-width='1.0' opacity='0.5'/>\n<text x='397' y='131' font-size='15.75' fill='#1c2430' text-anchor='middle'>1장 OLS, 릿지</text>\n<text x='397' y='157' font-size='15.75' fill='#1c2430' text-anchor='middle'>6장 로지스틱</text>\n<text x='397' y='182' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>경계 학습</text>\n<rect x='480' y='62' width='142' height='134' rx='8' fill='#edf6f1' stroke='#2d6a4f' stroke-width='1.8'/>\n<text x='551' y='91' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>심층 표현형</text>\n<line x1='496' y1='106' x2='606' y2='106' stroke='#2d6a4f' stroke-width='1.0' opacity='0.5'/>\n<text x='551' y='131' font-size='15.75' fill='#1c2430' text-anchor='middle'>7장 MLP</text>\n<text x='551' y='157' font-size='15.75' fill='#1c2430' text-anchor='middle'>8장 CNN, LSTM</text>\n<text x='551' y='182' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>특징 추출</text>\n<line x1='160.0' y1='129.0' x2='166.5' y2='129.0' stroke='#5a6577' stroke-width='1.7' stroke-linecap='butt'/><path d='M172.0,129.0 L166.5,125.8 L166.5,132.2 Z' fill='#5a6577' stroke='#5a6577' stroke-width='0.6' stroke-linejoin='round'/>\n<line x1='314.0' y1='129.0' x2='320.5' y2='129.0' stroke='#2c4a6e' stroke-width='1.7' stroke-linecap='butt'/><path d='M326.0,129.0 L320.5,125.8 L320.5,132.2 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.6' stroke-linejoin='round'/>\n<line x1='468.0' y1='129.0' x2='474.5' y2='129.0' stroke='#9c4a1a' stroke-width='1.7' stroke-linecap='butt'/><path d='M480.0,129.0 L474.5,125.8 L474.5,132.2 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.6' stroke-linejoin='round'/>\n<rect x='18' y='210' width='296' height='68' rx='8' fill='#eef3f8' stroke='#2c4a6e' stroke-width='1.5'/>\n<text x='166' y='237' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>순차 제어: 강화학습 (8장)</text>\n<text x='166' y='264' font-size='15.75' fill='#1c2430' text-anchor='middle'>지연 보상과 MDP 가치 갱신</text>\n<rect x='326' y='210' width='296' height='68' rx='8' fill='#fdf2ea' stroke='#9c4a1a' stroke-width='1.5'/>\n<text x='474' y='237' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>암묵 생성: GAN (8장)</text>\n<text x='474' y='264' font-size='15.75' fill='#1c2430' text-anchor='middle'>생성자 대 판별자 적대 게임</text>\n<rect x='24' y='290' width='592' height='58' rx='8' fill='#ffffff' stroke='#b9b3a3' stroke-width='1.3'/>\n<line x1='46.0' y1='307.0' x2='587.0' y2='307.0' stroke='#1c2430' stroke-width='1.9' stroke-linecap='butt'/><path d='M594.0,307.0 L587.0,302.9 L587.0,311.1 Z' fill='#1c2430' stroke='#1c2430' stroke-width='0.6' stroke-linejoin='round'/>\n<text x='46' y='334' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='start'>소표본 안정, 해석 용이</text>\n<text x='594' y='334' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='end'>대용량 표현, 많은 데이터</text>\n</svg>"
+    },
+    "svg-ch90-loss-opt-unification": {
+      "id": "svg-ch90-loss-opt-unification",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "손실-최적화 골격",
+      "title": "가능도, 손실, 규제, 최적화의 4단 통합 파이프라인",
+      "caption": "1장부터 8장까지의 학습 알고리즘을 목적함수, 사전 규제, 닫힌 해 대 반복 해 선택, 일반화 검증의 단일 파이프라인으로 묶었습니다.",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360' font-family='Pretendard, Malgun Gothic, sans-serif' role='img' aria-label='분포와 목적함수, 사전확률과 규제, 닫힌 해와 반복 해 선택, 일반화 검증의 네 단계로 전 과목 학습 알고리즘을 묶은 파이프라인 도판'>\n<rect x='0' y='0' width='640' height='360' fill='#f7f4ec' rx='10'/>\n<text x='320' y='31' font-size='17' font-weight='700' data-emph='title' fill='#1c2430' text-anchor='middle'>통합 원리: 가능도, 손실, 규제, 최적화 파이프라인</text>\n<line x1='24' y1='47' x2='616' y2='47' stroke='#d5d0c3' stroke-width='1.2'/>\n<rect x='18' y='62' width='142' height='102' rx='8' fill='#eef3f8' stroke='#2c4a6e' stroke-width='1.8'/>\n<text x='89' y='91' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>1. 분포와 목적</text>\n<text x='89' y='121' font-size='15.75' fill='#1c2430' text-anchor='middle'>음의 로그우도</text>\n<text x='89' y='148' font-size='15.75' fill='#1c2430' text-anchor='middle'>MSE, 로그손실</text>\n<rect x='172' y='62' width='142' height='102' rx='8' fill='#fdf2ea' stroke='#9c4a1a' stroke-width='1.8'/>\n<text x='243' y='91' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>2. 사전과 규제</text>\n<text x='243' y='121' font-size='15.75' fill='#1c2430' text-anchor='middle'>사전확률 결합</text>\n<text x='243' y='148' font-size='15.75' fill='#1c2430' text-anchor='middle'>릿지 L2, 라쏘</text>\n<rect x='326' y='62' width='142' height='102' rx='8' fill='#edf6f1' stroke='#2d6a4f' stroke-width='1.8'/>\n<text x='397' y='91' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>3. 해법 선택</text>\n<text x='397' y='121' font-size='15.75' fill='#1c2430' text-anchor='middle'>닫힌 해, 반복</text>\n<text x='397' y='148' font-size='15.75' fill='#1c2430' text-anchor='middle'>역행렬, Adam</text>\n<rect x='480' y='62' width='142' height='102' rx='8' fill='#f1efe8' stroke='#1c2430' stroke-width='1.8'/>\n<text x='551' y='91' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>4. 일반화 검증</text>\n<text x='551' y='121' font-size='15.75' fill='#1c2430' text-anchor='middle'>시험 집합 분리</text>\n<text x='551' y='148' font-size='15.75' fill='#1c2430' text-anchor='middle'>교차검증</text>\n<line x1='160.0' y1='113.0' x2='166.5' y2='113.0' stroke='#2c4a6e' stroke-width='1.8' stroke-linecap='butt'/><path d='M172.0,113.0 L166.5,109.8 L166.5,116.2 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.6' stroke-linejoin='round'/>\n<line x1='314.0' y1='113.0' x2='320.5' y2='113.0' stroke='#9c4a1a' stroke-width='1.8' stroke-linecap='butt'/><path d='M326.0,113.0 L320.5,109.8 L320.5,116.2 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.6' stroke-linejoin='round'/>\n<line x1='468.0' y1='113.0' x2='474.5' y2='113.0' stroke='#2d6a4f' stroke-width='1.8' stroke-linecap='butt'/><path d='M480.0,113.0 L474.5,109.8 L474.5,116.2 Z' fill='#2d6a4f' stroke='#2d6a4f' stroke-width='0.6' stroke-linejoin='round'/>\n<polyline points='372,164 372,181 164,181 164,193' fill='none' stroke='#2c4a6e' stroke-width='1.8' stroke-linejoin='round'/>\n<path d='M164.0,199.0 L160.2,192.5 L167.8,192.5 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.6' stroke-linejoin='round'/>\n<polyline points='422,164 422,181 476,181 476,193' fill='none' stroke='#9c4a1a' stroke-width='1.8' stroke-linejoin='round'/>\n<path d='M476.0,199.0 L472.2,192.5 L479.8,192.5 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.6' stroke-linejoin='round'/>\n<rect x='18' y='199' width='292' height='92' rx='8' fill='#ffffff' stroke='#2c4a6e' stroke-width='1.6'/>\n<text x='164' y='226' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>닫힌 해석해 (볼록 이차, 고유분해)</text>\n<text x='164' y='254' font-size='15.75' fill='#1c2430' text-anchor='middle'>1, 3장 정규방정식, 릿지</text>\n<text x='164' y='278' font-size='15.75' fill='#1c2430' text-anchor='middle'>2장 MLE, 4장 PCA 고유분해</text>\n<rect x='330' y='199' width='292' height='92' rx='8' fill='#ffffff' stroke='#9c4a1a' stroke-width='1.6'/>\n<text x='476' y='226' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>반복 경사, 교대 해 (비선형, 비볼록)</text>\n<text x='476' y='254' font-size='15.75' fill='#1c2430' text-anchor='middle'>4장 k-평균, 5장 SGD, Adam</text>\n<text x='476' y='278' font-size='15.75' fill='#1c2430' text-anchor='middle'>6장 로지스틱, 7장 역전파</text>\n<rect x='18' y='305' width='604' height='42' rx='6' fill='#f1efe8' stroke='#2d6a4f' stroke-width='1.4'/>\n<text x='320' y='331' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>가우스 우도=MSE, 베르누이 우도=교차엔트로피, 정규 사전=L2</text>\n</svg>"
+    },
+    "svg-ch90-bias-var-complexity": {
+      "id": "svg-ch90-bias-var-complexity",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "편향-분산 레버",
+      "title": "편향-분산 절충과 전 과목 용량 조절 레버",
+      "caption": "복잡도 곡선 위의 과소적합과 과적합 구간을 1장 k와 규제, 3장 공분산 가정, 4장 압축과 군집 수, 7장과 8장 은닉 용량과 정규화 레버에 나란히 정렬했습니다.",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360' font-family='Pretendard, Malgun Gothic, sans-serif' role='img' aria-label='모형 복잡도에 따른 편향 제곱 감소, 분산 증가, 총 검증 오차 U자 곡선과 1장, 3장, 4장, 7장과 8장의 용량 조절 레버 대응 도판'>\n<rect x='0' y='0' width='640' height='360' fill='#f7f4ec' rx='10'/>\n<text x='320' y='31' font-size='17' font-weight='700' data-emph='title' fill='#1c2430' text-anchor='middle'>편향-분산 절충과 전 과목 용량 조절 레버</text>\n<line x1='24' y1='47' x2='616' y2='47' stroke='#d5d0c3' stroke-width='1.2'/>\n<rect x='42' y='58' width='566' height='152' rx='6' fill='#ffffff' stroke='#d5d0c3' stroke-width='1.2'/>\n<rect x='256' y='59' width='136' height='150' fill='#edf6f1' stroke='#9bc4ae' stroke-width='1.0'/>\n<line x1='54.0' y1='200.0' x2='591.5' y2='200.0' stroke='#1c2430' stroke-width='1.7' stroke-linecap='butt'/><path d='M598.0,200.0 L591.5,196.2 L591.5,203.8 Z' fill='#1c2430' stroke='#1c2430' stroke-width='0.6' stroke-linejoin='round'/>\n<line x1='60.0' y1='206.0' x2='60.0' y2='72.5' stroke='#1c2430' stroke-width='1.7' stroke-linecap='butt'/><path d='M60.0,66.0 L56.2,72.5 L63.8,72.5 Z' fill='#1c2430' stroke='#1c2430' stroke-width='0.6' stroke-linejoin='round'/>\n<path d='M76,84 C160,118 250,164 360,180 C445,188 515,191 574,192' fill='none' stroke='#2c4a6e' stroke-width='2.4'/>\n<path d='M76,192 C180,190 275,182 360,164 C445,140 515,104 574,80' fill='none' stroke='#9c4a1a' stroke-width='2.4'/>\n<path d='M76,78 C160,112 245,146 324,148 C408,147 490,112 574,72' fill='none' stroke='#1c2430' stroke-width='2.8'/>\n<text x='134' y='158' font-size='15.75' font-weight='700' fill='#2c4a6e' text-anchor='middle'>편향 제곱</text>\n<text x='518' y='168' font-size='15.75' font-weight='700' fill='#9c4a1a' text-anchor='middle'>분산 오차</text>\n<text x='324' y='82' font-size='15.75' font-weight='700' fill='#2d6a4f' text-anchor='middle'>최적 구간</text>\n<text x='172' y='82' font-size='15.75' font-weight='700' fill='#5a6577' text-anchor='middle'>과소적합</text>\n<text x='448' y='82' font-size='15.75' font-weight='700' fill='#8b2635' text-anchor='middle'>과적합</text>\n<text x='324' y='125' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>총 검증 오차</text>\n<rect x='18' y='220' width='142' height='128' rx='8' fill='#eef3f8' stroke='#2c4a6e' stroke-width='1.6'/>\n<text x='89' y='249' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>1장 k-NN, 회귀</text>\n<text x='89' y='278' font-size='15.75' fill='#1c2430' text-anchor='middle'>단순: 큰 k, 규제</text>\n<text x='89' y='306' font-size='15.75' fill='#1c2430' text-anchor='middle'>복잡: 작은 k</text>\n<text x='89' y='334' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>용량 조절</text>\n<rect x='172' y='220' width='142' height='128' rx='8' fill='#fdf2ea' stroke='#9c4a1a' stroke-width='1.6'/>\n<text x='243' y='249' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>3장 공분산 가정</text>\n<text x='243' y='278' font-size='15.75' fill='#1c2430' text-anchor='middle'>단순: 나이브</text>\n<text x='243' y='306' font-size='15.75' fill='#1c2430' text-anchor='middle'>복잡: QDA 행렬</text>\n<text x='243' y='334' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>용량 조절</text>\n<rect x='326' y='220' width='142' height='128' rx='8' fill='#f1efe8' stroke='#5a6577' stroke-width='1.6'/>\n<text x='397' y='249' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>4장 압축, 군집</text>\n<text x='397' y='278' font-size='15.75' fill='#1c2430' text-anchor='middle'>단순: 적은 축</text>\n<text x='397' y='306' font-size='15.75' fill='#1c2430' text-anchor='middle'>복잡: 많은 축</text>\n<text x='397' y='334' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>용량 조절</text>\n<rect x='480' y='220' width='142' height='128' rx='8' fill='#edf6f1' stroke='#2d6a4f' stroke-width='1.6'/>\n<text x='551' y='249' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>7, 8장 심층망</text>\n<text x='551' y='278' font-size='15.75' fill='#1c2430' text-anchor='middle'>단순: 감쇠, 축소</text>\n<text x='551' y='306' font-size='15.75' fill='#1c2430' text-anchor='middle'>복잡: 큰 H</text>\n<text x='551' y='334' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>용량 조절</text>\n</svg>"
+    },
+    "svg-ch90-decision-map": {
+      "id": "svg-ch90-decision-map",
+      "driver": "svg",
+      "groundClass": "other",
+      "tabLabel": "장 선택 분기",
+      "title": "문제 단서별 장 선택 의사결정 지도",
+      "caption": "레이블 유무, 비용 비대칭성, 선형 경계 여부, 공간, 시계열, 제어 구조에 따라 알맞은 장과 전 장 공통 선행 관문을 고르는 분기 지도입니다.",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360' font-family='Pretendard, Malgun Gothic, sans-serif' role='img' aria-label='레이블 유무, 비용 구조, 선형성과 순차 특성에 따라 알맞은 장과 알고리즘을 고르는 의사결정 지도와 공통 선행 관문'>\n<rect x='0' y='0' width='640' height='360' fill='#f7f4ec' rx='10'/>\n<text x='320' y='31' font-size='17' font-weight='700' data-emph='title' fill='#1c2430' text-anchor='middle'>문제 단서별 장 선택 의사결정 지도</text>\n<line x1='24' y1='47' x2='616' y2='47' stroke='#d5d0c3' stroke-width='1.2'/>\n<rect x='110' y='58' width='420' height='40' rx='8' fill='#1c2430'/>\n<text x='320' y='83' font-size='15.75' font-weight='700' fill='#f7f4ec' text-anchor='middle'>데이터의 레이블, 구조, 비용 단서는 무엇인가요?</text>\n<line x1='320' y1='98' x2='320' y2='111' stroke='#1c2430' stroke-width='1.8'/>\n<line x1='89' y1='111' x2='551' y2='111' stroke='#1c2430' stroke-width='1.8'/>\n<line x1='89.0' y1='111.0' x2='89.0' y2='121.0' stroke='#5a6577' stroke-width='1.8' stroke-linecap='butt'/><path d='M89.0,127.0 L85.5,121.0 L92.5,121.0 Z' fill='#5a6577' stroke='#5a6577' stroke-width='0.6' stroke-linejoin='round'/>\n<line x1='243.0' y1='111.0' x2='243.0' y2='121.0' stroke='#2c4a6e' stroke-width='1.8' stroke-linecap='butt'/><path d='M243.0,127.0 L239.5,121.0 L246.5,121.0 Z' fill='#2c4a6e' stroke='#2c4a6e' stroke-width='0.6' stroke-linejoin='round'/>\n<line x1='397.0' y1='111.0' x2='397.0' y2='121.0' stroke='#9c4a1a' stroke-width='1.8' stroke-linecap='butt'/><path d='M397.0,127.0 L393.5,121.0 L400.5,121.0 Z' fill='#9c4a1a' stroke='#9c4a1a' stroke-width='0.6' stroke-linejoin='round'/>\n<line x1='551.0' y1='111.0' x2='551.0' y2='121.0' stroke='#2d6a4f' stroke-width='1.8' stroke-linecap='butt'/><path d='M551.0,127.0 L547.5,121.0 L554.5,121.0 Z' fill='#2d6a4f' stroke='#2d6a4f' stroke-width='0.6' stroke-linejoin='round'/>\n<rect x='17' y='128' width='144' height='132' rx='8' fill='#f1efe8' stroke='#5a6577' stroke-width='1.8'/>\n<text x='89' y='156' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>레이블 없음</text>\n<text x='89' y='185' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>4장, 8장</text>\n<text x='89' y='214' font-size='15.75' fill='#1c2430' text-anchor='middle'>PCA, FA 압축</text>\n<text x='89' y='242' font-size='15.75' fill='#1c2430' text-anchor='middle'>k-평균, GAN</text>\n<rect x='171' y='128' width='144' height='132' rx='8' fill='#eef3f8' stroke='#2c4a6e' stroke-width='1.8'/>\n<text x='243' y='156' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>정답, 비용형</text>\n<text x='243' y='185' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>2장, 3장</text>\n<text x='243' y='214' font-size='15.75' fill='#1c2430' text-anchor='middle'>베이즈, 위험</text>\n<text x='243' y='242' font-size='15.75' fill='#1c2430' text-anchor='middle'>QDA, LDA</text>\n<rect x='325' y='128' width='144' height='132' rx='8' fill='#fdf2ea' stroke='#9c4a1a' stroke-width='1.8'/>\n<text x='397' y='156' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>정답, 선형</text>\n<text x='397' y='185' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>1장, 6장</text>\n<text x='397' y='214' font-size='15.75' fill='#1c2430' text-anchor='middle'>릿지, 라쏘</text>\n<text x='397' y='242' font-size='15.75' fill='#1c2430' text-anchor='middle'>로지스틱</text>\n<rect x='479' y='128' width='144' height='132' rx='8' fill='#edf6f1' stroke='#2d6a4f' stroke-width='1.8'/>\n<text x='551' y='156' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>비선형, 순차</text>\n<text x='551' y='185' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>7장, 8장</text>\n<text x='551' y='214' font-size='15.75' fill='#1c2430' text-anchor='middle'>MLP, CNN</text>\n<text x='551' y='242' font-size='15.75' fill='#1c2430' text-anchor='middle'>LSTM, Q-학습</text>\n<rect x='17' y='276' width='606' height='68' rx='8' fill='#ffffff' stroke='#b9b3a3' stroke-width='1.5'/>\n<text x='320' y='303' font-size='15.75' font-weight='700' fill='#1c2430' text-anchor='middle'>전 장 공통 선행 관문</text>\n<text x='320' y='330' font-size='15.75' fill='#1c2430' text-anchor='middle'>표준화 (1,3,4,5장) | 결측 (3장) | 검증 (1,7장) | 안전 (8장)</text>\n</svg>"
+    },
+    "causal-ch90-progression": {
+      "id": "causal-ch90-progression",
+      "targetSection": "sec-axis1-foundations",
+      "driver": "causal-board",
+      "tabLabel": "8장 확장 인과",
+      "title": "가정 완화와 구조 추가로 확장되는 8장의 논리 흐름",
+      "states": [
+        {
+          "btn": "1단계 (1~2장): 기본 지도학습과 확률 결정",
+          "chain": "모형, 손실, 최적화 뼈대와 거리 기반 k-NN, 선형 규제 회귀(1장) → 오차 최소화에서 확률 밀도와 비대칭 위험 최소화로 전환(2장)",
+          "chunks": [
+            "E = \\sigma^{2} + \\mathrm{Bias}^{2} + \\mathrm{Var}, \\qquad P(C_i|x) = \\frac{p(x|C_i)P(C_i)}{p(x)}"
+          ],
+          "note": "출발 단계에서는 단일 스칼라 또는 독립 특성에 대해 전역 거리나 1차원 정규 밀도를 가정합니다."
+        },
+        {
+          "btn": "2단계 (3~4장): 다변량 공분산과 비지도 구조",
+          "chain": "1차원 독립 가정을 해제 → 상관 센서 공분산, 결측치 대체, QDA와 LDA(3장) → 정답 레이블 가정을 해제해 PCA, 요인분석, 군집화(4장)",
+          "chunks": [
+            "D_M^{2} = (\\mathbf{x}-\\boldsymbol{\\mu})^{T}\\boldsymbol{\\Sigma}^{-1}(\\mathbf{x}-\\boldsymbol{\\mu}), \\qquad \\boldsymbol{\\Sigma} = \\mathbf{V}\\mathbf{V}^{T} + \\boldsymbol{\\Psi}"
+          ],
+          "note": "이제 변수 간 상관관계를 행렬로 다루며, 정답 없는 데이터에서 저차원 축과 군집을 찾습니다."
+        },
+        {
+          "btn": "3단계 (5~6장): 반복 최적화와 선형 판별 신경망",
+          "chain": "닫힌 역행렬 가정을 해제 → 경사하강법, SGD, 모멘텀, Adam과 조건수(5장) → 밀도 추정을 생략한 로지스틱, 소프트맥스, 퍼셉트론과 XOR 벽(6장)",
+          "chunks": [
+            "0 < \\eta < \\frac{2}{\\lambda_{\\max}}, \\qquad y = \\frac{1}{1+\\exp(-(\\mathbf{w}^{T}\\mathbf{x}+w_0))}"
+          ],
+          "note": "반복 최적화가 가능해지면서 비선형 손실을 직접 풀지만, 단층 선형 초평면은 XOR 벽에 부딪힙니다."
+        },
+        {
+          "btn": "4단계 (7~8장): 심층 표현과 순차, 제어, 생성",
+          "chain": "선형 분리 한계를 해제 → 은닉 비선형 MLP와 오차 역전파(7장) → 공간·시계열 귀납 편향(CNN, LSTM) 및 제어(RL), 생성(GAN)으로 확장(8장)",
+          "chunks": [
+            "W_{\\mathrm{out}} = \\mathrm{floor}\\!\\left(\\frac{W_{\\mathrm{in}}+2P-K}{S}\\right)+1, \\qquad s_h^{t}=f_h^{t}s_h^{t-1}+i_h^{t}c_h^{t}"
+          ],
+          "note": "정적인 표 데이터 지도학습을 넘어 격자, 장기 시계열, 지연 보상 제어, 암묵 분포 생성으로 확장됩니다."
+        }
+      ]
+    }
+  },
+  "theory": {
+    "sections": [
+      {
+        "id": "sec-axis1-foundations",
+        "num": 1,
+        "heading": "제1축 ① 1장~2장 — 지도학습의 뼈대와 확률적 결정 이론",
+        "topicTag": "장 순서 확장 지도",
+        "defaultAsset": "causal-ch90-progression",
+        "assets": [
+          "causal-ch90-progression",
+          "svg-ch90-modeling-spectrum"
+        ],
+        "summary": "가설, 손실, 최적화 뼈대와 거리 기반 및 규제 선형회귀를 세운 1장에서, 확률 밀도와 비대칭 손실 비용으로 결정 규칙을 확장하는 2장으로의 전환을 정리합니다.",
+        "beats": [
+          {
+            "id": "ch90-a1-b1",
+            "anchor": "1장은 가설 모형, 손실함수, 최적화의 세 요소 위에 일반화 평가 규율과 비모수 k-NN 및 규제 선형회귀를 세워 전 과목의 기준 언어를 만듭니다.",
+            "prose": "전 범위의 출발점은 [[ch01:sec-ml-taxonomy|1장 1절 기계학습의 유형과 지도학습의 세 요소]]입니다. 피드백 성격에 따라 지도학습, 비지도학습, 강화학습을 먼저 가르고, 지도학습을 가설 모형 \\(g(\\mathbf{x}|\\boldsymbol{\\theta})\\), 손실함수 \\(L(r^{t}, g)\\), 경험 오차 최소화 최적화라는 세 축으로 정식화합니다. 이어서 [[ch01:sec-eval-split|1장 2절 일반화, 데이터 분할, 편향-분산 절충]]은 훈련, 검증, 시험 집합을 엄격히 분리하고 소표본에서 K-겹 교차검증을 쓰며, 기대 오차가 줄일 수 없는 잡음, 편향 제곱, 분산의 합 \\(\\sigma^{2}+\\mathrm{Bias}^{2}+\\mathrm{Var}\\) 으로 분해됨을 확립합니다.\n\n구체적인 두 첫 모델은 정반대 극단에 서 있습니다. [[ch01:sec-knn|1장 3절 거리 기반 비모수 학습(k-NN)]]은 전역 함수 가정을 두지 않고 주변 \\(k\\)개 이웃으로 국소 예측을 수행해 표준화 누락과 차원의 저주에 민감합니다. 반면 [[ch01:sec-linear-ridge-lasso|1장 4절 선형 회귀와 규제(OLS, 릿지, 라쏘)]]는 전역 선형 구조를 가정해 정규방정식 \\(\\mathbf{w}_{\\mathrm{OLS}}=(\\mathbf{D}^{T}\\mathbf{D})^{-1}\\mathbf{D}^{T}\\mathbf{r}\\) 의 닫힌 해를 구하고, L2 릿지(계수 축소와 역행렬 안정화)와 L1 라쏘(연성 임계값을 통한 희소 변수 선택)로 분산을 억제합니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 0
+            }
+          },
+          {
+            "id": "ch90-a1-b2",
+            "anchor": "2장은 1장의 단순 오차 최소화에서 한 걸음 나아가 데이터 생성 확률 밀도를 추정하고 비대칭 오분류 비용 아래 기대 위험을 최소화합니다.",
+            "prose": "1장의 k-NN 다수결이나 제곱오차 회귀는 모든 오분류 실수를 같은 무게로 취급하지만, 실제 공학 진단에서는 결함 미탐과 정상 오경보의 손실 비용이 크게 다릅니다. [[ch02:sec-bayes-posterior|2장 1절 베이즈 정리와 사후확률 기반 분류]]는 사전확률 \\(P(C_i)\\) 와 우도 \\(p(\\mathbf{x}|C_i)\\) 를 결합해 사후확률을 구하며, 희귀 결함 공정에서 오경보가 진양성을 압도하는 기저율 오류를 경고합니다. 바로 다음 [[ch02:sec-loss-risk-reject|2장 2절 손실, 기대 위험, 기각 옵션]]은 손실행렬 \\(\\lambda_{ik}\\) 로 기대 위험 \\(R(\\alpha_i|\\mathbf{x})=\\sum_k \\lambda_{ik}P(C_k|\\mathbf{x})\\) 을 정의해 임계 사후확률 \\(p^{*}\\) 를 이동시키고, 애매한 구간은 판정을 보류하는 기각 구역을 엽니다.\n\n밀도 함수의 모수를 데이터에서 구할 때는 [[ch02:sec-mle|2장 3절 최대우도추정(MLE)과 베이즈 추정량]]이 등장합니다. 관측 표본의 로그우도를 최대화해 베르누이 비율과 가우스 평균, 분산을 닫힌 식으로 얻으며, 사전 분포를 결합한 켤레 정규 베이즈 추정량이 표본 평균과 사전 평균의 정밀도 가중평균이 됨을 보입니다. 마지막 [[ch02:sec-parametric-cls|2장 4절 가우스 모수 분류와 결정 경계]]는 등분산이면 선형 직선 임계값이, 이분산이면 이차 곡선 경계가 생김을 도출합니다.\n\n| 비교 항목 | 1장의 접근 | 2장의 확률적 확장 |\n|---|---|---|\n| 오차 기준 | 제곱오차 및 단순 오분류율 | 비대칭 손실행렬 기대 위험 |\n| 데이터 표현 | 거리 이웃 또는 선형 기저 함수 | 클래스별 확률 밀도 모형 |\n| 모수 추정 | 최소제곱 및 L1, L2 규제 | 최대우도추정(MLE) 및 베이즈 추정 |",
+            "stageState": {
+              "assetId": "svg-ch90-modeling-spectrum",
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis1-multivar-unsup",
+        "num": 2,
+        "heading": "제1축 ② 3장~4장 — 다변량 공분산 확장과 비지도 잠재구조",
+        "topicTag": "장 순서 확장 지도",
+        "defaultAsset": "causal-ch90-progression",
+        "assets": [
+          "causal-ch90-progression",
+          "svg-ch90-modeling-spectrum"
+        ],
+        "summary": "1차원 스칼라 가정을 풀어 상관된 다변량 센서와 결측치를 다루는 3장에서, 정답 레이블 가정을 풀어 차원축소와 군집화를 수행하는 4장으로 이어지는 전개를 정리합니다.",
+        "beats": [
+          {
+            "id": "ch90-a1-b3",
+            "anchor": "3장은 2장의 1차원 독립 변수를 상관된 다변량 벡터로 확장하고, 실제 공정 로그의 결측치와 공분산 모수 폭발을 제어합니다.",
+            "prose": "현장 설비에서는 온도, 진동, 압력 센서가 함께 움직이므로 1차원 분산만으로는 변수 간 연동을 담을 수 없습니다. [[ch03:sec-multivar-cov-maha|3장 1절 다변량 자료, 공분산행렬, 마할라노비스 거리]]는 공분산행렬 \\(\\mathbf{S}\\) 의 역행렬로 방향별 분산과 상관을 보정하는 마할라노비스 거리 \\(D_M^{2}=(\\mathbf{x}-\\boldsymbol{\\mu})^{T}\\boldsymbol{\\Sigma}^{-1}(\\mathbf{x}-\\boldsymbol{\\mu})\\) 를 정의합니다. 결측이 섞인 표에서는 [[ch03:sec-missing-imputation|3장 2절 결측치 처리와 대체 전략]]이 MCAR, MAR, MNAR 발생 원인을 구분하고, 단순 평균 대체가 표본 분산과 공분산을 \\(\\frac{N_{\\mathrm{obs}}}{N}\\) 비율로 체계적으로 깎아내리는 함정을 밝혀 조건부 회귀 대체와 결측 지시 변수의 필요성을 제시합니다.\n\n분류 모형을 다변량으로 일반화한 [[ch03:sec-multivar-cls|3장 3절 다변량 정규분포 기반 분류와 공분산 가정]]은 공분산행렬에 어떤 제약을 두느냐에 따라 모수 수와 경계 기하가 매끄럽게 단순화됨을 보입니다. 마지막 [[ch03:sec-multivar-reg|3장 4절 다변량 선형회귀와 기저함수 확장]]은 가우스 잡음 아래 MLE와 최소제곱법이 동치임을 확인하고, 직교 사영 행렬 \\(\\mathbf{H}\\) 와 잔차 직교 조건으로 다변수 회귀를 닫습니다.\n\n| 분류기 가정 | 공분산 모수 수 | 결정 경계 형태 | 적합한 표본 조건 |\n|---|---|---|---|\n| 자유 QDA | \\(\\frac{Kd(d+1)}{2}\\) | 일반 2차 곡면 | 표본이 매우 풍부할 때 |\n| 공유 LDA | \\(\\frac{d(d+1)}{2}\\) | 선형 초평면 | 클래스 간 상관 방향 유사 |\n| 나이브 베이즈 | \\(Kd\\) | 축 정렬 2차 곡면 | 특성 조건부 독립 근사 |\n| 최근접 평균 | \\(1\\) (등방 공유) | 수직 이등분 초평면 | 극소표본, 고차원 |",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 1
+            }
+          },
+          {
+            "id": "ch90-a1-b4",
+            "anchor": "4장은 정답 레이블이 주어지지 않는 조건으로 가정을 완화해 공분산 고유구조 기반 차원축소와 비지도 군집화로 데이터 구조를 드러냅니다.",
+            "prose": "3장까지는 모든 표본에 클래스나 목표값 레이블이 있었지만, 현장 운전 로그는 대부분 레이블이 없습니다. [[ch04:sec-pca|4장 1절 주성분분석(PCA)과 분산 최대화·재구성 오차]]는 투영 분산 최대화와 직교 재구성 오차 최소화가 모두 공분산 고유방정식 \\(\\boldsymbol{\\Sigma}\\mathbf{w}_1=\\lambda_1\\mathbf{w}_1\\) 로 귀결됨을 증명합니다. 반면 [[ch04:sec-factor-analysis|4장 2절 요인분석(FA)과 잠재 변수 공분산 분해]]는 변수별 고유 잡음 \\(\\boldsymbol{\\Psi}\\) 를 따로 분리해 공분산을 \\(\\boldsymbol{\\Sigma}=\\mathbf{V}\\mathbf{V}^{T}+\\boldsymbol{\\Psi}\\) 로 분해하며, 총분산 대신 비대각 상관 구조 설명에 집중합니다.\n\n데이터를 이산적 대표 집단으로 묶는 두 갈래가 이어집니다. [[ch04:sec-kmeans|4장 3절 k-평균 군집화와 벡터 양자화]]는 군집 내 제곱오차합(WCSS)을 최단 거리 할당과 산술평균 갱신의 2단계 교대로 단조 감소시키며 초기값 민감도를 k-means++로 완화합니다. [[ch04:sec-hierarchical|4장 4절 계층적 군집화와 연결 기준·덴드로그램]]은 군집 수 \\(k\\) 를 미리 정하지 않고 쌍 거리 행렬만으로 병합 트리를 쌓아 다중 해상도 구조를 보여 주며, 단일 연결의 연쇄 현상과 완전, 평균, Ward 연결의 차이를 가릅니다.\n\n| 비지도 축 | 목적 기준 | 사전 지정 값 | 주요 주의점 |\n|---|---|---|---|\n| PCA | 총분산 최대 및 재구성 오차 최소 | 유지 주성분 수 \\(k\\) | 단위 척도 미정렬 시 왜곡 |\n| 요인분석(FA) | 공통 요인에 의한 공분산 분해 | 잠재 요인 수 \\(k\\) | 직교 회전 해석 모호성 |\n| k-평균 | 군집 내 제곱오차합(WCSS) 최소 | 군집 수 \\(k\\) | 비볼록 지역 최솟값, 구형 편향 |\n| 계층적 군집 | 연결 기준 거리 순 병합 트리 | 절단 높이 | 단일 연결 연쇄, 높은 계산 비용 |",
+            "stageState": {
+              "assetId": "svg-ch90-modeling-spectrum",
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis1-opt-deep",
+        "num": 3,
+        "heading": "제1축 ③ 5장~8장 — 반복 최적화에서 선형 판별, 심층망, 생성·제어까지",
+        "topicTag": "장 순서 확장 지도",
+        "defaultAsset": "causal-ch90-progression",
+        "assets": [
+          "causal-ch90-progression",
+          "svg-ch90-loss-opt-unification",
+          "svg-ch90-bias-var-complexity"
+        ],
+        "summary": "닫힌 역행렬이 통하지 않는 비선형 손실을 반복 경사법으로 여는 5장, 선형 판별 신경망과 XOR 벽을 만나는 6장, 역전파로 벽을 넘는 7장, 공간, 시계열, 제어, 생성으로 뻗는 8장을 이어 봅니다.",
+        "beats": [
+          {
+            "id": "ch90-a1-b5",
+            "anchor": "5장은 닫힌 역행렬 해의 가정을 해제하고 미분 가능 손실을 기울기 반대 방향으로 반복 갱신하는 현대 학습 엔진을 구축합니다.",
+            "prose": "1장과 3장의 정규방정식은 가중치에 대해 이차 볼록일 때만 한 번에 풀립니다. [[ch05:sec-convex-local-opt|5장 1절 볼록 최적화 대 지역 최적화와 경사하강법]]은 볼록 지형에서는 지역 최솟값이 곧 전역 최솟값이지만 비볼록 지형에서는 안장점 정체와 초기값 의존성이 나타남을 보이며, 이차 안정 상한 \\(0<\\eta<\\frac{2}{\\lambda_{\\max}}\\) 를 도출합니다. [[ch05:sec-batch-minibatch-sgd|5장 2절 배치, 미니배치, 확률적 경사하강법(SGD)]]은 표본 수에 따른 기울기 분산과 연산 효율 절충을 다루어 미니배치가 불편 기울기 추정과 병렬 효율을 함께 달성함을 정리합니다.\n\n좁은 계곡 지형에서의 진동을 막기 위해 [[ch05:sec-momentum-adaptive|5장 3절 모멘텀과 적응형 학습률(RMSProp, Adam)]]은 1차 지수이동평균 관성과 2차 기울기 제곱 평균을 결합해 방향별 보폭을 조절하고 초기 편향을 보정합니다. 끝으로 [[ch05:sec-conditioning-second-order|5장 4절 조건수, 특성 정규화와 2차 최적화의 한계]]는 입력 척도 비의 제곱으로 커지는 헤시안 조건수를 표준화로 낮추는 원리와, 대규모 신경망에서 헤시안 역행렬 계산이 비현실적인 이유를 규명합니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 2
+            }
+          },
+          {
+            "id": "ch90-a1-b6",
+            "anchor": "6장은 생성 밀도 추정을 생략하고 판별 초평면과 사후확률을 직접 학습하지만, 단층 선형 구조의 근본 한계인 XOR 벽을 증명합니다.",
+            "prose": "5장의 반복 최적화 도구가 준비되면 클래스 밀도 가정 없이 결정 경계를 바로 배울 수 있습니다. [[ch06:sec-linear-discriminant-geom|6장 1절 선형 판별함수의 기하학과 결정 경계]]는 가중치 벡터가 초평면 법선이고 부호 있는 거리가 \\(\\frac{\\mathbf{w}^{T}\\mathbf{x}+w_0}{\\|\\mathbf{w}\\|}\\) 임을 밝힙니다. [[ch06:sec-logistic-binary|6장 2절 이진 로지스틱 회귀와 교차엔트로피 학습]]은 선형 로그 우도비에서 시그모이드를 끌어내어 교차엔트로피 미분이 깔끔한 오차-입력 곱 \\(-(r^{t}-y^{t})\\mathbf{x}^{t}\\) 로 단순화됨을 보입니다.\n\n이를 다중 클래스로 일반화한 [[ch06:sec-softmax-multiclass|6장 3절 다중 클래스 소프트맥스와 다항 교차엔트로피]]는 기준 클래스 가중치를 0으로 고정하면 \\(K=2\\) 일 때 이진 시그모이드와 일치함을 보이며 최댓값 차감으로 수치 오버플로를 차단합니다. 그러나 [[ch06:sec-perceptron-xor|6장 4절 퍼셉트론, 온라인 학습 및 XOR 선형분리 한계]]는 선형 분리 가능 시 유한 수렴 보장을 증명하면서도, 네 선형 부등식 모순을 통해 단일 퍼셉트론이 비선형 배타적 논리합(XOR)을 결코 풀지 못함을 확정합니다.",
+            "stageState": {
+              "assetId": "svg-ch90-loss-opt-unification",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ch90-a1-b7",
+            "anchor": "7장은 비선형 은닉층으로 입력 공간을 재사상해 XOR 한계를 돌파하고, 연쇄법칙 역전파와 정규화로 다층 신경망 학습을 완성합니다.",
+            "prose": "[[ch07:sec-mlp-forward|7장 1절 다층 퍼셉트론(MLP) 구조와 순전파]]는 편향 포함 파라미터 개수 \\(H(d+1)+K(H+1)\\) 을 세고, 은닉층 활성화가 선형이면 층을 아무리 쌓아도 단층 선형 모형으로 붕괴하므로 미분 가능한 비선형 활성화가 필수임을 확인합니다. [[ch07:sec-universal-approx|7장 2절 보편 근사 정리와 은닉 공간 XOR 해법]]은 은닉 퍼셉트론 두 개가 \\((0,0)\\) 과 \\((1,1)\\) 을 한 점으로 병합해 선형 출력층 하나만으로 XOR을 분리하는 기하적 돌파구를 제시합니다.\n\n정답이 없는 은닉층 가중치는 [[ch07:sec-backpropagation|7장 3절 오차 역전파(Backpropagation) 연쇄법칙]]이 출력 오차를 2층 가중치 전치로 되돌려 은닉 도함수 \\(\\phi'(a_h^{t})\\) 를 곱하는 역방향 계산으로 해결하며, 활성화 포화 시 기울기 소실 위험을 짚습니다. 마지막 [[ch07:sec-overtraining-reg|7장 4절 과훈련, 은닉 노드 수와 정규화]]는 에폭 진행에 따라 유효 자유도가 커져 검증 오차가 반등하는 과훈련을 조기 종료, L2 가중치 감쇠, 드롭아웃, 데이터 증강으로 다스립니다.",
+            "stageState": {
+              "assetId": "svg-ch90-bias-var-complexity",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ch90-a1-b8",
+            "anchor": "8장은 완전연결 MLP에 공간과 시계열 귀납 편향을 심어 CNN과 LSTM으로 확장하고, 정적 지도학습을 벗어나 강화학습과 GAN까지 나아갑니다.",
+            "prose": "고차원 영상과 긴 시계열에는 완전연결 MLP의 파라미터가 폭발하고 위치, 순서 구조가 무시됩니다. [[ch08:sec-deep-train-cnn|8장 1절 심층망 활성화·정규화와 합성곱 신경망(CNN)]]은 ReLU와 He 초기화, 배치 정규화, 드롭아웃으로 심층 학습을 안정화하고 국소 수용영역과 가중치 공유로 파라미터를 극적으로 줄입니다. [[ch08:sec-rnn-lstm|8장 2절 순환 신경망(RNN)과 시계열 게이트(LSTM, GRU)]]는 BPTT 역전파에서 거듭제곱 야코비안이 부르는 기울기 소실과 폭발을 확인하고, 셀 상태 덧셈 갱신 경로와 게이트(LSTM, 경량 GRU)로 장기 기억을 보존합니다.\n\n마지막 두 절은 지도학습의 틀 자체를 벗어납니다. [[ch08:sec-rl-qlearning|8장 3절 강화학습(RL), MDP와 Q-학습]]은 정답 레이블 없이 지연 누적 보상을 극대화하도록 오프-폴리시 Q-학습 시간차 목표값과 온-폴리시 Sarsa, 탐험-착취 균형을 연결합니다. [[ch08:sec-gan-generative|8장 4절 생성적 적대 신경망(GAN)과 적대적 학습]]은 명시적 밀도식 없이 생성자와 판별자의 최소-최대 게임으로 희귀 결함 분포를 합성하며, 배포 전 극한 강건성, 독립 테스트, 물리 법칙 안전 필터라는 세 관문을 세워 전 과목을 닫습니다.",
+            "stageState": {
+              "assetId": "causal-ch90-progression",
+              "step": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-duality",
+        "num": 4,
+        "heading": "제2축 ① 가능도, 손실, 규제의 등가성과 최적화 통일 골격",
+        "topicTag": "통합 원리",
+        "defaultAsset": "svg-ch90-loss-opt-unification",
+        "assets": [
+          "svg-ch90-loss-opt-unification",
+          "svg-ch90-modeling-spectrum"
+        ],
+        "summary": "각 장에서 서로 다른 이름으로 등장한 손실함수와 규제항이 사실상 음의 로그우도와 사전확률이라는 단일 확률 구조의 얼굴들임을 통합 대조합니다.",
+        "beats": [
+          {
+            "id": "ch90-a2-b1",
+            "anchor": "1장 최소제곱, 2장 최대우도추정, 6장 교차엔트로피는 모두 가정한 출력 분포의 음의 로그우도를 최소화하는 같은 방정식입니다.",
+            "prose": "공부를 따로 하면 회귀는 제곱오차, 이진 분류는 이진 교차엔트로피, 다중 분류는 다항 교차엔트로피를 별개로 외우게 됩니다. 하지만 [[ch02:sec-mle|2장 3절 최대우도추정(MLE)]] 관점으로 통합하면 세 손실함수는 출력 잡음 분포만 바꾼 동일한 음의 로그우도 최소화 \\(\\min_{\\boldsymbol{\\theta}} \\left[-\\sum_{t=1}^{N}\\ln p(r^{t}|\\mathbf{x}^{t},\\boldsymbol{\\theta})\\right]\\) 입니다.\n\n특히 이 대응은 정식 기울기의 단순화로 직결됩니다. 회귀의 선형 출력과 가우스 잡음, 이진 분류의 시그모이드와 베르누이 우도, 다중 분류의 소프트맥스와 다항 우도는 모두 정준 연결 짝을 이루어 1층 기울기가 예측 오차 \\((r^{t}-y^{t})\\) 와 입력의 곱으로 깔끔하게 약분됩니다. 반대로 시그모이드 뒤에 제곱오차합을 섞으면 이 상쇄가 깨져 도함수 \\(y(1-y)\\) 가 포화 구간에서 학습을 멈추게 만듭니다.\n\n| 출력 자료형 | 가정 확률 분포 | 음의 로그우도 손실 | 대표 등장 장 |\n|---|---|---|---|\n| 연속 실수 | 등분산 가우스 분포 | 평균제곱오차(MSE) | [[ch01:sec-linear-ridge-lasso|1장 4절]], [[ch03:sec-multivar-reg|3장 4절]], [[ch07:sec-backpropagation|7장 3절]] |\n| 이진 클래스 | 베르누이 분포 | 이진 교차엔트로피 | [[ch02:sec-mle|2장 3절]], [[ch06:sec-logistic-binary|6장 2절]], [[ch07:sec-backpropagation|7장 3절]] |\n| 다중 상호배타 | 범주형 다항 분포 | 다항 교차엔트로피 | [[ch02:sec-mle|2장 3절]], [[ch06:sec-softmax-multiclass|6장 3절]], [[ch08:sec-deep-train-cnn|8장 1절]] |\n| 암묵 데이터 분포 | 명시 밀도 없음 | 판별자 적대 최소-최대 | [[ch08:sec-gan-generative|8장 4절]] |",
+            "stageState": {
+              "assetId": "svg-ch90-loss-opt-unification",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ch90-a2-b2",
+            "anchor": "규제항(L2 릿지, L1 라쏘, 가중치 감쇠)은 가중치에 사전 분포를 부여한 사후확률 최대화(MAP)이며, 스케일 표준화는 최적화 조건수와 기하 거리를 함께 정렬합니다.",
+            "prose": "[[ch02:sec-mle|2장 3절 베이즈 추정량]]에서 본 사전 믿음과 데이터 우도의 결합은 1장과 7장의 규제로 그대로 옮겨 갑니다. 가중치에 평균 0 가우스 사전 분포를 두면 음의 로그 사전이 \\(\\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^{2}\\) 가 되어 [[ch01:sec-linear-ridge-lasso|1장 4절 L2 릿지]]와 [[ch07:sec-overtraining-reg|7장 4절 가중치 감쇠]]를 낳습니다. 반면 뾰족한 라플라스 사전 분포를 두면 절댓값 벌점 \\(\\lambda\\|\\mathbf{w}\\|_1\\) 인 L1 라쏘가 되어 작은 계수를 정확히 0으로 눌러 변수 선택을 수행합니다.\n\n같은 맥락에서 **전처리 표준화** 역시 네 장에 걸쳐 같은 기하 효과를 냅니다. 1장 k-NN에서는 큰 단위 특성이 유클리드 거리를 독점하는 것을 막고, 3장 마할라노비스 거리에서는 공분산 역행렬로 방향별 분산을 백색화하며, 4장 PCA에서는 단위 큰 센서가 제1주성분을 독차지하지 않게 하고, 5장 경사하강법에서는 척도 비의 제곱으로 치솟는 헤시안 조건수를 원형 등고선에 가깝게 낮추어 학습률 수렴을 가속합니다.",
+            "stageState": {
+              "assetId": "svg-ch90-modeling-spectrum",
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-capacity-control",
+        "num": 5,
+        "heading": "제2축 ② 편향-분산 절충, 생성-판별 스펙트럼, 표현 기하의 원리",
+        "topicTag": "통합 원리",
+        "defaultAsset": "svg-ch90-bias-var-complexity",
+        "assets": [
+          "svg-ch90-bias-var-complexity",
+          "svg-ch90-modeling-spectrum"
+        ],
+        "summary": "전 과목의 모든 초매개변수를 편향-분산 곡선 위의 단일 용량 조절 레버로 재배치하고, 유클리드 거리에서 신경망 은닉 표현까지 이어지는 기하학적 계보를 정리합니다.",
+        "beats": [
+          {
+            "id": "ch90-a2-b3",
+            "anchor": "이웃 수 k, 규제 계수 λ, 공분산 제약, 주성분 수, 은닉 노드 수와 에폭은 모두 같은 편향-분산 곡선 위에서 유효 자유도를 움직이는 레버입니다.",
+            "prose": "[[ch01:sec-eval-split|1장 2절 편향-분산 분해]]는 단지 회귀 설명용 개념이 아니라 8장 전체의 일반화 진단기입니다. 훈련 오차와 검증 오차가 모두 높으면 모형 용량이 부족한 **과소적합(높은 편향)** 구간이고, 훈련 오차만 낮고 검증 오차가 반등하면 용량이 과한 **과적합(높은 분산)** 구간입니다. 아래 표는 각 장에서 이 두 극단을 오가는 레버를 하나로 모은 것입니다.\n\n| 장과 모형 | 용량 축소 (편향 증가) | 용량 확대 (분산 증가) | 대표 과적합 제어 수단 |\n|---|---|---|---|\n| [[ch01:sec-knn|1장 3절 k-NN]] | 큰 \\(k\\) (전역 평균화) | 작은 \\(k\\) (\\(k=1\\) 경계) | 교차검증 \\(k\\) 선택, 표준화 |\n| [[ch01:sec-linear-ridge-lasso|1장 4절 선형 회귀]] | 큰 \\(\\lambda\\), 낮은 다항 차수 | 작은 \\(\\lambda\\), 고차 항 | L2 릿지, L1 라쏘 |\n| [[ch03:sec-multivar-cls|3장 3절 가우스 분류]] | 최근접 평균, 나이브 베이즈 | 공유 LDA, 자유 QDA | RDA 축소, 공분산 공유 |\n| [[ch04:sec-pca|4장 1절 PCA]] | 적은 주성분, 적은 군집 수 | 많은 주성분, 많은 군집 | 스크리 기준, 덴드로그램 절단 |\n| [[ch07:sec-overtraining-reg|7장 4절 MLP 과훈련]] | 작은 \\(H\\), 적은 에폭 | 큰 \\(H\\), 많은 에폭 | 조기 종료, 가중치 감쇠, 증강 |\n| [[ch08:sec-deep-train-cnn|8장 1절 CNN]] | 작은 필터, 드롭아웃, GRU | 깊은 거대 망 | 배치 정규화, 가중치 공유, 검증 |",
+            "stageState": {
+              "assetId": "svg-ch90-bias-var-complexity",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ch90-a2-b4",
+            "anchor": "거리와 공간의 관점으로 보면 전 과목은 고정 유클리드 공간에서 공분산 보정 공간, 분산 직교 공간, 그리고 데이터가 학습한 비선형 은닉 공간으로 진화합니다.",
+            "prose": "기계학습의 모든 판별과 군집화는 결국 \"어느 공간에서 두 점이 가깝다고 볼 것인가\"라는 기하 질문으로 모입니다. **1장**의 k-NN과 **4장**의 k-평균은 모든 축을 동등하게 취급하는 고정 유클리드 공간을 씁니다. **3장**은 여기에 공분산 역행렬을 끼워 넣어 상관 방향을 펴 주는 마할라노비스 거리로 한 걸음 진화합니다.\n\n**4장**의 PCA와 요인분석은 데이터가 퍼진 주축으로 좌표계를 회전해 저차원 부분공간에 투영하고, **6장**의 선형 판별과 로지스틱 회귀는 클래스 분리를 최대화하는 단일 법선 방향 \\(\\mathbf{w}\\) 만 남깁니다. 그러나 원공간에 직선 경계가 존재하지 않을 때(XOR), **7장**의 MLP는 은닉층의 비선형 사상으로 공간 자체를 접어 선형 분리 가능하게 만들고, **8장**의 CNN과 LSTM은 공간 국소성과 시간 기억 구조를 내장한 표현 공간을 종단간으로 학습합니다.",
+            "stageState": {
+              "assetId": "svg-ch90-modeling-spectrum",
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-axis2-decision-map",
+        "num": 6,
+        "heading": "제2축 ③ 경계 판별 지도 — 문제를 받았을 때 어느 장과 원리를 꺼낼 것인가",
+        "topicTag": "의사결정 지도",
+        "defaultAsset": "svg-ch90-decision-map",
+        "assets": [
+          "svg-ch90-decision-map",
+          "svg-ch90-loss-opt-unification"
+        ],
+        "summary": "시험이나 실무 문제 지문의 데이터 단서에서 알맞은 장과 첫 지배식을 즉시 찾는 의사결정 표와, 전 범위에서 가장 자주 엇갈리는 4대 경계 혼동 쌍을 정리합니다.",
+        "beats": [
+          {
+            "id": "ch90-a2-b5",
+            "anchor": "알고리즘 이름보다 지문에 적힌 레이블 유무, 비용 비대칭성, 변수 상관, 차원 및 시계열, 제어 보상 단서로 첫 장과 지배식을 고릅니다.",
+            "prose": "종합 문항에서는 여러 장의 단서가 한 시나리오 안에 엮여 나옵니다. 이때 외운 공식 목록을 헤매지 말고 아래 의사결정 표에서 지문 단서와 첫 지배식, 함정 점검 항목을 한 번에 짝지으세요.\n\n| 지문에 주어진 핵심 단서 | 먼저 여는 장 | 첫 지배식 | 착각 방지 점검 |\n|---|---|---|---|\n| 저차 정형, 이웃 수 \\(k\\), 거리 예측 | [[ch01:sec-knn|1장 3절]] | \\(\\bar{P}(C_i \\mid \\mathbf{x})=\\frac{k_i}{k}\\) | 거리 계산 전 특성 표준화 확인 |\n| 다중공선성, 변수 선택, 계수 축소 | [[ch01:sec-linear-ridge-lasso|1장 4절]] | \\((\\mathbf{X}^{T}\\mathbf{X}+\\lambda\\mathbf{I})^{-1}\\mathbf{X}^{T}\\mathbf{r}\\) | L2는 축소만, L1은 정확히 0으로 선택 |\n| 희귀 결함률, 미탐 대 오경보 비용 차 | [[ch02:sec-loss-risk-reject|2장 2절]] | \\(R(\\alpha_i \\mid \\mathbf{x})=\\sum_k\\lambda_{ik}P(C_k \\mid \\mathbf{x})\\) | 임계값 \\(0.5\\) 고정 금지, 기저율 점검 |\n| 다변량 상관 센서, 결측 로그 포함 | [[ch03:sec-multivar-cov-maha|3장 1절]], [[ch03:sec-missing-imputation|2절]] | \\(D_M^{2}=(\\mathbf{x}-\\boldsymbol{\\mu})^{T}\\boldsymbol{\\Sigma}^{-1}(\\mathbf{x}-\\boldsymbol{\\mu})\\) | 단순 평균 대체 분산 축소 함정 |\n| 소표본 다변량 분류 경계 단순화 | [[ch03:sec-multivar-cls|3장 3절]] | LDA 선형식 대 QDA 이차식 | 클래스 수 대비 공분산 모수 수 계산 |\n| 레이블 없는 고차원 압축, 잠재 요인 | [[ch04:sec-pca|4장 1절]], [[ch04:sec-factor-analysis|2절]] | \\(\\boldsymbol{\\Sigma}\\mathbf{w}=\\lambda\\mathbf{w}\\), \\(\\mathbf{V}\\mathbf{V}^{T}+\\boldsymbol{\\Psi}\\) | PCA 전 중심화, 스케일 정렬 확인 |\n| 비지도 운전 모드 묶기, 트리 계층 | [[ch04:sec-kmeans|4장 3절]], [[ch04:sec-hierarchical|4절]] | WCSS 교대 최소, 연결 거리 | 초기값 민감도, 단일 연결 연쇄 현상 |\n| 발산, 좁은 계곡 진동, 느린 수렴 | [[ch05:sec-convex-local-opt|5장 1절]], [[ch05:sec-momentum-adaptive|3절]] | \\(0<\\eta<\\frac{2}{\\lambda_{\\max}}\\), Adam 갱신 | 조건수 폭등 원인은 척도 불균형 |\n| 밀도 가정 없는 확률 분류, XOR 벽 | [[ch06:sec-logistic-binary|6장 2절]], [[ch06:sec-perceptron-xor|4절]] | \\(\\sigma(\\mathbf{w}^{T}\\mathbf{x}+w_0)\\), 소프트맥스 | 시그모이드에 MSE 대신 교차엔트로피 |\n| 비선형 정형 표, 역전파 1스텝 갱신 | [[ch07:sec-backpropagation|7장 3절]], [[ch07:sec-overtraining-reg|4절]] | \\(\\delta_h=(\\sum_i\\delta_i v_{ih})\\phi'(a_h)\\) | 은닉 활성화 포화 및 조기 종료 |\n| 영상, 1D 진동, 장기 시계열, 제어, 합성 | [[ch08:sec-deep-train-cnn|8장 1절]]~[[ch08:sec-gan-generative|4절]] | 특징맵 크기, LSTM 셀, Q-TD | 온 대 오프 폴리시, 물리 안전 필터 |",
+            "stageState": {
+              "assetId": "svg-ch90-decision-map",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "ch90-a2-b6",
+            "anchor": "종합 평가에서 가장 잦은 실수는 인접한 네 경계 쌍(릿지 대 라쏘, LDA 대 로지스틱, PCA 대 FA, MLP 대 CNN, LSTM, RL, GAN)의 가정을 뒤섞는 데서 발생합니다.",
+            "prose": "실전 풀이에 들어가기 전 아래 네 가지 경계 판별 질문을 반드시 점검하세요.\n\n**첫째, 1장 릿지(L2) 대 1장 라쏘(L1) 대 3장 RDA입니다.** 릿지는 상관된 특성 계수를 매끄럽게 0 근처로 줄이지만 0으로 없애지 않아 해석보다 예측 안정화에 강하며, 라쏘는 마름모 제약 모서리 덕분에 불필요한 계수를 정확히 0으로 제거해 변수 선택을 수행합니다. 3장의 RDA는 회귀 계수가 아니라 클래스 공분산행렬을 공유 공분산과 대각 공분산 쪽으로 수축해 소표본 QDA 역행렬 불안정을 막습니다.\n\n**둘째, 2·3장 가우스 LDA 대 6장 로지스틱 회귀입니다.** 둘 다 최종 사후확률이 같은 시그모이드 선형 결정 경계 꼴을 갖지만, LDA는 클래스별 가우스 분포와 공유 공분산을 추정하는 생성형 모형이라 정규 가정이 맞을 때 소표본 효율이 높습니다. 반대로 로지스틱 회귀는 입력 분포 가정을 두지 않고 조건부 사후확률 \\(P(C_1|\\mathbf{x})\\) 를 직접 최대화하는 판별형 모형이라 분포 왜곡과 이상치에 더 견고합니다.\n\n**셋째, 4장 PCA 대 4장 요인분석(FA)입니다.** PCA는 변수별 고유 잡음을 따로 두지 않고 관측 총분산을 최대화하는 직교 축으로 데이터를 재표현하며, 척도에 민감합니다. FA는 관측 변수를 생성하는 잠재 요인 모형을 세워 고유 분산 \\(\\boldsymbol{\\Psi}\\) 를 분리하므로 비대각 공분산 설명에 초점을 맞추며, 변수별 잡음 분산이 등방적(\\(\\sigma^{2}\\mathbf{I}\\))일 때 극한에서 PCA와 가까워집니다.\n\n**넷째, 7장 MLP 대 8장 특화 아키텍처입니다.** MLP는 모든 입력을 같은 비중의 완전연결 층으로 받아 정형 표에 적합하지만 영상과 긴 시계열에는 파라미터가 폭발합니다. 공간 격자와 국소 진동 패턴은 가중치 공유 CNN으로, 장기 시간 의존성은 덧셈 셀 상태 LSTM과 GRU로, 지연 보상 제어는 MDP 기반 RL로, 희귀 결함 데이터 합성은 GAN으로 맡기되, 전처리 표준화, 편향-분산 진단, 역전파, 정규화, 독립 시험이라는 다섯 공통 안전장치는 모든 아키텍처에 그대로 유지됩니다.",
+            "stageState": {
+              "assetId": "svg-ch90-loss-opt-unification",
+              "dimOthers": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-senior-field-lens",
+        "heading": "시니어 시선 — 힘 줄 핵심 20 %와 현장 경계",
+        "summary": "제조와 설비 인공지능 현장에서 평생 쓰는 누수 없는 검증, 비용 기반 임계값, 귀납 편향 선택과 시간축 데이터 누수, 분포 이동, 물리 제약 위반의 경계를 짚습니다.",
+        "assets": [
+          "svg-ch90-decision-map"
+        ],
+        "defaultAsset": "svg-ch90-decision-map",
+        "beats": [
+          {
+            "id": "b-senior-core20",
+            "anchor": "공학 AI 실무의 핵심 20 %는 누수 없는 데이터 분할, 비대칭 손실 기반 결정 임계값, 문제 구조에 맞는 귀납 편향입니다.",
+            "prose": "산업 데이터를 다룰 때 모델 아키텍처보다 결과를 10배 더 크게 좌우하는 것은 훈련, 검증, 시험 집합을 설비 개체와 시간 순서 기준으로 엄격히 갈라 전처리 통계와 결측 대체가 시험 집합으로 새지 않게 막는 일입니다. 희귀 설비 고장이나 불량 검출에서는 정확도와 \\(0.5\\) 고정 임계값을 버리고, 미탐과 오경보의 실제 공정 손실 비용 및 기저율을 반영한 기대 위험 최소 임계값과 보정된 사후확률로 의사결정해야 합니다. 또한 표본 크기와 신호 구조(정형 표, 공간 격자, 시계열)에 맞춰 규제 선형 모형부터 가중치 공유 심층망까지 편향-분산 용량을 조절하고, 배포 후단에 반드시 물리 법칙 안전 필터를 두는 원칙이 핵심입니다.",
+            "stageState": {
+              "assetId": "svg-ch90-decision-map",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-senior-skip80",
+            "anchor": "다층 합성곱과 게이트의 수기 역전파 편미분 전개나 복잡한 적응형 옵티마이저 구현은 자동미분 프레임워크에 맡기면 됩니다.",
+            "prose": "현업에서 수십 층 신경망의 야코비안 행렬곱이나 LSTM 게이트 네 개의 시간 역전파 도함수를 종이에 전개해 가중치 갱신 코드를 직접 작성할 일은 없습니다. PyTorch와 scikit-learn 같은 검증된 프레임워크가 자동미분, 배치 정규화, Adam 모멘텀 갱신, 병렬 연산을 정확하게 처리해 줍니다. 기초 2계층 역전파 손계산으로 기울기 소실과 활성화 포화의 원리만 꿰뚫고 나면, 실무 시간은 복잡한 수식 유도 대신 고품질 레이블 정제, 오분류 실패 사례 해부, 도메인 물리 특징 설계에 투자해야 합니다.",
+            "stageState": {
+              "assetId": "svg-ch90-bias-var-complexity",
+              "dimOthers": false
+            }
+          },
+          {
+            "id": "b-senior-field-breaks",
+            "anchor": "현장 AI 파이프라인은 시계열 무작위 분할 누수, 설비 노후화에 따른 분포 이동, 물리 법칙을 어긴 외삽에서 먼저 무너집니다.",
+            "prose": "첫째, 연속 진동 파형에서 겹치는 슬라이딩 윈도우 표본들을 무작위로 섞어 훈련과 시험으로 나누면 거의 동일한 시점 파형이 양쪽에 들어가 검증 정확도는 \\(99\\,\\%\\)가 나오지만 신규 설비에 투입하는 즉시 성능이 반토막 나는 데이터 누수가 발생합니다. 둘째, 계절 온도 변화, 센서 교체, 공구 마모, 생산 품종 전환으로 입력과 조건부 분포가 서서히 바뀌는 분포 이동(공변량 및 개념 이동)이 일어나 초기 학습된 결정 경계가 몇 달 만에 무력화됩니다. 셋째, 순수 데이터 기반 신경망과 강화학습 정책은 훈련 분포 밖 이상 운전 구간에서 질량 및 에너지 보존이나 구동기 토크 한계를 어기는 위험한 외삽 출력을 내놓을 수 있어 하드웨어 인터록과 분포 외 탐지(기각 옵션) 없이는 현장에 직결할 수 없습니다.",
+            "stageState": {
+              "assetId": "svg-ch90-decision-map",
+              "dimOthers": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "restore": {
+    "title": "공학응용인공지능 2축 총정리 — 전 범위 백지 복원 단서",
+    "cues": [
+      "1장부터 8장까지 장이 넘어갈 때마다 해제한 핵심 가정(오차 기준, 1차원 독립, 레이블 존재, 닫힌 해, 밀도 추정, 선형 분리, 정적 표 구조)을 순서대로 말해 보세요.",
+      "회귀의 MSE, 이진 교차엔트로피, 다항 교차엔트로피가 각각 어떤 확률 분포의 음의 로그우도인지 짝짓고 L2, L1 규제의 사전확률을 적으세요.",
+      "1장 k-NN과 회귀, 3장 공분산 분류, 4장 PCA와 군집, 7장과 8장 심층망에서 용량을 키우고 줄이는 레버를 한 줄씩 대조하세요.",
+      "릿지 대 라쏘, 가우스 LDA 대 로지스틱 회귀, PCA 대 요인분석, 지도 MLP 역전파 대 Q-학습의 결정적 차이 한 줄씩을 적으세요."
+    ],
+    "corePropositions": [
+      "일반화 기대 오차는 줄일 수 없는 잡음, 편향 제곱, 분산의 합이며 훈련, 검증, 시험 집합을 엄격히 분리해야 정직한 성능이 측정됩니다.",
+      "가우스 잡음 아래 MLE는 최소제곱법과, 베르누이와 다항 우도 MLE는 이진 및 다항 교차엔트로피와 동치이며, L2와 L1 규제는 각각 가우스와 라플라스 사전확률 MAP 해석에 대응합니다.",
+      "특성 표준화는 k-NN 거리 독점, PCA 주성분 왜곡, 경사하강법 헤시안 조건수 폭등을 동시에 해결하는 공통 선행 관문입니다.",
+      "단순 평균 결측 대체는 표본 분산과 공분산을 체계적으로 축소하며, 비대칭 오분류 비용에서는 사후확률 임계값 0.5를 고정하지 말고 기대 위험을 최소화하는 임계값으로 이동해야 합니다.",
+      "다층 퍼셉트론은 은닉층의 비선형 활성화가 있어야 선형 붕괴를 피하고 XOR을 분리할 수 있으며, 출력층이 선형이더라도 은닉 공간 병합으로 선형 분리가 성립합니다.",
+      "CNN은 공간 가중치 공유로, LSTM은 셀 상태 덧셈 경로로 귀납 편향을 주입하며, 고신뢰 공학 설비 배포 전에는 강건성 시험, 독립 테스트 평가, 물리 법칙 안전 필터가 필수입니다."
+    ]
+  },
+  "derivation": {
+    "formulas": []
+  },
+  "practice": [],
+  "problems": [],
+  "assessments": {
+    "ox": [
+      {
+        "id": "ch90-ox-01",
+        "type": "ox",
+        "claim": "다변량 센서 특성의 단위와 분산이 서로 크게 다를 때, 거리 기반 k-NN과 경사하강법은 영향을 받지만 공분산 고유분해 기반 PCA는 단위 척도에 불변이므로 표준화 없이도 같은 주성분을 얻습니다.",
+        "prompt": "다변량 센서 특성의 단위와 분산이 서로 크게 다를 때, 거리 기반 k-NN과 경사하강법은 영향을 받지만 공분산 고유분해 기반 PCA는 단위 척도에 불변이므로 표준화 없이도 같은 주성분을 얻습니다.",
+        "answer": "X",
+        "targetAxis": "1장 거리, 4장 PCA, 5장 최적화에 공통된 특성 표준화 불변성 경계",
+        "explanation": "PCA는 투영 분산을 최대화하므로 변수 단위가 \\(10\\)배 커지면 분산은 \\(100\\)배 커져, 표준화하지 않은 공분산 기반 PCA의 제1주성분은 물리적 중요도와 무관하게 단위가 큰 센서에 지배됩니다.",
+        "objectives": [
+          "lo1",
+          "lo3"
+        ],
+        "misconception": "PCA는 좌표축을 회전해 상관을 제거하는 선형 변환이므로 원래 변수의 단위 크기를 바꿔도 주성분 방향이 유지된다고 오해하기 쉽습니다.",
+        "refutation": "고유분해로 분산 크기를 최대화하는 PCA는 단위 척도에 불변이 아니므로, 물리 단위가 다른 센서를 묶을 때는 반드시 표준화(상관행렬 고유분해)를 먼저 수행해야 합니다."
+      },
+      {
+        "id": "ch90-ox-02",
+        "type": "ox",
+        "claim": "공분산을 공유하는 가우스 분류기(LDA)와 이진 로지스틱 회귀는 최종 사후확률이 모두 시그모이드 꼴을 갖지만, 파라미터 추정 시 로지스틱 회귀는 클래스별 입력 분포 가정을 두지 않고 조건부 사후확률을 직접 최대화합니다.",
+        "prompt": "공분산을 공유하는 가우스 분류기(LDA)와 이진 로지스틱 회귀는 최종 사후확률이 모두 시그모이드 꼴을 갖지만, 파라미터 추정 시 로지스틱 회귀는 클래스별 입력 분포 가정을 두지 않고 조건부 사후확률을 직접 최대화합니다.",
+        "answer": "O",
+        "targetAxis": "2장과 3장 생성형 가우스 분류 대 6장 판별형 로지스틱 회귀 경계",
+        "explanation": "공유 공분산 가우스 LDA는 \\(P(C_1|\\mathbf{x})\\) 가 선형 로그 우도비의 시그모이드 꼴이 되는 특수 경우를 포함하지만, 파라미터는 클래스 평균과 공분산 MLE로 추정합니다. 반면 로지스틱 회귀는 입력 분포 \\(p(\\mathbf{x}|C_i)\\) 를 가정하지 않고 조건부 로그우도를 직접 최대화합니다.",
+        "objectives": [
+          "lo2",
+          "lo4"
+        ],
+        "misconception": "최종 사후확률 수식 모양이 같으면 두 모델의 통계적 가정과 추정 방식, 이상치 민감도도 모두 똑같다고 생각하기 쉽습니다.",
+        "refutation": "두 모델은 같은 시그모이드 함수를 쓰더라도 생성형 밀도 추정(LDA)과 판별형 조건부 우도 최대화(로지스틱)로 추정 경로가 달라, 비정규 분포나 이상치가 섞이면 결과가 달라집니다."
+      },
+      {
+        "id": "ch90-ox-03",
+        "type": "ox",
+        "claim": "이진 분류에서 시그모이드 출력을 쓰는 단일 층 학습은 오차함수가 연속 미분 가능하기만 하면 볼록성이 유지되므로, 교차엔트로피 대신 제곱오차합(SSE)을 써도 기울기 포화 없이 전역 최솟값으로 수렴합니다.",
+        "prompt": "이진 분류에서 시그모이드 출력을 쓰는 단일 층 학습은 오차함수가 연속 미분 가능하기만 하면 볼록성이 유지되므로, 교차엔트로피 대신 제곱오차합(SSE)을 써도 기울기 포화 없이 전역 최솟값으로 수렴합니다.",
+        "answer": "X",
+        "targetAxis": "1장 SSE, 5장 볼록성, 6장 시그모이드-교차엔트로피 정준 짝 경계",
+        "explanation": "시그모이드와 제곱오차합을 합성하면 목적함수가 비볼록이 될 뿐 아니라 기울기에 \\(\\sigma'(a)=y(1-y)\\) 가 남아, 오답이 커서 \\(y\\) 가 \\(0\\) 또는 \\(1\\) 에 포화될수록 오히려 학습 기울기가 사라집니다.",
+        "objectives": [
+          "lo2"
+        ],
+        "misconception": "선형회귀에서 SSE가 볼록하고 잘 작동했으므로 시그모이드 분류기 출력 뒤에도 SSE를 붙이면 똑같이 볼록 최적화가 된다고 착각하기 쉽습니다.",
+        "refutation": "시그모이드에는 베르누이 음의 로그우도인 교차엔트로피를 짝지어야 \\(y(1-y)\\) 인자가 약분되어 오차에 비례하는 기울기 \\((r-y)\\mathbf{x}\\) 와 볼록성이 확보됩니다."
+      },
+      {
+        "id": "ch90-ox-04",
+        "type": "ox",
+        "claim": "결측이 발생한 센서 열을 관측값 산술평균으로 단순 대체하면 표본 평균이 보존되므로, 이후 산출하는 변수 분산과 공분산행렬, PCA 설명 분산 구조도 결측 없는 완전 자료와 같은 수준으로 유지됩니다.",
+        "prompt": "결측이 발생한 센서 열을 관측값 산술평균으로 단순 대체하면 표본 평균이 보존되므로, 이후 산출하는 변수 분산과 공분산행렬, PCA 설명 분산 구조도 결측 없는 완전 자료와 같은 수준으로 유지됩니다.",
+        "answer": "X",
+        "targetAxis": "3장 결측 단순 평균 대체의 분산 왜곡과 4장 PCA 전파",
+        "explanation": "관측 평균으로 채워진 항은 평균과의 편차가 정확히 \\(0\\) 이 되어 분자 편차 제곱합을 늘리지 못하면서 분모 \\(N\\) 만 커지므로, 표본 분산과 공분산이 \\(\\frac{N_{\\mathrm{obs}}}{N}\\) 비율로 체계적으로 축소됩니다.",
+        "objectives": [
+          "lo1",
+          "lo3"
+        ],
+        "misconception": "결측 칸에 전체 평균을 넣으면 데이터의 중심이 변하지 않으므로 퍼짐과 변수 간 상관관계도 왜곡되지 않는다고 생각하기 쉽습니다.",
+        "refutation": "평균 보존과 분산 보존은 별개이며, 단순 평균 대체는 분산과 상관을 축소해 후속 마할라노비스 거리, LDA, PCA 주성분을 체계적으로 왜곡합니다."
+      },
+      {
+        "id": "ch90-ox-05",
+        "type": "ox",
+        "claim": "2계층 신경망의 은닉층이 선형이면 층을 쌓아도 단층 선형 모형과 같아 XOR을 풀지 못하지만, 출력층이 선형이더라도 은닉층에 비선형 활성화가 있으면 적절한 가중치로 XOR을 완벽히 분리할 수 있습니다.",
+        "prompt": "2계층 신경망의 은닉층이 선형이면 층을 쌓아도 단층 선형 모형과 같아 XOR을 풀지 못하지만, 출력층이 선형이더라도 은닉층에 비선형 활성화가 있으면 적절한 가중치로 XOR을 완벽히 분리할 수 있습니다.",
+        "answer": "O",
+        "targetAxis": "6장 선형 분리 한계와 7장 은닉 비선형 공간 병합 원리",
+        "explanation": "은닉층이 비선형이면 두 은닉 뉴런이 \\((0,0)\\) 과 \\((1,1)\\) 같은 대각선 꼭짓점을 은닉 공간의 한쪽으로 병합해 선형 분리 가능하게 재배치하므로, 출력층이 선형 판별 직선 하나만 그어도 XOR이 분리됩니다.",
+        "objectives": [
+          "lo1",
+          "lo3"
+        ],
+        "misconception": "비선형 문제인 XOR을 풀려면 은닉층뿐 아니라 출력층까지 반드시 비선형 활성화 함수를 써야 분리 경계가 꺾인다고 오해하기 쉽습니다.",
+        "refutation": "비선형 공간 사상은 은닉층 활성화가 담당하므로, 은닉 공간에서 클래스가 선형 분리된 뒤에는 선형 출력 가중치 조합만으로 완벽한 분류가 가능합니다."
+      },
+      {
+        "id": "ch90-ox-06",
+        "type": "ox",
+        "claim": "강화학습의 Q-학습과 지도학습 MLP 역전파는 모두 현재 추정치와 목표값의 오차로 파라미터를 갱신하므로, Q-학습의 시간차 목표값 역시 전체 학습 동안 고정된 외부 정답 레이블과 같은 안정성을 가집니다.",
+        "prompt": "강화학습의 Q-학습과 지도학습 MLP 역전파는 모두 현재 추정치와 목표값의 오차로 파라미터를 갱신하므로, Q-학습의 시간차 목표값 역시 전체 학습 동안 고정된 외부 정답 레이블과 같은 안정성을 가집니다.",
+        "answer": "X",
+        "targetAxis": "1장과 7장 고정 지도학습 대 8장 부트스트래핑 강화학습 경계",
+        "explanation": "Q-학습의 시간차 목표값 \\(r_{t+1}+\\gamma\\max_a Q(s_{t+1},a)\\) 는 현재 학습 중인 \\(Q\\) 추정치를 다시 참조해 매 갱신마다 움직이는 표적이 되므로, 독립 고정 정답을 쓰는 지도학습보다 수렴이 불안정합니다.",
+        "objectives": [
+          "lo1",
+          "lo4"
+        ],
+        "misconception": "오차 역전파와 TD 갱신식이 둘 다 목표값 빼기 예측값 꼴이므로 두 학습의 목표 안정성과 수렴 조건도 같다고 생각하기 쉽습니다.",
+        "refutation": "강화학습은 환경 전이 탐색으로 표본 분포 자체가 바뀌고 목표값도 현재 추정치를 따라 이동하므로 고정 지도학습과 달리 안정화 장치와 안전 제약이 필요합니다."
+      }
+    ],
+    "bogi": [
+      {
+        "id": "ch90-bogi-01",
+        "type": "bogi",
+        "stem": "단위가 \\(100\\)배 다른 다변량 센서들로 결함 분류와 차원축소를 수행하며 1장(규제 회귀), 3장(QDA와 LDA), 4장(PCA와 요인분석), 5장(조건수)의 원리를 함께 비교할 때, 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "표준화 없이 특성의 물리 단위가 \\(100\\)배 차이 나면 회귀 헤시안 조건수가 척도 비의 제곱 수준으로 폭등해 경사하강법 수렴이 느려지고, PCA 역시 큰 단위 센서에 지배됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "다변량 가우스 분류기에서 공분산행렬을 클래스별 자유 행렬(QDA)에서 공유 행렬(LDA)로 제약하면, 추정할 공분산 모수 수는 늘어나고 결정 경계는 평면으로 단순화됩니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "선형회귀의 L2 릿지 규제는 가중치에 평균 0 가우스 사전확률을 둔 MAP 해석에 대응하며, 특성이 서로 강하게 상관될 때 \\(\\mathbf{X}^{T}\\mathbf{X}+\\lambda\\mathbf{I}\\) 의 역행렬 안정성을 높입니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "요인분석(FA)은 변수별 고유 분산 항 \\(\\boldsymbol{\\Psi}\\) 가 모든 변수에서 동일한 등방 잡음(\\(\\sigma^{2}\\mathbf{I}\\))이 되더라도 PCA의 직교 분산 최대화 축과는 항상 무관한 해를 냅니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄱ",
+          "ㄷ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄱ, ㄷ",
+          "ㄷ",
+          "ㄴ, ㄹ",
+          "ㄱ, ㄴ, ㄹ"
+        ],
+        "answerIndex": 1,
+        "explanation": "ㄱ은 참입니다: 척도 비 \\(100\\)배는 분산 및 헤시안 고유값 비 약 \\(10^{4}\\)배로 이어져 경사하강법 진동과 PCA 주성분 왜곡을 함께 부릅니다. ㄴ은 거짓입니다: QDA에서 LDA로 공유 제약하면 공분산 모수 수는 \\(\\frac{Kd(d+1)}{2}\\) 에서 \\(\\frac{d(d+1)}{2}\\) 로 줄어듭니다. ㄷ은 참입니다: 가우스 사전이 L2 벌점으로 바뀌고 대각에 \\(\\lambda\\) 를 더해 수치 안정성을 높입니다. ㄹ은 거짓입니다: 고유 분산이 등방적(\\(\\sigma^{2}\\mathbf{I}\\))인 극한에서 요인분석 부분공간은 PCA와 일치하는 방향으로 수렴합니다.",
+        "objectives": [
+          "lo2",
+          "lo3",
+          "lo4"
+        ],
+        "misconception": "공유 공분산 LDA가 행렬 제약 때문에 모수가 늘어난다고 착각하거나, PCA와 요인분석이 어떤 잡음 조건에서도 전혀 연결되지 않는다고 오해하기 쉽습니다.",
+        "refutation": "LDA 공유 제약은 모수 수를 클래스 수 \\(K\\) 배만큼 줄여 소표본 과적합을 완화하고, FA는 등방 고유 분산 가정 아래 PCA를 특수 극한으로 포괄합니다."
+      },
+      {
+        "id": "ch90-bogi-02",
+        "type": "bogi",
+        "stem": "희귀 불량 검출과 시계열 마모 예측, 희귀 결함 이미지 합성 시스템을 설계하며 2장(기대 위험), 6장(소프트맥스), 7·8장(BPTT, CNN, GAN)을 교차 적용할 때, 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+        "bogi": [
+          {
+            "k": "ㄱ",
+            "t": "결함 미탐 비용이 정상 오경보 비용보다 훨씬 큰 비대칭 손실 환경에서도, 최적 판정 임계 사후확률은 \\(0.5\\) 로 고정한 채 L2 규제 강도만 키워야 기대 위험이 최소화됩니다."
+          },
+          {
+            "k": "ㄴ",
+            "t": "상호 배타 다중 분류에서 \\(K=2\\) 일 때 기준 클래스 가중치를 0으로 고정하면 소프트맥스는 이진 로지스틱 시그모이드와 일치하며, 기울기도 오차와 입력의 곱으로 통일됩니다."
+          },
+          {
+            "k": "ㄷ",
+            "t": "기본 순환 신경망의 BPTT 기울기는 순환 야코비안 거듭제곱으로 소실되기 쉽지만, LSTM은 셀 상태의 덧셈 갱신 경로를 두어 장기 과거 오차 신호의 전달을 돕습니다."
+          },
+          {
+            "k": "ㄹ",
+            "t": "합성곱 신경망(CNN)은 국소 수용영역과 가중치 공유로 파라미터 수를 크게 줄이며, 바닐라 GAN에서는 판별자가 지나치게 강해지면 생성자 로짓 기울기가 포화될 수 있습니다."
+          }
+        ],
+        "bogiCorrect": [
+          "ㄴ",
+          "ㄷ",
+          "ㄹ"
+        ],
+        "choices": [
+          "ㄱ",
+          "ㄱ, ㄴ",
+          "ㄴ, ㄷ",
+          "ㄴ, ㄷ, ㄹ",
+          "ㄷ, ㄹ"
+        ],
+        "answerIndex": 3,
+        "explanation": "ㄱ은 거짓입니다: 비대칭 손실행렬에서는 L2 규제 강도가 아니라 최적 판정 임계 사후확률 \\(p^{*}\\) 를 손실 비용 비에 맞추어 \\(0.5\\) 에서 이동시켜야 기대 위험이 최소화됩니다. ㄴ은 참입니다: 기준 클래스 로짓을 0으로 두면 소프트맥스가 시그모이드로 환원됩니다. ㄷ은 참입니다: LSTM 셀 상태 \\(s_h^{t}=f_h^{t}s_h^{t-1}+i_h^{t}c_h^{t}\\) 의 덧셈 경로가 기울기 소실을 완화합니다. ㄹ은 참입니다: CNN 가중치 공유가 파라미터를 줄이고, 바닐라 GAN 최소-최대 손실은 판별자 포화 시 기울기가 약해집니다.",
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo4"
+        ],
+        "misconception": "비대칭 오분류 비용을 규제 강도로 흡수할 수 있다고 보거나, RNN 기울기 소실을 단순 클리핑만으로 해결할 수 있다고 착각하기 쉽습니다.",
+        "refutation": "비대칭 비용은 의사결정 임계값 이동으로 풀며, 기울기 폭발은 클리핑으로 잡지만 기울기 소실은 LSTM과 GRU 같은 게이트 덧셈 구조가 필요합니다."
+      }
+    ],
+    "essay": [
+      {
+        "id": "ch90-essay-01",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "한 공장의 베어링 결함 진단 파이프라인 설계서에 세 가지 오류가 포함되어 있습니다. ① 단위가 수백 배 다른 진동과 온도 로그의 결측치를 열 평균으로 단순 대체한 뒤, 표준화 없이 PCA와 k-NN 및 경사하강법에 투입했습니다. ② 결함률이 매우 낮고 미탐 손실이 오경보 손실의 20배인데도 이진 로지스틱 회귀에 제곱오차합(SSE) 손실과 \\(0.5\\) 고정 임계값을 적용했습니다. ③ 열화상 이미지 결함 분류를 위해 시험 집합까지 섞어 고른 은닉 노드 수와 에폭으로 선형 은닉층 2계층 MLP를 학습시켰습니다. 세 오류 각각에 대해 위반한 장의 핵심 가정, 그로 인해 발생하는 수학적 실패 기제, 바른 교정안을 순서대로 진단·교정하시오.",
+        "modelAnswer": "첫째, 결측치를 관측 평균으로 단순 대체하면 편차 제곱이 0인 항이 늘어나 표본 분산과 공분산이 \\(\\frac{N_{\\mathrm{obs}}}{N}\\) 비율로 체계적으로 축소됩니다. 게다가 표준화를 생략하면 큰 단위 특성이 k-NN 유클리드 거리와 PCA 제1주성분을 지배하고 회귀 헤시안 조건수를 척도 비의 제곱으로 폭등시켜 경사하강법 수렴을 늦춥니다. 따라서 결측 메커니즘(MCAR, MAR, MNAR)을 확인해 조건부 회귀 대체나 결측 지시 변수를 쓰고, 훈련 집합 통계 기준으로 특성 표준화를 먼저 수행해야 합니다. 둘째, 시그모이드 출력에 SSE를 붙이면 목적함수가 비볼록이 되고 기울기에 \\(y(1-y)\\) 포화 인자가 남아 오답 구간에서 학습이 느려지며, 비대칭 손실과 낮은 기저율에서 임계값 \\(0.5\\) 를 고정하면 기대 위험이 크게 커집니다. 따라서 베르누이 음의 로그우도인 교차엔트로피 손실로 바꾸어 기울기를 \\(-(r-y)\\mathbf{x}\\) 로 단순화하고, 손실행렬과 사전확률에 기반한 최적 임계 사후확률 \\(p^{*}\\) 로 결정 경계를 이동해야 합니다. 셋째, 은닉층 활성화가 선형이면 층을 쌓아도 단층 선형 모형으로 붕괴해 비선형 이미지 특징을 배울 수 없고, 완전연결 구조는 파라미터 폭발을 부르며, 시험 집합을 초매개변수 선택에 섞으면 일반화 성능이 낙관적으로 왜곡됩니다. 따라서 훈련, 검증, 시험 집합을 엄격히 분리하고 공간 귀납 편향과 가중치 공유를 갖춘 비선형 CNN과 정규화(드롭아웃, 조기 종료, L2 감쇠)를 적용해야 합니다.",
+        "atomicCriteria": [
+          "[1점] [결측 대체 및 표준화 진단·교정] 단순 평균 대체가 편차 0 항 추가로 표본 분산·공분산을 축소하고 미표준화가 k-NN 거리, PCA 주성분 지배 및 헤시안 조건수 폭등을 일으킴 → 결측 메커니즘에 맞는 대체(회귀 대체, 지시 변수)와 훈련 통계 기반 표준화를 교정안으로 제시합니다.",
+          "[1점] [손실 정준 짝 및 임계값 진단·교정] 시그모이드에 SSE 결합 시 비볼록성과 도함수 포화로 학습이 정체되고 비대칭 손실에 임계값 0.5 고정 시 기대 위험이 커짐 → 교차엔트로피 손실 교체와 손실행렬 기반 최적 임계값 \\(p^{*}\\) 이동을 교정안으로 제시합니다.",
+          "[1점] [선형 붕괴, 데이터 누수, 귀납 편향 교정] 선형 은닉층 2계층 MLP가 단층 선형 모형으로 붕괴하고 시험 집합 혼합이 일반화 추정을 오염시키며 완전연결 구조가 영상에 비효율적임 → 훈련, 검증, 시험 엄격 분리와 비선형 CNN(가중치 공유) 및 정규화 적용을 교정안으로 제시합니다."
+        ],
+        "acceptedEquivalents": [
+          "분산 축소 비율 \\(\\frac{N_{\\mathrm{obs}}}{N}\\) 또는 편차 제곱 0 기여 설명 인정",
+          "교차엔트로피 대체 시 기울기 약분 및 포화 제거 설명 인정",
+          "CNN 대신 비선형 활성화 MLP와 드롭아웃, 조기 종료, L2 감쇠 제시 시 부분가점 아닌 공간 귀납 편향 언급 병행 시 만점 인정"
+        ],
+        "negativeConstraints": [
+          "단순 평균 대체가 분산과 공분산을 그대로 보존한다고 서술하면 1번 항목 0점 처리",
+          "비대칭 손실에서도 0.5 임계값을 유지해야 최적이라거나 시그모이드+SSE가 볼록하다고 서술하면 2번 항목 0점 처리",
+          "선형 은닉층을 여러 겹 쌓으면 비선형 결정 경계가 생긴다고 서술하면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "분산 축소",
+          "헤시안 조건수",
+          "교차엔트로피",
+          "비대칭 임계값",
+          "선형 붕괴",
+          "데이터 누수",
+          "가중치 공유"
+        ],
+        "objectives": [
+          "lo1",
+          "lo2",
+          "lo3",
+          "lo4"
+        ]
+      },
+      {
+        "id": "ch90-essay-02",
+        "type": "essay",
+        "carryForward": false,
+        "prompt": "공학응용인공지능 1장부터 8장까지 반복해서 나타나는 두 통합 축이 있습니다. ① 확률 모형의 최대우도추정(MLE) 및 사전확률이 회귀의 MSE, 릿지, 라쏘, 분류의 교차엔트로피, 신경망의 가중치 감쇠로 변환되는 대응 사슬을 제시하고, ② 완전연결 MLP 대신 CNN과 LSTM이 각각 어떤 구조적 귀납 편향으로 편향-분산 절충을 유리하게 옮기는지 비교·대조해 인과 기제를 설명하시오.",
+        "modelAnswer": "첫째, 관측 표본의 음의 로그우도 최소화는 출력 분포 가정에 따라 곧바로 표준 손실함수가 됩니다. 연속 출력에 등분산 가우스 분포를 두면 제곱오차(MSE)가, 이진 출력에 베르누이 분포를 두면 이진 교차엔트로피가, 다중 상호배타 출력에 범주형 다항 분포를 두면 다항 교차엔트로피가 도출됩니다. 여기에 가중치 사전 분포를 곱해 사후확률을 최대화하면(MAP), 평균 0 가우스 사전이 L2 릿지 및 신경망 가중치 감쇠 벌점으로, 라플라스 사전이 불필요한 계수를 정확히 0으로 누르는 L1 라쏘 벌점으로 변환되어 모델 분산을 억제합니다. 둘째, 완전연결 MLP는 모든 입력 쌍을 독립 가중치로 연결해 자유도가 극도로 높으므로 영상이나 긴 시계열에서 분산 과적합과 기울기 소실에 빠지기 쉽습니다. CNN은 국소 수용영역과 공간 가중치 공유로 평행 이동 등변성이라는 귀납 편향을 심어 유효 파라미터 수를 줄이고, LSTM은 망각, 입력, 출력 게이트가 조절하는 셀 상태 덧셈 갱신 경로를 두어 BPTT 거듭제곱에 따른 기울기 소실을 완화하면서 장기 시간 의존성을 보존합니다. 즉 8장 특화 아키텍처는 1장의 일반화 원리를 버리는 것이 아니라 데이터 구조에 맞는 제약으로 편향-분산 곡선 자체를 유리하게 낮춘 확장입니다.",
+        "atomicCriteria": [
+          "[1점] [음의 로그우도 → 손실함수 대응] 가우스 분포가 MSE, 베르누이 분포가 이진 교차엔트로피, 범주형 다항 분포가 다항 교차엔트로피라는 방향성 대응 사슬을 정확히 연결합니다.",
+          "[1점] [사전확률 → 규제항 MAP 대응] 평균 0 가우스 사전이 L2 릿지와 가중치 감쇠로, 라플라스 사전이 희소 변수 선택을 낳는 L1 라쏘로 변환되어 분산을 제어함을 설명합니다.",
+          "[1점] [CNN 대 LSTM 귀납 편향 대조] 완전연결 MLP의 파라미터 폭발 및 BPTT 기울기 소실 한계를 짚고, CNN의 국소 수용영역·가중치 공유와 LSTM의 셀 상태 덧셈 경로가 각각 공간·시간 구조 제약으로 일반화를 높임을 대조합니다."
+        ],
+        "acceptedEquivalents": [
+          "범주형 분포 대신 다항 분포 용어 사용 인정",
+          "LSTM과 함께 경량 대안인 GRU 2게이트 구조 병기 인정"
+        ],
+        "negativeConstraints": [
+          "L1 라쏘가 가우스 사전에, L2 릿지가 라플라스 사전에 대응한다고 뒤바꿔 쓰면 2번 항목 0점 처리",
+          "CNN이 가중치 공유로 파라미터 수를 오히려 늘린다고 쓰거나 LSTM이 곱셈만으로 장기 기억을 보존한다고 쓰면 3번 항목 0점 처리"
+        ],
+        "gradingKeywords": [
+          "음의 로그우도",
+          "가우스 사전",
+          "라플라스 사전",
+          "가중치 감쇠",
+          "국소 수용영역",
+          "덧셈 경로",
+          "귀납 편향"
+        ],
+        "objectives": [
+          "lo2",
+          "lo3"
+        ]
+      }
+    ]
+  }
+}
